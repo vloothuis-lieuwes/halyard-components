@@ -38,7 +38,10 @@ const values = reactive<Record<string, unknown>>({ ...start });
 const uploading = ref(0);
 const ok = computed(() => uploading.value === 0 && props.inputs.every((i) => !i.required || filled(i, values[i.name])));
 const saving = useDelayed(() => props.busy, PENDING.actionDelayMs, PENDING.actionMinMs);
-const dirty = computed(() => props.inputs.some((i) => JSON.stringify(values[i.name]) !== JSON.stringify(start[i.name])));
+const saved = ref("");
+const dirty = computed(
+  () => JSON.stringify(values) !== saved.value && props.inputs.some((i) => JSON.stringify(values[i.name]) !== JSON.stringify(start[i.name])),
+);
 const root = ref<HTMLElement | null>(null);
 let returnTo: Element | null = null;
 
@@ -64,6 +67,9 @@ function send(): void {
       if (v !== "" && v !== undefined) out[i.name] = Number(v);
     } else if (i.type === "boolean" || filled(i, v) || i.required) out[i.name] = v;
   }
+  /* The edits are being saved, so they no longer count as unsaved; a refusal keeps the dialog open with them. */
+  mark(false);
+  saved.value = JSON.stringify(values);
   emit("confirm", out);
 }
 

@@ -111,6 +111,7 @@ function overCard(e: DragEvent, lane: TreeNode, id: string): void {
   const list = cards(lane).map((b) => b.id);
   const i = list.indexOf(id);
   before.value = e.clientY < r.top + r.height / 2 ? id : (list[i + 1] ?? "");
+  over.value = lane.markup.id;
 }
 
 function leave(e: DragEvent, lane: string): void {

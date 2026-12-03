@@ -49,6 +49,7 @@ const tone = (n: TreeNode): string => decodeTileV1(n.markup?.props).value.tone;
       v-for="t in tiles"
       :key="t.node.markup!.id"
       class="hy-tile-cell"
+      :data-grid="`${t.row}/${t.col}/${t.span}`"
       :style="{ gridColumn: `${t.col} / span ${t.span}`, gridRow: t.row }"
     >
     <DecorBox :items="decorations('markup', t.node.markup!.kind, t.node.markup!.decor)">

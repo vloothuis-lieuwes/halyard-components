@@ -389,7 +389,7 @@ onBeforeUnmount(() => {
   window.removeEventListener("beforeunload", onUnload);
 });
 
-defineExpose({ navigate: (p: string) => open(p, "drill"), open, stack });
+defineExpose({ navigate: (p: string) => open(p, "drill"), open, stack, dirty });
 </script>
 
 <template>

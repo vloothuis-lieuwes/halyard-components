@@ -1,0 +1,279 @@
+import type { Action, Page, Performance } from "@sourcehaven/halyard";
+import { flushPromises, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { computed, ref } from "vue";
+import { appKey, dispositionName, type AppServices, type OpenMode } from "../src/app";
+import { anchorOf, shiftIso, viewDays } from "../src/calendar";
+import { categories, niceMax, sankey } from "../src/chart";
+import PageView from "../src/components/PageView.vue";
+import { cleanLine, initials } from "../src/format";
+import { parseMarkdown } from "../src/markdown";
+import { fixturePage } from "./fixtures";
+
+interface Opened {
+  path: string;
+  mode: OpenMode | undefined;
+}
+
+function services(over: Partial<AppServices> = {}, current = ""): { svc: AppServices; opened: Opened[] } {
+  const opened: Opened[] = [];
+  const svc: AppServices = {
+    href: (p) => `#${p}`,
+    open: (path, mode) => opened.push({ path, mode }),
+    current: computed(() => current),
+    files: null,
+    fetchPage: null,
+    dirty: ref(new Set<string>()),
+    confirmExternal: () => false,
+    asset: () => undefined,
+    ...over,
+  };
+  return { svc, opened };
+}
+
+type Submitted = { action: Action; perf: Performance };
+
+function render(page: Page, svc: AppServices, outcome: unknown = { outcome: "stored" }) {
+  const submits: Submitted[] = [];
+  const submit = vi.fn(async (action: Action, perf: Performance) => {
+    submits.push({ action, perf });
+    return outcome;
+  });
+  const w = mount(PageView, { props: { page, submit }, global: { provide: { [appKey as symbol]: svc } }, attachTo: document.body });
+  return { w, submits };
+}
+
+afterEach(() => {
+  document.body.innerHTML = "";
+  vi.useRealTimers();
+});
+
+describe("menu@1", () => {
+  it("draws entries as real links with badges and marks the longest matching prefix", () => {
+    const { svc, opened } = services({}, "/s/eng/t/bug/TKT-1?x=1");
+    const { w } = render(fixturePage("menu.json"), svc);
+    const bugs = w.find('[data-hy-block="bugs"]');
+    expect(bugs.attributes("href")).toBe("#/s/eng/t/bug?status=open");
+    expect(bugs.attributes("aria-current")).toBe("page");
+    expect(bugs.find(".hy-nav-badge").text()).toBe("5");
+    expect(w.find('[data-hy-block="next"] .hy-nav-badge').exists()).toBe(false);
+    expect(w.findAll('[aria-current="page"]')).toHaveLength(1);
+    void bugs.trigger("click", { button: 0 });
+    expect(opened).toEqual([{ path: "/s/eng/t/bug?status=open", mode: "drill" }]);
+  });
+
+  it("leaves a cmd-click to the browser", async () => {
+    const { svc, opened } = services();
+    const { w } = render(fixturePage("menu.json"), svc);
+    await w.find('[data-hy-block="inbox"]').trigger("click", { button: 0, metaKey: true });
+    expect(opened).toEqual([]);
+  });
+
+  it("switches space as a new stack bottom", async () => {
+    const { svc, opened } = services();
+    const { w } = render(fixturePage("menu.json"), svc);
+    expect(w.find(".hy-switch-label").text()).toBe("Engineering");
+    await w.find(".hy-switch-button").trigger("click");
+    const opts = w.findAll(".hy-switch-list button");
+    expect(opts.map((o) => o.text())).toEqual(["Engineering", "Support", "Personal"]);
+    await opts[1]!.trigger("click");
+    expect(opened).toEqual([{ path: "/s/support", mode: "reset" }]);
+  });
+
+  it("shows presence with agents marked", () => {
+    const { svc } = services();
+    const { w } = render(fixturePage("menu.json"), svc);
+    const av = w.findAll(".hy-avatars .hy-avatar");
+    expect(av.map((a) => a.text())).toEqual(["AV", "BK", "TB"]);
+    expect(av[2]!.classes()).toContain("hy-avatar--agent");
+    expect(av[1]!.attributes("title")).toBe("Bas Kok · macOS app");
+  });
+});
+
+describe("calendar@1", () => {
+  it("draws events on their days and claims the period controls", () => {
+    const { svc } = services();
+    const { w } = render(fixturePage("calendar.json"), svc);
+    expect(w.attributes("data-lens")).toBe("calendar@1");
+    expect(w.find(".hy-cal-title").text()).toContain("2026");
+    const cell = w.find('[data-day="2026-12-10"]');
+    expect(cell.text()).toContain("Release 4.2");
+    expect(w.find('[data-day="2026-12-05"]').text()).toContain("Sprint 8");
+    expect(w.find(".hy-page-header [data-action='period']").exists()).toBe(false);
+    expect(w.find(".hy-page-header [data-action='prev']").exists()).toBe(false);
+    expect(w.find(".hy-segmented").text()).toContain("Week");
+  });
+
+  it("opens Today and other views through the query form", async () => {
+    const { svc, opened } = services();
+    const { w } = render(fixturePage("calendar.json"), svc);
+    const week = w.findAll(".hy-segmented button").find((b) => b.text() === "Week")!;
+    await week.trigger("click");
+    expect(opened[0]).toEqual({ path: "/s/eng/calendar?view=week&anchor=2026-12-01", mode: "replace" });
+    const next = w.find('[aria-label="Next"]');
+    await next.trigger("click");
+    expect(opened[1]).toEqual({ path: "/s/eng/calendar?view=month&anchor=2027-01-01", mode: "drill" });
+  });
+
+  it("reschedules by dragging an event to another day", async () => {
+    const { svc } = services();
+    const { w, submits } = render(fixturePage("calendar.json"), svc);
+    const ev = w.find('[data-day="2026-12-10"] [data-hy-block="REL-4"]');
+    expect(ev.attributes("draggable")).toBe("true");
+    await ev.trigger("dragstart", { dataTransfer: { setData() {}, effectAllowed: "" } });
+    const target = w.find('[data-day="2026-12-12"]');
+    await target.trigger("dragover");
+    await target.trigger("drop");
+    await flushPromises();
+    expect(submits[0]!.action.id).toBe("reschedule");
+    expect(submits[0]!.perf).toMatchObject({ subject: "REL-4", values: { start: "2026-12-12", end: "2026-12-12" } });
+  });
+
+  it("computes periods and shifts spans in their own form", () => {
+    expect(viewDays("month", "2026-12-15")).toHaveLength(35);
+    expect(viewDays("week", "2026-12-03")[0]).toBe("2026-11-30");
+    expect(shiftIso("2026-12-31", 1)).toBe("2027-01-01");
+    expect(shiftIso("2026-12-14T09:30:00+01:00", 1, 30 * 60_000)).toBe("2026-12-15T10:00:00+01:00");
+    expect(anchorOf("/c?view=month&anchor=2027-01-01")).toBe("2027-01-01");
+  });
+});
+
+describe("dashboard@1", () => {
+  it("fills tiles row by row and spans widths", () => {
+    const { svc } = services();
+    const { w } = render(fixturePage("dashboard.json"), svc);
+    const cells = w.findAll(".hy-tile-cell");
+    // row/column/span of each tile: the 2-wide Status tile does not fit after three 1-wide tiles, so it starts row 2.
+    expect(cells.map((c) => c.attributes("data-grid"))).toEqual(["1/1/1", "1/2/1", "1/3/1", "2/1/2", "2/3/1", "3/1/3"]);
+    expect(w.find('[data-hy-block="m:cycle"] .hy-metric-value').text()).toBe("3.4");
+    expect(w.find('[data-hy-block="m:cycle"] .hy-metric-unit').text()).toBe("days");
+    expect(w.find('[data-hy-block="m:bugs"]').classes()).toContain("hy-tone--attention");
+  });
+
+  it("draws stacked, line and pie charts without computing across x", () => {
+    const { svc } = services();
+    const page = fixturePage("dashboard.json");
+    const { w } = render(page, svc);
+    expect(w.findAll('[data-hy-block="c:status"] rect.hy-chart-bar')).toHaveLength(6);
+    expect(w.findAll('[data-hy-block="c:flow"] circle')).toHaveLength(4);
+    expect(categories([{ label: "a", tone: "neutral", points: [{ x: "b", y: 1 }, { x: "a", y: 2 }] }])).toEqual(["b", "a"]);
+    expect(niceMax(37)).toEqual({ max: 40, step: 10 });
+  });
+});
+
+describe("thread@1", () => {
+  it("draws messages in page order and sends the composer", async () => {
+    const { svc } = services();
+    const { w, submits } = render(fixturePage("thread.json"), svc);
+    expect(w.findAll(".hy-message-author").map((a) => a.text())[0]).toBe("Ann de Vries");
+    expect(w.find(".hy-page-header [data-action='comment']").exists()).toBe(false);
+    await w.find(".hy-composer textarea").setValue("Looks good");
+    await w.find(".hy-composer").trigger("submit");
+    await flushPromises();
+    expect(submits[0]!.action.id).toBe("comment");
+    expect(submits[0]!.perf.values).toEqual({ text: "Looks good" });
+    expect((w.find(".hy-composer textarea").element as HTMLTextAreaElement).value).toBe("");
+  });
+});
+
+describe("tabs and downloads", () => {
+  it("opens the open tab, keeps others hidden, and switches", async () => {
+    const { svc } = services();
+    const { w } = render(fixturePage("item-tabs.json"), svc);
+    const panels = w.findAll(".hy-tab-panel");
+    expect(panels).toHaveLength(4);
+    expect((panels[0]!.element as HTMLElement).style.display).toBe("");
+    expect((panels[2]!.element as HTMLElement).style.display).toBe("none");
+    expect(w.findAll(".hy-tab").map((t) => t.text())).toEqual(["Depends on2", "Blocks0", "Comments2", "Attachments1"]);
+    await w.find('[data-tab="tab:comments"]').trigger("click");
+    expect((w.find('[data-hy-markup="tab:comments"].hy-tab-panel').element as HTMLElement).style.display).toBe("");
+  });
+
+  it("downloads with the user's credentials and never navigates", async () => {
+    const download = vi.fn(async () => {});
+    const { svc, opened } = services({ files: { upload: async () => "", download } });
+    const { w } = render(fixturePage("item-tabs.json"), svc);
+    await w.find('[data-link="dl:log"]').trigger("click");
+    expect(download).toHaveBeenCalledWith("/s/eng/e/TKT-12/files/login.log", "login.log");
+    expect(opened).toEqual([]);
+  });
+
+  it("drops a download with a bad path", () => {
+    const { svc } = services();
+    const page = fixturePage("item-tabs.json");
+    page.links![0]!.props = { path: "//evil.test/x" };
+    const { w } = render(page, svc);
+    expect(w.find('[data-link="dl:log"]').exists()).toBe(false);
+  });
+
+  it("reads a file name from Content-Disposition safely", () => {
+    expect(dispositionName('attachment; filename="a/b.txt"')).toBe("a_b.txt");
+    expect(dispositionName("attachment; filename*=UTF-8''r%C3%A9sum%C3%A9.pdf")).toBe("résumé.pdf");
+  });
+});
+
+describe("diff, log, flow", () => {
+  it("marks inserts and deletes without colour alone", () => {
+    const { svc } = services();
+    const { w } = render(fixturePage("history.json"), svc);
+    expect(w.find("ins.hy-diff-ins").exists()).toBe(true);
+    expect(w.find("del.hy-diff-del").exists()).toBe(true);
+  });
+
+  it("shows dropped lines, the running mark and strips control characters", () => {
+    const { svc } = services();
+    const { w } = render(fixturePage("outline-jobs.json"), svc);
+    expect(w.find(".hy-log-dropped").text()).toMatch(/earlier lines not shown/);
+    expect(w.find(".hy-log-running").exists()).toBe(true);
+    expect(cleanLine("\u001b[31mred\u001b[0m\u0007 ok‮")).toBe("red ok");
+  });
+
+  it("lays out a sankey by longest path and drops cycles and bad edges", () => {
+    const n = (id: string) => ({ id, label: id, tone: "neutral" as const });
+    const out = sankey([n("a"), n("b"), n("c")], [
+      { from: "a", to: "b", value: 3 },
+      { from: "b", to: "c", value: 2 },
+      { from: "c", to: "a", value: 1 },
+      { from: "a", to: "x", value: 1 },
+      { from: "a", to: "c", value: 0 },
+    ], 300, 100);
+    expect(out.edges.map((e) => `${e.from}${e.to}`)).toEqual(["ab", "bc"]);
+    expect(out.nodes.map((x) => x.col)).toEqual([0, 1, 2]);
+  });
+
+  it("makes initials", () => {
+    expect(initials("Ann de Vries")).toBe("AV");
+    expect(initials("")).toBe("?");
+  });
+});
+
+describe("markdown rules", () => {
+  it("navigates server paths, confirms external links and loads only server images", async () => {
+    const confirmExternal = vi.fn(() => false);
+    const { svc, opened } = services({ confirmExternal, asset: (p) => `/api${p}` });
+    const page = fixturePage("item.json");
+    page.blocks.push({ id: "md", type: "text@1", label: "Notes", props: { text: "x", markdown: "[a](/e/1) [b](https://x.test/y) ![p](/f/p.png) ![q](https://t.test/q.png) [c](rel/path)" } });
+    page.markup = page.markup?.map((m) => (m.end === page.blocks[page.blocks.length - 2]!.id ? { ...m, end: "md" } : m));
+    const { w } = render(page, svc);
+    const links = w.findAll(".hy-md-link");
+    const internal = links.find((l) => l.text() === "a")!;
+    expect(internal.attributes("href")).toBe("#/e/1");
+    await internal.trigger("click", { button: 0 });
+    expect(opened).toEqual([{ path: "/e/1", mode: "drill" }]);
+    const ext = links.find((l) => l.text() === "b")!;
+    const win = vi.spyOn(window, "open").mockImplementation(() => null);
+    await ext.trigger("click");
+    expect(confirmExternal).toHaveBeenCalledWith("https://x.test/y");
+    expect(win).not.toHaveBeenCalled();
+    const imgs = w.findAll(".hy-markdown img");
+    expect(imgs.map((i) => i.attributes("src"))).toEqual(["/api/f/p.png"]);
+    expect(links.find((l) => l.text() === "q")?.attributes("href")).toBe("https://t.test/q.png");
+    expect(w.text()).toContain("c");
+    expect(links.some((l) => l.text() === "c")).toBe(false);
+  });
+
+  it("parses tables and strike-through", () => {
+    expect(parseMarkdown("| a | b |\n|---|---|\n| 1 | 2 |")[0]).toMatchObject({ t: "table" });
+    expect(parseMarkdown("~~x~~")[0]).toMatchObject({ t: "p", children: [{ t: "del" }] });
+  });
+});
