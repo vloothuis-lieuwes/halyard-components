@@ -10,12 +10,12 @@ import (
 )
 
 func spanPage() *halyard.Page {
-	return &halyard.Page{Halyard: "1.0", Path: "/t", Title: "T", Position: "p1",
+	return &halyard.Page{Halyard: "2.0", Path: "/t", Title: "T", Position: "p1",
 		Blocks: []halyard.Block{
-			{ID: "A", Type: vocab.TypeBar, Props: halyard.Props{"fields": []any{
-				map[string]any{"field": "priority", "label": "Priority", "value": "high"}}},
-				Facets: map[string]any{vocab.FacetSpan: map[string]any{"start": "2026-12-01", "end": "2026-12-04", "progress": 0.5}}},
-			{ID: "N", Type: vocab.TypeBar},
+			{ID: "A", Type: vocab.TypeBarV1, Props: halyard.Props{"fields": []any{
+				map[string]any{"field": "priority", "label": "Priority", "value": "high"}},
+				"span": map[string]any{"start": "2026-12-01", "end": "2026-12-04", "progress": 0.5}}},
+			{ID: "N", Type: vocab.TypeCardV1},
 		},
 		Actions: []halyard.Action{
 			{ID: "drag", Label: "Drag", Submit: true, Optimistic: vocab.OptimisticSpan,
@@ -31,7 +31,7 @@ func spanOf(t *testing.T, p *halyard.Page, id string) map[string]any {
 	for _, b := range p.Blocks {
 		if b.ID == id {
 			var m map[string]any
-			raw, _ := json.Marshal(b.Facets[vocab.FacetSpan])
+			raw, _ := json.Marshal(b.Props["span"])
 			if err := json.Unmarshal(raw, &m); err != nil {
 				t.Fatal(err)
 			}
@@ -60,7 +60,7 @@ func TestOptimisticSpan(t *testing.T) {
 		{"end before start", "drag", "A", map[string]any{"end": "2026-11-01"}, nil},
 		{"not a date", "drag", "A", map[string]any{"start": "soon"}, nil},
 		{"missing block", "drag", "Z", map[string]any{"start": "2026-12-02"}, nil},
-		{"no span facet", "drag", "N", map[string]any{"start": "2026-12-02"}, nil},
+		{"no span", "drag", "N", map[string]any{"start": "2026-12-02"}, nil},
 		{"no kind", "plain", "A", map[string]any{"start": "2026-12-02"}, nil},
 		{"unknown action", "nope", "A", map[string]any{"start": "2026-12-02"}, nil},
 	}
@@ -91,7 +91,7 @@ func TestOptimisticSpan(t *testing.T) {
 
 func TestOptimisticFallsBackToCore(t *testing.T) {
 	out, ok := vocab.Optimistic(spanPage(), &halyard.Submit{Action: "edit", Subject: "A", Values: map[string]any{"priority": "low"}})
-	if !ok || out.Blocks[0].Props.Fields()[0].Value != "low" {
+	if !ok || vocab.DecodeBlock(&out.Blocks[0]).Fields[0].Value != "low" {
 		t.Fatalf("core set not applied: %v", ok)
 	}
 }

@@ -2,15 +2,15 @@ package vocab
 
 import (
 	"errors"
-	"strings"
 
 	halyard "github.com/sourcehaven-bv/halyard/go"
+	"github.com/sourcehaven-bv/halyard/go/manifest"
 )
 
-// CheckLens reports whether the page has the shape its lens needs (section
-// 7). code is CheckOK or the first problem. The list lens and lenses this
-// vocabulary does not define always pass. An invalid page fails with the
-// core validation code.
+// CheckLens reports whether the page has the shape its lens needs
+// (vocabulary section 3). code is CheckOK or the first problem. A page
+// without a lens, or with a lens this vocabulary does not define, passes. An
+// invalid page fails with the core validation code.
 func CheckLens(p *halyard.Page) (ok bool, code string) {
 	root, err := halyard.Tree(p)
 	if err != nil {
@@ -21,14 +21,14 @@ func CheckLens(p *halyard.Page) (ok bool, code string) {
 		return false, halyard.CodeInvalid
 	}
 	var problem string
-	switch p.Lens {
-	case LensBoard:
+	switch manifest.Canonical(p.Lens) {
+	case TypeBoardV1:
 		problem = checkBoard(root)
-	case LensTimeline:
+	case TypeTimelineV1:
 		problem = checkTimeline(p)
-	case LensItem:
+	case TypeItemV1:
 		problem = checkItem(p)
-	case LensTable:
+	case TypeTableV1:
 		problem = checkTable(p)
 	}
 	if problem != "" {
@@ -40,13 +40,13 @@ func CheckLens(p *halyard.Page) (ok bool, code string) {
 func checkBoard(root *halyard.Node) string {
 	for _, c := range root.Children {
 		switch {
-		case isKind(c, KindLane):
+		case isKind(c, TypeLaneV1):
 			if !laneOK(c) {
 				return BoardShape
 			}
-		case isKind(c, KindGroup):
+		case isKind(c, TypeGroupV1):
 			for _, l := range c.Children {
-				if !isKind(l, KindLane) || !laneOK(l) {
+				if !isKind(l, TypeLaneV1) || !laneOK(l) {
 					return BoardShape
 				}
 			}
@@ -57,7 +57,9 @@ func checkBoard(root *halyard.Node) string {
 	return ""
 }
 
-func isKind(n *halyard.Node, kind string) bool { return n.Markup != nil && n.Markup.Kind == kind }
+func isKind(n *halyard.Node, kind string) bool {
+	return n.Markup != nil && manifest.SameType(n.Markup.Kind, kind)
+}
 
 func laneOK(n *halyard.Node) bool {
 	for _, c := range n.Children {
@@ -71,10 +73,13 @@ func laneOK(n *halyard.Node) bool {
 func checkTimeline(p *halyard.Page) string {
 	for i := range p.Blocks {
 		b := &p.Blocks[i]
-		if b.Type != TypeBar {
+		if manifest.SameType(b.Type, TypeEntry) {
+			continue
+		}
+		if !manifest.SameType(b.Type, TypeBarV1) {
 			return TimelineShape
 		}
-		if _, ok := BlockSpan(b); !ok {
+		if _, ok := BlockPeriod(b); !ok {
 			return TimelineShape
 		}
 	}
@@ -82,58 +87,44 @@ func checkTimeline(p *halyard.Page) string {
 }
 
 func checkItem(p *halyard.Page) string {
-	if p.Subject == "" || len(p.Blocks) == 0 || p.Blocks[0].Type != TypeHeader {
+	if p.Subject == "" || len(p.Blocks) == 0 {
+		return ItemShape
+	}
+	if t := p.Blocks[0].Type; !manifest.SameType(t, TypeHeaderV1) && !manifest.SameType(t, TypeEntry) {
 		return ItemShape
 	}
 	return ""
 }
 
 func checkTable(p *halyard.Page) string {
-	if _, ok := Columns(p); !ok {
+	if _, ok := PageColumns(p); !ok {
 		return TableShape
 	}
 	for _, b := range p.Blocks {
-		if b.Type != TypeRow {
+		if !manifest.SameType(b.Type, TypeRowV1) && !manifest.SameType(b.Type, TypeEntry) {
 			return TableShape
 		}
 	}
 	return ""
 }
 
-// Known reports whether lens is one this vocabulary defines.
-func Known(lens string) bool {
-	switch lens {
-	case LensList, LensBoard, LensTimeline, LensItem, LensTable:
-		return true
-	}
-	return false
+// Lens reports whether name is a lens this vocabulary defines.
+func Lens(name string) bool {
+	_, ok := Manifest.Type(manifest.KindLens, name)
+	return ok
 }
 
-// Uses reports whether the page declares a major version of this
-// vocabulary that this package understands.
-func Uses(p *halyard.Page) bool {
-	for _, u := range p.Uses {
-		if u.Name == Name && major(u.Version) == major(Version) {
-			return true
-		}
-	}
-	return false
-}
-
-func major(v string) string {
-	m, _, _ := strings.Cut(v, ".")
-	return m
-}
-
-// EffectiveLens returns the lens a client draws: the page's lens when the
-// page uses this vocabulary, the lens is known and CheckLens passes, else
-// LensList. code is the CheckLens problem, if any.
-func EffectiveLens(p *halyard.Page) (lens, code string) {
-	if p.Lens == "" || !Known(p.Lens) || !Uses(p) {
-		return LensList, ""
+// EffectiveLens returns the canonical lens a client draws, or "" for the
+// outline. It is the page's lens when this vocabulary defines it, renders
+// reports it (nil renders means every lens) and CheckLens passes. code is
+// the CheckLens problem, if any.
+func EffectiveLens(p *halyard.Page, renders func(name string) bool) (lens, code string) {
+	lens = manifest.Canonical(p.Lens)
+	if p.Lens == "" || !Lens(lens) || renders != nil && !renders(lens) {
+		return "", ""
 	}
 	if ok, c := CheckLens(p); !ok {
-		return LensList, c
+		return "", c
 	}
-	return p.Lens, ""
+	return lens, ""
 }

@@ -7,42 +7,50 @@ import (
 )
 
 // OptimisticSpan is the optimistic kind this vocabulary adds for drag
-// actions (section 3, drag facet).
+// actions (vocabulary section 4).
 const OptimisticSpan = "span"
 
-// OptimisticSpanChange returns the page with the subject's span facet
-// moved to values.start and values.end. ok is false when the change does
-// not apply (section 3).
+// OptimisticSpanChange returns the page with the span prop of the subject
+// bar moved to values.start and values.end. ok is false when the change does
+// not apply.
 func OptimisticSpanChange(p *halyard.Page, s *halyard.Submit) (out *halyard.Page, ok bool) {
 	i := slices.IndexFunc(p.Blocks, func(b halyard.Block) bool { return b.ID == s.Subject })
 	if i < 0 {
 		return nil, false
 	}
-	var span map[string]any
-	if raw, has := p.Blocks[i].Facets[FacetSpan]; !has || !decode(raw, &span) || span == nil {
+	bp := DecodeBlock(&p.Blocks[i])
+	if bp.Span == nil {
 		return nil, false
 	}
+	span := *bp.Span
 	changed := false
-	for _, k := range []string{"start", "end"} {
-		if v, isStr := s.Values[k].(string); isStr {
-			span[k], changed = v, true
-		}
+	if v, isStr := s.Values["start"].(string); isStr {
+		span.Start, changed = v, true
+	}
+	if v, isStr := s.Values["end"].(string); isStr {
+		span.End, changed = v, true
 	}
 	if !changed {
 		return nil, false
 	}
-	if _, valid := ParseSpan(span); !valid {
+	if _, err := span.Period(); err != nil {
 		return nil, false
 	}
 	out = halyard.Clone(p)
-	out.Blocks[i].Facets[FacetSpan] = span
+	props := halyard.Props{}
+	for k, v := range out.Blocks[i].Props {
+		props[k] = v
+	}
+	props["span"] = span.Encode()
+	out.Blocks[i].Props = props
 	return out, true
 }
 
 // Optimistic returns the page with the optimistic change of submit s: a core
-// kind (halyard.Optimistic) or a kind of this vocabulary.
+// kind (halyard.Optimistic, with this vocabulary's prop types) or a kind of
+// this vocabulary.
 func Optimistic(p *halyard.Page, s *halyard.Submit) (*halyard.Page, bool) {
-	if out, ok := halyard.Optimistic(p, s); ok {
+	if out, ok := halyard.Optimistic(p, s, Catalog.PropTypes); ok {
 		return out, true
 	}
 	i := slices.IndexFunc(p.Actions, func(a halyard.Action) bool { return a.ID == s.Action })
@@ -52,8 +60,9 @@ func Optimistic(p *halyard.Page, s *halyard.Submit) (*halyard.Page, bool) {
 	return OptimisticSpanChange(p, s)
 }
 
-// Display is halyard.Display with this vocabulary's optimistic kinds: the
-// confirmed page with each pending change that applies, in order.
+// Display is halyard.Display with this vocabulary's prop types and
+// optimistic kinds: the confirmed page with each pending change that
+// applies, in order.
 func Display(confirmed *halyard.Page, pending []halyard.Submit) *halyard.Page {
 	cur := confirmed
 	for i := range pending {

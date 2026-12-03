@@ -1,151 +1,143 @@
 package vocab_test
 
 import (
-	"encoding/json"
 	"testing"
-	"time"
 
 	halyard "github.com/sourcehaven-bv/halyard/go"
 
 	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )
 
-func TestTone(t *testing.T) {
+func TestDecodeBlock(t *testing.T) {
 	cases := []struct {
-		name string
-		in   any
-		want string
+		name  string
+		block halyard.Block
+		known bool
+		tone  string
+		text  string
 	}{
-		{"known", "done", vocab.ToneDone},
-		{"unknown", "purple", vocab.ToneNeutral},
-		{"absent", nil, vocab.ToneNeutral},
-		{"not a string", 3, vocab.ToneNeutral},
+		{"card", halyard.Block{Type: "card@1", Props: halyard.Props{"tone": "done", "text": "x"}}, true, vocab.ToneDone, "x"},
+		{"card bare name", halyard.Block{Type: "card", Props: halyard.Props{"key": "T-1"}}, true, vocab.ToneNeutral, ""},
+		{"entry", halyard.Block{Type: "entry@1", Props: halyard.Props{"text": "hi"}}, true, vocab.ToneNeutral, "hi"},
+		{"text", halyard.Block{Type: "text@1", Props: halyard.Props{"text": "a", "markdown": "*a*"}}, true, vocab.ToneNeutral, "a"},
+		{"bad tone", halyard.Block{Type: "card@1", Props: halyard.Props{"tone": "purple"}}, true, vocab.ToneNeutral, ""},
+		{"unknown type", halyard.Block{Type: "gauge@1"}, false, vocab.ToneNeutral, ""},
+		{"bar without span", halyard.Block{Type: "bar@1"}, false, "", ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := vocab.Tone(halyard.Props{"tone": tc.in}); got != tc.want {
-				t.Errorf("got %q", got)
+			got := vocab.DecodeBlock(&tc.block)
+			if got.Known != tc.known {
+				t.Fatalf("known = %v, problems %v", got.Known, got.Problems)
+			}
+			if tc.name == "bad tone" && len(got.Problems) == 0 {
+				t.Error("bad tone has no problem")
+			}
+			if tc.known && (got.Tone != tc.tone || got.Text != tc.text) {
+				t.Errorf("got %+v", got)
 			}
 		})
 	}
 }
 
-func TestCount(t *testing.T) {
-	cases := []struct {
-		name string
-		in   any
-		want int
-		ok   bool
-	}{
-		{"json number", float64(12), 12, true},
-		{"int", 3, 3, true},
-		{"fraction", 1.5, 0, false},
-		{"negative", float64(-1), 0, false},
-		{"string", "4", 0, false},
+func TestDecodeMarkup(t *testing.T) {
+	lane := vocab.DecodeMarkup(&halyard.Markup{Kind: "lane@1", Props: halyard.Props{"count": 4}})
+	if !lane.Known || lane.Count != 4 {
+		t.Errorf("lane %+v", lane)
 	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			got, ok := vocab.Count(halyard.Props{"count": tc.in})
-			if got != tc.want || ok != tc.ok {
-				t.Errorf("got %d %v", got, ok)
-			}
-		})
+	sec := vocab.DecodeMarkup(&halyard.Markup{Kind: "section@1"})
+	if !sec.Known || sec.Count != -1 {
+		t.Errorf("section %+v", sec)
+	}
+	if vocab.DecodeMarkup(&halyard.Markup{Kind: "fold@1"}).Known {
+		t.Error("unknown kind known")
+	}
+	g := &halyard.Markup{Kind: "group@1", Props: halyard.Props{"span": map[string]any{"start": "2026-12-01", "end": "2026-12-02"}}}
+	if p, ok := vocab.MarkupPeriod(g); !ok || p.HasProgress {
+		t.Errorf("group period %+v %v", p, ok)
 	}
 }
 
-func TestBadgesKeyMarkdown(t *testing.T) {
-	p := halyard.Props{"badges": []any{"a", 1, "b"}, "key": "T-1", "markdown": "**x**"}
-	if b := vocab.Badges(p); len(b) != 2 || b[1] != "b" {
-		t.Errorf("badges %v", b)
-	}
-	if vocab.Key(p) != "T-1" || vocab.Markdown(p) != "**x**" {
-		t.Error("key or markdown")
-	}
-}
-
-func TestSpan(t *testing.T) {
+func TestSpanPeriod(t *testing.T) {
 	cases := []struct {
 		name string
-		in   any
+		span vocab.Span
 		ok   bool
 		date bool
 	}{
-		{"dates", map[string]any{"start": "2026-12-01", "end": "2026-12-03", "progress": 0.5}, true, true},
-		{"same day", map[string]any{"start": "2026-12-01", "end": "2026-12-01"}, true, true},
-		{"date-times", map[string]any{"start": "2026-12-01T10:00:00Z", "end": "2026-12-01T12:00:00Z"}, true, false},
-		{"reversed", map[string]any{"start": "2026-12-03", "end": "2026-12-01"}, false, false},
-		{"bad progress", map[string]any{"start": "2026-12-01", "end": "2026-12-03", "progress": 2}, false, false},
-		{"missing end", map[string]any{"start": "2026-12-01"}, false, false},
-		{"nil", nil, false, false},
+		{"dates", vocab.Span{Start: "2026-12-01", End: "2026-12-03", Progress: 0.5}, true, true},
+		{"same day", vocab.Span{Start: "2026-12-01", End: "2026-12-01", Progress: -1}, true, true},
+		{"date-times", vocab.Span{Start: "2026-12-01T10:00:00Z", End: "2026-12-01T12:00:00Z", Progress: -1}, true, false},
+		{"reversed", vocab.Span{Start: "2026-12-03", End: "2026-12-01", Progress: -1}, false, false},
+		{"bad progress", vocab.Span{Start: "2026-12-01", End: "2026-12-03", Progress: 2}, false, false},
+		{"missing end", vocab.Span{Start: "2026-12-01", Progress: -1}, false, false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			s, ok := vocab.ParseSpan(tc.in)
-			if ok != tc.ok || ok && s.DateOnly != tc.date {
-				t.Errorf("got %+v %v", s, ok)
+			p, err := tc.span.Period()
+			if (err == nil) != tc.ok || tc.ok && p.DateOnly != tc.date {
+				t.Fatalf("got %+v %v", p, err)
+			}
+			if tc.ok && p.Span() != tc.span {
+				t.Errorf("round trip %+v", p.Span())
 			}
 		})
 	}
 }
 
-func TestSpanRoundTrip(t *testing.T) {
-	in := vocab.Span{Start: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), End: time.Date(2026, 12, 4, 0, 0, 0, 0, time.UTC),
-		Progress: 0.25, HasProgress: true, DateOnly: true}
-	b, err := json.Marshal(in)
-	if err != nil || string(b) != `{"start":"2026-12-01","end":"2026-12-04","progress":0.25}` {
-		t.Fatalf("%s %v", b, err)
+func TestBlockPeriod(t *testing.T) {
+	b := &halyard.Block{Type: "bar@1", Props: halyard.Props{"span": map[string]any{"start": "2026-12-01", "end": "2026-12-04", "progress": 0.25}}}
+	if p, ok := vocab.BlockPeriod(b); !ok || p.Progress != 0.25 {
+		t.Errorf("period %+v %v", p, ok)
 	}
-	blk := &halyard.Block{Facets: map[string]any{"span": in}}
-	if out, ok := vocab.BlockSpan(blk); !ok || !out.End.Equal(in.End) || out.Progress != 0.25 {
-		t.Errorf("round trip %+v", out)
-	}
-	m := &halyard.Markup{Props: halyard.Props{"span": map[string]any{"start": "2026-12-01", "end": "2026-12-02"}}}
-	if _, ok := vocab.MarkupSpan(m); !ok {
-		t.Error("markup span")
+	if _, ok := vocab.BlockPeriod(&halyard.Block{Type: "card@1"}); ok {
+		t.Error("card has a period")
 	}
 }
 
 func TestCategoryColumnsDrag(t *testing.T) {
-	b := &halyard.Block{Facets: map[string]any{"category": map[string]any{"axis": "status", "value": "ready"}}}
-	if c, ok := vocab.Category(b); !ok || c.Value != "ready" {
+	b := &halyard.Block{Type: "card@1", Props: halyard.Props{"category": map[string]any{"axis": "status", "value": "ready"}}}
+	if c := vocab.DecodeBlock(b).Category; c == nil || c.Value != "ready" {
 		t.Errorf("category %+v", c)
 	}
-	if _, ok := vocab.Category(&halyard.Block{}); ok {
+	if c := vocab.DecodeBlock(&halyard.Block{Type: "card@1"}).Category; c != nil {
 		t.Error("absent category")
 	}
-	p := &halyard.Page{Facets: map[string]any{"columns": []any{map[string]any{"field": "a", "label": "A", "align": "end"}}}}
-	if cs, ok := vocab.Columns(p); !ok || cs[0].Align != "end" {
+	p := &halyard.Page{Lens: "table@1", Props: halyard.Props{"columns": []any{map[string]any{"field": "a", "label": "A", "align": "end"}}}}
+	if cs, ok := vocab.PageColumns(p); !ok || cs[0].Align != vocab.ColumnAlignEnd {
 		t.Errorf("columns %+v", cs)
 	}
-	if _, ok := vocab.Columns(&halyard.Page{Facets: map[string]any{"columns": []any{map[string]any{"label": "A"}}}}); ok {
+	if _, ok := vocab.PageColumns(&halyard.Page{Props: halyard.Props{"columns": []any{map[string]any{"label": "A"}}}}); ok {
 		t.Error("column without field")
 	}
-	a := &halyard.Action{Facets: map[string]any{"drag": map[string]any{"axis": "time"}}}
-	if d, ok := vocab.Drag(a); !ok || d.Mode != vocab.DragMove {
+	a := &halyard.Action{Props: halyard.Props{"drag": map[string]any{"axis": "time"}}}
+	if d, ok := vocab.ActionDrag(a); !ok || d.Mode != vocab.DragModeMove {
 		t.Errorf("drag %+v", d)
 	}
-	if _, ok := vocab.Drag(&halyard.Action{Facets: map[string]any{"drag": map[string]any{"mode": "spin"}}}); ok {
+	if _, ok := vocab.ActionDrag(&halyard.Action{Props: halyard.Props{"drag": map[string]any{"mode": "spin"}}}); ok {
 		t.Error("unknown mode")
 	}
 }
 
 func TestEffectiveLens(t *testing.T) {
-	uses := []halyard.Use{{Name: vocab.Name, Version: "1.3"}}
+	item := []halyard.Block{{ID: "h", Type: "header@1"}}
 	cases := []struct {
-		name string
-		page halyard.Page
-		want string
+		name    string
+		page    halyard.Page
+		renders func(string) bool
+		want    string
 	}{
-		{"no uses", halyard.Page{Lens: "item", Subject: "x", Blocks: []halyard.Block{{ID: "h", Type: "header"}}}, vocab.LensList},
-		{"newer major", halyard.Page{Lens: "item", Subject: "x", Uses: []halyard.Use{{Name: vocab.Name, Version: "2.0"}},
-			Blocks: []halyard.Block{{ID: "h", Type: "header"}}}, vocab.LensList},
-		{"unknown lens", halyard.Page{Lens: "gantt", Uses: uses}, vocab.LensList},
-		{"item", halyard.Page{Lens: "item", Subject: "x", Uses: uses, Blocks: []halyard.Block{{ID: "h", Type: "header"}}}, vocab.LensItem},
-		{"empty board", halyard.Page{Lens: "board", Uses: uses}, vocab.LensBoard},
+		{"no lens", halyard.Page{Blocks: item}, nil, ""},
+		{"newer major", halyard.Page{Lens: "item@2", Subject: "x", Blocks: item}, nil, ""},
+		{"unknown lens", halyard.Page{Lens: "gantt@1"}, nil, ""},
+		{"item", halyard.Page{Lens: "item@1", Subject: "x", Blocks: item}, nil, vocab.TypeItemV1},
+		{"bare name", halyard.Page{Lens: "item", Subject: "x", Blocks: item}, nil, vocab.TypeItemV1},
+		{"not rendered", halyard.Page{Lens: "item@1", Subject: "x", Blocks: item}, func(string) bool { return false }, ""},
+		{"empty board", halyard.Page{Lens: "board@1"}, nil, vocab.TypeBoardV1},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got, _ := vocab.EffectiveLens(&tc.page); got != tc.want {
+			if got, _ := vocab.EffectiveLens(&tc.page, tc.renders); got != tc.want {
 				t.Errorf("got %q", got)
 			}
 		})
@@ -153,15 +145,15 @@ func TestEffectiveLens(t *testing.T) {
 }
 
 func TestCheckLensBoardLaneWithMarkup(t *testing.T) {
-	p := &halyard.Page{Lens: "board", Blocks: []halyard.Block{{ID: "a", Type: "card"}},
+	p := &halyard.Page{Lens: "board@1", Blocks: []halyard.Block{{ID: "a", Type: "card@1"}},
 		Markup: []halyard.Markup{
-			{ID: "l", Kind: "lane", Start: "a", End: "a"},
-			{ID: "h", Kind: "highlight", Parent: "l", Start: "a", End: "a"},
+			{ID: "l", Kind: "lane@1", Start: "a", End: "a"},
+			{ID: "h", Kind: "highlight@1", Parent: "l", Start: "a", End: "a"},
 		}}
 	if ok, code := vocab.CheckLens(p); ok || code != vocab.BoardShape {
 		t.Errorf("got %v %q", ok, code)
 	}
-	p.Markup = []halyard.Markup{{ID: "l", Kind: "lane", Start: "a", End: "zz"}}
+	p.Markup = []halyard.Markup{{ID: "l", Kind: "lane@1", Start: "a", End: "zz"}}
 	if _, code := vocab.CheckLens(p); code != halyard.ErrUnknownBlock {
 		t.Errorf("invalid page code %q", code)
 	}

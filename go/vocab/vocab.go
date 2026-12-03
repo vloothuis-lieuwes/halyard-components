@@ -1,81 +1,46 @@
-// Package vocab implements the halyard-components vocabulary: names, typed
-// accessors for its props and facets, and the lens shape check.
+// Package vocab implements the halyard-components vocabulary. The types,
+// decoders and encoders in vocab_gen.go are generated from
+// spec/manifest.json. This package adds views over them, the lens shape
+// check and the span optimistic kind.
 package vocab
 
-// Name and Version identify the vocabulary in Page.uses.
-const (
-	Name    = "halyard-components"
-	Version = "1.0"
+import (
+	"github.com/sourcehaven-bv/halyard/go/baseline"
+	"github.com/sourcehaven-bv/halyard/go/manifest"
 )
 
-// Lenses.
+//go:generate go run github.com/sourcehaven-bv/halyard/go/cmd/halyard gen -go vocab_gen.go -package vocab -ts ../../web/src/vocab.gen.ts ../../spec/manifest.json
+
+// Name is the vocabulary name.
+const Name = "halyard-components"
+
+// Catalog holds the baseline and this vocabulary. Its PropTypes method
+// fits halyard.PropTypes.
+var Catalog = manifest.MustCatalog(Manifest)
+
+// Baseline type names, for convenience.
 const (
-	LensList     = "list"
-	LensBoard    = "board"
-	LensTimeline = "timeline"
-	LensItem     = "item"
-	LensTable    = "table"
+	TypeEntry   = baseline.TypeEntryV1
+	TypeSection = baseline.TypeSectionV1
+	TypeRelated = baseline.TypeRelatedV1
 )
 
-// Block types.
+// Tones. Every type with a tone prop uses these values.
 const (
-	TypeCard   = "card"
-	TypeBar    = "bar"
-	TypeRow    = "row"
-	TypeHeader = "header"
-	TypeText   = "text"
+	ToneNeutral   = CardV1ToneNeutral
+	ToneAttention = CardV1ToneAttention
+	ToneActive    = CardV1ToneActive
+	ToneWaiting   = CardV1ToneWaiting
+	ToneDone      = CardV1ToneDone
 )
 
-// Markup kinds.
-const (
-	KindLane      = "lane"
-	KindGroup     = "group"
-	KindSection   = "section"
-	KindPart      = "part"
-	KindHighlight = "highlight"
-)
-
-// Link kinds.
-const (
-	LinkDepends = "depends"
-	LinkRelates = "relates"
-)
-
-// Tones.
-const (
-	ToneNeutral   = "neutral"
-	ToneAttention = "attention"
-	ToneActive    = "active"
-	ToneWaiting   = "waiting"
-	ToneDone      = "done"
-)
-
-// Axes and drag modes.
+// Axes of markup layout.
 const (
 	AxisRow    = "row"
 	AxisColumn = "column"
-	AxisTime   = "time"
-	DragMove   = "move"
-	DragStart  = "start"
-	DragEnd    = "end"
 )
 
-// Prop and facet names.
-const (
-	PropTone     = "tone"
-	PropBadges   = "badges"
-	PropKey      = "key"
-	PropMarkdown = "markdown"
-	PropCount    = "count"
-	PropSpan     = "span"
-	PropProgress = "progress"
-	FacetSpan    = "span"
-	FacetCat     = "category"
-	FacetColumns = "columns"
-	FacetDrag    = "drag"
-)
-
-// Lens shape check results (section 7).
+// Lens shape check results (vocabulary section 3).
 const (
 	CheckOK       = "ok"
 	BoardShape    = "board_shape"

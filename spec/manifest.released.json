@@ -1,0 +1,144 @@
+{
+  "halyardManifest": 1,
+  "vocabulary": "halyard-components",
+  "doc": "Lenses, block types, markup kinds and link kinds for boards, timelines, item pages and tables.",
+  "structs": {
+    "span": {
+      "doc": "A time span. ISO 8601 dates or date-times. For dates, end is inclusive.",
+      "members": {
+        "start": {"type": "string", "role": "core", "doc": "The first day or moment."},
+        "end": {"type": "string", "role": "core", "doc": "The last day, or the end moment. Not before start."},
+        "progress": {"type": "number", "default": -1, "doc": "How much is done, from 0 to 1. -1: unknown."}
+      }
+    },
+    "category": {
+      "doc": "The value a card has on the axis a board's lanes follow, such as its status.",
+      "members": {
+        "axis": {"type": "string", "role": "core", "doc": "The axis name, such as status."},
+        "value": {"type": "string", "default": "", "doc": "The card's value on the axis, such as ready."}
+      }
+    },
+    "column": {
+      "doc": "One table column.",
+      "members": {
+        "field": {"type": "string", "role": "core", "doc": "The key of the row field that fills the cell."},
+        "label": {"type": "string", "default": "", "doc": "The heading. Empty: the field key."},
+        "align": {"type": "enum", "values": ["start", "center", "end"], "default": "start", "doc": "How the cells align."}
+      }
+    },
+    "drag": {
+      "doc": "Action props key drag: how a drag gesture fills the form. Actions are not negotiated, so no type uses this struct; clients decode it from Action.props.drag.",
+      "members": {
+        "axis": {"type": "string", "default": "time", "doc": "The axis the gesture moves along."},
+        "mode": {"type": "enum", "values": ["move", "start", "end"], "default": "move", "doc": "move shifts both ends, start or end moves one."}
+      }
+    }
+  },
+  "blocks": {
+    "card@1": {
+      "doc": "A card on a board. Fallback: entry@1 with the same fields and text.",
+      "props": {
+        "key": {"type": "string", "default": "", "doc": "A short identifier shown next to the label, such as TKT-12."},
+        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."},
+        "badges": {"type": "list<string>", "default": [], "doc": "Short tags."},
+        "fields": {"type": "list<halyard.field>", "default": [], "doc": "Labelled values, in display order."},
+        "text": {"type": "string", "default": "", "doc": "Plain text under the label."},
+        "category": {"type": "category", "doc": "Where the card sits on the board's lane axis."}
+      }
+    },
+    "bar@1": {
+      "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
+      "props": {
+        "key": {"type": "string", "default": "", "doc": "A short identifier shown next to the label."},
+        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."},
+        "fields": {"type": "list<halyard.field>", "default": [], "doc": "Labelled values. Servers repeat the dates here."},
+        "text": {"type": "string", "default": "", "doc": "Plain text."},
+        "span": {"type": "span", "role": "core", "doc": "When the work happens."}
+      }
+    },
+    "row@1": {
+      "doc": "A table row, or a related item on an item page. Fallback: entry@1.",
+      "props": {
+        "key": {"type": "string", "default": "", "doc": "A short identifier shown next to the label."},
+        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."},
+        "badges": {"type": "list<string>", "default": [], "doc": "Short tags."},
+        "fields": {"type": "list<halyard.field>", "default": [], "doc": "Labelled values. A table fills its cells from them."},
+        "text": {"type": "string", "default": "", "doc": "Plain text."}
+      }
+    },
+    "header@1": {
+      "doc": "The head of an item page. Fallback: entry@1.",
+      "props": {
+        "key": {"type": "string", "default": "", "doc": "A short identifier shown next to the label."},
+        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."},
+        "badges": {"type": "list<string>", "default": [], "doc": "Short tags."},
+        "fields": {"type": "list<halyard.field>", "default": [], "doc": "Labelled values, in display order."},
+        "text": {"type": "string", "default": "", "doc": "Plain text."}
+      }
+    },
+    "text@1": {
+      "doc": "A piece of text. Fallback: entry@1 with text.",
+      "props": {
+        "text": {"type": "string", "default": "", "doc": "Plain text. Servers always send it."},
+        "markdown": {"type": "string", "default": "", "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML."}
+      }
+    }
+  },
+  "markup": {
+    "lane@1": {
+      "doc": "A board column. Fallback: section@1.",
+      "props": {
+        "count": {"type": "integer", "default": -1, "doc": "Items in the lane the user may see, also those not on the page. -1: unknown."},
+        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."}
+      }
+    },
+    "group@1": {
+      "doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
+      "props": {
+        "count": {"type": "integer", "default": -1, "doc": "Items in the group the user may see. -1: unknown."},
+        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."},
+        "span": {"type": "span", "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."}
+      }
+    },
+    "part@1": {
+      "doc": "A sub-heading inside a section of an item page. Fallback: section@1."
+    },
+    "highlight@1": {
+      "doc": "Emphasis over a range of blocks. Fallback: leave it out.",
+      "props": {
+        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."}
+      }
+    }
+  },
+  "links": {
+    "depends@1": {
+      "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends."
+    }
+  },
+  "lenses": {
+    "board@1": {
+      "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
+      "blocks": ["card@1"],
+      "markup": ["lane@1", "group@1"]
+    },
+    "timeline@1": {
+      "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
+      "blocks": ["bar@1"],
+      "markup": ["group@1"],
+      "links": ["depends@1"]
+    },
+    "item@1": {
+      "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
+      "blocks": ["header@1", "text@1", "row@1"],
+      "markup": ["part@1"]
+    },
+    "table@1": {
+      "doc": "A table of rows, optionally in groups. Every block is a row@1 or an entry@1.",
+      "props": {
+        "columns": {"type": "list<column>", "default": [], "doc": "The columns. A table needs at least one."}
+      },
+      "blocks": ["row@1"],
+      "markup": ["group@1"]
+    }
+  }
+}

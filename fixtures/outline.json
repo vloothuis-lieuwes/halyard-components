@@ -1,0 +1,37 @@
+{
+  "name": "outline: no lens, baseline types and two unsupported ones",
+  "check": "ok",
+  "outline": "- Welcome\n  > Start here.\n# To do\n  # ! highlight@1: h1\n    - ! card@1: Fix login\n  - Write docs\n    Status: ready\n    > Guide for new users\n# Done\nlink related: Fix login -> Write docs\nwarning partial: Some items are hidden.\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/inbox",
+    "title": "Inbox",
+    "position": "p1",
+    "blocks": [
+      {"id": "n1", "type": "entry@1", "label": "Welcome", "props": {"text": "Start here."}},
+      {"id": "T-1", "type": "card@1", "label": "Fix login", "props": {"tone": "attention", "badges": ["bug"], "fields": [{"field": "priority", "label": "Priority", "value": "high"}, {"label": "Owner", "value": ""}]}, "class": "c1", "v": {"priority": "a1"}},
+      {"id": "T-2", "type": "entry@1", "label": "Write docs", "props": {"text": "Guide for new users", "fields": [{"label": "Status", "value": "ready"}]}}
+    ],
+    "markup": [
+      {"id": "s:todo", "kind": "section@1", "label": "To do", "start": "T-1", "end": "T-2"},
+      {"id": "h1", "kind": "highlight@1", "parent": "s:todo", "start": "T-1", "end": "T-1", "props": {"tone": "attention"}},
+      {"id": "s:done", "kind": "section@1", "label": "Done"}
+    ],
+    "links": [
+      {"id": "l1", "kind": "related@1", "from": "T-1", "to": "T-2"},
+      {"id": "l2", "kind": "related@1", "from": "T-1", "to": "GONE"}
+    ],
+    "actions": [
+      {"id": "new", "label": "New note", "weight": "main", "scope": {"level": "page"}, "key": "n", "submit": true, "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
+      {"id": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "card@1"}}, "to": "/item/{id}"},
+      {"id": "close", "label": "Close", "weight": "decline", "scope": {"level": "block"}, "submit": true},
+      {"id": "priority", "label": "Change priority", "scope": {"level": "field", "field": "priority"}, "key": "p", "submit": true, "touches": ["priority"], "optimistic": "set", "form": [{"name": "value", "label": "Priority", "type": "choice", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]}
+    ],
+    "classes": {
+      "c1": {"actions": ["close"], "edit": ["priority"]}
+    },
+    "warnings": [
+      {"code": "partial", "detail": "Some items are hidden."}
+    ]
+  }
+}

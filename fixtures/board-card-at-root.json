@@ -1,20 +1,19 @@
 {
   "name": "board with a card outside any lane",
   "check": "board_shape",
-  "outline": "- Stray card\n# Ready\n  - Fix login\n",
+  "outline": "- ! card@1: Stray card\n# ! lane@1: Ready\n  - ! card@1: Fix login\n",
   "page": {
-    "halyard": "1.0",
+    "halyard": "2.0",
     "path": "/board",
     "title": "Board",
     "position": "p1",
-    "uses": [{"name": "halyard-components", "version": "1.0"}],
-    "lens": "board",
+    "lens": "board@1",
     "blocks": [
-      {"id": "X", "type": "card", "props": {"title": "Stray card"}},
-      {"id": "T-1", "type": "card", "props": {"title": "Fix login"}}
+      {"id": "X", "type": "card@1", "label": "Stray card"},
+      {"id": "T-1", "type": "card@1", "label": "Fix login"}
     ],
     "markup": [
-      {"id": "lane:ready", "kind": "lane", "axis": "column", "start": "T-1", "end": "T-1", "props": {"title": "Ready"}}
+      {"id": "lane:ready", "kind": "lane@1", "label": "Ready", "axis": "column", "start": "T-1", "end": "T-1"}
     ]
   }
 }
