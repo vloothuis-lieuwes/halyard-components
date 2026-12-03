@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { nameOf, type Block } from "@sourcehaven/halyard";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { problemsAbout, useView } from "../context";
+import { plainClick } from "../app";
+import { firstNavigation, problemsAbout, useView } from "../context";
 import { MarkdownView } from "../markdown";
 import { blockProps, typeClass } from "../vocab";
 import ActionBar from "./ActionBar.vue";
@@ -21,7 +22,21 @@ const open = ref(false);
 const p = computed(() => blockProps(props.block));
 const label = computed(() => nameOf(props.block));
 const fields = computed(() => p.value.fields.filter((f) => f.value !== "" || f.field));
-const blockActions = computed(() => view.resolver.value.blockActions(props.block.id));
+const allActions = computed(() => view.resolver.value.blockActions(props.block.id));
+/* The first navigation action is the title link, so cmd-click opens a new tab; the rest are buttons. */
+const nav = computed(() => firstNavigation(allActions.value.filter((a) => a.scope.level === "block")));
+const href = computed(() => {
+  const to = nav.value ? view.resolver.value.fill(nav.value, props.block.id) : null;
+  return to ? view.href(to) : undefined;
+});
+const blockActions = computed(() => allActions.value.filter((a) => a !== nav.value || !href.value));
+function follow(e: MouseEvent): void {
+  if (!nav.value) return;
+  e.stopPropagation();
+  if (!plainClick(e)) return;
+  e.preventDefault();
+  view.run(nav.value, { subject: props.block.id });
+}
 const fieldActions = (field: string | undefined) => (field ? view.resolver.value.fieldActions(props.block.id, field) : []);
 const problems = computed(() => {
   const shown = new Set(fields.value.map((f) => f.field).filter(Boolean));
@@ -60,7 +75,8 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", outside));
     <header class="hy-block-head">
       <span class="hy-tone-dot" aria-hidden="true" />
       <span v-if="p.key" class="hy-key">{{ p.key }}</span>
-      <span class="hy-title">{{ label }}</span>
+      <a v-if="href" class="hy-title hy-title-link" :href="href" @click="follow">{{ label }}</a>
+      <span v-else class="hy-title">{{ label }}</span>
       <span v-for="b in p.badges" :key="b" class="hy-badge">{{ b }}</span>
       <div v-if="props.menu && blockActions.length" class="hy-menu" ref="menuEl">
         <button

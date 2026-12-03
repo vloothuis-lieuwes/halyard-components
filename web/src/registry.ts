@@ -1,9 +1,22 @@
 import { canonical } from "@sourcehaven/halyard";
 import type { Component } from "vue";
+import AvatarsBlock from "./components/AvatarsBlock.vue";
 import BlockCard from "./components/BlockCard.vue";
 import BoardLens from "./components/BoardLens.vue";
+import CalendarLens from "./components/CalendarLens.vue";
+import ChartBlock from "./components/ChartBlock.vue";
+import DashboardLens from "./components/DashboardLens.vue";
+import DiffBlock from "./components/DiffBlock.vue";
+import FlowBlock from "./components/FlowBlock.vue";
 import ItemLens from "./components/ItemLens.vue";
+import LogBlock from "./components/LogBlock.vue";
+import MenuItemBlock from "./components/MenuItemBlock.vue";
+import MenuLens from "./components/MenuLens.vue";
+import MessageBlock from "./components/MessageBlock.vue";
+import MetricBlock from "./components/MetricBlock.vue";
+import SwitchBlock from "./components/SwitchBlock.vue";
 import TableLens from "./components/TableLens.vue";
+import ThreadLens from "./components/ThreadLens.vue";
 import TimelineLens from "./components/TimelineLens.vue";
 import Unsupported from "./components/Unsupported.vue";
 import { CATALOG, T } from "./vocab";
@@ -22,6 +35,10 @@ function registry(): NonNullable<typeof built> {
       [T.timeline, TimelineLens],
       [T.item, ItemLens],
       [T.table, TableLens],
+      [T.menu, MenuLens],
+      [T.calendar, CalendarLens],
+      [T.dashboard, DashboardLens],
+      [T.thread, ThreadLens],
     ]),
     blocks: new Map<string, Component>([
       [T.entry, BlockCard],
@@ -30,15 +47,24 @@ function registry(): NonNullable<typeof built> {
       [T.row, BlockCard],
       [T.header, BlockCard],
       [T.text, BlockCard],
+      [T.menuitem, MenuItemBlock],
+      [T.switch, SwitchBlock],
+      [T.metric, MetricBlock],
+      [T.chart, ChartBlock],
+      [T.message, MessageBlock],
+      [T.diff, DiffBlock],
+      [T.log, LogBlock],
+      [T.flow, FlowBlock],
+      [T.avatars, AvatarsBlock],
     ]),
   };
   return built;
 }
 
-/** Markup kinds this client draws: each as a heading over its blocks. */
-const MARKUP: readonly string[] = [T.section, T.lane, T.group, T.part];
-/** Link kinds this client draws: each in a link list, depends also as a timeline arrow. */
-const LINKS: readonly string[] = [T.related, T.depends];
+/** Markup kinds this client draws: headings over their blocks, tabs as a tab bar, tiles as dashboard cards. */
+const MARKUP: readonly string[] = [T.section, T.lane, T.group, T.part, T.tab, T.tile];
+/** Link kinds this client draws: in a link list, depends also as a timeline arrow, download as a download control. */
+const LINKS: readonly string[] = [T.related, T.depends, T.download];
 /** Decorations this client draws: each as CSS classes, see `decor.ts`. */
 const DECORATIONS: readonly string[] = [T.surface, T.shade];
 

@@ -36,7 +36,9 @@ describe("markdown", () => {
   it("allows only safe hrefs", () => {
     expect(safeHref("https://a.test")).toBe(true);
     expect(safeHref("/item/1")).toBe(true);
-    expect(safeHref("item/a:b")).toBe(true);
+    expect(safeHref("item/a:b")).toBe(false);
+    expect(safeHref("//evil.test/x")).toBe(false);
+    expect(safeHref("mailto:a@b.test")).toBe(false);
     expect(safeHref("javascript:alert(1)")).toBe(false);
     expect(safeHref(" JAVASCRIPT:alert(1)")).toBe(false);
     expect(safeHref("data:text/html,x")).toBe(false);

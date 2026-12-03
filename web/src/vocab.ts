@@ -23,6 +23,8 @@ import {
   decodeGroupV1,
   decodeHeaderV1,
   decodeLaneV1,
+  decodeTabV1,
+  decodeTileV1,
   decodePartV1,
   decodeRowV1,
   decodeTableV1,
@@ -176,17 +178,29 @@ export interface MarkupProps {
   /** Items the user may see, or -1 when unknown. */
   count: number;
   span: Span | null;
+  /** Lane: the server's formatted summary, or "". */
+  summary: string;
+  /** Lane: drawn collapsed until the user opens it. */
+  collapsed: boolean;
 }
 
 /** Decodes the props of m against its kind. */
 export function markupProps(m: Markup): MarkupProps {
-  const out: MarkupProps = { type: canonical(m.kind), known: false, tone: "neutral", count: -1, span: null };
+  const out: MarkupProps = { type: canonical(m.kind), known: false, tone: "neutral", count: -1, span: null, summary: "", collapsed: false };
   switch (out.type) {
     case T.section:
       return { ...out, known: baseline.decodeSectionV1(m.props).ok };
     case T.lane: {
       const r = decodeLaneV1(m.props);
-      return { ...out, known: r.ok, tone: r.value.tone, count: r.value.count };
+      return { ...out, known: r.ok, tone: r.value.tone, count: r.value.count, summary: r.value.summary, collapsed: r.value.collapsed };
+    }
+    case T.tab: {
+      const r = decodeTabV1(m.props);
+      return { ...out, known: r.ok, count: r.value.count };
+    }
+    case T.tile: {
+      const r = decodeTileV1(m.props);
+      return { ...out, known: r.ok, tone: r.value.tone };
     }
     case T.group: {
       const r = decodeGroupV1(m.props);

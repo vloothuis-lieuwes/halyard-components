@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import {
+  bulkActions,
+  isBulk,
+  isQueryForm,
+  MAX_SUBJECTS,
   Resolver,
   tree,
   validate,
@@ -9,22 +13,37 @@ import {
   type Performance,
   type Problem,
 } from "@sourcehaven/halyard";
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
-import { formFor, isNavigation, PageIndex, TARGET_INPUT, viewKey, type FormRequest, type ViewContext } from "../context";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
+import { appKey, standaloneServices } from "../app";
+import { claimedActions } from "../claims";
+import {
+  formFor,
+  isNavigation,
+  PageIndex,
+  TARGET_INPUT,
+  viewKey,
+  type FormRequest,
+  type ViewContext,
+} from "../context";
 import { lensRenderer, renders } from "../registry";
-import { blockProps, effectiveLens } from "../vocab";
+import { isTabbed } from "../tabs";
+import { blockProps, decodeTabV1, effectiveLens, T } from "../vocab";
 import ActionBar from "./ActionBar.vue";
+import FilterBar from "./FilterBar.vue";
 import FormDialog from "./FormDialog.vue";
 import ListLens from "./ListLens.vue";
 import ProblemList from "./ProblemList.vue";
+import TabBar from "./TabBar.vue";
 
 /**
- * Draws one page with the lens renderer the registry has for its lens,
- * when the page's shape allows it, and otherwise as the outline.
- * `forceList` always draws the outline.
- * Navigation goes to `navigate`; submits go to `submit`, which should return
- * when the outcome is in (a {@link PageSession} does). A new `focus` object
- * selects its id, as an outcome's `focus` asks (core 7.3).
+ * Draws one page: a header with the title and the page actions, the query
+ * forms as a filter bar under it, then the lens the registry has for the
+ * page's lens when the page's shape allows it, and otherwise the outline.
+ * `forceList` always draws the outline. `bare` leaves out the header, as
+ * for the side page. `keys` binds action keys on the document.
+ * Navigation goes to `navigate`, or the app services when there are any;
+ * submits go to `submit`, which should return the outcome once it is in.
+ * A new `focus` object selects its id, as an outcome's `focus` asks.
  */
 const props = withDefaults(
   defineProps<{
@@ -36,60 +55,102 @@ const props = withDefaults(
     submit?: (action: Action, perf: Performance) => Promise<unknown>;
     navigate?: (path: string) => void;
     forceList?: boolean;
+    bare?: boolean;
+    keys?: boolean;
   }>(),
-  { problems: () => [], warnings: () => [], pending: false, focus: null, submit: undefined, navigate: undefined, forceList: false },
+  {
+    problems: () => [],
+    warnings: () => [],
+    pending: false,
+    focus: null,
+    submit: undefined,
+    navigate: undefined,
+    forceList: false,
+    bare: false,
+    keys: true,
+  },
 );
+
+const app = inject(appKey, null) ?? standaloneServices((p) => props.navigate?.(p));
 
 const invalid = computed(() => validate(props.page));
 const major = (v: string): number => Number(v.split(".")[0]);
 const newer = computed(() => major(props.page.halyard) > major(VERSION));
-const chosen = computed(() => effectiveLens(props.page, renders));
-const lens = computed(() => (props.forceList || newer.value ? "" : chosen.value.lens));
+const chosenLens = computed(() => effectiveLens(props.page, renders));
+const lens = computed(() => (props.forceList || newer.value ? "" : chosenLens.value.lens));
 const lensView = computed(() => (lens.value ? lensRenderer(lens.value) : null) ?? ListLens);
 
 const page = computed(() => props.page);
 const resolver = computed(() => new Resolver(invalid.value ? { ...props.page, blocks: [], markup: [], actions: [] } : props.page));
-const index = computed(() => new PageIndex(invalid.value ? { children: [] } : tree(props.page)));
+const fullIndex = computed(() => new PageIndex(invalid.value ? { children: [] } : tree(props.page)));
+/* A tabbed page (vocabulary 11.5): every root child is a tab; the lens draws the open tab's children. */
+const tabbed = computed(() => isTabbed(fullIndex.value.root));
+const openTab = ref("");
+const tabNodes = computed(() => (tabbed.value ? fullIndex.value.root.children : []));
+const openTabNode = computed(() => {
+  const ns = tabNodes.value;
+  return ns.find((n) => n.markup!.id === openTab.value) ?? ns.find((n) => decodeTabV1(n.markup!.props).value.open) ?? ns[0] ?? null;
+});
+const index = computed(() => (tabbed.value && openTabNode.value ? new PageIndex(openTabNode.value) : fullIndex.value));
 const selected = ref("");
 const busy = ref<string[]>([]);
+const running = ref<string[]>([]);
+const chosen = ref<string[]>([]);
 const form = ref<FormRequest | null>(null);
+const formProblems = ref<Problem[]>([]);
 const problems = computed(() => props.problems);
 const pending = computed(() => props.pending || busy.value.length > 0);
+const manyActions = computed(() => (props.page.actions ?? []).filter(isBulk));
+const chosenActions = computed(() => bulkActions(resolver.value, chosen.value));
+
+function remove(list: string[], x: string): string[] {
+  const i = list.indexOf(x);
+  return i < 0 ? list : list.filter((_, j) => j !== i);
+}
 
 async function submit(action: Action, perf: Performance): Promise<unknown> {
   if (!props.submit) return undefined;
   const subject = perf.subject ?? "";
   busy.value = [...busy.value, subject];
+  running.value = [...running.value, action.id];
   try {
     return await props.submit(action, perf);
   } finally {
-    const i = busy.value.indexOf(subject);
-    busy.value = busy.value.filter((_, j) => j !== i);
+    busy.value = remove(busy.value, subject);
+    running.value = remove(running.value, action.id);
   }
 }
 
-function execute(action: Action, perf: Performance): void {
-  if (action.submit) {
-    void submit(action, perf);
-    return;
-  }
+/** Runs an action that needs no more input. Resolves to the outcome of a submit, or null. */
+async function execute(action: Action, perf: Performance): Promise<unknown> {
+  if (action.submit) return submit(action, perf);
   const to = resolver.value.fill(action, perf.subject ?? "", perf.target ?? "");
-  if (to && action.to) props.navigate?.(to);
+  if (to && action.to) {
+    if (isQueryForm(action) && perf.values) {
+      const q = resolver.value.query(action, perf.subject ?? "", perf.target ?? "", perf.values);
+      if (q.ok) app.open(q.path, "replace");
+      return null;
+    }
+    app.open(to, "drill");
+  }
+  return null;
 }
 
 function run(action: Action, perf: Performance = {}): void {
   const inputs = formFor(action, perf, ctx);
   if (inputs) {
+    formProblems.value = [];
     form.value = { action, perf, inputs };
     return;
   }
-  execute(action, perf);
+  void execute(action, perf);
 }
 
-function confirm(values: Record<string, unknown>): void {
+const formBusy = ref(false);
+
+async function confirm(values: Record<string, unknown>): Promise<void> {
   const req = form.value;
-  form.value = null;
-  if (!req) return;
+  if (!req || formBusy.value) return;
   const perf: Performance = { ...req.perf };
   const rest = { ...values };
   if (TARGET_INPUT in rest) {
@@ -97,16 +158,61 @@ function confirm(values: Record<string, unknown>): void {
     delete rest[TARGET_INPUT];
   }
   if (Object.keys(rest).length) perf.values = rest;
-  execute(req.action, perf);
+  if (!req.action.submit) {
+    form.value = null;
+    void execute(req.action, perf);
+    return;
+  }
+  formBusy.value = true;
+  try {
+    const out = (await execute(req.action, perf)) as { outcome?: string; refused?: Problem[] } | undefined;
+    if (form.value !== req) return;
+    if (out?.outcome === "refused") formProblems.value = out.refused ?? [];
+    else if (out) form.value = null;
+  } finally {
+    formBusy.value = false;
+  }
 }
 
-const ctx: ViewContext = { page, resolver, index, problems, selected, pending, busy, form, run, submit };
+function runMany(action: Action): void {
+  const ids = chosen.value.slice(0, MAX_SUBJECTS);
+  if (!ids.length) return;
+  const perf: Performance = { subjects: ids };
+  if (action.form?.length) {
+    formProblems.value = [];
+    form.value = { action, perf, inputs: action.form.map((i) => ({ ...i })) };
+    return;
+  }
+  void submit(action, perf).then((out) => {
+    if ((out as { outcome?: string } | undefined)?.outcome === "stored") chosen.value = [];
+  });
+}
+
+const ctx: ViewContext = {
+  page,
+  resolver,
+  index,
+  problems,
+  selected,
+  pending,
+  busy,
+  form,
+  running,
+  chosen,
+  manyActions,
+  run,
+  submit,
+  open: (p) => app.open(p, "drill"),
+  href: (p) => app.href(p),
+};
 provide(viewKey, ctx);
 
 const pagePerf = computed<Performance>(() => (props.page.subject ? { subject: props.page.subject } : {}));
-const pageActions = computed(() => resolver.value.pageActions());
+const claimed = computed(() => claimedActions(lens.value, props.page));
+const allPageActions = computed(() => resolver.value.pageActions().filter((a) => !claimed.value.has(a.id)));
+const queryForms = computed(() => allPageActions.value.filter(isQueryForm));
+const toolbar = computed(() => allPageActions.value.filter((a) => !isQueryForm(a)));
 const pageWarnings = computed(() => [...(props.page.warnings ?? []), ...props.warnings]);
-const pageProblems = computed(() => props.problems);
 const titles = (id: string): string => index.value.title(id);
 
 watch(
@@ -114,15 +220,21 @@ watch(
   () => {
     selected.value = "";
     form.value = null;
+    chosen.value = [];
   },
 );
+
+/* Drop chosen ids that left the page, as an edit frame may remove rows. */
+watch(fullIndex, (idx) => {
+  if (chosen.value.some((id) => !idx.blocks.has(id))) chosen.value = chosen.value.filter((id) => idx.blocks.has(id));
+});
 
 const root = ref<HTMLElement | null>(null);
 
 watch(
   () => props.focus,
   async (f) => {
-    if (!f || !(index.value.blocks.has(f.id) || index.value.markup.has(f.id))) return;
+    if (!f || !(fullIndex.value.blocks.has(f.id) || fullIndex.value.markup.has(f.id))) return;
     selected.value = f.id;
     await nextTick();
     const sel = `[data-hy-block="${CSS.escape(f.id)}"],[data-hy-bar="${CSS.escape(f.id)}"]`;
@@ -158,15 +270,20 @@ function keyActions(): [Action, Performance][] {
 }
 
 function onKey(e: KeyboardEvent): void {
-  if (form.value || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || invalid.value) return;
+  if (!props.keys || form.value || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || invalid.value) return;
   const t = e.target as HTMLElement | null;
   const inside = !!t && (t === document.body || !!root.value?.contains(t));
-  if (!inside || t?.closest("input,textarea,select,[contenteditable]")) return;
+  if (!inside || t?.closest("input,textarea,select,[contenteditable],[role=dialog]")) return;
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     const items = focusables();
     const at = items.findIndex((el) => el.dataset["hyBlock"] === selected.value);
     const next = items[e.key === "ArrowDown" ? Math.min(items.length - 1, at + 1) : Math.max(0, at - 1)];
     next?.focus();
+    e.preventDefault();
+    return;
+  }
+  if (e.key === "Escape" && chosen.value.length) {
+    chosen.value = [];
     e.preventDefault();
     return;
   }
@@ -190,33 +307,67 @@ function onKey(e: KeyboardEvent): void {
 
 onMounted(() => document.addEventListener("keydown", onKey));
 onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
+
+defineExpose({ ctx });
 </script>
 
 <template>
-  <div ref="root" class="hy-page" :data-lens="lens || 'outline'" :data-lens-problem="chosen.problem || undefined" :aria-busy="pending">
-    <div class="hy-toolbar">
-      <h1 class="hy-page-title">{{ props.page.title }}</h1>
-      <ActionBar v-if="!invalid" :actions="pageActions" :perf="pagePerf" label="Page actions" />
-    </div>
-    <p v-if="invalid" class="hy-invalid" role="alert">
-      This page cannot be shown: <code>{{ invalid.code }}</code> ({{ invalid.id }}).
-    </p>
-    <template v-else>
-      <p v-if="newer" class="hy-notice" role="status">
-        This page uses Halyard {{ props.page.halyard }}, which is newer than this client understands. It is shown as an outline.
+  <div
+    ref="root"
+    :class="['hy-page', { 'hy-page--bare': props.bare }]"
+    :data-lens="lens || 'outline'"
+    :data-lens-problem="chosenLens.problem || undefined"
+    :aria-busy="pending"
+  >
+    <header v-if="!props.bare" class="hy-page-header">
+      <div class="hy-page-title-row hy-toolbar">
+        <h1 :class="['hy-page-title', { 'hy-visually-hidden': lens === T.item }]">{{ props.page.title }}</h1>
+        <ActionBar v-if="!invalid" class="hy-page-actions" :actions="toolbar" :perf="pagePerf" label="Page actions" />
+      </div>
+      <FilterBar v-if="!invalid && queryForms.length" :actions="queryForms" :perf="pagePerf" />
+    </header>
+    <div class="hy-page-body">
+      <p v-if="invalid" class="hy-invalid" role="alert">
+        This page cannot be shown: <code>{{ invalid.code }}</code> ({{ invalid.id }}).
       </p>
-      <ProblemList :problems="pageProblems" kind="refused" :titles="titles" />
-      <ProblemList :problems="pageWarnings" kind="warning" :titles="titles" />
-      <component :is="lensView" />
-    </template>
+      <template v-else>
+        <p v-if="newer" class="hy-notice" role="status">
+          This page uses Halyard {{ props.page.halyard }}, which is newer than this client understands. It is shown as an outline.
+        </p>
+        <ProblemList :problems="props.problems" kind="refused" :titles="titles" />
+        <ProblemList :problems="pageWarnings" kind="warning" :titles="titles" />
+        <div v-if="chosen.length" class="hy-bulk-bar" role="toolbar" aria-label="Selected items">
+          <span class="hy-bulk-count">{{ chosen.length }} selected</span>
+          <button
+            v-for="a in chosenActions"
+            :key="a.id"
+            type="button"
+            :class="['hy-act', `hy-act--${a.weight ?? 'other'}`]"
+            :data-action="a.id"
+            :disabled="running.includes(a.id)"
+            @click="runMany(a)"
+          >
+            {{ a.label }}
+          </button>
+          <button type="button" class="hy-act hy-act--ghost" @click="chosen = []">Clear</button>
+        </div>
+        <TabBar v-if="tabbed" v-model="openTab" :tabs="tabNodes" v-slot="{ node }">
+          <component :is="lensView" v-if="node === openTabNode" />
+        </TabBar>
+        <component :is="lensView" v-else />
+      </template>
+    </div>
     <FormDialog
       v-if="form"
       :key="form.action.id + (form.perf.subject ?? '')"
+      :form-id="`${props.page.path}#${form.action.id}`"
       :title="form.action.label"
       :help="form.action.help"
       :inputs="form.inputs"
       :confirm="form.action.label"
       :weight="form.action.weight"
+      :busy="formBusy"
+      :problems="formProblems"
       @confirm="confirm"
       @cancel="form = null"
     />

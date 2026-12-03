@@ -27,6 +27,7 @@ const tag = computed(() => `h${Math.min(6, Math.max(2, props.level))}`);
     <span v-if="!supported" class="hy-unsupported-type">unsupported {{ props.markup.kind }}</span>
     <span v-if="total !== null" class="hy-count" :aria-label="`${total} items`">{{ total }}</span>
     <span v-if="more" class="hy-more">+{{ more }} more</span>
+    <span v-if="mp.summary" class="hy-lane-summary">{{ mp.summary }}</span>
     <ActionBar :actions="actions" :perf="{ subject: props.markup.id }" small :label="nameOf(props.markup)" />
     <span v-for="(p, i) in problems" :key="i" class="hy-block-problem" role="alert">{{ p.detail || p.code }}</span>
   </div>

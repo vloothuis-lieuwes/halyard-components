@@ -44,8 +44,23 @@ export interface ViewContext {
   pending: ComputedRef<boolean>;
   busy: Ref<string[]>;
   form: Ref<FormRequest | null>;
+  /** Ids of the actions whose submit has no outcome yet. */
+  running: Ref<string[]>;
+  /** Block ids chosen in selection mode, for actions with `many` (design 4). */
+  chosen: Ref<string[]>;
+  /** The actions that take several subjects, or none: the page offers selection mode when there are some. */
+  manyActions: ComputedRef<Action[]>;
   run(action: Action, perf?: Performance): void;
   submit(action: Action, perf: Performance): Promise<unknown>;
+  /** Opens a path as navigation from this page. */
+  open(path: string): void;
+  /** Returns the href of a path for a real link, or undefined. */
+  href(path: string): string | undefined;
+}
+
+/** Returns the first navigation-only action of a block among actions, without a form. */
+export function firstNavigation(actions: Action[]): Action | undefined {
+  return actions.find((a) => isNavigation(a) && !(a.form?.length));
 }
 
 /** Injection key of the {@link ViewContext}. */

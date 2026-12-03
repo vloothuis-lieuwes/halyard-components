@@ -6,13 +6,19 @@ import { markupProps } from "../vocab";
 import BlockNode from "./BlockNode.vue";
 import DecorBox from "./DecorBox.vue";
 import MarkupHead from "./MarkupHead.vue";
+import TabBar from "./TabBar.vue";
+import { segments } from "../tabs";
 
 /** Draws the sections and parts of an item page. */
 const props = withDefaults(defineProps<{ nodes: TreeNode[]; depth?: number }>(), { depth: 0 });
 </script>
 
 <template>
-  <template v-for="(n, i) in props.nodes" :key="n.block?.id ?? n.markup?.id ?? i">
+  <template v-for="(seg, i) in segments(props.nodes)" :key="seg.kind === 'tabs' ? 'tabs' : (seg.node.block?.id ?? seg.node.markup?.id ?? i)">
+    <TabBar v-if="seg.kind === 'tabs'" :tabs="seg.tabs" v-slot="{ node }">
+      <ItemNodes :nodes="node.children" :depth="props.depth + 1" />
+    </TabBar>
+    <template v-else><template v-for="n in [seg.node]" :key="0">
     <DecorBox v-if="n.markup" :items="decorations('markup', n.markup.kind, n.markup.decor)">
       <section
         :class="[props.depth === 0 ? 'hy-item-section' : 'hy-item-part', `hy-tone--${markupProps(n.markup).tone}`]"
@@ -23,5 +29,6 @@ const props = withDefaults(defineProps<{ nodes: TreeNode[]; depth?: number }>(),
       </section>
     </DecorBox>
     <BlockNode v-else-if="n.block" :block="n.block" />
+    </template></template>
   </template>
 </template>
