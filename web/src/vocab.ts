@@ -6,6 +6,7 @@ import {
   clone,
   sameType,
   tree,
+  flatten,
   InvalidPage,
   type Action,
   type Block,
@@ -87,6 +88,9 @@ export const T = {
   section: "section@1",
   related: "related@1",
 } as const satisfies Record<string, (typeof names)[number] | (typeof baseline.names)[number]>;
+
+/** The lenses this vocabulary defines. */
+const LENSES: ReadonlySet<string> = new Set([T.board, T.timeline, T.item, T.table, T.menu, T.calendar, T.dashboard, T.thread]);
 
 /** Tones. Every type with a tone prop uses these values. */
 export const TONES = ["neutral", "attention", "active", "waiting", "done"] as const;
@@ -386,6 +390,22 @@ export function checkLens(page: Page): string {
     if (e instanceof InvalidPage) return e.code;
     throw e;
   }
+  const lens = canonical(page.lens ?? "");
+  const tabs = root.children.length > 0 && root.children.every((c) => isKind(c, T.tab));
+  if (tabs && LENSES.has(lens)) {
+    // Section 1, tabbed pages: each open or closed tab is checked as a whole page.
+    for (const t of root.children) {
+      const { blocks, markup } = flatten({ children: t.children });
+      const sub: Page = { ...page, blocks, markup };
+      const code = checkShape(sub, tree(sub));
+      if (code !== CHECK_OK) return code;
+    }
+    return CHECK_OK;
+  }
+  return checkShape(page, root);
+}
+
+function checkShape(page: Page, root: TreeNode): string {
   const problems: Record<string, () => ShapeCode | null> = {
     [T.board]: () => checkBoard(root),
     [T.timeline]: () => checkTimeline(page),

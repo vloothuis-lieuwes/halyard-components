@@ -209,3 +209,26 @@ describe("shape check of the rela lenses", () => {
     expect(checkLens(p)).toBe(want);
   });
 });
+
+describe("tabbed pages", () => {
+  const tabbed = (inner: object[]) => ({
+    halyard: "2.0", lens: "board@1",
+    blocks: [{ id: "c1", type: "card@1", label: "One" }, { id: "c2", type: "card@1", label: "Two" }],
+    markup: inner,
+  });
+  it("checks each tab's children with the lens", () => {
+    const page = tabbed([
+      { id: "t1", kind: "tab@1", start: "c1", end: "c1", label: "A" },
+      { id: "l1", kind: "lane@1", axis: "column", start: "c1", end: "c1", label: "Todo", parent: "t1" },
+      { id: "t2", kind: "tab@1", start: "c2", end: "c2", label: "B" },
+      { id: "l2", kind: "lane@1", axis: "column", start: "c2", end: "c2", label: "Done", parent: "t2" },
+    ]);
+    expect(checkLens(page as never)).toBe("ok");
+  });
+  it("fails when a tab breaks the lens shape", () => {
+    const page = tabbed([
+      { id: "t1", kind: "tab@1", start: "c1", end: "c2", label: "A" },
+    ]);
+    expect(checkLens(page as never)).toBe("board_shape");
+  });
+});
