@@ -277,3 +277,26 @@ describe("markdown rules", () => {
     expect(parseMarkdown("~~x~~")[0]).toMatchObject({ t: "p", children: [{ t: "del" }] });
   });
 });
+
+describe("tabbed pages", () => {
+  it("draws a tab bar and the lens over the open tab only; an empty tab asks the server to fill it", async () => {
+    const { svc, opened } = services();
+    const base = fixturePage("table.json");
+    const page: Page = {
+      ...base,
+      markup: [
+        { id: "tab:a", kind: "tab@1", label: "Open", start: "T-1", end: "T-3", props: { count: 3, open: true } },
+        { id: "tab:b", kind: "tab@1", label: "Closed", at: "T-1" },
+        ...(base.markup ?? []).map((m) => ({ ...m, parent: "tab:a" })),
+      ],
+      actions: [...(base.actions ?? []), { id: "fill", label: "Show", scope: { level: "markup", target: "tab:b" }, to: "/table?tab=b", intent: "replace" }],
+    };
+    const { w } = render(page, svc);
+    expect(w.attributes("data-lens")).toBe("table@1");
+    expect(w.findAll(".hy-tab").map((t) => t.text())).toEqual(["Closed", "Open3"]);
+    expect(w.findAll("tr.hy-row")).toHaveLength(3);
+    await w.find('[data-tab="tab:b"]').trigger("click");
+    await flushPromises();
+    expect(opened).toEqual([{ path: "/table?tab=b", mode: "replace" }]);
+  });
+});

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   bulkActions,
+  flatten,
   isBulk,
   isQueryForm,
   MAX_SUBJECTS,
@@ -83,7 +84,13 @@ const chosenLens = computed(() => effectiveLens(props.page, renders));
 const lens = computed(() => (props.forceList || newer.value ? "" : chosenLens.value.lens));
 const lensView = computed(() => (lens.value ? lensRenderer(lens.value) : null) ?? ListLens);
 
-const page = computed(() => props.page);
+/* On a tabbed page the lens sees the open tab's children as if they were the whole page (vocabulary 1). */
+const page = computed<Page>(() => {
+  const n = tabbed.value ? openTabNode.value : null;
+  if (!n) return props.page;
+  const { blocks, markup } = flatten({ children: n.children });
+  return { ...props.page, blocks, markup };
+});
 const resolver = computed(() => new Resolver(invalid.value ? { ...props.page, blocks: [], markup: [], actions: [] } : props.page));
 const fullIndex = computed(() => new PageIndex(invalid.value ? { children: [] } : tree(props.page)));
 /* A tabbed page (vocabulary 11.5): every root child is a tab; the lens draws the open tab's children. */
@@ -94,7 +101,14 @@ const openTabNode = computed(() => {
   const ns = tabNodes.value;
   return ns.find((n) => n.markup!.id === openTab.value) ?? ns.find((n) => decodeTabV1(n.markup!.props).value.open) ?? ns[0] ?? null;
 });
-const index = computed(() => (tabbed.value && openTabNode.value ? new PageIndex(openTabNode.value) : fullIndex.value));
+const index = computed(() => (tabbed.value && openTabNode.value ? new PageIndex({ children: openTabNode.value.children }) : fullIndex.value));
+/* Opening an empty tab runs its navigation action, so the server can fill it. */
+watch(openTab, (id) => {
+  const n = tabNodes.value.find((t) => t.markup!.id === id);
+  if (!n || n.children.length) return;
+  const a = resolver.value.markupActions(id).find((x) => isNavigation(x) && !x.form?.length);
+  if (a) run(a, { subject: id });
+});
 const selected = ref("");
 const busy = ref<string[]>([]);
 const running = ref<string[]>([]);
@@ -134,7 +148,7 @@ async function execute(action: Action, perf: Performance): Promise<unknown> {
       if (q.ok) app.open(q.path, "replace");
       return null;
     }
-    app.open(to, "drill");
+    app.open(to, action.intent === "replace" ? "replace" : "drill");
   }
   return null;
 }
