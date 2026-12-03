@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import { propFields, propText, propTitle, type Block } from "@sourcehaven/halyard";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { problemsAbout, useView } from "../context";
+import { MarkdownView } from "../markdown";
+import { badges, key, markdown, tone } from "../vocab";
+import ActionBar from "./ActionBar.vue";
+
+/** Draws one block with its tone, badges, fields, text and actions. `menu` puts block actions behind a menu button. */
+const props = withDefaults(defineProps<{ block: Block; menu?: boolean; showText?: boolean }>(), {
+  menu: false,
+  showText: true,
+});
+const view = useView();
+const open = ref(false);
+
+const p = computed(() => props.block.props);
+const fields = computed(() => propFields(p.value).filter((f) => f.value !== "" || f.field));
+const blockActions = computed(() => view.resolver.value.blockActions(props.block.id));
+const fieldActions = (field: string | undefined) => (field ? view.resolver.value.fieldActions(props.block.id, field) : []);
+const problems = computed(() => {
+  const shown = new Set(fields.value.map((f) => f.field).filter(Boolean));
+  return view.problems.value.filter((pr) => {
+    if (pr.subject !== props.block.id) return false;
+    const field = pr.path?.startsWith("/fields/") ? pr.path.slice(8) : "";
+    return !field || !shown.has(field);
+  });
+});
+const fieldProblems = (field: string | undefined) => (field ? problemsAbout(view.problems.value, props.block.id, field) : []);
+const selected = computed(() => view.selected.value === props.block.id);
+const perf = computed(() => ({ subject: props.block.id }));
+
+const menuEl = ref<HTMLElement | null>(null);
+
+function outside(e: PointerEvent): void {
+  if (!menuEl.value?.contains(e.target as Node)) open.value = false;
+}
+
+watch(open, (on) => {
+  if (on) document.addEventListener("pointerdown", outside);
+  else document.removeEventListener("pointerdown", outside);
+});
+onBeforeUnmount(() => document.removeEventListener("pointerdown", outside));
+</script>
+
+<template>
+  <article
+    :class="['hy-block', `hy-block--${props.block.type}`, `hy-tone--${tone(p)}`, { 'hy-selected': selected, 'hy-has-problem': problems.length }]"
+    tabindex="0"
+    :data-hy-block="props.block.id"
+    :aria-label="propTitle(p) || props.block.id"
+    @focus="view.selected.value = props.block.id"
+    @click="($event.currentTarget as HTMLElement).focus()"
+  >
+    <header class="hy-block-head">
+      <span class="hy-tone-dot" aria-hidden="true" />
+      <span v-if="key(p)" class="hy-key">{{ key(p) }}</span>
+      <span class="hy-title">{{ propTitle(p) || props.block.id }}</span>
+      <span v-for="b in badges(p)" :key="b" class="hy-badge">{{ b }}</span>
+      <div v-if="props.menu && blockActions.length" class="hy-menu" ref="menuEl">
+        <button
+          type="button"
+          class="hy-menu-button"
+          :aria-expanded="open"
+          aria-haspopup="true"
+          :aria-label="`Actions for ${propTitle(p) || props.block.id}`"
+          @click.stop="open = !open"
+          @keydown.esc.stop="open = false"
+        >
+          ⋯
+        </button>
+        <div v-if="open" class="hy-menu-list" @click="open = false" @keydown.esc.stop="open = false">
+          <ActionBar :actions="blockActions" :perf="perf" small />
+        </div>
+      </div>
+    </header>
+    <dl v-if="fields.length" class="hy-fields">
+      <div
+        v-for="f in fields"
+        :key="f.field || f.label"
+        :class="['hy-field', { 'hy-has-problem': fieldProblems(f.field).length }]"
+        :data-field="f.field"
+      >
+        <dt>{{ f.label }}</dt>
+        <dd>
+          <span class="hy-field-value">{{ f.value }}</span>
+          <ActionBar :actions="fieldActions(f.field)" :perf="{ subject: props.block.id, field: f.field }" small :label="f.label" />
+          <span v-for="(fp, i) in fieldProblems(f.field)" :key="i" class="hy-field-problem" role="alert">{{ fp.detail || fp.code }}</span>
+        </dd>
+      </div>
+    </dl>
+    <template v-if="props.showText">
+      <MarkdownView v-if="markdown(p)" :source="markdown(p)" />
+      <p v-else-if="propText(p)" class="hy-text">{{ propText(p) }}</p>
+    </template>
+    <p v-for="(bp, i) in problems" :key="i" class="hy-block-problem" role="alert">{{ bp.detail || bp.code }}</p>
+    <ActionBar v-if="!props.menu" :actions="blockActions" :perf="perf" small />
+  </article>
+</template>
