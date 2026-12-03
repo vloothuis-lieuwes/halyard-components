@@ -1,0 +1,412 @@
+package tuilens
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/tui"
+
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
+)
+
+// Limits from vocabulary section 13; more is cut.
+const (
+	maxSeries  = 32
+	maxPoints  = 1000
+	maxNodes   = 500
+	maxEdges   = 2000
+	maxHunks   = 2000
+	maxLines   = 1000
+	maxPeople  = 50
+	maxOptions = 50
+	maxFields  = 50
+)
+
+// icons maps the icon names of vocabulary section 10 to symbols.
+var icons = map[string]string{
+	"archive": "▤", "bell": "♪", "board": "▥", "bug": "✱", "calendar": "▦",
+	"chart": "▁", "clock": "◷", "dashboard": "◫", "document": "▢", "flow": "⇉",
+	"folder": "▭", "home": "⌂", "inbox": "▣", "link": "⛓", "list": "≡",
+	"lock": "⚿", "plus": "+", "search": "⌕", "settings": "⚙", "star": "★",
+	"table": "▦", "tag": "#", "timeline": "═", "trash": "✗", "user": "☺",
+	"users": "☻",
+}
+
+func icon(name string) string {
+	if s, ok := icons[name]; ok {
+		return s
+	}
+	return " "
+}
+
+// headLine is "● KEY label  badges" for card-like blocks.
+func headLine(label, key, tone string, badges []string) string {
+	s := toneDot(tone) + " "
+	if key != "" {
+		s += stKey.Render(one(key)) + " "
+	}
+	s += stBold.Render(label)
+	for i, b := range badges {
+		if i == 8 {
+			break
+		}
+		s += " " + stDim.Render("["+one(b)+"]")
+	}
+	return s
+}
+
+// fieldsLine joins the fields that have a value.
+func fieldsLine(fs []baseline.Field, labels bool) string {
+	var parts []string
+	for i, f := range fs {
+		if i == maxFields {
+			break
+		}
+		if f.Value == "" {
+			continue
+		}
+		if labels {
+			parts = append(parts, stDim.Render(one(f.Label)+": ")+one(f.Value))
+		} else {
+			parts = append(parts, one(f.Value))
+		}
+	}
+	return strings.Join(parts, stDim.Render(" · "))
+}
+
+func cardLike(label, key, tone string, badges []string, fs []baseline.Field, text string, width int) string {
+	lines := []string{headLine(label, key, tone, badges)}
+	if f := fieldsLine(fs, true); f != "" {
+		lines = append(lines, "  "+f)
+	}
+	if text != "" {
+		lines = append(lines, "  "+stDim.Render(one(text)))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func viewCard(it tui.Item[vocab.CardV1]) string {
+	p := it.Props
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width)
+}
+
+func viewRow(it tui.Item[vocab.RowV1]) string {
+	p := it.Props
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width)
+}
+
+func viewHeader(it tui.Item[vocab.HeaderV1]) string {
+	p := it.Props
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width)
+}
+
+func viewBar(it tui.Item[vocab.BarV1]) string {
+	p := it.Props
+	s := cardLike(it.Block.Name(), p.Key, p.Tone, nil, p.Fields, p.Text, it.Width)
+	return s + "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
+}
+
+func viewText(it tui.Item[vocab.TextV1]) string {
+	if it.Props.Markdown != "" {
+		return strings.Join(markdown(it.Props.Markdown, it.Width), "\n")
+	}
+	return tui.Clip(it.Props.Text, 16<<10)
+}
+
+func viewMenuitem(it tui.Item[vocab.MenuitemV1]) string {
+	return menuLine(it.Block.Name(), it.Props, it.Width, false)
+}
+
+// menuLine draws a sidebar entry: icon, label, then the badge at the end.
+func menuLine(label string, p vocab.MenuitemV1, width int, current bool) string {
+	badge := ""
+	if p.Badge >= 0 {
+		badge = toneColor(p.Tone).Render(fmt.Sprint(p.Badge))
+	}
+	left := icon(p.Icon) + " " + label
+	if current {
+		left = stCurrent.Render(left)
+	}
+	bw := len(fmt.Sprint(p.Badge))
+	if badge == "" {
+		bw = 0
+	}
+	return fit(left, max(1, width-bw-1)) + " " + badge
+}
+
+func viewSwitch(it tui.Item[vocab.SwitchV1]) string {
+	return switchLine(it.Block.Name(), it.Props)
+}
+
+func switchLine(label string, p vocab.SwitchV1) string {
+	cur := label
+	if p.Selected >= 0 && int(p.Selected) < len(p.Options) && p.Selected < maxOptions {
+		cur = one(p.Options[p.Selected].Label)
+	}
+	return stDim.Render("◂ ") + stBold.Render(cur) + stDim.Render(" ▸")
+}
+
+func viewMetric(it tui.Item[vocab.MetricV1]) string {
+	p := it.Props
+	c := toneColor(p.Tone)
+	s := c.Bold(true).Render(one(p.Value))
+	if p.Unit != "" {
+		s += " " + stDim.Render(one(p.Unit))
+	}
+	if p.Delta != "" {
+		s += "  " + c.Render(one(p.Delta))
+	}
+	return stDim.Render(it.Block.Name()) + "\n" + s
+}
+
+func viewMessage(it tui.Item[vocab.MessageV1]) string {
+	return strings.Join(messageLines(it.Block.Name(), it.Props, it.Width), "\n")
+}
+
+func messageLines(label string, p vocab.MessageV1, width int) []string {
+	author := one(p.Author)
+	if author == "" {
+		author = label
+	}
+	head := toneColor(p.Tone).Bold(true).Render(author) + stDim.Render("  "+one(p.At))
+	if p.Edited {
+		head += stDim.Render(" (edited)")
+	}
+	lines := []string{head}
+	var body []string
+	if p.Markdown != "" {
+		body = markdown(p.Markdown, width-2)
+	} else {
+		body = wrap(tui.Clip(p.Text, 16<<10), width-2, "")
+	}
+	for _, l := range body {
+		lines = append(lines, "  "+l)
+	}
+	var chips []string
+	for i, r := range p.Reactions {
+		if i == 20 {
+			break
+		}
+		c := one(r.Label) + " " + fmt.Sprint(r.Count)
+		if r.Mine {
+			chips = append(chips, stMarked.Render("("+c+")"))
+		} else {
+			chips = append(chips, stDim.Render("("+c+")"))
+		}
+	}
+	if len(chips) > 0 {
+		lines = append(lines, "  "+strings.Join(chips, " "))
+	}
+	return lines
+}
+
+func viewDiff(it tui.Item[vocab.DiffV1]) string {
+	return strings.Join(diffLines(it.Props, it.Width), "\n")
+}
+
+// diffLines draws hunks as lines: + for inserted, - for deleted text,
+// marked by underline and strike-through as well as colour.
+func diffLines(p vocab.DiffV1, width int) []string {
+	var out []string
+	for i, h := range p.Hunks {
+		if i == maxHunks {
+			out = append(out, stDim.Render("… the change is cut here"))
+			break
+		}
+		text := strings.TrimSuffix(tui.Clip(h.Text, 16<<10), "\n")
+		for _, l := range strings.Split(text, "\n") {
+			switch h.Op {
+			case vocab.HunkOpInsert:
+				out = append(out, stAdd.Render(cut("+ "+l, width)))
+			case vocab.HunkOpDelete:
+				out = append(out, stDel.Render(cut("- "+l, width)))
+			default:
+				out = append(out, stDim.Render(cut("  "+l, width)))
+			}
+		}
+		if len(out) > 4000 {
+			out = append(out, stDim.Render("… the change is cut here"))
+			break
+		}
+	}
+	return out
+}
+
+func viewLog(it tui.Item[vocab.LogV1]) string {
+	return strings.Join(logLines(it.Block.Name(), it.Props, it.Width), "\n")
+}
+
+func logLines(label string, p vocab.LogV1, width int) []string {
+	head := toneDot(p.Tone) + " " + stBold.Render(label)
+	if !p.Done {
+		head += stDim.Render("  running…")
+	}
+	out := []string{head}
+	if p.Dropped > 0 {
+		out = append(out, stDim.Render(fmt.Sprintf("  … %d earlier lines", p.Dropped)))
+	}
+	lines := p.Lines
+	if len(lines) > maxLines {
+		lines = lines[len(lines)-maxLines:]
+	}
+	for _, l := range lines {
+		out = append(out, stCode.Render(cut("  "+one(l), width)))
+	}
+	return out
+}
+
+func viewAvatars(it tui.Item[vocab.AvatarsV1]) string {
+	return avatarsLine(it.Props, it.Width)
+}
+
+func avatarsLine(p vocab.AvatarsV1, width int) string {
+	var parts []string
+	for i, pp := range p.People {
+		if i == maxPeople {
+			break
+		}
+		n := one(pp.Name)
+		if pp.Agent {
+			n = "⚙ " + n
+		}
+		parts = append(parts, stKey.Render(initials(pp.Name))+" "+n)
+	}
+	s := strings.Join(parts, stDim.Render(" · "))
+	if w := width; w > 0 && len(parts) > 0 {
+		s = cut(s, w)
+	}
+	return s
+}
+
+func initials(name string) string {
+	var out []rune
+	for _, f := range strings.Fields(one(name)) {
+		out = append(out, []rune(f)[0])
+		if len(out) == 2 {
+			break
+		}
+	}
+	return "(" + strings.ToUpper(string(out)) + ")"
+}
+
+func viewFlow(it tui.Item[vocab.FlowV1]) string {
+	return strings.Join(flowLines(it.Props, it.Width), "\n")
+}
+
+// flowLines draws a flow as a weighted edge list in page order: each edge
+// with a bar scaled to the largest value. Edges whose ends are not nodes,
+// or with a value of 0 or less, are left out.
+func flowLines(p vocab.FlowV1, width int) []string {
+	names := map[string]string{}
+	for i, n := range p.Nodes {
+		if i == maxNodes {
+			break
+		}
+		names[n.Id] = one(n.Label)
+		if names[n.Id] == "" {
+			names[n.Id] = one(n.Id)
+		}
+	}
+	type edge struct {
+		from, to string
+		v        float64
+	}
+	var es []edge
+	most := 0.0
+	for i, e := range p.Edges {
+		if i == maxEdges {
+			break
+		}
+		f, ok1 := names[e.From]
+		t, ok2 := names[e.To]
+		if !ok1 || !ok2 || e.Value <= 0 {
+			continue
+		}
+		es = append(es, edge{f, t, e.Value})
+		most = max(most, e.Value)
+	}
+	lw := 0
+	for _, e := range es {
+		lw = max(lw, len([]rune(e.from))+len([]rune(e.to))+3)
+	}
+	lw = min(lw, width/2)
+	bw := max(5, width-lw-12)
+	var out []string
+	for _, e := range es {
+		out = append(out, fit(e.from+" → "+e.to, lw)+" "+bar(e.v, most, bw)+" "+stDim.Render(num(e.v)))
+	}
+	return out
+}
+
+// num formats a number briefly.
+func num(v float64) string {
+	if v == float64(int64(v)) {
+		return fmt.Sprint(int64(v))
+	}
+	return fmt.Sprintf("%.2f", v)
+}
+
+// bar is a horizontal bar of v out of most in width cells, with eighths.
+func bar(v, most float64, width int) string {
+	if most <= 0 || v <= 0 {
+		return strings.Repeat(" ", width)
+	}
+	eighths := int(v / most * float64(width*8))
+	full, part := eighths/8, eighths%8
+	s := strings.Repeat("█", full)
+	if part > 0 && full < width {
+		s += string([]rune(" ▏▎▍▌▋▊▉")[part])
+	}
+	return fit(s, width)
+}
+
+func markupTitle(it tui.MarkupItem, count int64, tone string) string {
+	s := stHead.Render(it.Markup.Name())
+	if count >= 0 {
+		s += stDim.Render(fmt.Sprintf(" (%d)", count))
+	}
+	if tone != "" && tone != vocab.ToneNeutral {
+		s = toneDot(tone) + " " + s
+	}
+	return s
+}
+
+func viewLane(it tui.MarkupItem) string {
+	p, _, _ := vocab.DecodeLaneV1(it.Markup.Props)
+	s := markupTitle(it, p.Count, p.Tone)
+	if p.Summary != "" {
+		s += "  " + stDim.Render(one(p.Summary))
+	}
+	return s
+}
+
+func viewGroup(it tui.MarkupItem) string {
+	p, _, _ := vocab.DecodeGroupV1(it.Markup.Props)
+	return markupTitle(it, p.Count, p.Tone)
+}
+
+func viewPart(it tui.MarkupItem) string { return stBold.Render(it.Markup.Name()) }
+
+func viewTab(it tui.MarkupItem) string {
+	p, _, _ := vocab.DecodeTabV1(it.Markup.Props)
+	return "▸ " + markupTitle(it, p.Count, "")
+}
+
+func viewTile(it tui.MarkupItem) string {
+	p, _, _ := vocab.DecodeTileV1(it.Markup.Props)
+	return markupTitle(it, -1, p.Tone)
+}
+
+func viewDepends(it tui.LinkItem) string {
+	return stDim.Render("depends: ") + it.From + " → " + it.To
+}
+
+func viewDownload(it tui.LinkItem) string {
+	p, _, _ := vocab.DecodeDownloadV1(it.Link.Props)
+	name := one(p.Name)
+	if name == "" {
+		name = it.To
+	}
+	return "⤓ " + name + stDim.Render(" ("+it.From+")")
+}

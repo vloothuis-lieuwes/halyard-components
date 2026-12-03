@@ -1,0 +1,74 @@
+// Command rela-tui is the Halyard terminal client with every lens and type
+// of the halyard-components vocabulary. It works with any Halyard server
+// that uses this vocabulary, such as rela-halyard.
+//
+//	rela-tui -server http://127.0.0.1:8106/api/halyard
+//
+// A bearer token, when the server needs one, is read from HALYARD_TOKEN.
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"os"
+	"os/signal"
+
+	"github.com/vloothuis-lieuwes/halyard/go/tui"
+
+	"github.com/vloothuis-lieuwes/halyard-components/go/tuilens"
+)
+
+func main() {
+	server := flag.String("server", "http://127.0.0.1:8106/api/halyard", "base URL of the Halyard binding")
+	insecure := flag.Bool("insecure", false, "allow plain http to a host that is not loopback")
+	logPath := flag.String("log", "", "write type names of unsupported types to this file")
+	flag.Parse()
+
+	r := tui.NewRenderers()
+	tuilens.Register(r)
+	if *logPath != "" {
+		f, err := os.OpenFile(*logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "rela-tui:", err)
+			os.Exit(1)
+		}
+		defer f.Close()
+		r.SetLogger(slog.New(slog.NewTextHandler(f, nil)))
+	}
+	hc := tui.HTTPClient()
+	if u, err := url.Parse(*server); err == nil && u.Host != "" {
+		// Servers that guard against cross-site requests check Origin; a
+		// terminal client is its own origin's client.
+		hc.Transport = originTransport{next: hc.Transport, origin: u.Scheme + "://" + u.Host}
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	err := tui.Run(ctx, tui.Config{
+		Server:    *server,
+		Token:     os.Getenv("HALYARD_TOKEN"),
+		Renderers: r,
+		Insecure:  *insecure,
+		HTTP:      hc,
+	})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "rela-tui:", err)
+		os.Exit(1)
+	}
+}
+
+type originTransport struct {
+	next   http.RoundTripper
+	origin string
+}
+
+func (t originTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.Header.Get("Origin") == "" {
+		req = req.Clone(req.Context())
+		req.Header.Set("Origin", t.origin)
+	}
+	return t.next.RoundTrip(req)
+}
