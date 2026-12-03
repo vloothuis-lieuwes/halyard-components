@@ -1,0 +1,45 @@
+{
+  "name": "item",
+  "check": "ok",
+  "outline": "- Fix login\n  Status: ready\n  Priority: high\n# About\n  - Description\n    > Users cannot log in.\n# Related\n  # Depends on\n    - Write docs\n      Status: done\n  # Blocks\n",
+  "page": {
+    "halyard": "1.0",
+    "path": "/item/T-1",
+    "title": "T-1",
+    "subject": "T-1",
+    "position": "p9",
+    "uses": [{"name": "halyard-components", "version": "1.0"}],
+    "lens": "item",
+    "blocks": [
+      {"id": "header", "type": "header", "class": "h", "v": {"status": "s1", "priority": "p1"},
+       "props": {"title": "Fix login", "key": "T-1", "tone": "waiting", "badges": ["bug"],
+                 "fields": [{"field": "status", "label": "Status", "value": "ready"},
+                            {"field": "priority", "label": "Priority", "value": "high"}]}},
+      {"id": "desc", "type": "text",
+       "props": {"title": "Description", "text": "Users cannot log in.", "markdown": "Users **cannot** log in."}},
+      {"id": "dep:T-2", "type": "row", "props": {"title": "Write docs", "key": "T-2", "tone": "done",
+                                               "fields": [{"label": "Status", "value": "done"}]}}
+    ],
+    "markup": [
+      {"id": "sec:about", "kind": "section", "start": "desc", "end": "desc", "props": {"title": "About"}},
+      {"id": "sec:related", "kind": "section", "start": "dep:T-2", "end": "dep:T-2", "props": {"title": "Related"}},
+      {"id": "part:deps", "kind": "part", "parent": "sec:related", "start": "dep:T-2", "end": "dep:T-2", "props": {"title": "Depends on"}},
+      {"id": "part:blocks", "kind": "part", "parent": "sec:related", "props": {"title": "Blocks"}}
+    ],
+    "actions": [
+      {"id": "board", "label": "Board", "scope": {"level": "page"}, "key": "b", "to": "/board"},
+      {"id": "wontdo", "label": "Won't do", "weight": "decline", "scope": {"level": "page"}, "submit": true,
+       "form": [{"name": "note", "label": "Why not?", "type": "longtext", "required": true}]},
+      {"id": "start", "label": "Start", "weight": "main", "key": "1", "scope": {"level": "block", "target": "header"},
+       "touches": ["status"], "submit": true},
+      {"id": "priority", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": "header"},
+       "touches": ["priority"], "optimistic": "set", "submit": true,
+       "form": [{"name": "value", "label": "Priority", "type": "choice", "value": "high",
+                 "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]},
+      {"id": "adddep", "label": "Add dependant", "key": "a", "scope": {"level": "markup", "target": "part:blocks"}, "submit": true,
+       "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
+      {"id": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "row"}}, "to": "/item/{props.key}"}
+    ],
+    "classes": {"h": {"actions": ["start"], "edit": ["priority"]}}
+  }
+}

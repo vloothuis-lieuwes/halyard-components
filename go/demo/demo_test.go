@@ -1,0 +1,315 @@
+package demo_test
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	halyard "github.com/sourcehaven-bv/halyard/go"
+	"github.com/sourcehaven-bv/halyard/go/client"
+	"github.com/sourcehaven-bv/halyard/go/server"
+
+	"github.com/sourcehaven-bv/halyard-components/go/demo"
+	"github.com/sourcehaven-bv/halyard-components/go/vocab"
+)
+
+func start(t *testing.T) (*client.Client, *demo.Server, string) {
+	t.Helper()
+	s, err := demo.New(&server.Hub{}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := demo.Handler(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(h)
+	t.Cleanup(srv.Close)
+	c, err := client.New(srv.URL, srv.Client(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c, s, srv.URL
+}
+
+func ctx(t *testing.T) context.Context {
+	t.Helper()
+	c, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	t.Cleanup(cancel)
+	return c
+}
+
+func TestNewRejectsNil(t *testing.T) {
+	if _, err := demo.New(nil, 1); err == nil {
+		t.Error("nil hub accepted")
+	}
+	if _, err := demo.Handler(nil); err == nil {
+		t.Error("nil server accepted")
+	}
+}
+
+func TestPagesHaveTheirLensShape(t *testing.T) {
+	c, _, _ := start(t)
+	cases := []struct{ path, lens string }{
+		{"/board", vocab.LensBoard},
+		{"/board?swim=priority", vocab.LensBoard},
+		{"/board?limit=5", vocab.LensBoard},
+		{"/timeline", vocab.LensTimeline},
+		{"/table", vocab.LensTable},
+		{"/item/TKT-0K5YH", vocab.LensItem},
+	}
+	for _, tc := range cases {
+		t.Run(tc.path, func(t *testing.T) {
+			p, err := c.Page(ctx(t), tc.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := halyard.Validate(p); err != nil {
+				t.Fatal(err)
+			}
+			if lens, code := vocab.EffectiveLens(p); lens != tc.lens {
+				t.Fatalf("lens %q (%s)", lens, code)
+			}
+			if _, err := halyard.Outline(p); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+	if _, err := c.Page(ctx(t), "/item/NOPE"); err == nil {
+		t.Error("want 404")
+	}
+}
+
+func TestBoardLimitCounts(t *testing.T) {
+	c, _, _ := start(t)
+	p, err := c.Page(ctx(t), "/board?limit=5")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, _ := halyard.NewResolver(p)
+	for _, n := range r.Root().Children {
+		cnt, _ := vocab.Count(n.Markup.Props)
+		if len(n.Children) > 5 || cnt < len(n.Children) {
+			t.Errorf("%s: %d cards, count %d", n.Markup.ID, len(n.Children), cnt)
+		}
+	}
+	if len(r.MarkupActions("lane:backlog")) == 0 || !slices.ContainsFunc(r.MarkupActions("lane:backlog"),
+		func(a *halyard.Action) bool { return a.ID == "more" }) {
+		t.Error("no more action on a truncated board")
+	}
+}
+
+func card(t *testing.T, p *halyard.Page, status string) (*halyard.Block, *halyard.Resolver) {
+	t.Helper()
+	r, err := halyard.NewResolver(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, _ := r.Root().Find("lane:" + status)
+	if n == nil || len(n.Children) == 0 {
+		t.Fatalf("no card in %s", status)
+	}
+	return n.Children[0].Block, r
+}
+
+func TestDropStaleAndFrame(t *testing.T) {
+	c, _, _ := start(t)
+	cx := ctx(t)
+	p, err := c.Page(cx, "/board")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, r := card(t, p, "ready")
+	targets := r.DropTargets("move", b.ID)
+	if !slices.Contains(targets, "lane:planning") {
+		t.Fatalf("targets %v", targets)
+	}
+
+	frames := make(chan *halyard.Frame, 8)
+	sctx, stop := context.WithCancel(cx)
+	defer stop()
+	go func() {
+		_ = c.Stream(sctx, "/board", p.Position, func(f *halyard.Frame) error { frames <- f; return nil })
+	}()
+	time.Sleep(100 * time.Millisecond)
+
+	a := r.DropAction(b.ID, "lane:planning")
+	drop := &halyard.Submit{Path: p.Path, Position: p.Position, Action: a.ID, Subject: b.ID, Target: "lane:planning",
+		Preconditions: r.Preconditions(a, b.ID)}
+	out, err := c.Submit(cx, drop)
+	if err != nil || out.Outcome != halyard.Stored || out.Frame == nil {
+		t.Fatalf("drop: %v %+v", err, out)
+	}
+	np, err := halyard.ApplyFrame(p, out.Frame)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nr, _ := halyard.NewResolver(np)
+	if lane, _ := nr.Root().Find("lane:planning"); lane == nil || !slices.ContainsFunc(lane.Children,
+		func(n *halyard.Node) bool { return n.Block != nil && n.Block.ID == b.ID }) {
+		t.Fatal("card not in planning after drop")
+	}
+
+	select {
+	case f := <-frames:
+		got, err := halyard.ApplyFrame(p, f)
+		if err != nil {
+			t.Fatalf("apply stream frame: %v", err)
+		}
+		if got.Position != np.Position {
+			t.Errorf("stream frame position %s, outcome %s", got.Position, np.Position)
+		}
+	case <-cx.Done():
+		t.Fatal("no stream frame after the drop")
+	}
+
+	drop.Target = "lane:ready"
+	out, err = c.Submit(cx, drop)
+	if err != nil || out.Outcome != halyard.Refused || out.Refused[0].Code != halyard.CodeStale {
+		t.Fatalf("want stale, got %v %+v", err, out)
+	}
+	if out.Refused[0].Path != "/fields/status" || out.Frame == nil || out.Frame.Page == nil {
+		t.Errorf("stale refusal %+v", out)
+	}
+}
+
+func TestFieldStaleOnItemPage(t *testing.T) {
+	c, _, _ := start(t)
+	cx := ctx(t)
+	p, err := c.Page(cx, "/item/TKT-0K5YH")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, _ := halyard.NewResolver(p)
+	acts := r.FieldActions("header", "priority")
+	if len(acts) != 1 {
+		t.Fatalf("field actions %v", acts)
+	}
+	set := func(v string) *halyard.Outcome {
+		out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Position: p.Position, Action: acts[0].ID, Subject: "header",
+			Field: "priority", Values: map[string]any{"value": v}, Preconditions: r.Preconditions(acts[0], "header")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	if out := set("high"); out.Outcome != halyard.Stored {
+		t.Fatalf("first set %+v", out)
+	}
+	if out := set("low"); out.Outcome != halyard.Refused || out.Refused[0].Code != halyard.CodeStale {
+		t.Fatalf("second set from the old page: %+v", out)
+	}
+}
+
+func TestXLMustBeSplitBeforeReview(t *testing.T) {
+	c, _, _ := start(t)
+	cx := ctx(t)
+	p, _ := c.Page(cx, "/item/TKT-0MMJ6D1")
+	r, _ := halyard.NewResolver(p)
+	ea := r.FieldActions("header", "effort")[0]
+	if out, _ := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: ea.ID, Subject: "header", Field: "effort",
+		Values: map[string]any{"value": "xl"}}); out.Outcome != halyard.Stored {
+		t.Fatalf("effort %+v", out)
+	}
+	p, _ = c.Page(cx, p.Path)
+	r, _ = halyard.NewResolver(p)
+	if !slices.ContainsFunc(r.BlockActions("header"), func(a *halyard.Action) bool { return a.ID == "to:review" }) {
+		t.Fatal("review not offered")
+	}
+	out, _ := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "to:review", Subject: "header",
+		Preconditions: map[string]string{"status": p.Blocks[0].V["status"]}})
+	if out.Outcome != halyard.Refused || !strings.Contains(out.Refused[0].Detail, "split") {
+		t.Fatalf("want split refusal, got %+v", out)
+	}
+	out, _ = c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "to:done", Subject: "header"})
+	if out.Outcome != halyard.Refused || out.Refused[0].Code != halyard.CodeUnknownAction {
+		t.Fatalf("class should fail closed: %+v", out)
+	}
+}
+
+func TestRescheduleCascades(t *testing.T) {
+	c, _, _ := start(t)
+	cx := ctx(t)
+	p, _ := c.Page(cx, "/timeline")
+	r, _ := halyard.NewResolver(p)
+	var from, to *halyard.Block
+	for _, l := range p.Links {
+		f, _ := r.Root().Find(l.From)
+		g, _ := r.Root().Find(l.To)
+		if f.Block.Class == g.Block.Class && f.Block.Class != "" && slices.Contains(p.Classes[f.Block.Class].Actions, "reschedule") {
+			from, to = f.Block, g.Block
+			break
+		}
+	}
+	if from == nil {
+		t.Fatal("no open dependency pair")
+	}
+	fs, _ := vocab.BlockSpan(from)
+	ts, _ := vocab.BlockSpan(to)
+	shift := ts.Start.Sub(fs.Start) + 24*time.Hour
+	out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "reschedule", Subject: from.ID,
+		Values:        map[string]any{"start": fs.Start.Add(shift).Format(time.DateOnly), "end": fs.End.Add(shift).Format(time.DateOnly)},
+		Preconditions: r.Preconditions(&halyard.Action{Touches: []string{"start", "end"}}, from.ID)})
+	if err != nil || out.Outcome != halyard.Stored || len(out.Warnings) == 0 || out.Warnings[0].Code != "cascade" {
+		t.Fatalf("reschedule %v %+v", err, out)
+	}
+	np, _ := halyard.ApplyFrame(p, out.Frame)
+	nr, _ := halyard.NewResolver(np)
+	nf, _ := nr.Root().Find(from.ID)
+	nt, _ := nr.Root().Find(to.ID)
+	a, _ := vocab.BlockSpan(nf.Block)
+	b, _ := vocab.BlockSpan(nt.Block)
+	if !b.Start.After(a.End) {
+		t.Errorf("dependant %s starts %s, before %s ends %s", to.ID, b.Start, from.ID, a.End)
+	}
+	out, _ = c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "reschedule", Subject: to.ID,
+		Values: map[string]any{"start": a.End.Format(time.DateOnly), "end": a.End.AddDate(0, 0, 3).Format(time.DateOnly)}})
+	if out.Outcome != halyard.Refused || out.Refused[0].Code != halyard.CodeConflict {
+		t.Errorf("start before dependency ends: %+v", out)
+	}
+}
+
+func TestChaosWakesStreams(t *testing.T) {
+	c, _, base := start(t)
+	cx := ctx(t)
+	p, _ := c.Page(cx, "/table")
+	frames := make(chan *halyard.Frame, 4)
+	sctx, stop := context.WithCancel(cx)
+	defer stop()
+	go func() {
+		_ = c.Stream(sctx, "/table", p.Position, func(f *halyard.Frame) error { frames <- f; return nil })
+	}()
+	time.Sleep(100 * time.Millisecond)
+	res, err := http.Post(base+"/chaos", "application/json", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = res.Body.Close()
+	select {
+	case f := <-frames:
+		if _, err := halyard.ApplyFrame(p, f); err != nil && err != halyard.ErrReload {
+			t.Fatal(err)
+		}
+	case <-cx.Done():
+		t.Fatal("no frame after chaos")
+	}
+}
+
+func TestAddDependantOpensNewItem(t *testing.T) {
+	c, _, _ := start(t)
+	cx := ctx(t)
+	p, _ := c.Page(cx, "/item/TKT-0K5YH")
+	out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "adddep", Subject: "part:blocks",
+		Values: map[string]any{"title": "Follow-up"}})
+	if err != nil || out.Outcome != halyard.Stored || !strings.HasPrefix(out.To, "/item/NEW-") {
+		t.Fatalf("%v %+v", err, out)
+	}
+	np, err := c.Page(cx, out.To)
+	if err != nil || np.Blocks[0].Props.Title() != "Follow-up" {
+		t.Fatalf("%v %+v", err, np)
+	}
+}

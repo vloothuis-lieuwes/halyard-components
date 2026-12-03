@@ -1,0 +1,17 @@
+{
+  "name": "timeline with a bar that ends before it starts",
+  "check": "timeline_shape",
+  "outline": "- Design\n  Dates: 2026-12-05 to 2026-12-01\n",
+  "page": {
+    "halyard": "1.0",
+    "path": "/timeline",
+    "title": "Timeline",
+    "position": "p1",
+    "uses": [{"name": "halyard-components", "version": "1.0"}],
+    "lens": "timeline",
+    "blocks": [
+      {"id": "B-1", "type": "bar", "props": {"title": "Design", "fields": [{"label": "Dates", "value": "2026-12-05 to 2026-12-01"}]},
+       "facets": {"span": {"start": "2026-12-05", "end": "2026-12-01"}}}
+    ]
+  }
+}

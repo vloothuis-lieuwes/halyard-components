@@ -1,0 +1,401 @@
+package tui
+
+import (
+	"context"
+	"strings"
+	"testing"
+	"time"
+
+	tea "github.com/charmbracelet/bubbletea"
+
+	halyard "github.com/sourcehaven-bv/halyard/go"
+
+	"github.com/sourcehaven-bv/halyard-components/go/vocab"
+)
+
+func TestNewRejectsNil(t *testing.T) {
+	if _, err := New(nil, "/board"); err == nil {
+		t.Error("nil client accepted")
+	}
+	if _, err := New(newFake(), ""); err == nil {
+		t.Error("empty path accepted")
+	}
+}
+
+func TestBoardKeyboardDropRollsBackOnRefusal(t *testing.T) {
+	f := newFake(fixture(t, "board"))
+	f.answer = func(s *halyard.Submit) *halyard.Outcome {
+		return &halyard.Outcome{Outcome: halyard.Refused, Refused: []halyard.Problem{
+			{Code: halyard.CodeStale, Subject: s.Subject, Path: "/fields/status", Detail: "Changed by someone else."}}}
+	}
+	m := load(t, f, "/board")
+	if m.lens != vocab.LensBoard || m.focus != "T-1" {
+		t.Fatalf("lens %s focus %s", m.lens, m.focus)
+	}
+	press(m, " ")
+	if m.pick == nil || m.pick.targets[m.pick.idx] != "lane:doing" {
+		t.Fatalf("pick %+v", m.pick)
+	}
+	press(m, "right")
+	if m.pick.targets[m.pick.idx] != "lane:done" {
+		t.Fatalf("target %s", m.pick.targets[m.pick.idx])
+	}
+	cmd := press(m, "enter")
+	if laneOf(m, "T-1") != "lane:done" || len(m.pending) != 1 {
+		t.Fatalf("optimistic move not shown: in %s", laneOf(m, "T-1"))
+	}
+	if !strings.Contains(m.View(), "⋯") {
+		t.Error("pending card not marked")
+	}
+	drain(m, cmd)
+	s := f.lastSubmit(t)
+	if s.Action != "move" || s.Subject != "T-1" || s.Target != "lane:done" || s.Preconditions["status"] != "s1" ||
+		s.Position != "p7" || s.Path != "/board" {
+		t.Errorf("submit %+v", s)
+	}
+	if laneOf(m, "T-1") != "lane:ready" || len(m.pending) != 0 {
+		t.Errorf("not rolled back: in %s", laneOf(m, "T-1"))
+	}
+	if len(m.problems) != 1 || !strings.Contains(m.View(), "stale: Changed by someone else.") {
+		t.Errorf("problem not shown: %v", m.problems)
+	}
+}
+
+func TestDropCancelAndFailClosed(t *testing.T) {
+	m := load(t, newFake(fixture(t, "board")), "/board")
+	press(m, " ", "esc")
+	if m.pick != nil {
+		t.Fatal("pick not cancelled")
+	}
+	press(m, "right", "right", "down")
+	if m.focus != "T-3" {
+		t.Fatalf("focus %s", m.focus)
+	}
+	press(m, "p")
+	if m.form != nil {
+		t.Error("closed class offered a field action")
+	}
+	press(m, " ")
+	if m.pick == nil || len(m.pick.targets) != 1 || m.pick.targets[0] != "lane:ready" {
+		t.Errorf("closed card targets %+v", m.pick)
+	}
+}
+
+func TestOptimisticSetKeptOnStored(t *testing.T) {
+	f := newFake(fixture(t, "board"))
+	f.answer = func(s *halyard.Submit) *halyard.Outcome {
+		p := halyard.Clone(f.pages["/board"])
+		p.Blocks[0].Props["fields"] = []any{map[string]any{"field": "priority", "label": "Priority", "value": "low"}}
+		p.Blocks[0].V["priority"] = "p9"
+		p.Position = "p8"
+		return &halyard.Outcome{Outcome: halyard.Stored, Frame: halyard.Diff(f.pages["/board"], p)}
+	}
+	m := load(t, f, "/board")
+	press(m, "p")
+	if m.form == nil || m.form.inputs[0].Value != "high" {
+		t.Fatalf("form not prefilled: %+v", m.form)
+	}
+	cmd := press(m, "right", "enter")
+	if m.fieldValue("T-1", "priority") != "low" || len(m.pending) != 1 {
+		t.Fatalf("optimistic set not shown: %q", m.fieldValue("T-1", "priority"))
+	}
+	drain(m, cmd)
+	s := f.lastSubmit(t)
+	if s.Field != "priority" || s.Values["value"] != "low" || s.Preconditions["priority"] != "p1" {
+		t.Errorf("submit %+v", s)
+	}
+	if m.confirmed.Position != "p8" || m.fieldValue("T-1", "priority") != "low" || len(m.pending) != 0 {
+		t.Errorf("stored frame not applied: %s", m.confirmed.Position)
+	}
+	if !strings.HasPrefix(m.status, "Saved") {
+		t.Errorf("status %q", m.status)
+	}
+}
+
+func TestFrames(t *testing.T) {
+	f := newFake(fixture(t, "board"))
+	m := load(t, f, "/board")
+	nb := m.confirmed.Blocks[1]
+	nb.Props = halyard.Props{"title": "Renamed"}
+	drain(m, func() tea.Msg {
+		return frameMsg{m.gen, &halyard.Frame{Position: "p8", Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}}
+	})
+	if m.title("T-2") != "Renamed" || m.confirmed.Position != "p8" {
+		t.Fatalf("patch not applied")
+	}
+	drain(m, func() tea.Msg { return frameMsg{m.gen - 1, &halyard.Frame{Reload: true}} })
+	if n := len(f.fetched); n != 1 {
+		t.Fatalf("frame of an old generation acted on: %d fetches", n)
+	}
+	drain(m, func() tea.Msg { return frameMsg{m.gen, &halyard.Frame{Position: "p9", Reload: true}} })
+	if n := len(f.fetched); n != 2 || m.title("T-2") != "Write docs" {
+		t.Fatalf("reload: %d fetches, title %s", n, m.title("T-2"))
+	}
+	ghost := halyard.Block{ID: "nope", Type: "card"}
+	drain(m, func() tea.Msg {
+		return frameMsg{m.gen, &halyard.Frame{Position: "p10", Patch: &halyard.Patch{Blocks: []halyard.Block{ghost}}}}
+	})
+	if n := len(f.fetched); n != 3 {
+		t.Fatalf("patch with an unknown id should reload: %d fetches", n)
+	}
+	np := fixture(t, "board-swimlanes")
+	np.Path = "/board"
+	drain(m, func() tea.Msg { return frameMsg{m.gen, &halyard.Frame{Position: np.Position, Page: np}} })
+	if len(m.grid()) != 3 {
+		t.Errorf("page frame not applied: %d rows", len(m.grid()))
+	}
+}
+
+func TestFrameKeepsPendingMove(t *testing.T) {
+	f := newFake(fixture(t, "board"))
+	m := load(t, f, "/board")
+	cmd := press(m, " ", "enter")
+	if laneOf(m, "T-1") != "lane:doing" {
+		t.Fatalf("in %s", laneOf(m, "T-1"))
+	}
+	nb := m.confirmed.Blocks[1]
+	nb.Props = halyard.Props{"title": "Other change"}
+	drain(m, func() tea.Msg {
+		return frameMsg{m.gen, &halyard.Frame{Position: "p8", Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}}
+	})
+	if laneOf(m, "T-1") != "lane:doing" || m.title("T-2") != "Other change" {
+		t.Errorf("frame lost the pending move or the patch")
+	}
+	_ = cmd
+}
+
+func TestStreamDeliversFrames(t *testing.T) {
+	f := newFake(fixture(t, "board"))
+	m := load(t, f, "/board")
+	m.live = true
+	cmd := m.startStream()
+	nb := m.confirmed.Blocks[0]
+	nb.Props = halyard.Props{"title": "From the stream"}
+	f.frames <- &halyard.Frame{Position: "p8", Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}
+	done := make(chan tea.Msg, 1)
+	go func() { done <- cmd() }()
+	select {
+	case msg := <-done:
+		b, ok := msg.(batchMsg)
+		if !ok {
+			t.Fatalf("got %T", msg)
+		}
+		m.Update(b.msg)
+	case <-time.After(5 * time.Second):
+		t.Fatal("no frame")
+	}
+	if m.title("T-1") != "From the stream" {
+		t.Error("stream frame not applied")
+	}
+	m.stopStream()
+}
+
+func TestNavigationAndHistory(t *testing.T) {
+	item := fixture(t, "item")
+	f := newFake(fixture(t, "board"), item)
+	m := load(t, f, "/board")
+	typeKeys(m, "enter")
+	if m.view.Path != "/item/T-1" || m.lens != vocab.LensItem {
+		t.Fatalf("enter did not open the card: %s %s", m.view.Path, m.lens)
+	}
+	typeKeys(m, "backspace")
+	if m.view.Path != "/board" {
+		t.Fatalf("back: %s", m.view.Path)
+	}
+	typeKeys(m, "tab")
+	if m.view.Path != "/item/T-1" || len(m.history) != 1 {
+		t.Fatalf("tab: %s %v", m.view.Path, m.history)
+	}
+	typeKeys(m, "b")
+	if m.view.Path != "/board" {
+		t.Fatalf("page key b: %s", m.view.Path)
+	}
+}
+
+func TestMenuAndMarkupAction(t *testing.T) {
+	f := newFake(fixture(t, "board"))
+	m := load(t, f, "/board")
+	press(m, ".")
+	if m.menu == nil {
+		t.Fatal("no menu")
+	}
+	var labels []string
+	for _, e := range m.menu.entries {
+		labels = append(labels, e.a.ID)
+	}
+	if got := strings.Join(labels, ","); got != "open,move,priority,add,more,create" {
+		t.Errorf("menu entries %s", got)
+	}
+	press(m, "esc")
+	press(m, "right")
+	if m.focus != "lane:doing" {
+		t.Fatalf("focus %s", m.focus)
+	}
+	press(m, "a")
+	if m.form == nil || m.form.e.a.ID != "add" {
+		t.Fatal("lane action not offered on the empty lane")
+	}
+	typeKeys(m, "enter")
+	if m.form == nil || m.form.err == "" {
+		t.Fatal("required title not enforced")
+	}
+	typeKeys(m, "N", "e", "w", "enter")
+	s := f.lastSubmit(t)
+	if s.Action != "add" || s.Subject != "lane:doing" || s.Values["title"] != "New" {
+		t.Errorf("submit %+v", s)
+	}
+}
+
+func TestDropTwinAsksForTarget(t *testing.T) {
+	f := newFake(fixture(t, "board"))
+	m := load(t, f, "/board")
+	typeKeys(m, "m")
+	if m.form == nil || m.form.targetInput != 0 || len(m.form.inputs[0].Choices) != 2 {
+		t.Fatalf("drop twin form %+v", m.form)
+	}
+	typeKeys(m, "right", "enter")
+	if s := f.lastSubmit(t); s.Target != "lane:done" || s.Values["target"] != nil {
+		t.Errorf("submit %+v", s)
+	}
+}
+
+func TestTimelineDragKeys(t *testing.T) {
+	f := newFake(fixture(t, "timeline"))
+	f.answer = func(*halyard.Submit) *halyard.Outcome {
+		return &halyard.Outcome{Outcome: halyard.Refused, Refused: []halyard.Problem{{Code: "conflict", Subject: "B-2", Detail: "No."}}}
+	}
+	m := load(t, f, "/timeline")
+	typeKeys(m, "down")
+	if m.focus != "B-2" {
+		t.Fatalf("focus %s", m.focus)
+	}
+	cmd := press(m, ">")
+	if sp := m.drags["B-2"]; sp.Start.Format(time.DateOnly) != "2026-12-05" {
+		t.Fatalf("drag overlay %+v", sp)
+	}
+	if press(m, ">") != nil {
+		t.Error("second drag sent while the first is in flight")
+	}
+	drain(m, cmd)
+	s := f.lastSubmit(t)
+	if s.Action != "reschedule" || s.Values["start"] != "2026-12-05" || s.Values["end"] != "2026-12-11" ||
+		s.Preconditions["start"] != "v1" {
+		t.Errorf("submit %+v", s)
+	}
+	if len(m.drags) != 0 || len(m.problems) != 1 {
+		t.Errorf("refused drag not undone: %v %v", m.drags, m.problems)
+	}
+	typeKeys(m, "up")
+	if m.focus != "B-1" {
+		t.Fatalf("focus %s", m.focus)
+	}
+	if press(m, ">") != nil {
+		t.Error("locked bar dragged")
+	}
+}
+
+func TestItemFieldProblemShownNextToField(t *testing.T) {
+	f := newFake(fixture(t, "item"))
+	f.answer = func(s *halyard.Submit) *halyard.Outcome {
+		return &halyard.Outcome{Outcome: halyard.Refused, Refused: []halyard.Problem{
+			{Code: halyard.CodeStale, Subject: "header", Path: "/fields/priority", Detail: "Changed elsewhere."}}}
+	}
+	m := load(t, f, "/item/T-1")
+	if m.focus != "header" {
+		t.Fatalf("focus %s", m.focus)
+	}
+	typeKeys(m, "p", "right", "enter")
+	if m.fieldValue("header", "priority") != "high" {
+		t.Error("not rolled back")
+	}
+	for _, line := range strings.Split(m.View(), "\n") {
+		if strings.Contains(line, "Priority:") {
+			if !strings.Contains(line, "stale: Changed elsewhere.") {
+				t.Errorf("problem not beside its field: %q", line)
+			}
+			return
+		}
+	}
+	t.Error("no priority line")
+}
+
+func TestShapeFallbackAndForcedList(t *testing.T) {
+	m := load(t, newFake(fixture(t, "board-card-at-root")), "/board")
+	if m.lens != vocab.LensList || !strings.Contains(m.View(), "board_shape") {
+		t.Errorf("lens %s", m.lens)
+	}
+	m = load(t, newFake(fixture(t, "board")), "/board")
+	typeKeys(m, "L")
+	if m.lens != vocab.LensList {
+		t.Error("L did not force the list")
+	}
+	typeKeys(m, "L")
+	if m.lens != vocab.LensBoard {
+		t.Error("L did not toggle back")
+	}
+}
+
+func TestNewerMajorRendersOutline(t *testing.T) {
+	p := fixture(t, "board")
+	p.Halyard = "2.0"
+	m := load(t, newFake(p), "/board")
+	if m.lens != vocab.LensList || !strings.Contains(m.View(), "newer") {
+		t.Error("newer page not shown as outline")
+	}
+}
+
+func TestInvalidPageShowsOnlyError(t *testing.T) {
+	p := fixture(t, "board")
+	p.Markup[0].End = "missing"
+	m := load(t, newFake(p), "/board")
+	v := m.View()
+	if !strings.Contains(v, "invalid") || strings.Contains(v, "Fix login") {
+		t.Errorf("invalid page rendered:\n%s", v)
+	}
+}
+
+func TestLoadError(t *testing.T) {
+	m, _ := New(newFake(), "/nope")
+	m.live = false
+	drain(m, m.Init())
+	if m.loadErr == nil || !strings.Contains(m.View(), "Could not load") {
+		t.Error("load error not shown")
+	}
+	m.Close()
+}
+
+func TestRendersEveryFixture(t *testing.T) {
+	cases := []struct{ name, want string }{
+		{"list", "Welcome"}, {"board", "Fix login"}, {"board-swimlanes", "High"},
+		{"timeline", "Write guide"}, {"item", "Depends on"}, {"table", "Effort"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			p := fixture(t, tc.name)
+			m := load(t, newFake(p), p.Path)
+			for _, w := range []int{140, 60} {
+				m.width = w
+				v := m.View()
+				if !strings.Contains(v, tc.want) {
+					t.Errorf("width %d: %q missing:\n%s", w, tc.want, v)
+				}
+				for _, k := range []string{"down", "down", "right", "down", "up", "left"} {
+					press(m, k)
+					_ = m.View()
+				}
+			}
+		})
+	}
+}
+
+func TestCloseStopsStreams(t *testing.T) {
+	m, _ := New(newFake(fixture(t, "board")), "/board")
+	m.Update(m.fetch()())
+	if m.streamCancel == nil {
+		t.Fatal("no stream")
+	}
+	m.Close()
+	if m.ctx.Err() != context.Canceled {
+		t.Error("context still live")
+	}
+}

@@ -1,0 +1,578 @@
+[
+  {
+    "id": "TKT-0HLG9H",
+    "title": "count_related() predicate lowered into store queries",
+    "status": "backlog",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-0IGI4V",
+    "title": "Flush-on-author-change: synchronous pre-edit version capture at author boundaries (pgstore)",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-0K5YH",
+    "title": "Add documents: block + e2e coverage for documents panel",
+    "status": "ready",
+    "priority": "low",
+    "kind": "test",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-0MMJ6D1",
+    "title": "Give the entity write handlers one shared provision-and-read gate",
+    "status": "in-progress",
+    "priority": "low",
+    "kind": "chore",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-0POF9KR",
+    "title": "Entity reference field type on record types",
+    "status": "review",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-0RBFN0",
+    "title": "Apply relation-level visible: redaction to the gated read paths",
+    "status": "done",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-0VJ0HV",
+    "title": "Single-relation routes are default-tail only: a faced edge is 404 on GET and undeletable by triple",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-0ZXW0Z",
+    "title": "List page write affordances resolve relation-conferred roles per row",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-00QR1J",
+    "title": "Channel composer @ mention picker",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-00SFFP",
+    "title": "Filter-bar controls are three different widget stacks that must be styled into agreement",
+    "status": "ready",
+    "priority": "low",
+    "kind": "refactor",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-1ARGYN",
+    "title": "Frontend: surface autosave validation warnings + 422 errors per-field (A7)",
+    "status": "in-progress",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-1BNSQRR",
+    "title": "Postgres search still grows about 3x from scale 1 to scale 5",
+    "status": "review",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-1GCAMI7",
+    "title": "Compute kanban column summaries on the server",
+    "status": "done",
+    "priority": "medium",
+    "kind": "refactor",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-1J5KEV",
+    "title": "appbuild: make the database DSN an explicit parameter instead of an ambient env read",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "refactor",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-1LFQ",
+    "title": "Clone-and-publish commit semantics for snapshot isolation",
+    "status": "backlog",
+    "priority": "low",
+    "kind": "refactor",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-1LO3KU",
+    "title": "Declarative date triggers in automations (date_reached)",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-1Q8CL8",
+    "title": "Sort lists by a roll-up",
+    "status": "ready",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-1X1X24O",
+    "title": "Remove the desktop notification Go scan after TKT-4Z2BIRG",
+    "status": "in-progress",
+    "priority": "low",
+    "kind": "chore",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-1YBNQJ",
+    "title": "faces_removed drafts an empty migration: no step moves rows back when a type loses its faces",
+    "status": "review",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-2EN0G5",
+    "title": "Scoped relation-picker candidates and a working FormRelation default",
+    "status": "done",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-2EST91Z",
+    "title": "Postgres search sorts every match when the needle shares no trigram with any title",
+    "status": "backlog",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-2FDTJE",
+    "title": "Read-gate scope command payloads (entity/list), then reconsider the view-context deferral",
+    "status": "backlog",
+    "priority": "high",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-2JOU3VK",
+    "title": "Flows: on: schedule start trigger",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-2N9T4TQ",
+    "title": "Derive postgres indexes from list filter controls",
+    "status": "ready",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-2NO1LXC",
+    "title": "rela test: stub and record AI calls",
+    "status": "planning",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-2O50NB0",
+    "title": "rela test: differential runs across rela versions and upgrade checks",
+    "status": "in-progress",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-2QFGZ2U",
+    "title": "SPA: recount sidebar status and items only for entity changes that can affect them",
+    "status": "review",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-2RQMV4",
+    "title": "SPA cannot create an entity on a faced type: CreateEntity has no face field",
+    "status": "done",
+    "priority": "high",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-2TUDZH",
+    "title": "Translate the Configure space and Settings page to Dutch",
+    "status": "backlog",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-2U059N",
+    "title": "One affordance resolver and relation lookup for dataentry and appbuild",
+    "status": "backlog",
+    "priority": "low",
+    "kind": "refactor",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-2WVTRA",
+    "title": "Struct-derived config projector with construct-coverage conformance test",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-3CHTKV7",
+    "title": "Count nav status markers in the store",
+    "status": "ready",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-3EJTY8L",
+    "title": "Threads 2: per-thread read markers and unread counts",
+    "status": "in-progress",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-3EUSCH",
+    "title": "Webhook find reads are not field-redacted by the client ceiling",
+    "status": "review",
+    "priority": "medium",
+    "kind": "chore",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-3MDPTH",
+    "title": "Decide what command output may reference: keep .rela/ secrets off every channel",
+    "status": "done",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-3OL03W",
+    "title": "Decide whether help/schema descriptions are config or data",
+    "status": "backlog",
+    "priority": "low",
+    "kind": "docs",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-3WK063",
+    "title": "Decide whether a missing id_type should stay a permanent hard load failure",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-4APGVF",
+    "title": "Access reports answer rename like the runtime",
+    "status": "backlog",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-4GYJ8ER",
+    "title": "rela test: execution trace, config coverage and impact analysis",
+    "status": "ready",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-4PEWM6",
+    "title": "simpleMarkdownToHTML runs goldmark WithUnsafe(): safe only for operator-authored input",
+    "status": "in-progress",
+    "priority": "medium",
+    "kind": "refactor",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-4Z2BIRG",
+    "title": "Push date comparisons against today() and now() down to the store",
+    "status": "review",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-5E5MY5Q",
+    "title": "Threads 4: thread side panel in the web app",
+    "status": "done",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-5F9V56",
+    "title": "Expose a markdown editor to custom apps via a <rela-editor> custom element (_rela-editor.js)",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-5GPFZY",
+    "title": "Converge gated search onto visibility.Searcher",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "chore",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-5HPJC",
+    "title": "Whole-file seal/unseal at fsstore I/O boundary via age",
+    "status": "backlog",
+    "priority": "high",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-5LCNM",
+    "title": "Consolidate script path plumbing in script.Engine.ExecuteDocument / ExecuteAction",
+    "status": "ready",
+    "priority": "low",
+    "kind": "refactor",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-5OWNZAU",
+    "title": "BodyWatch misses bodies read by header fallbacks",
+    "status": "in-progress",
+    "priority": "low",
+    "kind": "chore",
+    "effort": "xs"
+  },
+  {
+    "id": "TKT-5RAW5I",
+    "title": "Drift adoption is silent: route the middle tier to an audit record, not just a log line",
+    "status": "review",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-5SXPBL1",
+    "title": "Push the list shapes the pushdown declines into the store",
+    "status": "done",
+    "priority": "low",
+    "kind": "chore",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-5W4ISW",
+    "title": "Stores do not validate face grammar on create",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-5WSCEZ",
+    "title": "Config linting and cross-file impact analysis over the projected schema graph",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-5YMHT4",
+    "title": "Surface the legacy-schema deprecation notice in the desktop UI",
+    "status": "backlog",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-6ETQ",
+    "title": "Rename V1View{Add,Link}Info to V1SidePanel* now that view path no longer uses them",
+    "status": "ready",
+    "priority": "low",
+    "kind": "refactor",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-6GRZHXD",
+    "title": "Remote pull hardening after review",
+    "status": "planning",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-6IFUUU",
+    "title": "Filter lists on latest_by roll-up values",
+    "status": "in-progress",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-6RSPA2",
+    "title": "Guide: YAML anchors and merge keys for config reuse",
+    "status": "review",
+    "priority": "low",
+    "kind": "docs",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-6V8K8I",
+    "title": "Forget a reader: erase one principal's read markers on request",
+    "status": "done",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-6V17RR",
+    "title": "Configure editor for dashboard card width",
+    "status": "backlog",
+    "priority": "low",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-6WPC86",
+    "title": "rela-desktop writes a minimal schema with keys that do not exist (entity_types/relation_types)",
+    "status": "backlog",
+    "priority": "low",
+    "kind": "chore",
+    "effort": "xs"
+  },
+  {
+    "id": "TKT-6YYM",
+    "title": "Audit log: append-only JSONL of entity write operations",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-7DJ2O",
+    "title": "Migrate handlers to snapshot-prologue pattern",
+    "status": "ready",
+    "priority": "low",
+    "kind": "refactor",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-7JP7SGJ",
+    "title": "Rows: fold row text into the owner search text",
+    "status": "in-progress",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-7QM4RB",
+    "title": "Carry allow_acl_bypass through the declarative create_relation: automation action",
+    "status": "review",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  },
+  {
+    "id": "TKT-0AMKYB",
+    "title": "CalVer releases (vYY.M.BUILD) with an automated tag cutter",
+    "status": "done",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-0BHQ7R",
+    "title": "Extract Tier-B capability bindings off docRuntime (36 → 31)",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "refactor",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-0C3II2",
+    "title": "Reject an unmatched verified principal's writes (unmatched_principal policy key)",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-0C57FS",
+    "title": "Data migration system: shape hash, compatibility classifier, declarative migrations, GC sweep",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-0CHRO7",
+    "title": "Extract the seed cluster off docRuntime (36 → 33)",
+    "status": "ready",
+    "priority": "medium",
+    "kind": "refactor",
+    "effort": "s"
+  },
+  {
+    "id": "TKT-0G643BE",
+    "title": "Ignore archplan agent state",
+    "status": "in-progress",
+    "priority": "low",
+    "kind": "chore",
+    "effort": "xs"
+  },
+  {
+    "id": "TKT-0L4A",
+    "title": "Implement mobile-friendly responsive page layout and iOS viewport handling",
+    "status": "review",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-0M4H0S",
+    "title": "Access PR 1: golden wire-parity corpus, test ACL helpers, verifiedIdentity rename",
+    "status": "done",
+    "priority": "medium",
+    "kind": "refactor",
+    "effort": "l"
+  },
+  {
+    "id": "TKT-0N16TD",
+    "title": "Traverse condition: predicate expressions on view traverse steps",
+    "status": "backlog",
+    "priority": "medium",
+    "kind": "enhancement",
+    "effort": "m"
+  }
+]

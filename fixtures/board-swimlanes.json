@@ -1,0 +1,36 @@
+{
+  "name": "board with swimlanes",
+  "check": "ok",
+  "outline": "# High\n  # Ready\n    - Fix login\n  # Doing\n  # Done\n    - Ship v1\n# Low\n  # Ready\n  # Doing\n    - Write docs\n  # Done\n# None\n  # Ready\n",
+  "page": {
+    "halyard": "1.0",
+    "path": "/board?swim=priority",
+    "title": "Board by priority",
+    "position": "p8",
+    "uses": [{"name": "halyard-components", "version": "1.0"}],
+    "lens": "board",
+    "blocks": [
+      {"id": "T-1", "type": "card", "class": "c1", "props": {"title": "Fix login", "key": "T-1"}},
+      {"id": "T-3", "type": "card", "class": "c1", "props": {"title": "Ship v1", "key": "T-3", "tone": "done"}},
+      {"id": "T-2", "type": "card", "class": "c1", "props": {"title": "Write docs", "key": "T-2"}}
+    ],
+    "markup": [
+      {"id": "group:high", "kind": "group", "axis": "row", "start": "T-1", "end": "T-3", "props": {"title": "High", "count": 2}},
+      {"id": "lane:high:ready", "kind": "lane", "axis": "column", "parent": "group:high", "start": "T-1", "end": "T-1", "props": {"title": "Ready", "count": 1}},
+      {"id": "lane:high:doing", "kind": "lane", "axis": "column", "parent": "group:high", "at": "T-3", "props": {"title": "Doing", "count": 0}},
+      {"id": "lane:high:done", "kind": "lane", "axis": "column", "parent": "group:high", "start": "T-3", "end": "T-3", "props": {"title": "Done", "count": 1}},
+      {"id": "group:low", "kind": "group", "axis": "row", "start": "T-2", "end": "T-2", "props": {"title": "Low", "count": 1}},
+      {"id": "lane:low:ready", "kind": "lane", "axis": "column", "parent": "group:low", "at": "T-2", "props": {"title": "Ready", "count": 0}},
+      {"id": "lane:low:doing", "kind": "lane", "axis": "column", "parent": "group:low", "start": "T-2", "end": "T-2", "props": {"title": "Doing", "count": 1}},
+      {"id": "lane:low:done", "kind": "lane", "axis": "column", "parent": "group:low", "props": {"title": "Done", "count": 0}},
+      {"id": "group:none", "kind": "group", "axis": "row", "props": {"title": "None", "count": 0}},
+      {"id": "lane:none:ready", "kind": "lane", "axis": "column", "parent": "group:none", "props": {"title": "Ready", "count": 0}}
+    ],
+    "actions": [
+      {"id": "flat", "label": "No swimlanes", "scope": {"level": "page"}, "key": "w", "to": "/board"},
+      {"id": "move", "label": "Move", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "lane"}},
+       "touches": ["status"], "optimistic": "move", "submit": true}
+    ],
+    "classes": {"c1": {"drop": ["*"]}}
+  }
+}

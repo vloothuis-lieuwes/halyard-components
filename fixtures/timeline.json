@@ -1,0 +1,43 @@
+{
+  "name": "timeline",
+  "check": "ok",
+  "outline": "# Core\n  - Design\n    Dates: 2026-12-01 to 2026-12-03\n  - Build\n    Dates: 2026-12-04 to 2026-12-10\n# Docs\n  - Write guide\n    Dates: 2026-12-08 to 2026-12-12\nlink depends: Design -> Build\nlink depends: Build -> Write guide\n",
+  "page": {
+    "halyard": "1.0",
+    "path": "/timeline",
+    "title": "Timeline",
+    "position": "p3",
+    "uses": [{"name": "halyard-components", "version": "1.0"}],
+    "lens": "timeline",
+    "blocks": [
+      {"id": "B-1", "type": "bar", "class": "locked",
+       "props": {"title": "Design", "tone": "done", "fields": [{"label": "Dates", "value": "2026-12-01 to 2026-12-03"}]},
+       "facets": {"span": {"start": "2026-12-01", "end": "2026-12-03", "progress": 1}}},
+      {"id": "B-2", "type": "bar", "class": "plan", "v": {"start": "v1", "end": "v1"},
+       "props": {"title": "Build", "tone": "active", "fields": [{"label": "Dates", "value": "2026-12-04 to 2026-12-10"}]},
+       "facets": {"span": {"start": "2026-12-04", "end": "2026-12-10", "progress": 0.4}}},
+      {"id": "B-3", "type": "bar", "class": "plan", "v": {"start": "v2", "end": "v2"},
+       "props": {"title": "Write guide", "fields": [{"label": "Dates", "value": "2026-12-08 to 2026-12-12"}]},
+       "facets": {"span": {"start": "2026-12-08", "end": "2026-12-12"}}}
+    ],
+    "markup": [
+      {"id": "g:core", "kind": "group", "start": "B-1", "end": "B-2",
+       "props": {"title": "Core", "count": 3, "span": {"start": "2026-12-01", "end": "2026-12-14", "progress": 0.5}}},
+      {"id": "g:docs", "kind": "group", "start": "B-3", "end": "B-3",
+       "props": {"title": "Docs", "count": 1, "span": {"start": "2026-12-08", "end": "2026-12-12", "progress": 0}}}
+    ],
+    "links": [
+      {"id": "d1", "kind": "depends", "from": "B-1", "to": "B-2"},
+      {"id": "d2", "kind": "depends", "from": "B-2", "to": "B-3"}
+    ],
+    "actions": [
+      {"id": "reschedule", "label": "Reschedule", "help": "Dependants move with it",
+       "scope": {"level": "gesture", "gesture": "drag", "target": {"type": "bar"}},
+       "touches": ["start", "end"], "submit": true, "facets": {"drag": {"axis": "time", "mode": "move"}},
+       "form": [{"name": "start", "label": "Start", "type": "date", "required": true},
+                {"name": "end", "label": "End", "type": "date", "required": true}]},
+      {"id": "open", "label": "Open", "scope": {"level": "block"}, "to": "/item/{id}"}
+    ],
+    "classes": {"plan": {"actions": ["reschedule"]}, "locked": {}}
+  }
+}

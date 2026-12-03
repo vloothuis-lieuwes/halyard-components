@@ -1,0 +1,47 @@
+{
+  "name": "table",
+  "check": "ok",
+  "outline": "# Ready\n  - Fix login\n    Status: ready\n    Priority: high\n    Effort: m\n  - Write docs\n    Status: ready\n    Priority: low\n    Effort: s\n# Done\n  - Ship v1\n    Status: done\n    Priority: high\n    Effort: xl\n",
+  "page": {
+    "halyard": "1.0",
+    "path": "/table",
+    "title": "All tickets",
+    "position": "p2",
+    "uses": [{"name": "halyard-components", "version": "1.0"}],
+    "lens": "table",
+    "facets": {"columns": [
+      {"field": "status", "label": "Status"},
+      {"field": "priority", "label": "Priority"},
+      {"field": "effort", "label": "Effort", "align": "end"}
+    ]},
+    "blocks": [
+      {"id": "T-1", "type": "row", "class": "r", "v": {"priority": "p1"},
+       "props": {"title": "Fix login", "tone": "waiting", "fields": [
+         {"field": "status", "label": "Status", "value": "ready"},
+         {"field": "priority", "label": "Priority", "value": "high"},
+         {"field": "effort", "label": "Effort", "value": "m"}]}},
+      {"id": "T-2", "type": "row", "class": "r", "v": {"priority": "p2"},
+       "props": {"title": "Write docs", "tone": "waiting", "fields": [
+         {"field": "status", "label": "Status", "value": "ready"},
+         {"field": "priority", "label": "Priority", "value": "low"},
+         {"field": "effort", "label": "Effort", "value": "s"}]}},
+      {"id": "T-3", "type": "row",
+       "props": {"title": "Ship v1", "tone": "done", "fields": [
+         {"field": "status", "label": "Status", "value": "done"},
+         {"field": "priority", "label": "Priority", "value": "high"},
+         {"field": "effort", "label": "Effort", "value": "xl"}]}}
+    ],
+    "markup": [
+      {"id": "g:ready", "kind": "group", "start": "T-1", "end": "T-2", "props": {"title": "Ready", "count": 2}},
+      {"id": "g:done", "kind": "group", "start": "T-3", "end": "T-3", "props": {"title": "Done", "count": 1}}
+    ],
+    "actions": [
+      {"id": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "row"}}, "to": "/item/{id}"},
+      {"id": "priority", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority"},
+       "touches": ["priority"], "optimistic": "set", "submit": true,
+       "form": [{"name": "value", "label": "Priority", "type": "choice",
+                 "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]}
+    ],
+    "classes": {"r": {"edit": ["priority"]}}
+  }
+}

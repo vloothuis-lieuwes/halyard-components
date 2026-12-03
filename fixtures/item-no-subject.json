@@ -1,0 +1,14 @@
+{
+  "name": "item page without a subject",
+  "check": "item_shape",
+  "outline": "- Fix login\n",
+  "page": {
+    "halyard": "1.0",
+    "path": "/item/T-1",
+    "title": "T-1",
+    "position": "p1",
+    "uses": [{"name": "halyard-components", "version": "1.0"}],
+    "lens": "item",
+    "blocks": [{"id": "header", "type": "header", "props": {"title": "Fix login"}}]
+  }
+}
