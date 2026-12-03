@@ -68,6 +68,170 @@ export const manifest: Manifest = {
         }
       }
     },
+    "edge": {
+      "doc": "A weighted edge of a flow@1.",
+      "members": {
+        "from": {
+          "type": "string",
+          "role": "core",
+          "doc": "Source node id."
+        },
+        "to": {
+          "type": "string",
+          "role": "core",
+          "doc": "Target node id."
+        },
+        "value": {
+          "type": "number",
+          "default": 0,
+          "doc": "The weight. Not negative."
+        }
+      }
+    },
+    "hunk": {
+      "doc": "One piece of a diff, computed by the server.",
+      "members": {
+        "op": {
+          "type": "enum",
+          "role": "core",
+          "values": [
+            "equal",
+            "insert",
+            "delete"
+          ],
+          "doc": "equal: unchanged text, insert: new text, delete: removed text."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "doc": "The text of the piece."
+        }
+      }
+    },
+    "node": {
+      "doc": "A node of a flow@1.",
+      "members": {
+        "id": {
+          "type": "string",
+          "role": "core",
+          "doc": "Unique within the block."
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "doc": "What the user sees."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "attention",
+            "active",
+            "waiting",
+            "done"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      }
+    },
+    "option": {
+      "doc": "One choice of a switch@1.",
+      "members": {
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "What the user sees."
+        },
+        "path": {
+          "type": "string",
+          "role": "core",
+          "doc": "The path the choice opens. Must pass core 10.1 path rules."
+        }
+      }
+    },
+    "person": {
+      "doc": "A person shown by avatars@1.",
+      "members": {
+        "agent": {
+          "type": "boolean",
+          "default": false,
+          "doc": "True for an automated agent."
+        },
+        "detail": {
+          "type": "string",
+          "default": "",
+          "doc": "More about them, such as the tool they use."
+        },
+        "name": {
+          "type": "string",
+          "role": "core",
+          "doc": "Display name."
+        }
+      }
+    },
+    "point": {
+      "doc": "One value of a series.",
+      "members": {
+        "x": {
+          "type": "string",
+          "role": "core",
+          "doc": "The category or ISO 8601 date on the x axis."
+        },
+        "y": {
+          "type": "number",
+          "default": 0,
+          "doc": "The value."
+        }
+      }
+    },
+    "reaction": {
+      "doc": "A reaction on a message@1.",
+      "members": {
+        "count": {
+          "type": "integer",
+          "default": 0,
+          "doc": "How many people reacted."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The emoji or short text."
+        },
+        "mine": {
+          "type": "boolean",
+          "default": false,
+          "doc": "True when the user reacted."
+        }
+      }
+    },
+    "series": {
+      "doc": "One data series of a chart@1.",
+      "members": {
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The series name."
+        },
+        "points": {
+          "type": "list<point>",
+          "default": [],
+          "doc": "The values, in order. At most 1000."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "attention",
+            "active",
+            "waiting",
+            "done"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      }
+    },
     "span": {
       "doc": "A time span. ISO 8601 dates or date-times. For dates, end is inclusive.",
       "members": {
@@ -90,6 +254,16 @@ export const manifest: Manifest = {
     }
   },
   "blocks": {
+    "avatars@1": {
+      "doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
+      "props": {
+        "people": {
+          "type": "list<person>",
+          "default": [],
+          "doc": "At most 50."
+        }
+      }
+    },
     "bar@1": {
       "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
       "props": {
@@ -168,6 +342,76 @@ export const manifest: Manifest = {
         }
       }
     },
+    "chart@1": {
+      "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
+      "props": {
+        "fields": {
+          "type": "list<halyard.field>",
+          "default": [],
+          "doc": "Labelled values, in display order."
+        },
+        "kind": {
+          "type": "enum",
+          "default": "bar",
+          "values": [
+            "bar",
+            "stacked",
+            "pie",
+            "line"
+          ],
+          "doc": "How to draw the series."
+        },
+        "series": {
+          "type": "list<series>",
+          "default": [],
+          "doc": "The data. At most 32 series."
+        },
+        "unit": {
+          "type": "string",
+          "default": "",
+          "doc": "Unit of y."
+        }
+      }
+    },
+    "diff@1": {
+      "doc": "A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change.",
+      "props": {
+        "format": {
+          "type": "enum",
+          "default": "text",
+          "values": [
+            "text",
+            "markdown"
+          ],
+          "doc": "How to read the text."
+        },
+        "hunks": {
+          "type": "list<hunk>",
+          "default": [],
+          "doc": "The pieces in order. At most 2000."
+        }
+      }
+    },
+    "flow@1": {
+      "doc": "A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.",
+      "props": {
+        "edges": {
+          "type": "list<edge>",
+          "default": [],
+          "doc": "At most 2000."
+        },
+        "fields": {
+          "type": "list<halyard.field>",
+          "default": [],
+          "doc": "Labelled values, in display order."
+        },
+        "nodes": {
+          "type": "list<node>",
+          "default": [],
+          "doc": "At most 500."
+        }
+      }
+    },
     "header@1": {
       "doc": "The head of an item page. Fallback: entry@1.",
       "props": {
@@ -205,6 +449,149 @@ export const manifest: Manifest = {
         }
       }
     },
+    "log@1": {
+      "doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
+      "props": {
+        "done": {
+          "type": "boolean",
+          "default": false,
+          "doc": "True when the job has ended."
+        },
+        "dropped": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Lines before the window that are not sent."
+        },
+        "lines": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "The last output lines, oldest first. At most 1000."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "attention",
+            "active",
+            "waiting",
+            "done"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      }
+    },
+    "menuitem@1": {
+      "doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
+      "props": {
+        "badge": {
+          "type": "integer",
+          "default": -1,
+          "doc": "A count shown at the end. -1: none."
+        },
+        "current": {
+          "type": "string",
+          "default": "",
+          "doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
+        },
+        "icon": {
+          "type": "string",
+          "default": "",
+          "doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "attention",
+            "active",
+            "waiting",
+            "done"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      }
+    },
+    "message@1": {
+      "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
+      "props": {
+        "at": {
+          "type": "string",
+          "default": "",
+          "doc": "When, as an ISO 8601 date-time."
+        },
+        "author": {
+          "type": "string",
+          "role": "core",
+          "doc": "Who wrote it."
+        },
+        "edited": {
+          "type": "boolean",
+          "default": false,
+          "doc": "True when changed after posting."
+        },
+        "markdown": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown source. Raw HTML is never rendered."
+        },
+        "reactions": {
+          "type": "list<reaction>",
+          "default": [],
+          "doc": "Reactions."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "doc": "Plain text for the outline."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "attention",
+            "active",
+            "waiting",
+            "done"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      }
+    },
+    "metric@1": {
+      "doc": "A single value, such as a count. Fallback: entry@1 with a Value field.",
+      "props": {
+        "delta": {
+          "type": "string",
+          "default": "",
+          "doc": "Change against a reference, formatted, such as +3."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "attention",
+            "active",
+            "waiting",
+            "done"
+          ],
+          "doc": "A colour or symbol hint."
+        },
+        "unit": {
+          "type": "string",
+          "default": "",
+          "doc": "Unit after the value."
+        },
+        "value": {
+          "type": "string",
+          "role": "core",
+          "doc": "The formatted value."
+        }
+      }
+    },
     "row@1": {
       "doc": "A table row, or a related item on an item page. Fallback: entry@1.",
       "props": {
@@ -239,6 +626,21 @@ export const manifest: Manifest = {
             "done"
           ],
           "doc": "A colour or symbol hint."
+        }
+      }
+    },
+    "switch@1": {
+      "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
+      "props": {
+        "options": {
+          "type": "list<option>",
+          "default": [],
+          "doc": "The choices, in order. At most 50."
+        },
+        "selected": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Index of the current option. -1: none."
         }
       }
     },
@@ -288,10 +690,20 @@ export const manifest: Manifest = {
     "lane@1": {
       "doc": "A board column. Fallback: section@1.",
       "props": {
+        "collapsed": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Draw the lane collapsed until the user opens it."
+        },
         "count": {
           "type": "integer",
           "default": -1,
           "doc": "Items in the lane the user may see, also those not on the page. -1: unknown."
+        },
+        "summary": {
+          "type": "string",
+          "default": "",
+          "doc": "A formatted summary of the lane, such as a sum, computed by the server."
         },
         "tone": {
           "type": "enum",
@@ -309,16 +721,67 @@ export const manifest: Manifest = {
     },
     "part@1": {
       "doc": "A sub-heading inside a section of an item page. Fallback: section@1."
+    },
+    "tab@1": {
+      "doc": "One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1.",
+      "props": {
+        "count": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Items in the tab. -1: unknown."
+        },
+        "open": {
+          "type": "boolean",
+          "default": false,
+          "doc": "The tab shown first. At most one sibling sets it; none: the first."
+        }
+      }
+    },
+    "tile@1": {
+      "doc": "A dashboard card. Fallback: section@1.",
+      "props": {
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "attention",
+            "active",
+            "waiting",
+            "done"
+          ],
+          "doc": "A colour or symbol hint."
+        },
+        "width": {
+          "type": "integer",
+          "default": 1,
+          "doc": "Grid columns it spans, 1 to 4."
+        }
+      }
     }
   },
   "links": {
     "depends@1": {
       "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends."
+    },
+    "download@1": {
+      "doc": "The target is a file the client fetches with the user's credentials and saves; never a navigation. The link's to is a path under the server base. Fallback: related@1 with label download."
     }
   },
   "lenses": {
     "board@1": {
       "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
+      "props": {
+        "layout": {
+          "type": "enum",
+          "default": "columns",
+          "values": [
+            "columns",
+            "wall"
+          ],
+          "doc": "columns: lanes side by side. wall: lanes wrap as a grid of panels."
+        }
+      },
       "blocks": [
         "card@1"
       ],
@@ -327,12 +790,64 @@ export const manifest: Manifest = {
         "group@1"
       ]
     },
+    "calendar@1": {
+      "doc": "A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
+      "props": {
+        "anchor": {
+          "type": "string",
+          "default": "",
+          "doc": "An ISO date inside the period to show first. Empty: today."
+        },
+        "view": {
+          "type": "enum",
+          "default": "month",
+          "values": [
+            "month",
+            "week",
+            "day"
+          ],
+          "doc": "The initial view."
+        }
+      },
+      "blocks": [
+        "bar@1"
+      ]
+    },
+    "dashboard@1": {
+      "doc": "A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks.",
+      "props": {
+        "columns": {
+          "type": "integer",
+          "default": 3,
+          "doc": "Grid columns, 1 to 4."
+        }
+      },
+      "blocks": [
+        "metric@1",
+        "chart@1",
+        "row@1"
+      ],
+      "markup": [
+        "tile@1"
+      ]
+    },
     "item@1": {
       "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
       "blocks": [
         "header@1",
         "text@1",
         "row@1"
+      ],
+      "markup": [
+        "part@1"
+      ]
+    },
+    "menu@1": {
+      "doc": "A sidebar. Root children are part@1 or section@1 markup holding link@1 blocks; a switch@1 block may come first.",
+      "blocks": [
+        "menuitem@1",
+        "switch@1",
+        "avatars@1"
       ],
       "markup": [
         "part@1"
@@ -349,6 +864,15 @@ export const manifest: Manifest = {
       },
       "blocks": [
         "row@1"
+      ],
+      "markup": [
+        "group@1"
+      ]
+    },
+    "thread@1": {
+      "doc": "Messages, oldest first, optionally in group@1 markup (for example per day).",
+      "blocks": [
+        "message@1"
       ],
       "markup": [
         "group@1"
@@ -427,7 +951,7 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["bar@1", "card@1", "header@1", "row@1", "text@1", "group@1", "lane@1", "part@1", "depends@1", "board@1", "item@1", "table@1", "timeline@1", "shade@1", "surface@1"] as const;
+export const names = ["avatars@1", "bar@1", "card@1", "chart@1", "diff@1", "flow@1", "header@1", "log@1", "menuitem@1", "message@1", "metric@1", "row@1", "switch@1", "text@1", "group@1", "lane@1", "part@1", "tab@1", "tile@1", "depends@1", "download@1", "board@1", "calendar@1", "dashboard@1", "item@1", "menu@1", "table@1", "thread@1", "timeline@1", "shade@1", "surface@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["shade@1", "surface@1"] as const;
@@ -458,6 +982,80 @@ export interface Drag {
   mode: "move" | "start" | "end";
 }
 
+/** Struct edge. A weighted edge of a flow@1. */
+export interface Edge {
+  /** Source node id. */
+  from: string;
+  /** Target node id. */
+  to: string;
+  /** The weight. Not negative. */
+  value: number;
+}
+
+/** Struct hunk. One piece of a diff, computed by the server. */
+export interface Hunk {
+  /** equal: unchanged text, insert: new text, delete: removed text. */
+  op: "equal" | "insert" | "delete";
+  /** The text of the piece. */
+  text: string;
+}
+
+/** Struct node. A node of a flow@1. */
+export interface Node {
+  /** Unique within the block. */
+  id: string;
+  /** What the user sees. */
+  label: string;
+  /** A colour or symbol hint. */
+  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+}
+
+/** Struct option. One choice of a switch@1. */
+export interface Option {
+  /** What the user sees. */
+  label: string;
+  /** The path the choice opens. Must pass core 10.1 path rules. */
+  path: string;
+}
+
+/** Struct person. A person shown by avatars@1. */
+export interface Person {
+  /** True for an automated agent. */
+  agent: boolean;
+  /** More about them, such as the tool they use. */
+  detail: string;
+  /** Display name. */
+  name: string;
+}
+
+/** Struct point. One value of a series. */
+export interface Point {
+  /** The category or ISO 8601 date on the x axis. */
+  x: string;
+  /** The value. */
+  y: number;
+}
+
+/** Struct reaction. A reaction on a message@1. */
+export interface Reaction {
+  /** How many people reacted. */
+  count: number;
+  /** The emoji or short text. */
+  label: string;
+  /** True when the user reacted. */
+  mine: boolean;
+}
+
+/** Struct series. One data series of a chart@1. */
+export interface Series {
+  /** The series name. */
+  label: string;
+  /** The values, in order. At most 1000. */
+  points: Point[];
+  /** A colour or symbol hint. */
+  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+}
+
 /** Struct span. A time span. ISO 8601 dates or date-times. For dates, end is inclusive. */
 export interface Span {
   /** The last day, or the end moment. Not before start. */
@@ -466,6 +1064,22 @@ export interface Span {
   progress: number;
   /** The first day or moment. */
   start: string;
+}
+
+/** The props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text. */
+export interface AvatarsV1 {
+  /** At most 50. */
+  people: Person[];
+}
+
+/** Decodes the props of block avatars@1. */
+export function decodeAvatarsV1(props: unknown): DecodeResult<AvatarsV1> {
+  return decodeProps<AvatarsV1>(manifest, "block", "avatars@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeAvatarsV1(v: AvatarsV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "avatars@1", v);
 }
 
 /** The props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field. */
@@ -518,6 +1132,66 @@ export function encodeCardV1(v: CardV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "card@1", v);
 }
 
+/** The props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields. */
+export interface ChartV1 {
+  /** Labelled values, in display order. */
+  fields: Field[];
+  /** How to draw the series. */
+  kind: "bar" | "stacked" | "pie" | "line";
+  /** The data. At most 32 series. */
+  series: Series[];
+  /** Unit of y. */
+  unit: string;
+}
+
+/** Decodes the props of block chart@1. */
+export function decodeChartV1(props: unknown): DecodeResult<ChartV1> {
+  return decodeProps<ChartV1>(manifest, "block", "chart@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeChartV1(v: ChartV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "chart@1", v);
+}
+
+/** The props of block diff@1. A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change. */
+export interface DiffV1 {
+  /** How to read the text. */
+  format: "text" | "markdown";
+  /** The pieces in order. At most 2000. */
+  hunks: Hunk[];
+}
+
+/** Decodes the props of block diff@1. */
+export function decodeDiffV1(props: unknown): DecodeResult<DiffV1> {
+  return decodeProps<DiffV1>(manifest, "block", "diff@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeDiffV1(v: DiffV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "diff@1", v);
+}
+
+/** The props of block flow@1. A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge. */
+export interface FlowV1 {
+  /** At most 2000. */
+  edges: Edge[];
+  /** Labelled values, in display order. */
+  fields: Field[];
+  /** At most 500. */
+  nodes: Node[];
+}
+
+/** Decodes the props of block flow@1. */
+export function decodeFlowV1(props: unknown): DecodeResult<FlowV1> {
+  return decodeProps<FlowV1>(manifest, "block", "flow@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeFlowV1(v: FlowV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "flow@1", v);
+}
+
 /** The props of block header@1. The head of an item page. Fallback: entry@1. */
 export interface HeaderV1 {
   /** Short tags. */
@@ -542,6 +1216,100 @@ export function encodeHeaderV1(v: HeaderV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "header@1", v);
 }
 
+/** The props of block log@1. Output of a running or finished job. Fallback: entry@1 with the lines as text. */
+export interface LogV1 {
+  /** True when the job has ended. */
+  done: boolean;
+  /** Lines before the window that are not sent. */
+  dropped: number;
+  /** The last output lines, oldest first. At most 1000. */
+  lines: string[];
+  /** A colour or symbol hint. */
+  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+}
+
+/** Decodes the props of block log@1. */
+export function decodeLogV1(props: unknown): DecodeResult<LogV1> {
+  return decodeProps<LogV1>(manifest, "block", "log@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeLogV1(v: LogV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "log@1", v);
+}
+
+/** The props of block menuitem@1. A sidebar entry. Its first navigation action opens it. Fallback: entry@1. */
+export interface MenuitemV1 {
+  /** A count shown at the end. -1: none. */
+  badge: number;
+  /** A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to. */
+  current: string;
+  /** A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon. */
+  icon: string;
+  /** A colour or symbol hint. */
+  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+}
+
+/** Decodes the props of block menuitem@1. */
+export function decodeMenuitemV1(props: unknown): DecodeResult<MenuitemV1> {
+  return decodeProps<MenuitemV1>(manifest, "block", "menuitem@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeMenuitemV1(v: MenuitemV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "menuitem@1", v);
+}
+
+/** The props of block message@1. A message in a thread, such as a comment. Fallback: entry@1 with the text. */
+export interface MessageV1 {
+  /** When, as an ISO 8601 date-time. */
+  at: string;
+  /** Who wrote it. */
+  author: string;
+  /** True when changed after posting. */
+  edited: boolean;
+  /** Markdown source. Raw HTML is never rendered. */
+  markdown: string;
+  /** Reactions. */
+  reactions: Reaction[];
+  /** Plain text for the outline. */
+  text: string;
+  /** A colour or symbol hint. */
+  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+}
+
+/** Decodes the props of block message@1. */
+export function decodeMessageV1(props: unknown): DecodeResult<MessageV1> {
+  return decodeProps<MessageV1>(manifest, "block", "message@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeMessageV1(v: MessageV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "message@1", v);
+}
+
+/** The props of block metric@1. A single value, such as a count. Fallback: entry@1 with a Value field. */
+export interface MetricV1 {
+  /** Change against a reference, formatted, such as +3. */
+  delta: string;
+  /** A colour or symbol hint. */
+  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  /** Unit after the value. */
+  unit: string;
+  /** The formatted value. */
+  value: string;
+}
+
+/** Decodes the props of block metric@1. */
+export function decodeMetricV1(props: unknown): DecodeResult<MetricV1> {
+  return decodeProps<MetricV1>(manifest, "block", "metric@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeMetricV1(v: MetricV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "metric@1", v);
+}
+
 /** The props of block row@1. A table row, or a related item on an item page. Fallback: entry@1. */
 export interface RowV1 {
   /** Short tags. */
@@ -564,6 +1332,24 @@ export function decodeRowV1(props: unknown): DecodeResult<RowV1> {
 /** Returns the props of v, writing every member. */
 export function encodeRowV1(v: RowV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "row@1", v);
+}
+
+/** The props of block switch@1. A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options. */
+export interface SwitchV1 {
+  /** The choices, in order. At most 50. */
+  options: Option[];
+  /** Index of the current option. -1: none. */
+  selected: number;
+}
+
+/** Decodes the props of block switch@1. */
+export function decodeSwitchV1(props: unknown): DecodeResult<SwitchV1> {
+  return decodeProps<SwitchV1>(manifest, "block", "switch@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeSwitchV1(v: SwitchV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "switch@1", v);
 }
 
 /** The props of block text@1. A piece of text. Fallback: entry@1 with text. */
@@ -606,8 +1392,12 @@ export function encodeGroupV1(v: GroupV1): Record<string, unknown> {
 
 /** The props of markup lane@1. A board column. Fallback: section@1. */
 export interface LaneV1 {
+  /** Draw the lane collapsed until the user opens it. */
+  collapsed: boolean;
   /** Items in the lane the user may see, also those not on the page. -1: unknown. */
   count: number;
+  /** A formatted summary of the lane, such as a sum, computed by the server. */
+  summary: string;
   /** A colour or symbol hint. */
   tone: "neutral" | "attention" | "active" | "waiting" | "done";
 }
@@ -636,6 +1426,42 @@ export function encodePartV1(v: PartV1): Record<string, unknown> {
   return encodeProps(manifest, "markup", "part@1", v);
 }
 
+/** The props of markup tab@1. One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1. */
+export interface TabV1 {
+  /** Items in the tab. -1: unknown. */
+  count: number;
+  /** The tab shown first. At most one sibling sets it; none: the first. */
+  open: boolean;
+}
+
+/** Decodes the props of markup tab@1. */
+export function decodeTabV1(props: unknown): DecodeResult<TabV1> {
+  return decodeProps<TabV1>(manifest, "markup", "tab@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeTabV1(v: TabV1): Record<string, unknown> {
+  return encodeProps(manifest, "markup", "tab@1", v);
+}
+
+/** The props of markup tile@1. A dashboard card. Fallback: section@1. */
+export interface TileV1 {
+  /** A colour or symbol hint. */
+  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  /** Grid columns it spans, 1 to 4. */
+  width: number;
+}
+
+/** Decodes the props of markup tile@1. */
+export function decodeTileV1(props: unknown): DecodeResult<TileV1> {
+  return decodeProps<TileV1>(manifest, "markup", "tile@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeTileV1(v: TileV1): Record<string, unknown> {
+  return encodeProps(manifest, "markup", "tile@1", v);
+}
+
 /** The props of link depends@1. The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends. */
 export interface DependsV1 {
 }
@@ -650,8 +1476,24 @@ export function encodeDependsV1(v: DependsV1): Record<string, unknown> {
   return encodeProps(manifest, "link", "depends@1", v);
 }
 
+/** The props of link download@1. The target is a file the client fetches with the user's credentials and saves; never a navigation. The link's to is a path under the server base. Fallback: related@1 with label download. */
+export interface DownloadV1 {
+}
+
+/** Decodes the props of link download@1. */
+export function decodeDownloadV1(props: unknown): DecodeResult<DownloadV1> {
+  return decodeProps<DownloadV1>(manifest, "link", "download@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeDownloadV1(v: DownloadV1): Record<string, unknown> {
+  return encodeProps(manifest, "link", "download@1", v);
+}
+
 /** The props of lens board@1. Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only. */
 export interface BoardV1 {
+  /** columns: lanes side by side. wall: lanes wrap as a grid of panels. */
+  layout: "columns" | "wall";
 }
 
 /** Decodes the props of lens board@1. */
@@ -662,6 +1504,40 @@ export function decodeBoardV1(props: unknown): DecodeResult<BoardV1> {
 /** Returns the props of v, writing every member. */
 export function encodeBoardV1(v: BoardV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "board@1", v);
+}
+
+/** The props of lens calendar@1. A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them. */
+export interface CalendarV1 {
+  /** An ISO date inside the period to show first. Empty: today. */
+  anchor: string;
+  /** The initial view. */
+  view: "month" | "week" | "day";
+}
+
+/** Decodes the props of lens calendar@1. */
+export function decodeCalendarV1(props: unknown): DecodeResult<CalendarV1> {
+  return decodeProps<CalendarV1>(manifest, "lens", "calendar@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeCalendarV1(v: CalendarV1): Record<string, unknown> {
+  return encodeProps(manifest, "lens", "calendar@1", v);
+}
+
+/** The props of lens dashboard@1. A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks. */
+export interface DashboardV1 {
+  /** Grid columns, 1 to 4. */
+  columns: number;
+}
+
+/** Decodes the props of lens dashboard@1. */
+export function decodeDashboardV1(props: unknown): DecodeResult<DashboardV1> {
+  return decodeProps<DashboardV1>(manifest, "lens", "dashboard@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeDashboardV1(v: DashboardV1): Record<string, unknown> {
+  return encodeProps(manifest, "lens", "dashboard@1", v);
 }
 
 /** The props of lens item@1. A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items. */
@@ -678,6 +1554,20 @@ export function encodeItemV1(v: ItemV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "item@1", v);
 }
 
+/** The props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding link@1 blocks; a switch@1 block may come first. */
+export interface MenuV1 {
+}
+
+/** Decodes the props of lens menu@1. */
+export function decodeMenuV1(props: unknown): DecodeResult<MenuV1> {
+  return decodeProps<MenuV1>(manifest, "lens", "menu@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeMenuV1(v: MenuV1): Record<string, unknown> {
+  return encodeProps(manifest, "lens", "menu@1", v);
+}
+
 /** The props of lens table@1. A table of rows, optionally in groups. Every block is a row@1 or an entry@1. */
 export interface TableV1 {
   /** The columns. A table needs at least one. */
@@ -692,6 +1582,20 @@ export function decodeTableV1(props: unknown): DecodeResult<TableV1> {
 /** Returns the props of v, writing every member. */
 export function encodeTableV1(v: TableV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "table@1", v);
+}
+
+/** The props of lens thread@1. Messages, oldest first, optionally in group@1 markup (for example per day). */
+export interface ThreadV1 {
+}
+
+/** Decodes the props of lens thread@1. */
+export function decodeThreadV1(props: unknown): DecodeResult<ThreadV1> {
+  return decodeProps<ThreadV1>(manifest, "lens", "thread@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeThreadV1(v: ThreadV1): Record<string, unknown> {
+  return encodeProps(manifest, "lens", "thread@1", v);
 }
 
 /** The props of lens timeline@1. A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1. */

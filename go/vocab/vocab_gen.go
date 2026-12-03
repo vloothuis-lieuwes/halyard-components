@@ -73,6 +73,170 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"edge": {
+			"doc": "A weighted edge of a flow@1.",
+			"members": {
+				"from": {
+					"type": "string",
+					"role": "core",
+					"doc": "Source node id."
+				},
+				"to": {
+					"type": "string",
+					"role": "core",
+					"doc": "Target node id."
+				},
+				"value": {
+					"type": "number",
+					"default": 0,
+					"doc": "The weight. Not negative."
+				}
+			}
+		},
+		"hunk": {
+			"doc": "One piece of a diff, computed by the server.",
+			"members": {
+				"op": {
+					"type": "enum",
+					"role": "core",
+					"values": [
+						"equal",
+						"insert",
+						"delete"
+					],
+					"doc": "equal: unchanged text, insert: new text, delete: removed text."
+				},
+				"text": {
+					"type": "string",
+					"default": "",
+					"doc": "The text of the piece."
+				}
+			}
+		},
+		"node": {
+			"doc": "A node of a flow@1.",
+			"members": {
+				"id": {
+					"type": "string",
+					"role": "core",
+					"doc": "Unique within the block."
+				},
+				"label": {
+					"type": "string",
+					"default": "",
+					"doc": "What the user sees."
+				},
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"attention",
+						"active",
+						"waiting",
+						"done"
+					],
+					"doc": "A colour or symbol hint."
+				}
+			}
+		},
+		"option": {
+			"doc": "One choice of a switch@1.",
+			"members": {
+				"label": {
+					"type": "string",
+					"role": "core",
+					"doc": "What the user sees."
+				},
+				"path": {
+					"type": "string",
+					"role": "core",
+					"doc": "The path the choice opens. Must pass core 10.1 path rules."
+				}
+			}
+		},
+		"person": {
+			"doc": "A person shown by avatars@1.",
+			"members": {
+				"agent": {
+					"type": "boolean",
+					"default": false,
+					"doc": "True for an automated agent."
+				},
+				"detail": {
+					"type": "string",
+					"default": "",
+					"doc": "More about them, such as the tool they use."
+				},
+				"name": {
+					"type": "string",
+					"role": "core",
+					"doc": "Display name."
+				}
+			}
+		},
+		"point": {
+			"doc": "One value of a series.",
+			"members": {
+				"x": {
+					"type": "string",
+					"role": "core",
+					"doc": "The category or ISO 8601 date on the x axis."
+				},
+				"y": {
+					"type": "number",
+					"default": 0,
+					"doc": "The value."
+				}
+			}
+		},
+		"reaction": {
+			"doc": "A reaction on a message@1.",
+			"members": {
+				"count": {
+					"type": "integer",
+					"default": 0,
+					"doc": "How many people reacted."
+				},
+				"label": {
+					"type": "string",
+					"role": "core",
+					"doc": "The emoji or short text."
+				},
+				"mine": {
+					"type": "boolean",
+					"default": false,
+					"doc": "True when the user reacted."
+				}
+			}
+		},
+		"series": {
+			"doc": "One data series of a chart@1.",
+			"members": {
+				"label": {
+					"type": "string",
+					"role": "core",
+					"doc": "The series name."
+				},
+				"points": {
+					"type": "list<point>",
+					"default": [],
+					"doc": "The values, in order. At most 1000."
+				},
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"attention",
+						"active",
+						"waiting",
+						"done"
+					],
+					"doc": "A colour or symbol hint."
+				}
+			}
+		},
 		"span": {
 			"doc": "A time span. ISO 8601 dates or date-times. For dates, end is inclusive.",
 			"members": {
@@ -95,6 +259,16 @@ const manifestJSON = `{
 		}
 	},
 	"blocks": {
+		"avatars@1": {
+			"doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
+			"props": {
+				"people": {
+					"type": "list<person>",
+					"default": [],
+					"doc": "At most 50."
+				}
+			}
+		},
 		"bar@1": {
 			"doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
 			"props": {
@@ -173,6 +347,76 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"chart@1": {
+			"doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
+			"props": {
+				"fields": {
+					"type": "list<halyard.field>",
+					"default": [],
+					"doc": "Labelled values, in display order."
+				},
+				"kind": {
+					"type": "enum",
+					"default": "bar",
+					"values": [
+						"bar",
+						"stacked",
+						"pie",
+						"line"
+					],
+					"doc": "How to draw the series."
+				},
+				"series": {
+					"type": "list<series>",
+					"default": [],
+					"doc": "The data. At most 32 series."
+				},
+				"unit": {
+					"type": "string",
+					"default": "",
+					"doc": "Unit of y."
+				}
+			}
+		},
+		"diff@1": {
+			"doc": "A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change.",
+			"props": {
+				"format": {
+					"type": "enum",
+					"default": "text",
+					"values": [
+						"text",
+						"markdown"
+					],
+					"doc": "How to read the text."
+				},
+				"hunks": {
+					"type": "list<hunk>",
+					"default": [],
+					"doc": "The pieces in order. At most 2000."
+				}
+			}
+		},
+		"flow@1": {
+			"doc": "A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.",
+			"props": {
+				"edges": {
+					"type": "list<edge>",
+					"default": [],
+					"doc": "At most 2000."
+				},
+				"fields": {
+					"type": "list<halyard.field>",
+					"default": [],
+					"doc": "Labelled values, in display order."
+				},
+				"nodes": {
+					"type": "list<node>",
+					"default": [],
+					"doc": "At most 500."
+				}
+			}
+		},
 		"header@1": {
 			"doc": "The head of an item page. Fallback: entry@1.",
 			"props": {
@@ -210,6 +454,149 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"log@1": {
+			"doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
+			"props": {
+				"done": {
+					"type": "boolean",
+					"default": false,
+					"doc": "True when the job has ended."
+				},
+				"dropped": {
+					"type": "integer",
+					"default": 0,
+					"doc": "Lines before the window that are not sent."
+				},
+				"lines": {
+					"type": "list<string>",
+					"default": [],
+					"doc": "The last output lines, oldest first. At most 1000."
+				},
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"attention",
+						"active",
+						"waiting",
+						"done"
+					],
+					"doc": "A colour or symbol hint."
+				}
+			}
+		},
+		"menuitem@1": {
+			"doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
+			"props": {
+				"badge": {
+					"type": "integer",
+					"default": -1,
+					"doc": "A count shown at the end. -1: none."
+				},
+				"current": {
+					"type": "string",
+					"default": "",
+					"doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
+				},
+				"icon": {
+					"type": "string",
+					"default": "",
+					"doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
+				},
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"attention",
+						"active",
+						"waiting",
+						"done"
+					],
+					"doc": "A colour or symbol hint."
+				}
+			}
+		},
+		"message@1": {
+			"doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
+			"props": {
+				"at": {
+					"type": "string",
+					"default": "",
+					"doc": "When, as an ISO 8601 date-time."
+				},
+				"author": {
+					"type": "string",
+					"role": "core",
+					"doc": "Who wrote it."
+				},
+				"edited": {
+					"type": "boolean",
+					"default": false,
+					"doc": "True when changed after posting."
+				},
+				"markdown": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown source. Raw HTML is never rendered."
+				},
+				"reactions": {
+					"type": "list<reaction>",
+					"default": [],
+					"doc": "Reactions."
+				},
+				"text": {
+					"type": "string",
+					"default": "",
+					"doc": "Plain text for the outline."
+				},
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"attention",
+						"active",
+						"waiting",
+						"done"
+					],
+					"doc": "A colour or symbol hint."
+				}
+			}
+		},
+		"metric@1": {
+			"doc": "A single value, such as a count. Fallback: entry@1 with a Value field.",
+			"props": {
+				"delta": {
+					"type": "string",
+					"default": "",
+					"doc": "Change against a reference, formatted, such as +3."
+				},
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"attention",
+						"active",
+						"waiting",
+						"done"
+					],
+					"doc": "A colour or symbol hint."
+				},
+				"unit": {
+					"type": "string",
+					"default": "",
+					"doc": "Unit after the value."
+				},
+				"value": {
+					"type": "string",
+					"role": "core",
+					"doc": "The formatted value."
+				}
+			}
+		},
 		"row@1": {
 			"doc": "A table row, or a related item on an item page. Fallback: entry@1.",
 			"props": {
@@ -244,6 +631,21 @@ const manifestJSON = `{
 						"done"
 					],
 					"doc": "A colour or symbol hint."
+				}
+			}
+		},
+		"switch@1": {
+			"doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
+			"props": {
+				"options": {
+					"type": "list<option>",
+					"default": [],
+					"doc": "The choices, in order. At most 50."
+				},
+				"selected": {
+					"type": "integer",
+					"default": -1,
+					"doc": "Index of the current option. -1: none."
 				}
 			}
 		},
@@ -293,10 +695,20 @@ const manifestJSON = `{
 		"lane@1": {
 			"doc": "A board column. Fallback: section@1.",
 			"props": {
+				"collapsed": {
+					"type": "boolean",
+					"default": false,
+					"doc": "Draw the lane collapsed until the user opens it."
+				},
 				"count": {
 					"type": "integer",
 					"default": -1,
 					"doc": "Items in the lane the user may see, also those not on the page. -1: unknown."
+				},
+				"summary": {
+					"type": "string",
+					"default": "",
+					"doc": "A formatted summary of the lane, such as a sum, computed by the server."
 				},
 				"tone": {
 					"type": "enum",
@@ -314,16 +726,67 @@ const manifestJSON = `{
 		},
 		"part@1": {
 			"doc": "A sub-heading inside a section of an item page. Fallback: section@1."
+		},
+		"tab@1": {
+			"doc": "One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1.",
+			"props": {
+				"count": {
+					"type": "integer",
+					"default": -1,
+					"doc": "Items in the tab. -1: unknown."
+				},
+				"open": {
+					"type": "boolean",
+					"default": false,
+					"doc": "The tab shown first. At most one sibling sets it; none: the first."
+				}
+			}
+		},
+		"tile@1": {
+			"doc": "A dashboard card. Fallback: section@1.",
+			"props": {
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"attention",
+						"active",
+						"waiting",
+						"done"
+					],
+					"doc": "A colour or symbol hint."
+				},
+				"width": {
+					"type": "integer",
+					"default": 1,
+					"doc": "Grid columns it spans, 1 to 4."
+				}
+			}
 		}
 	},
 	"links": {
 		"depends@1": {
 			"doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends."
+		},
+		"download@1": {
+			"doc": "The target is a file the client fetches with the user's credentials and saves; never a navigation. The link's to is a path under the server base. Fallback: related@1 with label download."
 		}
 	},
 	"lenses": {
 		"board@1": {
 			"doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
+			"props": {
+				"layout": {
+					"type": "enum",
+					"default": "columns",
+					"values": [
+						"columns",
+						"wall"
+					],
+					"doc": "columns: lanes side by side. wall: lanes wrap as a grid of panels."
+				}
+			},
 			"blocks": [
 				"card@1"
 			],
@@ -332,12 +795,64 @@ const manifestJSON = `{
 				"group@1"
 			]
 		},
+		"calendar@1": {
+			"doc": "A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
+			"props": {
+				"anchor": {
+					"type": "string",
+					"default": "",
+					"doc": "An ISO date inside the period to show first. Empty: today."
+				},
+				"view": {
+					"type": "enum",
+					"default": "month",
+					"values": [
+						"month",
+						"week",
+						"day"
+					],
+					"doc": "The initial view."
+				}
+			},
+			"blocks": [
+				"bar@1"
+			]
+		},
+		"dashboard@1": {
+			"doc": "A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks.",
+			"props": {
+				"columns": {
+					"type": "integer",
+					"default": 3,
+					"doc": "Grid columns, 1 to 4."
+				}
+			},
+			"blocks": [
+				"metric@1",
+				"chart@1",
+				"row@1"
+			],
+			"markup": [
+				"tile@1"
+			]
+		},
 		"item@1": {
 			"doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
 			"blocks": [
 				"header@1",
 				"text@1",
 				"row@1"
+			],
+			"markup": [
+				"part@1"
+			]
+		},
+		"menu@1": {
+			"doc": "A sidebar. Root children are part@1 or section@1 markup holding link@1 blocks; a switch@1 block may come first.",
+			"blocks": [
+				"menuitem@1",
+				"switch@1",
+				"avatars@1"
 			],
 			"markup": [
 				"part@1"
@@ -354,6 +869,15 @@ const manifestJSON = `{
 			},
 			"blocks": [
 				"row@1"
+			],
+			"markup": [
+				"group@1"
+			]
+		},
+		"thread@1": {
+			"doc": "Messages, oldest first, optionally in group@1 markup (for example per day).",
+			"blocks": [
+				"message@1"
 			],
 			"markup": [
 				"group@1"
@@ -436,25 +960,41 @@ var Manifest = manifest.MustParse([]byte(manifestJSON))
 
 // Type names of vocabulary halyard-components.
 const (
-	TypeBarV1      = "bar@1"
-	TypeCardV1     = "card@1"
-	TypeHeaderV1   = "header@1"
-	TypeRowV1      = "row@1"
-	TypeTextV1     = "text@1"
-	TypeGroupV1    = "group@1"
-	TypeLaneV1     = "lane@1"
-	TypePartV1     = "part@1"
-	TypeDependsV1  = "depends@1"
-	TypeBoardV1    = "board@1"
-	TypeItemV1     = "item@1"
-	TypeTableV1    = "table@1"
-	TypeTimelineV1 = "timeline@1"
-	TypeShadeV1    = "shade@1"
-	TypeSurfaceV1  = "surface@1"
+	TypeAvatarsV1   = "avatars@1"
+	TypeBarV1       = "bar@1"
+	TypeCardV1      = "card@1"
+	TypeChartV1     = "chart@1"
+	TypeDiffV1      = "diff@1"
+	TypeFlowV1      = "flow@1"
+	TypeHeaderV1    = "header@1"
+	TypeLogV1       = "log@1"
+	TypeMenuitemV1  = "menuitem@1"
+	TypeMessageV1   = "message@1"
+	TypeMetricV1    = "metric@1"
+	TypeRowV1       = "row@1"
+	TypeSwitchV1    = "switch@1"
+	TypeTextV1      = "text@1"
+	TypeGroupV1     = "group@1"
+	TypeLaneV1      = "lane@1"
+	TypePartV1      = "part@1"
+	TypeTabV1       = "tab@1"
+	TypeTileV1      = "tile@1"
+	TypeDependsV1   = "depends@1"
+	TypeDownloadV1  = "download@1"
+	TypeBoardV1     = "board@1"
+	TypeCalendarV1  = "calendar@1"
+	TypeDashboardV1 = "dashboard@1"
+	TypeItemV1      = "item@1"
+	TypeMenuV1      = "menu@1"
+	TypeTableV1     = "table@1"
+	TypeThreadV1    = "thread@1"
+	TypeTimelineV1  = "timeline@1"
+	TypeShadeV1     = "shade@1"
+	TypeSurfaceV1   = "surface@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeBarV1, TypeCardV1, TypeHeaderV1, TypeRowV1, TypeTextV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeDependsV1, TypeBoardV1, TypeItemV1, TypeTableV1, TypeTimelineV1, TypeShadeV1, TypeSurfaceV1}
+var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeHeaderV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRowV1, TypeSwitchV1, TypeTextV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeShadeV1, TypeSurfaceV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
@@ -556,6 +1096,259 @@ func (v Drag) Encode() map[string]any {
 	return m
 }
 
+// Edge is struct edge. A weighted edge of a flow@1.
+type Edge struct {
+	// Source node id.
+	From string `json:"from"`
+	// Target node id.
+	To string `json:"to"`
+	// The weight. Not negative.
+	Value float64 `json:"value"`
+}
+
+// EdgeFromValue converts a decoded edge.
+func EdgeFromValue(v any) Edge {
+	m := manifest.Object(v)
+	return Edge{
+		From:  manifest.String(m["from"]),
+		To:    manifest.String(m["to"]),
+		Value: manifest.Float(m["value"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Edge) Encode() map[string]any {
+	m := map[string]any{
+		"from":  v.From,
+		"to":    v.To,
+		"value": v.Value,
+	}
+	return m
+}
+
+// Hunk is struct hunk. One piece of a diff, computed by the server.
+type Hunk struct {
+	// equal: unchanged text, insert: new text, delete: removed text.
+	Op string `json:"op"`
+	// The text of the piece.
+	Text string `json:"text"`
+}
+
+// Enum values of Hunk.
+const (
+	HunkOpEqual  = "equal"
+	HunkOpInsert = "insert"
+	HunkOpDelete = "delete"
+)
+
+// HunkFromValue converts a decoded hunk.
+func HunkFromValue(v any) Hunk {
+	m := manifest.Object(v)
+	return Hunk{
+		Op:   manifest.String(m["op"]),
+		Text: manifest.String(m["text"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Hunk) Encode() map[string]any {
+	m := map[string]any{
+		"op":   v.Op,
+		"text": v.Text,
+	}
+	return m
+}
+
+// Node is struct node. A node of a flow@1.
+type Node struct {
+	// Unique within the block.
+	Id string `json:"id"`
+	// What the user sees.
+	Label string `json:"label"`
+	// A colour or symbol hint.
+	Tone string `json:"tone"`
+}
+
+// Enum values of Node.
+const (
+	NodeToneNeutral   = "neutral"
+	NodeToneAttention = "attention"
+	NodeToneActive    = "active"
+	NodeToneWaiting   = "waiting"
+	NodeToneDone      = "done"
+)
+
+// NodeFromValue converts a decoded node.
+func NodeFromValue(v any) Node {
+	m := manifest.Object(v)
+	return Node{
+		Id:    manifest.String(m["id"]),
+		Label: manifest.String(m["label"]),
+		Tone:  manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Node) Encode() map[string]any {
+	m := map[string]any{
+		"id":    v.Id,
+		"label": v.Label,
+		"tone":  v.Tone,
+	}
+	return m
+}
+
+// Option is struct option. One choice of a switch@1.
+type Option struct {
+	// What the user sees.
+	Label string `json:"label"`
+	// The path the choice opens. Must pass core 10.1 path rules.
+	Path string `json:"path"`
+}
+
+// OptionFromValue converts a decoded option.
+func OptionFromValue(v any) Option {
+	m := manifest.Object(v)
+	return Option{
+		Label: manifest.String(m["label"]),
+		Path:  manifest.String(m["path"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Option) Encode() map[string]any {
+	m := map[string]any{
+		"label": v.Label,
+		"path":  v.Path,
+	}
+	return m
+}
+
+// Person is struct person. A person shown by avatars@1.
+type Person struct {
+	// True for an automated agent.
+	Agent bool `json:"agent"`
+	// More about them, such as the tool they use.
+	Detail string `json:"detail"`
+	// Display name.
+	Name string `json:"name"`
+}
+
+// PersonFromValue converts a decoded person.
+func PersonFromValue(v any) Person {
+	m := manifest.Object(v)
+	return Person{
+		Agent:  manifest.Bool(m["agent"]),
+		Detail: manifest.String(m["detail"]),
+		Name:   manifest.String(m["name"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Person) Encode() map[string]any {
+	m := map[string]any{
+		"agent":  v.Agent,
+		"detail": v.Detail,
+		"name":   v.Name,
+	}
+	return m
+}
+
+// Point is struct point. One value of a series.
+type Point struct {
+	// The category or ISO 8601 date on the x axis.
+	X string `json:"x"`
+	// The value.
+	Y float64 `json:"y"`
+}
+
+// PointFromValue converts a decoded point.
+func PointFromValue(v any) Point {
+	m := manifest.Object(v)
+	return Point{
+		X: manifest.String(m["x"]),
+		Y: manifest.Float(m["y"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Point) Encode() map[string]any {
+	m := map[string]any{
+		"x": v.X,
+		"y": v.Y,
+	}
+	return m
+}
+
+// Reaction is struct reaction. A reaction on a message@1.
+type Reaction struct {
+	// How many people reacted.
+	Count int64 `json:"count"`
+	// The emoji or short text.
+	Label string `json:"label"`
+	// True when the user reacted.
+	Mine bool `json:"mine"`
+}
+
+// ReactionFromValue converts a decoded reaction.
+func ReactionFromValue(v any) Reaction {
+	m := manifest.Object(v)
+	return Reaction{
+		Count: manifest.Int(m["count"]),
+		Label: manifest.String(m["label"]),
+		Mine:  manifest.Bool(m["mine"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Reaction) Encode() map[string]any {
+	m := map[string]any{
+		"count": v.Count,
+		"label": v.Label,
+		"mine":  v.Mine,
+	}
+	return m
+}
+
+// Series is struct series. One data series of a chart@1.
+type Series struct {
+	// The series name.
+	Label string `json:"label"`
+	// The values, in order. At most 1000.
+	Points []Point `json:"points"`
+	// A colour or symbol hint.
+	Tone string `json:"tone"`
+}
+
+// Enum values of Series.
+const (
+	SeriesToneNeutral   = "neutral"
+	SeriesToneAttention = "attention"
+	SeriesToneActive    = "active"
+	SeriesToneWaiting   = "waiting"
+	SeriesToneDone      = "done"
+)
+
+// SeriesFromValue converts a decoded series.
+func SeriesFromValue(v any) Series {
+	m := manifest.Object(v)
+	return Series{
+		Label:  manifest.String(m["label"]),
+		Points: manifest.List(m["points"], PointFromValue),
+		Tone:   manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Series) Encode() map[string]any {
+	m := map[string]any{
+		"label":  v.Label,
+		"points": manifest.ListValue(v.Points, Point.Encode),
+		"tone":   v.Tone,
+	}
+	return m
+}
+
 // Span is struct span. A time span. ISO 8601 dates or date-times. For dates, end is inclusive.
 type Span struct {
 	// The last day, or the end moment. Not before start.
@@ -582,6 +1375,34 @@ func (v Span) Encode() map[string]any {
 		"end":      v.End,
 		"progress": v.Progress,
 		"start":    v.Start,
+	}
+	return m
+}
+
+// AvatarsV1 holds the props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text.
+type AvatarsV1 struct {
+	// At most 50.
+	People []Person `json:"people"`
+}
+
+// DecodeAvatarsV1 decodes the props of block avatars@1. ok is false when a
+// core prop is missing or bad.
+func DecodeAvatarsV1(props map[string]any) (v AvatarsV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeAvatarsV1, props)
+	return avatarsV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func avatarsV1FromValue(v any) AvatarsV1 {
+	m := manifest.Object(v)
+	return AvatarsV1{
+		People: manifest.List(m["people"], PersonFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v AvatarsV1) Encode() map[string]any {
+	m := map[string]any{
+		"people": manifest.ListValue(v.People, Person.Encode),
 	}
 	return m
 }
@@ -698,6 +1519,128 @@ func (v CardV1) Encode() map[string]any {
 	return m
 }
 
+// ChartV1 holds the props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.
+type ChartV1 struct {
+	// Labelled values, in display order.
+	Fields []baseline.Field `json:"fields"`
+	// How to draw the series.
+	Kind string `json:"kind"`
+	// The data. At most 32 series.
+	Series []Series `json:"series"`
+	// Unit of y.
+	Unit string `json:"unit"`
+}
+
+// Enum values of ChartV1.
+const (
+	ChartV1KindBar     = "bar"
+	ChartV1KindStacked = "stacked"
+	ChartV1KindPie     = "pie"
+	ChartV1KindLine    = "line"
+)
+
+// DecodeChartV1 decodes the props of block chart@1. ok is false when a
+// core prop is missing or bad.
+func DecodeChartV1(props map[string]any) (v ChartV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeChartV1, props)
+	return chartV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func chartV1FromValue(v any) ChartV1 {
+	m := manifest.Object(v)
+	return ChartV1{
+		Fields: manifest.List(m["fields"], baseline.FieldFromValue),
+		Kind:   manifest.String(m["kind"]),
+		Series: manifest.List(m["series"], SeriesFromValue),
+		Unit:   manifest.String(m["unit"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v ChartV1) Encode() map[string]any {
+	m := map[string]any{
+		"fields": manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"kind":   v.Kind,
+		"series": manifest.ListValue(v.Series, Series.Encode),
+		"unit":   v.Unit,
+	}
+	return m
+}
+
+// DiffV1 holds the props of block diff@1. A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change.
+type DiffV1 struct {
+	// How to read the text.
+	Format string `json:"format"`
+	// The pieces in order. At most 2000.
+	Hunks []Hunk `json:"hunks"`
+}
+
+// Enum values of DiffV1.
+const (
+	DiffV1FormatText     = "text"
+	DiffV1FormatMarkdown = "markdown"
+)
+
+// DecodeDiffV1 decodes the props of block diff@1. ok is false when a
+// core prop is missing or bad.
+func DecodeDiffV1(props map[string]any) (v DiffV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeDiffV1, props)
+	return diffV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func diffV1FromValue(v any) DiffV1 {
+	m := manifest.Object(v)
+	return DiffV1{
+		Format: manifest.String(m["format"]),
+		Hunks:  manifest.List(m["hunks"], HunkFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v DiffV1) Encode() map[string]any {
+	m := map[string]any{
+		"format": v.Format,
+		"hunks":  manifest.ListValue(v.Hunks, Hunk.Encode),
+	}
+	return m
+}
+
+// FlowV1 holds the props of block flow@1. A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.
+type FlowV1 struct {
+	// At most 2000.
+	Edges []Edge `json:"edges"`
+	// Labelled values, in display order.
+	Fields []baseline.Field `json:"fields"`
+	// At most 500.
+	Nodes []Node `json:"nodes"`
+}
+
+// DecodeFlowV1 decodes the props of block flow@1. ok is false when a
+// core prop is missing or bad.
+func DecodeFlowV1(props map[string]any) (v FlowV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeFlowV1, props)
+	return flowV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func flowV1FromValue(v any) FlowV1 {
+	m := manifest.Object(v)
+	return FlowV1{
+		Edges:  manifest.List(m["edges"], EdgeFromValue),
+		Fields: manifest.List(m["fields"], baseline.FieldFromValue),
+		Nodes:  manifest.List(m["nodes"], NodeFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v FlowV1) Encode() map[string]any {
+	m := map[string]any{
+		"edges":  manifest.ListValue(v.Edges, Edge.Encode),
+		"fields": manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"nodes":  manifest.ListValue(v.Nodes, Node.Encode),
+	}
+	return m
+}
+
 // HeaderV1 holds the props of block header@1. The head of an item page. Fallback: entry@1.
 type HeaderV1 struct {
 	// Short tags.
@@ -751,6 +1694,214 @@ func (v HeaderV1) Encode() map[string]any {
 	return m
 }
 
+// LogV1 holds the props of block log@1. Output of a running or finished job. Fallback: entry@1 with the lines as text.
+type LogV1 struct {
+	// True when the job has ended.
+	Done bool `json:"done"`
+	// Lines before the window that are not sent.
+	Dropped int64 `json:"dropped"`
+	// The last output lines, oldest first. At most 1000.
+	Lines []string `json:"lines"`
+	// A colour or symbol hint.
+	Tone string `json:"tone"`
+}
+
+// Enum values of LogV1.
+const (
+	LogV1ToneNeutral   = "neutral"
+	LogV1ToneAttention = "attention"
+	LogV1ToneActive    = "active"
+	LogV1ToneWaiting   = "waiting"
+	LogV1ToneDone      = "done"
+)
+
+// DecodeLogV1 decodes the props of block log@1. ok is false when a
+// core prop is missing or bad.
+func DecodeLogV1(props map[string]any) (v LogV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeLogV1, props)
+	return logV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func logV1FromValue(v any) LogV1 {
+	m := manifest.Object(v)
+	return LogV1{
+		Done:    manifest.Bool(m["done"]),
+		Dropped: manifest.Int(m["dropped"]),
+		Lines:   manifest.List(m["lines"], manifest.String),
+		Tone:    manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v LogV1) Encode() map[string]any {
+	m := map[string]any{
+		"done":    v.Done,
+		"dropped": v.Dropped,
+		"lines":   manifest.ListValue(v.Lines, manifest.Self[string]),
+		"tone":    v.Tone,
+	}
+	return m
+}
+
+// MenuitemV1 holds the props of block menuitem@1. A sidebar entry. Its first navigation action opens it. Fallback: entry@1.
+type MenuitemV1 struct {
+	// A count shown at the end. -1: none.
+	Badge int64 `json:"badge"`
+	// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
+	Current string `json:"current"`
+	// A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon.
+	Icon string `json:"icon"`
+	// A colour or symbol hint.
+	Tone string `json:"tone"`
+}
+
+// Enum values of MenuitemV1.
+const (
+	MenuitemV1ToneNeutral   = "neutral"
+	MenuitemV1ToneAttention = "attention"
+	MenuitemV1ToneActive    = "active"
+	MenuitemV1ToneWaiting   = "waiting"
+	MenuitemV1ToneDone      = "done"
+)
+
+// DecodeMenuitemV1 decodes the props of block menuitem@1. ok is false when a
+// core prop is missing or bad.
+func DecodeMenuitemV1(props map[string]any) (v MenuitemV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeMenuitemV1, props)
+	return menuitemV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func menuitemV1FromValue(v any) MenuitemV1 {
+	m := manifest.Object(v)
+	return MenuitemV1{
+		Badge:   manifest.Int(m["badge"]),
+		Current: manifest.String(m["current"]),
+		Icon:    manifest.String(m["icon"]),
+		Tone:    manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v MenuitemV1) Encode() map[string]any {
+	m := map[string]any{
+		"badge":   v.Badge,
+		"current": v.Current,
+		"icon":    v.Icon,
+		"tone":    v.Tone,
+	}
+	return m
+}
+
+// MessageV1 holds the props of block message@1. A message in a thread, such as a comment. Fallback: entry@1 with the text.
+type MessageV1 struct {
+	// When, as an ISO 8601 date-time.
+	At string `json:"at"`
+	// Who wrote it.
+	Author string `json:"author"`
+	// True when changed after posting.
+	Edited bool `json:"edited"`
+	// Markdown source. Raw HTML is never rendered.
+	Markdown string `json:"markdown"`
+	// Reactions.
+	Reactions []Reaction `json:"reactions"`
+	// Plain text for the outline.
+	Text string `json:"text"`
+	// A colour or symbol hint.
+	Tone string `json:"tone"`
+}
+
+// Enum values of MessageV1.
+const (
+	MessageV1ToneNeutral   = "neutral"
+	MessageV1ToneAttention = "attention"
+	MessageV1ToneActive    = "active"
+	MessageV1ToneWaiting   = "waiting"
+	MessageV1ToneDone      = "done"
+)
+
+// DecodeMessageV1 decodes the props of block message@1. ok is false when a
+// core prop is missing or bad.
+func DecodeMessageV1(props map[string]any) (v MessageV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeMessageV1, props)
+	return messageV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func messageV1FromValue(v any) MessageV1 {
+	m := manifest.Object(v)
+	return MessageV1{
+		At:        manifest.String(m["at"]),
+		Author:    manifest.String(m["author"]),
+		Edited:    manifest.Bool(m["edited"]),
+		Markdown:  manifest.String(m["markdown"]),
+		Reactions: manifest.List(m["reactions"], ReactionFromValue),
+		Text:      manifest.String(m["text"]),
+		Tone:      manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v MessageV1) Encode() map[string]any {
+	m := map[string]any{
+		"at":        v.At,
+		"author":    v.Author,
+		"edited":    v.Edited,
+		"markdown":  v.Markdown,
+		"reactions": manifest.ListValue(v.Reactions, Reaction.Encode),
+		"text":      v.Text,
+		"tone":      v.Tone,
+	}
+	return m
+}
+
+// MetricV1 holds the props of block metric@1. A single value, such as a count. Fallback: entry@1 with a Value field.
+type MetricV1 struct {
+	// Change against a reference, formatted, such as +3.
+	Delta string `json:"delta"`
+	// A colour or symbol hint.
+	Tone string `json:"tone"`
+	// Unit after the value.
+	Unit string `json:"unit"`
+	// The formatted value.
+	Value string `json:"value"`
+}
+
+// Enum values of MetricV1.
+const (
+	MetricV1ToneNeutral   = "neutral"
+	MetricV1ToneAttention = "attention"
+	MetricV1ToneActive    = "active"
+	MetricV1ToneWaiting   = "waiting"
+	MetricV1ToneDone      = "done"
+)
+
+// DecodeMetricV1 decodes the props of block metric@1. ok is false when a
+// core prop is missing or bad.
+func DecodeMetricV1(props map[string]any) (v MetricV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeMetricV1, props)
+	return metricV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func metricV1FromValue(v any) MetricV1 {
+	m := manifest.Object(v)
+	return MetricV1{
+		Delta: manifest.String(m["delta"]),
+		Tone:  manifest.String(m["tone"]),
+		Unit:  manifest.String(m["unit"]),
+		Value: manifest.String(m["value"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v MetricV1) Encode() map[string]any {
+	m := map[string]any{
+		"delta": v.Delta,
+		"tone":  v.Tone,
+		"unit":  v.Unit,
+		"value": v.Value,
+	}
+	return m
+}
+
 // RowV1 holds the props of block row@1. A table row, or a related item on an item page. Fallback: entry@1.
 type RowV1 struct {
 	// Short tags.
@@ -800,6 +1951,38 @@ func (v RowV1) Encode() map[string]any {
 		"key":    v.Key,
 		"text":   v.Text,
 		"tone":   v.Tone,
+	}
+	return m
+}
+
+// SwitchV1 holds the props of block switch@1. A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.
+type SwitchV1 struct {
+	// The choices, in order. At most 50.
+	Options []Option `json:"options"`
+	// Index of the current option. -1: none.
+	Selected int64 `json:"selected"`
+}
+
+// DecodeSwitchV1 decodes the props of block switch@1. ok is false when a
+// core prop is missing or bad.
+func DecodeSwitchV1(props map[string]any) (v SwitchV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeSwitchV1, props)
+	return switchV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func switchV1FromValue(v any) SwitchV1 {
+	m := manifest.Object(v)
+	return SwitchV1{
+		Options:  manifest.List(m["options"], OptionFromValue),
+		Selected: manifest.Int(m["selected"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v SwitchV1) Encode() map[string]any {
+	m := map[string]any{
+		"options":  manifest.ListValue(v.Options, Option.Encode),
+		"selected": v.Selected,
 	}
 	return m
 }
@@ -885,8 +2068,12 @@ func (v GroupV1) Encode() map[string]any {
 
 // LaneV1 holds the props of markup lane@1. A board column. Fallback: section@1.
 type LaneV1 struct {
+	// Draw the lane collapsed until the user opens it.
+	Collapsed bool `json:"collapsed"`
 	// Items in the lane the user may see, also those not on the page. -1: unknown.
 	Count int64 `json:"count"`
+	// A formatted summary of the lane, such as a sum, computed by the server.
+	Summary string `json:"summary"`
 	// A colour or symbol hint.
 	Tone string `json:"tone"`
 }
@@ -910,16 +2097,20 @@ func DecodeLaneV1(props map[string]any) (v LaneV1, problems []manifest.Problem, 
 func laneV1FromValue(v any) LaneV1 {
 	m := manifest.Object(v)
 	return LaneV1{
-		Count: manifest.Int(m["count"]),
-		Tone:  manifest.String(m["tone"]),
+		Collapsed: manifest.Bool(m["collapsed"]),
+		Count:     manifest.Int(m["count"]),
+		Summary:   manifest.String(m["summary"]),
+		Tone:      manifest.String(m["tone"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v LaneV1) Encode() map[string]any {
 	m := map[string]any{
-		"count": v.Count,
-		"tone":  v.Tone,
+		"collapsed": v.Collapsed,
+		"count":     v.Count,
+		"summary":   v.Summary,
+		"tone":      v.Tone,
 	}
 	return m
 }
@@ -945,6 +2136,79 @@ func (v PartV1) Encode() map[string]any {
 	return m
 }
 
+// TabV1 holds the props of markup tab@1. One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1.
+type TabV1 struct {
+	// Items in the tab. -1: unknown.
+	Count int64 `json:"count"`
+	// The tab shown first. At most one sibling sets it; none: the first.
+	Open bool `json:"open"`
+}
+
+// DecodeTabV1 decodes the props of markup tab@1. ok is false when a
+// core prop is missing or bad.
+func DecodeTabV1(props map[string]any) (v TabV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindMarkup, TypeTabV1, props)
+	return tabV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func tabV1FromValue(v any) TabV1 {
+	m := manifest.Object(v)
+	return TabV1{
+		Count: manifest.Int(m["count"]),
+		Open:  manifest.Bool(m["open"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v TabV1) Encode() map[string]any {
+	m := map[string]any{
+		"count": v.Count,
+		"open":  v.Open,
+	}
+	return m
+}
+
+// TileV1 holds the props of markup tile@1. A dashboard card. Fallback: section@1.
+type TileV1 struct {
+	// A colour or symbol hint.
+	Tone string `json:"tone"`
+	// Grid columns it spans, 1 to 4.
+	Width int64 `json:"width"`
+}
+
+// Enum values of TileV1.
+const (
+	TileV1ToneNeutral   = "neutral"
+	TileV1ToneAttention = "attention"
+	TileV1ToneActive    = "active"
+	TileV1ToneWaiting   = "waiting"
+	TileV1ToneDone      = "done"
+)
+
+// DecodeTileV1 decodes the props of markup tile@1. ok is false when a
+// core prop is missing or bad.
+func DecodeTileV1(props map[string]any) (v TileV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindMarkup, TypeTileV1, props)
+	return tileV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func tileV1FromValue(v any) TileV1 {
+	m := manifest.Object(v)
+	return TileV1{
+		Tone:  manifest.String(m["tone"]),
+		Width: manifest.Int(m["width"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v TileV1) Encode() map[string]any {
+	m := map[string]any{
+		"tone":  v.Tone,
+		"width": v.Width,
+	}
+	return m
+}
+
 // DependsV1 holds the props of link depends@1. The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.
 type DependsV1 struct {
 }
@@ -966,9 +2230,38 @@ func (v DependsV1) Encode() map[string]any {
 	return m
 }
 
+// DownloadV1 holds the props of link download@1. The target is a file the client fetches with the user's credentials and saves; never a navigation. The link's to is a path under the server base. Fallback: related@1 with label download.
+type DownloadV1 struct {
+}
+
+// DecodeDownloadV1 decodes the props of link download@1. ok is false when a
+// core prop is missing or bad.
+func DecodeDownloadV1(props map[string]any) (v DownloadV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindLink, TypeDownloadV1, props)
+	return downloadV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func downloadV1FromValue(_ any) DownloadV1 {
+	return DownloadV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v DownloadV1) Encode() map[string]any {
+	m := map[string]any{}
+	return m
+}
+
 // BoardV1 holds the props of lens board@1. Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.
 type BoardV1 struct {
+	// columns: lanes side by side. wall: lanes wrap as a grid of panels.
+	Layout string `json:"layout"`
 }
+
+// Enum values of BoardV1.
+const (
+	BoardV1LayoutColumns = "columns"
+	BoardV1LayoutWall    = "wall"
+)
 
 // DecodeBoardV1 decodes the props of lens board@1. ok is false when a
 // core prop is missing or bad.
@@ -977,13 +2270,85 @@ func DecodeBoardV1(props map[string]any) (v BoardV1, problems []manifest.Problem
 	return boardV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func boardV1FromValue(_ any) BoardV1 {
-	return BoardV1{}
+func boardV1FromValue(v any) BoardV1 {
+	m := manifest.Object(v)
+	return BoardV1{
+		Layout: manifest.String(m["layout"]),
+	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v BoardV1) Encode() map[string]any {
-	m := map[string]any{}
+	m := map[string]any{
+		"layout": v.Layout,
+	}
+	return m
+}
+
+// CalendarV1 holds the props of lens calendar@1. A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.
+type CalendarV1 struct {
+	// An ISO date inside the period to show first. Empty: today.
+	Anchor string `json:"anchor"`
+	// The initial view.
+	View string `json:"view"`
+}
+
+// Enum values of CalendarV1.
+const (
+	CalendarV1ViewMonth = "month"
+	CalendarV1ViewWeek  = "week"
+	CalendarV1ViewDay   = "day"
+)
+
+// DecodeCalendarV1 decodes the props of lens calendar@1. ok is false when a
+// core prop is missing or bad.
+func DecodeCalendarV1(props map[string]any) (v CalendarV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindLens, TypeCalendarV1, props)
+	return calendarV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func calendarV1FromValue(v any) CalendarV1 {
+	m := manifest.Object(v)
+	return CalendarV1{
+		Anchor: manifest.String(m["anchor"]),
+		View:   manifest.String(m["view"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v CalendarV1) Encode() map[string]any {
+	m := map[string]any{
+		"anchor": v.Anchor,
+		"view":   v.View,
+	}
+	return m
+}
+
+// DashboardV1 holds the props of lens dashboard@1. A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks.
+type DashboardV1 struct {
+	// Grid columns, 1 to 4.
+	Columns int64 `json:"columns"`
+}
+
+// DecodeDashboardV1 decodes the props of lens dashboard@1. ok is false when a
+// core prop is missing or bad.
+func DecodeDashboardV1(props map[string]any) (v DashboardV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindLens, TypeDashboardV1, props)
+	return dashboardV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func dashboardV1FromValue(v any) DashboardV1 {
+	m := manifest.Object(v)
+	return DashboardV1{
+		Columns: manifest.Int(m["columns"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v DashboardV1) Encode() map[string]any {
+	m := map[string]any{
+		"columns": v.Columns,
+	}
 	return m
 }
 
@@ -1004,6 +2369,27 @@ func itemV1FromValue(_ any) ItemV1 {
 
 // Encode returns the props of v, writing every member.
 func (v ItemV1) Encode() map[string]any {
+	m := map[string]any{}
+	return m
+}
+
+// MenuV1 holds the props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding link@1 blocks; a switch@1 block may come first.
+type MenuV1 struct {
+}
+
+// DecodeMenuV1 decodes the props of lens menu@1. ok is false when a
+// core prop is missing or bad.
+func DecodeMenuV1(props map[string]any) (v MenuV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindLens, TypeMenuV1, props)
+	return menuV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func menuV1FromValue(_ any) MenuV1 {
+	return MenuV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v MenuV1) Encode() map[string]any {
 	m := map[string]any{}
 	return m
 }
@@ -1033,6 +2419,27 @@ func (v TableV1) Encode() map[string]any {
 	m := map[string]any{
 		"columns": manifest.ListValue(v.Columns, Column.Encode),
 	}
+	return m
+}
+
+// ThreadV1 holds the props of lens thread@1. Messages, oldest first, optionally in group@1 markup (for example per day).
+type ThreadV1 struct {
+}
+
+// DecodeThreadV1 decodes the props of lens thread@1. ok is false when a
+// core prop is missing or bad.
+func DecodeThreadV1(props map[string]any) (v ThreadV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindLens, TypeThreadV1, props)
+	return threadV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func threadV1FromValue(_ any) ThreadV1 {
+	return ThreadV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v ThreadV1) Encode() map[string]any {
+	m := map[string]any{}
 	return m
 }
 
