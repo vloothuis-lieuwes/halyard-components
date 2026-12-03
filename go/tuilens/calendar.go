@@ -26,14 +26,14 @@ type calendar struct {
 }
 
 type event struct {
-	id     string
-	label  string
-	key    string
-	tone   string
-	from   time.Time // local day of the start
-	to     time.Time // local day of the end, inclusive
-	timed  bool
-	clock  string // start time for timed events
+	id    string
+	label string
+	key   string
+	tone  string
+	from  time.Time // local day of the start
+	to    time.Time // local day of the end, inclusive
+	timed bool
+	clock string // start time for timed events
 }
 
 func newCalendar(env tui.LensEnv) tui.LensView { return &calendar{base: base{env: env}} }

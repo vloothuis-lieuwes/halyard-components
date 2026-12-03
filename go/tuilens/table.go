@@ -124,9 +124,10 @@ func (t *table) heading(width int) []string {
 func (t *table) line(b *halyard.Block, fs []baseline.Field, width int, sel, marked bool) string {
 	ws := t.layout(width)
 	tone := ""
+	var colors []vocab.Fieldcolor
 	if manifest.SameType(b.Type, vocab.TypeRowV1) {
 		p, _, _ := vocab.DecodeRowV1(b.Props)
-		tone = p.Tone
+		tone, colors = p.Tone, p.FieldColors
 	}
 	var parts []string
 	any := false
@@ -136,7 +137,11 @@ func (t *table) line(b *halyard.Block, fs []baseline.Field, width int, sel, mark
 		if c.Align == "end" || c.Align == "right" {
 			v = strings.Repeat(" ", max(0, ws[i]-lipgloss.Width(v))) + v
 		}
-		parts = append(parts, fit(v, ws[i]))
+		v = fit(v, ws[i])
+		if c := colorOf(colors, c.Field); c != "" && strings.TrimSpace(v) != "" {
+			v = tag(cut(strings.TrimSpace(v), ws[i]-2), c) + strings.Repeat(" ", max(0, ws[i]-lipgloss.Width(cut(strings.TrimSpace(v), ws[i]-2))-2))
+		}
+		parts = append(parts, v)
 	}
 	text := strings.Join(parts, "  ")
 	if !any {

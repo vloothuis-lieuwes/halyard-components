@@ -349,7 +349,7 @@ func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	if manifest.SameType(c.Type, vocab.TypeCardV1) {
 		p, _, _ := vocab.DecodeCardV1(c.Props)
 		key, tone, badges, text = p.Key, p.Tone, p.Badges, p.Text
-		fields = fieldsLine(p.Fields, false)
+		fields = fieldsLine(p.Fields, false, p.FieldColors...)
 	} else {
 		fields = fieldsLine(rowFields(c), false)
 	}
@@ -370,7 +370,7 @@ func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 		l1 += " " + stDim.Render(one(bd))
 	}
 	l2 := " " + c.Name()
-	l3 := " " + stDim.Render(fields)
+	l3 := " " + fields
 	if fields == "" && text != "" {
 		l3 = " " + stDim.Render(one(text))
 	}

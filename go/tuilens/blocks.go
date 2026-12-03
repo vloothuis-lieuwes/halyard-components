@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"charm.land/lipgloss/v2"
 	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
@@ -56,8 +57,35 @@ func headLine(label, key, tone string, badges []string) string {
 	return s
 }
 
-// fieldsLine joins the fields that have a value.
-func fieldsLine(fs []baseline.Field, labels bool) string {
+// palette maps the vocabulary's named colours to 256-colour codes.
+var palette = map[string]string{
+	"gray": "245", "red": "160", "orange": "208", "amber": "214", "yellow": "220", "green": "34",
+	"teal": "30", "blue": "33", "indigo": "62", "violet": "99", "purple": "129", "pink": "205",
+}
+
+// tag draws a field value as a coloured tag; an unknown colour draws it
+// plain. The value stays readable without colour.
+func tag(value, color string) string {
+	c, ok := palette[color]
+	if !ok {
+		return value
+	}
+	return lipgloss.NewStyle().Background(lipgloss.Color(c)).Foreground(lipgloss.Color("231")).Render(" " + value + " ")
+}
+
+// colorOf returns the colour of field key, or "".
+func colorOf(cs []vocab.Fieldcolor, key string) string {
+	for _, c := range cs {
+		if c.Field == key {
+			return c.Color
+		}
+	}
+	return ""
+}
+
+// fieldsLine joins the fields that have a value; a field with a colour
+// is drawn as a coloured tag.
+func fieldsLine(fs []baseline.Field, labels bool, colors ...vocab.Fieldcolor) string {
 	var parts []string
 	for i, f := range fs {
 		if i == maxFields {
@@ -66,18 +94,22 @@ func fieldsLine(fs []baseline.Field, labels bool) string {
 		if f.Value == "" {
 			continue
 		}
+		v := one(f.Value)
+		if c := colorOf(colors, f.Field); c != "" {
+			v = tag(v, c)
+		}
 		if labels {
-			parts = append(parts, stDim.Render(one(f.Label)+": ")+one(f.Value))
+			parts = append(parts, stDim.Render(one(f.Label)+": ")+v)
 		} else {
-			parts = append(parts, one(f.Value))
+			parts = append(parts, v)
 		}
 	}
 	return strings.Join(parts, stDim.Render(" · "))
 }
 
-func cardLike(label, key, tone string, badges []string, fs []baseline.Field, text string, width int) string {
+func cardLike(label, key, tone string, badges []string, fs []baseline.Field, text string, width int, colors []vocab.Fieldcolor) string {
 	lines := []string{headLine(label, key, tone, badges)}
-	if f := fieldsLine(fs, true); f != "" {
+	if f := fieldsLine(fs, true, colors...); f != "" {
 		lines = append(lines, "  "+f)
 	}
 	if text != "" {
@@ -88,22 +120,22 @@ func cardLike(label, key, tone string, badges []string, fs []baseline.Field, tex
 
 func viewCard(it tui.Item[vocab.CardV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width)
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, p.FieldColors)
 }
 
 func viewRow(it tui.Item[vocab.RowV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width)
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, p.FieldColors)
 }
 
 func viewHeader(it tui.Item[vocab.HeaderV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width)
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, p.FieldColors)
 }
 
 func viewBar(it tui.Item[vocab.BarV1]) string {
 	p := it.Props
-	s := cardLike(it.Block.Name(), p.Key, p.Tone, nil, p.Fields, p.Text, it.Width)
+	s := cardLike(it.Block.Name(), p.Key, p.Tone, nil, p.Fields, p.Text, it.Width, p.FieldColors)
 	return s + "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
 }
 
