@@ -158,6 +158,7 @@ func (m *Model) open() tea.Cmd {
 
 // Update handles one message.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	msg = sanitizeMsg(msg)
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
@@ -341,4 +342,22 @@ func (m *Model) dropOp(id int) {
 			return
 		}
 	}
+}
+
+func sanitizeMsg(msg tea.Msg) tea.Msg {
+	switch x := msg.(type) {
+	case shellMsg:
+		sanitize(x.shell)
+		return x
+	case pageMsg:
+		sanitize(x.page)
+		return x
+	case outcomeMsg:
+		sanitize(x.out)
+		return x
+	case frameMsg:
+		sanitize(x.frame)
+		return x
+	}
+	return msg
 }

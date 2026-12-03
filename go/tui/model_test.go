@@ -118,7 +118,7 @@ func TestFrames(t *testing.T) {
 	nb := m.confirmed.Blocks[1]
 	nb.Props = halyard.Props{"title": "Renamed"}
 	drain(m, func() tea.Msg {
-		return frameMsg{m.gen, &halyard.Frame{Position: "p8", Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}}
+		return frameMsg{m.gen, &halyard.Frame{Position: "p8", Base: m.confirmed.Position, Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}}
 	})
 	if m.title("T-2") != "Renamed" || m.confirmed.Position != "p8" {
 		t.Fatalf("patch not applied")
@@ -133,7 +133,7 @@ func TestFrames(t *testing.T) {
 	}
 	ghost := halyard.Block{ID: "nope", Type: "card"}
 	drain(m, func() tea.Msg {
-		return frameMsg{m.gen, &halyard.Frame{Position: "p10", Patch: &halyard.Patch{Blocks: []halyard.Block{ghost}}}}
+		return frameMsg{m.gen, &halyard.Frame{Position: "p10", Base: m.confirmed.Position, Patch: &halyard.Patch{Blocks: []halyard.Block{ghost}}}}
 	})
 	if n := len(f.fetched); n != 3 {
 		t.Fatalf("patch with an unknown id should reload: %d fetches", n)
@@ -156,7 +156,7 @@ func TestFrameKeepsPendingMove(t *testing.T) {
 	nb := m.confirmed.Blocks[1]
 	nb.Props = halyard.Props{"title": "Other change"}
 	drain(m, func() tea.Msg {
-		return frameMsg{m.gen, &halyard.Frame{Position: "p8", Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}}
+		return frameMsg{m.gen, &halyard.Frame{Position: "p8", Base: m.confirmed.Position, Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}}
 	})
 	if laneOf(m, "T-1") != "lane:doing" || m.title("T-2") != "Other change" {
 		t.Errorf("frame lost the pending move or the patch")
@@ -171,7 +171,7 @@ func TestStreamDeliversFrames(t *testing.T) {
 	cmd := m.startStream()
 	nb := m.confirmed.Blocks[0]
 	nb.Props = halyard.Props{"title": "From the stream"}
-	f.frames <- &halyard.Frame{Position: "p8", Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}
+	f.frames <- &halyard.Frame{Position: "p8", Base: m.confirmed.Position, Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}
 	done := make(chan tea.Msg, 1)
 	go func() { done <- cmd() }()
 	select {
@@ -397,5 +397,16 @@ func TestCloseStopsStreams(t *testing.T) {
 	m.Close()
 	if m.ctx.Err() != context.Canceled {
 		t.Error("context still live")
+	}
+}
+
+func TestSanitizeStripsControlCharacters(t *testing.T) {
+	p := &halyard.Page{Title: "a\x1b[2Jb\x07c\u009bd", Blocks: []halyard.Block{{ID: "x", Props: halyard.Props{"title": "t\x1b]0;pwn\x07", "fields": []any{map[string]any{"label": "l\x1b", "value": "v\nw"}}}}}}
+	sanitize(p)
+	if p.Title != "a[2Jbcd" || p.Blocks[0].Props.Title() != "t]0;pwn" {
+		t.Fatalf("not sanitized: %q %q", p.Title, p.Blocks[0].Props.Title())
+	}
+	if f := p.Blocks[0].Props.Fields()[0]; f.Label != "l" || f.Value != "v w" {
+		t.Fatalf("fields not sanitized: %+v", f)
 	}
 }

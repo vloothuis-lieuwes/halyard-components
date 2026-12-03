@@ -19,6 +19,8 @@ The specification is in `spec/`.
 | `go/demo`             | An in-memory ticket tracker served over Halyard.                |
 | `go/cmd/demo-server`  | Runs the demo server.                                           |
 | `go/cmd/demo-tui`     | Runs the terminal client against a server.                      |
+| `web/`                | `@sourcehaven/halyard-components`: Vue 3 lenses, `HalyardApp`, `checkLens`. |
+| `web/demo/`           | The web demo app.                                               |
 
 The Go module expects the Halyard core next to this repository, at
 `../halyard`.
@@ -41,6 +43,14 @@ first page to open:
 ```bash
 cd go
 go run ./cmd/demo-tui -server http://localhost:7710 /board
+```
+
+Start the web client in a third terminal (it proxies to `:7710`; set
+`VITE_HALYARD_URL` for another server) and open http://localhost:5175:
+
+```bash
+cd web
+npm run demo
 ```
 
 Simulate another user. Each call changes the status or priority of a random
