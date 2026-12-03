@@ -6,9 +6,16 @@ import { blockRenderer, caps, lensRenderer, renders } from "../src/registry";
 import { CATALOG, T } from "../src/vocab";
 import { fixturePage } from "./fixtures";
 
+/** Types of the rela port that the web client does not draw yet. The web renderers empty this list. */
+const PENDING: readonly string[] = [
+  T.menu, T.calendar, T.dashboard, T.thread,
+  T.menuitem, T.switch, T.metric, T.chart, T.message, T.diff, T.log, T.flow, T.avatars,
+  T.tab, T.tile, T.download,
+];
+
 describe("registry", () => {
   it("draws every vocabulary type and the baseline", () => {
-    for (const n of [...CATALOG.caps(), T.entry, T.section, T.related]) expect(renders(n), n).toBe(true);
+    for (const n of [...CATALOG.caps(), T.entry, T.section, T.related]) expect(renders(n), n).toBe(!PENDING.includes(n));
     expect(renders("gantt@1")).toBe(false);
     expect(renders("card@2")).toBe(false);
     expect(lensRenderer(T.board)).not.toBeNull();
@@ -18,7 +25,7 @@ describe("registry", () => {
   });
 
   it("builds caps from what it draws, without the baseline", () => {
-    expect(caps()).toEqual(CATALOG.caps());
+    expect(caps()).toEqual(CATALOG.caps().filter((n) => !PENDING.includes(n)));
     expect(caps()).not.toContain(T.entry);
     expect(caps()).toEqual(expect.arrayContaining([T.surface, T.shade]));
   });

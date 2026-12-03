@@ -1,0 +1,19 @@
+{
+  "name": "menu with an entry outside a section",
+  "check": "menu_shape",
+  "outline": "- ! menuitem@1: Inbox\n# ! part@1: Work\n  - ! menuitem@1: Board\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/s/eng/_side",
+    "title": "Engineering",
+    "position": "p1",
+    "lens": "menu@1",
+    "blocks": [
+      {"id": "inbox", "type": "menuitem@1", "label": "Inbox", "props": {"icon": "inbox", "badge": 3}},
+      {"id": "board", "type": "menuitem@1", "label": "Board", "props": {"icon": "board"}}
+    ],
+    "markup": [
+      {"id": "p:work", "kind": "part@1", "label": "Work", "start": "board", "end": "board"}
+    ]
+  }
+}

@@ -40,11 +40,15 @@ const (
 	AxisColumn = "column"
 )
 
-// Lens shape check results (vocabulary section 3).
+// Lens shape check results (vocabulary section 6).
 const (
-	CheckOK       = "ok"
-	BoardShape    = "board_shape"
-	TimelineShape = "timeline_shape"
-	ItemShape     = "item_shape"
-	TableShape    = "table_shape"
+	CheckOK        = "ok"
+	BoardShape     = "board_shape"
+	TimelineShape  = "timeline_shape"
+	ItemShape      = "item_shape"
+	TableShape     = "table_shape"
+	MenuShape      = "menu_shape"
+	CalendarShape  = "calendar_shape"
+	DashboardShape = "dashboard_shape"
+	ThreadShape    = "thread_shape"
 )

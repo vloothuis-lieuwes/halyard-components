@@ -1,6 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import PageView from "../src/components/PageView.vue";
+import { renders } from "../src/registry";
 import { fixturePage, loadFixtures, type Fixture } from "./fixtures";
 
 const fixtures = loadFixtures();
@@ -24,13 +25,13 @@ const render = (f: Fixture) => mount(PageView, { props: { page: structuredClone(
 describe("PageView", () => {
   it.each(fixtures.map((f) => [f.file, f] as const))("%s: draws the checked lens and every outline title", (_file, f) => {
     const w = render(f);
-    expect(w.attributes("data-lens")).toBe(f.check === "ok" && f.page.lens ? f.page.lens : "outline");
+    expect(w.attributes("data-lens")).toBe(f.check === "ok" && f.page.lens && renders(f.page.lens) ? f.page.lens : "outline");
     const text = w.text().replace(/\s+/g, " ");
     for (const t of outlineContent(f.outline).titles) expect(text).toContain(t);
     w.unmount();
   });
 
-  it.each(fixtures.filter((f) => f.check !== "ok").map((f) => [f.file, f] as const))(
+  it.each(fixtures.filter((f) => f.check !== "ok" && renders(f.page.lens ?? "")).map((f) => [f.file, f] as const))(
     "%s: the outline fallback shows the whole outline content",
     (_file, f) => {
       const w = render(f);

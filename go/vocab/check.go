@@ -8,7 +8,7 @@ import (
 )
 
 // CheckLens reports whether the page has the shape its lens needs
-// (vocabulary section 3). code is CheckOK or the first problem. A page
+// (vocabulary section 6). code is CheckOK or the first problem. A page
 // without a lens, or with a lens this vocabulary does not define, passes. An
 // invalid page fails with the core validation code.
 func CheckLens(p *halyard.Page) (ok bool, code string) {
@@ -30,6 +30,14 @@ func CheckLens(p *halyard.Page) (ok bool, code string) {
 		problem = checkItem(p)
 	case TypeTableV1:
 		problem = checkTable(p)
+	case TypeMenuV1:
+		problem = checkMenu(root)
+	case TypeCalendarV1:
+		problem = checkCalendar(p)
+	case TypeDashboardV1:
+		problem = checkDashboard(root)
+	case TypeThreadV1:
+		problem = checkThread(root)
 	}
 	if problem != "" {
 		return false, problem
@@ -103,6 +111,88 @@ func checkTable(p *halyard.Page) string {
 	for _, b := range p.Blocks {
 		if !manifest.SameType(b.Type, TypeRowV1) && !manifest.SameType(b.Type, TypeEntry) {
 			return TableShape
+		}
+	}
+	return ""
+}
+
+// isBlock reports whether n is a block of one of the types.
+func isBlock(n *halyard.Node, types ...string) bool {
+	if n.Block == nil {
+		return false
+	}
+	for _, t := range types {
+		if manifest.SameType(n.Block.Type, t) {
+			return true
+		}
+	}
+	return false
+}
+
+// holds reports whether every child of n is a block of one of the types.
+func holds(n *halyard.Node, types ...string) bool {
+	for _, c := range n.Children {
+		if !isBlock(c, types...) {
+			return false
+		}
+	}
+	return true
+}
+
+func checkMenu(root *halyard.Node) string {
+	sections := false
+	for _, c := range root.Children {
+		switch {
+		case isBlock(c, TypeSwitchV1, TypeAvatarsV1):
+			if sections {
+				return MenuShape
+			}
+		case isKind(c, TypePartV1) || isKind(c, TypeSection):
+			sections = true
+			if !holds(c, TypeMenuitemV1, TypeEntry) {
+				return MenuShape
+			}
+		default:
+			return MenuShape
+		}
+	}
+	return ""
+}
+
+func checkCalendar(p *halyard.Page) string {
+	if len(p.Markup) > 0 {
+		return CalendarShape
+	}
+	if v, _, _ := DecodeCalendarV1(map[string]any(p.Props)); v.Anchor != "" {
+		if _, date, err := parseTime(v.Anchor); err != nil || !date {
+			return CalendarShape
+		}
+	}
+	if checkTimeline(p) != "" {
+		return CalendarShape
+	}
+	return ""
+}
+
+func checkDashboard(root *halyard.Node) string {
+	for _, c := range root.Children {
+		if !isKind(c, TypeTileV1) || !holds(c, TypeMetricV1, TypeChartV1, TypeRowV1, TypeEntry) {
+			return DashboardShape
+		}
+	}
+	return ""
+}
+
+func checkThread(root *halyard.Node) string {
+	for _, c := range root.Children {
+		switch {
+		case isBlock(c, TypeMessageV1, TypeEntry):
+		case isKind(c, TypeGroupV1) || isKind(c, TypeSection):
+			if !holds(c, TypeMessageV1, TypeEntry) {
+				return ThreadShape
+			}
+		default:
+			return ThreadShape
 		}
 	}
 	return ""
