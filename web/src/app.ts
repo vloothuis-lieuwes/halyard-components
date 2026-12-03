@@ -129,3 +129,13 @@ function saveBlob(blob: Blob, name: string): void {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
+
+/** One command palette entry. */
+export interface PaletteItem {
+  id: string;
+  label: string;
+  group: string;
+  icon?: string;
+  hint?: string;
+  run: () => void;
+}

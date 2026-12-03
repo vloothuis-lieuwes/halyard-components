@@ -14,7 +14,7 @@ import {
   type Problem,
 } from "@sourcehaven/halyard";
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
-import { appKey, standaloneServices } from "../app";
+import { appKey, standaloneServices, type AppServices } from "../app";
 import { claimedActions } from "../claims";
 import {
   formFor,
@@ -57,6 +57,7 @@ const props = withDefaults(
     forceList?: boolean;
     bare?: boolean;
     keys?: boolean;
+    services?: AppServices | null;
   }>(),
   {
     problems: () => [],
@@ -68,10 +69,12 @@ const props = withDefaults(
     forceList: false,
     bare: false,
     keys: true,
+    services: null,
   },
 );
 
-const app = inject(appKey, null) ?? standaloneServices((p) => props.navigate?.(p));
+const app = props.services ?? inject(appKey, null) ?? standaloneServices((p) => props.navigate?.(p));
+if (props.services) provide(appKey, props.services);
 
 const invalid = computed(() => validate(props.page));
 const major = (v: string): number => Number(v.split(".")[0]);

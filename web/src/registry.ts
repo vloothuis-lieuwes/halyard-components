@@ -1,4 +1,4 @@
-import { canonical } from "@sourcehaven/halyard";
+import { canonical, EDIT_CAP, MANY_CAP, NAV_CAP, SIDE_CAP, UPLOAD_CAP } from "@sourcehaven/halyard";
 import type { Component } from "vue";
 import AvatarsBlock from "./components/AvatarsBlock.vue";
 import BlockCard from "./components/BlockCard.vue";
@@ -88,4 +88,13 @@ export function renders(name: string): boolean {
 /** The caps of this client: every type it draws that is not in the baseline, in catalog order. */
 export function caps(): string[] {
   return CATALOG.caps().filter(renders);
+}
+
+/**
+ * The caps of the full web client (`HalyardApp`): the vocabulary types it
+ * draws and the core features it follows: edit frames, navigation, the
+ * side page, bulk actions and, with `uploads`, file uploads.
+ */
+export function clientCaps(uploads = true): string[] {
+  return [...caps(), EDIT_CAP, NAV_CAP, SIDE_CAP, MANY_CAP, ...(uploads ? [UPLOAD_CAP] : [])];
 }

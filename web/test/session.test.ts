@@ -159,6 +159,10 @@ describe("HalyardApp with a fake client", () => {
     expect(cardsIn(w, "lane:done")).toEqual(["T-3", "T-1"]);
     c.pending[0]!.resolve({ outcome: "refused", refused: [{ code: "forbidden", detail: "No." }] });
     await flushPromises();
+    // A refused form stays open with the refusal, so the user can change it.
+    expect(w.find(".hy-dialog").text()).toContain("No.");
+    await w.find(".hy-dialog .hy-dialog-buttons button").trigger("click");
+    expect(w.find(".hy-dialog").exists()).toBe(false);
 
     (w.find('[data-hy-block="T-2"]').element as HTMLElement).focus();
     await w.find('[data-hy-block="T-2"]').trigger("keydown", { key: "Enter" });
