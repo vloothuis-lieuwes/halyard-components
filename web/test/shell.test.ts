@@ -229,8 +229,10 @@ class Client implements AppClient {
     this.submits.push(s);
     return { outcome: "stored" };
   }
-  stream(path: string, _pos: string, _f: (f: Frame) => void, signal?: AbortSignal, onOpen?: () => void): Promise<void> {
+  frames = new Map<string, (f: Frame) => void | Promise<void>>();
+  stream(path: string, _pos: string, f: (f: Frame) => void | Promise<void>, signal?: AbortSignal, onOpen?: () => void): Promise<void> {
     this.streams.push(path);
+    this.frames.set(path, f);
     onOpen?.();
     return new Promise((r) => signal?.addEventListener("abort", () => (this.aborted++, r()), { once: true }));
   }
@@ -354,5 +356,25 @@ describe("HalyardApp shell", () => {
     await flushPromises();
     expect(c.submits[0]!.stack).toBeUndefined();
     expect((w.vm as unknown as { stack: { path: string }[] }).stack).toEqual([{ path: "/s/eng/calendar" }]);
+  });
+
+  it("applies an edit frame without losing an open form, its text or focus", async () => {
+    const c = app();
+    const dash = c.pages.get("/s/eng/dashboard")!;
+    dash.actions = [...(dash.actions ?? []), { id: "note", label: "Note", scope: { level: "page" }, submit: true, form: [{ name: "t", label: "T", type: "text" }] }];
+    const w = await mountApp(c);
+    await w.find('.hy-main [data-action="note"]').trigger("click");
+    const input = w.find(".hy-dialog input");
+    await input.setValue("half typed");
+    expect(input.exists()).toBe(true);
+    (input.element as HTMLElement).focus();
+    const page = c.pages.get("/s/eng/dashboard")!;
+    const m = page.blocks.find((b) => b.id === "m:wip")!;
+    await c.frames.get("/s/eng/dashboard")!({ position: "p45", base: page.position, patch: { blocks: [{ ...m, props: { value: "13" } }] } });
+    await flushPromises();
+    expect(w.find('.hy-main [data-hy-block="m:wip"] .hy-metric-value').text()).toBe("13");
+    expect(w.find(".hy-dialog").exists()).toBe(true);
+    expect(document.activeElement).toBe(input.element);
+    expect((input.element as HTMLInputElement).value).toBe("half typed");
   });
 });

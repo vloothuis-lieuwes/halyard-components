@@ -300,3 +300,18 @@ describe("tabbed pages", () => {
     expect(opened).toEqual([{ path: "/table?tab=b", mode: "replace" }]);
   });
 });
+
+describe("board layout and lanes", () => {
+  it("wraps a wall, shows lane summaries and opens a collapsed lane on request", async () => {
+    const { svc } = services();
+    const page = fixturePage("board-wall.json");
+    const { w } = render(page, svc);
+    expect(w.find(".hy-board").classes()).toContain("hy-board--wall");
+    const strip = w.find(".hy-lane--collapsed");
+    expect(strip.exists()).toBe(true);
+    const id = strip.attributes("data-hy-lane")!;
+    expect(w.find(".hy-lane-summary").exists()).toBe(true);
+    await strip.trigger("click");
+    expect(w.find(`section[data-hy-lane="${id}"]`).exists()).toBe(true);
+  });
+});
