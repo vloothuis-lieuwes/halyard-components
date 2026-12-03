@@ -606,3 +606,8 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-act--main kbd { background: rgb(255 255 255 / .9); border-color: transparent; color: var(--rl-color-accent); }
 .hy-flow-node--link { cursor: pointer; }
 .hy-flow-node--link:focus-visible rect, .hy-flow-node.hy-selected rect { stroke: var(--rl-color-focus); stroke-width: 2; }
+
+/* A form page: the form in the page, as the SPA's form screen. */
+.hy-form-inline { max-width: 720px; }
+.hy-dialog--inline { width: auto; max-height: none; overflow: visible; padding: 0; border: 0; box-shadow: none; background: transparent; }
+.hy-dialog--inline .hy-dialog-buttons { justify-content: flex-start; flex-direction: row-reverse; }

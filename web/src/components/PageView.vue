@@ -218,13 +218,48 @@ const ctx: ViewContext = {
 };
 provide(viewKey, ctx);
 
+/*
+ * A form page: no lens, no markup, at most one block without fields, and one
+ * main page action with a form. The form is drawn in the page, not as a
+ * dialog; a decline page action is its Cancel button.
+ */
+const pageForm = computed<Action | null>(() => {
+  const p = props.page;
+  if (invalid.value || p.lens || (p.markup?.length ?? 0) > 0 || p.blocks.length > 1) return null;
+  if (p.blocks.some((b) => blockProps(b).fields.length > 0)) return null;
+  const mains = resolver.value.pageActions().filter((a) => a.weight === "main" && (a.form?.length ?? 0) > 0);
+  return mains.length === 1 ? mains[0]! : null;
+});
+const pageCancel = computed(() => (pageForm.value ? (resolver.value.pageActions().find((a) => a.weight === "decline" && !a.form?.length) ?? null) : null));
+const inlineProblems = ref<Problem[]>([]);
+const inlineBusy = ref(false);
+
+async function confirmInline(values: Record<string, unknown>): Promise<void> {
+  const a = pageForm.value;
+  if (!a || inlineBusy.value) return;
+  const perf: Performance = { ...pagePerf.value, values };
+  if (!a.submit) {
+    void execute(a, perf);
+    return;
+  }
+  inlineBusy.value = true;
+  try {
+    const out = (await execute(a, perf)) as { outcome?: string; refused?: Problem[] } | undefined;
+    inlineProblems.value = out?.outcome === "refused" ? (out.refused ?? []) : [];
+  } finally {
+    inlineBusy.value = false;
+  }
+}
+
 const pagePerf = computed<Performance>(() => (props.page.subject ? { subject: props.page.subject } : {}));
 const claimed = computed(() => claimedActions(lens.value, props.page));
 const allPageActions = computed(() => resolver.value.pageActions().filter((a) => !claimed.value.has(a.id)));
 const queryForms = computed(() => allPageActions.value.filter(isQueryForm));
 /* Pagination (navigation to this page with another query) goes under the lens, as the SPA's pager; the rest is the header toolbar. */
 const pager = computed(() => allPageActions.value.filter((a) => !isQueryForm(a) && isSamePageNav(a, props.page)));
-const toolbar = computed(() => allPageActions.value.filter((a) => !isQueryForm(a) && !pager.value.includes(a)));
+const toolbar = computed(() =>
+  allPageActions.value.filter((a) => !isQueryForm(a) && !pager.value.includes(a) && a !== pageForm.value && a !== pageCancel.value),
+);
 const pageWarnings = computed(() => [...(props.page.warnings ?? []), ...props.warnings]);
 const titles = (id: string): string => index.value.title(id);
 
@@ -365,10 +400,26 @@ defineExpose({ ctx });
           </button>
           <button type="button" class="hy-act hy-act--ghost" @click="chosen = []">Clear</button>
         </div>
-        <TabBar v-if="tabbed" v-model="openTab" :tabs="tabNodes" v-slot="{ node }">
+        <FormDialog
+          v-if="pageForm"
+          :key="`${props.page.path}#${pageForm.id}`"
+          inline
+          :form-id="`${props.page.path}#${pageForm.id}`"
+          :title="props.page.blocks[0]?.label ?? ''"
+          :help="pageForm.help"
+          :inputs="pageForm.form!"
+          :confirm="pageForm.label"
+          :weight="pageForm.weight"
+          :busy="inlineBusy"
+          :problems="inlineProblems"
+          :cancel-label="pageCancel?.label ?? ''"
+          @confirm="confirmInline"
+          @cancel="pageCancel && run(pageCancel, pagePerf)"
+        />
+        <TabBar v-else-if="tabbed" v-model="openTab" :tabs="tabNodes" v-slot="{ node }">
           <component :is="lensView" v-if="node === openTabNode" />
         </TabBar>
-        <component :is="lensView" v-else />
+        <component :is="lensView" v-else-if="!pageForm" />
         <ActionBar v-if="pager.length" class="hy-pager" :actions="pager" :perf="pagePerf" label="Pages" />
       </template>
     </div>

@@ -378,3 +378,26 @@ describe("HalyardApp shell", () => {
     expect((input.element as HTMLInputElement).value).toBe("half typed");
   });
 });
+
+describe("form pages", () => {
+  it("draws the main form of a form page in the page and keeps it open on refusal", async () => {
+    const page: Page = {
+      halyard: "2.1", path: "/form/t", title: "New Ticket", position: "p",
+      blocks: [{ id: "form", type: "entry@1", label: "New Ticket", props: { fields: [], text: "" } }],
+      actions: [
+        { id: "save", label: "Create", weight: "main", scope: { level: "page" }, submit: true, form: [{ name: "title", label: "Title", type: "text", required: true }] },
+        { id: "cancel", label: "Cancel", weight: "decline", scope: { level: "page" }, to: "/list" },
+      ],
+    } as Page;
+    const { svc, opened } = services();
+    const { w } = view(page, svc, async () => ({ outcome: "refused", refused: [{ code: "invalid", path: "/values/title", detail: "Too short." }] }));
+    expect(w.find(".hy-dialog--inline").exists()).toBe(true);
+    expect(w.find(".hy-page-actions [data-action='save']").exists()).toBe(false);
+    await w.find(".hy-dialog--inline input").setValue("x");
+    await w.find(".hy-dialog--inline").trigger("submit");
+    await flushPromises();
+    expect(w.find(".hy-dialog--inline .hy-field-problem").text()).toBe("Too short.");
+    await w.findAll(".hy-dialog--inline .hy-dialog-buttons button").find((b) => b.text() === "Cancel")!.trigger("click");
+    expect(opened).toEqual([{ path: "/list", mode: "drill" }]);
+  });
+});

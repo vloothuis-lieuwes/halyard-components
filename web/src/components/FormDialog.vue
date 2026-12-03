@@ -26,8 +26,12 @@ const props = withDefaults(
     busy?: boolean;
     problems?: Problem[];
     formId?: string;
+    /** Draws the form in the page instead of as a modal dialog, as for a form page. */
+    inline?: boolean;
+    /** The cancel button's label; empty hides it. */
+    cancelLabel?: string;
   }>(),
-  { help: "", confirm: "OK", weight: "", busy: false, problems: () => [], formId: "" },
+  { help: "", confirm: "OK", weight: "", busy: false, problems: () => [], formId: "", inline: false, cancelLabel: "Cancel" },
 );
 const emit = defineEmits<{ confirm: [values: Record<string, unknown>]; cancel: [] }>();
 
@@ -79,7 +83,7 @@ function cancel(): void {
 }
 
 function trap(e: KeyboardEvent): void {
-  if (e.key === "Escape") {
+  if (e.key === "Escape" && !props.inline) {
     e.stopPropagation();
     cancel();
     return;
@@ -89,7 +93,7 @@ function trap(e: KeyboardEvent): void {
     send();
     return;
   }
-  if (e.key !== "Tab" || !root.value) return;
+  if (e.key !== "Tab" || !root.value || props.inline) return;
   const items = [...root.value.querySelectorAll<HTMLElement>("input,select,textarea,button:not([disabled])")];
   const first = items[0];
   const last = items[items.length - 1];
@@ -119,17 +123,17 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   mark(false);
-  if (returnTo instanceof HTMLElement) returnTo.focus();
+  if (!props.inline && returnTo instanceof HTMLElement) returnTo.focus();
 });
 </script>
 
 <template>
-  <div class="hy-dialog-backdrop" @click.self="cancel">
+  <div :class="props.inline ? 'hy-form-inline' : 'hy-dialog-backdrop'" @click.self="!props.inline && cancel()">
     <form
       ref="root"
-      class="hy-dialog"
-      role="dialog"
-      aria-modal="true"
+      :class="['hy-dialog', { 'hy-dialog--inline': props.inline }]"
+      :role="props.inline ? 'form' : 'dialog'"
+      :aria-modal="props.inline ? undefined : 'true'"
       :aria-labelledby="`${uid}-title`"
       :aria-busy="props.busy || undefined"
       @submit.prevent="send"
@@ -204,7 +208,7 @@ onBeforeUnmount(() => {
         <p v-for="(p, n) in fieldProblems(i.name)" :key="n" class="hy-field-problem" role="alert">{{ p.detail || p.code }}</p>
       </div>
       <div class="hy-dialog-buttons">
-        <button type="button" class="hy-act" @click="cancel">Cancel</button>
+        <button v-if="props.cancelLabel" type="button" class="hy-act" @click="cancel">{{ props.cancelLabel }}</button>
         <button
           type="submit"
           :class="['hy-act', `hy-act--${props.weight === 'decline' ? 'decline' : 'main'}`]"
