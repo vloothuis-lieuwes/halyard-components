@@ -8,7 +8,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 
-	"github.com/sourcehaven-bv/halyard-components/go/vocab"
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
 var (

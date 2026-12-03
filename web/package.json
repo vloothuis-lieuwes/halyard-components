@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Vue 3 components for the halyard-components vocabulary of the Halyard server-driven UI protocol.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
@@ -30,7 +30,7 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@sourcehaven/halyard": "file:../../halyard/ts",
+    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#v0.1.0",
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",

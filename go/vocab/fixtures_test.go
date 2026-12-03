@@ -12,7 +12,7 @@ import (
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 
-	"github.com/sourcehaven-bv/halyard-components/go/vocab"
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
 var update = flag.Bool("update", false, "rewrite the outline and check of each fixture")

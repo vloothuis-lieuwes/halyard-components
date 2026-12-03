@@ -1,4 +1,4 @@
-module github.com/sourcehaven-bv/halyard-components/go
+module github.com/vloothuis-lieuwes/halyard-components/go
 
 go 1.26.5
 
@@ -7,7 +7,7 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/x/ansi v0.12.0
-	github.com/vloothuis-lieuwes/halyard/go v0.0.0
+	github.com/vloothuis-lieuwes/halyard/go v0.1.0
 )
 
 require (
@@ -31,5 +31,3 @@ require (
 	golang.org/x/sys v0.38.0 // indirect
 	golang.org/x/text v0.3.8 // indirect
 )
-
-replace github.com/vloothuis-lieuwes/halyard/go => ../../halyard/go

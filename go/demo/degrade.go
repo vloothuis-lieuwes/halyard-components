@@ -5,7 +5,7 @@ import (
 	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 
-	"github.com/sourcehaven-bv/halyard-components/go/vocab"
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
 // degrade rewrites p for a client that renders caps. The lens stays only

@@ -1,0 +1,30 @@
+{
+  "name": "@sourcehaven/halyard-components",
+  "version": "0.1.0",
+  "description": "Vue 3 components for the halyard-components vocabulary of the Halyard server-driven UI protocol.",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:vloothuis-lieuwes/halyard-components",
+  "exports": {
+    ".": {
+      "types": "./web/dist/types/index.d.ts",
+      "import": "./web/dist/halyard-components.js"
+    },
+    "./style.css": "./web/dist/halyard-components.css"
+  },
+  "main": "./web/dist/halyard-components.js",
+  "types": "./web/dist/types/index.d.ts",
+  "files": [
+    "web/dist"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "prepare": "npm --prefix web ci && npm --prefix web run build"
+  },
+  "peerDependencies": {
+    "@sourcehaven/halyard": "^0.1.0",
+    "vue": "^3.5.0"
+  }
+}

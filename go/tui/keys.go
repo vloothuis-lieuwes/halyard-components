@@ -6,7 +6,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 
-	"github.com/sourcehaven-bv/halyard-components/go/vocab"
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
 // reserved keys are the client's own and never bind an action.

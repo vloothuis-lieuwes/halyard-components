@@ -9,7 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/vloothuis-lieuwes/halyard/go/client"
 
-	"github.com/sourcehaven-bv/halyard-components/go/tui"
+	"github.com/vloothuis-lieuwes/halyard-components/go/tui"
 )
 
 func main() {

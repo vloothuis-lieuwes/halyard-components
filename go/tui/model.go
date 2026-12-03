@@ -14,7 +14,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 
-	"github.com/sourcehaven-bv/halyard-components/go/vocab"
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
 // Client is what the model needs from a Halyard server. *client.Client from
