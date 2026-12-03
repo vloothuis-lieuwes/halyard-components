@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { linkName } from "@sourcehaven/halyard";
 import { computed } from "vue";
 import { useView } from "../context";
+import { renders } from "../registry";
+import { typeClass } from "../vocab";
 
 /** Lists the page's links whose ends are both on the page. With `subject`, only links that touch it. */
 const props = withDefaults(defineProps<{ subject?: string; title?: string }>(), { subject: "", title: "Links" });
@@ -21,9 +24,10 @@ const links = computed(() =>
       <li
         v-for="l in links"
         :key="l.id"
-        :class="['hy-link', `hy-link--${l.kind}`, { 'hy-selected': l.from === view.selected.value || l.to === view.selected.value }]"
+        :class="['hy-link', `hy-link--${typeClass(l.kind)}`, { 'hy-selected': l.from === view.selected.value || l.to === view.selected.value }]"
       >
-        <span class="hy-link-kind">{{ l.kind }}</span>
+        <span class="hy-link-kind">{{ linkName(l) }}</span>
+        <span v-if="!renders(l.kind)" class="hy-unsupported-type">unsupported {{ l.kind }}</span>
         {{ view.index.value.title(l.from) }} → {{ view.index.value.title(l.to) }}
       </li>
     </ul>

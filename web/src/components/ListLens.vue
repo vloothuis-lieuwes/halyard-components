@@ -3,7 +3,7 @@ import { useView } from "../context";
 import LinkList from "./LinkList.vue";
 import OutlineNodes from "./OutlineNodes.vue";
 
-/** The `list` lens: the outline with tones, badges and actions. Every page can be drawn with it. */
+/** The outline: every page can be drawn with it. It is used when the page has no lens, or one this client cannot draw. */
 const view = useView();
 </script>
 

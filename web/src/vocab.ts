@@ -1,85 +1,180 @@
 import {
+  baseline,
+  Catalog,
+  canonical,
+  parseTypeName,
   clone,
+  sameType,
   tree,
   InvalidPage,
   type Action,
   type Block,
+  type Field,
   type Markup,
   type OptimisticKinds,
   type Page,
-  type Props,
   type Submit,
   type TreeNode,
 } from "@sourcehaven/halyard";
+import {
+  decodeBarV1,
+  decodeCardV1,
+  decodeGroupV1,
+  decodeHeaderV1,
+  decodeHighlightV1,
+  decodeLaneV1,
+  decodePartV1,
+  decodeRowV1,
+  decodeTableV1,
+  decodeTextV1,
+  manifest,
+  names,
+  type Category,
+  type Column,
+  type Drag,
+  type Span,
+} from "./vocab.gen";
 
-/** Vocabulary name as it appears in `Page.uses`. */
-export const NAME = "halyard-components";
-/** Vocabulary version this package implements. */
-export const VERSION = "1.0";
+export * from "./vocab.gen";
 
-/** Lenses (vocabulary section 1). */
-export const LENSES = ["list", "board", "timeline", "item", "table"] as const;
-/** A lens this vocabulary defines. */
-export type Lens = (typeof LENSES)[number];
+/** Returns the name part of a type name, for CSS classes: `card` for `card@1`. */
+export function typeClass(name: string): string {
+  return parseTypeName(name)?.name ?? "unknown";
+}
 
-/** Block types (section 2). */
-export const BlockType = { card: "card", bar: "bar", row: "row", header: "header", text: "text" } as const;
-/** Markup kinds (section 4). */
-export const Kind = { lane: "lane", group: "group", section: "section", part: "part", highlight: "highlight" } as const;
-/** Link kinds (section 5). */
-export const LinkKind = { depends: "depends", relates: "relates" } as const;
+/** Vocabulary name, as in `spec/manifest.json`. */
+export const NAME = manifest.vocabulary;
 
-/** Tones (section 2). */
+/** The baseline and this vocabulary. `CATALOG.propTypes` fits `PageSession`. */
+export const CATALOG = new Catalog([manifest]);
+
+/** Type names of this vocabulary and the baseline. */
+export const T = {
+  board: "board@1",
+  timeline: "timeline@1",
+  item: "item@1",
+  table: "table@1",
+  card: "card@1",
+  bar: "bar@1",
+  row: "row@1",
+  header: "header@1",
+  text: "text@1",
+  lane: "lane@1",
+  group: "group@1",
+  part: "part@1",
+  highlight: "highlight@1",
+  depends: "depends@1",
+  entry: "entry@1",
+  section: "section@1",
+  related: "related@1",
+} as const satisfies Record<string, (typeof names)[number] | (typeof baseline.names)[number]>;
+
+/** Tones. Every type with a tone prop uses these values. */
 export const TONES = ["neutral", "attention", "active", "waiting", "done"] as const;
-/** A tone. Unknown tones read as `neutral`. */
+/** A tone. */
 export type Tone = (typeof TONES)[number];
 
-/** Drag modes of the `drag` facet (section 3). */
-export type DragMode = "move" | "start" | "end";
+/** Drag modes of the action props key `drag`. */
+export type DragMode = Drag["mode"];
 
-/** Lens shape check results (section 7). */
+/** Lens shape check results. */
 export const CHECK_OK = "ok";
 /** A lens shape problem code. */
 export type ShapeCode = "board_shape" | "timeline_shape" | "item_shape" | "table_shape";
 
-const str = (v: unknown): string => (typeof v === "string" ? v : "");
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-
-/** Returns `props.tone`, or `neutral` when absent or unknown. */
-export function tone(p: Props | undefined): Tone {
-  const t = p?.["tone"];
-  return (TONES as readonly unknown[]).includes(t) ? (t as Tone) : "neutral";
+/** What a client draws of a block of this vocabulary or the baseline. */
+export interface BlockProps {
+  /** The canonical type name. */
+  type: string;
+  /** False for a type outside this vocabulary and the baseline, or props that fail to decode. */
+  known: boolean;
+  key: string;
+  tone: Tone;
+  badges: string[];
+  fields: Field[];
+  text: string;
+  markdown: string;
+  span: Span | null;
+  category: Category | null;
 }
 
-/** Returns `props.badges`, skipping entries that are not strings. */
-export function badges(p: Props | undefined): string[] {
-  const v = p?.["badges"];
-  return Array.isArray(v) ? v.filter((b): b is string => typeof b === "string") : [];
+/** Decodes the props of b against its type. */
+export function blockProps(b: Block): BlockProps {
+  const out: BlockProps = {
+    type: canonical(b.type),
+    known: false,
+    key: "",
+    tone: "neutral",
+    badges: [],
+    fields: [],
+    text: "",
+    markdown: "",
+    span: null,
+    category: null,
+  };
+  switch (out.type) {
+    case T.entry: {
+      const r = baseline.decodeEntryV1(b.props);
+      return { ...out, known: r.ok, fields: r.value.fields, text: r.value.text };
+    }
+    case T.card: {
+      const r = decodeCardV1(b.props);
+      const v = r.value;
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null };
+    }
+    case T.bar: {
+      const r = decodeBarV1(b.props);
+      const v = r.value;
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, fields: v.fields, text: v.text, span: r.ok ? v.span : null };
+    }
+    case T.row:
+    case T.header: {
+      const r = out.type === T.row ? decodeRowV1(b.props) : decodeHeaderV1(b.props);
+      const v = r.value;
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text };
+    }
+    case T.text: {
+      const r = decodeTextV1(b.props);
+      return { ...out, known: r.ok, text: r.value.text, markdown: r.value.markdown };
+    }
+  }
+  return out;
 }
 
-/** Returns `props.key`, or "". */
-export function key(p: Props | undefined): string {
-  return str(p?.["key"]);
+/** What a client draws of markup of this vocabulary or the baseline. */
+export interface MarkupProps {
+  /** The canonical kind. */
+  type: string;
+  /** False for a kind outside this vocabulary and the baseline, or props that fail to decode. */
+  known: boolean;
+  tone: Tone;
+  /** Items the user may see, or -1 when unknown. */
+  count: number;
+  span: Span | null;
 }
 
-/** Returns `props.markdown`, or "". */
-export function markdown(p: Props | undefined): string {
-  return str(p?.["markdown"]);
-}
-
-/** Returns `props.count` when it is a non-negative whole number, else null. */
-export function count(p: Props | undefined): number | null {
-  const v = p?.["count"];
-  return typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null;
-}
-
-/** A time span (section 3). `end` is inclusive for dates. */
-export interface Span {
-  start: string;
-  end: string;
-  progress?: number;
-  /** Both ends are plain dates (`YYYY-MM-DD`). */
-  dateOnly: boolean;
+/** Decodes the props of m against its kind. */
+export function markupProps(m: Markup): MarkupProps {
+  const out: MarkupProps = { type: canonical(m.kind), known: false, tone: "neutral", count: -1, span: null };
+  switch (out.type) {
+    case T.section:
+      return { ...out, known: baseline.decodeSectionV1(m.props).ok };
+    case T.lane: {
+      const r = decodeLaneV1(m.props);
+      return { ...out, known: r.ok, tone: r.value.tone, count: r.value.count };
+    }
+    case T.group: {
+      const r = decodeGroupV1(m.props);
+      return { ...out, known: r.ok, tone: r.value.tone, count: r.value.count, span: r.value.span ?? null };
+    }
+    case T.part:
+      return { ...out, known: decodePartV1(m.props).ok };
+    case T.highlight: {
+      const r = decodeHighlightV1(m.props);
+      return { ...out, known: r.ok, tone: r.value.tone };
+    }
+  }
+  return out;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -96,42 +191,46 @@ export function parseTime(s: string): number | null {
   return Number.isNaN(t) ? null : t;
 }
 
-/** Reads a span from a facet or prop value, or null when it is malformed. */
-export function parseSpan(v: unknown): Span | null {
-  if (!isObject(v)) return null;
-  const start = str(v["start"]);
-  const end = str(v["end"]);
-  const a = parseTime(start);
-  const b = parseTime(end);
+/** A span read for drawing. `end` is inclusive for dates. */
+export interface Period {
+  start: string;
+  end: string;
+  /** From 0 to 1, or null when unknown. */
+  progress: number | null;
+  /** Both ends are plain dates (`YYYY-MM-DD`). */
+  dateOnly: boolean;
+}
+
+/** Reads a span, or null when an end is not a date or date-time, the end is before the start, or progress is neither -1 nor within 0 to 1. */
+export function period(s: Span | null | undefined): Period | null {
+  if (!s) return null;
+  const a = parseTime(s.start);
+  const b = parseTime(s.end);
   if (a === null || b === null || b < a) return null;
-  const s: Span = { start, end, dateOnly: DATE.test(start) && DATE.test(end) };
-  const p = v["progress"];
-  if (p !== undefined) {
-    if (typeof p !== "number" || p < 0 || p > 1) return null;
-    s.progress = p;
-  }
-  return s;
+  const p = s.progress;
+  if (p !== -1 && !(p >= 0 && p <= 1)) return null;
+  return { start: s.start, end: s.end, progress: p === -1 ? null : p, dateOnly: DATE.test(s.start) && DATE.test(s.end) };
 }
 
-/** Returns the block's `span` facet. */
-export function blockSpan(b: Block): Span | null {
-  return parseSpan(b.facets?.["span"]);
+/** Returns the period of a bar, or null. */
+export function blockPeriod(b: Block): Period | null {
+  return period(blockProps(b).span);
 }
 
-/** Returns a markup entry's span, such as a timeline group's summary. Markup has no facets in the core, so it sits in `props.span`. */
-export function markupSpan(m: Markup): Span | null {
-  return parseSpan(m.props?.["span"]);
+/** Returns the summary period of a group, or null. */
+export function markupPeriod(m: Markup): Period | null {
+  return period(markupProps(m).span);
 }
 
-/** The optimistic kind this vocabulary adds for drag actions (section 3, `drag` facet). */
+/** The optimistic kind this vocabulary adds for drag actions. */
 export const OPTIMISTIC_SPAN = "span";
 
-/** Returns the page with the subject's `span` facet set from `values.start` and `values.end`, or null when the change does not apply (section 3). */
+/** Returns the page with `props.span` of the subject moved to `values.start` and `values.end`, or null when the change does not apply. */
 export function optimisticSpan(page: Page, s: Submit): Page | null {
   const i = page.blocks.findIndex((b) => b.id === s.subject);
-  const old = i < 0 ? undefined : page.blocks[i]!.facets?.["span"];
-  if (!isObject(old)) return null;
-  const span: Record<string, unknown> = { ...old };
+  const old = i < 0 ? null : blockProps(page.blocks[i]!).span;
+  if (!old) return null;
+  const span: Span = { ...old };
   let changed = false;
   for (const k of ["start", "end"] as const) {
     const v = s.values?.[k];
@@ -140,90 +239,46 @@ export function optimisticSpan(page: Page, s: Submit): Page | null {
       changed = true;
     }
   }
-  if (!changed || !parseSpan(span)) return null;
+  if (!changed || !period(span)) return null;
   const out = clone(page);
-  out.blocks[i]!.facets = { ...out.blocks[i]!.facets, span };
+  out.blocks[i]!.props = { ...out.blocks[i]!.props, span };
   return out;
 }
 
 /** The optimistic kinds of this vocabulary, for `PageSession`. */
 export const OPTIMISTIC_KINDS: OptimisticKinds = { [OPTIMISTIC_SPAN]: optimisticSpan };
 
-/** Returns `props.progress` of markup when it lies in 0..1, else null. */
-export function progress(p: Props | undefined): number | null {
-  const v = p?.["progress"];
-  return typeof v === "number" && v >= 0 && v <= 1 ? v : null;
-}
-
-/** The `category` facet of a card. */
-export interface Category {
-  axis: string;
-  value: string;
-}
-
-/** Returns the block's `category` facet, or null. */
-export function category(b: Block): Category | null {
-  const v = b.facets?.["category"];
-  if (!isObject(v) || !str(v["axis"])) return null;
-  return { axis: str(v["axis"]), value: str(v["value"]) };
-}
-
-/** One table column. */
-export interface Column {
-  field: string;
-  label: string;
-  align?: "start" | "end" | "center" | (string & {});
-}
-
-/** Returns `Page.facets.columns`, or null when absent, empty or holding a column without a field. */
+/** Returns the columns of a table page, or null when there are none. */
 export function columns(page: Page): Column[] | null {
-  const v = page.facets?.["columns"];
-  if (!Array.isArray(v) || v.length === 0) return null;
-  const out: Column[] = [];
-  for (const c of v) {
-    if (!isObject(c) || !str(c["field"])) return null;
-    const col: Column = { field: str(c["field"]), label: str(c["label"]) };
-    if (str(c["align"])) col.align = str(c["align"]);
-    out.push(col);
-  }
-  return out;
+  const r = decodeTableV1(page.props ?? {});
+  return r.value.columns.length > 0 && r.value.columns.every((c) => c.field) ? r.value.columns : null;
 }
 
-/** The `drag` facet of a drag gesture action. */
-export interface DragFacet {
-  axis: string;
-  mode: DragMode;
-}
-
-/** Returns the action's `drag` facet with `mode` defaulting to `move`, or null when absent or unknown. */
-export function dragFacet(a: Action): DragFacet | null {
-  const v = a.facets?.["drag"];
-  if (!isObject(v)) return null;
-  const mode = str(v["mode"]) || "move";
+/** Returns `Action.props.drag` with defaults, or null when absent or the mode is unknown. */
+export function actionDrag(a: Action): Drag | null {
+  const v = a.props?.["drag"];
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
+  const o = v as Record<string, unknown>;
+  const axis = typeof o["axis"] === "string" ? o["axis"] : "time";
+  const mode = o["mode"] === undefined ? "move" : o["mode"];
   if (mode !== "move" && mode !== "start" && mode !== "end") return null;
-  return { axis: str(v["axis"]), mode };
+  return { axis, mode };
 }
 
-/** Reports whether lens is one this vocabulary defines. */
-export function knownLens(lens: string | undefined): lens is Lens {
-  return (LENSES as readonly unknown[]).includes(lens);
+/** Reports whether name is a lens this vocabulary defines. */
+export function knownLens(name: string | undefined): boolean {
+  return !!name && CATALOG.kind(name) === "lens";
 }
 
-/** Reports whether the page declares a major version of this vocabulary that this package understands. */
-export function usesVocabulary(page: Page): boolean {
-  const major = (v: string): string => v.split(".")[0] ?? "";
-  return (page.uses ?? []).some((u) => u.name === NAME && major(u.version) === major(VERSION));
-}
-
-const isKind = (n: TreeNode, kind: string): boolean => n.markup?.kind === kind;
+const isKind = (n: TreeNode, kind: string): boolean => !!n.markup && sameType(n.markup.kind, kind);
 const laneOK = (n: TreeNode): boolean => n.children.every((c) => !c.markup);
 
 function checkBoard(root: TreeNode): ShapeCode | null {
   for (const c of root.children) {
-    if (isKind(c, Kind.lane)) {
+    if (isKind(c, T.lane)) {
       if (!laneOK(c)) return "board_shape";
-    } else if (isKind(c, Kind.group)) {
-      if (!c.children.every((l) => isKind(l, Kind.lane) && laneOK(l))) return "board_shape";
+    } else if (isKind(c, T.group)) {
+      if (!c.children.every((l) => isKind(l, T.lane) && laneOK(l))) return "board_shape";
     } else {
       return "board_shape";
     }
@@ -232,21 +287,24 @@ function checkBoard(root: TreeNode): ShapeCode | null {
 }
 
 function checkTimeline(page: Page): ShapeCode | null {
-  return page.blocks.every((b) => b.type === BlockType.bar && blockSpan(b)) ? null : "timeline_shape";
+  const ok = page.blocks.every((b) => sameType(b.type, T.entry) || (sameType(b.type, T.bar) && blockPeriod(b)));
+  return ok ? null : "timeline_shape";
 }
 
 function checkItem(page: Page): ShapeCode | null {
-  return page.subject && page.blocks[0]?.type === BlockType.header ? null : "item_shape";
+  const t = page.blocks[0]?.type ?? "";
+  return page.subject && (sameType(t, T.header) || sameType(t, T.entry)) ? null : "item_shape";
 }
 
 function checkTable(page: Page): ShapeCode | null {
-  return columns(page) && page.blocks.every((b) => b.type === BlockType.row) ? null : "table_shape";
+  const ok = columns(page) && page.blocks.every((b) => sameType(b.type, T.row) || sameType(b.type, T.entry));
+  return ok ? null : "table_shape";
 }
 
 /**
- * Checks that the page has the shape its lens needs (section 7). Returns
- * `"ok"` or the first problem code. The list lens and lenses this vocabulary
- * does not define pass. An invalid page returns the core validation code.
+ * Checks that the page has the shape its lens needs. Returns `"ok"` or the
+ * first problem code. A page without a lens, or with a lens this vocabulary
+ * does not define, passes. An invalid page returns the core validation code.
  */
 export function checkLens(page: Page): string {
   let root: TreeNode;
@@ -257,23 +315,28 @@ export function checkLens(page: Page): string {
     throw e;
   }
   const problems: Record<string, () => ShapeCode | null> = {
-    board: () => checkBoard(root),
-    timeline: () => checkTimeline(page),
-    item: () => checkItem(page),
-    table: () => checkTable(page),
+    [T.board]: () => checkBoard(root),
+    [T.timeline]: () => checkTimeline(page),
+    [T.item]: () => checkItem(page),
+    [T.table]: () => checkTable(page),
   };
-  return problems[page.lens ?? ""]?.() ?? CHECK_OK;
+  return problems[canonical(page.lens ?? "")]?.() ?? CHECK_OK;
 }
 
-/** The lens a client draws and, when it fell back to `list`, the shape problem. */
+/** The lens a client draws ("" for the outline) and, when it fell back, the shape problem. */
 export interface EffectiveLens {
-  lens: Lens;
+  lens: string;
   problem: string;
 }
 
-/** Returns the lens to draw: the page's lens when it uses this vocabulary, is known and passes {@link checkLens}; else `list`. */
-export function effectiveLens(page: Page): EffectiveLens {
-  if (!page.lens || !knownLens(page.lens) || !usesVocabulary(page)) return { lens: "list", problem: "" };
+/**
+ * Returns the canonical lens to draw: the page's lens when this vocabulary
+ * defines it, `renders` reports it (default: every lens) and it passes
+ * {@link checkLens}. Otherwise "" for the outline.
+ */
+export function effectiveLens(page: Page, renders: (name: string) => boolean = () => true): EffectiveLens {
+  const lens = canonical(page.lens ?? "");
+  if (!page.lens || !knownLens(lens) || !renders(lens)) return { lens: "", problem: "" };
   const code = checkLens(page);
-  return code === CHECK_OK ? { lens: page.lens, problem: "" } : { lens: "list", problem: code };
+  return code === CHECK_OK ? { lens, problem: "" } : { lens: "", problem: code };
 }

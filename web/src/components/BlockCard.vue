@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { propFields, propText, propTitle, type Block } from "@sourcehaven/halyard";
+import { nameOf, type Block } from "@sourcehaven/halyard";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { problemsAbout, useView } from "../context";
 import { MarkdownView } from "../markdown";
-import { badges, key, markdown, tone } from "../vocab";
+import { blockProps, typeClass } from "../vocab";
 import ActionBar from "./ActionBar.vue";
 
-/** Draws one block with its tone, badges, fields, text and actions. `menu` puts block actions behind a menu button. */
+/**
+ * Draws one block of a type the registry maps here (entry, card, bar, row,
+ * header, text) with its tone, badges, fields, text and actions. `menu`
+ * puts block actions behind a menu button.
+ */
 const props = withDefaults(defineProps<{ block: Block; menu?: boolean; showText?: boolean }>(), {
   menu: false,
   showText: true,
@@ -14,8 +18,9 @@ const props = withDefaults(defineProps<{ block: Block; menu?: boolean; showText?
 const view = useView();
 const open = ref(false);
 
-const p = computed(() => props.block.props);
-const fields = computed(() => propFields(p.value).filter((f) => f.value !== "" || f.field));
+const p = computed(() => blockProps(props.block));
+const label = computed(() => nameOf(props.block));
+const fields = computed(() => p.value.fields.filter((f) => f.value !== "" || f.field));
 const blockActions = computed(() => view.resolver.value.blockActions(props.block.id));
 const fieldActions = (field: string | undefined) => (field ? view.resolver.value.fieldActions(props.block.id, field) : []);
 const problems = computed(() => {
@@ -45,25 +50,25 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", outside));
 
 <template>
   <article
-    :class="['hy-block', `hy-block--${props.block.type}`, `hy-tone--${tone(p)}`, { 'hy-selected': selected, 'hy-has-problem': problems.length }]"
+    :class="['hy-block', `hy-block--${typeClass(props.block.type)}`, `hy-tone--${p.tone}`, { 'hy-selected': selected, 'hy-has-problem': problems.length }]"
     tabindex="0"
     :data-hy-block="props.block.id"
-    :aria-label="propTitle(p) || props.block.id"
+    :aria-label="label"
     @focus="view.selected.value = props.block.id"
     @click="($event.currentTarget as HTMLElement).focus()"
   >
     <header class="hy-block-head">
       <span class="hy-tone-dot" aria-hidden="true" />
-      <span v-if="key(p)" class="hy-key">{{ key(p) }}</span>
-      <span class="hy-title">{{ propTitle(p) || props.block.id }}</span>
-      <span v-for="b in badges(p)" :key="b" class="hy-badge">{{ b }}</span>
+      <span v-if="p.key" class="hy-key">{{ p.key }}</span>
+      <span class="hy-title">{{ label }}</span>
+      <span v-for="b in p.badges" :key="b" class="hy-badge">{{ b }}</span>
       <div v-if="props.menu && blockActions.length" class="hy-menu" ref="menuEl">
         <button
           type="button"
           class="hy-menu-button"
           :aria-expanded="open"
           aria-haspopup="true"
-          :aria-label="`Actions for ${propTitle(p) || props.block.id}`"
+          :aria-label="`Actions for ${label}`"
           @click.stop="open = !open"
           @keydown.esc.stop="open = false"
         >
@@ -90,8 +95,8 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", outside));
       </div>
     </dl>
     <template v-if="props.showText">
-      <MarkdownView v-if="markdown(p)" :source="markdown(p)" />
-      <p v-else-if="propText(p)" class="hy-text">{{ propText(p) }}</p>
+      <MarkdownView v-if="p.markdown" :source="p.markdown" />
+      <p v-else-if="p.text" class="hy-text">{{ p.text }}</p>
     </template>
     <p v-for="(bp, i) in problems" :key="i" class="hy-block-problem" role="alert">{{ bp.detail || bp.code }}</p>
     <ActionBar v-if="!props.menu" :actions="blockActions" :perf="perf" small />

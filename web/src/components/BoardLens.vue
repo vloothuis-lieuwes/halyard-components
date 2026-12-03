@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { TreeNode } from "@sourcehaven/halyard";
+import { sameType, type TreeNode } from "@sourcehaven/halyard";
 import { computed, ref } from "vue";
 import { gestureOf, PageIndex, useView } from "../context";
-import { Kind, tone } from "../vocab";
-import BlockCard from "./BlockCard.vue";
+import { markupProps, T } from "../vocab";
+import BlockNode from "./BlockNode.vue";
 import MarkupHead from "./MarkupHead.vue";
 
-/** The `board` lens: lanes of cards, optionally in swimlane groups. Dragging a card highlights only the lanes it may drop on. */
+/** The `board@1` lens: lanes of cards, optionally in swimlane groups. Dragging a card highlights only the lanes it may drop on. */
 const view = useView();
 
 interface Row {
@@ -17,7 +17,7 @@ interface Row {
 const rows = computed<Row[]>(() => {
   const out: Row[] = [];
   for (const n of view.index.value.root.children) {
-    if (n.markup?.kind === Kind.group) {
+    if (n.markup && sameType(n.markup.kind, T.group)) {
       out.push({ group: n, lanes: n.children });
       continue;
     }
@@ -93,7 +93,7 @@ function drop(e: DragEvent, lane: string): void {
           :key="l.markup?.id"
           :class="[
             'hy-lane',
-            `hy-tone--${tone(l.markup?.props)}`,
+            `hy-tone--${l.markup ? markupProps(l.markup).tone : 'neutral'}`,
             {
               'hy-drop-ok': dragId && allowed.has(l.markup?.id ?? ''),
               'hy-drop-no': dragId && !allowed.has(l.markup?.id ?? ''),
@@ -117,7 +117,7 @@ function drop(e: DragEvent, lane: string): void {
               @dragstart="start($event, b.id)"
               @dragend="end"
             >
-              <BlockCard :block="b" menu />
+              <BlockNode :block="b" menu />
             </div>
           </div>
         </section>

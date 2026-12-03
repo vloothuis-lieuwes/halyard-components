@@ -210,3 +210,9 @@ h2.hy-mtitle { font-size: 15px; }
 .hy-table .hy-row:hover td .hy-actions,
 .hy-table .hy-row:focus-within td .hy-actions,
 .hy-table .hy-row.hy-selected td .hy-actions { display: inline-flex; }
+
+/* Types the client does not draw. */
+.hy-unsupported { border-style: dashed; }
+.hy-unsupported-type { font-size: 11px; color: var(--hy-muted, #666); font-style: italic; margin-left: 6px; }
+.hy-tl-entry { cursor: pointer; }
+.hy-tl-entry:focus-visible, .hy-tl-entry.hy-selected { outline: none; box-shadow: var(--hy-focus); }

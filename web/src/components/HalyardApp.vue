@@ -12,7 +12,7 @@ import {
 } from "@sourcehaven/halyard";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import type { AppClient } from "../context";
-import { OPTIMISTIC_KINDS } from "../vocab";
+import { CATALOG, OPTIMISTIC_KINDS } from "../vocab";
 import PageView from "./PageView.vue";
 import ProblemList from "./ProblemList.vue";
 
@@ -21,6 +21,8 @@ import ProblemList from "./ProblemList.vue";
  * live from the server's stream by a `PageSession`. With `hash` set, the
  * page path lives in `location.hash`, so links and the back button work.
  * `retryMs` is the first reconnect delay; it doubles up to 16 times that.
+ * Build the client with `caps: caps()` so the server sends the types the
+ * registry draws.
  */
 const props = withDefaults(defineProps<{ client: AppClient; path?: string; hash?: boolean; retryMs?: number }>(), {
   path: "",
@@ -62,6 +64,7 @@ async function open(path: string): Promise<void> {
   current.value = path;
   const s = new PageSession(props.client, path, {
     kinds: OPTIMISTIC_KINDS,
+    types: CATALOG.propTypes,
     backoff: (n) => props.retryMs * 2 ** Math.min(n, 4),
   });
   session = s;

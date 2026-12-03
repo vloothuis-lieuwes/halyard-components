@@ -1,6 +1,5 @@
 import {
-  propFields,
-  propTitle,
+  nameOf,
   type Action,
   type Block,
   type Choice,
@@ -15,7 +14,7 @@ import {
   type TreeNode,
 } from "@sourcehaven/halyard";
 import { inject, type ComputedRef, type InjectionKey, type Ref } from "vue";
-import { blockSpan } from "./vocab";
+import { blockPeriod, blockProps } from "./vocab";
 
 /** What `HalyardApp` needs from a client: a session client that also serves the shell. `HalyardClient` fits. */
 export interface AppClient extends SessionClient {
@@ -80,9 +79,10 @@ export class PageIndex {
     walk(root, "");
   }
 
-  /** Returns the title of a block or markup entry, or its id. */
+  /** Returns the label of a block or markup entry, or its id. */
   title(id: string): string {
-    return propTitle(this.blocks.get(id)?.props ?? this.markup.get(id)?.props) || id;
+    const x = this.blocks.get(id) ?? this.markup.get(id);
+    return x ? nameOf(x) : id;
   }
 
   /** Returns the markup ids enclosing id, innermost first. */
@@ -121,14 +121,14 @@ export function formFor(action: Action, perf: Performance, view: Pick<ViewContex
   }
   if (gesture === "drag" && !perf.values) {
     const b = view.index.value.blocks.get(subject);
-    const span = b ? blockSpan(b) : null;
+    const span = b ? blockPeriod(b) : null;
     for (const i of inputs) if (i.value === undefined && span && (i.name === "start" || i.name === "end")) i.value = span[i.name];
     return inputs;
   }
   if (perf.values || inputs.length === 0) return null;
   if (perf.field) {
     const b = view.index.value.blocks.get(subject);
-    const current = propFields(b?.props).find((f) => f.field === perf.field)?.value;
+    const current = b ? blockProps(b).fields.find((f) => f.field === perf.field)?.value : undefined;
     for (const i of inputs) if (i.name === "value" && i.value === undefined && current !== undefined) i.value = current;
   }
   return inputs;

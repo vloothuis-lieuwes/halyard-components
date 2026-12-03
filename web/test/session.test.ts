@@ -24,7 +24,7 @@ class FakeClient implements AppClient {
   streamed: string[] = [];
 
   async shell(): Promise<Shell> {
-    return { halyard: "1.0", title: "Test", home: "/board", nav: [{ label: "Board", path: "/board" }] };
+    return { halyard: "2.0", title: "Test", home: "/board", nav: [{ label: "Board", path: "/board" }] };
   }
 
   async page(path: string): Promise<Page> {
@@ -132,9 +132,9 @@ describe("HalyardApp with a fake client", () => {
     after.position = "p8";
     after.blocks = [after.blocks[1]!, after.blocks[0]!, after.blocks[2]!];
     after.markup = [
-      { id: "lane:ready", kind: "lane", start: "T-2", end: "T-2", props: { title: "Ready", count: 4 } },
-      { id: "lane:doing", kind: "lane", at: "T-1", props: { title: "Doing", count: 0 } },
-      { id: "lane:done", kind: "lane", start: "T-1", end: "T-3", props: { title: "Done", count: 2 } },
+      { id: "lane:ready", kind: "lane@1", label: "Ready", start: "T-2", end: "T-2", props: { count: 4 } },
+      { id: "lane:doing", kind: "lane@1", label: "Doing", at: "T-1", props: { count: 0 } },
+      { id: "lane:done", kind: "lane@1", label: "Done", start: "T-1", end: "T-3", props: { count: 2 } },
     ];
     const frame: Frame = { position: "p8", page: after };
     c.pending[0]!.resolve({ outcome: "stored", frame });
@@ -248,7 +248,7 @@ describe("HalyardApp with a session", () => {
     const c = new StreamingClient();
     const w = await mountWith(c);
     expect(w.find(".hy-stream").attributes("data-state")).toBe("live");
-    await c.live!({ position: "p8", base: "p7", patch: { blocks: [{ ...c.pages["/board"]!.blocks[0]!, props: { title: "Renamed" } }] } });
+    await c.live!({ position: "p8", base: "p7", patch: { blocks: [{ ...c.pages["/board"]!.blocks[0]!, label: "Renamed" }] } });
     c.ends[0]!.resolve();
     await flushPromises();
     await new Promise((r) => setTimeout(r, 10));

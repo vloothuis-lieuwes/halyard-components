@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { propFields, propTitle, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { nameOf, type Block, type TreeNode } from "@sourcehaven/halyard";
 import { computed } from "vue";
 import { problemsAbout, useView } from "../context";
-import { columns, tone, type Column } from "../vocab";
+import { blockProps, columns, type Column } from "../vocab";
 import ActionBar from "./ActionBar.vue";
 import MarkupHead from "./MarkupHead.vue";
 
-/** The `table` lens: rows under `Page.facets.columns`, with optional group headings. */
+/** The `table@1` lens: rows (row@1 or entry@1) under the page's `columns` prop, with optional group headings. */
 const view = useView();
 const cols = computed<Column[]>(() => columns(view.page.value) ?? []);
 
@@ -28,7 +28,7 @@ const lines = computed<Line[]>(() => {
   return out;
 });
 
-const cell = (b: Block, field: string) => propFields(b.props).find((f) => f.field === field);
+const cell = (b: Block, field: string) => blockProps(b).fields.find((f) => f.field === field);
 const fieldActions = (b: Block, field: string) => view.resolver.value.fieldActions(b.id, field);
 const problems = (b: Block, field?: string) => problemsAbout(view.problems.value, b.id, field);
 </script>
@@ -39,7 +39,7 @@ const problems = (b: Block, field?: string) => problemsAbout(view.problems.value
       <thead>
         <tr>
           <th scope="col">Title</th>
-          <th v-for="c in cols" :key="c.field" scope="col" :class="`hy-align--${c.align ?? 'start'}`">{{ c.label || c.field }}</th>
+          <th v-for="c in cols" :key="c.field" scope="col" :class="`hy-align--${c.align}`">{{ c.label || c.field }}</th>
           <th scope="col"><span class="hy-visually-hidden">Actions</span></th>
         </tr>
       </thead>
@@ -52,7 +52,7 @@ const problems = (b: Block, field?: string) => problemsAbout(view.problems.value
           </tr>
           <tr
             v-else-if="l.kind === 'row'"
-            :class="['hy-row', `hy-tone--${tone(l.block.props)}`, { 'hy-selected': view.selected.value === l.block.id, 'hy-busy': view.busy.value.includes(l.block.id) }]"
+            :class="['hy-row', `hy-tone--${blockProps(l.block).tone}`, { 'hy-selected': view.selected.value === l.block.id, 'hy-busy': view.busy.value.includes(l.block.id) }]"
             tabindex="0"
             :data-hy-block="l.block.id"
             @focus="view.selected.value = l.block.id"
@@ -60,10 +60,10 @@ const problems = (b: Block, field?: string) => problemsAbout(view.problems.value
           >
             <th scope="row">
               <span class="hy-tone-dot" aria-hidden="true" />
-              {{ propTitle(l.block.props) || l.block.id }}
+              {{ nameOf(l.block) }}
               <span v-for="(p, j) in problems(l.block)" :key="j" class="hy-block-problem" role="alert">{{ p.detail || p.code }}</span>
             </th>
-            <td v-for="c in cols" :key="c.field" :class="`hy-align--${c.align ?? 'start'}`" :data-field="c.field">
+            <td v-for="c in cols" :key="c.field" :class="`hy-align--${c.align}`" :data-field="c.field">
               <span class="hy-field-value">{{ cell(l.block, c.field)?.value ?? "" }}</span>
               <ActionBar :actions="fieldActions(l.block, c.field)" :perf="{ subject: l.block.id, field: c.field }" small :label="c.label" />
               <span v-for="(p, j) in problems(l.block, c.field)" :key="j" class="hy-field-problem" role="alert">{{ p.detail || p.code }}</span>

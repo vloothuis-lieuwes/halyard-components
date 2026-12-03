@@ -1,20 +1,23 @@
-import { display, outline, type Block, type Page, type Submit } from "@sourcehaven/halyard";
+import { display, outline, type Block, type Markup, type Page, type Submit } from "@sourcehaven/halyard";
 import { describe, expect, it } from "vitest";
 import {
-  badges,
-  blockSpan,
+  actionDrag,
+  blockPeriod,
+  blockProps,
+  CATALOG,
   checkLens,
   columns,
-  count,
-  dragFacet,
   effectiveLens,
+  encodeCardV1,
+  markupProps,
+  names,
   OPTIMISTIC_KINDS,
   optimisticSpan,
-  parseSpan,
-  tone,
+  period,
+  T,
+  typeClass,
 } from "../src/vocab";
-import { fixturePage } from "./fixtures";
-import { loadFixtures } from "./fixtures";
+import { fixturePage, loadFixtures } from "./fixtures";
 
 const fixtures = loadFixtures();
 
@@ -26,49 +29,83 @@ describe("fixtures", () => {
   it.each(fixtures.map((f) => [f.file, f] as const))("%s: checkLens and outline", (_file, f) => {
     expect(checkLens(f.page)).toBe(f.check);
     expect(outline(f.page)).toBe(f.outline);
-    expect(effectiveLens(f.page).lens).toBe(f.check === "ok" ? f.page.lens : "list");
+    const want = f.check === "ok" && f.page.lens ? f.page.lens : "";
+    expect(effectiveLens(f.page).lens).toBe(want);
   });
 });
 
-describe("accessors", () => {
-  it("reads tones, badges and counts defensively", () => {
-    expect(tone({ tone: "done" })).toBe("done");
-    expect(tone({ tone: "purple" })).toBe("neutral");
-    expect(tone(undefined)).toBe("neutral");
-    expect(badges({ badges: ["a", 3, "b"] })).toEqual(["a", "b"]);
-    expect(count({ count: 4 })).toBe(4);
-    expect(count({ count: -1 })).toBeNull();
-    expect(count({ count: 1.5 })).toBeNull();
+describe("catalog", () => {
+  it("lists the vocabulary types and caps", () => {
+    expect(names).toContain(T.card);
+    expect(CATALOG.kind(T.board)).toBe("lens");
+    expect(CATALOG.kind(T.lane)).toBe("markup");
+    expect(CATALOG.caps()).toEqual(expect.arrayContaining([T.board, T.card, T.depends]));
+    expect(CATALOG.caps()).not.toContain(T.entry);
+    expect(typeClass("card@1")).toBe("card");
+  });
+});
+
+describe("props", () => {
+  it("decodes block props by type", () => {
+    const card: Block = {
+      id: "c",
+      type: "card@1",
+      label: "C",
+      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v" }], text: "" }),
+    };
+    const p = blockProps(card);
+    expect(p).toMatchObject({ type: T.card, known: true, key: "T-1", tone: "done", badges: ["a"] });
+    expect(p.fields).toMatchObject([{ label: "L", value: "v" }]);
+    expect(blockProps({ ...card, props: { tone: "purple" } }).tone).toBe("neutral");
+    expect(blockProps({ id: "e", type: "entry@1", label: "E", props: { text: "hi" } })).toMatchObject({ known: true, text: "hi" });
+    expect(blockProps({ id: "x", type: "gantt@1", label: "X" }).known).toBe(false);
+  });
+
+  it("decodes markup props by kind", () => {
+    const m: Markup = { id: "l", kind: "lane@1", label: "L", start: "a", end: "a", props: { tone: "active", count: 3 } };
+    expect(markupProps(m)).toMatchObject({ type: T.lane, known: true, tone: "active", count: 3 });
+    expect(markupProps({ ...m, props: {} }).count).toBe(-1);
+    expect(markupProps({ ...m, kind: "section@1", props: {} }).known).toBe(true);
+    expect(markupProps({ ...m, kind: "swim@1" }).known).toBe(false);
   });
 
   it("validates spans", () => {
-    expect(parseSpan({ start: "2026-12-01", end: "2026-12-03", progress: 0.5 })).toEqual({
+    expect(period({ start: "2026-12-01", end: "2026-12-03", progress: 0.5 })).toEqual({
       start: "2026-12-01",
       end: "2026-12-03",
       progress: 0.5,
       dateOnly: true,
     });
-    expect(parseSpan({ start: "2026-12-03", end: "2026-12-01" })).toBeNull();
-    expect(parseSpan({ start: "2026-02-30", end: "2026-03-01" })).toBeNull();
-    expect(parseSpan({ start: "2026-12-01", end: "2026-12-02", progress: 2 })).toBeNull();
-    expect(parseSpan({ start: "2026-12-01T10:00:00Z", end: "2026-12-01T12:00:00+01:00" })?.dateOnly).toBe(false);
-    const b: Block = { id: "x", type: "bar", facets: { span: { start: "x", end: "y" } } };
-    expect(blockSpan(b)).toBeNull();
+    expect(period({ start: "2026-12-01", end: "2026-12-03", progress: -1 })?.progress).toBeNull();
+    expect(period({ start: "2026-12-03", end: "2026-12-01", progress: -1 })).toBeNull();
+    expect(period({ start: "2026-02-30", end: "2026-03-01", progress: -1 })).toBeNull();
+    expect(period({ start: "2026-12-01", end: "2026-12-02", progress: 2 })).toBeNull();
+    expect(period({ start: "2026-12-01T10:00:00Z", end: "2026-12-01T12:00:00+01:00", progress: -1 })?.dateOnly).toBe(false);
+    const b: Block = { id: "x", type: "bar@1", label: "X", props: { span: { start: "x", end: "y" } } };
+    expect(blockPeriod(b)).toBeNull();
   });
 
-  it("reads columns and drag facets", () => {
-    const p: Page = { halyard: "1.0", path: "/", title: "", position: "", blocks: [], facets: { columns: [{ field: "a", label: "A" }] } };
-    expect(columns(p)).toEqual([{ field: "a", label: "A" }]);
-    expect(columns({ ...p, facets: { columns: [{ label: "A" }] } })).toBeNull();
-    expect(dragFacet({ id: "d", label: "", scope: { level: "gesture" }, facets: { drag: { axis: "time" } } })?.mode).toBe("move");
-    expect(dragFacet({ id: "d", label: "", scope: { level: "gesture" }, facets: { drag: { mode: "spin" } } })).toBeNull();
+  it("reads columns and drag", () => {
+    const p: Page = {
+      halyard: "2.0",
+      path: "/",
+      title: "",
+      position: "",
+      blocks: [],
+      props: { columns: [{ field: "a", label: "A" }] },
+    };
+    expect(columns(p)?.map((c) => c.field)).toEqual(["a"]);
+    expect(columns({ ...p, props: {} })).toBeNull();
+    const a = { id: "d", label: "", scope: { level: "gesture" as const } };
+    expect(actionDrag({ ...a, props: { drag: { axis: "time" } } })?.mode).toBe("move");
+    expect(actionDrag({ ...a, props: { drag: { mode: "spin" } } })).toBeNull();
   });
 
-  it("falls back to list for pages that do not use the vocabulary", () => {
+  it("falls back to the outline for an unknown or undrawn lens", () => {
     const f = fixtures.find((x) => x.file === "board.json")!;
-    expect(effectiveLens({ ...f.page, uses: [] })).toEqual({ lens: "list", problem: "" });
-    expect(effectiveLens({ ...f.page, uses: [{ name: "halyard-components", version: "2.0" }] }).lens).toBe("list");
-    expect(effectiveLens({ ...f.page, lens: "gantt" }).lens).toBe("list");
+    expect(effectiveLens(f.page).lens).toBe(T.board);
+    expect(effectiveLens({ ...f.page, lens: "gantt@1" })).toEqual({ lens: "", problem: "" });
+    expect(effectiveLens(f.page, () => false).lens).toBe("");
   });
 });
 
@@ -80,7 +117,7 @@ describe("optimistic span", () => {
     subject,
     ...(values ? { values } : {}),
   });
-  const span = (p: Page | null, id = "B-2"): unknown => p?.blocks.find((b) => b.id === id)?.facets?.["span"];
+  const span = (p: Page | null, id = "B-2"): unknown => p?.blocks.find((b) => b.id === id)?.props?.["span"];
 
   it.each([
     ["moves both ends and keeps progress", { start: "2026-12-06", end: "2026-12-12" }, { start: "2026-12-06", end: "2026-12-12", progress: 0.4 }],
@@ -100,13 +137,14 @@ describe("optimistic span", () => {
   it("does not apply to a missing block or a block without a span", () => {
     const page = fixturePage("timeline.json");
     expect(optimisticSpan(page, sub({ start: "2026-12-05" }, "nope"))).toBeNull();
-    delete page.blocks.find((b) => b.id === "B-2")!.facets;
+    delete page.blocks.find((b) => b.id === "B-2")!.props;
     expect(optimisticSpan(page, sub({ start: "2026-12-05" }))).toBeNull();
   });
 
   it("is the span kind for display", () => {
     const page = fixturePage("timeline.json");
-    expect(span(display(page, [sub({ start: "2026-12-05", end: "2026-12-11" })], OPTIMISTIC_KINDS))).toMatchObject({ start: "2026-12-05" });
-    expect(span(display(page, [sub({ start: "2026-12-05", end: "2026-12-11" })]))).toMatchObject({ start: "2026-12-04" });
+    const s = [sub({ start: "2026-12-05", end: "2026-12-11" })];
+    expect(span(display(page, s, { kinds: OPTIMISTIC_KINDS }))).toMatchObject({ start: "2026-12-05" });
+    expect(span(display(page, s))).toMatchObject({ start: "2026-12-04" });
   });
 });

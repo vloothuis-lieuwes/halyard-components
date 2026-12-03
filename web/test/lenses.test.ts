@@ -11,7 +11,7 @@ function outlineContent(outline: string): { titles: string[]; details: string[] 
   const details: string[] = [];
   for (const raw of outline.split("\n")) {
     const line = raw.trim();
-    if (line.startsWith("- ") || line.startsWith("# ")) titles.push(line.slice(2));
+    if (line.startsWith("- ") || line.startsWith("# ")) titles.push(line.slice(2).replace(/^! [^:]+: /, ""));
     else if (line.startsWith("> ")) details.push(line.slice(2));
     else if (line.startsWith("link ") || line.startsWith("warning ")) details.push(line.slice(line.indexOf(": ") + 2));
     else if (line.includes(": ")) details.push(line.slice(line.indexOf(": ") + 2));
@@ -24,14 +24,14 @@ const render = (f: Fixture) => mount(PageView, { props: { page: structuredClone(
 describe("PageView", () => {
   it.each(fixtures.map((f) => [f.file, f] as const))("%s: draws the checked lens and every outline title", (_file, f) => {
     const w = render(f);
-    expect(w.attributes("data-lens")).toBe(f.check === "ok" ? f.page.lens : "list");
+    expect(w.attributes("data-lens")).toBe(f.check === "ok" && f.page.lens ? f.page.lens : "outline");
     const text = w.text().replace(/\s+/g, " ");
     for (const t of outlineContent(f.outline).titles) expect(text).toContain(t);
     w.unmount();
   });
 
   it.each(fixtures.filter((f) => f.check !== "ok").map((f) => [f.file, f] as const))(
-    "%s: the list fallback shows the whole outline content",
+    "%s: the outline fallback shows the whole outline content",
     (_file, f) => {
       const w = render(f);
       expect(w.attributes("data-lens-problem")).toBe(f.check);
@@ -42,8 +42,8 @@ describe("PageView", () => {
     },
   );
 
-  it("list: the outline with highlights, links and warnings", () => {
-    const f = byFile("list.json");
+  it("outline: highlights, links and warnings", () => {
+    const f = byFile("outline.json");
     const w = render(f);
     const text = w.text().replace(/\s+/g, " ");
     for (const t of [...outlineContent(f.outline).titles, ...outlineContent(f.outline).details]) {
@@ -104,7 +104,7 @@ describe("PageView", () => {
   it("shows an invalid page's error and title only", () => {
     const f = byFile("board.json");
     const page = structuredClone(f.page);
-    page.markup = [...(page.markup ?? []), { id: "x", kind: "lane", start: "T-1" }];
+    page.markup = [...(page.markup ?? []), { id: "x", kind: "lane@1", label: "X", start: "T-1" }];
     const w = mount(PageView, { props: { page } });
     expect(w.find(".hy-invalid").text()).toContain("half_range");
     expect(w.find(".hy-page-title").text()).toBe("Board");
@@ -113,9 +113,9 @@ describe("PageView", () => {
 
   it("renders a newer major version as the outline", () => {
     const page = structuredClone(byFile("board.json").page);
-    page.halyard = "2.0";
+    page.halyard = "3.0";
     const w = mount(PageView, { props: { page } });
-    expect(w.attributes("data-lens")).toBe("list");
+    expect(w.attributes("data-lens")).toBe("outline");
     expect(w.find(".hy-notice").exists()).toBe(true);
   });
 });

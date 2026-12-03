@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import {
-  propFields,
   Resolver,
   tree,
   validate,
+  VERSION,
   type Action,
   type Page,
   type Performance,
@@ -11,18 +11,17 @@ import {
 } from "@sourcehaven/halyard";
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import { formFor, isNavigation, PageIndex, TARGET_INPUT, viewKey, type FormRequest, type ViewContext } from "../context";
-import { effectiveLens, type Lens } from "../vocab";
+import { lensRenderer, renders } from "../registry";
+import { blockProps, effectiveLens } from "../vocab";
 import ActionBar from "./ActionBar.vue";
-import BoardLens from "./BoardLens.vue";
 import FormDialog from "./FormDialog.vue";
-import ItemLens from "./ItemLens.vue";
 import ListLens from "./ListLens.vue";
 import ProblemList from "./ProblemList.vue";
-import TableLens from "./TableLens.vue";
-import TimelineLens from "./TimelineLens.vue";
 
 /**
- * Draws one page with the lens its shape allows, falling back to `list`.
+ * Draws one page with the lens renderer the registry has for its lens,
+ * when the page's shape allows it, and otherwise as the outline.
+ * `forceList` always draws the outline.
  * Navigation goes to `navigate`; submits go to `submit`, which should return
  * when the outcome is in (a {@link PageSession} does). A new `focus` object
  * selects its id, as an outcome's `focus` asks (core 7.3).
@@ -42,9 +41,11 @@ const props = withDefaults(
 );
 
 const invalid = computed(() => validate(props.page));
-const newer = computed(() => Number(props.page.halyard.split(".")[0]) > 1);
-const chosen = computed(() => effectiveLens(props.page));
-const lens = computed<Lens>(() => (props.forceList || newer.value ? "list" : chosen.value.lens));
+const major = (v: string): number => Number(v.split(".")[0]);
+const newer = computed(() => major(props.page.halyard) > major(VERSION));
+const chosen = computed(() => effectiveLens(props.page, renders));
+const lens = computed(() => (props.forceList || newer.value ? "" : chosen.value.lens));
+const lensView = computed(() => (lens.value ? lensRenderer(lens.value) : null) ?? ListLens);
 
 const page = computed(() => props.page);
 const resolver = computed(() => new Resolver(invalid.value ? { ...props.page, blocks: [], markup: [], actions: [] } : props.page));
@@ -146,7 +147,7 @@ function keyActions(): [Action, Performance][] {
   const block = index.value.blocks.get(id);
   if (block) {
     out.push(...r.blockActions(id).map((a): [Action, Performance] => [a, { subject: id }]));
-    for (const f of propFields(block.props)) {
+    for (const f of blockProps(block).fields) {
       if (f.field) out.push(...r.fieldActions(id, f.field).map((a): [Action, Performance] => [a, { subject: id, field: f.field }]));
     }
   }
@@ -192,7 +193,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 </script>
 
 <template>
-  <div ref="root" class="hy-page" :data-lens="lens" :data-lens-problem="chosen.problem || undefined" :aria-busy="pending">
+  <div ref="root" class="hy-page" :data-lens="lens || 'outline'" :data-lens-problem="chosen.problem || undefined" :aria-busy="pending">
     <div class="hy-toolbar">
       <h1 class="hy-page-title">{{ props.page.title }}</h1>
       <ActionBar v-if="!invalid" :actions="pageActions" :perf="pagePerf" label="Page actions" />
@@ -206,11 +207,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
       </p>
       <ProblemList :problems="pageProblems" kind="refused" :titles="titles" />
       <ProblemList :problems="pageWarnings" kind="warning" :titles="titles" />
-      <BoardLens v-if="lens === 'board'" />
-      <TimelineLens v-else-if="lens === 'timeline'" />
-      <ItemLens v-else-if="lens === 'item'" />
-      <TableLens v-else-if="lens === 'table'" />
-      <ListLens v-else />
+      <component :is="lensView" />
     </template>
     <FormDialog
       v-if="form"

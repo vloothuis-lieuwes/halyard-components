@@ -1,6 +1,6 @@
 import { HalyardClient } from "@sourcehaven/halyard";
 import { createApp, defineComponent, h } from "vue";
-import { HalyardApp } from "../src/index";
+import { caps, HalyardApp } from "../src/index";
 import "../src/style.css";
 
 const BASE = "/halyard";
@@ -13,7 +13,7 @@ async function chaos(): Promise<void> {
 const Demo = defineComponent({
   name: "HalyardDemo",
   setup() {
-    const client = new HalyardClient({ base: new URL(BASE, location.href).href });
+    const client = new HalyardClient({ base: new URL(BASE, location.href).href, caps: caps() });
     return () => [
       h(HalyardApp, { client }),
       h("button", { type: "button", class: "hy-act demo-chaos", title: "Change a random ticket as another user", onClick: chaos }, "Chaos"),
