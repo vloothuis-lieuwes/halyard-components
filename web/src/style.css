@@ -576,3 +576,10 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
   .hy-collapse { left: auto; right: 8px; }
   .hy-main { overflow: visible; }
 }
+
+/* Card menu in the top right corner, so it does not push the fields down. */
+.hy-block-head .hy-menu { position: absolute; top: var(--rl-space-2); right: var(--rl-space-2); }
+.hy-block-head:has(.hy-menu) .hy-title { padding-right: 20px; }
+.hy-main > .hy-problems { margin: var(--rl-space-6) var(--hy-gutter); }
+.hy-flow .hy-chart-svg { max-height: 340px; }
+.hy-chart .hy-chart-svg { max-width: 760px; }

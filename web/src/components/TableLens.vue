@@ -17,7 +17,15 @@ import MarkupHead from "./MarkupHead.vue";
  * a drag handle to order them by hand within or between groups.
  */
 const view = useView();
-const cols = computed<Column[]>(() => columns(view.page.value) ?? []);
+const allCols = computed<Column[]>(() => columns(view.page.value) ?? []);
+/* A first column whose cells repeat every row's label is the title column: its heading names the title, and it is not drawn twice. */
+const titleCol = computed<Column | null>(() => {
+  const c = allCols.value[0];
+  if (!c) return null;
+  const rows = view.page.value.blocks;
+  return rows.length > 0 && rows.every((b) => (blockProps(b).fields.find((f) => f.field === c.field)?.value ?? "") === nameOf(b)) ? c : null;
+});
+const cols = computed<Column[]>(() => (titleCol.value ? allCols.value.slice(1) : allCols.value));
 
 type Line = { kind: "group"; node: TreeNode; depth: number; shown: number } | { kind: "row"; block: Block; group: string };
 
@@ -135,7 +143,7 @@ const marks = (b: Block, group: string): Record<string, boolean> => ({
           <th v-if="selecting" class="hy-col-check" scope="col">
             <input type="checkbox" :checked="allChosen" aria-label="Select all" @change="toggleAll(($event.target as HTMLInputElement).checked)" />
           </th>
-          <th scope="col" class="hy-col-title">Title</th>
+          <th scope="col" class="hy-col-title">{{ titleCol ? titleCol.label || titleCol.field : "Title" }}</th>
           <th v-for="c in cols" :key="c.field" scope="col" :class="`hy-align--${c.align}`">{{ c.label || c.field }}</th>
           <th scope="col" class="hy-col-actions"><span class="hy-visually-hidden">Actions</span></th>
         </tr>
