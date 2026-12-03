@@ -145,6 +145,25 @@ const manifestJSON = `{
 		"node": {
 			"doc": "A node of a flow@1.",
 			"members": {
+				"color": {
+					"type": "enum",
+					"default": "gray",
+					"values": [
+						"gray",
+						"red",
+						"orange",
+						"amber",
+						"yellow",
+						"green",
+						"teal",
+						"blue",
+						"indigo",
+						"violet",
+						"purple",
+						"pink"
+					],
+					"doc": "A named palette colour for the whole item. Presentation only."
+				},
 				"id": {
 					"type": "string",
 					"role": "core",
@@ -301,6 +320,25 @@ const manifestJSON = `{
 		"bar@1": {
 			"doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
 			"props": {
+				"color": {
+					"type": "enum",
+					"default": "gray",
+					"values": [
+						"gray",
+						"red",
+						"orange",
+						"amber",
+						"yellow",
+						"green",
+						"teal",
+						"blue",
+						"indigo",
+						"violet",
+						"purple",
+						"pink"
+					],
+					"doc": "A named palette colour for the whole item. Presentation only."
+				},
 				"fieldColors": {
 					"type": "list<fieldcolor>",
 					"default": [],
@@ -1271,6 +1309,8 @@ func (v Hunk) Encode() map[string]any {
 
 // Node is struct node. A node of a flow@1.
 type Node struct {
+	// A named palette colour for the whole item. Presentation only.
+	Color string `json:"color"`
 	// Unique within the block.
 	Id string `json:"id"`
 	// What the user sees.
@@ -1281,6 +1321,18 @@ type Node struct {
 
 // Enum values of Node.
 const (
+	NodeColorGray     = "gray"
+	NodeColorRed      = "red"
+	NodeColorOrange   = "orange"
+	NodeColorAmber    = "amber"
+	NodeColorYellow   = "yellow"
+	NodeColorGreen    = "green"
+	NodeColorTeal     = "teal"
+	NodeColorBlue     = "blue"
+	NodeColorIndigo   = "indigo"
+	NodeColorViolet   = "violet"
+	NodeColorPurple   = "purple"
+	NodeColorPink     = "pink"
 	NodeToneNeutral   = "neutral"
 	NodeToneAttention = "attention"
 	NodeToneActive    = "active"
@@ -1292,6 +1344,7 @@ const (
 func NodeFromValue(v any) Node {
 	m := manifest.Object(v)
 	return Node{
+		Color: manifest.String(m["color"]),
 		Id:    manifest.String(m["id"]),
 		Label: manifest.String(m["label"]),
 		Tone:  manifest.String(m["tone"]),
@@ -1301,6 +1354,7 @@ func NodeFromValue(v any) Node {
 // Encode returns v as JSON values, writing every member.
 func (v Node) Encode() map[string]any {
 	m := map[string]any{
+		"color": v.Color,
 		"id":    v.Id,
 		"label": v.Label,
 		"tone":  v.Tone,
@@ -1519,6 +1573,8 @@ func (v AvatarsV1) Encode() map[string]any {
 
 // BarV1 holds the props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field.
 type BarV1 struct {
+	// A named palette colour for the whole item. Presentation only.
+	Color string `json:"color"`
 	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
 	FieldColors []Fieldcolor `json:"fieldColors"`
 	// Labelled values. Servers repeat the dates here.
@@ -1535,6 +1591,18 @@ type BarV1 struct {
 
 // Enum values of BarV1.
 const (
+	BarV1ColorGray     = "gray"
+	BarV1ColorRed      = "red"
+	BarV1ColorOrange   = "orange"
+	BarV1ColorAmber    = "amber"
+	BarV1ColorYellow   = "yellow"
+	BarV1ColorGreen    = "green"
+	BarV1ColorTeal     = "teal"
+	BarV1ColorBlue     = "blue"
+	BarV1ColorIndigo   = "indigo"
+	BarV1ColorViolet   = "violet"
+	BarV1ColorPurple   = "purple"
+	BarV1ColorPink     = "pink"
 	BarV1ToneNeutral   = "neutral"
 	BarV1ToneAttention = "attention"
 	BarV1ToneActive    = "active"
@@ -1552,6 +1620,7 @@ func DecodeBarV1(props map[string]any) (v BarV1, problems []manifest.Problem, ok
 func barV1FromValue(v any) BarV1 {
 	m := manifest.Object(v)
 	return BarV1{
+		Color:       manifest.String(m["color"]),
 		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
 		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
 		Key:         manifest.String(m["key"]),
@@ -1564,6 +1633,7 @@ func barV1FromValue(v any) BarV1 {
 // Encode returns the props of v, writing every member.
 func (v BarV1) Encode() map[string]any {
 	m := map[string]any{
+		"color":       v.Color,
 		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,

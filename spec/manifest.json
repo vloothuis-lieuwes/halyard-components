@@ -184,6 +184,25 @@
           ],
           "default": "neutral",
           "doc": "A colour or symbol hint."
+        },
+        "color": {
+          "type": "enum",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "default": "gray",
+          "doc": "A named palette colour for the whole item. Presentation only."
         }
       }
     },
@@ -363,6 +382,25 @@
           "type": "list<fieldcolor>",
           "default": [],
           "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+        },
+        "color": {
+          "type": "enum",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "default": "gray",
+          "doc": "A named palette colour for the whole item. Presentation only."
         }
       }
     },

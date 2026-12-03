@@ -60,6 +60,9 @@ headings, so `section@1` does not stand in for them.
   palette colour per field key. A client draws that field's value as a
   coloured tag. Presentation only: the value is in `fields`, and a client
   may ignore the colour. Unknown names read as `gray`.
+- `color` (`bar@1`, flow `node`): a named palette colour for the whole
+  bar or node, such as a status colour. Presentation only; `tone` and the
+  fields carry the meaning.
 - `key`: a short identifier shown next to the label, such as `TKT-12`.
 - `markdown` (`text@1`, `message@1`): Markdown source. A client that
   renders Markdown uses it in place of `text`. Servers MUST also send
@@ -455,3 +458,10 @@ that the list was cut.
 An edge whose node was cut is not drawn. A cut diff shows that the change
 is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to
 1 to 4.
+
+## 14. Selection rules
+
+- Selecting a node of a `flow@1` block selects the block whose id equals
+  the node id, when the page has one, so its actions apply.
+- Choosing a closed `tab@1` runs the tab's first navigation action, when
+  it has one. Otherwise the client shows the tab's children.

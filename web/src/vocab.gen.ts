@@ -140,6 +140,25 @@ export const manifest: Manifest = {
     "node": {
       "doc": "A node of a flow@1.",
       "members": {
+        "color": {
+          "type": "enum",
+          "default": "gray",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "doc": "A named palette colour for the whole item. Presentation only."
+        },
         "id": {
           "type": "string",
           "role": "core",
@@ -296,6 +315,25 @@ export const manifest: Manifest = {
     "bar@1": {
       "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
       "props": {
+        "color": {
+          "type": "enum",
+          "default": "gray",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "doc": "A named palette colour for the whole item. Presentation only."
+        },
         "fieldColors": {
           "type": "list<fieldcolor>",
           "default": [],
@@ -1078,6 +1116,8 @@ export interface Hunk {
 
 /** Struct node. A node of a flow@1. */
 export interface Node {
+  /** A named palette colour for the whole item. Presentation only. */
+  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
   /** Unique within the block. */
   id: string;
   /** What the user sees. */
@@ -1160,6 +1200,8 @@ export function encodeAvatarsV1(v: AvatarsV1): Record<string, unknown> {
 
 /** The props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field. */
 export interface BarV1 {
+  /** A named palette colour for the whole item. Presentation only. */
+  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
   /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
   fieldColors: Fieldcolor[];
   /** Labelled values. Servers repeat the dates here. */
