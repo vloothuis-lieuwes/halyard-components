@@ -1,0 +1,365 @@
+import Halyard
+import HalyardUI
+import SwiftUI
+
+/// A board card: key, label, text, fields as `label: value` and badges.
+struct CardView: View {
+    let item: BlockItem<Components.CardV1>
+
+    var body: some View {
+        let p = item.props
+        VStack(alignment: .leading, spacing: 6) {
+            KeyText(key: p.key)
+            Text(verbatim: item.label).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+            if !p.text.isEmpty {
+                Text(verbatim: p.text).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+            }
+            FieldLines(item: item, fields: p.fields)
+            Badges(badges: p.badges)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A row outside a table, such as a related item: tone, key, label and fields.
+struct RowView: View {
+    let item: BlockItem<Components.RowV1>
+
+    var body: some View {
+        let p = item.props
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            ToneDot(tone: p.tone.rawValue)
+            KeyText(key: p.key)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: item.label)
+                if !p.text.isEmpty { Text(verbatim: p.text).font(.caption).foregroundStyle(.secondary) }
+            }
+            Spacer(minLength: 8)
+            ForEach(Array(p.fields.prefix(4).enumerated()), id: \.offset) { _, f in FieldValue(item: item, field: f) }
+            Badges(badges: p.badges)
+        }
+    }
+}
+
+/// The head of an item page: key, title, badges and fields with inline edits.
+struct HeaderView: View {
+    let item: BlockItem<Components.HeaderV1>
+
+    var body: some View {
+        let p = item.props
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                ToneDot(tone: p.tone.rawValue)
+                KeyText(key: p.key)
+                Badges(badges: p.badges)
+            }
+            Text(verbatim: item.label).font(.title2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            if !p.text.isEmpty { Text(verbatim: p.text).foregroundStyle(.secondary) }
+            if !p.fields.isEmpty {
+                Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
+                    ForEach(Array(p.fields.enumerated()), id: \.offset) { _, f in
+                        GridRow {
+                            Text(verbatim: f.label).foregroundStyle(.secondary)
+                            EditableField(item: item, field: f)
+                        }
+                    }
+                }
+                .font(.callout)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A field with inline editing: a choice action is a menu, a plain text
+/// action edits in place and sends on Return, other actions open their form.
+struct EditableField<P>: View {
+    let item: BlockItem<P>
+    let field: Baseline.Field
+    @State private var editing = false
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let actions = field.field.isEmpty ? [] : item.fieldActions(field.field)
+        let plain = actions.count == 1 && (actions[0].form ?? []).isEmpty ? actions.first : nil
+        if let plain, editing {
+            TextField(text: $text, prompt: Text(verbatim: field.label)) { Text(verbatim: field.label) }
+                .textFieldStyle(.roundedBorder)
+                .focused($focused)
+                .onSubmit {
+                    editing = false
+                    item.setDirty(false)
+                    if text != field.value { item.edit(plain, field: field.field, value: .string(text)) }
+                }
+                .onChange(of: text) { item.setDirty(text != field.value) }
+                .onChange(of: focused) { if !focused, editing { editing = false; item.setDirty(false) } }
+                .onExitCommand { editing = false; item.setDirty(false) }
+                .frame(maxWidth: 320)
+        } else if plain != nil {
+            Button {
+                text = field.value
+                editing = true
+                focused = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text(verbatim: field.value.isEmpty ? "–" : field.value)
+                    Image(systemName: "pencil").font(.caption2).foregroundStyle(.tertiary)
+                }
+            }
+            .buttonStyle(.plain)
+        } else {
+            FieldValue(item: item, field: field, chip: false)
+        }
+    }
+}
+
+#if os(iOS)
+extension View {
+    /// Escape is a macOS key command; iOS has none.
+    func onExitCommand(perform action: @escaping () -> Void) -> some View { self }
+}
+#endif
+
+/// A piece of text, in Markdown when the server sends it.
+struct TextBlockView: View {
+    let item: BlockItem<Components.TextV1>
+
+    var body: some View {
+        RichText(text: item.props.text, markdown: item.props.markdown)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A bar outside a timeline or calendar: label, dates and fields.
+struct BarView: View {
+    let item: BlockItem<Components.BarV1>
+
+    var body: some View {
+        let p = item.props
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            RoundedRectangle(cornerRadius: 2).fill(toneColor(p.tone.rawValue)).frame(width: 4, height: 16)
+            KeyText(key: p.key)
+            Text(verbatim: item.label)
+            Spacer()
+            ForEach(Array(p.fields.enumerated()), id: \.offset) { _, f in
+                Text(verbatim: f.value).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// A single value: large value, unit, smaller delta, coloured by tone.
+struct MetricView: View {
+    let item: BlockItem<Components.MetricV1>
+
+    var body: some View {
+        let p = item.props
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: item.label).font(.caption).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: p.value).font(.system(size: 30, weight: .semibold, design: .rounded))
+                    .foregroundStyle(p.tone == .neutral ? Color.primary : toneColor(p.tone.rawValue))
+                if !p.unit.isEmpty { Text(verbatim: p.unit).foregroundStyle(.secondary) }
+                if !p.delta.isEmpty {
+                    Text(verbatim: p.delta).font(.caption.weight(.medium)).foregroundStyle(toneColor(p.tone.rawValue))
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A message: author, time, Markdown or text, edited mark and reactions.
+struct MessageView: View {
+    let item: BlockItem<Components.MessageV1>
+
+    var body: some View {
+        let p = item.props
+        HStack(alignment: .top, spacing: 10) {
+            Initials(name: p.author, agent: false).frame(width: 30, height: 30)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(verbatim: p.author).font(.subheadline.weight(.semibold))
+                    if let at = parseInstant(p.at)?.date {
+                        Text(at, format: .relative(presentation: .named)).font(.caption).foregroundStyle(.secondary)
+                    }
+                    if p.edited { Text("edited").font(.caption).foregroundStyle(.tertiary) }
+                }
+                RichText(text: p.text, markdown: p.markdown)
+                    .foregroundStyle(p.tone == .neutral ? Color.primary : toneColor(p.tone.rawValue))
+                if !p.reactions.isEmpty {
+                    HStack(spacing: 4) {
+                        ForEach(Array(p.reactions.enumerated()), id: \.offset) { _, r in
+                            Text(verbatim: "\(r.label) \(r.count)")
+                                .font(.caption)
+                                .padding(.horizontal, 6).padding(.vertical, 2)
+                                .background(r.mine ? Color.accentColor.opacity(0.18) : Color.secondary.opacity(0.12),
+                                    in: Capsule())
+                                .overlay(Capsule().stroke(r.mine ? Color.accentColor : .clear))
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A server-computed diff. Inserts are underlined, deletes struck through,
+/// so the marks do not rely on colour alone (section 11.6).
+struct DiffView: View {
+    let item: BlockItem<Components.DiffV1>
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: item.label).font(.caption).foregroundStyle(.secondary)
+            Text(diffText(item.props.hunks))
+                .font(item.props.format == .markdown ? .system(.callout, design: .monospaced) : .callout)
+                .textSelection(.enabled)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The hunks as one attributed string, in order, never merged.
+func diffText(_ hunks: [Components.Hunk]) -> AttributedString {
+    var out = AttributedString()
+    for h in hunks.prefix(2000) {
+        var part = AttributedString(h.text)
+        switch h.op {
+        case .insert:
+            part.underlineStyle = .single
+            part.backgroundColor = toneColor("done").opacity(0.18)
+            part.foregroundColor = toneColor("done")
+        case .delete:
+            part.strikethroughStyle = .single
+            part.backgroundColor = toneColor("attention").opacity(0.15)
+            part.foregroundColor = toneColor("attention")
+        case .equal: break
+        }
+        out += part
+    }
+    return out
+}
+
+/// Job output in a fixed-width face, kept at the end while the user is there.
+struct LogView: View {
+    let item: BlockItem<Components.LogV1>
+
+    var body: some View {
+        let p = item.props
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(verbatim: item.label).font(.subheadline.weight(.medium))
+                Spacer()
+                if p.done {
+                    Label("Done", systemImage: "checkmark.circle").font(.caption).foregroundStyle(toneColor("done"))
+                } else {
+                    ProgressView().controlSize(.small)
+                    Text("Running").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 1) {
+                        if p.dropped > 0 {
+                            Text("\(p.dropped) earlier lines").foregroundStyle(.secondary)
+                        }
+                        ForEach(Array(p.lines.suffix(1000).enumerated()), id: \.offset) { i, line in
+                            Text(verbatim: plainLine(line)).id(i)
+                        }
+                        Color.clear.frame(height: 1).id("end")
+                    }
+                    .font(.system(.caption, design: .monospaced))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+                    .padding(8)
+                }
+                .frame(maxHeight: 260)
+                .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 6))
+                .onAppear { proxy.scrollTo("end", anchor: .bottom) }
+                .onChange(of: p.lines) { proxy.scrollTo("end", anchor: .bottom) }
+            }
+        }
+    }
+}
+
+/// A log line without control characters, so no terminal colours show.
+func plainLine(_ s: String) -> String {
+    String(String.UnicodeScalarView(s.unicodeScalars.filter { $0 == "\t" || !($0.value < 0x20 || (0x7f...0x9f).contains($0.value)) }))
+}
+
+/// People present, as initials; the rest as a count.
+struct AvatarsView: View {
+    let item: BlockItem<Components.AvatarsV1>
+    var limit = 6
+
+    var body: some View {
+        let people = Array(item.props.people.prefix(50))
+        HStack(spacing: -6) {
+            ForEach(Array(people.prefix(limit).enumerated()), id: \.offset) { _, person in
+                Initials(name: person.name, agent: person.agent)
+                    .frame(width: 26, height: 26)
+                    .help(Text(verbatim: person.detail.isEmpty ? person.name : "\(person.name), \(person.detail)"))
+                    .accessibilityLabel(Text(verbatim: person.name + (person.agent ? " (agent)" : "")))
+            }
+            if people.count > limit {
+                Text(verbatim: "+\(people.count - limit)").font(.caption).padding(.leading, 10)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: item.label))
+    }
+}
+
+/// A round badge with initials; agents get a square.
+struct Initials: View {
+    let name: String
+    let agent: Bool
+
+    var body: some View {
+        let letters = name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined()
+        let shape = agent ? AnyShape(RoundedRectangle(cornerRadius: 5)) : AnyShape(Circle())
+        Text(verbatim: letters.uppercased())
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(color, in: shape)
+            .overlay(shape.stroke(.background, lineWidth: 2))
+    }
+
+    private var color: Color {
+        let palette: [Color] = [.blue, .purple, .pink, .orange, .teal, .indigo, .green]
+        let h = name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xffff }
+        return agent ? .gray : palette[h % palette.count]
+    }
+}
+
+/// A choice between places: a menu that opens the chosen path as a new stack bottom.
+struct SwitchView: View {
+    let item: BlockItem<Components.SwitchV1>
+    let reset: (String) -> Void
+
+    var body: some View {
+        let p = item.props
+        let options = p.options.prefix(50).filter { validPath($0.path) }
+        let current = p.options.indices.contains(p.selected) ? p.options[p.selected].label : item.label
+        Menu {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, o in
+                Button { reset(o.path) } label: {
+                    if o.label == current { Label { Text(verbatim: o.label) } icon: { Image(systemName: "checkmark") } }
+                    else { Text(verbatim: o.label) }
+                }
+            }
+        } label: {
+            HStack {
+                Image(systemName: "square.stack.3d.up")
+                Text(verbatim: current).font(.headline)
+                Image(systemName: "chevron.up.chevron.down").font(.caption)
+            }
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+    }
+}

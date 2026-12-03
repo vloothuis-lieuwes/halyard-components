@@ -1,0 +1,75 @@
+import Foundation
+import Testing
+
+@testable import Halyard
+@testable import HalyardComponents
+@testable import HalyardUI
+
+/// A client that serves one page and records submits.
+actor StubClient: SessionClient {
+    let page: Page
+    var submits: [Submit] = []
+
+    init(_ page: Page) { self.page = page }
+
+    func page(_ path: String) async throws -> Page { page }
+
+    func submit(_ s: Submit) async throws -> Outcome {
+        submits.append(s)
+        return Outcome(outcome: "stored", frame: Frame(position: page.position, reload: false))
+    }
+
+    func stream(path: String, position: String, onOpen: @escaping @Sendable () async -> Void,
+        onFrame: @escaping @Sendable (Frame) async throws -> Void) async throws -> StreamEnd { .static }
+}
+
+@MainActor
+func lensItem<P: LensProps>(_ file: String, _ type: P.Type) async throws -> (LensItem<P>, StubClient) {
+    let f = try #require(fixtures().first { $0.file == file })
+    let client = StubClient(f.page)
+    let r = Renderers.components()
+    let session = PageSession(client: client, path: f.page.path, options: r.optimisticOptions)
+    try await session.load()
+    let context = PageContext(session: session, renderers: r) { _, _ in }
+    let props = try #require(P.decode(f.page.props))
+    return (LensItem(page: f.page, props: props, root: try tree(f.page), context: context), client)
+}
+
+@MainActor func settle(_ client: StubClient, count: Int) async throws {
+    for _ in 0..<200 where await client.submits.count < count { try await Task.sleep(for: .milliseconds(5)) }
+}
+
+@MainActor @Test func aCardDropOnALaneSubmitsTheMove() async throws {
+    let (item, client) = try await lensItem("board.json", Components.BoardV1.self)
+    let card = try #require(item.page.blocks.first)
+    let lanes = (item.page.markup ?? []).filter { TypeName.canonical($0.kind) == "lane@1" }
+    let target = try #require(lanes.first { item.canDrop(card.id, on: $0.id) && $0.start != card.id })
+    #expect(item.drop(card.id, on: target.id, before: ""))
+    try await settle(client, count: 1)
+    let sent = try #require(await client.submits.first)
+    #expect(sent.subject == card.id)
+    #expect(sent.target == target.id)
+}
+
+@MainActor @Test func aTimelineDragSendsBothEnds() async throws {
+    let (item, client) = try await lensItem("timeline.json", Components.TimelineV1.self)
+    let bar: ID = "B-2"
+    #expect(item.dragAction(bar) != nil)
+    item.drag(bar, start: "2026-12-05", end: "2026-12-11")
+    try await settle(client, count: 1)
+    let sent = try #require(await client.submits.first)
+    #expect(sent.values?["start"] == .string("2026-12-05"))
+    #expect(sent.values?["end"] == .string("2026-12-11"))
+    // A locked bar has no drag.
+    #expect(item.dragAction("B-1") == nil)
+}
+
+@MainActor @Test func aCalendarDropMovesTheEventKeepingItsLength() async throws {
+    let (item, client) = try await lensItem("calendar.json", Components.CalendarV1.self)
+    let day = try #require(parseInstant("2026-12-03")?.date)
+    #expect(reschedule(item, "SPR-8", to: day))
+    try await settle(client, count: 1)
+    let sent = try #require(await client.submits.first)
+    #expect(sent.values?["start"] == .string("2026-12-03"))
+    #expect(sent.values?["end"] == .string("2026-12-14"))
+}
