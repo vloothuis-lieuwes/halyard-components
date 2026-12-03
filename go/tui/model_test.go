@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -408,5 +409,18 @@ func TestSanitizeStripsControlCharacters(t *testing.T) {
 	}
 	if f := p.Blocks[0].Props.Fields()[0]; f.Label != "l" || f.Value != "v w" {
 		t.Fatalf("fields not sanitized: %+v", f)
+	}
+}
+
+func TestSanitizeErrorsAndFailClosed(t *testing.T) {
+	msg := sanitizeMsg(pageMsg{err: errors.New("bad\x1b[31m")}).(pageMsg)
+	if msg.err.Error() != "bad[31m" {
+		t.Fatalf("error not scrubbed: %q", msg.err)
+	}
+	ch := make(chan int)
+	v := struct{ C chan int }{ch}
+	sanitize(&v)
+	if v.C != nil {
+		t.Fatal("unencodable value kept")
 	}
 }

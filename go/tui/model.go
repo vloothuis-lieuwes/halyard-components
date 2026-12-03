@@ -348,15 +348,21 @@ func sanitizeMsg(msg tea.Msg) tea.Msg {
 	switch x := msg.(type) {
 	case shellMsg:
 		sanitize(x.shell)
+		x.err = scrubErr(x.err)
 		return x
 	case pageMsg:
 		sanitize(x.page)
+		x.err = scrubErr(x.err)
 		return x
 	case outcomeMsg:
 		sanitize(x.out)
+		x.err = scrubErr(x.err)
 		return x
 	case frameMsg:
 		sanitize(x.frame)
+		return x
+	case streamEndMsg:
+		x.err = scrubErr(x.err)
 		return x
 	}
 	return msg
