@@ -2,8 +2,10 @@
 import { sameType, type TreeNode } from "@sourcehaven/halyard";
 import { computed, ref } from "vue";
 import { gestureOf, PageIndex, useView } from "../context";
+import { decorations } from "../decor";
 import { markupProps, T } from "../vocab";
 import BlockNode from "./BlockNode.vue";
+import DecorBox from "./DecorBox.vue";
 import MarkupHead from "./MarkupHead.vue";
 
 /** The `board@1` lens: lanes of cards, optionally in swimlane groups. Dragging a card highlights only the lanes it may drop on. */
@@ -40,6 +42,7 @@ const allowed = computed(() => {
 });
 
 const cards = (lane: TreeNode) => PageIndex.blocksIn(lane);
+const decor = (n: TreeNode | null) => (n?.markup ? decorations("markup", n.markup.kind, n.markup.decor) : []);
 const draggable = (id: string): boolean => {
   const r = view.resolver.value;
   return (view.page.value.actions ?? []).some((a) => gestureOf(a) === "drop" && r.dropTargets(a.id, id).length > 0);
@@ -85,12 +88,12 @@ function drop(e: DragEvent, lane: string): void {
 
 <template>
   <div :class="['hy-lens', 'hy-board', { 'hy-dragging': dragId }]">
-    <section v-for="(r, i) in rows" :key="r.group?.markup?.id ?? `row${i}`" class="hy-swim" :data-hy-group="r.group?.markup?.id">
+    <DecorBox v-for="(r, i) in rows" :key="r.group?.markup?.id ?? `row${i}`" :items="decor(r.group)">
+    <section class="hy-swim" :data-hy-group="r.group?.markup?.id">
       <MarkupHead v-if="r.group?.markup" :markup="r.group.markup" :shown="cards(r.group).length" :level="2" />
       <div class="hy-lanes">
+        <DecorBox v-for="l in r.lanes" :key="l.markup?.id" :items="decor(l)">
         <section
-          v-for="l in r.lanes"
-          :key="l.markup?.id"
           :class="[
             'hy-lane',
             `hy-tone--${l.markup ? markupProps(l.markup).tone : 'neutral'}`,
@@ -121,7 +124,9 @@ function drop(e: DragEvent, lane: string): void {
             </div>
           </div>
         </section>
+        </DecorBox>
       </div>
     </section>
+    </DecorBox>
   </div>
 </template>

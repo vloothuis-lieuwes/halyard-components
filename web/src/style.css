@@ -30,6 +30,20 @@
   --hy-problem-fg: #8c1d18;
   --hy-warning-bg: #fff4d6;
   --hy-warning-fg: #6b4e00;
+
+  --hy-surface-neutral: var(--hy-border);
+  --hy-surface-neutral-bg: var(--hy-surface-2);
+  --hy-surface-info: #4a7bd9;
+  --hy-surface-info-bg: #e6eefc;
+  --hy-surface-success: #2e9d4a;
+  --hy-surface-success-bg: #def2e3;
+  --hy-surface-warning: #e08600;
+  --hy-surface-warning-bg: #fdeccf;
+  --hy-surface-danger: #d93025;
+  --hy-surface-danger-bg: #fce3e0;
+  --hy-inset-sm: 4px;
+  --hy-inset-md: 8px;
+  --hy-inset-lg: 14px;
 }
 
 .hy-tone--neutral { --hy-tone: var(--hy-tone-neutral); --hy-tone-bg: var(--hy-tone-neutral-bg); }
@@ -118,7 +132,6 @@ h2.hy-mtitle { font-size: 15px; }
 
 .hy-outline-markup { margin: 6px 0; }
 .hy-outline-markup .hy-outline-markup { margin-left: 14px; }
-.hy-outline-markup--highlight { padding: 2px 8px; border-radius: var(--hy-radius); background: var(--hy-tone-bg, transparent); }
 .hy-links { margin-top: 14px; }
 .hy-links-title { font-size: 13px; margin: 0 0 4px; }
 .hy-links ul { margin: 0; padding-left: 18px; }
@@ -216,3 +229,32 @@ h2.hy-mtitle { font-size: 15px; }
 .hy-unsupported-type { font-size: 11px; color: var(--hy-muted, #666); font-style: italic; margin-left: 6px; }
 .hy-tl-entry { cursor: pointer; }
 .hy-tl-entry:focus-visible, .hy-tl-entry.hy-selected { outline: none; box-shadow: var(--hy-focus); }
+
+/* Decorations. A .hy-decor-box wraps a block's box or a markup region; the
+   inset only applies to a box. A lens that cannot wrap puts the same classes
+   on one element (see decorClasses). */
+.hy-decor-box { min-width: 0; }
+.hy-decor-box > .hy-block, .hy-decor-box > .hy-item-header, .hy-decor-box > .hy-outline-markup { margin: 0; }
+.hy-surface--tone-neutral { --hy-surface-line: var(--hy-surface-neutral); --hy-surface-tint: var(--hy-surface-neutral-bg); }
+.hy-surface--tone-info { --hy-surface-line: var(--hy-surface-info); --hy-surface-tint: var(--hy-surface-info-bg); }
+.hy-surface--tone-success { --hy-surface-line: var(--hy-surface-success); --hy-surface-tint: var(--hy-surface-success-bg); }
+.hy-surface--tone-warning { --hy-surface-line: var(--hy-surface-warning); --hy-surface-tint: var(--hy-surface-warning-bg); }
+.hy-surface--tone-danger { --hy-surface-line: var(--hy-surface-danger); --hy-surface-tint: var(--hy-surface-danger-bg); }
+.hy-surface--inset-none { --hy-surface-inset: 0; }
+.hy-surface--inset-sm { --hy-surface-inset: var(--hy-inset-sm); }
+.hy-surface--inset-md { --hy-surface-inset: var(--hy-inset-md); }
+.hy-surface--inset-lg { --hy-surface-inset: var(--hy-inset-lg); }
+.hy-surface--card { background: var(--hy-surface); border: 1px solid var(--hy-surface-line); border-radius: 8px; box-shadow: 0 1px 4px rgb(0 0 0 / .1); }
+.hy-surface--well { background: var(--hy-surface-tint); border: 1px solid var(--hy-surface-line); border-radius: 8px; box-shadow: inset 0 1px 3px rgb(0 0 0 / .08); }
+.hy-decor-box.hy-decor--surface { padding: var(--hy-surface-inset); }
+.hy-decor-box.hy-surface--card > .hy-lane, .hy-decor-box.hy-surface--well > .hy-lane { background: transparent; padding: 0; }
+.hy-shade--neutral { --hy-shade-bg: var(--hy-tone-neutral-bg); }
+.hy-shade--attention { --hy-shade-bg: var(--hy-tone-attention-bg); }
+.hy-shade--active { --hy-shade-bg: var(--hy-tone-active-bg); }
+.hy-shade--waiting { --hy-shade-bg: var(--hy-tone-waiting-bg); }
+.hy-shade--done { --hy-shade-bg: var(--hy-tone-done-bg); }
+.hy-decor--shade { background: var(--hy-shade-bg); border-radius: var(--hy-radius); }
+.hy-decor-box.hy-decor--shade { padding: 2px 8px; }
+.hy-table tr.hy-decor > * { background: transparent; }
+.hy-lanes > .hy-decor-box { flex: none; }
+.hy-decor-box > .hy-lane { width: 230px; }

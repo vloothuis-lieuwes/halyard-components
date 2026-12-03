@@ -1,5 +1,6 @@
 export * from "./vocab";
 export { caps, renders, lensRenderer, blockRenderer } from "./registry";
+export { decorations, decorClass, decorClasses } from "./decor";
 export { MarkdownView, parseMarkdown, parseInline, safeHref, type Inline, type MdBlock } from "./markdown";
 export {
   useView,
@@ -19,6 +20,7 @@ export { default as ItemLens } from "./components/ItemLens.vue";
 export { default as TableLens } from "./components/TableLens.vue";
 export { default as ListLens } from "./components/ListLens.vue";
 export { default as BlockNode } from "./components/BlockNode.vue";
+export { default as DecorBox } from "./components/DecorBox.vue";
 export { default as BlockCard } from "./components/BlockCard.vue";
 export { default as Unsupported } from "./components/Unsupported.vue";
 export { default as ActionBar } from "./components/ActionBar.vue";

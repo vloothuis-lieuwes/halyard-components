@@ -218,7 +218,8 @@ func (m *Model) laneCells(col bcol, w, slots int) []string {
 	default:
 		title = stBold.Render(pad(title, w))
 	}
-	out := []string{title, stDim.Render(strings.Repeat("─", w))}
+	sf, ok := surfaceOf(manifest.KindMarkup, mk.Kind, mk.Decor)
+	out := []string{title, surfaceRule(sf, ok, w)}
 	if len(col.cards) == 0 {
 		out = append(out, stDim.Render("(empty)"))
 	}

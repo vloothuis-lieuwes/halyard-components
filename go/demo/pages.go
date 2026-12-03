@@ -161,8 +161,12 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 			if st == "blocked" {
 				lp.Tone = vocab.ToneAttention
 			}
-			lane := markupNode(halyard.Markup{ID: laneID(g, st), Kind: vocab.TypeLaneV1, Label: statusName[st],
-				Axis: vocab.AxisColumn, Props: lp.Encode()})
+			lm := halyard.Markup{ID: laneID(g, st), Kind: vocab.TypeLaneV1, Label: statusName[st],
+				Axis: vocab.AxisColumn, Props: lp.Encode()}
+			if st == "blocked" {
+				lm.Decor = surface(vocab.SurfaceV1VariantWell, vocab.SurfaceV1ToneDanger)
+			}
+			lane := markupNode(lm)
 			for i, t := range ts {
 				if limit > 0 && i >= limit {
 					truncated = true
@@ -346,7 +350,7 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 	p.Classes["related"] = halyard.Class{}
 	root := &halyard.Node{}
 	root.Children = append(root.Children, blockNode(halyard.Block{ID: "header", Type: vocab.TypeHeaderV1, Label: t.Title,
-		Class: "header", V: t.versions(),
+		Class: "header", V: t.versions(), Decor: surface(vocab.SurfaceV1VariantCard, vocab.SurfaceV1ToneNeutral),
 		Props: vocab.HeaderV1{Key: t.ID, Tone: tone(t), Badges: []string{t.Kind},
 			Fields: []baseline.Field{field("status", "Status", statusName[t.Status]), field("priority", "Priority", t.Priority),
 				field("effort", "Effort", t.Effort), field("kind", "Kind", t.Kind), field("", "Planned", dates(t))}}.Encode()}))
@@ -414,4 +418,10 @@ func relatedRow(o *Ticket) halyard.Block {
 	return halyard.Block{ID: o.ID, Type: vocab.TypeRowV1, Label: o.Title, Class: "related",
 		Props: vocab.RowV1{Key: o.ID, Tone: tone(o), Badges: []string{},
 			Fields: []baseline.Field{field("", "Status", statusName[o.Status]), field("", "Planned", dates(o))}}.Encode()}
+}
+
+// surface returns a surface@1 decoration with the default inset.
+func surface(variant, tone string) []halyard.Decoration {
+	p := vocab.SurfaceV1{Variant: variant, Inset: vocab.SurfaceV1InsetMd, Tone: tone}
+	return []halyard.Decoration{{Name: vocab.TypeSurfaceV1, Props: p.Encode()}}
 }

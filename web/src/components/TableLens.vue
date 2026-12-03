@@ -2,6 +2,7 @@
 import { nameOf, type Block, type TreeNode } from "@sourcehaven/halyard";
 import { computed } from "vue";
 import { problemsAbout, useView } from "../context";
+import { decorClasses, decorations } from "../decor";
 import { blockProps, columns, type Column } from "../vocab";
 import ActionBar from "./ActionBar.vue";
 import MarkupHead from "./MarkupHead.vue";
@@ -28,6 +29,9 @@ const lines = computed<Line[]>(() => {
   return out;
 });
 
+/* A table row cannot be wrapped in a box, so a decoration colours the row itself: the group's heading row, or the row of a block. */
+const groupDecor = (n: TreeNode) => (n.markup ? decorClasses(decorations("markup", n.markup.kind, n.markup.decor)) : []);
+const rowDecor = (b: Block) => decorClasses(decorations("block", b.type, b.decor));
 const cell = (b: Block, field: string) => blockProps(b).fields.find((f) => f.field === field);
 const fieldActions = (b: Block, field: string) => view.resolver.value.fieldActions(b.id, field);
 const problems = (b: Block, field?: string) => problemsAbout(view.problems.value, b.id, field);
@@ -45,14 +49,14 @@ const problems = (b: Block, field?: string) => problemsAbout(view.problems.value
       </thead>
       <tbody>
         <template v-for="(l, i) in lines" :key="l.kind === 'row' ? l.block.id : (l.node.markup?.id ?? i)">
-          <tr v-if="l.kind === 'group' && l.node.markup" class="hy-table-group" :data-depth="l.depth">
+          <tr v-if="l.kind === 'group' && l.node.markup" :class="['hy-table-group', ...groupDecor(l.node)]" :data-depth="l.depth">
             <th :colspan="cols.length + 2" scope="rowgroup">
               <MarkupHead :markup="l.node.markup" :shown="l.shown" :level="3" />
             </th>
           </tr>
           <tr
             v-else-if="l.kind === 'row'"
-            :class="['hy-row', `hy-tone--${blockProps(l.block).tone}`, { 'hy-selected': view.selected.value === l.block.id, 'hy-busy': view.busy.value.includes(l.block.id) }]"
+            :class="['hy-row', `hy-tone--${blockProps(l.block).tone}`, ...rowDecor(l.block), { 'hy-selected': view.selected.value === l.block.id, 'hy-busy': view.busy.value.includes(l.block.id) }]"
             tabindex="0"
             :data-hy-block="l.block.id"
             @focus="view.selected.value = l.block.id"

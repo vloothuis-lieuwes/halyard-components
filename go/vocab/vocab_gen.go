@@ -290,23 +290,6 @@ const manifestJSON = `{
 				}
 			}
 		},
-		"highlight@1": {
-			"doc": "Emphasis over a range of blocks. Fallback: leave it out.",
-			"props": {
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"attention",
-						"active",
-						"waiting",
-						"done"
-					],
-					"doc": "A colour or symbol hint."
-				}
-			}
-		},
 		"lane@1": {
 			"doc": "A board column. Fallback: section@1.",
 			"props": {
@@ -388,6 +371,63 @@ const manifestJSON = `{
 				"depends@1"
 			]
 		}
+	},
+	"decorations": {
+		"shade@1": {
+			"doc": "A tint over the item, for emphasis. It colours the background of the block box or the markup region.",
+			"props": {
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"attention",
+						"active",
+						"waiting",
+						"done"
+					],
+					"doc": "The tint, as the vocabulary's tones."
+				}
+			}
+		},
+		"surface@1": {
+			"doc": "A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.",
+			"props": {
+				"inset": {
+					"type": "enum",
+					"default": "md",
+					"values": [
+						"none",
+						"sm",
+						"md",
+						"lg"
+					],
+					"doc": "The space between the surface's edge and its content."
+				},
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"info",
+						"success",
+						"warning",
+						"danger"
+					],
+					"doc": "A colour hint for the background and the border."
+				},
+				"variant": {
+					"type": "enum",
+					"default": "plain",
+					"values": [
+						"plain",
+						"card",
+						"well"
+					],
+					"doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
+				}
+			}
+		}
 	}
 }`
 
@@ -396,24 +436,29 @@ var Manifest = manifest.MustParse([]byte(manifestJSON))
 
 // Type names of vocabulary halyard-components.
 const (
-	TypeBarV1       = "bar@1"
-	TypeCardV1      = "card@1"
-	TypeHeaderV1    = "header@1"
-	TypeRowV1       = "row@1"
-	TypeTextV1      = "text@1"
-	TypeGroupV1     = "group@1"
-	TypeHighlightV1 = "highlight@1"
-	TypeLaneV1      = "lane@1"
-	TypePartV1      = "part@1"
-	TypeDependsV1   = "depends@1"
-	TypeBoardV1     = "board@1"
-	TypeItemV1      = "item@1"
-	TypeTableV1     = "table@1"
-	TypeTimelineV1  = "timeline@1"
+	TypeBarV1      = "bar@1"
+	TypeCardV1     = "card@1"
+	TypeHeaderV1   = "header@1"
+	TypeRowV1      = "row@1"
+	TypeTextV1     = "text@1"
+	TypeGroupV1    = "group@1"
+	TypeLaneV1     = "lane@1"
+	TypePartV1     = "part@1"
+	TypeDependsV1  = "depends@1"
+	TypeBoardV1    = "board@1"
+	TypeItemV1     = "item@1"
+	TypeTableV1    = "table@1"
+	TypeTimelineV1 = "timeline@1"
+	TypeShadeV1    = "shade@1"
+	TypeSurfaceV1  = "surface@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeBarV1, TypeCardV1, TypeHeaderV1, TypeRowV1, TypeTextV1, TypeGroupV1, TypeHighlightV1, TypeLaneV1, TypePartV1, TypeDependsV1, TypeBoardV1, TypeItemV1, TypeTableV1, TypeTimelineV1}
+var Names = []string{TypeBarV1, TypeCardV1, TypeHeaderV1, TypeRowV1, TypeTextV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeDependsV1, TypeBoardV1, TypeItemV1, TypeTableV1, TypeTimelineV1, TypeShadeV1, TypeSurfaceV1}
+
+// Decorations lists the decoration names of vocabulary halyard-components. A
+// client may always ignore a decoration.
+var Decorations = []string{TypeShadeV1, TypeSurfaceV1}
 
 // Category is struct category. The value a card has on the axis a board's lanes follow, such as its status.
 type Category struct {
@@ -838,43 +883,6 @@ func (v GroupV1) Encode() map[string]any {
 	return m
 }
 
-// HighlightV1 holds the props of markup highlight@1. Emphasis over a range of blocks. Fallback: leave it out.
-type HighlightV1 struct {
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
-}
-
-// Enum values of HighlightV1.
-const (
-	HighlightV1ToneNeutral   = "neutral"
-	HighlightV1ToneAttention = "attention"
-	HighlightV1ToneActive    = "active"
-	HighlightV1ToneWaiting   = "waiting"
-	HighlightV1ToneDone      = "done"
-)
-
-// DecodeHighlightV1 decodes the props of markup highlight@1. ok is false when a
-// core prop is missing or bad.
-func DecodeHighlightV1(props map[string]any) (v HighlightV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindMarkup, TypeHighlightV1, props)
-	return highlightV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func highlightV1FromValue(v any) HighlightV1 {
-	m := manifest.Object(v)
-	return HighlightV1{
-		Tone: manifest.String(m["tone"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v HighlightV1) Encode() map[string]any {
-	m := map[string]any{
-		"tone": v.Tone,
-	}
-	return m
-}
-
 // LaneV1 holds the props of markup lane@1. A board column. Fallback: section@1.
 type LaneV1 struct {
 	// Items in the lane the user may see, also those not on the page. -1: unknown.
@@ -1046,5 +1054,94 @@ func timelineV1FromValue(_ any) TimelineV1 {
 // Encode returns the props of v, writing every member.
 func (v TimelineV1) Encode() map[string]any {
 	m := map[string]any{}
+	return m
+}
+
+// ShadeV1 holds the props of decoration shade@1. A tint over the item, for emphasis. It colours the background of the block box or the markup region.
+type ShadeV1 struct {
+	// The tint, as the vocabulary's tones.
+	Tone string `json:"tone"`
+}
+
+// Enum values of ShadeV1.
+const (
+	ShadeV1ToneNeutral   = "neutral"
+	ShadeV1ToneAttention = "attention"
+	ShadeV1ToneActive    = "active"
+	ShadeV1ToneWaiting   = "waiting"
+	ShadeV1ToneDone      = "done"
+)
+
+// DecodeShadeV1 decodes the props of decoration shade@1. ok is false when a
+// core prop is missing or bad.
+func DecodeShadeV1(props map[string]any) (v ShadeV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeShadeV1, props)
+	return shadeV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func shadeV1FromValue(v any) ShadeV1 {
+	m := manifest.Object(v)
+	return ShadeV1{
+		Tone: manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v ShadeV1) Encode() map[string]any {
+	m := map[string]any{
+		"tone": v.Tone,
+	}
+	return m
+}
+
+// SurfaceV1 holds the props of decoration surface@1. A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.
+type SurfaceV1 struct {
+	// The space between the surface's edge and its content.
+	Inset string `json:"inset"`
+	// A colour hint for the background and the border.
+	Tone string `json:"tone"`
+	// plain: no background or border. card: a raised panel. well: a sunken panel.
+	Variant string `json:"variant"`
+}
+
+// Enum values of SurfaceV1.
+const (
+	SurfaceV1InsetNone    = "none"
+	SurfaceV1InsetSm      = "sm"
+	SurfaceV1InsetMd      = "md"
+	SurfaceV1InsetLg      = "lg"
+	SurfaceV1ToneNeutral  = "neutral"
+	SurfaceV1ToneInfo     = "info"
+	SurfaceV1ToneSuccess  = "success"
+	SurfaceV1ToneWarning  = "warning"
+	SurfaceV1ToneDanger   = "danger"
+	SurfaceV1VariantPlain = "plain"
+	SurfaceV1VariantCard  = "card"
+	SurfaceV1VariantWell  = "well"
+)
+
+// DecodeSurfaceV1 decodes the props of decoration surface@1. ok is false when a
+// core prop is missing or bad.
+func DecodeSurfaceV1(props map[string]any) (v SurfaceV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeSurfaceV1, props)
+	return surfaceV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func surfaceV1FromValue(v any) SurfaceV1 {
+	m := manifest.Object(v)
+	return SurfaceV1{
+		Inset:   manifest.String(m["inset"]),
+		Tone:    manifest.String(m["tone"]),
+		Variant: manifest.String(m["variant"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v SurfaceV1) Encode() map[string]any {
+	m := map[string]any{
+		"inset":   v.Inset,
+		"tone":    v.Tone,
+		"variant": v.Variant,
+	}
 	return m
 }

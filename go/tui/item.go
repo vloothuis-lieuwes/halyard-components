@@ -41,6 +41,9 @@ func (m *Model) headerLines(b *halyard.Block) []string {
 		t += stPending.Render("  ⋯ sending")
 	}
 	out := []string{highlight(t, sel, m.width)}
+	if sf, ok := surfaceOf(manifest.KindBlock, b.Type, b.Decor); ok {
+		out = append(out, surfaceRule(sf, ok, m.width))
+	}
 	out = append(out, m.fieldLines(b, "    ")...)
 	var acts []string
 	for _, a := range m.res.BlockActions(b.ID) {

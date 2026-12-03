@@ -1,7 +1,7 @@
 {
   "name": "outline: no lens, baseline types and two unsupported ones",
   "check": "ok",
-  "outline": "- Welcome\n  > Start here.\n# To do\n  # ! highlight@1: h1\n    - ! card@1: Fix login\n  - Write docs\n    Status: ready\n    > Guide for new users\n# Done\nlink related: Fix login -> Write docs\nwarning partial: Some items are hidden.\n",
+  "outline": "- Welcome\n  > Start here.\n# To do\n  # ! group@1: Urgent\n    - ! card@1: Fix login\n  - Write docs\n    Status: ready\n    > Guide for new users\n# Done\nlink related: Fix login -> Write docs\nwarning partial: Some items are hidden.\n",
   "page": {
     "halyard": "2.0",
     "path": "/inbox",
@@ -14,7 +14,7 @@
     ],
     "markup": [
       {"id": "s:todo", "kind": "section@1", "label": "To do", "start": "T-1", "end": "T-2"},
-      {"id": "h1", "kind": "highlight@1", "parent": "s:todo", "start": "T-1", "end": "T-1", "props": {"tone": "attention"}},
+      {"id": "u1", "kind": "group@1", "label": "Urgent", "parent": "s:todo", "start": "T-1", "end": "T-1", "decor": [{"name": "shade@1", "props": {"tone": "attention"}}]},
       {"id": "s:done", "kind": "section@1", "label": "Done"}
     ],
     "links": [

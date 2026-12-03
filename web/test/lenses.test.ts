@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import PageView from "../src/components/PageView.vue";
-import { loadFixtures, type Fixture } from "./fixtures";
+import { fixturePage, loadFixtures, type Fixture } from "./fixtures";
 
 const fixtures = loadFixtures();
 const byFile = (f: string): Fixture => fixtures.find((x) => x.file === f)!;
@@ -42,14 +42,16 @@ describe("PageView", () => {
     },
   );
 
-  it("outline: highlights, links and warnings", () => {
+  it("outline: shaded markup, links and warnings", () => {
     const f = byFile("outline.json");
     const w = render(f);
     const text = w.text().replace(/\s+/g, " ");
     for (const t of [...outlineContent(f.outline).titles, ...outlineContent(f.outline).details]) {
       expect(text).toContain(t.replace(/ -> /, " → "));
     }
-    expect(w.find(".hy-outline-markup--highlight.hy-tone--attention").exists()).toBe(true);
+    const shade = w.find('.hy-decor-box[data-hy-decor="shade@1"]');
+    expect(shade.classes()).toContain("hy-shade--attention");
+    expect(shade.find(".hy-outline-markup--group").text()).toContain("Urgent");
     expect(w.find(".hy-problems--warning").text()).toContain("partial");
     expect(w.find('[data-action="new"]').exists()).toBe(true);
   });
@@ -117,5 +119,56 @@ describe("PageView", () => {
     const w = mount(PageView, { props: { page } });
     expect(w.attributes("data-lens")).toBe("outline");
     expect(w.find(".hy-notice").exists()).toBe(true);
+  });
+});
+
+describe("decorations", () => {
+  it("board: a surface wraps the whole lane, heading included", () => {
+    const w = render(byFile("board.json"));
+    const box = w.find('.hy-decor-box[data-hy-decor="surface@1"]');
+    expect(box.classes()).toEqual(expect.arrayContaining(["hy-surface--well", "hy-surface--tone-danger", "hy-surface--inset-md"]));
+    expect(box.find('[data-hy-lane="lane:doing"] .hy-mhead').exists()).toBe(true);
+    expect(w.findAll(".hy-decor-box")).toHaveLength(1);
+  });
+
+  it("item: a surface wraps the header block", () => {
+    const w = render(byFile("item.json"));
+    const box = w.find('.hy-decor-box[data-hy-decor="surface@1"]');
+    expect(box.classes()).toContain("hy-surface--card");
+    expect(box.find('.hy-item-header[data-hy-block="header"]').exists()).toBe(true);
+  });
+
+  it("nests decorations outermost first and drops unknown ones without a trace", () => {
+    const page = fixturePage("board.json");
+    page.blocks[0] = {
+      ...page.blocks[0]!,
+      decor: [
+        { name: "shade@1", props: { tone: "done" } },
+        { name: "glitter@1" },
+        { name: "surface@1", props: { variant: "card", inset: "lg" } },
+      ],
+    };
+    const w = mount(PageView, { props: { page } });
+    const outer = w.find('[data-hy-decor="shade@1"]');
+    const inner = outer.find('[data-hy-decor="surface@1"]');
+    expect(inner.classes()).toEqual(expect.arrayContaining(["hy-surface--card", "hy-surface--inset-lg", "hy-surface--tone-neutral"]));
+    expect(inner.find(`[data-hy-block="${page.blocks[0]!.id}"]`).exists()).toBe(true);
+    expect(w.findAll(`[data-hy-block="${page.blocks[0]!.id}"] .hy-decor-box`)).toHaveLength(0);
+    expect(w.findAll(".hy-decor-box").length).toBe(3);
+    expect(w.text()).not.toContain("glitter");
+    w.unmount();
+  });
+
+  it("table and timeline: a decoration colours the row", () => {
+    const table = fixturePage("table.json");
+    table.blocks[0] = { ...table.blocks[0]!, decor: [{ name: "shade@1", props: { tone: "active" } }] };
+    const t = mount(PageView, { props: { page: table } });
+    expect(t.find(`tr[data-hy-block="${table.blocks[0]!.id}"]`).classes()).toContain("hy-shade--active");
+    t.unmount();
+    const tl = fixturePage("timeline.json");
+    tl.blocks[0] = { ...tl.blocks[0]!, decor: [{ name: "shade@1", props: { tone: "waiting" } }] };
+    const m = mount(PageView, { props: { page: tl } });
+    expect(m.find(".hy-tl-label.hy-shade--waiting").exists()).toBe(true);
+    m.unmount();
   });
 });

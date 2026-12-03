@@ -61,7 +61,8 @@ on its root say which lens was drawn and why.
 - `blockRenderer(name)` returns the block component, or `Unsupported`.
 - `renders(name)` reports whether a lens, block, markup or link type is
   drawn.
-- `caps()` lists the drawn types that are not in the baseline.
+- `caps()` lists the drawn types that are not in the baseline. It includes
+  the decorations `surface@1` and `shade@1`.
 
 Every lens draws the baseline types: `entry@1` blocks, `section@1` markup
 and `related@1` links. A block of a type the registry does not draw shows
@@ -79,7 +80,8 @@ an unknown kind show their label with an "unsupported" mark.
 | `ItemLens` | Header block, sections and parts, related links. |
 | `TableLens` | Rows under `props.columns`, group headings, cell field actions, row menu. |
 | `ListLens` | The outline with tones, badges, actions, links. |
-| `BlockNode` | One block, with the renderer the registry has for its type. |
+| `BlockNode` | One block, with the renderer the registry has for its type, inside its decorations. |
+| `DecorBox` | One box per decoration around its content, outermost first. Lenses use it around lanes, groups and sections. |
 | `BlockCard` | The renderer of every block type this vocabulary and the baseline define. |
 | `Unsupported` | The placeholder for a block type the registry does not draw. |
 | `ActionBar` | Buttons for actions, styled by `weight`, with key hints. |

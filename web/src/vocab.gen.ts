@@ -285,23 +285,6 @@ export const manifest: Manifest = {
         }
       }
     },
-    "highlight@1": {
-      "doc": "Emphasis over a range of blocks. Fallback: leave it out.",
-      "props": {
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "attention",
-            "active",
-            "waiting",
-            "done"
-          ],
-          "doc": "A colour or symbol hint."
-        }
-      }
-    },
     "lane@1": {
       "doc": "A board column. Fallback: section@1.",
       "props": {
@@ -383,11 +366,71 @@ export const manifest: Manifest = {
         "depends@1"
       ]
     }
+  },
+  "decorations": {
+    "shade@1": {
+      "doc": "A tint over the item, for emphasis. It colours the background of the block box or the markup region.",
+      "props": {
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "attention",
+            "active",
+            "waiting",
+            "done"
+          ],
+          "doc": "The tint, as the vocabulary's tones."
+        }
+      }
+    },
+    "surface@1": {
+      "doc": "A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.",
+      "props": {
+        "inset": {
+          "type": "enum",
+          "default": "md",
+          "values": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "doc": "The space between the surface's edge and its content."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour hint for the background and the border."
+        },
+        "variant": {
+          "type": "enum",
+          "default": "plain",
+          "values": [
+            "plain",
+            "card",
+            "well"
+          ],
+          "doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
+        }
+      }
+    }
   }
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["bar@1", "card@1", "header@1", "row@1", "text@1", "group@1", "highlight@1", "lane@1", "part@1", "depends@1", "board@1", "item@1", "table@1", "timeline@1"] as const;
+export const names = ["bar@1", "card@1", "header@1", "row@1", "text@1", "group@1", "lane@1", "part@1", "depends@1", "board@1", "item@1", "table@1", "timeline@1", "shade@1", "surface@1"] as const;
+
+/** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
+export const decorations = ["shade@1", "surface@1"] as const;
 
 /** Struct category. The value a card has on the axis a board's lanes follow, such as its status. */
 export interface Category {
@@ -561,22 +604,6 @@ export function encodeGroupV1(v: GroupV1): Record<string, unknown> {
   return encodeProps(manifest, "markup", "group@1", v);
 }
 
-/** The props of markup highlight@1. Emphasis over a range of blocks. Fallback: leave it out. */
-export interface HighlightV1 {
-  /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
-}
-
-/** Decodes the props of markup highlight@1. */
-export function decodeHighlightV1(props: unknown): DecodeResult<HighlightV1> {
-  return decodeProps<HighlightV1>(manifest, "markup", "highlight@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeHighlightV1(v: HighlightV1): Record<string, unknown> {
-  return encodeProps(manifest, "markup", "highlight@1", v);
-}
-
 /** The props of markup lane@1. A board column. Fallback: section@1. */
 export interface LaneV1 {
   /** Items in the lane the user may see, also those not on the page. -1: unknown. */
@@ -679,5 +706,41 @@ export function decodeTimelineV1(props: unknown): DecodeResult<TimelineV1> {
 /** Returns the props of v, writing every member. */
 export function encodeTimelineV1(v: TimelineV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "timeline@1", v);
+}
+
+/** The props of decoration shade@1. A tint over the item, for emphasis. It colours the background of the block box or the markup region. */
+export interface ShadeV1 {
+  /** The tint, as the vocabulary's tones. */
+  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+}
+
+/** Decodes the props of decoration shade@1. */
+export function decodeShadeV1(props: unknown): DecodeResult<ShadeV1> {
+  return decodeProps<ShadeV1>(manifest, "decoration", "shade@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeShadeV1(v: ShadeV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "shade@1", v);
+}
+
+/** The props of decoration surface@1. A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included. */
+export interface SurfaceV1 {
+  /** The space between the surface's edge and its content. */
+  inset: "none" | "sm" | "md" | "lg";
+  /** A colour hint for the background and the border. */
+  tone: "neutral" | "info" | "success" | "warning" | "danger";
+  /** plain: no background or border. card: a raised panel. well: a sunken panel. */
+  variant: "plain" | "card" | "well";
+}
+
+/** Decodes the props of decoration surface@1. */
+export function decodeSurfaceV1(props: unknown): DecodeResult<SurfaceV1> {
+  return decodeProps<SurfaceV1>(manifest, "decoration", "surface@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeSurfaceV1(v: SurfaceV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "surface@1", v);
 }
 

@@ -369,7 +369,7 @@ func TestLoadError(t *testing.T) {
 
 func TestRendersEveryFixture(t *testing.T) {
 	cases := []struct{ name, want string }{
-		{"outline", "Welcome"}, {"outline", "unsupported highlight@1"}, {"board", "Fix login"}, {"board-swimlanes", "High"},
+		{"outline", "Welcome"}, {"outline", "Urgent"}, {"board", "Fix login"}, {"board-swimlanes", "High"},
 		{"timeline", "Write guide"}, {"item", "Depends on"}, {"table", "Effort"},
 	}
 	for _, tc := range cases {
@@ -538,7 +538,31 @@ func TestCapsListTheRegistry(t *testing.T) {
 			t.Errorf("caps lack %s", name)
 		}
 	}
-	if c.Has("highlight@1") {
-		t.Error("caps claim highlight@1, which the TUI does not draw")
+	if !c.Has("surface@1") {
+		t.Error("caps lack surface@1")
+	}
+	if c.Has("shade@1") {
+		t.Error("caps claim shade@1, which the TUI does not draw")
+	}
+}
+
+func TestSurfaceDrawsARule(t *testing.T) {
+	cases := []string{"board", "item"}
+	for _, name := range cases {
+		t.Run(name, func(t *testing.T) {
+			p := fixture(t, name)
+			m := load(t, newFake(p), p.Path)
+			m.width = 140
+			if v := m.View(); !strings.Contains(v, "═══") {
+				t.Errorf("no surface rule:\n%s", v)
+			}
+		})
+	}
+	p := fixture(t, "board")
+	p.Markup[1].Decor = nil
+	m := load(t, newFake(p), p.Path)
+	m.width = 140
+	if strings.Contains(m.View(), "═══") {
+		t.Error("rule without a surface")
 	}
 }

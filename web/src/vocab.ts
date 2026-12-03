@@ -21,7 +21,6 @@ import {
   decodeCardV1,
   decodeGroupV1,
   decodeHeaderV1,
-  decodeHighlightV1,
   decodeLaneV1,
   decodePartV1,
   decodeRowV1,
@@ -62,7 +61,8 @@ export const T = {
   lane: "lane@1",
   group: "group@1",
   part: "part@1",
-  highlight: "highlight@1",
+  surface: "surface@1",
+  shade: "shade@1",
   depends: "depends@1",
   entry: "entry@1",
   section: "section@1",
@@ -169,10 +169,6 @@ export function markupProps(m: Markup): MarkupProps {
     }
     case T.part:
       return { ...out, known: decodePartV1(m.props).ok };
-    case T.highlight: {
-      const r = decodeHighlightV1(m.props);
-      return { ...out, known: r.ok, tone: r.value.tone };
-    }
   }
   return out;
 }

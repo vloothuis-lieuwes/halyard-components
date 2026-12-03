@@ -148,7 +148,7 @@ func TestCheckLensBoardLaneWithMarkup(t *testing.T) {
 	p := &halyard.Page{Lens: "board@1", Blocks: []halyard.Block{{ID: "a", Type: "card@1"}},
 		Markup: []halyard.Markup{
 			{ID: "l", Kind: "lane@1", Start: "a", End: "a"},
-			{ID: "h", Kind: "highlight@1", Parent: "l", Start: "a", End: "a"},
+			{ID: "h", Kind: "part@1", Parent: "l", Start: "a", End: "a"},
 		}}
 	if ok, code := vocab.CheckLens(p); ok || code != vocab.BoardShape {
 		t.Errorf("got %v %q", ok, code)

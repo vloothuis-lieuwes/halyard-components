@@ -458,3 +458,57 @@ func TestBaselineSubmitStillApplies(t *testing.T) {
 		t.Errorf("open goes to %q", to)
 	}
 }
+
+func TestDecorationsFollowCaps(t *testing.T) {
+	full, _, base := start(t)
+	noSurface, err := manifest.NewCaps(slices.DeleteFunc(slices.Clone(vocab.Names),
+		func(n string) bool { return n == vocab.TypeSurfaceV1 })...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		path, id string
+		markup   bool
+	}{{"/board", "lane:blocked", true}, {"/item/TKT-0K5YH", "header", false}}
+	for _, tc := range cases {
+		t.Run(tc.path, func(t *testing.T) {
+			if d := decorOf(t, full, tc.path, tc.id, tc.markup); len(d) != 1 || d[0].Name != vocab.TypeSurfaceV1 {
+				t.Errorf("full caps: decor %v", d)
+			}
+			plain, err := client.New(base, http.DefaultClient, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if d := decorOf(t, plain, tc.path, tc.id, tc.markup); d != nil {
+				t.Errorf("baseline caps: decor %v", d)
+			}
+			plain.SetCaps(noSurface)
+			if d := decorOf(t, plain, tc.path, tc.id, tc.markup); d != nil {
+				t.Errorf("caps without surface@1: decor %v", d)
+			}
+		})
+	}
+}
+
+func decorOf(t *testing.T, c *client.Client, path, id string, markup bool) []halyard.Decoration {
+	t.Helper()
+	p, err := c.Page(ctx(t), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if markup {
+		for _, m := range p.Markup {
+			if m.ID == id {
+				return m.Decor
+			}
+		}
+	} else {
+		for _, b := range p.Blocks {
+			if b.ID == id {
+				return b.Decor
+			}
+		}
+	}
+	t.Fatalf("%s: no %s", path, id)
+	return nil
+}

@@ -36,9 +36,11 @@ function registry(): NonNullable<typeof built> {
 }
 
 /** Markup kinds this client draws: each as a heading over its blocks. */
-const MARKUP: readonly string[] = [T.section, T.lane, T.group, T.part, T.highlight];
+const MARKUP: readonly string[] = [T.section, T.lane, T.group, T.part];
 /** Link kinds this client draws: each in a link list, depends also as a timeline arrow. */
 const LINKS: readonly string[] = [T.related, T.depends];
+/** Decorations this client draws: each as CSS classes, see `decor.ts`. */
+const DECORATIONS: readonly string[] = [T.surface, T.shade];
 
 /** Returns the component that draws lens name, or null when this client has none. */
 export function lensRenderer(name: string): Component | null {
@@ -54,7 +56,7 @@ export function blockRenderer(name: string): Component {
 export function renders(name: string): boolean {
   const c = canonical(name);
   const r = registry();
-  return r.lenses.has(c) || r.blocks.has(c) || MARKUP.includes(c) || LINKS.includes(c);
+  return r.lenses.has(c) || r.blocks.has(c) || MARKUP.includes(c) || LINKS.includes(c) || DECORATIONS.includes(c);
 }
 
 /** The caps of this client: every type it draws that is not in the baseline, in catalog order. */

@@ -10,7 +10,7 @@
     "position": "p9",
     "lens": "item@1",
     "blocks": [
-      {"id": "header", "type": "header@1", "label": "Fix login", "props": {"key": "T-1", "tone": "waiting", "badges": ["bug"], "fields": [{"field": "status", "label": "Status", "value": "ready"}, {"field": "priority", "label": "Priority", "value": "high"}]}, "class": "h", "v": {"status": "s1", "priority": "p1"}},
+      {"id": "header", "type": "header@1", "label": "Fix login", "props": {"key": "T-1", "tone": "waiting", "badges": ["bug"], "fields": [{"field": "status", "label": "Status", "value": "ready"}, {"field": "priority", "label": "Priority", "value": "high"}]}, "class": "h", "v": {"status": "s1", "priority": "p1"}, "decor": [{"name": "surface@1", "props": {"variant": "card"}}]},
       {"id": "desc", "type": "text@1", "label": "Description", "props": {"text": "Users cannot log in.", "markdown": "Users **cannot** log in."}},
       {"id": "dep:T-2", "type": "row@1", "label": "Write docs", "props": {"key": "T-2", "tone": "done", "fields": [{"label": "Status", "value": "done"}]}}
     ],

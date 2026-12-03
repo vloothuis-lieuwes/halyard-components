@@ -102,12 +102,6 @@
     },
     "part@1": {
       "doc": "A sub-heading inside a section of an item page. Fallback: section@1."
-    },
-    "highlight@1": {
-      "doc": "Emphasis over a range of blocks. Fallback: leave it out.",
-      "props": {
-        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."}
-      }
     }
   },
   "links": {
@@ -139,6 +133,22 @@
       },
       "blocks": ["row@1"],
       "markup": ["group@1"]
+    }
+  },
+  "decorations": {
+    "surface@1": {
+      "doc": "A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.",
+      "props": {
+        "variant": {"type": "enum", "values": ["plain", "card", "well"], "default": "plain", "doc": "plain: no background or border. card: a raised panel. well: a sunken panel."},
+        "inset": {"type": "enum", "values": ["none", "sm", "md", "lg"], "default": "md", "doc": "The space between the surface's edge and its content."},
+        "tone": {"type": "enum", "values": ["neutral", "info", "success", "warning", "danger"], "default": "neutral", "doc": "A colour hint for the background and the border."}
+      }
+    },
+    "shade@1": {
+      "doc": "A tint over the item, for emphasis. It colours the background of the block box or the markup region.",
+      "props": {
+        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "The tint, as the vocabulary's tones."}
+      }
     }
   }
 }

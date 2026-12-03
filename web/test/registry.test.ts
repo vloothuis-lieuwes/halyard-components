@@ -20,6 +20,7 @@ describe("registry", () => {
   it("builds caps from what it draws, without the baseline", () => {
     expect(caps()).toEqual(CATALOG.caps());
     expect(caps()).not.toContain(T.entry);
+    expect(caps()).toEqual(expect.arrayContaining([T.surface, T.shade]));
   });
 });
 

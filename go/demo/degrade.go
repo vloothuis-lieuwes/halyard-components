@@ -1,8 +1,6 @@
 package demo
 
 import (
-	"slices"
-
 	halyard "github.com/sourcehaven-bv/halyard/go"
 	"github.com/sourcehaven-bv/halyard/go/baseline"
 	"github.com/sourcehaven-bv/halyard/go/manifest"
@@ -13,8 +11,9 @@ import (
 // degrade rewrites p for a client that renders caps. The lens stays only
 // when caps has it and every type on the page. Each other type outside caps
 // becomes its fallback from spec/manifest.json: a block becomes entry@1,
-// lane, group and part become section@1, depends becomes related@1, and
-// highlight is left out. Block ids never change, so a submit maps to the
+// lane, group and part become section@1, and depends becomes related@1.
+// A decoration outside caps, or one that no longer applies after the
+// fallback, is dropped. Block ids never change, so a submit maps to the
 // same ticket under any caps.
 func degrade(p *halyard.Page, caps manifest.Caps) {
 	if p.Lens != "" && !(caps.Has(p.Lens) && allIn(p, caps)) {
@@ -25,7 +24,11 @@ func degrade(p *halyard.Page, caps manifest.Caps) {
 			*b = entryOf(b)
 		}
 	}
-	p.Markup = degradeMarkup(p.Markup, caps)
+	for i := range p.Markup {
+		if m := &p.Markup[i]; !caps.Has(m.Kind) {
+			m.Kind, m.Props = vocab.TypeSection, nil
+		}
+	}
 	for i := range p.Links {
 		if l := &p.Links[i]; !caps.Has(l.Kind) {
 			l.Label, l.Kind, l.Props = "depends", vocab.TypeRelated, nil
@@ -36,6 +39,7 @@ func degrade(p *halyard.Page, caps manifest.Caps) {
 			t.Selector = degradeSelector(t.Selector, caps)
 		}
 	}
+	halyard.TrimDecor(p, vocab.Catalog, caps)
 }
 
 func allIn(p *halyard.Page, caps manifest.Caps) bool {
@@ -64,35 +68,8 @@ func entryOf(b *halyard.Block) halyard.Block {
 		fields = append(fields, baseline.Field{Label: "Key", Value: bp.Key})
 	}
 	fields = append(fields, bp.Fields...)
-	return halyard.Block{ID: b.ID, Type: vocab.TypeEntry, Label: b.Label, Class: b.Class, V: b.V,
+	return halyard.Block{ID: b.ID, Type: vocab.TypeEntry, Label: b.Label, Class: b.Class, V: b.V, Decor: b.Decor,
 		Props: baseline.EntryV1{Text: bp.Text, Fields: fields}.Encode()}
-}
-
-func degradeMarkup(ms []halyard.Markup, caps manifest.Caps) []halyard.Markup {
-	parent := map[string]string{}
-	out := ms[:0:0]
-	for _, m := range ms {
-		if caps.Has(m.Kind) {
-			out = append(out, m)
-			continue
-		}
-		if manifest.SameType(m.Kind, vocab.TypeHighlightV1) {
-			parent[m.ID] = m.Parent
-			continue
-		}
-		m.Kind, m.Props = vocab.TypeSection, nil
-		out = append(out, m)
-	}
-	for i := range out {
-		for {
-			p, gone := parent[out[i].Parent]
-			if !gone {
-				break
-			}
-			out[i].Parent = p
-		}
-	}
-	return slices.Clip(out)
 }
 
 func degradeSelector(sel map[string]string, caps manifest.Caps) map[string]string {

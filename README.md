@@ -2,9 +2,10 @@
 
 Halyard components is a vocabulary on top of the Halyard core protocol. It
 names the lenses a client can use to show a page (board, timeline, item
-and table), the block types, markup kinds and props each lens reads, and
-the shape a page must have before a client may use that lens. A page
-without a lens, or one that fails the check, renders as the plain outline.
+and table), the block types, markup kinds and props each lens reads, the
+decorations (`surface@1`, `shade@1`), and the shape a page must have
+before a client may use that lens. A page without a lens, or one that
+fails the check, renders as the plain outline.
 
 `spec/manifest.json` defines the types and their props. `spec/vocabulary.md`
 adds the rules a manifest cannot state.

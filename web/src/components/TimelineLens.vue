@@ -2,6 +2,7 @@
 import { nameOf, sameType, type Action, type Block, type Markup, type TreeNode } from "@sourcehaven/halyard";
 import { computed, reactive, ref } from "vue";
 import { gestureOf, useView } from "../context";
+import { decorClasses, decorations } from "../decor";
 import { actionDrag, blockPeriod, blockProps, markupPeriod, markupProps, parseTime, T, type DragMode, type Period } from "../vocab";
 import BlockNode from "./BlockNode.vue";
 import MarkupHead from "./MarkupHead.vue";
@@ -23,6 +24,10 @@ type Row =
   | { kind: "group"; markup: Markup; span: Period | null; depth: number }
   | { kind: "bar"; block: Block; span: Period; depth: number }
   | { kind: "entry"; block: Block; depth: number };
+
+/* A timeline row is a label and a bar on a shared grid, not one box, so a decoration colours the row's label only. */
+const labelDecor = (r: Row): string[] =>
+  decorClasses(r.kind === "group" ? decorations("markup", r.markup.kind, r.markup.decor) : decorations("block", r.block.type, r.block.decor));
 
 const rows = computed<Row[]>(() => {
   const out: Row[] = [];
@@ -174,7 +179,7 @@ function focusBar(id: string): void {
           <div
             v-for="(r, i) in rows"
             :key="i"
-            :class="['hy-tl-label', `hy-tl-label--${r.kind}`, { 'hy-selected': r.kind !== 'group' && view.selected.value === r.block.id }]"
+            :class="['hy-tl-label', `hy-tl-label--${r.kind}`, ...labelDecor(r), { 'hy-selected': r.kind !== 'group' && view.selected.value === r.block.id }]"
             :style="{ paddingLeft: `${r.depth * 14 + 6}px` }"
           >
             <MarkupHead v-if="r.kind === 'group'" :markup="r.markup" :level="3" />

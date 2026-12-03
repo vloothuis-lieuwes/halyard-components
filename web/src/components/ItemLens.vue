@@ -2,9 +2,11 @@
 import { nameOf } from "@sourcehaven/halyard";
 import { computed } from "vue";
 import { problemsAbout, useView } from "../context";
+import { decorations } from "../decor";
 import { MarkdownView } from "../markdown";
 import { blockProps } from "../vocab";
 import ActionBar from "./ActionBar.vue";
+import DecorBox from "./DecorBox.vue";
 import ItemNodes from "./ItemNodes.vue";
 import LinkList from "./LinkList.vue";
 
@@ -12,6 +14,7 @@ import LinkList from "./LinkList.vue";
 const view = useView();
 const header = computed(() => view.page.value.blocks[0]!);
 const hp = computed(() => blockProps(header.value));
+const decor = computed(() => decorations("block", header.value.type, header.value.decor));
 const rest = computed(() => view.index.value.root.children.filter((n) => n.block?.id !== header.value.id));
 const fieldActions = (field: string | undefined) => (field ? view.resolver.value.fieldActions(header.value.id, field) : []);
 const fieldProblems = (field: string | undefined) => (field ? problemsAbout(view.problems.value, header.value.id, field) : []);
@@ -19,6 +22,7 @@ const fieldProblems = (field: string | undefined) => (field ? problemsAbout(view
 
 <template>
   <div class="hy-lens hy-item">
+    <DecorBox :items="decor">
     <header
       :class="['hy-item-header', `hy-tone--${hp.tone}`, { 'hy-selected': view.selected.value === header.id }]"
       tabindex="0"
@@ -45,6 +49,7 @@ const fieldProblems = (field: string | undefined) => (field ? problemsAbout(view
       <p v-else-if="hp.text" class="hy-text">{{ hp.text }}</p>
       <ActionBar :actions="view.resolver.value.blockActions(header.id)" :perf="{ subject: header.id }" />
     </header>
+    </DecorBox>
     <ItemNodes :nodes="rest" />
     <LinkList :subject="header.id" title="Related" />
   </div>

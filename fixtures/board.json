@@ -15,7 +15,7 @@
     ],
     "markup": [
       {"id": "lane:ready", "kind": "lane@1", "label": "Ready", "axis": "column", "start": "T-1", "end": "T-2", "props": {"count": 5}},
-      {"id": "lane:doing", "kind": "lane@1", "label": "Doing", "axis": "column", "at": "T-3", "props": {"count": 0}},
+      {"id": "lane:doing", "kind": "lane@1", "label": "Doing", "axis": "column", "at": "T-3", "props": {"count": 0}, "decor": [{"name": "surface@1", "props": {"variant": "well", "tone": "danger"}}]},
       {"id": "lane:done", "kind": "lane@1", "label": "Done", "axis": "column", "start": "T-3", "end": "T-3", "props": {"count": 1, "tone": "done"}}
     ],
     "actions": [

@@ -2,8 +2,8 @@
 
 Core: Halyard 2.0.
 
-This vocabulary names the lenses, block types, markup kinds and link kinds
-that the `halyard-components` libraries draw.
+This vocabulary names the lenses, block types, markup kinds, link kinds and
+decorations that the `halyard-components` libraries draw.
 
 `manifest.json` defines every type and its props: the member types, which
 props are core and which are optional, and their defaults. The Go and
@@ -136,14 +136,54 @@ lacks a type, the demo server falls back as follows:
 |---|---|
 | A block type | `entry@1` with the same label, a `Key` field when there is a key, the original fields and the text. |
 | `lane@1`, `group@1`, `part@1` | `section@1` with the same label. |
-| `highlight@1` | Removed. Its children move to its parent. |
 | `depends@1` | `related@1` with the label `depends`. |
 | A lens | No lens, when the client lacks the lens or any type on the page. |
+| A decoration | Removed (core 20.2). Nothing takes its place. |
 
 Block ids, actions and the outline content stay the same. Action selectors
-that name a type the client lacks name the fallback instead.
+that name a type the client lacks name the fallback instead. The demo
+server falls back first and then drops the decorations that no longer apply
+(`halyard.TrimDecor`).
 
-## 8. Fixtures
+## 8. Decorations
+
+A decoration is presentation only (core 20). A client may always ignore
+one, so a page must make sense without it. Both decorations apply to every
+block and every markup kind.
+
+- `surface@1` puts a surface under the item. `variant` is `plain` (no
+  background or border), `card` (a raised panel) or `well` (a sunken
+  panel). `inset` is the space between the edge and the content. `tone`
+  colours the background and the border: `neutral`, `info`, `success`,
+  `warning` or `danger`.
+- `shade@1` tints the item for emphasis. Its `tone` uses the vocabulary
+  tones (section 2).
+
+`shade@1` replaces the `highlight@1` markup kind. To emphasise a range,
+put `shade@1` on the markup that spans it.
+
+What a decoration covers depends on the lens:
+
+| Lens | Block | Markup |
+|---|---|---|
+| Outline | The block's box. | The whole section, heading included. |
+| `board@1` | The card. | A lane: the whole column. A group: the whole swimlane. |
+| `item@1` | The header or the block. | The whole section or part. |
+| `table@1` | The row. | The group's heading row. |
+| `timeline@1` | The row's label. | The group's label. |
+
+The table and timeline draw rows on a shared grid, not as one box. There a
+decoration colours the row and has no inset.
+
+The web client draws both decorations. The TUI claims only `surface@1`. It
+draws it as a rule: under a lane's title, and under the header on an item
+page. It ignores a surface elsewhere. It does not claim `shade@1`, since a
+terminal cannot tint a region.
+
+The demo board puts a `well`, `danger` surface on the Blocked lane. The
+item page puts a `card` surface on the header block.
+
+## 9. Fixtures
 
 `fixtures/*.json` hold one page per lens, an outline page and pages that
 fail the shape check, each with its expected `outline` and `check` result.
