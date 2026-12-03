@@ -88,6 +88,35 @@ export const manifest: Manifest = {
         }
       }
     },
+    "fieldcolor": {
+      "doc": "A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.",
+      "members": {
+        "color": {
+          "type": "enum",
+          "default": "gray",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "doc": "A named palette colour. Clients map names to their own palette."
+        },
+        "field": {
+          "type": "string",
+          "role": "core",
+          "doc": "The key of the field (halyard.field field) whose value it colours."
+        }
+      }
+    },
     "hunk": {
       "doc": "One piece of a diff, computed by the server.",
       "members": {
@@ -267,6 +296,11 @@ export const manifest: Manifest = {
     "bar@1": {
       "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
       "props": {
+        "fieldColors": {
+          "type": "list<fieldcolor>",
+          "default": [],
+          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+        },
         "fields": {
           "type": "list<halyard.field>",
           "default": [],
@@ -312,6 +346,11 @@ export const manifest: Manifest = {
         "category": {
           "type": "category",
           "doc": "Where the card sits on the board's lane axis."
+        },
+        "fieldColors": {
+          "type": "list<fieldcolor>",
+          "default": [],
+          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         },
         "fields": {
           "type": "list<halyard.field>",
@@ -419,6 +458,11 @@ export const manifest: Manifest = {
           "type": "list<string>",
           "default": [],
           "doc": "Short tags."
+        },
+        "fieldColors": {
+          "type": "list<fieldcolor>",
+          "default": [],
+          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         },
         "fields": {
           "type": "list<halyard.field>",
@@ -599,6 +643,11 @@ export const manifest: Manifest = {
           "type": "list<string>",
           "default": [],
           "doc": "Short tags."
+        },
+        "fieldColors": {
+          "type": "list<fieldcolor>",
+          "default": [],
+          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         },
         "fields": {
           "type": "list<halyard.field>",
@@ -1011,6 +1060,14 @@ export interface Edge {
   value: number;
 }
 
+/** Struct fieldcolor. A colour for the value of one field, such as a status shown as a coloured tag. Presentation only. */
+export interface Fieldcolor {
+  /** A named palette colour. Clients map names to their own palette. */
+  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
+  /** The key of the field (halyard.field field) whose value it colours. */
+  field: string;
+}
+
 /** Struct hunk. One piece of a diff, computed by the server. */
 export interface Hunk {
   /** equal: unchanged text, insert: new text, delete: removed text. */
@@ -1103,6 +1160,8 @@ export function encodeAvatarsV1(v: AvatarsV1): Record<string, unknown> {
 
 /** The props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field. */
 export interface BarV1 {
+  /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
+  fieldColors: Fieldcolor[];
   /** Labelled values. Servers repeat the dates here. */
   fields: Field[];
   /** A short identifier shown next to the label. */
@@ -1131,6 +1190,8 @@ export interface CardV1 {
   badges: string[];
   /** Where the card sits on the board's lane axis. */
   category?: Category;
+  /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
+  fieldColors: Fieldcolor[];
   /** Labelled values, in display order. */
   fields: Field[];
   /** A short identifier shown next to the label, such as TKT-12. */
@@ -1215,6 +1276,8 @@ export function encodeFlowV1(v: FlowV1): Record<string, unknown> {
 export interface HeaderV1 {
   /** Short tags. */
   badges: string[];
+  /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
+  fieldColors: Fieldcolor[];
   /** Labelled values, in display order. */
   fields: Field[];
   /** A short identifier shown next to the label. */
@@ -1333,6 +1396,8 @@ export function encodeMetricV1(v: MetricV1): Record<string, unknown> {
 export interface RowV1 {
   /** Short tags. */
   badges: string[];
+  /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
+  fieldColors: Fieldcolor[];
   /** Labelled values. A table fills its cells from them. */
   fields: Field[];
   /** A short identifier shown next to the label. */

@@ -56,6 +56,10 @@ headings, so `section@1` does not stand in for them.
 - `tone`: `neutral` (default), `attention`, `active`, `waiting` or `done`.
   Clients map tones to colours or symbols. An unknown tone reads as
   `neutral`.
+- `fieldColors` (`card@1`, `row@1`, `header@1`, `bar@1`): a named
+  palette colour per field key. A client draws that field's value as a
+  coloured tag. Presentation only: the value is in `fields`, and a client
+  may ignore the colour. Unknown names read as `gray`.
 - `key`: a short identifier shown next to the label, such as `TKT-12`.
 - `markdown` (`text@1`, `message@1`): Markdown source. A client that
   renders Markdown uses it in place of `text`. Servers MUST also send
