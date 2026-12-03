@@ -90,6 +90,35 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "fieldcolor": {
+              "doc": "A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.",
+              "members": {
+                "color": {
+                  "type": "enum",
+                  "default": "gray",
+                  "values": [
+                    "gray",
+                    "red",
+                    "orange",
+                    "amber",
+                    "yellow",
+                    "green",
+                    "teal",
+                    "blue",
+                    "indigo",
+                    "violet",
+                    "purple",
+                    "pink"
+                  ],
+                  "doc": "A named palette colour. Clients map names to their own palette."
+                },
+                "field": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "The key of the field (halyard.field field) whose value it colours."
+                }
+              }
+            },
             "hunk": {
               "doc": "One piece of a diff, computed by the server.",
               "members": {
@@ -269,6 +298,11 @@ public enum Components: Vocabulary {
             "bar@1": {
               "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
               "props": {
+                "fieldColors": {
+                  "type": "list<fieldcolor>",
+                  "default": [],
+                  "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+                },
                 "fields": {
                   "type": "list<halyard.field>",
                   "default": [],
@@ -314,6 +348,11 @@ public enum Components: Vocabulary {
                 "category": {
                   "type": "category",
                   "doc": "Where the card sits on the board's lane axis."
+                },
+                "fieldColors": {
+                  "type": "list<fieldcolor>",
+                  "default": [],
+                  "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
                 },
                 "fields": {
                   "type": "list<halyard.field>",
@@ -421,6 +460,11 @@ public enum Components: Vocabulary {
                   "type": "list<string>",
                   "default": [],
                   "doc": "Short tags."
+                },
+                "fieldColors": {
+                  "type": "list<fieldcolor>",
+                  "default": [],
+                  "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
                 },
                 "fields": {
                   "type": "list<halyard.field>",
@@ -601,6 +645,11 @@ public enum Components: Vocabulary {
                   "type": "list<string>",
                   "default": [],
                   "doc": "Short tags."
+                },
+                "fieldColors": {
+                  "type": "list<fieldcolor>",
+                  "default": [],
+                  "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
                 },
                 "fields": {
                   "type": "list<halyard.field>",
@@ -1044,6 +1093,34 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// Struct fieldcolor. A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.
+    public struct Fieldcolor: Equatable, Sendable {
+        public enum ColorValue: String, Sendable, CaseIterable {
+            case gray
+            case red
+            case orange
+            case amber
+            case yellow
+            case green
+            case teal
+            case blue
+            case indigo
+            case violet
+            case purple
+            case pink
+        }
+        /// A named palette colour. Clients map names to their own palette.
+        public var color: ColorValue
+        /// The key of the field (halyard.field field) whose value it colours.
+        public var field: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.color = ColorValue(rawValue: values["color"].string) ?? .gray
+            self.field = values["field"].string
+        }
+    }
+
     /// Struct hunk. One piece of a diff, computed by the server.
     public struct Hunk: Equatable, Sendable {
         public enum OpValue: String, Sendable, CaseIterable {
@@ -1214,6 +1291,8 @@ public enum Components: Vocabulary {
             case waiting
             case done
         }
+        /// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
+        public var fieldColors: [Components.Fieldcolor]
         /// Labelled values. Servers repeat the dates here.
         public var fields: [Baseline.Field]
         /// A short identifier shown next to the label.
@@ -1227,6 +1306,7 @@ public enum Components: Vocabulary {
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
+            self.fieldColors = values["fieldColors"].list.map { Components.Fieldcolor(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
             self.span = Components.Span(values["span"].object)
@@ -1250,6 +1330,8 @@ public enum Components: Vocabulary {
         public var badges: [String]
         /// Where the card sits on the board's lane axis.
         public var category: Components.Category?
+        /// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
+        public var fieldColors: [Components.Fieldcolor]
         /// Labelled values, in display order.
         public var fields: [Baseline.Field]
         /// A short identifier shown next to the label, such as TKT-12.
@@ -1263,6 +1345,7 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.badges = values["badges"].list.map { Optional($0).string }
             self.category = values["category"].map { Components.Category(Optional($0).object) }
+            self.fieldColors = values["fieldColors"].list.map { Components.Fieldcolor(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
             self.text = values["text"].string
@@ -1350,6 +1433,8 @@ public enum Components: Vocabulary {
         }
         /// Short tags.
         public var badges: [String]
+        /// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
+        public var fieldColors: [Components.Fieldcolor]
         /// Labelled values, in display order.
         public var fields: [Baseline.Field]
         /// A short identifier shown next to the label.
@@ -1362,6 +1447,7 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.badges = values["badges"].list.map { Optional($0).string }
+            self.fieldColors = values["fieldColors"].list.map { Components.Fieldcolor(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
             self.text = values["text"].string
@@ -1507,6 +1593,8 @@ public enum Components: Vocabulary {
         }
         /// Short tags.
         public var badges: [String]
+        /// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
+        public var fieldColors: [Components.Fieldcolor]
         /// Labelled values. A table fills its cells from them.
         public var fields: [Baseline.Field]
         /// A short identifier shown next to the label.
@@ -1519,6 +1607,7 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.badges = values["badges"].list.map { Optional($0).string }
+            self.fieldColors = values["fieldColors"].list.map { Components.Fieldcolor(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
             self.text = values["text"].string

@@ -14,7 +14,7 @@ struct CardView: View {
             if !p.text.isEmpty {
                 Text(verbatim: p.text).font(.caption).foregroundStyle(.secondary).lineLimit(3)
             }
-            FieldLines(item: item, fields: p.fields)
+            FieldLines(item: item, fields: p.fields, colors: p.fieldColors)
             Badges(badges: p.badges)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -35,7 +35,9 @@ struct RowView: View {
                 if !p.text.isEmpty { Text(verbatim: p.text).font(.caption).foregroundStyle(.secondary) }
             }
             Spacer(minLength: 8)
-            ForEach(Array(p.fields.prefix(4).enumerated()), id: \.offset) { _, f in FieldValue(item: item, field: f) }
+            ForEach(Array(p.fields.prefix(4).enumerated()), id: \.offset) { _, f in
+                FieldValue(item: item, field: f, color: fieldColor(p.fieldColors, f.field))
+            }
             Badges(badges: p.badges)
         }
     }
@@ -60,7 +62,7 @@ struct HeaderView: View {
                     ForEach(Array(p.fields.enumerated()), id: \.offset) { _, f in
                         GridRow {
                             Text(verbatim: f.label).foregroundStyle(.secondary)
-                            EditableField(item: item, field: f)
+                            EditableField(item: item, field: f, color: fieldColor(p.fieldColors, f.field))
                         }
                     }
                 }
@@ -76,6 +78,7 @@ struct HeaderView: View {
 struct EditableField<P>: View {
     let item: BlockItem<P>
     let field: Baseline.Field
+    var color: String? = nil
     @State private var editing = false
     @State private var text = ""
     @FocusState private var focused: Bool
@@ -109,7 +112,7 @@ struct EditableField<P>: View {
             }
             .buttonStyle(.plain)
         } else {
-            FieldValue(item: item, field: field, chip: false)
+            FieldValue(item: item, field: field, chip: false, color: color)
         }
     }
 }
@@ -143,7 +146,11 @@ struct BarView: View {
             Text(verbatim: item.label)
             Spacer()
             ForEach(Array(p.fields.enumerated()), id: \.offset) { _, f in
-                Text(verbatim: f.value).font(.caption).foregroundStyle(.secondary)
+                if let c = fieldColor(p.fieldColors, f.field) {
+                    Chip(text: f.value, color: c)
+                } else {
+                    Text(verbatim: f.value).font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
     }

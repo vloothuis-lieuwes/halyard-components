@@ -9,6 +9,12 @@ import SwiftUI
 struct RelaApp: App {
     @State private var settings = ServerSettings()
 
+    init() {
+        #if DEBUG && os(macOS)
+        Snapshot.scheduleIfAsked()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView(settings: settings)

@@ -27,19 +27,47 @@ public func symbol(_ icon: String) -> String? {
     ][icon]
 }
 
-/// A small rounded label, as the SPA draws badges and field values.
+/// The colour of a vocabulary colour name (fieldColors), or nil for an unknown name.
+public func namedColor(_ name: String) -> Color? {
+    switch name {
+    case "gray": .gray
+    case "red": Color(red: 0.86, green: 0.15, blue: 0.15)
+    case "orange": Color(red: 0.92, green: 0.35, blue: 0.05)
+    case "amber": Color(red: 0.85, green: 0.47, blue: 0.02)
+    case "yellow": Color(red: 0.79, green: 0.54, blue: 0.02)
+    case "green": Color(red: 0.09, green: 0.64, blue: 0.29)
+    case "teal": Color(red: 0.05, green: 0.58, blue: 0.53)
+    case "blue": Color(red: 0.15, green: 0.39, blue: 0.92)
+    case "indigo": Color(red: 0.31, green: 0.27, blue: 0.9)
+    case "violet": Color(red: 0.49, green: 0.23, blue: 0.93)
+    case "purple": Color(red: 0.58, green: 0.2, blue: 0.92)
+    case "pink": Color(red: 0.86, green: 0.15, blue: 0.47)
+    default: nil
+    }
+}
+
+/// The colour name for a field key from a fieldColors list.
+func fieldColor(_ colors: [Components.Fieldcolor], _ field: String) -> String? {
+    field.isEmpty ? nil : colors.first { $0.field == field }?.color.rawValue
+}
+
+/// A small rounded label, as the SPA draws badges and field values. A colour
+/// name tints it as a capsule tag.
 struct Chip: View {
     let text: String
     var tone: String = "neutral"
+    var color: String? = nil
 
     var body: some View {
+        let tint = color.flatMap(namedColor)
         Text(verbatim: text)
             .font(.caption)
             .lineLimit(1)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, tint == nil ? 6 : 8)
             .padding(.vertical, 2)
-            .foregroundStyle(tone == "neutral" ? Color.primary : toneColor(tone))
-            .background(toneColor(tone).opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
+            .foregroundStyle(tint ?? (tone == "neutral" ? Color.primary : toneColor(tone)))
+            .background((tint ?? toneColor(tone)).opacity(tint == nil ? 0.12 : 0.15),
+                in: RoundedRectangle(cornerRadius: tint == nil ? 4 : 9))
     }
 }
 
@@ -69,6 +97,7 @@ struct FieldValue<P>: View {
     let item: BlockItem<P>
     let field: Baseline.Field
     var chip = true
+    var color: String? = nil
 
     var body: some View {
         let actions = field.field.isEmpty ? [] : item.fieldActions(field.field)
@@ -106,8 +135,8 @@ struct FieldValue<P>: View {
     }
 
     @ViewBuilder private var label: some View {
-        if chip {
-            Chip(text: field.value.isEmpty ? "–" : field.value)
+        if chip || color != nil {
+            Chip(text: field.value.isEmpty ? "–" : field.value, color: color)
         } else {
             Text(verbatim: field.value.isEmpty ? "–" : field.value)
         }
@@ -126,6 +155,7 @@ func choiceInput(_ a: Action) -> Input? {
 struct FieldLines<P>: View {
     let item: BlockItem<P>
     let fields: [Baseline.Field]
+    var colors: [Components.Fieldcolor] = []
 
     var body: some View {
         if !fields.isEmpty {
@@ -133,7 +163,7 @@ struct FieldLines<P>: View {
                 ForEach(Array(fields.enumerated()), id: \.offset) { _, f in
                     HStack(spacing: 4) {
                         Text(verbatim: "\(f.label):").font(.caption).foregroundStyle(.secondary)
-                        FieldValue(item: item, field: f)
+                        FieldValue(item: item, field: f, color: fieldColor(colors, f.field))
                     }
                 }
             }
