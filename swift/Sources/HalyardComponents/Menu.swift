@@ -59,7 +59,8 @@ struct MenuLens: View {
                     }
                 } header: {
                     HStack {
-                        Text(verbatim: s.markup!.name)
+                        // An unlabelled section has no heading, as in the SPA.
+                        Text(verbatim: s.markup!.label ?? "")
                         Spacer()
                         let actions = item.markupActions(s.markup!.id)
                         if !actions.isEmpty { ActionMenu(actions: actions, subject: s.markup!.id) }

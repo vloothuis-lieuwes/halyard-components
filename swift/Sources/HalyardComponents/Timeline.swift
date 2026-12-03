@@ -53,6 +53,7 @@ struct TimelineLens: View {
     let item: LensItem<Components.TimelineV1>
     @State private var dayWidth: CGFloat = 28
     private let rowHeight: CGFloat = 34
+    private let labelWidth: CGFloat = 230
 
     var body: some View {
         let rows = timelineRows(item.root)
@@ -68,28 +69,48 @@ struct TimelineLens: View {
             .buttonStyle(.borderless)
             .padding(.horizontal)
             .padding(.vertical, 4)
-            ScrollView(.vertical) {
-                HStack(alignment: .top, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Color.clear.frame(height: 30)
-                        ForEach(rows) { row in label(row) }
-                    }
-                    .frame(width: 230)
-                    Divider()
-                    ScrollView(.horizontal) {
-                        ZStack(alignment: .topLeading) {
-                            Axis(start: bounds.start, days: bounds.days, dayWidth: dayWidth, height: 30 + CGFloat(rows.count) * rowHeight)
-                            VStack(alignment: .leading, spacing: 0) {
-                                Color.clear.frame(height: 30)
-                                ForEach(rows) { row in
+            // One scroll view for both axes: the labels scroll with the bars.
+            ScrollViewReader { proxy in
+                ScrollView([.vertical, .horizontal]) {
+                    ZStack(alignment: .topLeading) {
+                        // The axis is drawn in chunks: one canvas over years of days is too large to draw.
+                        HStack(spacing: 0) {
+                            ForEach(Array(stride(from: 0, to: bounds.days, by: 14)), id: \.self) { first in
+                                Axis(start: Calendar.current.date(byAdding: .day, value: first, to: bounds.start) ?? bounds.start,
+                                    days: min(14, bounds.days - first), dayWidth: dayWidth,
+                                    height: 30 + CGFloat(rows.count) * rowHeight)
+                                    .id("axis\(first)")
+                            }
+                        }
+                        .padding(.leading, labelWidth)
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            Color.clear.frame(height: 30)
+                            ForEach(rows) { row in
+                                HStack(spacing: 0) {
+                                    label(row)
+                                        .frame(width: labelWidth)
+                                        .background(.background)
                                     BarTrack(item: item, row: row, origin: bounds.start, dayWidth: dayWidth)
                                         .frame(width: CGFloat(bounds.days) * dayWidth, height: rowHeight, alignment: .leading)
                                 }
                             }
+                        }
+                        if CGFloat(bounds.days) * dayWidth < 16_000 {
                             Arrows(links: dependsLinks, rows: rows, origin: bounds.start, dayWidth: dayWidth, rowHeight: rowHeight)
+                                .padding(.leading, labelWidth)
                                 .allowsHitTesting(false)
                         }
                     }
+                }
+                .onAppear {
+                    // Start near today, or at the first bar when today is outside the range.
+                    let cal = Calendar.current
+                    let today = cal.dateComponents([.day], from: bounds.start, to: Date()).day ?? 0
+                    let first = rows.compactMap(\.span).map(\.start).min().map {
+                        cal.dateComponents([.day], from: bounds.start, to: $0).day ?? 0
+                    } ?? 0
+                    let target = (0..<bounds.days).contains(today) ? today : first
+                    if target > 40 { proxy.scrollTo("axis\(max(0, target - 10) / 14 * 14)", anchor: .topLeading) }
                 }
             }
         }
@@ -180,12 +201,13 @@ struct BarTrack: View {
             let w = max(6, xPosition(span.end, origin: origin, dayWidth: dayWidth) - x)
             let drags = row.block.map(dragActions) ?? [:]
             let group = row.block == nil
+            let tone = row.tone == "neutral" && !group ? "active" : row.tone
             let shownX = x + (mode == "end" ? 0 : offset)
             let shownW = max(6, mode == "move" ? w : mode == "start" ? w - offset : w + offset)
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: group ? 2 : 5).fill(toneColor(row.tone).opacity(group ? 0.35 : 0.3))
+                RoundedRectangle(cornerRadius: group ? 2 : 5).fill(toneColor(tone).opacity(group ? 0.35 : 0.3))
                 if row.progress > 0 {
-                    RoundedRectangle(cornerRadius: group ? 2 : 5).fill(toneColor(row.tone).opacity(0.8))
+                    RoundedRectangle(cornerRadius: group ? 2 : 5).fill(toneColor(tone).opacity(0.8))
                         .frame(width: shownW * min(1, row.progress))
                 }
                 if !group, shownW > 40 {
