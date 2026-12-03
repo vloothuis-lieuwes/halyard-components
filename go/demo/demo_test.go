@@ -313,3 +313,50 @@ func TestAddDependantOpensNewItem(t *testing.T) {
 		t.Fatalf("%v %+v", err, np)
 	}
 }
+
+func TestCreateFocusesNewCard(t *testing.T) {
+	c, _, _ := start(t)
+	cx := ctx(t)
+	p, _ := c.Page(cx, "/board")
+	out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "add", Subject: "lane:ready",
+		Values: map[string]any{"title": "Fresh"}})
+	if err != nil || out.Outcome != halyard.Stored || !strings.HasPrefix(out.Focus, "NEW-") {
+		t.Fatalf("%v %+v", err, out)
+	}
+	np, _ := c.Page(cx, "/board")
+	if !slices.ContainsFunc(np.Blocks, func(b halyard.Block) bool { return b.ID == out.Focus }) {
+		t.Errorf("focus %s not on the board", out.Focus)
+	}
+}
+
+func TestTimelineDragIsOptimisticSpan(t *testing.T) {
+	c, _, _ := start(t)
+	p, err := c.Page(ctx(t), "/timeline")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var bar string
+	for _, b := range p.Blocks {
+		if slices.Contains(p.Classes[b.Class].Actions, "reschedule") {
+			bar = b.ID
+			break
+		}
+	}
+	for _, a := range p.Actions {
+		if a.Scope.Gesture != halyard.GestureDrag {
+			continue
+		}
+		if a.Optimistic != vocab.OptimisticSpan {
+			t.Errorf("%s optimistic %q", a.ID, a.Optimistic)
+		}
+		out, ok := vocab.Optimistic(p, &halyard.Submit{Action: a.ID, Subject: bar,
+			Values: map[string]any{"start": "2027-01-04", "end": "2027-01-08"}})
+		if !ok {
+			t.Fatalf("%s not applied to %s", a.ID, bar)
+		}
+		i := slices.IndexFunc(out.Blocks, func(b halyard.Block) bool { return b.ID == bar })
+		if sp, _ := vocab.BlockSpan(&out.Blocks[i]); sp.End.Format(time.DateOnly) != "2027-01-08" {
+			t.Errorf("%s span %+v", a.ID, sp)
+		}
+	}
+}

@@ -265,13 +265,14 @@ func TestTimelineDragKeys(t *testing.T) {
 	f.answer = func(*halyard.Submit) *halyard.Outcome {
 		return &halyard.Outcome{Outcome: halyard.Refused, Refused: []halyard.Problem{{Code: "conflict", Subject: "B-2", Detail: "No."}}}
 	}
+	f.pages["/timeline"].Actions[0].Optimistic = vocab.OptimisticSpan
 	m := load(t, f, "/timeline")
 	typeKeys(m, "down")
 	if m.focus != "B-2" {
 		t.Fatalf("focus %s", m.focus)
 	}
 	cmd := press(m, ">")
-	if sp := m.drags["B-2"]; sp.Start.Format(time.DateOnly) != "2026-12-05" {
+	if sp, _ := vocab.BlockSpan(m.block("B-2")); sp.Start.Format(time.DateOnly) != "2026-12-05" {
 		t.Fatalf("drag overlay %+v", sp)
 	}
 	if press(m, ">") != nil {
@@ -283,8 +284,9 @@ func TestTimelineDragKeys(t *testing.T) {
 		s.Preconditions["start"] != "v1" {
 		t.Errorf("submit %+v", s)
 	}
-	if len(m.drags) != 0 || len(m.problems) != 1 {
-		t.Errorf("refused drag not undone: %v %v", m.drags, m.problems)
+	if sp, _ := vocab.BlockSpan(m.block("B-2")); len(m.pending) != 0 || len(m.problems) != 1 ||
+		sp.Start.Format(time.DateOnly) != "2026-12-04" {
+		t.Errorf("refused drag not undone: %v %v %v", m.pending, sp, m.problems)
 	}
 	typeKeys(m, "up")
 	if m.focus != "B-1" {
@@ -422,5 +424,109 @@ func TestSanitizeErrorsAndFailClosed(t *testing.T) {
 	sanitize(&v)
 	if v.C != nil {
 		t.Fatal("unencodable value kept")
+	}
+}
+
+func TestGoneFrameStopsStream(t *testing.T) {
+	cases := []struct {
+		name string
+		send func(m *Model, f *fake, gone *halyard.Frame) tea.Cmd
+	}{
+		{"stream", func(m *Model, _ *fake, gone *halyard.Frame) tea.Cmd {
+			return func() tea.Msg { return frameMsg{m.gen, gone} }
+		}},
+		{"outcome", func(m *Model, f *fake, gone *halyard.Frame) tea.Cmd {
+			f.answer = func(*halyard.Submit) *halyard.Outcome {
+				return &halyard.Outcome{Outcome: halyard.Refused, Refused: []halyard.Problem{{Code: halyard.CodeForbidden}}, Frame: gone}
+			}
+			return press(m, " ", "enter")
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFake(fixture(t, "board"))
+			m := load(t, f, "/board")
+			m.live = true
+			_ = m.startStream()
+			gone := &halyard.Frame{Position: "p9", Gone: &halyard.Problem{Code: halyard.CodeForbidden, Detail: "No access\x1b[2J."}}
+			drain(m, tc.send(m, f, gone))
+			if m.gone == nil || m.streamCancel != nil {
+				t.Fatalf("gone %v stream %v", m.gone, m.streamCancel != nil)
+			}
+			if v := m.View(); !strings.Contains(v, "no longer available: forbidden: No access[2J.") {
+				t.Errorf("problem not shown:\n%s", v)
+			}
+			if _, cmd := m.Update(streamEndMsg{gen: m.gen}); cmd != nil {
+				t.Error("reconnect scheduled after gone")
+			}
+			if _, cmd := m.Update(restreamMsg{gen: m.gen}); cmd != nil || m.streamCancel != nil {
+				t.Error("stream restarted after gone")
+			}
+			if cmd := m.submit(entry{a: &m.view.Actions[0], subject: "T-1"}, "lane:done", nil); cmd != nil {
+				t.Error("submit sent after gone")
+			}
+			m.live = false
+			drain(m, m.navigate("/board"))
+			if m.gone != nil {
+				t.Error("gone kept after navigating")
+			}
+		})
+	}
+}
+
+func TestOutcomeFocus(t *testing.T) {
+	cases := []struct {
+		name    string
+		frame   bool
+		focus   string
+		want    string
+		fetches int
+	}{
+		{"after frame", true, "T-3", "T-3", 1},
+		{"after refetch", false, "T-3", "T-3", 2},
+		{"not on page", true, "T-99", "T-1", 1},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFake(fixture(t, "board"))
+			f.answer = func(*halyard.Submit) *halyard.Outcome {
+				out := &halyard.Outcome{Outcome: halyard.Stored, Focus: tc.focus}
+				if tc.frame {
+					out.Frame = &halyard.Frame{Position: "p8", Reload: false, Page: f.pages["/board"]}
+				}
+				return out
+			}
+			m := load(t, f, "/board")
+			drain(m, press(m, " ", "enter"))
+			if m.focus != tc.want {
+				t.Errorf("focus %s, want %s", m.focus, tc.want)
+			}
+			if len(f.fetched) != tc.fetches {
+				t.Errorf("fetches %d, want %d", len(f.fetched), tc.fetches)
+			}
+		})
+	}
+}
+
+func TestPendingSubmitsStackInOrder(t *testing.T) {
+	f := newFake(fixture(t, "board"))
+	m := load(t, f, "/board")
+	first := press(m, " ", "enter")
+	m.focus = "T-2"
+	second := press(m, " ", "right", "enter")
+	if len(m.pending) != 2 || laneOf(m, "T-1") != "lane:doing" || laneOf(m, "T-2") != "lane:done" {
+		t.Fatalf("pending %d: T-1 in %s, T-2 in %s", len(m.pending), laneOf(m, "T-1"), laneOf(m, "T-2"))
+	}
+	f.answer = func(*halyard.Submit) *halyard.Outcome {
+		return &halyard.Outcome{Outcome: halyard.Refused, Refused: []halyard.Problem{{Code: halyard.CodeConflict}}}
+	}
+	drain(m, second)
+	if len(m.pending) != 1 || laneOf(m, "T-1") != "lane:doing" || laneOf(m, "T-2") != "lane:ready" {
+		t.Fatalf("second refusal: pending %d, T-1 in %s, T-2 in %s", len(m.pending), laneOf(m, "T-1"), laneOf(m, "T-2"))
+	}
+	f.answer = nil
+	drain(m, first)
+	if len(m.pending) != 0 || len(f.fetched) != 2 {
+		t.Errorf("stored without frame: pending %d, fetches %d", len(m.pending), len(f.fetched))
 	}
 }

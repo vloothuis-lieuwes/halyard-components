@@ -18,6 +18,7 @@ func refuse(code, subject, path, detail string) *refusal {
 type result struct {
 	warnings []halyard.Problem
 	to       string
+	focus    string
 }
 
 // subject maps a submit to its ticket: a block whose id is a ticket id, else
@@ -74,7 +75,7 @@ func (s *store) apply(a *halyard.Action, t *Ticket, sub *halyard.Submit) (*resul
 		if r != nil {
 			return nil, r
 		}
-		return &result{to: "/item/" + n.ID}, nil
+		return &result{to: "/item/" + n.ID, focus: n.ID}, nil
 	case a.ID == "adddep":
 		n, r := s.create(str("title"), "backlog", str("priority"), t)
 		if r != nil {

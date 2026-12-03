@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -42,9 +43,10 @@ type Model struct {
 	loadErr       error
 
 	confirmed *halyard.Page
-	pending   []pendingOp
+	pending   []inFlight
 	nextOp    int
-	drags     map[string]vocab.Span
+	gone      *halyard.Problem
+	wantFocus string
 	view      *halyard.Page
 	res       *halyard.Resolver
 	viewErr   error
@@ -73,7 +75,7 @@ func New(c Client, start string) (*Model, error) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	return &Model{c: c, ctx: ctx, cancel: cancel, live: true, width: 120, height: 40,
-		history: []string{start}, drags: map[string]vocab.Span{}}, nil
+		history: []string{start}}, nil
 }
 
 // Close stops the model's background work.
@@ -150,7 +152,7 @@ func (m *Model) back() tea.Cmd {
 func (m *Model) open() tea.Cmd {
 	m.gen++
 	m.stopStream()
-	m.pending, m.drags = nil, map[string]vocab.Span{}
+	m.pending, m.gone, m.wantFocus = nil, nil, ""
 	m.focus, m.pick, m.menu, m.form, m.problems = "", nil, nil, nil, nil
 	m.status = "Loading " + m.path()
 	return m.fetch()
@@ -173,11 +175,11 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case frameMsg:
 		return m, m.onFrame(msg)
 	case streamEndMsg:
-		if msg.gen == m.gen && m.ctx.Err() == nil {
+		if msg.gen == m.gen && m.ctx.Err() == nil && m.gone == nil {
 			return m, tea.Tick(Retry, func(time.Time) tea.Msg { return restreamMsg{msg.gen} })
 		}
 	case restreamMsg:
-		if msg.gen == m.gen && m.confirmed != nil {
+		if msg.gen == m.gen && m.confirmed != nil && m.gone == nil {
 			return m, m.startStream()
 		}
 	case batchMsg:
@@ -200,6 +202,8 @@ func (m *Model) onPage(msg pageMsg) tea.Cmd {
 	m.loadErr = nil
 	m.status = ""
 	m.setConfirmed(msg.page)
+	m.takeFocus()
+	m.wantFocus = ""
 	return m.startStream()
 }
 
@@ -212,12 +216,35 @@ func (m *Model) onFrame(msg frameMsg) tea.Cmd {
 	if msg.gen != m.gen || m.confirmed == nil {
 		return nil
 	}
-	next, err := halyard.ApplyFrame(m.confirmed, msg.frame)
-	if err != nil {
+	return m.applyFrame(msg.frame)
+}
+
+// applyFrame applies f to the confirmed page: a reload frame or a patch on
+// another base refetches, and a gone frame ends the stream for good.
+func (m *Model) applyFrame(f *halyard.Frame) tea.Cmd {
+	next, err := halyard.ApplyFrame(m.confirmed, f)
+	switch {
+	case errors.Is(err, halyard.ErrGone):
+		m.gone = f.Gone
+		m.stopStream()
+		m.pick, m.menu, m.form = nil, nil, nil
+		m.status = "This page is no longer available."
+		return nil
+	case err != nil:
 		return m.reload()
 	}
 	m.setConfirmed(next)
 	return nil
+}
+
+// takeFocus selects the focus an outcome asked for once it is on the page.
+func (m *Model) takeFocus() {
+	if m.wantFocus == "" || m.view == nil {
+		return
+	}
+	if m.block(m.wantFocus) != nil || m.markup(m.wantFocus) != nil {
+		m.focus, m.wantFocus = m.wantFocus, ""
+	}
 }
 
 func (m *Model) stopStream() {
@@ -231,7 +258,7 @@ func (m *Model) stopStream() {
 // position. A goroutine feeds a channel that listen drains one message per
 // command, so Update stays the only writer of the model's state.
 func (m *Model) startStream() tea.Cmd {
-	if !m.live || m.confirmed == nil {
+	if !m.live || m.confirmed == nil || m.gone != nil {
 		return nil
 	}
 	m.stopStream()
@@ -289,23 +316,17 @@ func (m *Model) setConfirmed(p *halyard.Page) {
 	m.recompute()
 }
 
-// recompute replays pending optimistic changes over the confirmed page and
-// resolves the result.
+// recompute shows the confirmed page with the pending changes (core 7.3)
+// and resolves the result.
 func (m *Model) recompute() {
 	if m.confirmed == nil {
 		return
 	}
-	v := m.confirmed
-	var kept []pendingOp
-	for _, op := range m.pending {
-		next, err := op.apply(v)
-		if err != nil {
-			continue
-		}
-		v = next
-		kept = append(kept, op)
+	subs := make([]halyard.Submit, len(m.pending))
+	for i, p := range m.pending {
+		subs[i] = p.submit
 	}
-	m.pending = kept
+	v := vocab.Display(m.confirmed, subs)
 	m.view = v
 	m.res, m.viewErr = halyard.NewResolver(v)
 	m.newer = major(v.Halyard) > major(halyard.Version)
@@ -322,26 +343,14 @@ func major(v string) int {
 	return n
 }
 
-type pendingOp struct {
-	id                          int
-	kind                        string
-	block, target, field, value string
+// inFlight is a submit that has no outcome yet.
+type inFlight struct {
+	id     int
+	submit halyard.Submit
 }
 
-func (op pendingOp) apply(p *halyard.Page) (*halyard.Page, error) {
-	if op.kind == "move" {
-		return halyard.OptimisticMove(p, op.block, op.target)
-	}
-	return halyard.OptimisticSet(p, op.block, op.field, op.value)
-}
-
-func (m *Model) dropOp(id int) {
-	for i, op := range m.pending {
-		if op.id == id {
-			m.pending = append(m.pending[:i:i], m.pending[i+1:]...)
-			return
-		}
-	}
+func (m *Model) dropPending(id int) {
+	m.pending = slices.DeleteFunc(m.pending, func(p inFlight) bool { return p.id == id })
 }
 
 func sanitizeMsg(msg tea.Msg) tea.Msg {
@@ -359,7 +368,11 @@ func sanitizeMsg(msg tea.Msg) tea.Msg {
 		x.err = scrubErr(x.err)
 		return x
 	case frameMsg:
-		sanitize(x.frame)
+		if x.frame != nil {
+			f := *x.frame
+			sanitize(&f)
+			x.frame = &f
+		}
 		return x
 	case streamEndMsg:
 		x.err = scrubErr(x.err)

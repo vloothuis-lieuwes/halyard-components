@@ -8,16 +8,19 @@ import {
   type Performance,
   type Problem,
   type Shell,
+  type StreamState,
 } from "@sourcehaven/halyard";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
-import type { AppClient, StreamState } from "../context";
+import type { AppClient } from "../context";
+import { OPTIMISTIC_KINDS } from "../vocab";
 import PageView from "./PageView.vue";
 import ProblemList from "./ProblemList.vue";
 
 /**
  * A complete Halyard client: shell navigation and the current page, kept
- * live from the server's stream. With `hash` set, the page path lives in
- * `location.hash`, so links and the back button work.
+ * live from the server's stream by a `PageSession`. With `hash` set, the
+ * page path lives in `location.hash`, so links and the back button work.
+ * `retryMs` is the first reconnect delay; it doubles up to 16 times that.
  */
 const props = withDefaults(defineProps<{ client: AppClient; path?: string; hash?: boolean; retryMs?: number }>(), {
   path: "",
@@ -30,8 +33,10 @@ const page = shallowRef<Page | null>(null);
 const problems = shallowRef<Problem[]>([]);
 const warnings = shallowRef<Problem[]>([]);
 const loadError = shallowRef<Problem[]>([]);
-const inFlight = ref(0);
-const stream = ref<StreamState>("none");
+const gone = shallowRef<Problem | null>(null);
+const focus = shallowRef<{ id: string } | null>(null);
+const pendingCount = ref(0);
+const stream = ref<StreamState>("idle");
 const current = ref("");
 let session: PageSession | null = null;
 let abort: AbortController | null = null;
@@ -47,55 +52,35 @@ const groups = computed(() => {
   return out;
 });
 
-const sleep = (ms: number, signal: AbortSignal): Promise<void> =>
-  new Promise((resolve) => {
-    const t = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => (clearTimeout(t), resolve()), { once: true });
-  });
-
 const asProblem = (e: unknown): Problem =>
   e instanceof ProblemError ? e.problem : { code: "unavailable", detail: e instanceof Error ? e.message : String(e) };
-
-async function live(s: PageSession, signal: AbortSignal): Promise<void> {
-  if (!props.client.stream) return;
-  let wait = props.retryMs;
-  stream.value = "connecting";
-  while (!signal.aborted) {
-    try {
-      const watching = s.watch(signal);
-      stream.value = "live";
-      await watching;
-      wait = props.retryMs;
-    } catch {
-      wait = Math.min(wait * 2, props.retryMs * 16);
-    }
-    if (signal.aborted) return;
-    stream.value = "reconnecting";
-    await sleep(wait, signal);
-    if (signal.aborted) return;
-    try {
-      await s.load(signal);
-    } catch {
-      wait = Math.min(wait * 2, props.retryMs * 16);
-    }
-  }
-}
 
 async function open(path: string): Promise<void> {
   abort?.abort();
   const ctl = new AbortController();
   abort = ctl;
   current.value = path;
-  const s = new PageSession(props.client, path);
+  const s = new PageSession(props.client, path, {
+    kinds: OPTIMISTIC_KINDS,
+    backoff: (n) => props.retryMs * 2 ** Math.min(n, 4),
+  });
   session = s;
   problems.value = [];
   warnings.value = [];
   loadError.value = [];
+  gone.value = null;
+  focus.value = null;
+  stream.value = "idle";
   s.subscribe((x) => {
     if (session !== x) return;
     page.value = x.page;
     problems.value = x.problems;
     warnings.value = x.warnings;
+    gone.value = x.gone;
+    pendingCount.value = x.pending.length;
+    stream.value = x.stream;
+    const f = x.takeFocus();
+    if (f) focus.value = { id: f };
   });
   try {
     await s.load(ctl.signal);
@@ -105,7 +90,7 @@ async function open(path: string): Promise<void> {
     loadError.value = [asProblem(e)];
     return;
   }
-  void live(s, ctl.signal);
+  if (props.client.stream) void s.watch(ctl.signal);
 }
 
 function navigate(path: string): void {
@@ -119,8 +104,7 @@ function navigate(path: string): void {
 
 async function submit(action: Action, perf: Performance): Promise<unknown> {
   const s = session;
-  if (!s) return undefined;
-  inFlight.value++;
+  if (!s || s.gone) return undefined;
   try {
     const out = await s.submit(action, perf);
     if (out.outcome === "stored" && out.to && session === s) navigate(out.to);
@@ -128,8 +112,6 @@ async function submit(action: Action, perf: Performance): Promise<unknown> {
   } catch (e) {
     if (session === s) problems.value = [asProblem(e)];
     return undefined;
-  } finally {
-    inFlight.value--;
   }
 }
 
@@ -175,16 +157,21 @@ defineExpose({ navigate, open });
           {{ n.label }}
         </a>
       </div>
-      <span class="hy-stream" :data-state="stream" :title="`Stream: ${stream}`">{{ stream === "none" ? "" : stream }}</span>
+      <span class="hy-stream" :data-state="stream" :title="`Stream: ${stream}`">{{ stream === "idle" ? "" : stream }}</span>
     </nav>
     <main class="hy-main">
       <ProblemList :problems="loadError" kind="refused" />
+      <div v-if="gone" class="hy-gone" role="alert">
+        <p class="hy-notice">This page is no longer available.</p>
+        <ProblemList :problems="[gone]" kind="refused" />
+      </div>
       <PageView
-        v-if="page"
+        v-else-if="page"
         :page="page"
         :problems="problems"
         :warnings="warnings"
-        :pending="inFlight > 0"
+        :pending="pendingCount > 0"
+        :focus="focus"
         :submit="submit"
         :navigate="navigate"
       />

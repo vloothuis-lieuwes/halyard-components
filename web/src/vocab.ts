@@ -1,4 +1,16 @@
-import { tree, InvalidPage, type Action, type Block, type Markup, type Page, type Props, type TreeNode } from "@sourcehaven/halyard";
+import {
+  clone,
+  tree,
+  InvalidPage,
+  type Action,
+  type Block,
+  type Markup,
+  type OptimisticKinds,
+  type Page,
+  type Props,
+  type Submit,
+  type TreeNode,
+} from "@sourcehaven/halyard";
 
 /** Vocabulary name as it appears in `Page.uses`. */
 export const NAME = "halyard-components";
@@ -110,6 +122,32 @@ export function blockSpan(b: Block): Span | null {
 export function markupSpan(m: Markup): Span | null {
   return parseSpan(m.props?.["span"]);
 }
+
+/** The optimistic kind this vocabulary adds for drag actions (section 3, `drag` facet). */
+export const OPTIMISTIC_SPAN = "span";
+
+/** Returns the page with the subject's `span` facet set from `values.start` and `values.end`, or null when the change does not apply (section 3). */
+export function optimisticSpan(page: Page, s: Submit): Page | null {
+  const i = page.blocks.findIndex((b) => b.id === s.subject);
+  const old = i < 0 ? undefined : page.blocks[i]!.facets?.["span"];
+  if (!isObject(old)) return null;
+  const span: Record<string, unknown> = { ...old };
+  let changed = false;
+  for (const k of ["start", "end"] as const) {
+    const v = s.values?.[k];
+    if (typeof v === "string") {
+      span[k] = v;
+      changed = true;
+    }
+  }
+  if (!changed || !parseSpan(span)) return null;
+  const out = clone(page);
+  out.blocks[i]!.facets = { ...out.blocks[i]!.facets, span };
+  return out;
+}
+
+/** The optimistic kinds of this vocabulary, for `PageSession`. */
+export const OPTIMISTIC_KINDS: OptimisticKinds = { [OPTIMISTIC_SPAN]: optimisticSpan };
 
 /** Returns `props.progress` of markup when it lies in 0..1, else null. */
 export function progress(p: Props | undefined): number | null {

@@ -9,7 +9,7 @@ import {
   type Performance,
   type Problem,
 } from "@sourcehaven/halyard";
-import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import { formFor, isNavigation, PageIndex, TARGET_INPUT, viewKey, type FormRequest, type ViewContext } from "../context";
 import { effectiveLens, type Lens } from "../vocab";
 import ActionBar from "./ActionBar.vue";
@@ -24,7 +24,8 @@ import TimelineLens from "./TimelineLens.vue";
 /**
  * Draws one page with the lens its shape allows, falling back to `list`.
  * Navigation goes to `navigate`; submits go to `submit`, which should return
- * when the outcome is in (a {@link PageSession} does).
+ * when the outcome is in (a {@link PageSession} does). A new `focus` object
+ * selects its id, as an outcome's `focus` asks (core 7.3).
  */
 const props = withDefaults(
   defineProps<{
@@ -32,11 +33,12 @@ const props = withDefaults(
     problems?: Problem[];
     warnings?: Problem[];
     pending?: boolean;
+    focus?: { id: string } | null;
     submit?: (action: Action, perf: Performance) => Promise<unknown>;
     navigate?: (path: string) => void;
     forceList?: boolean;
   }>(),
-  { problems: () => [], warnings: () => [], pending: false, submit: undefined, navigate: undefined, forceList: false },
+  { problems: () => [], warnings: () => [], pending: false, focus: null, submit: undefined, navigate: undefined, forceList: false },
 );
 
 const invalid = computed(() => validate(props.page));
@@ -115,6 +117,17 @@ watch(
 );
 
 const root = ref<HTMLElement | null>(null);
+
+watch(
+  () => props.focus,
+  async (f) => {
+    if (!f || !(index.value.blocks.has(f.id) || index.value.markup.has(f.id))) return;
+    selected.value = f.id;
+    await nextTick();
+    const sel = `[data-hy-block="${CSS.escape(f.id)}"],[data-hy-bar="${CSS.escape(f.id)}"]`;
+    root.value?.querySelector<HTMLElement>(sel)?.focus();
+  },
+);
 
 function focusables(): HTMLElement[] {
   const seen = new Set<string>();

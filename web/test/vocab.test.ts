@@ -1,6 +1,19 @@
-import { outline, type Block, type Page } from "@sourcehaven/halyard";
+import { display, outline, type Block, type Page, type Submit } from "@sourcehaven/halyard";
 import { describe, expect, it } from "vitest";
-import { badges, blockSpan, checkLens, columns, count, dragFacet, effectiveLens, parseSpan, tone } from "../src/vocab";
+import {
+  badges,
+  blockSpan,
+  checkLens,
+  columns,
+  count,
+  dragFacet,
+  effectiveLens,
+  OPTIMISTIC_KINDS,
+  optimisticSpan,
+  parseSpan,
+  tone,
+} from "../src/vocab";
+import { fixturePage } from "./fixtures";
 import { loadFixtures } from "./fixtures";
 
 const fixtures = loadFixtures();
@@ -56,5 +69,44 @@ describe("accessors", () => {
     expect(effectiveLens({ ...f.page, uses: [] })).toEqual({ lens: "list", problem: "" });
     expect(effectiveLens({ ...f.page, uses: [{ name: "halyard-components", version: "2.0" }] }).lens).toBe("list");
     expect(effectiveLens({ ...f.page, lens: "gantt" }).lens).toBe("list");
+  });
+});
+
+describe("optimistic span", () => {
+  const sub = (values: Record<string, unknown> | undefined, subject = "B-2"): Submit => ({
+    path: "/timeline",
+    position: "p1",
+    action: "reschedule",
+    subject,
+    ...(values ? { values } : {}),
+  });
+  const span = (p: Page | null, id = "B-2"): unknown => p?.blocks.find((b) => b.id === id)?.facets?.["span"];
+
+  it.each([
+    ["moves both ends and keeps progress", { start: "2026-12-06", end: "2026-12-12" }, { start: "2026-12-06", end: "2026-12-12", progress: 0.4 }],
+    ["moves one end", { end: "2026-12-11" }, { start: "2026-12-04", end: "2026-12-11", progress: 0.4 }],
+    ["ignores values that are not strings", { start: 5, end: "2026-12-11" }, { start: "2026-12-04", end: "2026-12-11", progress: 0.4 }],
+    ["does not apply without start or end", { title: "x" }, null],
+    ["does not apply to an invalid span", { start: "2026-12-20" }, null],
+    ["does not apply to a bad date", { start: "2026-13-01" }, null],
+    ["does not apply without values", undefined, null],
+  ])("%s", (_name, values, want) => {
+    const page = fixturePage("timeline.json");
+    const out = optimisticSpan(page, sub(values));
+    expect(out === null ? null : span(out)).toEqual(want);
+    expect(page).toEqual(fixturePage("timeline.json"));
+  });
+
+  it("does not apply to a missing block or a block without a span", () => {
+    const page = fixturePage("timeline.json");
+    expect(optimisticSpan(page, sub({ start: "2026-12-05" }, "nope"))).toBeNull();
+    delete page.blocks.find((b) => b.id === "B-2")!.facets;
+    expect(optimisticSpan(page, sub({ start: "2026-12-05" }))).toBeNull();
+  });
+
+  it("is the span kind for display", () => {
+    const page = fixturePage("timeline.json");
+    expect(span(display(page, [sub({ start: "2026-12-05", end: "2026-12-11" })], OPTIMISTIC_KINDS))).toMatchObject({ start: "2026-12-05" });
+    expect(span(display(page, [sub({ start: "2026-12-05", end: "2026-12-11" })]))).toMatchObject({ start: "2026-12-04" });
   });
 });

@@ -126,12 +126,7 @@ func (m *Model) boardMove(k string) {
 }
 
 func (m *Model) isPending(id string) bool {
-	for _, op := range m.pending {
-		if op.block == id {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(m.pending, func(p inFlight) bool { return p.submit.Subject == id })
 }
 
 func (m *Model) viewBoard(h int) []string {

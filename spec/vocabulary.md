@@ -94,6 +94,16 @@ bar and fills the form inputs `start` and `end` (ISO dates). It always sends
 both, including the end the gesture did not move. The non-gesture
 twin shows the same form.
 
+A drag action and its twin SHOULD declare `"optimistic": "span"`, an
+optimistic kind this vocabulary adds to the core ones (core 6.7). On a
+submit, the client copies the subject block's `facets.span`, sets `start`
+to `values.start` and `end` to `values.end` when each is a string, and
+keeps the other members (`progress`). The change does not apply, and the
+client waits for the outcome, when the subject block is missing, it has no
+`span` facet, `values` has neither `start` nor `end` as a string, or the
+result is not a valid span. Only the facet changes: the `Dates` field
+keeps its value until the outcome arrives.
+
 ## 4. Markup kinds
 
 | Kind | Lens | Props beyond `title` |

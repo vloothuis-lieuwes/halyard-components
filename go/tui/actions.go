@@ -178,7 +178,7 @@ func (m *Model) dragInputs(e entry) []halyard.Input {
 	if b == nil {
 		return out
 	}
-	sp, ok := m.span(b)
+	sp, ok := vocab.BlockSpan(b)
 	if !ok {
 		return out
 	}
@@ -198,13 +198,6 @@ func formatTime(sp vocab.Span, t time.Time) string {
 		return t.Format(time.DateOnly)
 	}
 	return t.Format(time.RFC3339)
-}
-
-func (m *Model) span(b *halyard.Block) (vocab.Span, bool) {
-	if sp, ok := m.drags[b.ID]; ok {
-		return sp, true
-	}
-	return vocab.BlockSpan(b)
 }
 
 func (m *Model) openDropForm(e entry) tea.Cmd {
@@ -233,31 +226,27 @@ func (m *Model) markupTitle(id string) string {
 	return title
 }
 
-// submit sends the action, after showing its optimistic effect.
+// submit sends the action and shows its optimistic change until the
+// outcome arrives.
 func (m *Model) submit(e entry, target string, values map[string]any) tea.Cmd {
+	if m.gone != nil {
+		m.status = "This page is no longer available."
+		return nil
+	}
 	a := e.a
-	s := &halyard.Submit{Path: m.confirmed.Path, Position: m.confirmed.Position, Action: a.ID,
+	s := halyard.Submit{Path: m.confirmed.Path, Position: m.confirmed.Position, Action: a.ID,
 		Subject: e.subject, Target: target, Field: e.field, Values: values,
 		Preconditions: m.res.Preconditions(a, e.subject)}
 	m.nextOp++
-	op := pendingOp{id: m.nextOp, block: e.subject, target: target, field: e.field}
-	switch {
-	case a.Optimistic == "move" && target != "":
-		op.kind = "move"
-	case a.Optimistic == "set" && e.field != "":
-		v, _ := values["value"].(string)
-		op.kind, op.value = "set", v
-	}
-	if op.kind != "" {
-		m.pending = append(m.pending, op)
-		m.recompute()
-	}
+	id := m.nextOp
+	m.pending = append(m.pending, inFlight{id: id, submit: s})
+	m.recompute()
 	m.problems = nil
 	m.status = "Sending " + a.Label
 	gen, c, ctx := m.gen, m.c, m.ctx
 	return func() tea.Msg {
-		out, err := c.Submit(ctx, s)
-		return outcomeMsg{gen: gen, op: op.id, entry: e, out: out, err: err}
+		out, err := c.Submit(ctx, &s)
+		return outcomeMsg{gen: gen, op: id, entry: e, out: out, err: err}
 	}
 }
 
@@ -265,8 +254,7 @@ func (m *Model) onOutcome(msg outcomeMsg) tea.Cmd {
 	if msg.gen != m.gen {
 		return nil
 	}
-	m.dropOp(msg.op)
-	delete(m.drags, msg.entry.subject)
+	m.dropPending(msg.op)
 	if msg.err != nil {
 		m.recompute()
 		m.problems = []halyard.Problem{{Code: halyard.CodeUnavailable, Detail: msg.err.Error()}}
@@ -274,16 +262,19 @@ func (m *Model) onOutcome(msg outcomeMsg) tea.Cmd {
 		return nil
 	}
 	out := msg.out
-	var cmds []tea.Cmd
-	if out.Frame != nil {
-		next, err := halyard.ApplyFrame(m.confirmed, out.Frame)
-		if err != nil {
-			cmds = append(cmds, m.reload())
-		} else {
-			m.confirmed = next
-		}
+	m.wantFocus = out.Focus
+	var cmd tea.Cmd
+	switch {
+	case out.Frame != nil:
+		cmd = m.applyFrame(out.Frame)
+	case out.Outcome == halyard.Stored:
+		cmd = m.reload()
 	}
 	m.recompute()
+	m.takeFocus()
+	if m.gone != nil {
+		return nil
+	}
 	if out.Outcome == halyard.Stored {
 		m.problems = out.Warnings
 		m.status = "Saved: " + msg.entry.a.Label
@@ -294,7 +285,7 @@ func (m *Model) onOutcome(msg outcomeMsg) tea.Cmd {
 		m.problems = out.Refused
 		m.status = "Refused: " + msg.entry.a.Label + " (undone)"
 	}
-	return tea.Batch(append(cmds, m.startStream())...)
+	return cmd
 }
 
 type pick struct {
@@ -388,11 +379,11 @@ func (m *Model) dragKey(k string) (tea.Cmd, bool) {
 	if act == nil {
 		return nil, false
 	}
-	if _, busy := m.drags[b.ID]; busy {
+	if m.isPending(b.ID) {
 		m.status = "Waiting for the server."
 		return nil, true
 	}
-	sp, ok := m.span(b)
+	sp, ok := vocab.BlockSpan(b)
 	if !ok {
 		return nil, true
 	}
@@ -406,7 +397,6 @@ func (m *Model) dragKey(k string) (tea.Cmd, bool) {
 	if sp.End.Before(sp.Start) {
 		return nil, true
 	}
-	m.drags[b.ID] = sp
 	return m.submit(entry{a: act, subject: b.ID}, "", map[string]any{
 		"start": formatTime(sp, sp.Start), "end": formatTime(sp, sp.End)}), true
 }

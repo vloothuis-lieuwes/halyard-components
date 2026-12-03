@@ -65,7 +65,6 @@ const days = computed(() =>
 );
 
 const drag = reactive({ id: "", mode: "move" as DragMode, x0: 0, delta: 0 });
-const held = ref<{ id: string; span: Span } | null>(null);
 
 function shifted(s: Span, mode: DragMode, delta: number): Span {
   if (!delta) return s;
@@ -75,10 +74,7 @@ function shifted(s: Span, mode: DragMode, delta: number): Span {
   return ms(move(s.end)) >= ms(s.start) ? { ...s, end: move(s.end) } : { ...s, end: s.start };
 }
 
-const shown = (r: { block: Block; span: Span }): Span => {
-  if (held.value?.id === r.block.id) return held.value.span;
-  return drag.id === r.block.id ? shifted(r.span, drag.mode, drag.delta) : r.span;
-};
+const shown = (r: { block: Block; span: Span }): Span => (drag.id === r.block.id ? shifted(r.span, drag.mode, drag.delta) : r.span);
 
 function dragActions(id: string): Map<DragMode, Action> {
   const out = new Map<DragMode, Action>();
@@ -103,7 +99,7 @@ function move(e: PointerEvent): void {
   if (drag.id) drag.delta = Math.round((e.clientX - drag.x0) / dayW.value);
 }
 
-async function up(r: { block: Block; span: Span }): Promise<void> {
+function up(r: { block: Block; span: Span }): void {
   if (drag.id !== r.block.id) return;
   const { mode, delta } = drag;
   const span = shifted(r.span, mode, delta);
@@ -115,12 +111,7 @@ async function up(r: { block: Block; span: Span }): Promise<void> {
   for (const i of action.form ?? []) if (i.value !== undefined) values[i.name] = i.value;
   values["start"] = span.start;
   values["end"] = span.end;
-  held.value = { id: r.block.id, span };
-  try {
-    await view.submit(action, { subject: r.block.id, values });
-  } finally {
-    if (held.value?.id === r.block.id) held.value = null;
-  }
+  void view.submit(action, { subject: r.block.id, values });
 }
 
 const rowIndex = computed(() => new Map(rows.value.flatMap((r, i) => (r.kind === "bar" ? [[r.block.id, i] as const] : []))));
@@ -217,7 +208,7 @@ function focusBar(id: string): void {
                   'hy-selected': view.selected.value === r.block.id,
                   'hy-tl-movable': dragActions(r.block.id).has('move'),
                   'hy-tl-dragging': drag.id === r.block.id,
-                  'hy-busy': held?.id === r.block.id || view.busy.value.includes(r.block.id),
+                  'hy-busy': view.busy.value.includes(r.block.id),
                 },
               ]"
               tabindex="0"

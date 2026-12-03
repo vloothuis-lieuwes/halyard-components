@@ -22,8 +22,8 @@ export interface AppClient extends SessionClient {
   shell(signal?: AbortSignal): Promise<Shell>;
 }
 
-/** State of the live stream in `HalyardApp`. */
-export type StreamState = "connecting" | "live" | "reconnecting" | "none";
+/** State of the live stream in `HalyardApp`, as its `PageSession` reports it. */
+export type { StreamState } from "@sourcehaven/halyard";
 
 /** Name of the synthetic form input that asks for the drop target of a drop twin. */
 export const TARGET_INPUT = "halyard:target";

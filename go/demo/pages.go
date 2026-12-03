@@ -281,10 +281,11 @@ func (s *store) timeline(path string) *halyard.Page {
 	}
 	p.Actions = []halyard.Action{
 		{ID: "reschedule", Label: "Reschedule", Help: "Move the bar; dependants move with it", Weight: "main", Submit: true,
-			Touches: []string{"start", "end"}, Form: dateForm,
+			Optimistic: vocab.OptimisticSpan, Touches: []string{"start", "end"}, Form: dateForm,
 			Facets: map[string]any{vocab.FacetDrag: vocab.DragFacet{Axis: vocab.AxisTime, Mode: vocab.DragMove}},
 			Scope:  halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBar)}},
-		{ID: "resize", Label: "Change end", Submit: true, Touches: []string{"start", "end"}, Form: dateForm,
+		{ID: "resize", Label: "Change end", Submit: true, Optimistic: vocab.OptimisticSpan,
+			Touches: []string{"start", "end"}, Form: dateForm,
 			Facets: map[string]any{vocab.FacetDrag: vocab.DragFacet{Axis: vocab.AxisTime, Mode: vocab.DragEnd}},
 			Scope:  halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBar)}},
 		{ID: "open", Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock}},

@@ -25,16 +25,23 @@ createApp(HalyardApp, { client }).mount("#app");
 ```
 
 `HalyardApp` loads the shell, shows its navigation, opens the page in
-`location.hash` (or the shell's home), and keeps it live from the server's
-stream. It reconnects with backoff when the stream drops. Set `hash: false`
-to route in memory and pass `path` for the first page.
+`location.hash` (or the shell's home), and keeps it live with a
+`PageSession`, which follows the stream and reconnects with backoff. When
+the page is `gone` it shows the problem and stops streaming. After an
+outcome it selects the outcome's `focus`. Set `hash: false` to route in
+memory and pass `path` for the first page.
 
-To host pages in your own shell, use `PageView` with a `PageSession`:
+To host pages in your own shell, use `PageView` with a `PageSession`. Pass
+`OPTIMISTIC_KINDS` so timeline drags show the `span` optimistic kind:
 
 ```vue
 <PageView :page="session.page" :problems="session.problems" :warnings="session.warnings"
+          :pending="session.pending.length > 0" :focus="focus"
           :submit="(a, perf) => session.submit(a, perf)" :navigate="go" />
 ```
+
+`session` is `new PageSession(client, path, { kinds: OPTIMISTIC_KINDS })`;
+set `focus` to a new `{ id }` when `session.takeFocus()` returns one.
 
 `PageView` picks the lens with `effectiveLens(page)`. A page that does not
 use this vocabulary, names an unknown lens or fails `checkLens` is drawn with
@@ -48,7 +55,7 @@ root say which lens was drawn and why.
 | `HalyardApp` | Shell navigation, the current page, stream state. |
 | `PageView` | Toolbar with page actions, problems, the chosen lens, the form dialog. |
 | `BoardLens` | Lanes and swimlane groups of cards. Dragging a card highlights only the lanes `Resolver.dropTargets` allows. |
-| `TimelineLens` | Bars on a day axis, group summary bars from `props.span`, `depends` arrows, zoom. Bars with a `drag` action move or resize; the bar keeps its new place until the outcome arrives. |
+| `TimelineLens` | Bars on a day axis, group summary bars from `props.span`, `depends` arrows, zoom. Bars with a `drag` action move or resize; with `optimistic: "span"` the bar keeps its new place until the outcome arrives. |
 | `ItemLens` | Header block, sections and parts, related links. |
 | `TableLens` | Rows under `facets.columns`, group headings, cell field actions, row menu. |
 | `ListLens` | The outline with tones, badges, actions, links. |

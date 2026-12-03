@@ -82,7 +82,7 @@ func (s *Server) Submit(_ context.Context, sub *halyard.Submit) (*halyard.Outcom
 	if r != nil {
 		return refused(r), nil
 	}
-	out := &halyard.Outcome{Outcome: halyard.Stored, Warnings: res.warnings}
+	out := &halyard.Outcome{Outcome: halyard.Stored, Warnings: res.warnings, Focus: res.focus}
 	if a.To != "" {
 		out.To = res.to
 	}

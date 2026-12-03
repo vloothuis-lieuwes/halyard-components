@@ -102,6 +102,8 @@ func (m *Model) View() string {
 	h := max(m.height-len(head)-len(foot), 3)
 	var body []string
 	switch {
+	case m.gone != nil:
+		body = []string{stWarn.Render("This page is no longer available: " + problemText(*m.gone))}
 	case m.view == nil && m.loadErr != nil:
 		body = []string{stWarn.Render("Could not load " + m.path() + ": " + m.loadErr.Error())}
 	case m.view == nil:

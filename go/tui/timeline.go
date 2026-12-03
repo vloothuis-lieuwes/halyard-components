@@ -59,7 +59,7 @@ func (m *Model) timeAxis() (axis, bool) {
 		}
 	}
 	for i := range m.view.Blocks {
-		if s, ok := m.span(&m.view.Blocks[i]); ok {
+		if s, ok := vocab.BlockSpan(&m.view.Blocks[i]); ok {
 			grow(s)
 		}
 	}
@@ -129,9 +129,9 @@ func (m *Model) barLine(b *halyard.Block, ind string, waits bool, ax axis) strin
 		dot = stWarn.Render("!")
 	}
 	line := dot + " " + pad(ind+mark+orID(b.Props.Title(), b.ID), labelWidth-2)
-	if s, ok := m.span(b); ok {
+	if s, ok := vocab.BlockSpan(b); ok {
 		rest := '▒'
-		if _, busy := m.drags[b.ID]; busy {
+		if m.isPending(b.ID) {
 			rest = '⋯'
 		}
 		line += " " + ax.bar(s, '█', rest)
@@ -156,7 +156,7 @@ func (m *Model) timelineDetail() []string {
 			blocks = append(blocks, m.title(l.To))
 		}
 	}
-	s, _ := m.span(b)
+	s, _ := vocab.BlockSpan(b)
 	out := []string{"", stBold.Render(orID(b.Props.Title(), b.ID)) + fmt.Sprintf("  %s to %s  %.0f%%",
 		s.Start.Format("Jan 2"), s.End.Format("Jan 2"), s.Progress*100)}
 	out = append(out, "  waits for: "+orNone(waits), "  blocks: "+orNone(blocks))

@@ -21,6 +21,7 @@ class FakeClient implements AppClient {
   fetched: string[] = [];
   pending: Deferred<Outcome>[] = [];
   pages: Record<string, Page> = {};
+  streamed: string[] = [];
 
   async shell(): Promise<Shell> {
     return { halyard: "1.0", title: "Test", home: "/board", nav: [{ label: "Board", path: "/board" }] };
@@ -38,6 +39,26 @@ class FakeClient implements AppClient {
     const d = deferred<Outcome>();
     this.pending.push(d);
     return d.promise;
+  }
+}
+
+class StreamingClient extends FakeClient {
+  feeds: Frame[][] = [];
+  live: ((f: Frame) => void | Promise<void>) | null = null;
+  ends: Deferred<void>[] = [];
+
+  async stream(_path: string, position: string, onFrame: (f: Frame) => void | Promise<void>, signal?: AbortSignal, onOpen?: () => void): Promise<void> {
+    this.streamed.push(position);
+    onOpen?.();
+    for (const f of this.feeds.shift() ?? []) {
+      await onFrame(f);
+      if (f.gone) return;
+    }
+    this.live = onFrame;
+    const end = deferred<void>();
+    this.ends.push(end);
+    signal?.addEventListener("abort", () => end.resolve(), { once: true });
+    await end.promise;
   }
 }
 
@@ -200,5 +221,76 @@ describe("timeline drag", () => {
     await bar.trigger("pointerup", { clientX: 200, pointerId: 1 });
     await flushPromises();
     expect(c.submits).toHaveLength(0);
+  });
+});
+
+describe("HalyardApp with a session", () => {
+  async function mountWith(c: FakeClient, path = "/board"): Promise<VueWrapper> {
+    c.pages["/board"] ??= fixturePage("board.json");
+    const w = mount(HalyardApp, { props: { client: c, hash: false, path, retryMs: 0 }, attachTo: document.body });
+    wrapper = w;
+    await flushPromises();
+    return w;
+  }
+
+  it("shows a gone problem instead of the page and does not reconnect", async () => {
+    const c = new StreamingClient();
+    c.feeds = [[{ position: "p8", gone: { code: "forbidden", detail: "You no longer have access." } }]];
+    const w = await mountWith(c);
+    await flushPromises();
+    expect(w.find(".hy-gone").text()).toContain("You no longer have access.");
+    expect(w.find(".hy-page").exists()).toBe(false);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(c.streamed).toEqual(["p7"]);
+  });
+
+  it("reconnects from the confirmed position when the stream ends", async () => {
+    const c = new StreamingClient();
+    const w = await mountWith(c);
+    expect(w.find(".hy-stream").attributes("data-state")).toBe("live");
+    await c.live!({ position: "p8", base: "p7", patch: { blocks: [{ ...c.pages["/board"]!.blocks[0]!, props: { title: "Renamed" } }] } });
+    c.ends[0]!.resolve();
+    await flushPromises();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(c.streamed).toEqual(["p7", "p8"]);
+    expect(c.fetched).toEqual(["/board"]);
+    expect(w.find('[data-hy-block="T-1"]').text()).toContain("Renamed");
+  });
+
+  it("selects the outcome focus", async () => {
+    const c = new FakeClient();
+    const w = await mountWith(c);
+    await w.find('[data-hy-lane="lane:ready"] .hy-card-slot').trigger("dragstart");
+    await w.find('[data-hy-lane="lane:done"]').trigger("drop");
+    await flushPromises();
+    c.pending[0]!.resolve({ outcome: "stored", focus: "T-3", frame: { position: "p8", base: "p7", patch: {} } });
+    await flushPromises();
+    expect(w.find('[data-hy-block="T-3"]').classes()).toContain("hy-selected");
+    expect((document.activeElement as HTMLElement | null)?.dataset["hyBlock"]).toBe("T-3");
+  });
+
+  it("keeps several moves pending at once", async () => {
+    const c = new FakeClient();
+    const w = await mountWith(c);
+    await lane(w, "lane:ready").find(".hy-card-slot").trigger("dragstart");
+    await lane(w, "lane:done").trigger("drop");
+    await flushPromises();
+    await lane(w, "lane:ready").find(".hy-card-slot").trigger("dragstart");
+    await lane(w, "lane:doing").trigger("drop");
+    await flushPromises();
+    expect(c.submits.map((s) => [s.subject, s.target])).toEqual([
+      ["T-1", "lane:done"],
+      ["T-2", "lane:doing"],
+    ]);
+    expect(cardsIn(w, "lane:ready")).toEqual([]);
+    expect(w.find(".hy-page").attributes("aria-busy")).toBe("true");
+    c.pending[0]!.resolve({ outcome: "refused", refused: [{ code: "stale" }] });
+    await flushPromises();
+    expect(cardsIn(w, "lane:ready")).toEqual(["T-1"]);
+    expect(cardsIn(w, "lane:doing")).toEqual(["T-2"]);
+    c.pending[1]!.resolve({ outcome: "refused", refused: [{ code: "stale" }] });
+    await flushPromises();
+    expect(cardsIn(w, "lane:ready")).toEqual(["T-1", "T-2"]);
+    expect(w.find(".hy-page").attributes("aria-busy")).toBe("false");
   });
 });
