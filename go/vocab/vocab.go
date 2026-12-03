@@ -5,11 +5,11 @@
 package vocab
 
 import (
-	"github.com/sourcehaven-bv/halyard/go/baseline"
-	"github.com/sourcehaven-bv/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 )
 
-//go:generate go run github.com/sourcehaven-bv/halyard/go/cmd/halyard gen -go vocab_gen.go -package vocab -ts ../../web/src/vocab.gen.ts ../../spec/manifest.json
+//go:generate go run github.com/vloothuis-lieuwes/halyard/go/cmd/halyard gen -go vocab_gen.go -package vocab -ts ../../web/src/vocab.gen.ts ../../spec/manifest.json
 
 // Name is the vocabulary name.
 const Name = "halyard-components"

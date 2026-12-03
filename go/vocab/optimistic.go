@@ -3,7 +3,7 @@ package vocab
 import (
 	"slices"
 
-	halyard "github.com/sourcehaven-bv/halyard/go"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 )
 
 // OptimisticSpan is the optimistic kind this vocabulary adds for drag

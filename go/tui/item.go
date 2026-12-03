@@ -4,8 +4,8 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/x/ansi"
-	halyard "github.com/sourcehaven-bv/halyard/go"
-	"github.com/sourcehaven-bv/halyard/go/manifest"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 
 	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )

@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/sourcehaven-bv/halyard/go/server"
+	"github.com/vloothuis-lieuwes/halyard/go/server"
 
 	"github.com/sourcehaven-bv/halyard-components/go/demo"
 )

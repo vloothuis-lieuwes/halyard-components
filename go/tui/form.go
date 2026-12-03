@@ -9,7 +9,7 @@ import (
 	"github.com/charmbracelet/bubbles/cursor"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
-	halyard "github.com/sourcehaven-bv/halyard/go"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 )
 
 // form asks for an action's inputs. targetInput is the index of the

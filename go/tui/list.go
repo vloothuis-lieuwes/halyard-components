@@ -5,7 +5,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	halyard "github.com/sourcehaven-bv/halyard/go"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 )
 
 // fieldKeys maps a field of block id to the keys of its field actions.

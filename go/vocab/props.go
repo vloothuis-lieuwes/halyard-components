@@ -4,9 +4,9 @@ import (
 	"errors"
 	"time"
 
-	halyard "github.com/sourcehaven-bv/halyard/go"
-	"github.com/sourcehaven-bv/halyard/go/baseline"
-	"github.com/sourcehaven-bv/halyard/go/manifest"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 )
 
 // BlockProps is what a client draws of a block of this vocabulary or the

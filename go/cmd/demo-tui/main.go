@@ -7,7 +7,7 @@ import (
 	"os"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/sourcehaven-bv/halyard/go/client"
+	"github.com/vloothuis-lieuwes/halyard/go/client"
 
 	"github.com/sourcehaven-bv/halyard-components/go/tui"
 )

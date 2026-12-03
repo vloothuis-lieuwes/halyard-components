@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	halyard "github.com/sourcehaven-bv/halyard/go"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 )
 
 type refusal struct{ halyard.Problem }

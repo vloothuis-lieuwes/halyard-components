@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
-	halyard "github.com/sourcehaven-bv/halyard/go"
-	"github.com/sourcehaven-bv/halyard/go/client"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/client"
 )
 
 type fake struct {

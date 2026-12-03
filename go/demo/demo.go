@@ -11,9 +11,9 @@ import (
 	"net/http"
 	"sync"
 
-	halyard "github.com/sourcehaven-bv/halyard/go"
-	"github.com/sourcehaven-bv/halyard/go/manifest"
-	"github.com/sourcehaven-bv/halyard/go/server"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/server"
 
 	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )

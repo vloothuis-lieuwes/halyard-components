@@ -7,7 +7,7 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/x/ansi v0.12.0
-	github.com/sourcehaven-bv/halyard/go v0.0.0
+	github.com/vloothuis-lieuwes/halyard/go v0.0.0
 )
 
 require (
@@ -32,4 +32,4 @@ require (
 	golang.org/x/text v0.3.8 // indirect
 )
 
-replace github.com/sourcehaven-bv/halyard/go => ../../halyard/go
+replace github.com/vloothuis-lieuwes/halyard/go => ../../halyard/go

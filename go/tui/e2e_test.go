@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	halyard "github.com/sourcehaven-bv/halyard/go"
-	"github.com/sourcehaven-bv/halyard/go/client"
-	"github.com/sourcehaven-bv/halyard/go/server"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/client"
+	"github.com/vloothuis-lieuwes/halyard/go/server"
 
 	"github.com/sourcehaven-bv/halyard-components/go/demo"
 )

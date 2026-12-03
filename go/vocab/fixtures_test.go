@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"testing"
 
-	halyard "github.com/sourcehaven-bv/halyard/go"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 
 	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )
@@ -109,13 +109,13 @@ func TestGenerated(t *testing.T) {
 	if testing.Short() {
 		t.Skip("runs the generator")
 	}
-	gen := exec.Command("go", "run", "github.com/sourcehaven-bv/halyard/go/cmd/halyard",
+	gen := exec.Command("go", "run", "github.com/vloothuis-lieuwes/halyard/go/cmd/halyard",
 		"gen", "-check", "-go", "vocab_gen.go", "-package", "vocab",
 		"-ts", "../../web/src/vocab.gen.ts", "../../spec/manifest.json")
 	if out, err := gen.CombinedOutput(); err != nil {
 		t.Fatalf("gen -check: %v\n%s", err, out)
 	}
-	diff := exec.Command("go", "run", "github.com/sourcehaven-bv/halyard/go/cmd/halyard",
+	diff := exec.Command("go", "run", "github.com/vloothuis-lieuwes/halyard/go/cmd/halyard",
 		"diff", "../../spec/manifest.released.json", "../../spec/manifest.json")
 	if out, err := diff.CombinedOutput(); err != nil {
 		t.Fatalf("diff against released: %v\n%s", err, out)
