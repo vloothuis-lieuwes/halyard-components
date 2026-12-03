@@ -770,7 +770,19 @@ const manifestJSON = `{
 			"doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends."
 		},
 		"download@1": {
-			"doc": "The target is a file the client fetches with the user's credentials and saves; never a navigation. The link's to is a path under the server base. Fallback: related@1 with label download."
+			"doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
+			"props": {
+				"name": {
+					"type": "string",
+					"default": "",
+					"doc": "The suggested file name. Empty: the name the server sends."
+				},
+				"path": {
+					"type": "string",
+					"role": "core",
+					"doc": "The file's path under the server base. Must pass core 10.1 path rules."
+				}
+			}
 		}
 	},
 	"lenses": {
@@ -841,14 +853,21 @@ const manifestJSON = `{
 			"blocks": [
 				"header@1",
 				"text@1",
-				"row@1"
+				"row@1",
+				"message@1",
+				"diff@1",
+				"avatars@1"
 			],
 			"markup": [
-				"part@1"
+				"part@1",
+				"tab@1"
+			],
+			"links": [
+				"download@1"
 			]
 		},
 		"menu@1": {
-			"doc": "A sidebar. Root children are part@1 or section@1 markup holding link@1 blocks; a switch@1 block may come first.",
+			"doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
 			"blocks": [
 				"menuitem@1",
 				"switch@1",
@@ -2230,8 +2249,12 @@ func (v DependsV1) Encode() map[string]any {
 	return m
 }
 
-// DownloadV1 holds the props of link download@1. The target is a file the client fetches with the user's credentials and saves; never a navigation. The link's to is a path under the server base. Fallback: related@1 with label download.
+// DownloadV1 holds the props of link download@1. A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.
 type DownloadV1 struct {
+	// The suggested file name. Empty: the name the server sends.
+	Name string `json:"name"`
+	// The file's path under the server base. Must pass core 10.1 path rules.
+	Path string `json:"path"`
 }
 
 // DecodeDownloadV1 decodes the props of link download@1. ok is false when a
@@ -2241,13 +2264,20 @@ func DecodeDownloadV1(props map[string]any) (v DownloadV1, problems []manifest.P
 	return downloadV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func downloadV1FromValue(_ any) DownloadV1 {
-	return DownloadV1{}
+func downloadV1FromValue(v any) DownloadV1 {
+	m := manifest.Object(v)
+	return DownloadV1{
+		Name: manifest.String(m["name"]),
+		Path: manifest.String(m["path"]),
+	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v DownloadV1) Encode() map[string]any {
-	m := map[string]any{}
+	m := map[string]any{
+		"name": v.Name,
+		"path": v.Path,
+	}
 	return m
 }
 
@@ -2373,7 +2403,7 @@ func (v ItemV1) Encode() map[string]any {
 	return m
 }
 
-// MenuV1 holds the props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding link@1 blocks; a switch@1 block may come first.
+// MenuV1 holds the props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.
 type MenuV1 struct {
 }
 

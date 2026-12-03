@@ -1,0 +1,43 @@
+{
+  "name": "item: an entity page with relation tabs, comments and a download",
+  "check": "ok",
+  "outline": "- ! header@1: Fix login\n# About\n  - ! avatars@1: Also here\n  - ! text@1: Description\n# ! tab@1: Depends on\n  - ! row@1: Session refresh\n  - ! row@1: Auth service\n# ! tab@1: Blocks\n# ! tab@1: Comments\n  - ! message@1: Ann de Vries\n  - ! message@1: Bas Kok\n# ! tab@1: Attachments\n  - login.log\n    Size: 14 KB\n    Added by: Ann de Vries\nlink ! download@1: Fix login -> login.log\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/s/eng/e/TKT-12",
+    "title": "TKT-12",
+    "subject": "TKT-12",
+    "position": "p60",
+    "lens": "item@1",
+    "blocks": [
+      {"id": "header", "type": "header@1", "label": "Fix login", "props": {"key": "TKT-12", "tone": "attention", "badges": ["bug", "release 4.2"], "fields": [{"field": "status", "label": "Status", "value": "doing"}, {"field": "owner", "label": "Owner", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "2026-11-28"}]}, "class": "h", "v": {"status": "s4", "owner": "o2", "due": "d1"}},
+      {"id": "viewers", "type": "avatars@1", "label": "Also here", "props": {"people": [{"name": "Ann de Vries", "detail": "web"}]}},
+      {"id": "body", "type": "text@1", "label": "Description", "props": {"text": "Users are logged out when the session expires. Steps in the attached log.", "markdown": "Users are logged out when the session expires.\n\nSteps in the [attached log](/s/eng/e/TKT-12/files/login.log). Design: ![flow](/s/eng/files/flow.png)"}},
+      {"id": "TKT-9", "type": "row@1", "label": "Session refresh", "props": {"key": "TKT-9", "tone": "done", "fields": [{"label": "Status", "value": "done"}]}},
+      {"id": "TKT-3", "type": "row@1", "label": "Auth service", "props": {"key": "TKT-3", "tone": "active", "fields": [{"label": "Status", "value": "doing"}]}},
+      {"id": "c1", "type": "message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "at": "2026-12-02T10:14:00+01:00", "text": "Login fails after the session expires."}},
+      {"id": "c2", "type": "message@1", "label": "Bas Kok", "props": {"author": "Bas Kok", "at": "2026-12-02T11:02:00+01:00", "text": "Reproduced.", "edited": true}},
+      {"id": "f:log", "type": "entry@1", "label": "login.log", "props": {"fields": [{"label": "Size", "value": "14 KB"}, {"label": "Added by", "value": "Ann de Vries"}]}}
+    ],
+    "markup": [
+      {"id": "s:about", "kind": "section@1", "label": "About", "start": "viewers", "end": "body"},
+      {"id": "tab:deps", "kind": "tab@1", "label": "Depends on", "start": "TKT-9", "end": "TKT-3", "props": {"count": 2, "open": true}},
+      {"id": "tab:blocks", "kind": "tab@1", "label": "Blocks", "at": "c1", "props": {"count": 0}},
+      {"id": "tab:comments", "kind": "tab@1", "label": "Comments", "start": "c1", "end": "c2", "props": {"count": 2}},
+      {"id": "tab:files", "kind": "tab@1", "label": "Attachments", "start": "f:log", "end": "f:log", "props": {"count": 1}}
+    ],
+    "links": [
+      {"id": "dl:log", "kind": "download@1", "from": "header", "to": "f:log", "props": {"path": "/s/eng/e/TKT-12/files/login.log", "name": "login.log"}}
+    ],
+    "actions": [
+      {"id": "comments", "label": "All comments", "scope": {"level": "markup", "target": "tab:comments"}, "to": "/s/eng/e/TKT-12/comments"},
+      {"id": "adddep", "label": "Add dependency", "scope": {"level": "markup", "target": "tab:deps"}, "submit": true, "form": [{"name": "target", "label": "Ticket", "type": "text", "required": true}]},
+      {"id": "status", "label": "Change status", "key": "s", "scope": {"level": "field", "field": "status", "target": "header"}, "touches": ["status"], "optimistic": "set", "submit": true, "form": [{"name": "value", "label": "Status", "type": "choice", "value": "doing", "choices": [{"value": "doing", "label": "Doing"}, {"value": "review", "label": "Review"}, {"value": "done", "label": "Done"}]}]},
+      {"id": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "row@1"}}, "to": "/s/eng/e/{id}"},
+      {"id": "history", "label": "History", "scope": {"level": "page"}, "key": "h", "to": "/s/eng/e/TKT-12/history"}
+    ],
+    "classes": {
+      "h": {"edit": ["status"]}
+    }
+  }
+}

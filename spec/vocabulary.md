@@ -24,18 +24,23 @@ in a `Dates` field.
 
 | Lens | Page shape | Drawn as |
 |---|---|---|
-| `board@1` | Root children are `lane@1` markup (axis `column`), or `group@1` markup (axis `row`) whose children are lanes. Blocks sit in lanes. | Columns of cards; groups as swimlane rows. |
+| `board@1` | Root children are `lane@1` markup (axis `column`), or `group@1` markup (axis `row`) whose children are lanes. Blocks sit in lanes. | Columns of cards; groups as swimlane rows. With `layout` `wall`, the lanes wrap as a grid of panels. |
 | `timeline@1` | `bar@1` blocks with a valid `span`, optionally inside `group@1` markup. | A time axis with bars, group summary bars and `depends@1` arrows. The client owns zoom and scrolling. |
-| `item@1` | `Page.subject` set. A `header@1` block first, then markup. | A detail page: header, sections of fields and text, related lists. |
+| `item@1` | `Page.subject` set. A `header@1` block first, then markup. | A detail page: header, sections of fields and text, related lists and tabs. |
 | `table@1` | `row@1` blocks, optionally inside `group@1` markup. `Page.props.columns` lists the columns. | A table with optional group headings. |
+| `menu@1` | Root children are `part@1` or `section@1` markup holding `menuitem@1` blocks. `switch@1` and `avatars@1` blocks may come first, at the root, before the first section. | A sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
+| `calendar@1` | `bar@1` blocks with a valid `span`. No markup. `Page.props.anchor`, when set, is a date. | A month, week or day grid of events (section 11.2). |
+| `dashboard@1` | Root children are `tile@1` markup. Tiles hold `metric@1`, `chart@1` and `row@1` blocks. | A grid of cards (section 11.3). |
+| `thread@1` | `message@1` blocks, oldest first, optionally inside `group@1` markup, such as one group per day. Groups hold blocks only. | A conversation, oldest message at the top (section 11.4). |
 
 A page without a lens is drawn as the outline. A client that draws a lens
 MUST still draw the outline when the page does not have that lens's shape.
 `CheckLens` (section 6) decides the shape.
 
 Every lens also draws the baseline types (core 17): `entry@1` wherever the
-lens takes a block, `section@1` wherever it takes markup, and `related@1`
-links. The shape check accepts them.
+lens takes a block, `section@1` wherever it takes a heading, and
+`related@1` links. The shape check accepts them. Lanes and tiles are not
+headings, so `section@1` does not stand in for them.
 
 ## 2. Props
 
@@ -43,9 +48,9 @@ links. The shape check accepts them.
   Clients map tones to colours or symbols. An unknown tone reads as
   `neutral`.
 - `key`: a short identifier shown next to the label, such as `TKT-12`.
-- `markdown` (`text@1`): Markdown source. A client that renders Markdown
-  uses it in place of `text`. Servers MUST also send `text` for the
-  outline. Clients MUST NOT render raw HTML from Markdown.
+- `markdown` (`text@1`, `message@1`): Markdown source. A client that
+  renders Markdown uses it in place of `text`. Servers MUST also send
+  `text` for the outline. Section 12 has the rules.
 - `category` (`card@1`): the value the card has on the axis the board's
   lanes follow. Clients may use it to show where a card came from during
   a drag.
@@ -56,10 +61,21 @@ links. The shape check accepts them.
   every item the summary covers.
 - `columns` (`table@1` page props): each row's `fields` entry with the
   matching `field` fills the cell.
-- `count` (`lane@1`, `group@1`): the items in the markup that the user may
-  see (core 15), or -1 when unknown. When it is larger than the number of
-  blocks in the markup, the client shows how many are not on the page
-  ("+12 more"). A `more` markup action, if present, loads them.
+- `count` (`lane@1`, `group@1`, `tab@1`): the items in the markup that the
+  user may see (core 15), or -1 when unknown. When it is larger than the
+  number of blocks in the markup, the client shows how many are not on
+  the page ("+12 more"). A `more` markup action, if present, loads them.
+- `summary` (`lane@1`): a formatted summary of the lane, such as the sum
+  of an estimate. The server computes it over what the user may see. The
+  client shows it in the lane header as sent and MUST NOT compute it.
+- `collapsed` (`lane@1`): the client draws the lane as a narrow strip with
+  its label, count and summary until the user opens it. The user's choice
+  holds for the life of the screen. An edit frame changes it only when it
+  changes the prop.
+- `layout` (`board@1` page props): `columns` draws the lanes side by side.
+  `wall` wraps the lanes as a grid of panels, each with its cards in a
+  list. Lane order is the same in both. A client that has no room for a
+  wall draws columns.
 
 ## 3. Drag
 
@@ -71,9 +87,10 @@ A `drag` gesture action carries `props.drag`, a `drag` struct:
 
 `mode` is `move`, `start` or `end`. A missing axis reads as `time` and a
 missing mode as `move`. An unknown mode means the client does not offer the
-drag. A timeline client lets the user drag a bar and fills the form inputs
-`start` and `end` (ISO dates). It always sends both, including the end the
-gesture did not move. The non-gesture twin shows the same form.
+drag. A timeline or calendar client lets the user drag a bar and fills the
+form inputs `start` and `end` (ISO dates or date-times, the same form as
+the span). It always sends both, including the end the gesture did not
+move. The non-gesture twin shows the same form.
 
 A drag action and its twin SHOULD declare `"optimistic": "span"`, an
 optimistic kind this vocabulary adds to the core ones (core 6.7). On a
@@ -85,22 +102,55 @@ neither `start` nor `end` as a string, or the result is not a valid span.
 Only `span` changes: the `Dates` field keeps its value until the outcome
 arrives.
 
+**Manual order.** A `drop` gesture action whose `form` has an input named
+`before` lets the user order blocks by hand, on a board or in a table.
+When the user drops a block, the client fills `before` with the id of the
+block that now follows the dropped block in the target markup, or the
+empty string when the dropped block goes last. The value is never the
+dropped block itself. The non-gesture twin asks for the target (core 6.4)
+and shows `before` as a choice of the target's blocks plus "At the end"
+(the empty string). With `"optimistic": "move"`, the client inserts the
+block in front of the `before` block instead of appending it, and appends
+it when that block is not in the target. The server stores the order and
+the next page shows it. A table that is ordered by hand puts its rows in
+`group@1` markup, since a drop needs a markup target; one group is enough.
+
 ## 4. Link kinds
 
 | Kind | Meaning | Drawn |
 |---|---|---|
 | `depends@1` | `to` starts after `from` ends. | Timeline: an arrow from the end of `from` to the start of `to`. Elsewhere: listed with the selected block. |
+| `download@1` | `to` is a block that describes a file of `from`, such as its name and size. `props.path` is where the file is. | A download control with the `to` block's label, listed with `from` and on the `to` block. |
+
+**Downloads.** The client fetches `download@1` `props.path` under the
+server base with the same credentials as its page requests, and saves the
+answer as a file. It names the file `props.name`, or the name the server
+sends when that is empty. A download is never a navigation: the client
+does not open the path as a screen, in a browser window or in a web view.
+The client drops a link whose `path` breaks the core 10.1 path rules. The
+server serves the file with `Content-Disposition: attachment`,
+`X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox`,
+and checks access on every fetch.
 
 ## 5. Action placement
 
 | Scope | Board | Timeline | Item | Table | Outline |
 |---|---|---|---|---|---|
 | page | toolbar | toolbar | toolbar | toolbar | toolbar |
-| markup | lane or group header | group row | section heading | group heading | heading |
+| markup | lane or group header | group row | section heading; a tab's actions above its panel while it is open | group heading | heading |
 | block | card menu, Enter opens the first navigation action | bar menu | header | row menu | item |
 | field | inline on the card field | tooltip | inline next to the field | cell | inline |
-| gesture `drop` | drag a card to a lane | not used | not used | not used | not used |
+| gesture `drop` | drag a card to a lane | not used | not used | drag a row within or between groups (section 3) | not used |
 | gesture `drag` | not used | drag or resize a bar | not used | not used | not used |
+
+| Scope | Menu | Calendar | Dashboard | Thread |
+|---|---|---|---|---|
+| page | menu next to the switcher | toolbar, with the period controls | toolbar | toolbar; a `main` action with one `longtext` input MAY be drawn as a composer under the messages |
+| markup | section heading | not used | tile header | group heading |
+| block | entry: selecting it opens the first navigation action; other actions in its context menu | event menu, Enter opens the first navigation action | next to the block in its tile | message menu |
+| field | not used | tooltip | not used | not used |
+| gesture `drop` | not used | not used | not used | not used |
+| gesture `drag` | not used | move or resize an event | not used | not used |
 
 `weight: main` actions are emphasised. `decline` actions are styled as
 cancelling. Keyboard: `key` binds the action while its scope is selected.
@@ -115,6 +165,13 @@ cancelling. Keyboard: `key` binds the action while its scope is selected.
 | `timeline@1` | `timeline_shape` | A block is neither `entry@1` nor a `bar@1` with a valid `span`. |
 | `item@1` | `item_shape` | No `subject`, or the first block is neither `header@1` nor `entry@1`. |
 | `table@1` | `table_shape` | No `columns`, or a block is neither `row@1` nor `entry@1`. |
+| `menu@1` | `menu_shape` | A root child is neither a `part@1` or `section@1` that holds only `menuitem@1` and `entry@1` blocks, nor a `switch@1` or `avatars@1` block before the first such markup. |
+| `calendar@1` | `calendar_shape` | The page has markup, `anchor` is set and is not a date, or a block is neither `entry@1` nor a `bar@1` with a valid `span`. |
+| `dashboard@1` | `dashboard_shape` | A root child is not a `tile@1`, or a tile holds markup or a block other than `metric@1`, `chart@1`, `row@1` and `entry@1`. |
+| `thread@1` | `thread_shape` | A root child is neither a `message@1` or `entry@1` block nor a `group@1` or `section@1` that holds only such blocks. |
+
+The check does not look at the order of messages or at prop ranges. A
+client clamps values out of range (section 13).
 
 A page without a lens, or with a lens this vocabulary does not define,
 passes. For a page that fails core validation, `CheckLens` returns the core
@@ -135,8 +192,18 @@ lacks a type, the demo server falls back as follows:
 | Type | Fallback |
 |---|---|
 | A block type | `entry@1` with the same label, a `Key` field when there is a key, the original fields and the text. |
-| `lane@1`, `group@1`, `part@1` | `section@1` with the same label. |
+| `metric@1` | `entry@1` with a `Value` field: the value, the unit after a space, and the delta in brackets, such as `3.4 days (-0.6)`. |
+| `chart@1` | `entry@1` with the chart's fields. |
+| `flow@1` | `entry@1` with the flow's fields. When it has none, one field per edge: the label is the two node labels joined by ` to `, the value is the edge value. |
+| `menuitem@1` | `entry@1` with the label, and a `Count` field when `badge` is 0 or more. |
+| `switch@1` | `entry@1` with a `Current` field holding the selected option's label, then one field per option: the option's label and its path. |
+| `avatars@1` | `entry@1` whose text lists the names, separated by commas, with `(agent)` after an agent. |
+| `message@1` | `entry@1` with an `Author` field, an `At` field when `at` is set, a `Reactions` field such as `+1 2, eyes 1` when there are reactions, and the text. An edited message adds `(edited)` to the text. |
+| `diff@1` | `entry@1` whose text shows the change: equal hunks as they are, deleted text as `[-text-]`, inserted text as `{+text+}`. |
+| `log@1` | `entry@1` whose text holds the lines, one per line, after a line `(N earlier lines)` when `dropped` is more than 0. A `Status` field says `running` or `done`. |
+| `lane@1`, `group@1`, `part@1`, `tab@1`, `tile@1` | `section@1` with the same label. |
 | `depends@1` | `related@1` with the label `depends`. |
+| `download@1` | `related@1` with the label `download`. That client cannot fetch the file; the outline still lists it. |
 | A lens | No lens, when the client lacks the lens or any type on the page. |
 | A decoration | Removed (core 20.2). Nothing takes its place. |
 
@@ -168,9 +235,13 @@ What a decoration covers depends on the lens:
 |---|---|---|
 | Outline | The block's box. | The whole section, heading included. |
 | `board@1` | The card. | A lane: the whole column. A group: the whole swimlane. |
-| `item@1` | The header or the block. | The whole section or part. |
+| `item@1` | The header or the block. | The whole section or part. A tab: its panel, not its button. |
 | `table@1` | The row. | The group's heading row. |
 | `timeline@1` | The row's label. | The group's label. |
+| `menu@1` | The entry's row. | The whole section, heading included. |
+| `calendar@1` | The event. | Not used: a calendar has no markup. |
+| `dashboard@1` | The block inside its tile. | The whole tile. |
+| `thread@1` | The message. | The whole group, heading included. |
 
 The table and timeline draw rows on a shared grid, not as one box. There a
 decoration colours the row and has no inset.
@@ -185,6 +256,189 @@ item page puts a `card` surface on the header block.
 
 ## 9. Fixtures
 
-`fixtures/*.json` hold one page per lens, an outline page and pages that
-fail the shape check, each with its expected `outline` and `check` result.
-Every client library in this repo runs them.
+`fixtures/*.json` hold one page per lens, an outline page, pages that use
+the block and markup types inside another lens or the outline, and pages
+that fail the shape check, each with its expected `outline` and `check`
+result. Every client library in this repo runs them.
+
+## 10. Icons
+
+`menuitem@1` `icon` names a symbol from this set:
+
+`archive`, `bell`, `board`, `bug`, `calendar`, `chart`, `clock`,
+`dashboard`, `document`, `flow`, `folder`, `home`, `inbox`, `link`,
+`list`, `lock`, `plus`, `search`, `settings`, `star`, `table`, `tag`,
+`timeline`, `trash`, `user`, `users`.
+
+Each client maps the names to its own symbols. A client draws no icon for
+an unknown name or a name it has no symbol for. Adding a name to the set
+does not break readers.
+
+## 11. Types
+
+### 11.1 Sidebar
+
+`menuitem@1` is one sidebar entry: icon, label and, at the end, the
+`badge` count. A `badge` of -1 draws no badge. `tone` colours the badge.
+Selecting the entry runs its first navigation action: the first block
+action that applies to it and has `to` and no `form`. Its other actions
+go in a context menu.
+
+`current` marks the active entry. The client takes the path of the top
+screen without its query. The entry is current when that path equals the
+prefix, or starts with the prefix followed by `/`. An empty `current`
+uses the `to` of the entry's first navigation action, without its query,
+as the prefix. When several entries match, the longest prefix wins, and
+then the first entry. The client updates the mark on every navigation.
+
+`switch@1` is a choice between places, such as spaces. The client draws
+it as a picker showing the selected option's label, or the block's label
+when `selected` is -1 or out of range. Choosing another option opens the
+option's `path` as a new stack bottom: the client replaces the whole stack
+with that path, as for a shell `nav` entry (core 10.1). Before it replaces
+a stack that holds a form with unsaved edits, it asks the user. The client
+does not offer an option whose path breaks the core 10.1 path rules.
+
+`avatars@1` shows the people present, such as others viewing the page, as
+a row of initials or pictures. The name and `detail` show on hover or
+focus. An agent is marked as automated. When the row has no room, the
+client shows the first people and a count of the rest.
+
+### 11.2 Calendar
+
+A calendar draws its `bar@1` blocks as events. A span of two dates is an
+all-day event across its days, both ends included. A span of two
+date-times is a timed event, drawn in the user's time zone; when it
+crosses midnight it covers each day it touches. Bars use the same tones
+and fields as on a timeline. In month view a timed event is a line with
+its start time.
+
+The page query holds `view` (`month`, `week` or `day`) and `anchor` (an
+ISO date inside the period). The server reads them, builds the page for
+that period and sets the page props to the values it used, so the props
+echo the query. An empty `anchor` means today. The server sends the bars
+that overlap the period. The client draws only that period and cuts bars
+at its edges. The client does not build calendar paths: the server sends
+the period controls as page actions, such as a query form with `view`
+and `anchor` inputs and navigation actions for the previous and next
+period. The client draws them in the calendar header.
+
+### 11.3 Dashboard
+
+A dashboard is a grid `Page.props.columns` wide (1 to 4). Its `tile@1`
+markup fills the grid row by row in page order. A tile spans `width`
+columns, clamped to the grid. A tile that does not fit in the rest of a
+row starts a new row. On a narrow screen a client MAY use fewer columns
+and keeps the order. A terminal draws one column. A tile draws its label
+as a header, its `tone` on the header, and its blocks in order.
+
+`metric@1` is one value: `value` large, `unit` after it, `delta` smaller
+next to it. `tone` colours the value and the delta. The server formats
+all three. The client never parses or computes them.
+
+`chart@1` draws its `series` as `kind`:
+
+- `bar`: a group of bars per x value, one bar per series.
+- `stacked`: one bar per x value, the series stacked in order.
+- `line`: one line per series, points in order.
+- `pie`: the first series only; each point is a slice labelled with its
+  x. Points with a y of 0 or less are not drawn.
+
+Points of different series line up by equal `x` strings. The client keeps
+the order of series and points, and never sorts, sums or fills gaps.
+`unit` labels the y axis. `fields` hold the same data as text, for the
+outline and screen readers. A client that cannot draw the kind draws the
+fields.
+
+### 11.4 Thread
+
+`message@1` is one message. The client draws the author, the time `at` in
+the user's time zone (a relative time is allowed), and the Markdown, or
+the text when there is no Markdown or the client renders none. An
+`edited` message shows that it was edited. `reactions` show as chips with
+their label and count; the user's own (`mine`) are marked. The client
+changes a reaction only through an action the server sends.
+
+A thread shows messages in page order, which is oldest first. The client
+does not sort by `at`. On the first draw it shows the end of the thread.
+When an edit frame adds messages, the client follows them only when the
+user was at the end.
+
+### 11.5 Tabs
+
+The `tab@1` children of one parent form one tab bar, in page order, drawn
+where the first of them is. Each tab shows its label and, when it is 0 or
+more, its `count`. One tab is open at a time: the first with `open`, or
+else the first tab. The client draws only the open tab's children, under
+the bar. The user's choice holds across edit frames while a tab with that
+id is on the page. An empty tab is still a tab. A client without room for
+a bar MAY draw the tabs as a choice list.
+
+### 11.6 Diff, log and flow
+
+`diff@1` shows a change the server computed. `hunks` come in order:
+`equal` text as it is, `insert` text marked as added, `delete` text marked
+as removed. Marks do not rely on colour alone, for example underline and
+strike-through. The client never computes a diff and never merges or
+reorders hunks. `format` `markdown` says the text is Markdown source; the
+client shows it as source text in a fixed-width face and never renders
+it, because a hunk can cut through Markdown syntax.
+
+`log@1` shows the output of a job in a fixed-width face. `lines` are the
+last lines, oldest first. When `dropped` is more than 0, a line above
+them says how many earlier lines are not shown. While `done` is false the
+client shows that the job runs. Lines are plain text: the client shows no
+terminal colours and removes control characters. When an edit frame
+replaces the lines, the client keeps the view at the end when the user was
+there.
+
+`flow@1` is a weighted flow diagram, such as a sankey. Nodes sit in
+columns by their longest path from a node without incoming edges. Each
+edge is a band whose width follows its `value`. An edge whose end is not a
+node, whose value is 0 or less, or that closes a cycle, is not drawn.
+`fields` hold the same data as text.
+
+## 12. Markdown
+
+These rules apply to every Markdown prop, such as `text@1` and
+`message@1` `markdown`, in every client.
+
+- Markdown is CommonMark. A client MAY add tables, strike-through and
+  autolinks.
+- A client MUST NOT render raw HTML. It shows HTML blocks and inline HTML
+  as text, or leaves them out.
+- A link to a path that starts with one `/` and passes the core 10.1 path
+  rules opens as Halyard navigation, like an action `to`.
+- A link to an `http` or `https` URL opens outside the client, and only
+  after the user has seen the full URL and confirmed it.
+- Any other link target, such as `javascript:`, `data:` or a path without
+  a leading `/`, is shown as text, not as a link.
+- An image whose source is a server path, as for links, loads from the
+  server with the user's credentials. A client MUST NOT load an image from
+  any other source. It shows a link with the alt text in its place, under
+  the link rules above. So reading a page does not leak the reader's
+  address.
+
+A terminal shows Markdown as text with simple emphasis, and a link as its
+text followed by its target.
+
+## 13. Limits
+
+A server MUST NOT send more than these limits. A client that gets more
+draws the first items up to the limit and ignores the rest. It MAY show
+that the list was cut.
+
+| Prop | Limit |
+|---|---|
+| `chart@1` `series` | 32 series |
+| `series` `points` | 1000 points per series |
+| `flow@1` `nodes` | 500 nodes |
+| `flow@1` `edges` | 2000 edges |
+| `diff@1` `hunks` | 2000 hunks |
+| `log@1` `lines` | 1000 lines |
+| `avatars@1` `people` | 50 people |
+| `switch@1` `options` | 50 options |
+
+An edge whose node was cut is not drawn. A cut diff shows that the change
+is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to
+1 to 4.

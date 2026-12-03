@@ -1,0 +1,23 @@
+{
+  "name": "outline: a job log, a flow diagram and a metric without a lens",
+  "check": "ok",
+  "outline": "# Numbers\n  - ! metric@1: Lead time\n  - ! flow@1: Status flow\n# Jobs\n  - ! log@1: Import from remote\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/s/eng/analyze",
+    "title": "Analyze",
+    "position": "p80",
+    "blocks": [
+      {"id": "lead", "type": "metric@1", "label": "Lead time", "props": {"value": "6.1", "unit": "days", "delta": "+0.4", "tone": "attention"}},
+      {"id": "flow", "type": "flow@1", "label": "Status flow", "props": {"nodes": [{"id": "ready", "label": "Ready"}, {"id": "doing", "label": "Doing", "tone": "active"}, {"id": "done", "label": "Done", "tone": "done"}, {"id": "wont", "label": "Won't do"}], "edges": [{"from": "ready", "to": "doing", "value": 40}, {"from": "doing", "to": "done", "value": 34}, {"from": "doing", "to": "wont", "value": 3}], "fields": [{"label": "Ready to Doing", "value": "40"}, {"label": "Doing to Done", "value": "34"}, {"label": "Doing to Won't do", "value": "3"}]}},
+      {"id": "job", "type": "log@1", "label": "Import from remote", "props": {"lines": ["fetching 120 records", "updated 7, created 2", "warning: TKT-40 skipped (conflict)"], "dropped": 212, "done": false, "tone": "active"}}
+    ],
+    "markup": [
+      {"id": "s:numbers", "kind": "section@1", "label": "Numbers", "start": "lead", "end": "flow"},
+      {"id": "s:jobs", "kind": "section@1", "label": "Jobs", "start": "job", "end": "job"}
+    ],
+    "actions": [
+      {"id": "cancel", "label": "Cancel job", "weight": "decline", "scope": {"level": "block", "target": "job"}, "submit": true}
+    ]
+  }
+}

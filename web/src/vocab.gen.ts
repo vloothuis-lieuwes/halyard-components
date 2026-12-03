@@ -765,7 +765,19 @@ export const manifest: Manifest = {
       "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends."
     },
     "download@1": {
-      "doc": "The target is a file the client fetches with the user's credentials and saves; never a navigation. The link's to is a path under the server base. Fallback: related@1 with label download."
+      "doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
+      "props": {
+        "name": {
+          "type": "string",
+          "default": "",
+          "doc": "The suggested file name. Empty: the name the server sends."
+        },
+        "path": {
+          "type": "string",
+          "role": "core",
+          "doc": "The file's path under the server base. Must pass core 10.1 path rules."
+        }
+      }
     }
   },
   "lenses": {
@@ -836,14 +848,21 @@ export const manifest: Manifest = {
       "blocks": [
         "header@1",
         "text@1",
-        "row@1"
+        "row@1",
+        "message@1",
+        "diff@1",
+        "avatars@1"
       ],
       "markup": [
-        "part@1"
+        "part@1",
+        "tab@1"
+      ],
+      "links": [
+        "download@1"
       ]
     },
     "menu@1": {
-      "doc": "A sidebar. Root children are part@1 or section@1 markup holding link@1 blocks; a switch@1 block may come first.",
+      "doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
       "blocks": [
         "menuitem@1",
         "switch@1",
@@ -1476,8 +1495,12 @@ export function encodeDependsV1(v: DependsV1): Record<string, unknown> {
   return encodeProps(manifest, "link", "depends@1", v);
 }
 
-/** The props of link download@1. The target is a file the client fetches with the user's credentials and saves; never a navigation. The link's to is a path under the server base. Fallback: related@1 with label download. */
+/** The props of link download@1. A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download. */
 export interface DownloadV1 {
+  /** The suggested file name. Empty: the name the server sends. */
+  name: string;
+  /** The file's path under the server base. Must pass core 10.1 path rules. */
+  path: string;
 }
 
 /** Decodes the props of link download@1. */
@@ -1554,7 +1577,7 @@ export function encodeItemV1(v: ItemV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "item@1", v);
 }
 
-/** The props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding link@1 blocks; a switch@1 block may come first. */
+/** The props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first. */
 export interface MenuV1 {
 }
 

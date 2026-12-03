@@ -1,0 +1,19 @@
+{
+  "name": "dashboard with a metric outside a tile",
+  "check": "dashboard_shape",
+  "outline": "- ! metric@1: Open bugs\n# ! tile@1: Work in progress\n  - ! metric@1: In progress\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/s/eng/dashboard",
+    "title": "Dashboard",
+    "position": "p1",
+    "lens": "dashboard@1",
+    "blocks": [
+      {"id": "m:bugs", "type": "metric@1", "label": "Open bugs", "props": {"value": "5"}},
+      {"id": "m:wip", "type": "metric@1", "label": "In progress", "props": {"value": "12"}}
+    ],
+    "markup": [
+      {"id": "t:wip", "kind": "tile@1", "label": "Work in progress", "start": "m:wip", "end": "m:wip"}
+    ]
+  }
+}

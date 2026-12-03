@@ -18,6 +18,7 @@ import {
 } from "@sourcehaven/halyard";
 import {
   decodeBarV1,
+  decodeCalendarV1,
   decodeCardV1,
   decodeGroupV1,
   decodeHeaderV1,
@@ -53,17 +54,33 @@ export const T = {
   timeline: "timeline@1",
   item: "item@1",
   table: "table@1",
+  menu: "menu@1",
+  calendar: "calendar@1",
+  dashboard: "dashboard@1",
+  thread: "thread@1",
   card: "card@1",
   bar: "bar@1",
   row: "row@1",
   header: "header@1",
   text: "text@1",
+  menuitem: "menuitem@1",
+  switch: "switch@1",
+  metric: "metric@1",
+  chart: "chart@1",
+  message: "message@1",
+  diff: "diff@1",
+  log: "log@1",
+  flow: "flow@1",
+  avatars: "avatars@1",
   lane: "lane@1",
   group: "group@1",
   part: "part@1",
+  tab: "tab@1",
+  tile: "tile@1",
   surface: "surface@1",
   shade: "shade@1",
   depends: "depends@1",
+  download: "download@1",
   entry: "entry@1",
   section: "section@1",
   related: "related@1",
@@ -80,7 +97,15 @@ export type DragMode = Drag["mode"];
 /** Lens shape check results. */
 export const CHECK_OK = "ok";
 /** A lens shape problem code. */
-export type ShapeCode = "board_shape" | "timeline_shape" | "item_shape" | "table_shape";
+export type ShapeCode =
+  | "board_shape"
+  | "timeline_shape"
+  | "item_shape"
+  | "table_shape"
+  | "menu_shape"
+  | "calendar_shape"
+  | "dashboard_shape"
+  | "thread_shape";
 
 /** What a client draws of a block of this vocabulary or the baseline. */
 export interface BlockProps {
@@ -297,6 +322,43 @@ function checkTable(page: Page): ShapeCode | null {
   return ok ? null : "table_shape";
 }
 
+const isBlock = (n: TreeNode, ...types: string[]): boolean => !!n.block && types.some((t) => sameType(n.block!.type, t));
+const holds = (n: TreeNode, ...types: string[]): boolean => n.children.every((c) => isBlock(c, ...types));
+
+function checkMenu(root: TreeNode): ShapeCode | null {
+  let sections = false;
+  for (const c of root.children) {
+    if (isBlock(c, T.switch, T.avatars)) {
+      if (sections) return "menu_shape";
+    } else if (isKind(c, T.part) || isKind(c, T.section)) {
+      sections = true;
+      if (!holds(c, T.menuitem, T.entry)) return "menu_shape";
+    } else {
+      return "menu_shape";
+    }
+  }
+  return null;
+}
+
+function checkCalendar(page: Page): ShapeCode | null {
+  if ((page.markup ?? []).length > 0) return "calendar_shape";
+  const anchor = decodeCalendarV1(page.props ?? {}).value.anchor;
+  if (anchor && (!DATE.test(anchor) || parseTime(anchor) === null)) return "calendar_shape";
+  return checkTimeline(page) ? "calendar_shape" : null;
+}
+
+function checkDashboard(root: TreeNode): ShapeCode | null {
+  const ok = root.children.every((c) => isKind(c, T.tile) && holds(c, T.metric, T.chart, T.row, T.entry));
+  return ok ? null : "dashboard_shape";
+}
+
+function checkThread(root: TreeNode): ShapeCode | null {
+  const ok = root.children.every(
+    (c) => isBlock(c, T.message, T.entry) || ((isKind(c, T.group) || isKind(c, T.section)) && holds(c, T.message, T.entry)),
+  );
+  return ok ? null : "thread_shape";
+}
+
 /**
  * Checks that the page has the shape its lens needs. Returns `"ok"` or the
  * first problem code. A page without a lens, or with a lens this vocabulary
@@ -315,6 +377,10 @@ export function checkLens(page: Page): string {
     [T.timeline]: () => checkTimeline(page),
     [T.item]: () => checkItem(page),
     [T.table]: () => checkTable(page),
+    [T.menu]: () => checkMenu(root),
+    [T.calendar]: () => checkCalendar(page),
+    [T.dashboard]: () => checkDashboard(root),
+    [T.thread]: () => checkThread(root),
   };
   return problems[canonical(page.lens ?? "")]?.() ?? CHECK_OK;
 }
