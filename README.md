@@ -1,12 +1,40 @@
 # halyard-components
 
 Halyard components is a vocabulary on top of the Halyard core protocol. It
-names the lenses a client can use to show a page (list, board, timeline,
-item and table), the block types, markup kinds and props each lens reads,
-and the shape a page must have before a client may use that lens. A page
-that fails the check still renders as the plain outline.
+names the lenses a client can use to show a page (board, timeline, item
+and table), the block types, markup kinds and props each lens reads, and
+the shape a page must have before a client may use that lens. A page
+without a lens, or one that fails the check, renders as the plain outline.
 
-The specification is in `spec/`.
+`spec/manifest.json` defines the types and their props. `spec/vocabulary.md`
+adds the rules a manifest cannot state.
+
+## Types, caps and fallbacks
+
+Type names carry a major version, such as `card@1`. Each client sends the
+types it draws as caps. The web and TUI clients build their caps from their
+registry of renderers. A type a client receives but does not draw shows
+its label and an "unsupported" mark.
+
+The demo server builds every page for the client's caps. A type outside the
+caps falls back to the Halyard baseline (`entry@1`, `section@1`,
+`related@1`), and a lens outside the caps falls back to the outline. Block
+ids stay the same. See `spec/vocabulary.md` section 7.
+
+## Generated code
+
+`go/vocab/vocab_gen.go` and `web/src/vocab.gen.ts` are generated from
+`spec/manifest.json` by the `halyard` tool in the core repository. After a
+change to the manifest, run:
+
+```bash
+cd go
+go generate ./vocab
+```
+
+`go test ./vocab` fails when the generated files are stale, or when
+`halyard diff` finds a change against `spec/manifest.released.json` that
+breaks readers.
 
 ## Layout
 
@@ -14,12 +42,12 @@ The specification is in `spec/`.
 | --------------------- | --------------------------------------------------------------- |
 | `spec/`               | The vocabulary specification.                                   |
 | `fixtures/`           | Example pages, one JSON file each, with the expected outline and lens check result. |
-| `go/vocab`            | Typed accessors for the vocabulary props and `CheckLens`.       |
+| `go/vocab`            | Generated types and decoders, prop views, `CheckLens`, the `span` optimistic kind. |
 | `go/tui`              | A reusable Bubble Tea client that renders every lens.           |
 | `go/demo`             | An in-memory ticket tracker served over Halyard.                |
 | `go/cmd/demo-server`  | Runs the demo server.                                           |
 | `go/cmd/demo-tui`     | Runs the terminal client against a server.                      |
-| `web/`                | `@sourcehaven/halyard-components`: Vue 3 lenses, `HalyardApp`, `checkLens`. |
+| `web/`                | `@sourcehaven/halyard-components`: Vue 3 lenses, `HalyardApp`, the renderer registry. |
 | `web/demo/`           | The web demo app.                                               |
 
 The Go module expects the Halyard core next to this repository, at
@@ -81,5 +109,7 @@ curl -X POST localhost:7710/chaos
 
 ```bash
 cd go
-go test -race ./...
+go vet ./... && go test -race ./...
+cd ../web
+npm run typecheck && npm test && npm run build
 ```

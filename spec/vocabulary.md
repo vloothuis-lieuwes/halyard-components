@@ -1,135 +1,99 @@
 # halyard-components vocabulary
 
-Version: 1.0-draft. Core: Halyard 1.0.
+Core: Halyard 2.0.
 
-This vocabulary names the lenses, block types, facets, markup kinds and link
-kinds that the `halyard-components` libraries draw. A page that uses it
-declares:
+This vocabulary names the lenses, block types, markup kinds and link kinds
+that the `halyard-components` libraries draw.
 
-```json
-"uses": [{"name": "halyard-components", "version": "1.0"}]
-```
+`manifest.json` defines every type and its props: the member types, which
+props are core and which are optional, and their defaults. The Go and
+TypeScript decoders and encoders are generated from it. This document does
+not repeat the props. It adds the rules a manifest cannot state: page
+shapes, meaning, drawing and fallbacks.
 
-Every rule here sits on top of the Halyard core. The core already says how
-any page degrades to the outline. This document adds how each component
-looks when a client does support it, and what a server must send so that it
-also reads well as an outline.
+`manifest.released.json` is the last released manifest. `halyard diff`
+compares the two and fails on a change that breaks readers (core manifest
+spec, section 5). Copy `manifest.json` over it on a release.
 
-**Rule of the outline.** Anything a user must see goes in the core props
-(`title`, `text`, `fields`). Facets add drawing, never information. For
-example, a bar's dates are in its `span` facet *and* in a `Dates` field.
+**Rule of the outline.** Anything a user must see goes in the label and in
+the props the outline draws (`text`, `fields`). Other props add drawing,
+never information. For example, a bar's dates are in its `span` prop *and*
+in a `Dates` field.
 
 ## 1. Lenses
 
 | Lens | Page shape | Drawn as |
 |---|---|---|
-| `list` | Any. | The outline, with tones, badges and actions. The default. |
-| `board` | Root children are `lane` markup (axis `column`), or `group` markup (axis `row`) whose children are lanes. Cards sit in lanes. | Columns of cards; groups as swimlane rows. |
-| `timeline` | `bar` blocks with a `span` facet, optionally inside `group` markup. | A time axis with bars, group summary bars and `depends` arrows. The client owns zoom and scrolling. |
-| `item` | `Page.subject` set. A `header` block first, then `section` markup. | A detail page: header, sections of fields and text, related lists. |
-| `table` | `row` blocks, optionally inside `group` markup. `Page.facets.columns` lists the columns. | A table with optional group headings. |
+| `board@1` | Root children are `lane@1` markup (axis `column`), or `group@1` markup (axis `row`) whose children are lanes. Blocks sit in lanes. | Columns of cards; groups as swimlane rows. |
+| `timeline@1` | `bar@1` blocks with a valid `span`, optionally inside `group@1` markup. | A time axis with bars, group summary bars and `depends@1` arrows. The client owns zoom and scrolling. |
+| `item@1` | `Page.subject` set. A `header@1` block first, then markup. | A detail page: header, sections of fields and text, related lists. |
+| `table@1` | `row@1` blocks, optionally inside `group@1` markup. `Page.props.columns` lists the columns. | A table with optional group headings. |
 
-A client that supports a lens MUST still render the outline when the page
-does not have that lens's shape. `CheckLens` (section 7) decides the shape.
+A page without a lens is drawn as the outline. A client that draws a lens
+MUST still draw the outline when the page does not have that lens's shape.
+`CheckLens` (section 6) decides the shape.
 
-## 2. Block types
+Every lens also draws the baseline types (core 17): `entry@1` wherever the
+lens takes a block, `section@1` wherever it takes markup, and `related@1`
+links. The shape check accepts them.
 
-| Type | Used in | Props beyond the core | Facets |
-|---|---|---|---|
-| `card` | board, list | `tone`, `badges` | `category` |
-| `bar` | timeline | `tone` | `span` (required) |
-| `row` | table, list | `tone` | none |
-| `header` | item | `tone`, `badges`, `key` | none |
-| `text` | item, list | `markdown` | none |
+## 2. Props
 
-- `tone`: `neutral` (default), `attention`, `active`, `waiting`, `done`.
-  Clients map tones to colours or symbols. An unknown tone is `neutral`.
-- `badges`: list of short strings, such as tags.
-- `key`: a short identifier shown next to the title, such as `TKT-12`.
-- `markdown`: Markdown source. A client that renders Markdown uses it in
-  place of `text`. Servers MUST also send `text` (plain) for the outline.
-  Clients MUST NOT render raw HTML from Markdown.
+- `tone`: `neutral` (default), `attention`, `active`, `waiting` or `done`.
+  Clients map tones to colours or symbols. An unknown tone reads as
+  `neutral`.
+- `key`: a short identifier shown next to the label, such as `TKT-12`.
+- `markdown` (`text@1`): Markdown source. A client that renders Markdown
+  uses it in place of `text`. Servers MUST also send `text` for the
+  outline. Clients MUST NOT render raw HTML from Markdown.
+- `category` (`card@1`): the value the card has on the axis the board's
+  lanes follow. Clients may use it to show where a card came from during
+  a drag.
+- `span` (`bar@1`, `group@1`): ISO 8601 dates or date-times. `end` is
+  inclusive for dates. `progress` is 0 to 1, or -1 when unknown. On a
+  group, `span` is the server's summary of the group. Clients MUST NOT
+  compute it from the bars on the page, because the page may not hold
+  every item the summary covers.
+- `columns` (`table@1` page props): each row's `fields` entry with the
+  matching `field` fills the cell.
+- `count` (`lane@1`, `group@1`): the items in the markup that the user may
+  see (core 15), or -1 when unknown. When it is larger than the number of
+  blocks in the markup, the client shows how many are not on the page
+  ("+12 more"). A `more` markup action, if present, loads them.
 
-## 3. Facets
+## 3. Drag
 
-### `category` (block)
-
-```json
-{"axis": "status", "value": "ready"}
-```
-
-The value this block has on the axis a board's lanes follow. Clients may use
-it to show where a card came from during a drag.
-
-### `span` (block facet, markup prop)
-
-On a block, `span` is in `facets`. Core markup has no facets, so on markup
-it is `props.span`.
-
-```json
-{"start": "2026-12-01", "end": "2026-12-05", "progress": 0.4}
-```
-
-ISO 8601 dates or date-times. `end` is inclusive for dates. `progress` is
-0 to 1. On `group` markup in a timeline, `span` is the server-computed
-summary of the group. Clients MUST NOT compute it from the bars on the page,
-because the page may not hold every item the summary covers.
-
-### `columns` (page, table lens)
-
-```json
-[{"field": "status", "label": "Status"}, {"field": "priority", "label": "Priority", "align": "end"}]
-```
-
-Each row's `props.fields` entry with the matching `field` fills the cell.
-
-### `drag` (action, `drag` gesture)
+A `drag` gesture action carries `props.drag`, a `drag` struct:
 
 ```json
 {"axis": "time", "mode": "move"}
 ```
 
-`mode` is `move`, `start` or `end`. A timeline client lets the user drag a
-bar and fills the form inputs `start` and `end` (ISO dates). It always sends
-both, including the end the gesture did not move. The non-gesture
-twin shows the same form.
+`mode` is `move`, `start` or `end`. A missing axis reads as `time` and a
+missing mode as `move`. An unknown mode means the client does not offer the
+drag. A timeline client lets the user drag a bar and fills the form inputs
+`start` and `end` (ISO dates). It always sends both, including the end the
+gesture did not move. The non-gesture twin shows the same form.
 
 A drag action and its twin SHOULD declare `"optimistic": "span"`, an
 optimistic kind this vocabulary adds to the core ones (core 6.7). On a
-submit, the client copies the subject block's `facets.span`, sets `start`
+submit, the client copies the subject block's `props.span`, sets `start`
 to `values.start` and `end` to `values.end` when each is a string, and
-keeps the other members (`progress`). The change does not apply, and the
-client waits for the outcome, when the subject block is missing, it has no
-`span` facet, `values` has neither `start` nor `end` as a string, or the
-result is not a valid span. Only the facet changes: the `Dates` field
-keeps its value until the outcome arrives.
+keeps `progress`. The change does not apply, and the client waits for the
+outcome, when the subject block is missing, it has no `span`, `values` has
+neither `start` nor `end` as a string, or the result is not a valid span.
+Only `span` changes: the `Dates` field keeps its value until the outcome
+arrives.
 
-## 4. Markup kinds
-
-| Kind | Lens | Props beyond `title` |
-|---|---|---|
-| `lane` | board | `count` (all items in the lane the user may see), `tone` |
-| `group` | board, timeline, table, list | `count`, `span`, `progress`, `tone` |
-| `section` | item, list | none |
-| `part` | item | none: a sub-heading inside a section |
-| `highlight` | any | `tone`: emphasis over its range |
-
-When `count` is larger than the number of blocks in the markup, the client
-shows how many are not on the page ("+12 more"). A `more` markup action, if
-present, loads them (typically by navigating to a page with a larger limit).
-
-`count` is computed by the server over what the user may see (core 15).
-
-## 5. Link kinds
+## 4. Link kinds
 
 | Kind | Meaning | Drawn |
 |---|---|---|
-| `depends` | `to` starts after `from` ends. | Timeline: an arrow from the end of `from` to the start of `to`. Elsewhere: listed with the selected block. |
-| `relates` | A plain relation. | Listed with the selected block. |
+| `depends@1` | `to` starts after `from` ends. | Timeline: an arrow from the end of `from` to the start of `to`. Elsewhere: listed with the selected block. |
 
-## 6. Action placement
+## 5. Action placement
 
-| Scope | Board | Timeline | Item | Table | List |
+| Scope | Board | Timeline | Item | Table | Outline |
 |---|---|---|---|---|---|
 | page | toolbar | toolbar | toolbar | toolbar | toolbar |
 | markup | lane or group header | group row | section heading | group heading | heading |
@@ -138,25 +102,49 @@ present, loads them (typically by navigating to a page with a larger limit).
 | gesture `drop` | drag a card to a lane | not used | not used | not used | not used |
 | gesture `drag` | not used | drag or resize a bar | not used | not used | not used |
 
-`weight: main` actions are emphasised; `decline` actions are styled as
+`weight: main` actions are emphasised. `decline` actions are styled as
 cancelling. Keyboard: `key` binds the action while its scope is selected.
 
-## 7. Lens shape check
+## 6. Lens shape check
 
 `CheckLens(page)` returns `ok` or the first problem:
 
 | Lens | Problem code | When |
 |---|---|---|
-| board | `board_shape` | A root child is not a lane or a group of lanes, or a lane holds markup. |
-| timeline | `timeline_shape` | A block is not a `bar` with a valid `span`. |
-| item | `item_shape` | No `subject`, or the first block is not a `header`. |
-| table | `table_shape` | No `facets.columns`, or a block is not a `row`. |
+| `board@1` | `board_shape` | A root child is not a lane or a group of lanes, or a lane holds markup. |
+| `timeline@1` | `timeline_shape` | A block is neither `entry@1` nor a `bar@1` with a valid `span`. |
+| `item@1` | `item_shape` | No `subject`, or the first block is neither `header@1` nor `entry@1`. |
+| `table@1` | `table_shape` | No `columns`, or a block is neither `row@1` nor `entry@1`. |
 
-For a page that fails core validation, `CheckLens` returns the core error
-code (core 12). On a problem the client renders the `list` lens and MAY log
+A page without a lens, or with a lens this vocabulary does not define,
+passes. For a page that fails core validation, `CheckLens` returns the core
+error code (core 12). On a problem the client draws the outline and MAY log
 the code.
+
+`EffectiveLens(page, renders)` is the lens a client draws: the page's lens
+when this vocabulary defines it, the client renders it and the shape check
+passes. Otherwise it is empty, and the client draws the outline.
+
+## 7. Caps and fallbacks
+
+A client sends the types it draws as caps (core 18.2). The web and TUI
+clients build their caps from their registry of renderers. A server MUST
+send only types in the caps or the baseline (core 18.3). For a client that
+lacks a type, the demo server falls back as follows:
+
+| Type | Fallback |
+|---|---|
+| A block type | `entry@1` with the same label, a `Key` field when there is a key, the original fields and the text. |
+| `lane@1`, `group@1`, `part@1` | `section@1` with the same label. |
+| `highlight@1` | Removed. Its children move to its parent. |
+| `depends@1` | `related@1` with the label `depends`. |
+| A lens | No lens, when the client lacks the lens or any type on the page. |
+
+Block ids, actions and the outline content stay the same. Action selectors
+that name a type the client lacks name the fallback instead.
 
 ## 8. Fixtures
 
-`fixtures/*.json` hold one page per lens with its expected `outline` and
-`check` result. Every client library in this repo runs them.
+`fixtures/*.json` hold one page per lens, an outline page and pages that
+fail the shape check, each with its expected `outline` and `check` result.
+Every client library in this repo runs them.
