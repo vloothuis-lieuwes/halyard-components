@@ -11,6 +11,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -251,5 +252,102 @@ func TestWorstCase(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestEditKeepsSelection checks that a changed page keeps the selection on
+// the same id, as an edit frame must (core 9.1).
+func TestEditKeepsSelection(t *testing.T) {
+	for _, lens := range []string{vocab.TypeBoardV1, vocab.TypeTableV1, vocab.TypeTimelineV1, vocab.TypeItemV1,
+		vocab.TypeMenuV1, vocab.TypeCalendarV1, vocab.TypeThreadV1} {
+		t.Run(lens, func(t *testing.T) {
+			p := worst(lens, 40)
+			h := newHarness(t, p)
+			h.view(120, 40)
+			k := "down"
+			if lens == vocab.TypeThreadV1 {
+				k = "up" // a thread starts at the end and follows it
+			}
+			h.v.Key(k)
+			h.v.Key(k)
+			want := h.v.Selected()
+			if want == "" {
+				t.Fatal("nothing selected")
+			}
+			// The server adds a block at the start and relabels the rest.
+			p2 := worst(lens, 41)
+			for i := range p2.Blocks {
+				p2.Blocks[i].Label += " (edited)"
+			}
+			h.set(p2)
+			h.view(120, 40)
+			if got := h.v.Selected(); got != want {
+				t.Fatalf("selection %q after the edit, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestMenuSwitchAndCurrent(t *testing.T) {
+	p := page(vocab.TypeMenuV1)
+	p.Blocks = []halyard.Block{
+		{ID: "sw", Type: vocab.TypeSwitchV1, Label: "Space", Props: halyard.Props{"selected": 0, "options": []any{
+			map[string]any{"label": "A", "path": "/s/a/dashboard"}, map[string]any{"label": "Evil", "path": "//evil.example"},
+			map[string]any{"label": "B", "path": "/s/b/dashboard"}}}},
+		{ID: "m1", Type: vocab.TypeMenuitemV1, Label: "Bugs", Props: halyard.Props{"badge": 5, "icon": "bug"}},
+		{ID: "m2", Type: vocab.TypeMenuitemV1, Label: "Board", Props: halyard.Props{"badge": -1, "current": "/s/a/kanban"}},
+	}
+	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Label: "Work", Start: "m1", End: "m2"}}
+	p.Actions = []halyard.Action{{ID: "go", Label: "Go", To: "/s/a/list/bugs", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "m1"}}}}
+	h := newHarness(t, p)
+	out := h.v.View(40, 20, tui.LensState{Focused: true, Current: "/s/a/kanban/x"})
+	if !strings.Contains(out, "Bugs") || !strings.Contains(out, "5") {
+		t.Fatalf("menu: %s", out)
+	}
+	if h.v.(*menuLens).current != "m2" {
+		t.Fatalf("current %q, want m2", h.v.(*menuLens).current)
+	}
+	h.v.View(40, 20, tui.LensState{Focused: true, Current: "/s/a/list/bugs"})
+	if h.v.(*menuLens).current != "m1" {
+		t.Fatalf("current %q, want m1 from its action", h.v.(*menuLens).current)
+	}
+	// The switch skips an option whose path breaks the path rules.
+	h.v.Select("sw")
+	h.v.Key("right")
+	if len(h.resets) != 1 || h.resets[0] != "/s/b/dashboard" {
+		t.Fatalf("resets %v", h.resets)
+	}
+}
+
+func TestItemTabsAndDownloads(t *testing.T) {
+	p := page(vocab.TypeItemV1)
+	p.Subject = "h"
+	p.Blocks = []halyard.Block{
+		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Ticket"},
+		{ID: "a", Type: vocab.TypeTextV1, Label: "A", Props: halyard.Props{"text": "alpha", "markdown": "**alpha** [doc](/d) ![img](https://x.example/i.png)"}},
+		{ID: "b", Type: vocab.TypeRowV1, Label: "Beta row"},
+		{ID: "f", Type: baseline.TypeEntryV1, Label: "file.txt"},
+	}
+	p.Markup = []halyard.Markup{
+		{ID: "t1", Kind: vocab.TypeTabV1, Label: "Text", Start: "a", End: "a"},
+		{ID: "t2", Kind: vocab.TypeTabV1, Label: "Related", Start: "b", End: "b", Props: halyard.Props{"count": 1}},
+	}
+	p.Links = []halyard.Link{{ID: "dl", Kind: vocab.TypeDownloadV1, From: "h", To: "f", Props: halyard.Props{"path": "/files/1", "name": "file.txt"}}}
+	h := newHarness(t, p)
+	out := h.view(100, 30)
+	if !strings.Contains(out, "alpha") || strings.Contains(out, "Beta row") {
+		t.Fatalf("first tab: %s", out)
+	}
+	if !strings.Contains(out, "<https://x.example/i.png>") || !strings.Contains(out, "[image: ") {
+		t.Fatalf("image not shown as a link: %s", out)
+	}
+	h.v.Key("right")
+	out = h.view(100, 30)
+	if strings.Contains(out, "alpha") || !strings.Contains(out, "Beta row") {
+		t.Fatalf("second tab: %s", out)
+	}
+	h.v.Key("G")
+	if ok, _ := h.v.(tui.LensActivator).Activate(); !ok || len(h.saved) != 1 || h.saved[0] != "/files/1 file.txt" {
+		t.Fatalf("saved %v", h.saved)
 	}
 }
