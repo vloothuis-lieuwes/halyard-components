@@ -11,12 +11,16 @@ import (
 	"strings"
 
 	halyard "github.com/sourcehaven-bv/halyard/go"
+	"github.com/sourcehaven-bv/halyard/go/baseline"
+	"github.com/sourcehaven-bv/halyard/go/manifest"
 	"github.com/sourcehaven-bv/halyard/go/server"
 
 	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )
 
-func (s *store) page(path string) (*halyard.Page, error) {
+// page builds the page at path for a client that renders caps. Types
+// outside caps are sent as their fallback (see degrade).
+func (s *store) page(path string, caps manifest.Caps) (*halyard.Page, error) {
 	u, err := url.Parse(path)
 	if err != nil {
 		return nil, server.ErrNotFound
@@ -39,6 +43,7 @@ func (s *store) page(path string) (*halyard.Page, error) {
 	default:
 		return nil, server.ErrNotFound
 	}
+	degrade(p, caps)
 	if err := halyard.Validate(p); err != nil {
 		return nil, fmt.Errorf("demo: built an invalid page %s: %w", path, err)
 	}
@@ -47,8 +52,7 @@ func (s *store) page(path string) (*halyard.Page, error) {
 }
 
 func newPage(path, title, lens string) *halyard.Page {
-	return &halyard.Page{Halyard: halyard.Version, Path: path, Title: title, Lens: lens,
-		Uses: []halyard.Use{{Name: vocab.Name, Version: vocab.Version}}, Classes: map[string]halyard.Class{}}
+	return &halyard.Page{Halyard: halyard.Version, Path: path, Title: title, Lens: lens, Classes: map[string]halyard.Class{}}
 }
 
 func position(p *halyard.Page) string {
@@ -83,12 +87,8 @@ func (c classes) id(cl halyard.Class) string {
 	return id
 }
 
-func field(key, label, value string) map[string]any {
-	f := map[string]any{"label": label, "value": value}
-	if key != "" {
-		f["field"] = key
-	}
-	return f
+func field(key, label, value string) baseline.Field {
+	return baseline.Field{Field: key, Label: label, Value: value}
 }
 
 func choices(values []string) []halyard.Choice {
@@ -133,7 +133,7 @@ func laneParts(id string) (group, status string, ok bool) {
 }
 
 func (s *store) board(path string, swim bool, limit int) *halyard.Page {
-	p := newPage(path, "Board", vocab.LensBoard)
+	p := newPage(path, "Board", vocab.TypeBoardV1)
 	cl := classes{}
 	root := &halyard.Node{}
 	groups := []string{""}
@@ -145,8 +145,7 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 	for _, g := range groups {
 		parent := root
 		if g != "" {
-			parent = markupNode(halyard.Markup{ID: "group:" + g, Kind: vocab.KindGroup, Axis: vocab.AxisRow,
-				Props: halyard.Props{"title": g}})
+			parent = markupNode(halyard.Markup{ID: "group:" + g, Kind: vocab.TypeGroupV1, Label: g, Axis: vocab.AxisRow})
 			root.Children = append(root.Children, parent)
 		}
 		total := 0
@@ -158,11 +157,12 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 				}
 			}
 			total += len(ts)
-			props := halyard.Props{"title": statusName[st], "count": len(ts)}
+			lp := vocab.LaneV1{Count: int64(len(ts)), Tone: vocab.ToneNeutral}
 			if st == "blocked" {
-				props["tone"] = vocab.ToneAttention
+				lp.Tone = vocab.ToneAttention
 			}
-			lane := markupNode(halyard.Markup{ID: laneID(g, st), Kind: vocab.KindLane, Axis: vocab.AxisColumn, Props: props})
+			lane := markupNode(halyard.Markup{ID: laneID(g, st), Kind: vocab.TypeLaneV1, Label: statusName[st],
+				Axis: vocab.AxisColumn, Props: lp.Encode()})
 			for i, t := range ts {
 				if limit > 0 && i >= limit {
 					truncated = true
@@ -173,7 +173,7 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 			parent.Children = append(parent.Children, lane)
 		}
 		if parent.Markup != nil {
-			parent.Markup.Props["count"] = total
+			parent.Markup.Props = vocab.GroupV1{Count: int64(total), Tone: vocab.ToneNeutral}.Encode()
 		}
 	}
 	finish(p, root)
@@ -187,15 +187,15 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 			Scope: halyard.Scope{Level: halyard.LevelPage}, Form: createForm()},
 		{ID: "swim", Label: swimLabel, Key: "w", To: swimTo, Scope: halyard.Scope{Level: halyard.LevelPage}},
 		{ID: "add", Label: "Add card", Help: "Create a ticket in this lane", Key: "a", Submit: true,
-			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.KindLane)}, Form: createForm()[:1]},
+			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeLaneV1)}, Form: createForm()[:1]},
 		{ID: "open", Label: "Open", Key: "o", To: "/item/{id}",
-			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCard)}},
+			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCardV1)}},
 		{ID: "move", Label: "Move", Help: "Move to another lane", Weight: "main", Key: "m", Submit: true,
 			Optimistic: "move", Touches: []string{"status"},
-			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrop, Target: sel("kind", vocab.KindLane)}},
-		fieldAction("priority", "Change priority", "p", "priority", sel("type", vocab.TypeCard), priorities),
+			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrop, Target: sel("kind", vocab.TypeLaneV1)}},
+		fieldAction("priority", "Change priority", "p", "priority", sel("type", vocab.TypeCardV1), priorities),
 		{ID: "wontdo", Label: "Won't do", Help: "Close without doing it", Weight: "decline", Key: "x", Submit: true,
-			Touches: []string{"status"}, Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCard)},
+			Touches: []string{"status"}, Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCardV1)},
 			Form: []halyard.Input{{Name: "note", Label: "Why not?", Type: "longtext", Required: true}}},
 	}
 	if truncated {
@@ -204,7 +204,7 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 			more = "/board?swim=priority"
 		}
 		p.Actions = append(p.Actions, halyard.Action{ID: "more", Label: "Show all", Key: "+", To: more,
-			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.KindLane)}})
+			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeLaneV1)}})
 	}
 	return p
 }
@@ -218,14 +218,14 @@ func (s *store) card(t *Ticket, group string, cl classes) halyard.Block {
 		c.Actions = []string{"wontdo"}
 		c.Edit = []string{"priority"}
 	}
-	return halyard.Block{ID: t.ID, Type: vocab.TypeCard, Class: cl.id(c), V: t.versions(),
-		Props: halyard.Props{"title": t.Title, "key": t.ID, "tone": tone(t), "badges": []string{t.Kind, t.Effort},
-			"fields": []any{field("priority", "Priority", t.Priority), field("", "Effort", t.Effort)}},
-		Facets: map[string]any{vocab.FacetCat: vocab.CategoryFacet{Axis: "status", Value: t.Status}}}
+	return halyard.Block{ID: t.ID, Type: vocab.TypeCardV1, Label: t.Title, Class: cl.id(c), V: t.versions(),
+		Props: vocab.CardV1{Key: t.ID, Tone: tone(t), Badges: []string{t.Kind, t.Effort},
+			Fields:   []baseline.Field{field("priority", "Priority", t.Priority), field("", "Effort", t.Effort)},
+			Category: &vocab.Category{Axis: "status", Value: t.Status}}.Encode()}
 }
 
 func (s *store) timeline(path string) *halyard.Page {
-	p := newPage(path, "Timeline", vocab.LensTimeline)
+	p := newPage(path, "Timeline", vocab.TypeTimelineV1)
 	cl := classes{}
 	plan := cl.id(halyard.Class{Actions: []string{"reschedule", "resize"}})
 	locked := cl.id(halyard.Class{})
@@ -242,8 +242,8 @@ func (s *store) timeline(path string) *halyard.Page {
 	for _, k := range order {
 		ts := byKind[k]
 		sort.SliceStable(ts, func(i, j int) bool { return ts[i].Start.Before(ts[j].Start) })
-		g := markupNode(halyard.Markup{ID: "group:" + k, Kind: vocab.KindGroup, Props: halyard.Props{"title": k, "count": len(ts)}})
-		sum := vocab.Span{Start: ts[0].Start, End: ts[0].End, DateOnly: true, HasProgress: true}
+		g := markupNode(halyard.Markup{ID: "group:" + k, Kind: vocab.TypeGroupV1, Label: k})
+		sum := vocab.Period{Start: ts[0].Start, End: ts[0].End, DateOnly: true, HasProgress: true}
 		var done, total float64
 		for _, t := range ts {
 			if t.Start.Before(sum.Start) {
@@ -259,18 +259,18 @@ func (s *store) timeline(path string) *halyard.Page {
 			if t.Status == "done" {
 				c = locked
 			}
-			g.Children = append(g.Children, blockNode(halyard.Block{ID: t.ID, Type: vocab.TypeBar, Class: c, V: t.versions(),
-				Props: halyard.Props{"title": t.Title, "key": t.ID, "tone": tone(t),
-					"fields": []any{field("", "Dates", dates(t)), field("", "Status", t.Status)}},
-				Facets: map[string]any{vocab.FacetSpan: vocab.Span{Start: t.Start, End: t.End, Progress: progress(t),
-					HasProgress: true, DateOnly: true}}}))
+			span := vocab.Period{Start: t.Start, End: t.End, Progress: progress(t), HasProgress: true, DateOnly: true}.Span()
+			g.Children = append(g.Children, blockNode(halyard.Block{ID: t.ID, Type: vocab.TypeBarV1, Label: t.Title,
+				Class: c, V: t.versions(),
+				Props: vocab.BarV1{Key: t.ID, Tone: tone(t), Span: span,
+					Fields: []baseline.Field{field("", "Dates", dates(t)), field("", "Status", t.Status)}}.Encode()}))
 			for _, d := range t.Deps {
-				p.Links = append(p.Links, halyard.Link{ID: d + ">" + t.ID, Kind: vocab.LinkDepends, From: d, To: t.ID})
+				p.Links = append(p.Links, halyard.Link{ID: d + ">" + t.ID, Kind: vocab.TypeDependsV1, From: d, To: t.ID})
 			}
 		}
 		sum.Progress = done / total
-		g.Markup.Props["span"] = sum
-		g.Markup.Props["progress"] = sum.Progress
+		gs := sum.Span()
+		g.Markup.Props = vocab.GroupV1{Count: int64(len(ts)), Tone: vocab.ToneNeutral, Span: &gs}.Encode()
 		root.Children = append(root.Children, g)
 	}
 	finish(p, root)
@@ -282,23 +282,24 @@ func (s *store) timeline(path string) *halyard.Page {
 	p.Actions = []halyard.Action{
 		{ID: "reschedule", Label: "Reschedule", Help: "Move the bar; dependants move with it", Weight: "main", Submit: true,
 			Optimistic: vocab.OptimisticSpan, Touches: []string{"start", "end"}, Form: dateForm,
-			Facets: map[string]any{vocab.FacetDrag: vocab.DragFacet{Axis: vocab.AxisTime, Mode: vocab.DragMove}},
-			Scope:  halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBar)}},
+			Props: halyard.Props{"drag": vocab.Drag{Axis: "time", Mode: vocab.DragModeMove}.Encode()},
+			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBarV1)}},
 		{ID: "resize", Label: "Change end", Submit: true, Optimistic: vocab.OptimisticSpan,
 			Touches: []string{"start", "end"}, Form: dateForm,
-			Facets: map[string]any{vocab.FacetDrag: vocab.DragFacet{Axis: vocab.AxisTime, Mode: vocab.DragEnd}},
-			Scope:  halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBar)}},
+			Props: halyard.Props{"drag": vocab.Drag{Axis: "time", Mode: vocab.DragModeEnd}.Encode()},
+			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBarV1)}},
 		{ID: "open", Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock}},
 	}
 	return p
 }
 
 func (s *store) table(path string) *halyard.Page {
-	p := newPage(path, "All tickets", vocab.LensTable)
-	p.Facets = map[string]any{vocab.FacetColumns: []vocab.Column{
-		{Field: "status", Label: "Status"}, {Field: "priority", Label: "Priority"},
-		{Field: "effort", Label: "Effort", Align: "end"}, {Field: "kind", Label: "Kind"},
-	}}
+	p := newPage(path, "All tickets", vocab.TypeTableV1)
+	start := vocab.ColumnAlignStart
+	p.Props = vocab.TableV1{Columns: []vocab.Column{
+		{Field: "status", Label: "Status", Align: start}, {Field: "priority", Label: "Priority", Align: start},
+		{Field: "effort", Label: "Effort", Align: vocab.ColumnAlignEnd}, {Field: "kind", Label: "Kind", Align: start},
+	}}.Encode()
 	cl := classes{}
 	root := &halyard.Node{}
 	for _, st := range statuses {
@@ -306,24 +307,25 @@ func (s *store) table(path string) *halyard.Page {
 		if len(ts) == 0 {
 			continue
 		}
-		g := markupNode(halyard.Markup{ID: "group:" + st, Kind: vocab.KindGroup,
-			Props: halyard.Props{"title": statusName[st], "count": len(ts)}})
+		g := markupNode(halyard.Markup{ID: "group:" + st, Kind: vocab.TypeGroupV1, Label: statusName[st],
+			Props: vocab.GroupV1{Count: int64(len(ts)), Tone: vocab.ToneNeutral}.Encode()})
 		for _, t := range ts {
 			c := halyard.Class{}
 			if t.Status != "done" {
 				c.Edit = []string{"priority", "effort"}
 			}
-			g.Children = append(g.Children, blockNode(halyard.Block{ID: t.ID, Type: vocab.TypeRow, Class: cl.id(c), V: t.versions(),
-				Props: halyard.Props{"title": t.Title, "key": t.ID, "tone": tone(t), "fields": []any{
+			g.Children = append(g.Children, blockNode(halyard.Block{ID: t.ID, Type: vocab.TypeRowV1, Label: t.Title,
+				Class: cl.id(c), V: t.versions(),
+				Props: vocab.RowV1{Key: t.ID, Tone: tone(t), Badges: []string{}, Fields: []baseline.Field{
 					field("status", "Status", t.Status), field("priority", "Priority", t.Priority),
-					field("effort", "Effort", t.Effort), field("kind", "Kind", t.Kind)}}}))
+					field("effort", "Effort", t.Effort), field("kind", "Kind", t.Kind)}}.Encode()}))
 		}
 		root.Children = append(root.Children, g)
 	}
 	finish(p, root)
 	p.Classes = cl
 	p.Actions = []halyard.Action{
-		{ID: "open", Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRow)}},
+		{ID: "open", Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRowV1)}},
 		fieldAction("priority", "Change priority", "p", "priority", nil, priorities),
 		fieldAction("effort", "Change effort", "e", "effort", nil, efforts),
 	}
@@ -331,7 +333,7 @@ func (s *store) table(path string) *halyard.Page {
 }
 
 func (s *store) item(path string, t *Ticket) *halyard.Page {
-	p := newPage(path, t.ID+" "+t.Title, vocab.LensItem)
+	p := newPage(path, t.ID+" "+t.Title, vocab.TypeItemV1)
 	p.Subject = t.ID
 	hc := halyard.Class{}
 	if t.Status != "done" {
@@ -341,25 +343,27 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 		hc.Actions = append(hc.Actions, "to:"+mv)
 	}
 	p.Classes["header"] = hc
+	p.Classes["related"] = halyard.Class{}
 	root := &halyard.Node{}
-	root.Children = append(root.Children, blockNode(halyard.Block{ID: "header", Type: vocab.TypeHeader, Class: "header", V: t.versions(),
-		Props: halyard.Props{"title": t.Title, "key": t.ID, "tone": tone(t), "badges": []string{t.Kind},
-			"fields": []any{field("status", "Status", statusName[t.Status]), field("priority", "Priority", t.Priority),
-				field("effort", "Effort", t.Effort), field("kind", "Kind", t.Kind), field("", "Planned", dates(t))}}}))
-	about := markupNode(halyard.Markup{ID: "sec:about", Kind: vocab.KindSection, Props: halyard.Props{"title": "About"}})
+	root.Children = append(root.Children, blockNode(halyard.Block{ID: "header", Type: vocab.TypeHeaderV1, Label: t.Title,
+		Class: "header", V: t.versions(),
+		Props: vocab.HeaderV1{Key: t.ID, Tone: tone(t), Badges: []string{t.Kind},
+			Fields: []baseline.Field{field("status", "Status", statusName[t.Status]), field("priority", "Priority", t.Priority),
+				field("effort", "Effort", t.Effort), field("kind", "Kind", t.Kind), field("", "Planned", dates(t))}}.Encode()}))
+	about := markupNode(halyard.Markup{ID: "sec:about", Kind: vocab.TypeSection, Label: "About"})
 	text := fmt.Sprintf("%s work of effort %s, planned %s.", t.Kind, t.Effort, dates(t))
-	about.Children = append(about.Children, blockNode(halyard.Block{ID: "desc", Type: vocab.TypeText,
-		Props: halyard.Props{"title": "Description", "text": text, "markdown": "*" + t.Kind + "* work of effort **" + t.Effort + "**."}}))
-	related := markupNode(halyard.Markup{ID: "sec:related", Kind: vocab.KindSection, Props: halyard.Props{"title": "Related"}})
-	deps := markupNode(halyard.Markup{ID: "part:deps", Kind: vocab.KindPart, Props: halyard.Props{"title": "Depends on"}})
+	about.Children = append(about.Children, blockNode(halyard.Block{ID: "desc", Type: vocab.TypeTextV1, Label: "Description",
+		Props: vocab.TextV1{Text: text, Markdown: "*" + t.Kind + "* work of effort **" + t.Effort + "**."}.Encode()}))
+	related := markupNode(halyard.Markup{ID: "sec:related", Kind: vocab.TypeSection, Label: "Related"})
+	deps := markupNode(halyard.Markup{ID: "part:deps", Kind: vocab.TypePartV1, Label: "Depends on"})
 	for _, d := range t.Deps {
 		if o := s.byID[d]; o != nil {
-			deps.Children = append(deps.Children, blockNode(relatedRow("dep:", o)))
+			deps.Children = append(deps.Children, blockNode(relatedRow(o)))
 		}
 	}
-	blocks := markupNode(halyard.Markup{ID: "part:blocks", Kind: vocab.KindPart, Props: halyard.Props{"title": "Blocks"}})
+	blocks := markupNode(halyard.Markup{ID: "part:blocks", Kind: vocab.TypePartV1, Label: "Blocks"})
 	for _, o := range s.dependants(t.ID) {
-		blocks.Children = append(blocks.Children, blockNode(relatedRow("blk:", o)))
+		blocks.Children = append(blocks.Children, blockNode(relatedRow(o)))
 	}
 	related.Children = append(related.Children, deps, blocks)
 	root.Children = append(root.Children, about, related)
@@ -388,8 +392,8 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 		halyard.Action{ID: "adddep", Label: "Add dependant", Help: "Create a ticket that waits for this one", Key: "a",
 			Submit: true, To: "/item/{subject}", Form: createForm(),
 			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "part:blocks"}}},
-		halyard.Action{ID: "open", Label: "Open", Key: "o", To: "/item/{props.key}",
-			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRow)}},
+		halyard.Action{ID: "open", Label: "Open", Key: "o", To: "/item/{id}",
+			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("class", "related")}},
 	)
 	return p
 }
@@ -404,8 +408,10 @@ func forward(t *Ticket) string {
 	return ""
 }
 
-func relatedRow(prefix string, o *Ticket) halyard.Block {
-	return halyard.Block{ID: prefix + o.ID, Type: vocab.TypeRow,
-		Props: halyard.Props{"title": o.Title, "key": o.ID, "tone": tone(o),
-			"fields": []any{field("", "Status", statusName[o.Status]), field("", "Planned", dates(o))}}}
+// relatedRow is a row for a ticket related to the item. Its id is the
+// ticket id: a ticket is never both a dependency and a dependant.
+func relatedRow(o *Ticket) halyard.Block {
+	return halyard.Block{ID: o.ID, Type: vocab.TypeRowV1, Label: o.Title, Class: "related",
+		Props: vocab.RowV1{Key: o.ID, Tone: tone(o), Badges: []string{},
+			Fields: []baseline.Field{field("", "Status", statusName[o.Status]), field("", "Planned", dates(o))}}.Encode()}
 }

@@ -11,12 +11,23 @@ import (
 
 	halyard "github.com/sourcehaven-bv/halyard/go"
 	"github.com/sourcehaven-bv/halyard/go/client"
+	"github.com/sourcehaven-bv/halyard/go/manifest"
 	"github.com/sourcehaven-bv/halyard/go/server"
 
 	"github.com/sourcehaven-bv/halyard-components/go/demo"
 	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )
 
+var fullCaps = func() manifest.Caps {
+	c, err := manifest.NewCaps(vocab.Names...)
+	if err != nil {
+		panic(err)
+	}
+	return c
+}()
+
+// start runs the demo and returns a client with every type of the
+// vocabulary in its caps.
 func start(t *testing.T) (*client.Client, *demo.Server, string) {
 	t.Helper()
 	s, err := demo.New(&server.Hub{}, 1)
@@ -33,6 +44,7 @@ func start(t *testing.T) (*client.Client, *demo.Server, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	c.SetCaps(fullCaps)
 	return c, s, srv.URL
 }
 
@@ -55,12 +67,12 @@ func TestNewRejectsNil(t *testing.T) {
 func TestPagesHaveTheirLensShape(t *testing.T) {
 	c, _, _ := start(t)
 	cases := []struct{ path, lens string }{
-		{"/board", vocab.LensBoard},
-		{"/board?swim=priority", vocab.LensBoard},
-		{"/board?limit=5", vocab.LensBoard},
-		{"/timeline", vocab.LensTimeline},
-		{"/table", vocab.LensTable},
-		{"/item/TKT-0K5YH", vocab.LensItem},
+		{"/board", vocab.TypeBoardV1},
+		{"/board?swim=priority", vocab.TypeBoardV1},
+		{"/board?limit=5", vocab.TypeBoardV1},
+		{"/timeline", vocab.TypeTimelineV1},
+		{"/table", vocab.TypeTableV1},
+		{"/item/TKT-0K5YH", vocab.TypeItemV1},
 	}
 	for _, tc := range cases {
 		t.Run(tc.path, func(t *testing.T) {
@@ -71,7 +83,7 @@ func TestPagesHaveTheirLensShape(t *testing.T) {
 			if err := halyard.Validate(p); err != nil {
 				t.Fatal(err)
 			}
-			if lens, code := vocab.EffectiveLens(p); lens != tc.lens {
+			if lens, code := vocab.EffectiveLens(p, nil); lens != tc.lens {
 				t.Fatalf("lens %q (%s)", lens, code)
 			}
 			if _, err := halyard.Outline(p); err != nil {
@@ -92,8 +104,8 @@ func TestBoardLimitCounts(t *testing.T) {
 	}
 	r, _ := halyard.NewResolver(p)
 	for _, n := range r.Root().Children {
-		cnt, _ := vocab.Count(n.Markup.Props)
-		if len(n.Children) > 5 || cnt < len(n.Children) {
+		cnt := vocab.DecodeMarkup(n.Markup).Count
+		if len(n.Children) > 5 || cnt < int64(len(n.Children)) {
 			t.Errorf("%s: %d cards, count %d", n.Markup.ID, len(n.Children), cnt)
 		}
 	}
@@ -248,8 +260,8 @@ func TestRescheduleCascades(t *testing.T) {
 	if from == nil {
 		t.Fatal("no open dependency pair")
 	}
-	fs, _ := vocab.BlockSpan(from)
-	ts, _ := vocab.BlockSpan(to)
+	fs, _ := vocab.BlockPeriod(from)
+	ts, _ := vocab.BlockPeriod(to)
 	shift := ts.Start.Sub(fs.Start) + 24*time.Hour
 	out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "reschedule", Subject: from.ID,
 		Values:        map[string]any{"start": fs.Start.Add(shift).Format(time.DateOnly), "end": fs.End.Add(shift).Format(time.DateOnly)},
@@ -261,8 +273,8 @@ func TestRescheduleCascades(t *testing.T) {
 	nr, _ := halyard.NewResolver(np)
 	nf, _ := nr.Root().Find(from.ID)
 	nt, _ := nr.Root().Find(to.ID)
-	a, _ := vocab.BlockSpan(nf.Block)
-	b, _ := vocab.BlockSpan(nt.Block)
+	a, _ := vocab.BlockPeriod(nf.Block)
+	b, _ := vocab.BlockPeriod(nt.Block)
 	if !b.Start.After(a.End) {
 		t.Errorf("dependant %s starts %s, before %s ends %s", to.ID, b.Start, from.ID, a.End)
 	}
@@ -309,7 +321,7 @@ func TestAddDependantOpensNewItem(t *testing.T) {
 		t.Fatalf("%v %+v", err, out)
 	}
 	np, err := c.Page(cx, out.To)
-	if err != nil || np.Blocks[0].Props.Title() != "Follow-up" {
+	if err != nil || np.Blocks[0].Name() != "Follow-up" {
 		t.Fatalf("%v %+v", err, np)
 	}
 }
@@ -355,8 +367,94 @@ func TestTimelineDragIsOptimisticSpan(t *testing.T) {
 			t.Fatalf("%s not applied to %s", a.ID, bar)
 		}
 		i := slices.IndexFunc(out.Blocks, func(b halyard.Block) bool { return b.ID == bar })
-		if sp, _ := vocab.BlockSpan(&out.Blocks[i]); sp.End.Format(time.DateOnly) != "2027-01-08" {
+		if sp, _ := vocab.BlockPeriod(&out.Blocks[i]); sp.End.Format(time.DateOnly) != "2027-01-08" {
 			t.Errorf("%s span %+v", a.ID, sp)
 		}
+	}
+}
+
+func blockIDs(p *halyard.Page) []string {
+	ids := make([]string, len(p.Blocks))
+	for i, b := range p.Blocks {
+		ids[i] = b.ID
+	}
+	slices.Sort(ids)
+	return ids
+}
+
+// TestBaselineCapsKeepBlockIDs maps each page for a client that renders
+// only the baseline and for one that renders the whole vocabulary. The
+// block ids must match, so a submit means the same under either.
+func TestBaselineCapsKeepBlockIDs(t *testing.T) {
+	full, _, base := start(t)
+	plain, err := client.New(base, http.DefaultClient, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/board", "/board?swim=priority", "/timeline", "/table", "/item/TKT-0K5YH", "/item/TKT-0IGI4V"} {
+		t.Run(path, func(t *testing.T) {
+			fp, err := full.Page(ctx(t), path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			bp, err := plain.Page(ctx(t), path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(blockIDs(fp), blockIDs(bp)) {
+				t.Errorf("block ids differ\nfull: %v\nbaseline: %v", blockIDs(fp), blockIDs(bp))
+			}
+			if bp.Lens != "" || bp.Props != nil {
+				t.Errorf("baseline page has lens %q", bp.Lens)
+			}
+			for _, b := range bp.Blocks {
+				if b.Type != vocab.TypeEntry {
+					t.Errorf("block %s is %s", b.ID, b.Type)
+				}
+			}
+			for _, m := range bp.Markup {
+				if m.Kind != vocab.TypeSection {
+					t.Errorf("markup %s is %s", m.ID, m.Kind)
+				}
+			}
+			out, err := halyard.Outline(bp)
+			if err != nil || strings.Contains(out, "!") {
+				t.Errorf("outline has unsupported types or failed: %v\n%s", err, out)
+			}
+		})
+	}
+}
+
+func TestBaselineSubmitStillApplies(t *testing.T) {
+	_, _, base := start(t)
+	c, err := client.New(base, http.DefaultClient, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cx := ctx(t)
+	p, err := c.Page(cx, "/item/TKT-0IGI4V")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, _ := halyard.NewResolver(p)
+	acts := r.FieldActions("header", "priority")
+	if len(acts) != 1 {
+		t.Fatalf("field actions %v", acts)
+	}
+	out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Position: p.Position, Action: acts[0].ID, Subject: "header",
+		Field: "priority", Values: map[string]any{"value": "low"}, Preconditions: r.Preconditions(acts[0], "header")})
+	if err != nil || out.Outcome != halyard.Stored {
+		t.Fatalf("%v %+v", err, out)
+	}
+	rel := slices.IndexFunc(p.Blocks, func(b halyard.Block) bool { return b.Class == "related" })
+	if rel < 0 {
+		t.Fatal("no related entry")
+	}
+	open := slices.IndexFunc(r.BlockActions(p.Blocks[rel].ID), func(a *halyard.Action) bool { return a.ID == "open" })
+	if open < 0 {
+		t.Fatal("related entry has no open action")
+	}
+	if to, ok := r.Fill(r.BlockActions(p.Blocks[rel].ID)[open], p.Blocks[rel].ID, ""); !ok || to != "/item/"+p.Blocks[rel].ID {
+		t.Errorf("open goes to %q", to)
 	}
 }

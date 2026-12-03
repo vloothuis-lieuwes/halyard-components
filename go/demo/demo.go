@@ -12,7 +12,10 @@ import (
 	"sync"
 
 	halyard "github.com/sourcehaven-bv/halyard/go"
+	"github.com/sourcehaven-bv/halyard/go/manifest"
 	"github.com/sourcehaven-bv/halyard/go/server"
+
+	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )
 
 // Server is the demo's server.Provider. Every method is safe for concurrent
@@ -48,19 +51,19 @@ func (s *Server) Shell(context.Context) (*halyard.Shell, error) {
 	}}, nil
 }
 
-// Page builds the page at path.
-func (s *Server) Page(_ context.Context, path string) (*halyard.Page, error) {
+// Page builds the page at path for a client that renders caps.
+func (s *Server) Page(_ context.Context, path string, caps manifest.Caps) (*halyard.Page, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.st.page(path)
+	return s.st.page(path, caps)
 }
 
-// Submit re-checks the action against the current page with server.Check,
-// compares preconditions, and applies it.
-func (s *Server) Submit(_ context.Context, sub *halyard.Submit) (*halyard.Outcome, error) {
+// Submit re-checks the action with server.Check against the page as built
+// for caps, compares preconditions, and applies it.
+func (s *Server) Submit(_ context.Context, sub *halyard.Submit, caps manifest.Caps) (*halyard.Outcome, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	p, err := s.st.page(sub.Path)
+	p, err := s.st.page(sub.Path, caps)
 	if errors.Is(err, server.ErrNotFound) {
 		return refused(refuse(halyard.CodeNotFound, sub.Subject, "", "The page is gone.")), nil
 	}
@@ -124,7 +127,7 @@ func Handler(s *Server) (http.Handler, error) {
 	if s == nil {
 		return nil, errors.New("demo: nil server")
 	}
-	h, err := server.Handler(s, server.Options{Hub: s.hub})
+	h, err := server.Handler(s, server.Options{Hub: s.hub, Catalog: vocab.Catalog, Validate: true})
 	if err != nil {
 		return nil, err
 	}

@@ -64,6 +64,9 @@ func (s *store) apply(a *halyard.Action, t *Ticket, sub *halyard.Submit) (*resul
 		return &result{}, nil
 	case a.ID == "create" || a.ID == "add":
 		g, st, ok := laneParts(sub.Subject)
+		if !ok && a.ID == "add" {
+			return nil, refuse(halyard.CodeInvalid, sub.Subject, "", "Not a lane.")
+		}
 		if !ok {
 			st = "backlog"
 		}
