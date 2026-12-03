@@ -20,6 +20,54 @@ func CheckLens(p *halyard.Page) (ok bool, code string) {
 		}
 		return false, halyard.CodeInvalid
 	}
+	if tabs := rootTabs(root); tabs != nil && isLens(p.Lens) {
+		return checkTabs(p, tabs)
+	}
+	return checkShape(p, root)
+}
+
+// rootTabs returns the root's children when every one is tab@1 markup,
+// and nil otherwise (section 1, tabbed pages).
+func rootTabs(root *halyard.Node) []*halyard.Node {
+	if len(root.Children) == 0 {
+		return nil
+	}
+	for _, c := range root.Children {
+		if !isKind(c, TypeTabV1) {
+			return nil
+		}
+	}
+	return root.Children
+}
+
+// isLens reports whether name is a lens this vocabulary defines.
+func isLens(name string) bool {
+	switch manifest.Canonical(name) {
+	case TypeBoardV1, TypeTimelineV1, TypeItemV1, TypeTableV1, TypeMenuV1, TypeCalendarV1, TypeDashboardV1, TypeThreadV1:
+		return true
+	}
+	return false
+}
+
+// checkTabs applies the lens check to each tab's children as if they were
+// the whole page. Tabs do not nest: a tab@1 root inside a tab is checked
+// as ordinary markup by the lens.
+func checkTabs(p *halyard.Page, tabs []*halyard.Node) (bool, string) {
+	for _, t := range tabs {
+		sub := *p
+		sub.Blocks, sub.Markup = halyard.Flatten(&halyard.Node{Children: t.Children})
+		root, err := halyard.Tree(&sub)
+		if err != nil {
+			return false, halyard.CodeInvalid
+		}
+		if ok, code := checkShape(&sub, root); !ok {
+			return false, code
+		}
+	}
+	return true, CheckOK
+}
+
+func checkShape(p *halyard.Page, root *halyard.Node) (bool, string) {
 	var problem string
 	switch manifest.Canonical(p.Lens) {
 	case TypeBoardV1:

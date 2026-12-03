@@ -93,6 +93,35 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"fieldcolor": {
+			"doc": "A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.",
+			"members": {
+				"color": {
+					"type": "enum",
+					"default": "gray",
+					"values": [
+						"gray",
+						"red",
+						"orange",
+						"amber",
+						"yellow",
+						"green",
+						"teal",
+						"blue",
+						"indigo",
+						"violet",
+						"purple",
+						"pink"
+					],
+					"doc": "A named palette colour. Clients map names to their own palette."
+				},
+				"field": {
+					"type": "string",
+					"role": "core",
+					"doc": "The key of the field (halyard.field field) whose value it colours."
+				}
+			}
+		},
 		"hunk": {
 			"doc": "One piece of a diff, computed by the server.",
 			"members": {
@@ -272,6 +301,11 @@ const manifestJSON = `{
 		"bar@1": {
 			"doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
 			"props": {
+				"fieldColors": {
+					"type": "list<fieldcolor>",
+					"default": [],
+					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+				},
 				"fields": {
 					"type": "list<halyard.field>",
 					"default": [],
@@ -317,6 +351,11 @@ const manifestJSON = `{
 				"category": {
 					"type": "category",
 					"doc": "Where the card sits on the board's lane axis."
+				},
+				"fieldColors": {
+					"type": "list<fieldcolor>",
+					"default": [],
+					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
 				},
 				"fields": {
 					"type": "list<halyard.field>",
@@ -424,6 +463,11 @@ const manifestJSON = `{
 					"type": "list<string>",
 					"default": [],
 					"doc": "Short tags."
+				},
+				"fieldColors": {
+					"type": "list<fieldcolor>",
+					"default": [],
+					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
 				},
 				"fields": {
 					"type": "list<halyard.field>",
@@ -604,6 +648,11 @@ const manifestJSON = `{
 					"type": "list<string>",
 					"default": [],
 					"doc": "Short tags."
+				},
+				"fieldColors": {
+					"type": "list<fieldcolor>",
+					"default": [],
+					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
 				},
 				"fields": {
 					"type": "list<halyard.field>",
@@ -1145,6 +1194,48 @@ func (v Edge) Encode() map[string]any {
 	return m
 }
 
+// Fieldcolor is struct fieldcolor. A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.
+type Fieldcolor struct {
+	// A named palette colour. Clients map names to their own palette.
+	Color string `json:"color"`
+	// The key of the field (halyard.field field) whose value it colours.
+	Field string `json:"field"`
+}
+
+// Enum values of Fieldcolor.
+const (
+	FieldcolorColorGray   = "gray"
+	FieldcolorColorRed    = "red"
+	FieldcolorColorOrange = "orange"
+	FieldcolorColorAmber  = "amber"
+	FieldcolorColorYellow = "yellow"
+	FieldcolorColorGreen  = "green"
+	FieldcolorColorTeal   = "teal"
+	FieldcolorColorBlue   = "blue"
+	FieldcolorColorIndigo = "indigo"
+	FieldcolorColorViolet = "violet"
+	FieldcolorColorPurple = "purple"
+	FieldcolorColorPink   = "pink"
+)
+
+// FieldcolorFromValue converts a decoded fieldcolor.
+func FieldcolorFromValue(v any) Fieldcolor {
+	m := manifest.Object(v)
+	return Fieldcolor{
+		Color: manifest.String(m["color"]),
+		Field: manifest.String(m["field"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Fieldcolor) Encode() map[string]any {
+	m := map[string]any{
+		"color": v.Color,
+		"field": v.Field,
+	}
+	return m
+}
+
 // Hunk is struct hunk. One piece of a diff, computed by the server.
 type Hunk struct {
 	// equal: unchanged text, insert: new text, delete: removed text.
@@ -1428,6 +1519,8 @@ func (v AvatarsV1) Encode() map[string]any {
 
 // BarV1 holds the props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field.
 type BarV1 struct {
+	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
+	FieldColors []Fieldcolor `json:"fieldColors"`
 	// Labelled values. Servers repeat the dates here.
 	Fields []baseline.Field `json:"fields"`
 	// A short identifier shown next to the label.
@@ -1459,22 +1552,24 @@ func DecodeBarV1(props map[string]any) (v BarV1, problems []manifest.Problem, ok
 func barV1FromValue(v any) BarV1 {
 	m := manifest.Object(v)
 	return BarV1{
-		Fields: manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:    manifest.String(m["key"]),
-		Span:   SpanFromValue(m["span"]),
-		Text:   manifest.String(m["text"]),
-		Tone:   manifest.String(m["tone"]),
+		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
+		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
+		Key:         manifest.String(m["key"]),
+		Span:        SpanFromValue(m["span"]),
+		Text:        manifest.String(m["text"]),
+		Tone:        manifest.String(m["tone"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v BarV1) Encode() map[string]any {
 	m := map[string]any{
-		"fields": manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":    v.Key,
-		"span":   v.Span.Encode(),
-		"text":   v.Text,
-		"tone":   v.Tone,
+		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
+		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"key":         v.Key,
+		"span":        v.Span.Encode(),
+		"text":        v.Text,
+		"tone":        v.Tone,
 	}
 	return m
 }
@@ -1485,6 +1580,8 @@ type CardV1 struct {
 	Badges []string `json:"badges"`
 	// Where the card sits on the board's lane axis.
 	Category *Category `json:"category,omitempty"`
+	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
+	FieldColors []Fieldcolor `json:"fieldColors"`
 	// Labelled values, in display order.
 	Fields []baseline.Field `json:"fields"`
 	// A short identifier shown next to the label, such as TKT-12.
@@ -1514,23 +1611,25 @@ func DecodeCardV1(props map[string]any) (v CardV1, problems []manifest.Problem, 
 func cardV1FromValue(v any) CardV1 {
 	m := manifest.Object(v)
 	return CardV1{
-		Badges:   manifest.List(m["badges"], manifest.String),
-		Category: manifest.Optional(m["category"], CategoryFromValue),
-		Fields:   manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:      manifest.String(m["key"]),
-		Text:     manifest.String(m["text"]),
-		Tone:     manifest.String(m["tone"]),
+		Badges:      manifest.List(m["badges"], manifest.String),
+		Category:    manifest.Optional(m["category"], CategoryFromValue),
+		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
+		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
+		Key:         manifest.String(m["key"]),
+		Text:        manifest.String(m["text"]),
+		Tone:        manifest.String(m["tone"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v CardV1) Encode() map[string]any {
 	m := map[string]any{
-		"badges": manifest.ListValue(v.Badges, manifest.Self[string]),
-		"fields": manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":    v.Key,
-		"text":   v.Text,
-		"tone":   v.Tone,
+		"badges":      manifest.ListValue(v.Badges, manifest.Self[string]),
+		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
+		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"key":         v.Key,
+		"text":        v.Text,
+		"tone":        v.Tone,
 	}
 	if v.Category != nil {
 		m["category"] = v.Category.Encode()
@@ -1664,6 +1763,8 @@ func (v FlowV1) Encode() map[string]any {
 type HeaderV1 struct {
 	// Short tags.
 	Badges []string `json:"badges"`
+	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
+	FieldColors []Fieldcolor `json:"fieldColors"`
 	// Labelled values, in display order.
 	Fields []baseline.Field `json:"fields"`
 	// A short identifier shown next to the label.
@@ -1693,22 +1794,24 @@ func DecodeHeaderV1(props map[string]any) (v HeaderV1, problems []manifest.Probl
 func headerV1FromValue(v any) HeaderV1 {
 	m := manifest.Object(v)
 	return HeaderV1{
-		Badges: manifest.List(m["badges"], manifest.String),
-		Fields: manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:    manifest.String(m["key"]),
-		Text:   manifest.String(m["text"]),
-		Tone:   manifest.String(m["tone"]),
+		Badges:      manifest.List(m["badges"], manifest.String),
+		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
+		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
+		Key:         manifest.String(m["key"]),
+		Text:        manifest.String(m["text"]),
+		Tone:        manifest.String(m["tone"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v HeaderV1) Encode() map[string]any {
 	m := map[string]any{
-		"badges": manifest.ListValue(v.Badges, manifest.Self[string]),
-		"fields": manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":    v.Key,
-		"text":   v.Text,
-		"tone":   v.Tone,
+		"badges":      manifest.ListValue(v.Badges, manifest.Self[string]),
+		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
+		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"key":         v.Key,
+		"text":        v.Text,
+		"tone":        v.Tone,
 	}
 	return m
 }
@@ -1925,6 +2028,8 @@ func (v MetricV1) Encode() map[string]any {
 type RowV1 struct {
 	// Short tags.
 	Badges []string `json:"badges"`
+	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
+	FieldColors []Fieldcolor `json:"fieldColors"`
 	// Labelled values. A table fills its cells from them.
 	Fields []baseline.Field `json:"fields"`
 	// A short identifier shown next to the label.
@@ -1954,22 +2059,24 @@ func DecodeRowV1(props map[string]any) (v RowV1, problems []manifest.Problem, ok
 func rowV1FromValue(v any) RowV1 {
 	m := manifest.Object(v)
 	return RowV1{
-		Badges: manifest.List(m["badges"], manifest.String),
-		Fields: manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:    manifest.String(m["key"]),
-		Text:   manifest.String(m["text"]),
-		Tone:   manifest.String(m["tone"]),
+		Badges:      manifest.List(m["badges"], manifest.String),
+		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
+		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
+		Key:         manifest.String(m["key"]),
+		Text:        manifest.String(m["text"]),
+		Tone:        manifest.String(m["tone"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v RowV1) Encode() map[string]any {
 	m := map[string]any{
-		"badges": manifest.ListValue(v.Badges, manifest.Self[string]),
-		"fields": manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":    v.Key,
-		"text":   v.Text,
-		"tone":   v.Tone,
+		"badges":      manifest.ListValue(v.Badges, manifest.Self[string]),
+		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
+		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"key":         v.Key,
+		"text":        v.Text,
+		"tone":        v.Tone,
 	}
 	return m
 }

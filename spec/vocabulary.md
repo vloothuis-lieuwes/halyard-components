@@ -33,6 +33,15 @@ in a `Dates` field.
 | `dashboard@1` | Root children are `tile@1` markup. Tiles hold `metric@1`, `chart@1` and `row@1` blocks. | A grid of cards (section 11.3). |
 | `thread@1` | `message@1` blocks, oldest first, optionally inside `group@1` markup, such as one group per day. Groups hold blocks only. | A conversation, oldest message at the top (section 11.4). |
 
+**Tabbed pages.** In every lens of this vocabulary, a page whose root
+children are all `tab@1` markup is a tabbed page. The client draws a tab
+bar from the tabs and draws the open tab's children with the page's lens,
+as if they were the whole page. The shape check applies to each tab's
+children in the same way. Tabs do not nest: a `tab@1` root inside a tab
+is ordinary markup for the lens. A closed tab may be empty markup; the
+server fills it when the user opens it (for example through a navigation
+action with `intent: replace`).
+
 A page without a lens is drawn as the outline. A client that draws a lens
 MUST still draw the outline when the page does not have that lens's shape.
 `CheckLens` (section 6) decides the shape.
@@ -47,6 +56,10 @@ headings, so `section@1` does not stand in for them.
 - `tone`: `neutral` (default), `attention`, `active`, `waiting` or `done`.
   Clients map tones to colours or symbols. An unknown tone reads as
   `neutral`.
+- `fieldColors` (`card@1`, `row@1`, `header@1`, `bar@1`): a named
+  palette colour per field key. A client draws that field's value as a
+  coloured tag. Presentation only: the value is in `fields`, and a client
+  may ignore the colour. Unknown names read as `gray`.
 - `key`: a short identifier shown next to the label, such as `TKT-12`.
 - `markdown` (`text@1`, `message@1`): Markdown source. A client that
   renders Markdown uses it in place of `text`. Servers MUST also send
