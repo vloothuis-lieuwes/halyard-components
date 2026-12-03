@@ -2,6 +2,7 @@ package tuilens
 
 import (
 	"slices"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
@@ -14,11 +15,22 @@ type base struct {
 	env tui.LensEnv
 	p   *tui.LensPage
 	raw *halyard.Resolver // built from p.Raw, for paths only
+	// rawLabels and rawBlocks index p.Raw per change.
+	rawLabels map[string]string
+	rawBlocks map[string]*halyard.Block
 }
 
 func (b *base) setPage(p *tui.LensPage) {
 	b.p = p
 	b.raw, _ = halyard.NewResolver(p.Raw)
+	b.rawLabels = make(map[string]string, len(p.Raw.Markup))
+	for i := range p.Raw.Markup {
+		b.rawLabels[p.Raw.Markup[i].ID] = p.Raw.Markup[i].Label
+	}
+	b.rawBlocks = make(map[string]*halyard.Block, len(p.Raw.Blocks))
+	for i := range p.Raw.Blocks {
+		b.rawBlocks[p.Raw.Blocks[i].ID] = &p.Raw.Blocks[i]
+	}
 }
 
 func (b *base) page() *halyard.Page { return b.p.Page }
@@ -59,15 +71,12 @@ func (b *base) navPath(id string) string {
 	return to
 }
 
+// rawLabel returns the label markup id has on the raw page: empty when the
+// server sent none.
+func (b *base) rawLabel(id string) string { return b.rawLabels[id] }
+
 // rawBlock returns block id as the server sent it.
-func (b *base) rawBlock(id string) *halyard.Block {
-	for i := range b.p.Raw.Blocks {
-		if b.p.Raw.Blocks[i].ID == id {
-			return &b.p.Raw.Blocks[i]
-		}
-	}
-	return nil
-}
+func (b *base) rawBlock(id string) *halyard.Block { return b.rawBlocks[id] }
 
 func isKind(n *halyard.Node, kind string) bool {
 	return n.Markup != nil && manifest.SameType(n.Markup.Kind, kind)
@@ -116,7 +125,7 @@ func blockLines(r *tui.Renderers, blk *halyard.Block, w int, sel, marked bool, i
 func (b *base) markupItem(m *halyard.Markup, depth int, indent string) item {
 	r := b.env.Renderers
 	return item{id: m.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
-		s := one(r.DrawMarkup(m, w-2-len(indent), depth))
+		s := strings.ReplaceAll(r.DrawMarkup(m, w-2-len(indent), depth), "\n", " ")
 		g := "  "
 		if sel {
 			g = tui.Styles.Marker.Render("▌ ")
@@ -147,6 +156,7 @@ func (v *listLens) SetPage(p *tui.LensPage) {
 
 func (v *listLens) View(width, height int, st tui.LensState) string {
 	v.height = height
+	v.l.hideSel = !st.Focused
 	var lines []string
 	if v.head != nil {
 		lines = v.head(width)

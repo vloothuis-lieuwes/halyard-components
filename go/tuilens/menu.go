@@ -40,9 +40,11 @@ func (v *menuLens) rows() []item {
 			items = append(items, blank())
 		}
 		m := c.Markup
-		items = append(items, item{draw: func(w int, _, _ bool) []string {
-			return []string{" " + stDim.Render(cut(strings.ToUpper(m.Name()), w-1))}
-		}})
+		if v.rawLabel(m.ID) != "" {
+			items = append(items, item{draw: func(w int, _, _ bool) []string {
+				return []string{" " + stDim.Render(cut(strings.ToUpper(m.Name()), w-1))}
+			}})
+		}
 		for _, b := range c.Children {
 			if b.Block != nil {
 				items = append(items, v.entry(b.Block))

@@ -185,7 +185,7 @@ func (t *timeline) axis(width int) []string {
 			days[i] = '|'
 		}
 	}
-	zoom := fmt.Sprintf("%d day(s)/cell  +/- zoom  [/] pan", t.perCell)
+	zoom := fmt.Sprintf("%dd/cell · +/- · [ ]", t.perCell)
 	return []string{
 		fit(stDim.Render(zoom), labelW) + " " + stDim.Render(string(months)),
 		strings.Repeat(" ", labelW) + " " + stDim.Render(string(days)),

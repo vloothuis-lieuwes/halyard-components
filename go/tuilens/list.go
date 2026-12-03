@@ -27,6 +27,8 @@ type list struct {
 	cache map[cacheKey][]string
 	// follow keeps the end in view when the list grows (threads, logs).
 	follow bool
+	// hideSel draws no selection, while the pane is not focused.
+	hideSel bool
 }
 
 // set replaces the rows, keeping the selection on the same id.
@@ -125,7 +127,7 @@ func (l *list) key(k string, page int) bool {
 }
 
 func (l *list) lines(i, width int, marked map[string]bool) []string {
-	k := cacheKey{i, width, i == l.cur, marked[l.items[i].id]}
+	k := cacheKey{i, width, i == l.cur && !l.hideSel, marked[l.items[i].id]}
 	if out, ok := l.cache[k]; ok {
 		return out
 	}

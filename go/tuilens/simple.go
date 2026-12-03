@@ -87,7 +87,7 @@ func newDashboard(env tui.LensEnv) tui.LensView {
 func (b *base) tileItem(m *halyard.Markup) item {
 	r := b.env.Renderers
 	return item{id: m.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
-		title := one(r.DrawMarkup(m, w-4, 0))
+		title := strings.ReplaceAll(r.DrawMarkup(m, w-4, 0), "\n", " ")
 		rule := strings.Repeat("─", max(0, w-4-len([]rune(m.Name()))))
 		g := "  "
 		if sel {

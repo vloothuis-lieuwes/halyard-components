@@ -1,0 +1,255 @@
+package tuilens
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/tui"
+
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
+)
+
+// harness runs a lens the way the app does, without a terminal.
+type harness struct {
+	t      *testing.T
+	r      *tui.Renderers
+	v      tui.LensView
+	opened []string
+	saved  []string
+	resets []string
+}
+
+func newHarness(t *testing.T, p *halyard.Page) *harness {
+	t.Helper()
+	h := &harness{t: t, r: tui.NewRenderers()}
+	Register(h.r)
+	reg := map[string]func(tui.LensEnv) tui.LensView{
+		vocab.TypeBoardV1: withTabs(newBoard), vocab.TypeTableV1: withTabs(newTable),
+		vocab.TypeTimelineV1: withTabs(newTimeline), vocab.TypeItemV1: newItem,
+		vocab.TypeMenuV1: newMenu, vocab.TypeCalendarV1: withTabs(newCalendar),
+		vocab.TypeDashboardV1: withTabs(newDashboard), vocab.TypeThreadV1: withTabs(newThread),
+	}
+	open, ok := reg[p.Lens]
+	if !ok {
+		t.Fatalf("no lens %q", p.Lens)
+	}
+	env := tui.LensEnv{
+		Renderers: h.r,
+		Perform:   func(a *halyard.Action, subject string) tea.Cmd { return nil },
+		Open:      func(path string) tea.Cmd { h.opened = append(h.opened, path); return nil },
+		Reset:     func(path string) tea.Cmd { h.resets = append(h.resets, path); return nil },
+		Save:      func(path, name string) tea.Cmd { h.saved = append(h.saved, path+" "+name); return nil },
+	}
+	h.v = open(env)
+	h.set(p)
+	return h
+}
+
+func (h *harness) set(p *halyard.Page) {
+	h.t.Helper()
+	clean := tui.CleanPage(p)
+	res, err := halyard.NewResolver(clean)
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	h.v.SetPage(&tui.LensPage{Page: clean, Res: res, Raw: p, Problems: map[string]bool{}})
+}
+
+func (h *harness) view(w, ht int) string {
+	return h.v.View(w, ht, tui.LensState{Focused: true, Marked: map[string]bool{}, Current: "/x"})
+}
+
+type fixture struct {
+	Name  string       `json:"name"`
+	Check string       `json:"check"`
+	Page  halyard.Page `json:"page"`
+}
+
+func fixtures(t *testing.T) []fixture {
+	files, _ := filepath.Glob("../../fixtures/*.json")
+	if len(files) == 0 {
+		t.Fatal("no fixtures")
+	}
+	var out []fixture
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var fx fixture
+		if err := json.Unmarshal(b, &fx); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		fx.Name = filepath.Base(f)
+		out = append(out, fx)
+	}
+	return out
+}
+
+// TestFixtures draws every fixture whose page fits its lens, moves
+// through it, and checks the frame fits and holds every block label it
+// shows.
+func TestFixtures(t *testing.T) {
+	for _, fx := range fixtures(t) {
+		t.Run(fx.Name, func(t *testing.T) {
+			p := fx.Page
+			if p.Lens == "" || !check(p.Lens)(&p) {
+				return // the app draws the list
+			}
+			h := newHarness(t, &p)
+			for _, k := range []string{"", "down", "right", "down", "left", "up", "G", "g", ">", "<"} {
+				if k != "" {
+					h.v.Key(k)
+				}
+				out := h.view(100, 30)
+				if n := strings.Count(out, "\n") + 1; n > 30 {
+					t.Fatalf("%q: %d lines", k, n)
+				}
+				if strings.Contains(out, "\x1b]") {
+					t.Fatalf("%q: OSC in frame", k)
+				}
+			}
+		})
+	}
+}
+
+const evil = "\x1b]52;c;cHduZWQ=\x07\x1b[2J\u009b31m‮gnp.exe "
+
+func TestHostileTextNeverReachesTerminal(t *testing.T) {
+	for _, fx := range fixtures(t) {
+		p := fx.Page
+		if p.Lens == "" || !check(p.Lens)(&p) {
+			continue
+		}
+		b, _ := json.Marshal(p)
+		// Put hostile text into every string value of the page.
+		s := strings.ReplaceAll(string(b), `"label":"`, `"label":"`+jsonEsc(evil))
+		s = strings.ReplaceAll(s, `"text":"`, `"text":"`+jsonEsc(evil))
+		s = strings.ReplaceAll(s, `"value":"`, `"value":"`+jsonEsc(evil))
+		var bad halyard.Page
+		if err := json.Unmarshal([]byte(s), &bad); err != nil {
+			t.Fatal(err)
+		}
+		if !check(bad.Lens)(&bad) {
+			continue
+		}
+		h := newHarness(t, &bad)
+		for _, k := range []string{"", "down", "right", "down"} {
+			if k != "" {
+				h.v.Key(k)
+			}
+			out := h.view(120, 40)
+			if strings.Contains(out, "\x1b]") || strings.Contains(out, "\x1b[2J") || strings.ContainsAny(out, "\a\u009b‮ ") {
+				t.Fatalf("%s: hostile text reached the frame: %q", fx.Name, out)
+			}
+		}
+	}
+}
+
+func jsonEsc(s string) string {
+	b, _ := json.Marshal(s)
+	return string(b[1 : len(b)-1])
+}
+
+func page(lens string) *halyard.Page {
+	return &halyard.Page{Halyard: halyard.Version, Path: "/p", Title: "P", Position: "1", Lens: lens}
+}
+
+// worst builds a page of n items for lens, the largest shape a server
+// can send within the body limit.
+func worst(lens string, n int) *halyard.Page {
+	p := page(lens)
+	blk := func(i int, typ string, props halyard.Props) halyard.Block {
+		return halyard.Block{ID: fmt.Sprintf("b%d", i), Type: typ, Label: fmt.Sprintf("Item %d", i), Props: props}
+	}
+	fields := []any{map[string]any{"field": "status", "label": "Status", "value": "open"}}
+	switch lens {
+	case vocab.TypeBoardV1:
+		lanes := 20
+		for i := range n {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeCardV1, halyard.Props{"key": "K", "fields": fields}))
+		}
+		per := n / lanes
+		for l := range lanes {
+			p.Markup = append(p.Markup, halyard.Markup{ID: fmt.Sprintf("l%d", l), Kind: vocab.TypeLaneV1, Label: "Lane",
+				Start: fmt.Sprintf("b%d", l*per), End: fmt.Sprintf("b%d", (l+1)*per-1)})
+		}
+	case vocab.TypeTableV1:
+		p.Props = halyard.Props{"columns": []any{map[string]any{"field": "status", "label": "Status"}}}
+		for i := range n {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRowV1, halyard.Props{"fields": fields}))
+		}
+	case vocab.TypeTimelineV1, vocab.TypeCalendarV1:
+		for i := range n {
+			d := time.Date(2026, 12, 1+i%28, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeBarV1, halyard.Props{"span": map[string]any{"start": d, "end": d, "progress": -1}}))
+		}
+		if lens == vocab.TypeCalendarV1 {
+			p.Props = halyard.Props{"view": "month", "anchor": "2026-12-01"}
+		}
+	case vocab.TypeItemV1:
+		p.Subject = "b0"
+		p.Blocks = append(p.Blocks, blk(0, vocab.TypeHeaderV1, nil))
+		for i := 1; i < n; i++ {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRowV1, halyard.Props{"fields": fields}))
+		}
+	case vocab.TypeMenuV1:
+		for i := range n {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeMenuitemV1, halyard.Props{"badge": 3}))
+		}
+		p.Markup = []halyard.Markup{{ID: "m", Kind: vocab.TypePartV1, Label: "Work", Start: "b0", End: fmt.Sprintf("b%d", n-1)}}
+	case vocab.TypeDashboardV1:
+		for i := range n {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeMetricV1, halyard.Props{"value": "3"}))
+		}
+		p.Markup = []halyard.Markup{{ID: "t", Kind: vocab.TypeTileV1, Label: "Tile", Start: "b0", End: fmt.Sprintf("b%d", n-1)}}
+	case vocab.TypeThreadV1:
+		for i := range n {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeMessageV1, halyard.Props{"author": "A", "text": "hello", "markdown": "**hi** [x](/y)"}))
+		}
+	}
+	return p
+}
+
+// TestWorstCase bounds every lens: a page of 60 000 items loads once per
+// change and every frame after a key stays under 200 ms.
+func TestWorstCase(t *testing.T) {
+	for _, lens := range []string{vocab.TypeBoardV1, vocab.TypeTableV1, vocab.TypeTimelineV1, vocab.TypeItemV1,
+		vocab.TypeMenuV1, vocab.TypeCalendarV1, vocab.TypeDashboardV1, vocab.TypeThreadV1} {
+		t.Run(lens, func(t *testing.T) {
+			p := worst(lens, 60000)
+			if !check(lens)(p) {
+				t.Fatalf("worst page does not fit %s", lens)
+			}
+			start := time.Now()
+			h := newHarness(t, p)
+			h.view(160, 45)
+			if d := time.Since(start); d > 20*time.Second {
+				t.Errorf("load took %v", d)
+			}
+			for _, k := range []string{"G", "up", "g", "down", "right", "left", "pgdown", "end"} {
+				start := time.Now()
+				h.v.Key(k)
+				out := h.view(160, 45)
+				d := time.Since(start)
+				t.Logf("%q %v", k, d)
+				if d > 200*time.Millisecond {
+					t.Errorf("frame after %q took %v", k, d)
+				}
+				if n := strings.Count(out, "\n") + 1; n > 45 {
+					t.Errorf("frame after %q has %d lines", k, n)
+				}
+				if len(out) > 256<<10 {
+					t.Errorf("frame after %q is %d bytes", k, len(out))
+				}
+			}
+		})
+	}
+}

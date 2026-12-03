@@ -45,9 +45,10 @@ func (t *table) rows() []item {
 				continue
 			}
 			blk := c.Block
-			fs := rowFields(blk)
+			// Widths come from the first rows; other rows decode when drawn.
 			if measured < 300 {
 				measured++
+				fs := rowFields(blk)
 				for i, col := range t.cols {
 					if v := fieldValue(fs, col.Field); v != "" {
 						t.widths[i] = max(t.widths[i], min(40, lipgloss.Width(one(v))))
@@ -55,7 +56,7 @@ func (t *table) rows() []item {
 				}
 			}
 			items = append(items, item{id: blk.ID, selectable: true, draw: func(w int, sel, marked bool) []string {
-				return []string{t.line(blk, fs, w, sel, marked)}
+				return []string{t.line(blk, rowFields(blk), w, sel, marked)}
 			}})
 		}
 	}

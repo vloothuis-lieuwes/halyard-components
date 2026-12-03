@@ -26,6 +26,7 @@ func main() {
 	server := flag.String("server", "http://127.0.0.1:8106/api/halyard", "base URL of the Halyard binding")
 	insecure := flag.Bool("insecure", false, "allow plain http to a host that is not loopback")
 	logPath := flag.String("log", "", "write type names of unsupported types to this file")
+	start := flag.String("open", "", "page path to open first, instead of the home page")
 	flag.Parse()
 
 	r := tui.NewRenderers()
@@ -53,6 +54,7 @@ func main() {
 		Renderers: r,
 		Insecure:  *insecure,
 		HTTP:      hc,
+		Start:     *start,
 	})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "rela-tui:", err)
