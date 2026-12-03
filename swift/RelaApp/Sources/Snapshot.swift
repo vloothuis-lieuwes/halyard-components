@@ -10,6 +10,8 @@ enum Snapshot {
         let env = ProcessInfo.processInfo.environment
         guard let path = env["HALYARD_SNAPSHOT"] else { return }
         let delay = Double(env["HALYARD_SNAPSHOT_DELAY"] ?? "") ?? 8
+        // Light, as the SPA screenshots are.
+        DispatchQueue.main.async { NSApp?.appearance = NSAppearance(named: .aqua) }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             guard let window = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }),
                 let view = window.contentView?.superview ?? window.contentView,
