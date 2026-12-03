@@ -20,9 +20,23 @@ import { HalyardClient } from "@sourcehaven/halyard";
 import { caps, HalyardApp } from "@sourcehaven/halyard-components";
 import "@sourcehaven/halyard-components/style.css";
 
-const client = new HalyardClient({ base: "https://example.test/halyard", token, caps: caps() });
-createApp(HalyardApp, { client }).mount("#app");
+const client = new HalyardClient({ base: "https://example.test/halyard", token, caps: clientCaps() });
+const files = fileTransport(base, fetch, (f, signal) => client.upload(f, f.name, signal));
+createApp(HalyardApp, { client, files }).mount("#app");
 ```
+
+`HalyardApp` draws the layout of rela's SPA: the side page (core 10.2) as
+the left sidebar, the top screen of the navigation stack (core 10.1) with
+its title, page actions and query forms as a filter bar, then the lens.
+It has a light, dark or system theme, a command palette (cmd-K), a
+shortcuts list (`?`), a progress bar for loads slower than 250 ms and
+"Saving…" labels for saves slower than 500 ms. A hidden browser tab closes
+its streams and fetches both pages again when shown. `files` handles
+`file` inputs and `download@1` links; `asset` resolves Markdown images.
+`clientCaps()` adds the core caps (`edit@1`, `nav@1`, `side@1`, `many@1`,
+`upload@1`) to the vocabulary caps. The colours come from rela's SPA tokens
+(`src/styles/tokens.css`). `demo/fixtures.html` shows every fixture in the
+app without a server.
 
 `HalyardApp` loads the shell, shows its navigation, opens the page in
 `location.hash` (or the shell's home), and keeps it live with a
