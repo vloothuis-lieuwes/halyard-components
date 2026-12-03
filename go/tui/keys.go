@@ -58,7 +58,7 @@ func (m *Model) key(msg tea.KeyMsg) tea.Cmd {
 		m.openMenu()
 		return nil
 	case " ":
-		if m.lens == vocab.LensBoard && m.block(m.focus) != nil {
+		if m.lens == vocab.TypeBoardV1 && m.block(m.focus) != nil {
 			m.startPick()
 			return nil
 		}
@@ -68,7 +68,7 @@ func (m *Model) key(msg tea.KeyMsg) tea.Cmd {
 	if e, ok := m.entryForKey(k); ok && !slices.Contains(reserved, k) {
 		return m.run(e)
 	}
-	if m.lens == vocab.LensTimeline {
+	if m.lens == vocab.TypeTimelineV1 {
 		if cmd, ok := m.dragKey(k); ok {
 			return cmd
 		}

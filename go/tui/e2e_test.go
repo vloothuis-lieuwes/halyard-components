@@ -29,6 +29,7 @@ func demoClient(t *testing.T) *client.Client {
 	if err != nil {
 		t.Fatal(err)
 	}
+	c.SetCaps(Caps())
 	return c
 }
 

@@ -30,7 +30,7 @@ func TestBoardKeyboardDropRollsBackOnRefusal(t *testing.T) {
 			{Code: halyard.CodeStale, Subject: s.Subject, Path: "/fields/status", Detail: "Changed by someone else."}}}
 	}
 	m := load(t, f, "/board")
-	if m.lens != vocab.LensBoard || m.focus != "T-1" {
+	if m.lens != vocab.TypeBoardV1 || m.focus != "T-1" {
 		t.Fatalf("lens %s focus %s", m.lens, m.focus)
 	}
 	press(m, " ")
@@ -117,7 +117,7 @@ func TestFrames(t *testing.T) {
 	f := newFake(fixture(t, "board"))
 	m := load(t, f, "/board")
 	nb := m.confirmed.Blocks[1]
-	nb.Props = halyard.Props{"title": "Renamed"}
+	nb.Label = "Renamed"
 	drain(m, func() tea.Msg {
 		return frameMsg{m.gen, &halyard.Frame{Position: "p8", Base: m.confirmed.Position, Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}}
 	})
@@ -132,7 +132,7 @@ func TestFrames(t *testing.T) {
 	if n := len(f.fetched); n != 2 || m.title("T-2") != "Write docs" {
 		t.Fatalf("reload: %d fetches, title %s", n, m.title("T-2"))
 	}
-	ghost := halyard.Block{ID: "nope", Type: "card"}
+	ghost := halyard.Block{ID: "nope", Type: "card@1"}
 	drain(m, func() tea.Msg {
 		return frameMsg{m.gen, &halyard.Frame{Position: "p10", Base: m.confirmed.Position, Patch: &halyard.Patch{Blocks: []halyard.Block{ghost}}}}
 	})
@@ -155,7 +155,7 @@ func TestFrameKeepsPendingMove(t *testing.T) {
 		t.Fatalf("in %s", laneOf(m, "T-1"))
 	}
 	nb := m.confirmed.Blocks[1]
-	nb.Props = halyard.Props{"title": "Other change"}
+	nb.Label = "Other change"
 	drain(m, func() tea.Msg {
 		return frameMsg{m.gen, &halyard.Frame{Position: "p8", Base: m.confirmed.Position, Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}}
 	})
@@ -171,7 +171,7 @@ func TestStreamDeliversFrames(t *testing.T) {
 	m.live = true
 	cmd := m.startStream()
 	nb := m.confirmed.Blocks[0]
-	nb.Props = halyard.Props{"title": "From the stream"}
+	nb.Label = "From the stream"
 	f.frames <- &halyard.Frame{Position: "p8", Base: m.confirmed.Position, Patch: &halyard.Patch{Blocks: []halyard.Block{nb}}}
 	done := make(chan tea.Msg, 1)
 	go func() { done <- cmd() }()
@@ -196,7 +196,7 @@ func TestNavigationAndHistory(t *testing.T) {
 	f := newFake(fixture(t, "board"), item)
 	m := load(t, f, "/board")
 	typeKeys(m, "enter")
-	if m.view.Path != "/item/T-1" || m.lens != vocab.LensItem {
+	if m.view.Path != "/item/T-1" || m.lens != vocab.TypeItemV1 {
 		t.Fatalf("enter did not open the card: %s %s", m.view.Path, m.lens)
 	}
 	typeKeys(m, "backspace")
@@ -272,7 +272,7 @@ func TestTimelineDragKeys(t *testing.T) {
 		t.Fatalf("focus %s", m.focus)
 	}
 	cmd := press(m, ">")
-	if sp, _ := vocab.BlockSpan(m.block("B-2")); sp.Start.Format(time.DateOnly) != "2026-12-05" {
+	if sp, _ := vocab.BlockPeriod(m.block("B-2")); sp.Start.Format(time.DateOnly) != "2026-12-05" {
 		t.Fatalf("drag overlay %+v", sp)
 	}
 	if press(m, ">") != nil {
@@ -284,7 +284,7 @@ func TestTimelineDragKeys(t *testing.T) {
 		s.Preconditions["start"] != "v1" {
 		t.Errorf("submit %+v", s)
 	}
-	if sp, _ := vocab.BlockSpan(m.block("B-2")); len(m.pending) != 0 || len(m.problems) != 1 ||
+	if sp, _ := vocab.BlockPeriod(m.block("B-2")); len(m.pending) != 0 || len(m.problems) != 1 ||
 		sp.Start.Format(time.DateOnly) != "2026-12-04" {
 		t.Errorf("refused drag not undone: %v %v %v", m.pending, sp, m.problems)
 	}
@@ -324,25 +324,25 @@ func TestItemFieldProblemShownNextToField(t *testing.T) {
 
 func TestShapeFallbackAndForcedList(t *testing.T) {
 	m := load(t, newFake(fixture(t, "board-card-at-root")), "/board")
-	if m.lens != vocab.LensList || !strings.Contains(m.View(), "board_shape") {
+	if m.lens != "" || !strings.Contains(m.View(), "board_shape") {
 		t.Errorf("lens %s", m.lens)
 	}
 	m = load(t, newFake(fixture(t, "board")), "/board")
 	typeKeys(m, "L")
-	if m.lens != vocab.LensList {
+	if m.lens != "" {
 		t.Error("L did not force the list")
 	}
 	typeKeys(m, "L")
-	if m.lens != vocab.LensBoard {
+	if m.lens != vocab.TypeBoardV1 {
 		t.Error("L did not toggle back")
 	}
 }
 
 func TestNewerMajorRendersOutline(t *testing.T) {
 	p := fixture(t, "board")
-	p.Halyard = "2.0"
+	p.Halyard = "3.0"
 	m := load(t, newFake(p), "/board")
-	if m.lens != vocab.LensList || !strings.Contains(m.View(), "newer") {
+	if m.lens != "" || !strings.Contains(m.View(), "newer") {
 		t.Error("newer page not shown as outline")
 	}
 }
@@ -369,7 +369,7 @@ func TestLoadError(t *testing.T) {
 
 func TestRendersEveryFixture(t *testing.T) {
 	cases := []struct{ name, want string }{
-		{"list", "Welcome"}, {"board", "Fix login"}, {"board-swimlanes", "High"},
+		{"outline", "Welcome"}, {"outline", "unsupported highlight@1"}, {"board", "Fix login"}, {"board-swimlanes", "High"},
 		{"timeline", "Write guide"}, {"item", "Depends on"}, {"table", "Effort"},
 	}
 	for _, tc := range cases {
@@ -404,12 +404,12 @@ func TestCloseStopsStreams(t *testing.T) {
 }
 
 func TestSanitizeStripsControlCharacters(t *testing.T) {
-	p := &halyard.Page{Title: "a\x1b[2Jb\x07c\u009bd", Blocks: []halyard.Block{{ID: "x", Props: halyard.Props{"title": "t\x1b]0;pwn\x07", "fields": []any{map[string]any{"label": "l\x1b", "value": "v\nw"}}}}}}
+	p := &halyard.Page{Title: "a\x1b[2Jb\x07c\u009bd", Blocks: []halyard.Block{{ID: "x", Type: "entry@1", Label: "t\x1b]0;pwn\x07", Props: halyard.Props{"fields": []any{map[string]any{"label": "l\x1b", "value": "v\nw"}}}}}}
 	sanitize(p)
-	if p.Title != "a[2Jbcd" || p.Blocks[0].Props.Title() != "t]0;pwn" {
-		t.Fatalf("not sanitized: %q %q", p.Title, p.Blocks[0].Props.Title())
+	if p.Title != "a[2Jbcd" || p.Blocks[0].Label != "t]0;pwn" {
+		t.Fatalf("not sanitized: %q %q", p.Title, p.Blocks[0].Label)
 	}
-	if f := p.Blocks[0].Props.Fields()[0]; f.Label != "l" || f.Value != "v w" {
+	if f := vocab.DecodeBlock(&p.Blocks[0]).Fields; len(f) != 1 || (f[0].Label != "l" || f[0].Value != "v w") {
 		t.Fatalf("fields not sanitized: %+v", f)
 	}
 }
@@ -528,5 +528,17 @@ func TestPendingSubmitsStackInOrder(t *testing.T) {
 	drain(m, first)
 	if len(m.pending) != 0 || len(f.fetched) != 2 {
 		t.Errorf("stored without frame: pending %d, fetches %d", len(m.pending), len(f.fetched))
+	}
+}
+
+func TestCapsListTheRegistry(t *testing.T) {
+	c := Caps()
+	for _, name := range []string{"board@1", "card@1", "entry@1", "section@1", "depends@1"} {
+		if !c.Has(name) {
+			t.Errorf("caps lack %s", name)
+		}
+	}
+	if c.Has("highlight@1") {
+		t.Error("caps claim highlight@1, which the TUI does not draw")
 	}
 }

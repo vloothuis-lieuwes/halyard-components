@@ -5,6 +5,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 	halyard "github.com/sourcehaven-bv/halyard/go"
+	"github.com/sourcehaven-bv/halyard/go/manifest"
 
 	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )
@@ -19,7 +20,7 @@ func (m *Model) viewItem() ([]string, int) {
 			focus = len(lines)
 		}
 		switch {
-		case c.Block != nil && c.Block.Type == vocab.TypeHeader:
+		case c.Block != nil && manifest.SameType(c.Block.Type, vocab.TypeHeaderV1):
 			lines = append(lines, m.headerLines(c.Block)...)
 		case c.Block != nil:
 			lines = append(lines, m.itemBlockLines(c.Block, "")...)
@@ -32,8 +33,8 @@ func (m *Model) viewItem() ([]string, int) {
 
 func (m *Model) headerLines(b *halyard.Block) []string {
 	sel := b.ID == m.focus
-	t := toneDot(b.Props) + " " + stBold.Render(strings.TrimSpace(vocab.Key(b.Props)+"  "+b.Props.Title()))
-	if bs := vocab.Badges(b.Props); len(bs) > 0 {
+	t := toneDot(props(b).Tone) + " " + stBold.Render(strings.TrimSpace(props(b).Key+"  "+blockLabel(b)))
+	if bs := props(b).Badges; len(bs) > 0 {
 		t += stDim.Render("  [" + strings.Join(bs, "] [") + "]")
 	}
 	if m.isPending(b.ID) {
@@ -60,10 +61,10 @@ func (m *Model) headerLines(b *halyard.Block) []string {
 
 func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) []string {
 	id := nodeID(n)
-	title := orID(n.Markup.Props.Title(), id)
+	title := markupLabel(n.Markup)
 	var head string
-	if n.Markup.Kind == vocab.KindPart {
-		head = ind + "── " + title + countText(n.Markup.Props, -1)
+	if manifest.SameType(n.Markup.Kind, vocab.TypePartV1) {
+		head = ind + "── " + title + countText(n.Markup, -1)
 	} else {
 		head = ind + "━━ " + strings.ToUpper(title) + " " + strings.Repeat("━", max(m.width-ansi.StringWidth(ind+title)-5, 0))
 	}
@@ -85,7 +86,7 @@ func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) 
 		}
 		lines = append(lines, m.itemBlockLines(c.Block, ind+"  ")...)
 	}
-	if n.Markup.Kind != vocab.KindPart {
+	if !manifest.SameType(n.Markup.Kind, vocab.TypePartV1) {
 		lines = append(lines, "")
 	}
 	return lines
@@ -93,13 +94,13 @@ func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) 
 
 func (m *Model) itemBlockLines(b *halyard.Block, ind string) []string {
 	sel := b.ID == m.focus
-	if b.Type == vocab.TypeText {
+	if manifest.SameType(b.Type, vocab.TypeTextV1) {
 		out := []string{}
-		if t := b.Props.Title(); t != "" {
+		if t := blockLabel(b); t != "" {
 			out = append(out, highlight(ind+stBold.Render(t), sel, m.width))
 			sel = false
 		}
-		for _, l := range wrap(b.Props.Text(), m.width-len(ind)-2) {
+		for _, l := range wrap(props(b).Text, m.width-len(ind)-2) {
 			out = append(out, highlight(ind+l, sel, m.width))
 			sel = false
 		}
@@ -107,7 +108,7 @@ func (m *Model) itemBlockLines(b *halyard.Block, ind string) []string {
 	}
 	line := ind + m.blockTitleLine(b)
 	var vals []string
-	for _, f := range b.Props.Fields() {
+	for _, f := range props(b).Fields {
 		if f.Value != "" {
 			vals = append(vals, f.Label+": "+f.Value)
 		}
@@ -115,7 +116,13 @@ func (m *Model) itemBlockLines(b *halyard.Block, ind string) []string {
 	if len(vals) > 0 {
 		line += stDim.Render("  · " + strings.Join(vals, " · "))
 	}
-	return []string{highlight(line, sel, m.width)}
+	out := []string{highlight(line, sel, m.width)}
+	for _, l := range wrap(props(b).Text, m.width-len(ind)-6) {
+		if l != "" {
+			out = append(out, ind+"    "+stDim.Render(l))
+		}
+	}
+	return out
 }
 
 func wrap(s string, w int) []string {

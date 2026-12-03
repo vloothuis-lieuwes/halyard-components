@@ -50,7 +50,7 @@ func (m *Model) markup(id string) *halyard.Markup {
 
 func (m *Model) fieldLabel(id, field string) string {
 	if b := m.block(id); b != nil {
-		for _, f := range b.Props.Fields() {
+		for _, f := range props(b).Fields {
 			if f.Field == field {
 				return f.Label
 			}
@@ -61,7 +61,7 @@ func (m *Model) fieldLabel(id, field string) string {
 
 func (m *Model) fieldValue(id, field string) string {
 	if b := m.block(id); b != nil {
-		for _, f := range b.Props.Fields() {
+		for _, f := range props(b).Fields {
 			if f.Field == field {
 				return f.Value
 			}
@@ -76,7 +76,7 @@ func (m *Model) blockEntries(id string) []entry {
 		out = append(out, entry{a: a, subject: id})
 	}
 	if b := m.block(id); b != nil {
-		for _, f := range b.Props.Fields() {
+		for _, f := range props(b).Fields {
 			if f.Field == "" {
 				continue
 			}
@@ -178,7 +178,7 @@ func (m *Model) dragInputs(e entry) []halyard.Input {
 	if b == nil {
 		return out
 	}
-	sp, ok := vocab.BlockSpan(b)
+	sp, ok := vocab.BlockPeriod(b)
 	if !ok {
 		return out
 	}
@@ -193,7 +193,7 @@ func (m *Model) dragInputs(e entry) []halyard.Input {
 	return out
 }
 
-func formatTime(sp vocab.Span, t time.Time) string {
+func formatTime(sp vocab.Period, t time.Time) string {
 	if sp.DateOnly {
 		return t.Format(time.DateOnly)
 	}
@@ -219,9 +219,9 @@ func (m *Model) markupTitle(id string) string {
 	if mk == nil {
 		return id
 	}
-	title := orID(mk.Props.Title(), id)
+	title := mk.Name()
 	if p := m.markup(m.parentOf(id)); p != nil {
-		title = orID(p.Props.Title(), p.ID) + " / " + title
+		title = p.Name() + " / " + title
 	}
 	return title
 }
@@ -356,9 +356,9 @@ var dragKeys = map[string]struct {
 	mode  string
 	delta int
 }{
-	"<": {vocab.DragMove, -1}, ">": {vocab.DragMove, 1},
-	"[": {vocab.DragEnd, -1}, "]": {vocab.DragEnd, 1},
-	"{": {vocab.DragStart, -1}, "}": {vocab.DragStart, 1},
+	"<": {vocab.DragModeMove, -1}, ">": {vocab.DragModeMove, 1},
+	"[": {vocab.DragModeEnd, -1}, "]": {vocab.DragModeEnd, 1},
+	"{": {vocab.DragModeStart, -1}, "}": {vocab.DragModeStart, 1},
 }
 
 // dragKey moves or resizes the focused bar by one day with the drag action
@@ -371,7 +371,7 @@ func (m *Model) dragKey(k string) (tea.Cmd, bool) {
 	}
 	var act *halyard.Action
 	for _, a := range m.res.BlockActions(b.ID) {
-		if d, ok := vocab.Drag(a); ok && a.Scope.Gesture == halyard.GestureDrag && d.Mode == dk.mode {
+		if d, ok := vocab.ActionDrag(a); ok && a.Scope.Gesture == halyard.GestureDrag && d.Mode == dk.mode {
 			act = a
 			break
 		}
@@ -383,15 +383,15 @@ func (m *Model) dragKey(k string) (tea.Cmd, bool) {
 		m.status = "Waiting for the server."
 		return nil, true
 	}
-	sp, ok := vocab.BlockSpan(b)
+	sp, ok := vocab.BlockPeriod(b)
 	if !ok {
 		return nil, true
 	}
 	step := 24 * time.Hour * time.Duration(dk.delta)
-	if dk.mode != vocab.DragEnd {
+	if dk.mode != vocab.DragModeEnd {
 		sp.Start = sp.Start.Add(step)
 	}
-	if dk.mode != vocab.DragStart {
+	if dk.mode != vocab.DragModeStart {
 		sp.End = sp.End.Add(step)
 	}
 	if sp.End.Before(sp.Start) {

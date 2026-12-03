@@ -330,9 +330,9 @@ func (m *Model) recompute() {
 	m.view = v
 	m.res, m.viewErr = halyard.NewResolver(v)
 	m.newer = major(v.Halyard) > major(halyard.Version)
-	m.lens, m.lensCode = vocab.EffectiveLens(v)
+	m.lens, m.lensCode = vocab.EffectiveLens(v, draws)
 	if m.forceList || m.newer || m.res == nil {
-		m.lens = vocab.LensList
+		m.lens = ""
 	}
 	m.keepFocus()
 }

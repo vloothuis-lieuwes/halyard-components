@@ -6,6 +6,7 @@ import (
 	"time"
 
 	halyard "github.com/sourcehaven-bv/halyard/go"
+	"github.com/sourcehaven-bv/halyard/go/manifest"
 
 	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )
@@ -23,7 +24,7 @@ func (a axis) x(t time.Time) int {
 }
 
 // bar draws a span; date spans include their end day.
-func (a axis) bar(s vocab.Span, full, rest rune) string {
+func (a axis) bar(s vocab.Period, full, rest rune) string {
 	end := s.End
 	if s.DateOnly {
 		end = end.Add(24 * time.Hour)
@@ -46,7 +47,7 @@ func (a axis) bar(s vocab.Span, full, rest rune) string {
 
 func (m *Model) timeAxis() (axis, bool) {
 	var lo, hi time.Time
-	grow := func(s vocab.Span) {
+	grow := func(s vocab.Period) {
 		end := s.End
 		if s.DateOnly {
 			end = end.Add(24 * time.Hour)
@@ -59,12 +60,12 @@ func (m *Model) timeAxis() (axis, bool) {
 		}
 	}
 	for i := range m.view.Blocks {
-		if s, ok := vocab.BlockSpan(&m.view.Blocks[i]); ok {
+		if s, ok := vocab.BlockPeriod(&m.view.Blocks[i]); ok {
 			grow(s)
 		}
 	}
 	for i := range m.view.Markup {
-		if s, ok := vocab.MarkupSpan(&m.view.Markup[i]); ok {
+		if s, ok := vocab.MarkupPeriod(&m.view.Markup[i]); ok {
 			grow(s)
 		}
 	}
@@ -88,7 +89,7 @@ func (m *Model) viewTimeline() ([]string, int) {
 	}
 	waits := map[string]bool{}
 	for _, l := range m.view.Links {
-		if l.Kind == vocab.LinkDepends {
+		if manifest.SameType(l.Kind, vocab.TypeDependsV1) {
 			waits[l.To] = true
 		}
 	}
@@ -103,9 +104,9 @@ func (m *Model) viewTimeline() ([]string, int) {
 				focus = len(lines)
 			}
 			if c.Markup != nil {
-				label := pad(ind+"▾ "+orID(c.Markup.Props.Title(), id)+countText(c.Markup.Props, -1), labelWidth)
+				label := pad(ind+"▾ "+markupLabel(c.Markup)+countText(c.Markup, -1), labelWidth)
 				line := stBold.Render(label)
-				if s, ok := vocab.MarkupSpan(c.Markup); ok {
+				if s, ok := vocab.MarkupPeriod(c.Markup); ok {
 					line += " " + stBold.Render(ax.bar(s, '━', '─'))
 				}
 				lines = append(lines, highlight(line, id == m.focus, m.width))
@@ -124,12 +125,12 @@ func (m *Model) barLine(b *halyard.Block, ind string, waits bool, ax axis) strin
 	if waits {
 		mark = "↳ "
 	}
-	dot := toneDot(b.Props)
+	dot := toneDot(props(b).Tone)
 	if len(m.problemsFor(b.ID, "")) > 0 {
 		dot = stWarn.Render("!")
 	}
-	line := dot + " " + pad(ind+mark+orID(b.Props.Title(), b.ID), labelWidth-2)
-	if s, ok := vocab.BlockSpan(b); ok {
+	line := dot + " " + pad(ind+mark+blockLabel(b), labelWidth-2)
+	if s, ok := vocab.BlockPeriod(b); ok {
 		rest := '▒'
 		if m.isPending(b.ID) {
 			rest = '⋯'
@@ -156,13 +157,13 @@ func (m *Model) timelineDetail() []string {
 			blocks = append(blocks, m.title(l.To))
 		}
 	}
-	s, _ := vocab.BlockSpan(b)
-	out := []string{"", stBold.Render(orID(b.Props.Title(), b.ID)) + fmt.Sprintf("  %s to %s  %.0f%%",
+	s, _ := vocab.BlockPeriod(b)
+	out := []string{"", stBold.Render(blockLabel(b)) + fmt.Sprintf("  %s to %s  %.0f%%",
 		s.Start.Format("Jan 2"), s.End.Format("Jan 2"), s.Progress*100)}
 	out = append(out, "  waits for: "+orNone(waits), "  blocks: "+orNone(blocks))
 	var drags []string
 	for _, a := range m.res.BlockActions(b.ID) {
-		if d, ok := vocab.Drag(a); ok {
+		if d, ok := vocab.ActionDrag(a); ok {
 			drags = append(drags, dragHint(d.Mode)+" "+a.Label)
 		}
 	}
@@ -174,9 +175,9 @@ func (m *Model) timelineDetail() []string {
 
 func dragHint(mode string) string {
 	switch mode {
-	case vocab.DragStart:
+	case vocab.DragModeStart:
 		return "[{ }]"
-	case vocab.DragEnd:
+	case vocab.DragModeEnd:
 		return "[[ ]]"
 	}
 	return "[< >]"

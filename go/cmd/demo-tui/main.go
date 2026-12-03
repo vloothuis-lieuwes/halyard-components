@@ -31,6 +31,7 @@ func run(base, token, start string) error {
 	if err != nil {
 		return err
 	}
+	c.SetCaps(tui.Caps())
 	m, err := tui.New(c, start)
 	if err != nil {
 		return err

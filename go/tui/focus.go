@@ -27,10 +27,10 @@ func orID(title, id string) string {
 
 func (m *Model) title(id string) string {
 	if b := m.block(id); b != nil {
-		return orID(b.Props.Title(), id)
+		return b.Name()
 	}
 	if mk := m.markup(id); mk != nil {
-		return orID(mk.Props.Title(), id)
+		return mk.Name()
 	}
 	return id
 }
@@ -80,7 +80,7 @@ func (m *Model) keepFocus() {
 		return
 	}
 	m.focus = ""
-	if m.lens == vocab.LensBoard {
+	if m.lens == vocab.TypeBoardV1 {
 		m.focus = m.boardFirst()
 		return
 	}
@@ -94,7 +94,7 @@ func (m *Model) keepFocus() {
 }
 
 func (m *Model) moveFocus(k string) {
-	if m.lens == vocab.LensBoard {
+	if m.lens == vocab.TypeBoardV1 {
 		m.boardMove(k)
 		return
 	}

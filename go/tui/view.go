@@ -24,8 +24,7 @@ var (
 		vocab.ToneDone: "✓", vocab.ToneNeutral: "·"}
 )
 
-func toneDot(p halyard.Props) string {
-	t := vocab.Tone(p)
+func toneDot(t string) string {
 	c, ok := toneColor[t]
 	if !ok {
 		return toneMark[t]
@@ -131,13 +130,13 @@ func (m *Model) body(h int) []string {
 	var lines []string
 	focus := 0
 	switch m.lens {
-	case vocab.LensBoard:
+	case vocab.TypeBoardV1:
 		return m.viewBoard(h)
-	case vocab.LensTimeline:
+	case vocab.TypeTimelineV1:
 		lines, focus = m.viewTimeline()
-	case vocab.LensTable:
+	case vocab.TypeTableV1:
 		lines, focus = m.viewTable()
-	case vocab.LensItem:
+	case vocab.TypeItemV1:
 		lines, focus = m.viewItem()
 	default:
 		lines, focus = m.viewList()
@@ -171,9 +170,13 @@ func (m *Model) header() []string {
 	info := ""
 	if m.view != nil {
 		title = m.view.Title
-		info = fmt.Sprintf("   %s · lens %s · %s", m.view.Path, m.lens, m.view.Position)
+		lens := m.lens
+		if lens == "" {
+			lens = "outline"
+		}
+		info = fmt.Sprintf("   %s · %s · %s", m.view.Path, lens, m.view.Position)
 		if m.forceList {
-			info += " (list forced)"
+			info += " (outline forced)"
 		}
 	}
 	out := []string{strings.Join(tabs, " "), stBold.Render(title) + stDim.Render(info)}
@@ -181,7 +184,7 @@ func (m *Model) header() []string {
 	case m.newer:
 		out = append(out, stWarn.Render("This page is newer than this client understands; showing the outline."))
 	case m.lensCode != "" && !m.forceList:
-		out = append(out, stWarn.Render("Lens "+m.view.Lens+" does not fit ("+m.lensCode+"); showing the list."))
+		out = append(out, stWarn.Render("Lens "+m.view.Lens+" does not fit ("+m.lensCode+"); showing the outline."))
 	}
 	return out
 }

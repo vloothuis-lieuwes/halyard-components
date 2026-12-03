@@ -6,8 +6,6 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	halyard "github.com/sourcehaven-bv/halyard/go"
-
-	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )
 
 // fieldKeys maps a field of block id to the keys of its field actions.
@@ -26,7 +24,7 @@ func (m *Model) fieldKeys(id, field string) string {
 
 func (m *Model) fieldLines(b *halyard.Block, indent string) []string {
 	var out []string
-	for _, f := range b.Props.Fields() {
+	for _, f := range props(b).Fields {
 		if f.Value == "" {
 			continue
 		}
@@ -43,12 +41,12 @@ func (m *Model) fieldLines(b *halyard.Block, indent string) []string {
 }
 
 func (m *Model) blockTitleLine(b *halyard.Block) string {
-	line := toneDot(b.Props) + " "
-	if k := vocab.Key(b.Props); k != "" {
+	line := toneDot(props(b).Tone) + " "
+	if k := props(b).Key; k != "" {
 		line += stDim.Render(k) + " "
 	}
-	line += orID(b.Props.Title(), b.ID)
-	if bs := vocab.Badges(b.Props); len(bs) > 0 {
+	line += blockLabel(b)
+	if bs := props(b).Badges; len(bs) > 0 {
 		line += stDim.Render("  [" + strings.Join(bs, "] [") + "]")
 	}
 	if m.isPending(b.ID) {
@@ -72,7 +70,7 @@ func (m *Model) viewList() ([]string, int) {
 				focus = len(lines)
 			}
 			if c.Markup != nil {
-				t := ind + "▾ " + orID(c.Markup.Props.Title(), id) + countText(c.Markup.Props, -1)
+				t := ind + "▾ " + markupLabel(c.Markup) + countText(c.Markup, -1)
 				line := highlight(stBold.Render(t), id == m.focus, ansi.StringWidth(t)+1)
 				if hints := m.keyHints(m.markupEntries(id)); hints != "" {
 					line += "  " + stDim.Render(hints)
@@ -88,7 +86,7 @@ func (m *Model) viewList() ([]string, int) {
 			title := ind + m.blockTitleLine(b)
 			lines = append(lines, highlight(title, id == m.focus, m.width))
 			lines = append(lines, m.fieldLines(b, ind+"    ")...)
-			if t := b.Props.Text(); t != "" {
+			if t := props(b).Text; t != "" {
 				lines = append(lines, ind+"    "+stDim.Render("> "+t))
 			}
 		}
@@ -102,14 +100,19 @@ func (m *Model) viewList() ([]string, int) {
 // those touching the focus.
 func (m *Model) linkLines(all bool) []string {
 	var out []string
-	for _, l := range m.view.Links {
+	for i := range m.view.Links {
+		l := &m.view.Links[i]
 		if m.block(l.From) == nil || m.block(l.To) == nil {
 			continue
 		}
 		if !all && l.From != m.focus && l.To != m.focus {
 			continue
 		}
-		out = append(out, stDim.Render("link "+l.Kind+": "+m.title(l.From)+" -> "+m.title(l.To)))
+		name := l.Name()
+		if !draws(l.Kind) {
+			name += stUnsupported.Render(" (unsupported " + l.Kind + ")")
+		}
+		out = append(out, stDim.Render("link "+name+": "+m.title(l.From)+" -> "+m.title(l.To)))
 	}
 	return out
 }

@@ -30,7 +30,7 @@ func newFake(pages ...*halyard.Page) *fake {
 }
 
 func (f *fake) Shell(context.Context) (*halyard.Shell, error) {
-	return &halyard.Shell{Halyard: "1.0", Title: "T", Nav: []halyard.NavItem{
+	return &halyard.Shell{Halyard: "2.0", Title: "T", Nav: []halyard.NavItem{
 		{Label: "Board", Path: "/board"}, {Label: "Item", Path: "/item/T-1"}}}, nil
 }
 

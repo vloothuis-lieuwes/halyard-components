@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	halyard "github.com/sourcehaven-bv/halyard/go"
+	"github.com/sourcehaven-bv/halyard/go/manifest"
 
 	"github.com/sourcehaven-bv/halyard-components/go/vocab"
 )
@@ -37,7 +38,7 @@ func (m *Model) grid() []brow {
 		return cols
 	}
 	root := m.res.Root()
-	if len(root.Children) > 0 && root.Children[0].Markup.Kind == vocab.KindGroup {
+	if len(root.Children) > 0 && manifest.SameType(root.Children[0].Markup.Kind, vocab.TypeGroupV1) {
 		var rows []brow
 		for _, g := range root.Children {
 			rows = append(rows, brow{id: nodeID(g), cols: lanes(g)})
@@ -151,7 +152,7 @@ func (m *Model) viewBoard(h int) []string {
 func (m *Model) boardRow(row brow, h int, focused bool, fc int) []string {
 	var head []string
 	if row.id != "" {
-		t := "▸ " + m.title(row.id) + countText(m.markup(row.id).Props, -1)
+		t := "▸ " + m.title(row.id) + countText(m.markup(row.id), -1)
 		hints := m.keyHints(m.markupEntries(row.id))
 		head = append(head, highlight(stBold.Render(t), m.focus == row.id, len(t)+1)+"  "+stDim.Render(hints))
 	}
@@ -193,9 +194,9 @@ func (m *Model) boardRow(row brow, h int, focused bool, fc int) []string {
 	return lines
 }
 
-func countText(p halyard.Props, shown int) string {
-	cnt, ok := vocab.Count(p)
-	if !ok {
+func countText(mk *halyard.Markup, shown int) string {
+	cnt := vocab.DecodeMarkup(mk).Count
+	if cnt < 0 {
 		if shown >= 0 {
 			return fmt.Sprintf(" (%d)", shown)
 		}
@@ -206,7 +207,7 @@ func countText(p halyard.Props, shown int) string {
 
 func (m *Model) laneCells(col bcol, w, slots int) []string {
 	mk := m.markup(col.id)
-	title := orID(mk.Props.Title(), col.id) + countText(mk.Props, len(col.cards))
+	title := markupLabel(mk) + countText(mk, len(col.cards))
 	switch {
 	case m.pick != nil && m.pick.targets[m.pick.idx] == col.id:
 		title = stTarget.Render(pad("▼ "+title, w))
@@ -237,24 +238,25 @@ func (m *Model) laneCells(col bcol, w, slots int) []string {
 	if rest > 0 {
 		out = append(out, stDim.Render(fmt.Sprintf("  ↓ %d", rest)))
 	}
-	if cnt, ok := vocab.Count(mk.Props); ok && cnt > len(col.cards) {
-		out = append(out, stDim.Render(fmt.Sprintf("  +%d more", cnt-len(col.cards))))
+	if cnt := vocab.DecodeMarkup(mk).Count; cnt > int64(len(col.cards)) {
+		out = append(out, stDim.Render(fmt.Sprintf("  +%d more", cnt-int64(len(col.cards)))))
 	}
 	return out
 }
 
 func (m *Model) cardLines(id string, w int) []string {
 	b := m.block(id)
-	key := vocab.Key(b.Props)
+	bp := props(b)
+	key := bp.Key
 	if key == "" {
 		key = id
 	}
-	l1 := toneDot(b.Props) + " " + key
-	if bs := vocab.Badges(b.Props); len(bs) > 0 {
+	l1 := toneDot(bp.Tone) + " " + key
+	if bs := bp.Badges; len(bs) > 0 {
 		l1 += stDim.Render(" " + strings.Join(bs, " "))
 	}
 	var fields []string
-	for _, f := range b.Props.Fields() {
+	for _, f := range bp.Fields {
 		if f.Value != "" {
 			fields = append(fields, f.Value)
 		}
@@ -268,7 +270,7 @@ func (m *Model) cardLines(id string, w int) []string {
 	if len(m.problemsFor(id, "")) > 0 {
 		l1 = stWarn.Render("! ") + l1
 	}
-	l2 := "  " + b.Props.Title()
+	l2 := "  " + blockLabel(b)
 	sel := id == m.focus
 	if m.pick != nil && m.pick.block == id {
 		l1 = stTarget.Render("✋ ") + l1

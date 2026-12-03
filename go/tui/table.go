@@ -19,7 +19,7 @@ func (m *Model) columnKey(field string) string {
 }
 
 func (m *Model) viewTable() ([]string, int) {
-	cols, _ := vocab.Columns(m.view)
+	cols, _ := vocab.PageColumns(m.view)
 	cw := make([]int, len(cols))
 	rest := m.width - 4
 	for i, c := range cols {
@@ -47,7 +47,7 @@ func (m *Model) viewTable() ([]string, int) {
 				focus = len(lines)
 			}
 			if c.Markup != nil {
-				t := ind + "▾ " + orID(c.Markup.Props.Title(), id) + countText(c.Markup.Props, -1)
+				t := ind + "▾ " + markupLabel(c.Markup) + countText(c.Markup, -1)
 				line := highlight(stBold.Render(t), id == m.focus, ansi.StringWidth(t)+1)
 				if hints := m.keyHints(m.markupEntries(id)); hints != "" {
 					line += "  " + stDim.Render(hints)
@@ -58,17 +58,17 @@ func (m *Model) viewTable() ([]string, int) {
 			}
 			b := c.Block
 			vals := map[string]string{}
-			for _, f := range b.Props.Fields() {
+			for _, f := range props(b).Fields {
 				vals[f.Field] = f.Value
 			}
-			mark := toneDot(b.Props) + " "
+			mark := toneDot(props(b).Tone) + " "
 			if m.isPending(b.ID) {
 				mark = stPending.Render("⋯ ")
 			}
 			if len(m.problemsFor(b.ID, "")) > 0 {
 				mark = stWarn.Render("! ")
 			}
-			line := "  " + mark + pad(ind+orID(b.Props.Title(), b.ID), tw)
+			line := "  " + mark + pad(ind+blockLabel(b), tw)
 			for i, col := range cols {
 				line += " " + cell(i, vals[col.Field])
 			}
