@@ -6,6 +6,7 @@ import { decorations } from "../decor";
 import { MarkdownView } from "../markdown";
 import { blockProps } from "../vocab";
 import ActionBar from "./ActionBar.vue";
+import FieldValue from "./FieldValue.vue";
 import DecorBox from "./DecorBox.vue";
 import ItemNodes from "./ItemNodes.vue";
 import LinkList from "./LinkList.vue";
@@ -39,7 +40,7 @@ const fieldProblems = (field: string | undefined) => (field ? problemsAbout(view
         <div v-for="f in hp.fields" :key="f.field || f.label" class="hy-field" :data-field="f.field">
           <dt>{{ f.label }}</dt>
           <dd>
-            <span class="hy-field-value">{{ f.value }}</span>
+            <FieldValue :value="f.value" :color="f.field ? hp.colors[f.field] : undefined" />
             <ActionBar :actions="fieldActions(f.field)" :perf="{ subject: header.id, field: f.field }" small :label="f.label" />
             <span v-for="(fp, i) in fieldProblems(f.field)" :key="i" class="hy-field-problem" role="alert">{{ fp.detail || fp.code }}</span>
           </dd>

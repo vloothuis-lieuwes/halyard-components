@@ -16,7 +16,7 @@ import {
 } from "@sourcehaven/halyard";
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import { appKey, standaloneServices, type AppServices } from "../app";
-import { claimedActions } from "../claims";
+import { claimedActions, isSamePageNav } from "../claims";
 import {
   formFor,
   isNavigation,
@@ -228,7 +228,9 @@ const pagePerf = computed<Performance>(() => (props.page.subject ? { subject: pr
 const claimed = computed(() => claimedActions(lens.value, props.page));
 const allPageActions = computed(() => resolver.value.pageActions().filter((a) => !claimed.value.has(a.id)));
 const queryForms = computed(() => allPageActions.value.filter(isQueryForm));
-const toolbar = computed(() => allPageActions.value.filter((a) => !isQueryForm(a)));
+/* Pagination (navigation to this page with another query) goes under the lens, as the SPA's pager; the rest is the header toolbar. */
+const pager = computed(() => allPageActions.value.filter((a) => !isQueryForm(a) && isSamePageNav(a, props.page)));
+const toolbar = computed(() => allPageActions.value.filter((a) => !isQueryForm(a) && !pager.value.includes(a)));
 const pageWarnings = computed(() => [...(props.page.warnings ?? []), ...props.warnings]);
 const titles = (id: string): string => index.value.title(id);
 
@@ -341,7 +343,7 @@ defineExpose({ ctx });
         <h1 :class="['hy-page-title', { 'hy-visually-hidden': lens === T.item }]">{{ props.page.title }}</h1>
         <ActionBar v-if="!invalid" class="hy-page-actions" :actions="toolbar" :perf="pagePerf" label="Page actions" />
       </div>
-      <FilterBar v-if="!invalid && queryForms.length" :actions="queryForms" :perf="pagePerf" />
+      <FilterBar v-if="!invalid && queryForms.length" part="search" :actions="queryForms" :perf="pagePerf" />
     </header>
     <div class="hy-page-body">
       <p v-if="invalid" class="hy-invalid" role="alert">
@@ -351,6 +353,7 @@ defineExpose({ ctx });
         <p v-if="newer" class="hy-notice" role="status">
           This page uses Halyard {{ props.page.halyard }}, which is newer than this client understands. It is shown as an outline.
         </p>
+        <FilterBar v-if="queryForms.length" part="filters" :actions="queryForms" :perf="pagePerf" />
         <ProblemList :problems="props.problems" kind="refused" :titles="titles" />
         <ProblemList :problems="pageWarnings" kind="warning" :titles="titles" />
         <div v-if="chosen.length" class="hy-bulk-bar" role="toolbar" aria-label="Selected items">
@@ -372,6 +375,7 @@ defineExpose({ ctx });
           <component :is="lensView" v-if="node === openTabNode" />
         </TabBar>
         <component :is="lensView" v-else />
+        <ActionBar v-if="pager.length" class="hy-pager" :actions="pager" :perf="pagePerf" label="Pages" />
       </template>
     </div>
     <FormDialog

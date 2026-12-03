@@ -315,3 +315,21 @@ describe("board layout and lanes", () => {
     expect(w.find(`section[data-hy-lane="${id}"]`).exists()).toBe(true);
   });
 });
+
+describe("field colours", () => {
+  it("draws coloured field values as SPA tags on cards, rows and the header", () => {
+    const { svc } = services();
+    const board = fixturePage("board.json");
+    board.blocks[0]!.props = { ...(board.blocks[0]!.props as object), fieldColors: [{ field: "priority", color: "orange" }] };
+    const { w } = render(board, svc);
+    const tag = w.find('[data-hy-block="T-1"] [data-field="priority"] .hy-tag');
+    expect(tag.classes()).toContain("hy-tag--amber");
+    expect(tag.attributes("data-color")).toBe("orange");
+    expect(w.find('[data-hy-block="T-2"] [data-field="priority"] .hy-tag').exists()).toBe(false);
+    w.unmount();
+    const table = fixturePage("table.json");
+    table.blocks[0]!.props = { ...(table.blocks[0]!.props as object), fieldColors: [{ field: "status", color: "indigo" }] };
+    const t = render(table, svc).w;
+    expect(t.find('[data-hy-block="T-1"] [data-field="status"] .hy-tag').classes()).toContain("hy-tag--blue");
+  });
+});

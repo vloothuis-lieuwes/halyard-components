@@ -35,6 +35,7 @@ import {
   type Category,
   type Column,
   type Drag,
+  type Fieldcolor,
   type Span,
 } from "./vocab.gen";
 
@@ -127,6 +128,23 @@ export interface BlockProps {
   markdown: string;
   span: Span | null;
   category: Category | null;
+  /** Field key to its named palette colour (`fieldColors`); a coloured field draws as a tag. */
+  colors: Record<string, FieldColorName>;
+}
+
+/** A named palette colour of `fieldColors`. */
+export type FieldColorName = Fieldcolor["color"];
+
+/** The colour names of `fieldColors`; an unknown name reads as gray (vocabulary 2). */
+export const FIELD_COLORS: readonly FieldColorName[] = ["gray", "red", "orange", "amber", "yellow", "green", "teal", "blue", "indigo", "violet", "purple", "pink"];
+
+function colorMap(list: readonly Fieldcolor[] | undefined): Record<string, FieldColorName> {
+  const out: Record<string, FieldColorName> = {};
+  for (const c of list ?? []) {
+    if (!c.field || Object.prototype.hasOwnProperty.call(out, c.field)) continue;
+    out[c.field] = FIELD_COLORS.includes(c.color) ? c.color : "gray";
+  }
+  return out;
 }
 
 /** Decodes the props of b against its type. */
@@ -142,6 +160,7 @@ export function blockProps(b: Block): BlockProps {
     markdown: "",
     span: null,
     category: null,
+    colors: {},
   };
   switch (out.type) {
     case T.entry: {
@@ -151,18 +170,18 @@ export function blockProps(b: Block): BlockProps {
     case T.card: {
       const r = decodeCardV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null };
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null, colors: colorMap(v.fieldColors) };
     }
     case T.bar: {
       const r = decodeBarV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, fields: v.fields, text: v.text, span: r.ok ? v.span : null };
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, fields: v.fields, text: v.text, span: r.ok ? v.span : null, colors: colorMap(v.fieldColors) };
     }
     case T.row:
     case T.header: {
       const r = out.type === T.row ? decodeRowV1(b.props) : decodeHeaderV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text };
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, colors: colorMap(v.fieldColors) };
     }
     case T.text: {
       const r = decodeTextV1(b.props);

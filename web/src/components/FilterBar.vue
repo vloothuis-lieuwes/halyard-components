@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Action, Input, Performance } from "@sourcehaven/halyard";
-import { onBeforeUnmount, reactive, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, useId, watch } from "vue";
 import { initialValue, useView } from "../context";
 import HyIcon from "./HyIcon.vue";
 
@@ -11,7 +11,10 @@ import HyIcon from "./HyIcon.vue";
  * Enter. Applying opens the query path in place of this screen. A value
  * the user is editing is kept when the page updates.
  */
-const props = withDefaults(defineProps<{ actions: Action[]; perf?: Performance }>(), { perf: () => ({}) });
+const props = withDefaults(defineProps<{ actions: Action[]; perf?: Performance; part?: "all" | "search" | "filters" }>(), {
+  perf: () => ({}),
+  part: "all",
+});
 const view = useView();
 const uid = useId();
 
@@ -51,20 +54,23 @@ function toggle(a: Action, i: Input, value: string, on: boolean): void {
 }
 
 const isText = (i: Input): boolean => !["choice", "multichoice", "boolean", "date", "number"].includes(i.type);
+/* As in the SPA: the search box sits in the header, the other filters in a row under it. */
+const shown = (i: Input): boolean => props.part === "all" || (props.part === "search") === isText(i);
+const forms = computed(() => props.actions.filter((a) => (a.form ?? []).some(shown)));
 onBeforeUnmount(() => timer && clearTimeout(timer));
 </script>
 
 <template>
-  <div class="hy-filter-bar" role="search">
+  <div v-if="forms.length" :class="['hy-filter-bar', `hy-filter-bar--${props.part}`]" role="search">
     <form
-      v-for="a in props.actions"
+      v-for="a in forms"
       :key="a.id"
       class="hy-filter-form"
       :data-action="a.id"
       :aria-label="a.label"
       @submit.prevent="apply(a)"
     >
-      <template v-for="i in a.form ?? []" :key="i.name">
+      <template v-for="i in (a.form ?? []).filter(shown)" :key="i.name">
         <label v-if="isText(i)" class="hy-search-box">
           <HyIcon name="search" />
           <span class="hy-visually-hidden">{{ i.label }}</span>

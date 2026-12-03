@@ -6,6 +6,7 @@ import { firstNavigation, problemsAbout, useView } from "../context";
 import { MarkdownView } from "../markdown";
 import { blockProps, typeClass } from "../vocab";
 import ActionBar from "./ActionBar.vue";
+import FieldValue from "./FieldValue.vue";
 
 /**
  * Draws one block of a type the registry maps here (entry, card, bar, row,
@@ -104,7 +105,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", outside));
       >
         <dt>{{ f.label }}</dt>
         <dd>
-          <span class="hy-field-value">{{ f.value }}</span>
+          <FieldValue :value="f.value" :color="f.field ? p.colors[f.field] : undefined" />
           <ActionBar :actions="fieldActions(f.field)" :perf="{ subject: props.block.id, field: f.field }" small :label="f.label" />
           <span v-for="(fp, i) in fieldProblems(f.field)" :key="i" class="hy-field-problem" role="alert">{{ fp.detail || fp.code }}</span>
         </dd>
