@@ -28,6 +28,13 @@ const openId = computed(() => {
   if (ids.value.includes(chosen.value)) return chosen.value;
   return props.tabs.find((t) => decodeTabV1(t.markup!.props).value.open)?.markup!.id ?? ids.value[0] ?? "";
 });
+/* Choosing a closed tab runs its navigation action, if it has one, so the server can fill it (vocabulary 1, 11.5). */
+function choose(id: string): void {
+  if (id === openId.value) return;
+  chosen.value = id;
+  const a = view.resolver.value.markupActions(id).find((x) => !x.submit && !!x.to && !x.form?.length);
+  if (a) view.run(a, { subject: id });
+}
 const count = (t: TreeNode): number => decodeTabV1(t.markup!.props).value.count;
 
 function key(e: KeyboardEvent): void {
@@ -35,7 +42,7 @@ function key(e: KeyboardEvent): void {
   const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -2;
   if (n < -1) return;
   const id = ids.value[(n + ids.value.length) % ids.value.length]!;
-  chosen.value = id;
+  choose(id);
   e.preventDefault();
   (e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-tab="${CSS.escape(id)}"]`)?.focus();
 }
@@ -54,7 +61,7 @@ function key(e: KeyboardEvent): void {
         :aria-selected="t.markup!.id === openId"
         :tabindex="t.markup!.id === openId ? 0 : -1"
         :data-tab="t.markup!.id"
-        @click="chosen = t.markup!.id"
+        @click="choose(t.markup!.id)"
       >
         {{ nameOf(t.markup!) }}<span v-if="count(t) >= 0" class="hy-tab-count">{{ count(t) }}</span>
       </button>

@@ -103,12 +103,6 @@ const openTabNode = computed(() => {
 });
 const index = computed(() => (tabbed.value && openTabNode.value ? new PageIndex({ children: openTabNode.value.children }) : fullIndex.value));
 /* Opening an empty tab runs its navigation action, so the server can fill it. */
-watch(openTab, (id) => {
-  const n = tabNodes.value.find((t) => t.markup!.id === id);
-  if (!n || n.children.length) return;
-  const a = resolver.value.markupActions(id).find((x) => isNavigation(x) && !x.form?.length);
-  if (a) run(a, { subject: id });
-});
 const selected = ref("");
 const busy = ref<string[]>([]);
 const running = ref<string[]>([]);

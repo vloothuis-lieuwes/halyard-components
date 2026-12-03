@@ -333,3 +333,25 @@ describe("field colours", () => {
     expect(t.find('[data-hy-block="T-1"] [data-field="status"] .hy-tag').classes()).toContain("hy-tag--blue");
   });
 });
+
+describe("flow node and closed tab rules", () => {
+  it("selects the block with a flow node's id", async () => {
+    const { svc } = services();
+    const page = fixturePage("outline-jobs.json");
+    const flow = page.blocks.find((b) => b.type === "flow@1")!;
+    const nodeId = (flow.props as { nodes: { id: string }[] }).nodes[0]!.id;
+    page.blocks.push({ id: nodeId, type: "entry@1", label: "Node block" });
+    const { w } = render(page, svc);
+    await w.find(`[data-node="${nodeId}"]`).trigger("click");
+    expect((w.vm as unknown as { ctx: { selected: { value: string } } }).ctx.selected.value).toBe(nodeId);
+  });
+
+  it("runs a closed tab's navigation action when chosen, even when it has content", async () => {
+    const { svc, opened } = services();
+    const { w } = render(fixturePage("item-tabs.json"), svc);
+    await w.find('[data-tab="tab:comments"]').trigger("click");
+    expect(opened).toEqual([{ path: "/s/eng/e/TKT-12/comments", mode: "drill" }]);
+    await w.find('[data-tab="tab:deps"]').trigger("click");
+    expect(opened).toHaveLength(1);
+  });
+});

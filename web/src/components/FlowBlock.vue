@@ -14,6 +14,12 @@ const H = 280;
 const NW = 12;
 const layout = computed(() => sankey(p.value.nodes, p.value.edges, W - 160, H, NW));
 const label = (id: string): string => p.value.nodes.find((n) => n.id === id)?.label ?? id;
+/* Selecting a node selects the block with that id, when the page has one (vocabulary 11.6). */
+function pick(id: string): void {
+  if (!view.index.value.blocks.has(id)) return;
+  view.selected.value = id;
+  document.querySelector<HTMLElement>(`[data-hy-block="${CSS.escape(id)}"]`)?.focus();
+}
 const band = (e: { x0: number; y0: number; x1: number; y1: number }): string => {
   const m = (e.x0 + e.x1) / 2;
   return `M ${e.x0} ${e.y0} C ${m} ${e.y0}, ${m} ${e.y1}, ${e.x1} ${e.y1}`;
@@ -33,7 +39,16 @@ const band = (e: { x0: number; y0: number; x1: number; y1: number }): string => 
           :stroke-width="e.w"
           fill="none"
         ><title>{{ label(e.from) }} → {{ label(e.to) }}: {{ e.value }}</title></path>
-        <g v-for="(n, i) in layout.nodes" :key="n.id">
+        <g
+          v-for="(n, i) in layout.nodes"
+          :key="n.id"
+          :class="['hy-flow-node', { 'hy-flow-node--link': view.index.value.blocks.has(n.id), 'hy-selected': view.selected.value === n.id }]"
+          :data-node="n.id"
+          :tabindex="view.index.value.blocks.has(n.id) ? 0 : undefined"
+          :role="view.index.value.blocks.has(n.id) ? 'button' : undefined"
+          @click="pick(n.id)"
+          @keydown.enter="pick(n.id)"
+        >
           <rect :x="n.x" :y="n.y" :width="NW" :height="n.h" :fill="colorOf(n.tone, i)" rx="2"><title>{{ n.label }}</title></rect>
           <text
             :x="n.col === 0 ? n.x - 4 : n.x + NW + 4"

@@ -604,3 +604,5 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-search-box { min-width: 220px; height: 34px; }
 .hy-pager { display: flex; justify-content: center; margin-top: var(--rl-space-4); }
 .hy-act--main kbd { background: rgb(255 255 255 / .9); border-color: transparent; color: var(--rl-color-accent); }
+.hy-flow-node--link { cursor: pointer; }
+.hy-flow-node--link:focus-visible rect, .hy-flow-node.hy-selected rect { stroke: var(--rl-color-focus); stroke-width: 2; }
