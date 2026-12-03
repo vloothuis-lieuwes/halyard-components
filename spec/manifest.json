@@ -246,6 +246,35 @@
           "default": ""
         }
       }
+    },
+    "fieldcolor": {
+      "doc": "A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.",
+      "members": {
+        "field": {
+          "type": "string",
+          "role": "core",
+          "doc": "The key of the field (halyard.field field) whose value it colours."
+        },
+        "color": {
+          "type": "enum",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "default": "gray",
+          "doc": "A named palette colour. Clients map names to their own palette."
+        }
+      }
     }
   },
   "blocks": {
@@ -287,6 +316,11 @@
         "category": {
           "type": "category",
           "doc": "Where the card sits on the board's lane axis."
+        },
+        "fieldColors": {
+          "type": "list<fieldcolor>",
+          "default": [],
+          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         }
       }
     },
@@ -324,6 +358,11 @@
           "type": "span",
           "role": "core",
           "doc": "When the work happens."
+        },
+        "fieldColors": {
+          "type": "list<fieldcolor>",
+          "default": [],
+          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         }
       }
     },
@@ -361,6 +400,11 @@
           "type": "string",
           "default": "",
           "doc": "Plain text."
+        },
+        "fieldColors": {
+          "type": "list<fieldcolor>",
+          "default": [],
+          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         }
       }
     },
@@ -398,6 +442,11 @@
           "type": "string",
           "default": "",
           "doc": "Plain text."
+        },
+        "fieldColors": {
+          "type": "list<fieldcolor>",
+          "default": [],
+          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         }
       }
     },
