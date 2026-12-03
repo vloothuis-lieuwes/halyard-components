@@ -161,6 +161,7 @@ describe("HalyardApp with a fake client", () => {
     await flushPromises();
     // A refused form stays open with the refusal, so the user can change it.
     expect(w.find(".hy-dialog").text()).toContain("No.");
+    window.confirm = () => true;
     await w.find(".hy-dialog .hy-dialog-buttons button").trigger("click");
     expect(w.find(".hy-dialog").exists()).toBe(false);
 
