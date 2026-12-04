@@ -465,3 +465,22 @@ is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to
   the node id, when the page has one, so its actions apply.
 - Choosing a closed `tab@1` runs the tab's first navigation action, when
   it has one. Otherwise the client shows the tab's children.
+
+## 15. Menus, external entries and view text
+
+- **Action menus.** An action whose `props.menu` is a string belongs to a
+  menu with that label (for example `"Create"`). A client draws the
+  actions of one scope that share a `menu` as one menu button, in page
+  order, at the place of the first of them. A client that does not group
+  draws them as separate actions.
+- **External entries.** A `menuitem@1` with `href` opens that address in
+  the browser (web: same tab for a path of the same origin, a new tab for
+  another origin; native and terminal: the system browser, after showing
+  the address and asking). Only `http`, `https` and absolute paths are
+  allowed; a client ignores any other `href`. The server sends no
+  credentials in it.
+- **Indent.** `menuitem@1` `level` indents an entry under the one before
+  it. Clients clamp it to 0 to 3.
+- **View text.** The `header` and `footer` page props of `board@1`,
+  `timeline@1`, `calendar@1` and `table@1` are Markdown drawn above and
+  below the lens, under the Markdown rules of section 12.

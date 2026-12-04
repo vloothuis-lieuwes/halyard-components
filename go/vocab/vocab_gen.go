@@ -581,10 +581,20 @@ const manifestJSON = `{
 					"default": "",
 					"doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
 				},
+				"href": {
+					"type": "string",
+					"default": "",
+					"doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+				},
 				"icon": {
 					"type": "string",
 					"default": "",
 					"doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
+				},
+				"level": {
+					"type": "integer",
+					"default": 0,
+					"doc": "Indent level, 0 to 3, for nested entries."
 				},
 				"tone": {
 					"type": "enum",
@@ -876,6 +886,16 @@ const manifestJSON = `{
 		"board@1": {
 			"doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
 			"props": {
+				"footer": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown below the lens. Empty: none."
+				},
+				"header": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown above the lens. Empty: none."
+				},
 				"layout": {
 					"type": "enum",
 					"default": "columns",
@@ -901,6 +921,16 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "An ISO date inside the period to show first. Empty: today."
+				},
+				"footer": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown below the lens. Empty: none."
+				},
+				"header": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown above the lens. Empty: none."
 				},
 				"view": {
 					"type": "enum",
@@ -971,6 +1001,16 @@ const manifestJSON = `{
 					"type": "list<column>",
 					"default": [],
 					"doc": "The columns. A table needs at least one."
+				},
+				"footer": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown below the lens. Empty: none."
+				},
+				"header": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown above the lens. Empty: none."
 				}
 			},
 			"blocks": [
@@ -991,6 +1031,18 @@ const manifestJSON = `{
 		},
 		"timeline@1": {
 			"doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
+			"props": {
+				"footer": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown below the lens. Empty: none."
+				},
+				"header": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown above the lens. Empty: none."
+				}
+			},
 			"blocks": [
 				"bar@1"
 			],
@@ -1941,8 +1993,12 @@ type MenuitemV1 struct {
 	Badge int64 `json:"badge"`
 	// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
 	Current string `json:"current"`
+	// An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
+	Href string `json:"href"`
 	// A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon.
 	Icon string `json:"icon"`
+	// Indent level, 0 to 3, for nested entries.
+	Level int64 `json:"level"`
 	// A colour or symbol hint.
 	Tone string `json:"tone"`
 }
@@ -1968,7 +2024,9 @@ func menuitemV1FromValue(v any) MenuitemV1 {
 	return MenuitemV1{
 		Badge:   manifest.Int(m["badge"]),
 		Current: manifest.String(m["current"]),
+		Href:    manifest.String(m["href"]),
 		Icon:    manifest.String(m["icon"]),
+		Level:   manifest.Int(m["level"]),
 		Tone:    manifest.String(m["tone"]),
 	}
 }
@@ -1978,7 +2036,9 @@ func (v MenuitemV1) Encode() map[string]any {
 	m := map[string]any{
 		"badge":   v.Badge,
 		"current": v.Current,
+		"href":    v.Href,
 		"icon":    v.Icon,
+		"level":   v.Level,
 		"tone":    v.Tone,
 	}
 	return m
@@ -2460,6 +2520,10 @@ func (v DownloadV1) Encode() map[string]any {
 
 // BoardV1 holds the props of lens board@1. Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.
 type BoardV1 struct {
+	// Markdown shown below the lens. Empty: none.
+	Footer string `json:"footer"`
+	// Markdown shown above the lens. Empty: none.
+	Header string `json:"header"`
 	// columns: lanes side by side. wall: lanes wrap as a grid of panels.
 	Layout string `json:"layout"`
 }
@@ -2480,6 +2544,8 @@ func DecodeBoardV1(props map[string]any) (v BoardV1, problems []manifest.Problem
 func boardV1FromValue(v any) BoardV1 {
 	m := manifest.Object(v)
 	return BoardV1{
+		Footer: manifest.String(m["footer"]),
+		Header: manifest.String(m["header"]),
 		Layout: manifest.String(m["layout"]),
 	}
 }
@@ -2487,6 +2553,8 @@ func boardV1FromValue(v any) BoardV1 {
 // Encode returns the props of v, writing every member.
 func (v BoardV1) Encode() map[string]any {
 	m := map[string]any{
+		"footer": v.Footer,
+		"header": v.Header,
 		"layout": v.Layout,
 	}
 	return m
@@ -2496,6 +2564,10 @@ func (v BoardV1) Encode() map[string]any {
 type CalendarV1 struct {
 	// An ISO date inside the period to show first. Empty: today.
 	Anchor string `json:"anchor"`
+	// Markdown shown below the lens. Empty: none.
+	Footer string `json:"footer"`
+	// Markdown shown above the lens. Empty: none.
+	Header string `json:"header"`
 	// The initial view.
 	View string `json:"view"`
 }
@@ -2518,6 +2590,8 @@ func calendarV1FromValue(v any) CalendarV1 {
 	m := manifest.Object(v)
 	return CalendarV1{
 		Anchor: manifest.String(m["anchor"]),
+		Footer: manifest.String(m["footer"]),
+		Header: manifest.String(m["header"]),
 		View:   manifest.String(m["view"]),
 	}
 }
@@ -2526,6 +2600,8 @@ func calendarV1FromValue(v any) CalendarV1 {
 func (v CalendarV1) Encode() map[string]any {
 	m := map[string]any{
 		"anchor": v.Anchor,
+		"footer": v.Footer,
+		"header": v.Header,
 		"view":   v.View,
 	}
 	return m
@@ -2605,6 +2681,10 @@ func (v MenuV1) Encode() map[string]any {
 type TableV1 struct {
 	// The columns. A table needs at least one.
 	Columns []Column `json:"columns"`
+	// Markdown shown below the lens. Empty: none.
+	Footer string `json:"footer"`
+	// Markdown shown above the lens. Empty: none.
+	Header string `json:"header"`
 }
 
 // DecodeTableV1 decodes the props of lens table@1. ok is false when a
@@ -2618,6 +2698,8 @@ func tableV1FromValue(v any) TableV1 {
 	m := manifest.Object(v)
 	return TableV1{
 		Columns: manifest.List(m["columns"], ColumnFromValue),
+		Footer:  manifest.String(m["footer"]),
+		Header:  manifest.String(m["header"]),
 	}
 }
 
@@ -2625,6 +2707,8 @@ func tableV1FromValue(v any) TableV1 {
 func (v TableV1) Encode() map[string]any {
 	m := map[string]any{
 		"columns": manifest.ListValue(v.Columns, Column.Encode),
+		"footer":  v.Footer,
+		"header":  v.Header,
 	}
 	return m
 }
@@ -2652,6 +2736,10 @@ func (v ThreadV1) Encode() map[string]any {
 
 // TimelineV1 holds the props of lens timeline@1. A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.
 type TimelineV1 struct {
+	// Markdown shown below the lens. Empty: none.
+	Footer string `json:"footer"`
+	// Markdown shown above the lens. Empty: none.
+	Header string `json:"header"`
 }
 
 // DecodeTimelineV1 decodes the props of lens timeline@1. ok is false when a
@@ -2661,13 +2749,20 @@ func DecodeTimelineV1(props map[string]any) (v TimelineV1, problems []manifest.P
 	return timelineV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func timelineV1FromValue(_ any) TimelineV1 {
-	return TimelineV1{}
+func timelineV1FromValue(v any) TimelineV1 {
+	m := manifest.Object(v)
+	return TimelineV1{
+		Footer: manifest.String(m["footer"]),
+		Header: manifest.String(m["header"]),
+	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v TimelineV1) Encode() map[string]any {
-	m := map[string]any{}
+	m := map[string]any{
+		"footer": v.Footer,
+		"header": v.Header,
+	}
 	return m
 }
 
