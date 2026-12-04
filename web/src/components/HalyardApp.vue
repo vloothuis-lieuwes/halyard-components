@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   PageSession,
+  SubmitQueue,
   ProblemError,
   type Action,
   type NavItem,
@@ -40,6 +41,8 @@ const focus = shallowRef<{ id: string } | null>(null);
 const pendingCount = ref(0);
 const stream = ref<StreamState>("idle");
 const current = ref("");
+/* One submit queue per client: every page submits in order through it (core 7.3). */
+const queue = new SubmitQueue(props.client);
 let session: PageSession | null = null;
 let abort: AbortController | null = null;
 
@@ -62,7 +65,7 @@ async function open(path: string): Promise<void> {
   const ctl = new AbortController();
   abort = ctl;
   current.value = path;
-  const s = new PageSession(props.client, path, {
+  const s = new PageSession(queue, path, {
     kinds: OPTIMISTIC_KINDS,
     types: CATALOG.propTypes,
     backoff: (n) => props.retryMs * 2 ** Math.min(n, 4),
@@ -137,6 +140,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   abort?.abort();
+  queue.close();
   if (props.hash) window.removeEventListener("hashchange", onHash);
 });
 
