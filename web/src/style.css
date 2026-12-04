@@ -659,3 +659,22 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-cal-event-field { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rl-font-size-xs); color: var(--rl-color-text); }
 .hy-cal-event-field-label { color: var(--rl-color-text-muted); }
 .hy-cal-month .hy-cal-event--timed { flex-direction: column; }
+
+/* Dashboard tiles as the SPA's cards: open arrow in the corner, bar lists, compact tables. */
+.hy-tile-open { display: inline-flex; margin-left: auto; padding: 2px; border-radius: var(--rl-radius-sm); color: var(--rl-color-text-muted); }
+.hy-tile-open:hover { background: var(--rl-color-bg-hover); color: var(--rl-color-text); }
+.hy-tile-head .hy-actions + .hy-tile-open, .hy-tile-head .hy-actions { margin-left: auto; }
+.hy-tile-head .hy-actions + .hy-tile-open { margin-left: 4px; }
+.hy-bar-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--rl-space-3); }
+.hy-bar-row { display: grid; grid-template-columns: minmax(70px, 34%) 1fr minmax(28px, auto); align-items: center; gap: var(--rl-space-3); font-size: var(--rl-font-size-sm); }
+.hy-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hy-bar-track { height: 8px; border-radius: 4px; background: var(--rl-color-bg-hover); overflow: hidden; }
+.hy-bar-fill { display: block; height: 100%; border-radius: 4px; }
+.hy-bar-value { text-align: right; font-weight: var(--rl-font-weight-semibold); font-variant-numeric: tabular-nums; }
+.hy-tile-table { width: 100%; border-collapse: collapse; font-size: var(--rl-font-size-sm); }
+.hy-tile-table th, .hy-tile-table td { text-align: left; padding: var(--rl-space-2); border-bottom: 1px solid var(--rl-color-border); vertical-align: middle; }
+.hy-tile-table thead th { font-weight: var(--rl-font-weight-semibold); color: var(--rl-color-text); }
+.hy-tile-table tbody th { font-weight: var(--rl-font-weight-normal); }
+.hy-tile-link { color: var(--rl-color-accent); text-decoration: none; }
+.hy-tile-link:hover { text-decoration: underline; }
+.hy-metric-value { font-size: 44px; }

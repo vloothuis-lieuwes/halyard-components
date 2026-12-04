@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { nameOf, type TreeNode } from "@sourcehaven/halyard";
 import { computed } from "vue";
-import { PageIndex, useView } from "../context";
+import { plainClick } from "../app";
+import { firstNavigation, PageIndex, useView } from "../context";
 import { decorations } from "../decor";
 import { decodeDashboardV1, decodeTileV1 } from "../vocab";
 import ActionBar from "./ActionBar.vue";
 import BlockNode from "./BlockNode.vue";
+import HyIcon from "./HyIcon.vue";
+import TileBody from "./TileBody.vue";
 import DecorBox from "./DecorBox.vue";
 
 /**
@@ -40,6 +43,23 @@ const tiles = computed<Tile[]>(() => {
   return out;
 });
 const loose = computed(() => view.index.value.root.children.filter((n) => n.block));
+/* The tile's first navigation action is the arrow in its corner, as in the SPA; the others stay buttons. */
+const openAction = (n: TreeNode) => firstNavigation(view.resolver.value.markupActions(n.markup!.id));
+const openHref = (n: TreeNode): string | undefined => {
+  const a = openAction(n);
+  const to = a ? view.resolver.value.fill(a, n.markup!.id) : null;
+  return to ? view.href(to) : undefined;
+};
+const restActions = (n: TreeNode) => {
+  const a = openHref(n) ? openAction(n) : undefined;
+  return view.resolver.value.markupActions(n.markup!.id).filter((x) => x !== a);
+};
+function openTile(e: MouseEvent, n: TreeNode): void {
+  const a = openAction(n);
+  if (!a || !plainClick(e)) return;
+  e.preventDefault();
+  view.run(a, { subject: n.markup!.id });
+}
 const tone = (n: TreeNode): string => decodeTileV1(n.markup?.props).value.tone;
 </script>
 
@@ -56,10 +76,19 @@ const tone = (n: TreeNode): string => decodeTileV1(n.markup?.props).value.tone;
       <section :class="['hy-tile', `hy-tone--${tone(t.node)}`]" :data-hy-markup="t.node.markup!.id">
         <header class="hy-tile-head">
           <h2 class="hy-tile-title">{{ nameOf(t.node.markup!) }}</h2>
-          <ActionBar :actions="view.resolver.value.markupActions(t.node.markup!.id)" :perf="{ subject: t.node.markup!.id }" small />
+          <ActionBar :actions="restActions(t.node)" :perf="{ subject: t.node.markup!.id }" small />
+          <a
+            v-if="openHref(t.node)"
+            class="hy-tile-open"
+            :href="openHref(t.node)"
+            :title="openAction(t.node)!.label"
+            :aria-label="`${openAction(t.node)!.label}: ${nameOf(t.node.markup!)}`"
+            :data-action="openAction(t.node)!.id"
+            @click="openTile($event, t.node)"
+          ><HyIcon name="arrow-up-right" :size="16" /></a>
         </header>
         <div class="hy-tile-body">
-          <BlockNode v-for="b in PageIndex.blocksIn(t.node)" :key="b.id" :block="b" />
+          <TileBody :title="nameOf(t.node.markup!)" :blocks="PageIndex.blocksIn(t.node)" />
         </div>
       </section>
     </DecorBox>

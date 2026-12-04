@@ -457,3 +457,24 @@ describe("calendar event cards", () => {
     expect(ev.find(".hy-cal-event-field").text()).toBe("Feature: REST API");
   });
 });
+
+describe("dashboard cards like the SPA", () => {
+  it("draws a one-series bar chart as a bar list, rows as a table, the open action as an arrow, and no repeated label", async () => {
+    const { svc, opened } = services();
+    const page = fixturePage("dashboard.json");
+    const c = page.blocks.find((b) => b.id === "c:status")!;
+    c.label = "Status";
+    c.props = { ...(c.props as object), kind: "bar", series: [{ label: "Tickets", tone: "neutral", points: [{ x: "Ready", y: 4 }, { x: "Done", y: 8 }] }] };
+    const { w } = render(page, svc);
+    const rows = w.findAll('[data-hy-block="c:status"] .hy-bar-row');
+    expect(rows.map((r) => r.text())).toEqual(["Ready4", "Done8"]);
+    expect((rows[0]!.find(".hy-bar-fill").element as HTMLElement).style.width).toBe("50%");
+    expect(w.find('[data-hy-block="c:status"] .hy-chart-label').exists()).toBe(false);
+    expect(w.findAll('[data-hy-markup="t:overdue"] .hy-tile-table tbody tr')).toHaveLength(2);
+    const arrow = w.find('[data-hy-markup="t:bugs"] .hy-tile-open');
+    expect(arrow.exists()).toBe(true);
+    expect(w.find('[data-hy-markup="t:bugs"] .hy-tile-head .hy-actions').exists()).toBe(false);
+    await arrow.trigger("click", { button: 0 });
+    expect(opened).toHaveLength(1);
+  });
+});

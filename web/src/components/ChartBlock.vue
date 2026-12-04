@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { nameOf, type Block } from "@sourcehaven/halyard";
-import { computed } from "vue";
 import { capSeries, categories, colorOf, niceMax, slicePath, valueAt } from "../chart";
-import { useView } from "../context";
+import { computed, inject } from "vue";
+import { tileTitleKey, useView } from "../context";
 import { decodeChartV1 } from "../vocab";
 
 /**
@@ -13,6 +13,8 @@ import { decodeChartV1 } from "../vocab";
  */
 const props = defineProps<{ block: Block; menu?: boolean; showText?: boolean }>();
 const view = useView();
+/* A label that repeats the tile title is left out, as in the SPA. */
+const tileTitle = inject(tileTitleKey, "");
 const p = computed(() => decodeChartV1(props.block.props).value);
 const series = computed(() => capSeries(p.value.series));
 const xs = computed(() => categories(series.value));
@@ -90,13 +92,28 @@ const slices = computed(() => {
 const legend = computed(() =>
   p.value.kind === "pie" ? slices.value.map((s) => ({ label: `${s.label} (${s.v})`, color: s.fill })) : series.value.map((s, i) => ({ label: s.label, color: colorOf(s.tone, i) })),
 );
+/* One series as bars: the SPA's bar list (label, bar, value per row), in point order, scaled to the largest value. */
+const barList = computed(() => p.value.kind === "bar" && series.value.length === 1);
+const listRows = computed(() => {
+  const s = series.value[0];
+  if (!s) return [];
+  const max = Math.max(0, ...s.points.map((pt) => pt.y));
+  return s.points.map((pt, i) => ({ key: `${i}:${pt.x}`, x: pt.x, y: pt.y, pct: max > 0 ? Math.max(0, (pt.y / max) * 100) : 0, color: colorOf(s.tone, 0) }));
+});
 const short = (x: string): string => (x.length > 10 ? x.slice(0, 9) + "…" : x);
 </script>
 
 <template>
   <figure class="hy-chart" tabindex="0" :data-hy-block="props.block.id" :data-kind="p.kind" @focus="view.selected.value = props.block.id">
-    <figcaption class="hy-chart-label">{{ nameOf(props.block) }}</figcaption>
-    <svg v-if="p.kind === 'pie'" class="hy-chart-svg hy-chart-pie" :viewBox="`0 0 ${2 * R} ${2 * R}`" role="img" :aria-label="nameOf(props.block)">
+    <figcaption v-if="nameOf(props.block) !== tileTitle" class="hy-chart-label">{{ nameOf(props.block) }}</figcaption>
+    <ul v-if="barList" class="hy-bar-list" :aria-label="nameOf(props.block)">
+      <li v-for="r in listRows" :key="r.key" class="hy-bar-row">
+        <span class="hy-bar-label">{{ r.x }}</span>
+        <span class="hy-bar-track" aria-hidden="true"><span class="hy-bar-fill" :style="{ width: `${r.pct}%`, background: r.color }" /></span>
+        <span class="hy-bar-value">{{ r.y }}</span>
+      </li>
+    </ul>
+    <svg v-else-if="p.kind === 'pie'" class="hy-chart-svg hy-chart-pie" :viewBox="`0 0 ${2 * R} ${2 * R}`" role="img" :aria-label="nameOf(props.block)">
       <path v-for="(s, i) in slices" :key="i" :d="s.d" :fill="s.fill" stroke="var(--rl-color-bg)" stroke-width="1"><title>{{ s.label }}: {{ s.v }}</title></path>
     </svg>
     <svg v-else class="hy-chart-svg" :viewBox="`0 0 ${W} ${H}`" role="img" :aria-label="nameOf(props.block)">
@@ -120,7 +137,7 @@ const short = (x: string): string => (x.length > 10 ? x.slice(0, 9) + "…" : x)
         <rect v-for="(b, i) in bars" :key="i" class="hy-chart-bar" :x="b.x" :y="b.y" :width="b.w" :height="Math.max(0, b.h)" :fill="b.fill" rx="2"><title>{{ b.title }}</title></rect>
       </template>
     </svg>
-    <ul v-if="legend.length > 1 || p.kind === 'pie'" class="hy-chart-legend">
+    <ul v-if="!barList && (legend.length > 1 || p.kind === 'pie')" class="hy-chart-legend">
       <li v-for="(l, i) in legend" :key="i"><span class="hy-chart-swatch" :style="{ background: l.color }" />{{ l.label }}</li>
     </ul>
     <dl v-if="p.fields.length" class="hy-visually-hidden">
