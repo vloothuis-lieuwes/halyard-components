@@ -8,7 +8,8 @@ packages:
   HalyardComponents:
     path: ..
   Halyard:
-    path: ../../../../halyard/halyard-rela-port-1af3a0
+    url: https://github.com/vloothuis-lieuwes/halyard
+    revision: 6a4b1a8f7f6a971ad40a922b0c46727289d76864
 settings:
   base:
     SWIFT_VERSION: "6.0"

@@ -38,7 +38,11 @@ extension Renderers {
                 ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { CalendarLens(item: $0) } }
             }
         }
-        lens(Components.DashboardV1.self) { item in checked(item, "dashboard@1") { Tabbed(item: item) { DashboardLens(item: $0) } } }
+        lens(Components.DashboardV1.self) { item in
+            checked(item, "dashboard@1") {
+                ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { DashboardLens(item: $0) } }
+            }
+        }
         lens(Components.ThreadV1.self) { item in checked(item, "thread@1") { Tabbed(item: item) { ThreadLens(item: $0) } } }
 
         block(Components.CardV1.self) { CardView(item: $0) }

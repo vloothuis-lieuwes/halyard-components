@@ -782,7 +782,7 @@ public enum Components: Vocabulary {
                 "href": {
                   "type": "string",
                   "default": "",
-                  "doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+                  "doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
                 },
                 "icon": {
                   "type": "string",
@@ -1274,6 +1274,16 @@ public enum Components: Vocabulary {
                   "type": "integer",
                   "default": 3,
                   "doc": "Grid columns, 1 to 4."
+                },
+                "footer": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Markdown shown below the tiles. Empty: none."
+                },
+                "header": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
                 }
               },
               "blocks": [
@@ -1946,7 +1956,7 @@ public enum Components: Vocabulary {
         public var badge: Int
         /// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
         public var current: String
-        /// An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
+        /// An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
         public var href: String
         /// A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon.
         public var icon: String
@@ -2286,10 +2296,16 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         /// Grid columns, 1 to 4.
         public var columns: Int
+        /// Markdown shown below the tiles. Empty: none.
+        public var footer: String
+        /// Markdown shown above the tiles, such as the dashboard's description. Empty: none.
+        public var header: String
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.columns = values["columns"].int
+            self.footer = values["footer"].string
+            self.header = values["header"].string
         }
     }
 
