@@ -1,0 +1,68 @@
+package tuilens
+
+import (
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/tui"
+
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
+)
+
+// Register adds the vocabulary and every lens, block view, markup header
+// and link kind of this package to r. Decorations are not claimed: the
+// terminal draws none, so the server leaves them out.
+func Register(r *tui.Renderers) {
+	r.Vocabulary(vocab.Manifest)
+
+	tui.Block(r, vocab.TypeCardV1, vocab.DecodeCardV1, viewCard)
+	tui.Block(r, vocab.TypeRowV1, vocab.DecodeRowV1, viewRow)
+	tui.Block(r, vocab.TypeHeaderV1, vocab.DecodeHeaderV1, viewHeader)
+	tui.Block(r, vocab.TypeBarV1, vocab.DecodeBarV1, viewBar)
+	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText)
+	tui.Block(r, vocab.TypeMenuitemV1, vocab.DecodeMenuitemV1, viewMenuitem)
+	tui.Block(r, vocab.TypeSwitchV1, vocab.DecodeSwitchV1, viewSwitch)
+	tui.Block(r, vocab.TypeMetricV1, vocab.DecodeMetricV1, viewMetric)
+	tui.Block(r, vocab.TypeChartV1, vocab.DecodeChartV1, viewChart)
+	tui.Block(r, vocab.TypeMessageV1, vocab.DecodeMessageV1, viewMessage)
+	tui.Block(r, vocab.TypeDiffV1, vocab.DecodeDiffV1, viewDiff)
+	tui.Block(r, vocab.TypeLogV1, vocab.DecodeLogV1, viewLog)
+	tui.Block(r, vocab.TypeFlowV1, vocab.DecodeFlowV1, viewFlow)
+	tui.Block(r, vocab.TypeAvatarsV1, vocab.DecodeAvatarsV1, viewAvatars)
+
+	tui.Markup(r, vocab.TypeLaneV1, viewLane)
+	tui.Markup(r, vocab.TypeGroupV1, viewGroup)
+	tui.Markup(r, vocab.TypePartV1, viewPart)
+	tui.Markup(r, vocab.TypeTabV1, viewTab)
+	tui.Markup(r, vocab.TypeTileV1, viewTile)
+
+	tui.Link(r, vocab.TypeDependsV1, viewDepends)
+	tui.Link(r, vocab.TypeDownloadV1, viewDownload)
+
+	for name, open := range lenses {
+		tui.Lens(r, name, check(name), open)
+	}
+}
+
+// lenses are the lens views by lens name.
+var lenses = map[string]func(tui.LensEnv) tui.LensView{
+	vocab.TypeBoardV1:     withText(newBoard),
+	vocab.TypeTableV1:     withText(newTable),
+	vocab.TypeTimelineV1:  withText(newTimeline),
+	vocab.TypeItemV1:      newItem,
+	vocab.TypeMenuV1:      newMenu,
+	vocab.TypeCalendarV1:  withText(newCalendar),
+	vocab.TypeDashboardV1: withTabs(newDashboard),
+	vocab.TypeThreadV1:    withTabs(newThread),
+}
+
+// check is the vocabulary's shape check for lens name. The page given is
+// the page as the server sent it.
+func check(name string) func(*halyard.Page) bool {
+	return func(p *halyard.Page) bool {
+		if !manifest.SameType(p.Lens, name) {
+			return false
+		}
+		ok, _ := vocab.CheckLens(p)
+		return ok
+	}
+}

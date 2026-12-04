@@ -1,0 +1,222 @@
+package tuilens
+
+import (
+	"fmt"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/tui"
+
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
+)
+
+// tabbed wraps a lens for tabbed pages: when every root child is tab@1,
+// it draws a tab bar and gives the inner lens a page of the open tab's
+// children only. < and > switch tabs. Other pages pass through.
+type tabbed struct {
+	env    tui.LensEnv
+	text   bool // draws the page's header and footer Markdown
+	inner  tui.LensView
+	tabs   []*halyard.Markup
+	open   string // the user's choice
+	active string
+	full   *tui.LensPage
+}
+
+func withTabs(open func(tui.LensEnv) tui.LensView) func(tui.LensEnv) tui.LensView {
+	return func(env tui.LensEnv) tui.LensView { return &tabbed{env: env, inner: open(env)} }
+}
+
+// withText is withTabs that also draws the page props header and footer,
+// Markdown above and below the lens (vocabulary 15).
+func withText(open func(tui.LensEnv) tui.LensView) func(tui.LensEnv) tui.LensView {
+	return func(env tui.LensEnv) tui.LensView { return &tabbed{env: env, text: true, inner: open(env)} }
+}
+
+// navAction returns the first navigation action of markup id.
+func navAction(res *halyard.Resolver, id string) *halyard.Action {
+	for _, a := range res.MarkupActions(id) {
+		if !a.Submit && a.To != "" && len(a.Form) == 0 {
+			return a
+		}
+	}
+	return nil
+}
+
+// pageText draws a Markdown page prop in at most most lines.
+func pageText(p *halyard.Page, prop string, width, most int) []string {
+	s, _ := p.Props[prop].(string)
+	if s == "" || most <= 0 {
+		return nil
+	}
+	lines := markdown(s, width)
+	if len(lines) > most {
+		lines = append(lines[:most-1], stDim.Render("…"))
+	}
+	return lines
+}
+
+// tabsOf returns the root tab markup when every root child is a tab.
+func tabsOf(p *halyard.Page) ([]*halyard.Node, *halyard.Node) {
+	root, err := halyard.Tree(p)
+	if err != nil || len(root.Children) == 0 {
+		return nil, nil
+	}
+	for _, c := range root.Children {
+		if !isKind(c, vocab.TypeTabV1) {
+			return nil, nil
+		}
+	}
+	return root.Children, root
+}
+
+func (t *tabbed) SetPage(p *tui.LensPage) {
+	t.full = p
+	nodes, _ := tabsOf(p.Page)
+	if nodes == nil {
+		t.tabs, t.active = nil, ""
+		t.inner.SetPage(p)
+		return
+	}
+	t.tabs = nil
+	var openNode *halyard.Node
+	for _, n := range nodes {
+		t.tabs = append(t.tabs, n.Markup)
+		if n.Markup.ID == t.open {
+			openNode = n
+		}
+	}
+	if openNode == nil {
+		openNode = nodes[0]
+		for _, n := range nodes {
+			if tp, _, _ := vocab.DecodeTabV1(n.Markup.Props); tp.Open {
+				openNode = n
+				break
+			}
+		}
+	}
+	t.active = openNode.Markup.ID
+	sub, err := subPage(p, openNode)
+	if err != nil {
+		t.inner.SetPage(p)
+		return
+	}
+	t.inner.SetPage(sub)
+}
+
+// subPage is the page of one tab's children, for the inner lens.
+func subPage(p *tui.LensPage, tab *halyard.Node) (*tui.LensPage, error) {
+	blocks, markup := map[string]bool{}, map[string]bool{}
+	var walk func(n *halyard.Node)
+	walk = func(n *halyard.Node) {
+		for _, c := range n.Children {
+			if c.Block != nil {
+				blocks[c.Block.ID] = true
+				continue
+			}
+			markup[c.Markup.ID] = true
+			walk(c)
+		}
+	}
+	walk(tab)
+	cut := func(pg *halyard.Page) *halyard.Page {
+		out := halyard.Clone(pg)
+		out.Blocks = out.Blocks[:0]
+		for _, b := range pg.Blocks {
+			if blocks[b.ID] {
+				out.Blocks = append(out.Blocks, b)
+			}
+		}
+		out.Markup = nil
+		for _, m := range pg.Markup {
+			if markup[m.ID] {
+				if m.Parent == tab.Markup.ID {
+					m.Parent = ""
+				}
+				out.Markup = append(out.Markup, m)
+			}
+		}
+		out.Links = nil
+		for _, l := range pg.Links {
+			if blocks[l.From] && blocks[l.To] {
+				out.Links = append(out.Links, l)
+			}
+		}
+		return out
+	}
+	page, raw := cut(p.Page), cut(p.Raw)
+	res, err := halyard.NewResolver(page)
+	if err != nil {
+		return nil, err
+	}
+	return &tui.LensPage{Page: page, Res: res, Raw: raw, Problems: p.Problems}, nil
+}
+
+func (t *tabbed) View(width, height int, st tui.LensState) string {
+	if !t.text || t.full == nil {
+		return t.tabView(width, height, st)
+	}
+	head := pageText(t.full.Page, "header", width, height/4)
+	foot := pageText(t.full.Page, "footer", width, height/6)
+	inner := max(3, height-len(head)-len(foot))
+	out := append(head, t.tabView(width, inner, st))
+	return strings.Join(append(out, foot...), "\n")
+}
+
+func (t *tabbed) tabView(width, height int, st tui.LensState) string {
+	if t.tabs == nil {
+		return t.inner.View(width, height, st)
+	}
+	var parts []string
+	for _, m := range t.tabs {
+		tp, _, _ := vocab.DecodeTabV1(m.Props)
+		label := m.Name()
+		if tp.Count >= 0 {
+			label += fmt.Sprintf(" %d", tp.Count)
+		}
+		if m.ID == t.active {
+			parts = append(parts, stSel.Render(" "+label+" "))
+		} else {
+			parts = append(parts, stDim.Render(" "+label+" "))
+		}
+	}
+	bar := cut(strings.Join(parts, " ")+stDim.Render("  </> tabs"), width)
+	return bar + "\n" + t.inner.View(width, height-1, st)
+}
+
+func (t *tabbed) Key(k string) (bool, tea.Cmd) {
+	if t.tabs != nil && (k == "<" || k == ">") {
+		cur := 0
+		for i, m := range t.tabs {
+			if m.ID == t.active {
+				cur = i
+			}
+		}
+		if k == "<" {
+			cur = (cur - 1 + len(t.tabs)) % len(t.tabs)
+		} else {
+			cur = (cur + 1) % len(t.tabs)
+		}
+		// A closed tab with a navigation action opens its page
+		// (vocabulary 14); else it shows its children.
+		if a := navAction(t.full.Res, t.tabs[cur].ID); a != nil {
+			return true, t.env.Perform(a, t.tabs[cur].ID)
+		}
+		t.open = t.tabs[cur].ID
+		t.SetPage(t.full)
+		return true, nil
+	}
+	return t.inner.Key(k)
+}
+
+func (t *tabbed) Selected() string { return t.inner.Selected() }
+
+func (t *tabbed) Select(id string) bool { return t.inner.Select(id) }
+
+func (t *tabbed) Activate() (bool, tea.Cmd) {
+	if a, ok := t.inner.(tui.LensActivator); ok {
+		return a.Activate()
+	}
+	return false, nil
+}

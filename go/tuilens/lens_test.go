@@ -1,0 +1,546 @@
+package tuilens
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/tui"
+
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
+)
+
+// harness runs a lens the way the app does, without a terminal.
+type harness struct {
+	t         *testing.T
+	r         *tui.Renderers
+	v         tui.LensView
+	opened    []string
+	saved     []string
+	resets    []string
+	urls      []string
+	choices   []tui.Choice
+	performed []string
+}
+
+func newHarness(t *testing.T, p *halyard.Page) *harness {
+	t.Helper()
+	h := &harness{t: t, r: tui.NewRenderers()}
+	Register(h.r)
+	open, ok := lenses[p.Lens]
+	if !ok {
+		t.Fatalf("no lens %q", p.Lens)
+	}
+	env := tui.LensEnv{
+		Renderers: h.r,
+		Open:      func(path string) tea.Cmd { h.opened = append(h.opened, path); return nil },
+		Reset:     func(path string) tea.Cmd { h.resets = append(h.resets, path); return nil },
+		Save:      func(path, name string) tea.Cmd { h.saved = append(h.saved, path+" "+name); return nil },
+		OpenURL:   func(u string) tea.Cmd { h.urls = append(h.urls, u); return nil },
+		Choose: func(title string, cs []tui.Choice) tea.Cmd {
+			h.choices = cs
+			return nil
+		},
+		Perform: func(a *halyard.Action, subject string) tea.Cmd {
+			h.performed = append(h.performed, a.ID+" "+subject)
+			return nil
+		},
+	}
+	h.v = open(env)
+	h.set(p)
+	return h
+}
+
+func (h *harness) set(p *halyard.Page) {
+	h.t.Helper()
+	clean := tui.CleanPage(p)
+	res, err := halyard.NewResolver(clean)
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	h.v.SetPage(&tui.LensPage{Page: clean, Res: res, Raw: p, Problems: map[string]bool{}})
+}
+
+func (h *harness) view(w, ht int) string {
+	return h.v.View(w, ht, tui.LensState{Focused: true, Marked: map[string]bool{}, Current: "/x"})
+}
+
+type fixture struct {
+	Name  string       `json:"name"`
+	Check string       `json:"check"`
+	Page  halyard.Page `json:"page"`
+}
+
+func fixtures(t *testing.T) []fixture {
+	files, _ := filepath.Glob("../../fixtures/*.json")
+	if len(files) == 0 {
+		t.Fatal("no fixtures")
+	}
+	var out []fixture
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var fx fixture
+		if err := json.Unmarshal(b, &fx); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		fx.Name = filepath.Base(f)
+		out = append(out, fx)
+	}
+	return out
+}
+
+// TestFixtures draws every fixture whose page fits its lens, moves
+// through it, and checks the frame fits and holds every block label it
+// shows.
+func TestFixtures(t *testing.T) {
+	for _, fx := range fixtures(t) {
+		t.Run(fx.Name, func(t *testing.T) {
+			p := fx.Page
+			if p.Lens == "" || !check(p.Lens)(&p) {
+				return // the app draws the list
+			}
+			h := newHarness(t, &p)
+			for _, k := range []string{"", "down", "right", "down", "left", "up", "G", "g", ">", "<"} {
+				if k != "" {
+					h.v.Key(k)
+				}
+				out := h.view(100, 30)
+				if n := strings.Count(out, "\n") + 1; n > 30 {
+					t.Fatalf("%q: %d lines", k, n)
+				}
+				if strings.Contains(out, "\x1b]") {
+					t.Fatalf("%q: OSC in frame", k)
+				}
+			}
+		})
+	}
+}
+
+const evil = "\x1b]52;c;cHduZWQ=\x07\x1b[2J\u0085\u009b31m‮gnp.exe "
+
+func TestHostileTextNeverReachesTerminal(t *testing.T) {
+	ran := map[string]bool{}
+	for _, fx := range fixtures(t) {
+		p := fx.Page
+		if p.Lens == "" || !check(p.Lens)(&p) {
+			continue
+		}
+		b, _ := json.Marshal(p)
+		var doc any
+		json.Unmarshal(b, &doc)
+		// Put hostile text into every label and every string prop that is
+		// not structure (dates, paths, enums), Markdown included.
+		poison(doc, false)
+		b, _ = json.Marshal(doc)
+		var bad halyard.Page
+		if err := json.Unmarshal(b, &bad); err != nil {
+			t.Fatal(err)
+		}
+		if !check(bad.Lens)(&bad) {
+			continue
+		}
+		ran[bad.Lens] = true
+		h := newHarness(t, &bad)
+		for _, k := range []string{"", "down", "right", "down", "o"} {
+			if k != "" {
+				h.v.Key(k)
+			}
+			out := h.view(120, 40)
+			if strings.Contains(out, "\x1b]") || strings.Contains(out, "\x1b[2J") || strings.ContainsAny(out, "\a\u0085\u009b‮ ") {
+				t.Fatalf("%s: hostile text reached the frame: %q", fx.Name, out)
+			}
+		}
+	}
+	for _, lens := range []string{vocab.TypeBoardV1, vocab.TypeTableV1, vocab.TypeTimelineV1, vocab.TypeItemV1,
+		vocab.TypeMenuV1, vocab.TypeCalendarV1, vocab.TypeDashboardV1, vocab.TypeThreadV1} {
+		if !ran[lens] {
+			t.Errorf("no poisoned fixture ran for %s", lens)
+		}
+	}
+}
+
+// structural names props whose values are dates, paths, enums or ids,
+// which hostile text would only make invalid.
+var structural = map[string]bool{"start": true, "end": true, "anchor": true, "path": true, "href": true, "to": true,
+	"tone": true, "color": true, "view": true, "op": true, "format": true, "icon": true, "field": true, "current": true,
+	"id": true, "type": true, "kind": true, "lens": true, "subject": true, "position": true, "halyard": true, "target": true}
+
+// poison prefixes evil to labels and to non-structural strings in props.
+func poison(v any, inProps bool) {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, val := range x {
+			switch {
+			case structural[k]:
+			case k == "props":
+				poison(val, true)
+			case k == "label" || inProps:
+				if str, ok := val.(string); ok {
+					x[k] = evil + str
+				} else {
+					poison(val, inProps)
+				}
+			default:
+				poison(val, inProps)
+			}
+		}
+	case []any:
+		for i, e := range x {
+			if str, ok := e.(string); ok && inProps {
+				x[i] = evil + str
+			} else {
+				poison(e, inProps)
+			}
+		}
+	}
+}
+
+func jsonEsc(s string) string {
+	b, _ := json.Marshal(s)
+	return string(b[1 : len(b)-1])
+}
+
+func page(lens string) *halyard.Page {
+	return &halyard.Page{Halyard: halyard.Version, Path: "/p", Title: "P", Position: "1", Lens: lens}
+}
+
+// worst builds a page of n items for lens, the largest shape a server
+// can send within the body limit.
+func worst(lens string, n int) *halyard.Page {
+	p := page(lens)
+	blk := func(i int, typ string, props halyard.Props) halyard.Block {
+		return halyard.Block{ID: fmt.Sprintf("b%d", i), Type: typ, Label: fmt.Sprintf("Item %d", i), Props: props}
+	}
+	fields := []any{map[string]any{"field": "status", "label": "Status", "value": "open"}}
+	switch lens {
+	case vocab.TypeBoardV1:
+		lanes := 20
+		for i := range n {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeCardV1, halyard.Props{"key": "K", "fields": fields}))
+		}
+		per := n / lanes
+		for l := range lanes {
+			p.Markup = append(p.Markup, halyard.Markup{ID: fmt.Sprintf("l%d", l), Kind: vocab.TypeLaneV1, Label: "Lane",
+				Start: fmt.Sprintf("b%d", l*per), End: fmt.Sprintf("b%d", (l+1)*per-1)})
+		}
+	case vocab.TypeTableV1:
+		p.Props = halyard.Props{"columns": []any{map[string]any{"field": "status", "label": "Status"}}}
+		for i := range n {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRowV1, halyard.Props{"fields": fields}))
+		}
+	case vocab.TypeTimelineV1, vocab.TypeCalendarV1:
+		for i := range n {
+			d := time.Date(2026, 12, 1+i%28, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeBarV1, halyard.Props{"span": map[string]any{"start": d, "end": d, "progress": -1}}))
+		}
+		if lens == vocab.TypeCalendarV1 {
+			p.Props = halyard.Props{"view": "month", "anchor": "2026-12-01"}
+		}
+	case vocab.TypeItemV1:
+		p.Subject = "b0"
+		p.Blocks = append(p.Blocks, blk(0, vocab.TypeHeaderV1, nil))
+		for i := 1; i < n; i++ {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRowV1, halyard.Props{"fields": fields}))
+		}
+	case vocab.TypeMenuV1:
+		for i := range n {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeMenuitemV1, halyard.Props{"badge": 3}))
+		}
+		p.Markup = []halyard.Markup{{ID: "m", Kind: vocab.TypePartV1, Label: "Work", Start: "b0", End: fmt.Sprintf("b%d", n-1)}}
+	case vocab.TypeDashboardV1:
+		for i := range n {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeMetricV1, halyard.Props{"value": "3"}))
+		}
+		p.Markup = []halyard.Markup{{ID: "t", Kind: vocab.TypeTileV1, Label: "Tile", Start: "b0", End: fmt.Sprintf("b%d", n-1)}}
+	case vocab.TypeThreadV1:
+		for i := range n {
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeMessageV1, halyard.Props{"author": "A", "text": "hello", "markdown": "**hi** [x](/y)"}))
+		}
+	}
+	return p
+}
+
+// heavy returns blocks in their worst form at the section 13 limits: long
+// Markdown, a full stacked chart, a full diff and a full log.
+func heavy() []halyard.Block {
+	md := strings.Repeat("**a** [l](/x) `c` _e_ ", 16<<10/22)
+	var series []any
+	for s := range 32 {
+		var pts []any
+		for i := range 1000 {
+			pts = append(pts, map[string]any{"x": fmt.Sprintf("x%d", i), "y": float64(s + i)})
+		}
+		series = append(series, map[string]any{"label": fmt.Sprintf("s%d", s), "points": pts})
+	}
+	var hunks, lines []any
+	for range 2000 {
+		hunks = append(hunks, map[string]any{"op": "insert", "text": "hunk "})
+	}
+	for i := range 1000 {
+		lines = append(lines, fmt.Sprintf("line %d", i))
+	}
+	return []halyard.Block{
+		{ID: "h0", Type: vocab.TypeTextV1, Label: "Notes", Props: halyard.Props{"text": "t", "markdown": md}},
+		{ID: "h1", Type: vocab.TypeChartV1, Label: "Chart", Props: halyard.Props{"kind": "stacked", "series": series}},
+		{ID: "h2", Type: vocab.TypeDiffV1, Label: "Diff", Props: halyard.Props{"hunks": hunks}},
+		{ID: "h3", Type: vocab.TypeLogV1, Label: "Log", Props: halyard.Props{"lines": lines}},
+	}
+}
+
+// TestWorstCase bounds every lens: a page of 60 000 items loads once per
+// change and every frame after a key stays under 200 ms.
+func TestWorstCase(t *testing.T) {
+	for _, lens := range []string{vocab.TypeBoardV1, vocab.TypeTableV1, vocab.TypeTimelineV1, vocab.TypeItemV1,
+		vocab.TypeMenuV1, vocab.TypeCalendarV1, vocab.TypeDashboardV1, vocab.TypeThreadV1} {
+		t.Run(lens, func(t *testing.T) {
+			p := worst(lens, 60000)
+			if !check(lens)(p) {
+				t.Fatalf("worst page does not fit %s", lens)
+			}
+			start := time.Now()
+			h := newHarness(t, p)
+			h.view(160, 45)
+			if d := time.Since(start); d > 20*time.Second {
+				t.Errorf("load took %v", d)
+			}
+			for _, k := range []string{"G", "up", "g", "down", "right", "left", "pgdown", "end"} {
+				start := time.Now()
+				h.v.Key(k)
+				out := h.view(160, 45)
+				d := time.Since(start)
+				t.Logf("%q %v", k, d)
+				if d > 200*time.Millisecond {
+					t.Errorf("frame after %q took %v", k, d)
+				}
+				if n := strings.Count(out, "\n") + 1; n > 45 {
+					t.Errorf("frame after %q has %d lines", k, n)
+				}
+				if len(out) > 256<<10 {
+					t.Errorf("frame after %q is %d bytes", k, len(out))
+				}
+			}
+		})
+	}
+}
+
+// TestWorstCaseBlocks bounds the frame of an item page holding 84 of the
+// heaviest blocks a server may send. A block is decoded and drawn the
+// first time it shows and kept until the page changes, so the first frame
+// over new blocks is the slow one: about 0.5 s here with up to 44 such
+// blocks on screen. The bound is loose for slow runners with the race
+// detector.
+func TestWorstCaseBlocks(t *testing.T) {
+	p := page(vocab.TypeItemV1)
+	p.Subject = "hd"
+	p.Blocks = append([]halyard.Block{{ID: "hd", Type: vocab.TypeHeaderV1, Label: "H"}}, heavy()...)
+	for i := range 20 {
+		for _, b := range heavy() {
+			b.ID = fmt.Sprintf("%s-%d", b.ID, i)
+			p.Blocks = append(p.Blocks, b)
+		}
+	}
+	h := newHarness(t, p)
+	h.view(160, 45)
+	for _, k := range []string{"G", "g", "down", "pgdown", "end"} {
+		start := time.Now()
+		h.v.Key(k)
+		out := h.view(160, 45)
+		d := time.Since(start)
+		t.Logf("%q %v", k, d)
+		if d > 5*time.Second {
+			t.Errorf("frame after %q took %v", k, d)
+		}
+		if n := strings.Count(out, "\n") + 1; n > 45 {
+			t.Errorf("frame after %q has %d lines", k, n)
+		}
+	}
+}
+
+// TestEditKeepsSelection checks that a changed page keeps the selection on
+// the same id, as an edit frame must (core 9.1).
+func TestEditKeepsSelection(t *testing.T) {
+	for _, lens := range []string{vocab.TypeBoardV1, vocab.TypeTableV1, vocab.TypeTimelineV1, vocab.TypeItemV1,
+		vocab.TypeMenuV1, vocab.TypeCalendarV1, vocab.TypeThreadV1} {
+		t.Run(lens, func(t *testing.T) {
+			p := worst(lens, 40)
+			h := newHarness(t, p)
+			h.view(120, 40)
+			k := "down"
+			if lens == vocab.TypeThreadV1 {
+				k = "up" // a thread starts at the end and follows it
+			}
+			h.v.Key(k)
+			h.v.Key(k)
+			want := h.v.Selected()
+			if want == "" {
+				t.Fatal("nothing selected")
+			}
+			// The server adds a block at the start and relabels the rest.
+			p2 := worst(lens, 41)
+			for i := range p2.Blocks {
+				p2.Blocks[i].Label += " (edited)"
+			}
+			h.set(p2)
+			h.view(120, 40)
+			if got := h.v.Selected(); got != want {
+				t.Fatalf("selection %q after the edit, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestMenuSwitchAndCurrent(t *testing.T) {
+	p := page(vocab.TypeMenuV1)
+	p.Blocks = []halyard.Block{
+		{ID: "sw", Type: vocab.TypeSwitchV1, Label: "Space", Props: halyard.Props{"selected": 0, "options": []any{
+			map[string]any{"label": "A", "path": "/s/a/dashboard"}, map[string]any{"label": "Evil", "path": "//evil.example"},
+			map[string]any{"label": "B", "path": "/s/b/dashboard"}}}},
+		{ID: "m1", Type: vocab.TypeMenuitemV1, Label: "Bugs", Props: halyard.Props{"badge": 5, "icon": "bug"}},
+		{ID: "m2", Type: vocab.TypeMenuitemV1, Label: "Board", Props: halyard.Props{"badge": -1, "current": "/s/a/kanban"}},
+	}
+	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Label: "Work", Start: "m1", End: "m2"}}
+	p.Actions = []halyard.Action{{ID: "go", Label: "Go", To: "/s/a/list/bugs", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "m1"}}}}
+	h := newHarness(t, p)
+	out := h.v.View(40, 20, tui.LensState{Focused: true, Current: "/s/a/kanban/x"})
+	if !strings.Contains(out, "Bugs") || !strings.Contains(out, "5") {
+		t.Fatalf("menu: %s", out)
+	}
+	if h.v.(*menuLens).current != "m2" {
+		t.Fatalf("current %q, want m2", h.v.(*menuLens).current)
+	}
+	h.v.View(40, 20, tui.LensState{Focused: true, Current: "/s/a/list/bugs"})
+	if h.v.(*menuLens).current != "m1" {
+		t.Fatalf("current %q, want m1 from its action", h.v.(*menuLens).current)
+	}
+	// The switch skips an option whose path breaks the path rules.
+	h.v.Select("sw")
+	h.v.Key("right")
+	if len(h.resets) != 1 || h.resets[0] != "/s/b/dashboard" {
+		t.Fatalf("resets %v", h.resets)
+	}
+	// A selected index out of range does not panic.
+	for _, sel := range []int{-10, 99} {
+		p.Blocks[0].Props["selected"] = sel
+		h.set(p)
+		h.v.Select("sw")
+		h.v.Key("left")
+		h.v.Key("right")
+	}
+}
+
+func TestItemTabsAndDownloads(t *testing.T) {
+	p := page(vocab.TypeItemV1)
+	p.Subject = "h"
+	p.Blocks = []halyard.Block{
+		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Ticket"},
+		{ID: "a", Type: vocab.TypeTextV1, Label: "A", Props: halyard.Props{"text": "alpha", "markdown": "**alpha** [doc](/d) ![img](https://x.example/i.png)"}},
+		{ID: "b", Type: vocab.TypeRowV1, Label: "Beta row"},
+		{ID: "f", Type: baseline.TypeEntryV1, Label: "file.txt"},
+	}
+	p.Markup = []halyard.Markup{
+		{ID: "t1", Kind: vocab.TypeTabV1, Label: "Text", Start: "a", End: "a"},
+		{ID: "t2", Kind: vocab.TypeTabV1, Label: "Related", Start: "b", End: "b", Props: halyard.Props{"count": 1}},
+	}
+	p.Links = []halyard.Link{{ID: "dl", Kind: vocab.TypeDownloadV1, From: "h", To: "f", Props: halyard.Props{"path": "/files/1", "name": "file.txt"}}}
+	h := newHarness(t, p)
+	out := h.view(100, 30)
+	if !strings.Contains(out, "alpha") || strings.Contains(out, "Beta row") {
+		t.Fatalf("first tab: %s", out)
+	}
+	if !strings.Contains(out, "<https://x.example/i.png>") || !strings.Contains(out, "[image: ") {
+		t.Fatalf("image not shown as a link: %s", out)
+	}
+	h.v.Key("right")
+	out = h.view(100, 30)
+	if strings.Contains(out, "alpha") || !strings.Contains(out, "Beta row") {
+		t.Fatalf("second tab: %s", out)
+	}
+	h.v.Key("G")
+	if ok, _ := h.v.(tui.LensActivator).Activate(); !ok || len(h.saved) != 1 || h.saved[0] != "/files/1 file.txt" {
+		t.Fatalf("saved %v", h.saved)
+	}
+}
+
+func TestMenuExternalLevelAndHome(t *testing.T) {
+	p := page(vocab.TypeMenuV1)
+	p.Blocks = []halyard.Block{
+		{ID: "d", Type: vocab.TypeMenuitemV1, Label: "Dashboard", Props: halyard.Props{"badge": -1, "current": "/s/a/dashboard"}},
+		{ID: "x", Type: vocab.TypeMenuitemV1, Label: "Docs", Props: halyard.Props{"badge": -1, "href": "https://docs.example/x"}},
+		{ID: "y", Type: vocab.TypeMenuitemV1, Label: "Child", Props: halyard.Props{"badge": -1, "level": 9}},
+	}
+	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Start: "d", End: "y"}}
+	h := newHarness(t, p)
+	out := h.v.View(40, 20, tui.LensState{Focused: true, Current: "/dashboard"})
+	if h.v.(*menuLens).current != "d" {
+		t.Fatalf("home not marked: %q", h.v.(*menuLens).current)
+	}
+	if !strings.Contains(out, "      ") || !strings.Contains(out, "↗") {
+		t.Fatalf("indent or external mark missing:\n%s", out)
+	}
+	h.v.Select("x")
+	if ok, _ := h.v.(tui.LensActivator).Activate(); !ok || len(h.urls) != 1 || h.urls[0] != "https://docs.example/x" {
+		t.Fatalf("urls %v", h.urls)
+	}
+	h.v.Select("d")
+	if ok, _ := h.v.(tui.LensActivator).Activate(); ok {
+		t.Fatal("a plain entry was activated by the lens")
+	}
+}
+
+func TestMarkdownLinks(t *testing.T) {
+	p := page(vocab.TypeThreadV1)
+	p.Blocks = []halyard.Block{{ID: "m", Type: vocab.TypeMessageV1, Label: "M", Props: halyard.Props{
+		"author": "A", "text": "x", "markdown": "see [doc](/s/a/document/1), [site](https://example.com) and [bad](javascript:alert(1)) [b2](//evil.example) [b3](/\\evil.example) [b4](data:text/html,x)"}}}
+	h := newHarness(t, p)
+	h.view(80, 20)
+	if ok, _ := h.v.Key("o"); !ok || len(h.choices) != 2 {
+		t.Fatalf("choices %d", len(h.choices))
+	}
+	h.choices[0].Run()
+	h.choices[1].Run()
+	if len(h.opened) != 1 || h.opened[0] != "/s/a/document/1" || len(h.urls) != 1 || h.urls[0] != "https://example.com" {
+		t.Fatalf("opened %v urls %v", h.opened, h.urls)
+	}
+}
+
+func TestHeaderFooterText(t *testing.T) {
+	p := worst(vocab.TypeTableV1, 3)
+	p.Props["header"] = "**Top** note"
+	p.Props["footer"] = "Bottom note"
+	h := newHarness(t, p)
+	out := h.view(80, 20)
+	lines := strings.Split(out, "\n")
+	if !strings.Contains(lines[0], "Top") || !strings.Contains(lines[len(lines)-1], "Bottom note") || len(lines) > 20 {
+		t.Fatalf("header and footer:\n%s", out)
+	}
+}
+
+func TestClosedTabNavigates(t *testing.T) {
+	p := page(vocab.TypeTableV1)
+	p.Props = halyard.Props{"columns": []any{map[string]any{"field": "s", "label": "S"}}}
+	p.Blocks = []halyard.Block{{ID: "r", Type: vocab.TypeRowV1, Label: "Row"}}
+	p.Markup = []halyard.Markup{
+		{ID: "t1", Kind: vocab.TypeTabV1, Label: "Open", Start: "r", End: "r", Props: halyard.Props{"open": true}},
+		{ID: "t2", Kind: vocab.TypeTabV1, Label: "Other", At: "r"},
+	}
+	p.Actions = []halyard.Action{{ID: "go", Label: "Other", To: "/p/other", Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "t2"}}}}
+	if !check(p.Lens)(p) {
+		t.Skip("CheckLens does not take this tabbed page yet")
+	}
+	h := newHarness(t, p)
+	h.view(80, 20)
+	h.v.Key(">")
+	if len(h.performed) != 1 || h.performed[0] != "go t2" {
+		t.Fatalf("performed %v", h.performed)
+	}
+}
