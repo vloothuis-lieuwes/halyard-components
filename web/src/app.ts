@@ -115,7 +115,7 @@ export function dispositionName(h: string | null): string {
 }
 
 function sanitizeName(n: string): string {
-  return n.replace(/[\\/\u0000-\u001f\u007f]/g, "_").slice(0, 200);
+  return n.replace(/[\\/\p{Cc}\p{Cf}\u2028\u2029]/gu, "_").slice(0, 200);
 }
 
 function saveBlob(blob: Blob, name: string): void {

@@ -209,6 +209,9 @@ describe("tabs and downloads", () => {
   it("reads a file name from Content-Disposition safely", () => {
     expect(dispositionName('attachment; filename="a/b.txt"')).toBe("a_b.txt");
     expect(dispositionName("attachment; filename*=UTF-8''r%C3%A9sum%C3%A9.pdf")).toBe("résumé.pdf");
+    expect(dispositionName("attachment; filename*=UTF-8''invoice%E2%80%AEfdp.exe")).toBe("invoice_fdp.exe");
+    expect(dispositionName("attachment; filename*=UTF-8''a%C2%85b%01c")).toBe("a_b_c");
+    expect(dispositionName(`attachment; filename="${"n".repeat(500)}"`)).toHaveLength(200);
   });
 });
 
@@ -247,6 +250,26 @@ describe("diff, log, flow", () => {
   });
 });
 
+describe("limits (vocabulary 13)", () => {
+  it("draws the first 2000 hunks of a diff and says it is incomplete", () => {
+    const page = fixturePage("item.json");
+    page.blocks.push({ id: "d", type: "diff@1", label: "Change", props: { hunks: Array.from({ length: 2500 }, (_, i) => ({ op: "equal", text: `h${i} ` })) } });
+    const { w } = render(page, services().svc);
+    const d = w.find('[data-hy-block="d"]');
+    expect(d.findAll(".hy-diff-body > span")).toHaveLength(2000);
+    expect(d.find(".hy-diff-cut").exists()).toBe(true);
+  });
+
+  it("draws the first 1000 lines of a log", () => {
+    const page = fixturePage("item.json");
+    page.blocks.push({ id: "l", type: "log@1", label: "Build", props: { lines: Array.from({ length: 1500 }, (_, i) => `line ${i}`) } });
+    const { w } = render(page, services().svc);
+    const text = w.find('[data-hy-block="l"]').text();
+    expect(text).toContain("line 999");
+    expect(text).not.toContain("line 1000");
+  });
+});
+
 describe("markdown rules", () => {
   it("navigates server paths, confirms external links and loads only server images", async () => {
     const confirmExternal = vi.fn(() => false);
@@ -267,7 +290,7 @@ describe("markdown rules", () => {
     expect(win).not.toHaveBeenCalled();
     const imgs = w.findAll(".hy-markdown img");
     expect(imgs.map((i) => i.attributes("src"))).toEqual(["/api/f/p.png"]);
-    expect(links.find((l) => l.text() === "q")?.attributes("href")).toBe("https://t.test/q.png");
+    expect(links.find((l) => l.text() === "q")?.attributes("data-href")).toBe("https://t.test/q.png");
     expect(w.text()).toContain("c");
     expect(links.some((l) => l.text() === "c")).toBe(false);
   });

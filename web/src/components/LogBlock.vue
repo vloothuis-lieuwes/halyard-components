@@ -9,7 +9,7 @@ import { decodeLogV1 } from "../vocab";
 const props = defineProps<{ block: Block; menu?: boolean; showText?: boolean }>();
 const view = useView();
 const p = computed(() => decodeLogV1(props.block.props).value);
-const lines = computed(() => p.value.lines.slice(-1000).map(cleanLine));
+const lines = computed(() => p.value.lines.slice(0, 1000).map(cleanLine));
 const box = ref<HTMLElement | null>(null);
 let atEnd = true;
 

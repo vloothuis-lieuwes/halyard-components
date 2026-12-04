@@ -27,6 +27,8 @@ export type Target = "path" | "external" | "none";
 /** Classifies a link target: a server path (one leading `/`, core 10.1 rules), an http(s) URL, or neither. */
 export function targetKind(href: string): Target {
   const s = href.trim();
+  /* Control and format characters (U+0085, U+202E) could make the shown URL differ from the real one. */
+  if (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(s)) return "none";
   if (/^https?:\/\/[^\s]+$/i.test(s)) return "external";
   if (validPath(s)) return "path";
   return "none";
@@ -37,22 +39,28 @@ export function safeHref(href: string): boolean {
   return targetKind(href) !== "none";
 }
 
+/* Spans and targets have bounded lengths, so a failed match scans at most a
+   few kilobytes and parsing stays linear in the source (vocabulary 12). */
 const INLINE =
-  /`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\*([^*\s][^*]*?)\*|_([^_\s][^_]*?)_|!\[([^\]]*)\]\(([^)\s]+)\)|\[([^\]]+)\]\(([^)\s]+)\)|<(https?:\/\/[^>\s]+)>/;
+  /`([^`]{1,1000})`|\*\*(.{1,1000}?)\*\*|__(.{1,1000}?)__|~~(.{1,1000}?)~~|\*([^*\s][^*]{0,999}?)\*|_([^_\s][^_]{0,999}?)_|!\[([^\]]{0,1000})\]\(([^)\s]{1,2048})\)|\[([^\]]{1,1000})\]\(([^)\s]{1,2048})\)|<(https?:\/\/[^>\s]{1,2048})>/g;
+
+/** The longest Markdown source drawn; the rest is cut and marked. */
+export const MAX_SOURCE = 100_000;
 
 /** Parses inline Markdown: code, strong, emphasis, strike-through, links, images and autolinks. Everything else is text. */
 export function parseInline(src: string): Inline[] {
   const out: Inline[] = [];
-  let rest = src;
   const text = (s: string): void => {
     if (!s) return;
     const last = out[out.length - 1];
     if (last?.t === "text") last.text += s;
     else out.push({ t: "text", text: s });
   };
-  for (let m = INLINE.exec(rest); m; m = INLINE.exec(rest)) {
-    text(rest.slice(0, m.index));
-    rest = rest.slice(m.index + m[0].length);
+  const re = new RegExp(INLINE.source, "g");
+  let at = 0;
+  for (let m = re.exec(src); m; m = re.exec(src)) {
+    text(src.slice(at, m.index));
+    at = re.lastIndex;
     if (m[1] !== undefined) out.push({ t: "code", text: m[1] });
     else if (m[2] !== undefined || m[3] !== undefined) out.push({ t: "strong", children: parseInline(m[2] ?? m[3] ?? "") });
     else if (m[4] !== undefined) out.push({ t: "del", children: parseInline(m[4]) });
@@ -67,7 +75,7 @@ export function parseInline(src: string): Inline[] {
       else text(m[9]);
     } else if (m[11] !== undefined) out.push({ t: "link", href: m[11], children: [{ t: "text", text: m[11] }] });
   }
-  text(rest);
+  text(src.slice(at));
   return out;
 }
 
@@ -79,7 +87,8 @@ function cells(line: string): string[] {
 }
 
 /** Parses a safe subset of Markdown: paragraphs, headings, lists, quotes, rules, tables and fenced code. Raw HTML stays text. */
-export function parseMarkdown(src: string): MdBlock[] {
+export function parseMarkdown(source: string): MdBlock[] {
+  const src = source.length > MAX_SOURCE ? `${source.slice(0, MAX_SOURCE)}\n\n…` : source;
   const lines = src.replace(/\r\n?/g, "\n").split("\n");
   const out: MdBlock[] = [];
   let para: string[] = [];
@@ -156,10 +165,12 @@ function joinLines(lines: string[]): Inline[] {
 
 function link(app: AppServices, href: string, children: (VNode | string)[]): VNode {
   if (targetKind(href) === "path") {
+    const to = app.href(href);
+    if (!to) return h("span", children);
     return h(
       "a",
       {
-        href: app.href(href) ?? href,
+        href: to,
         class: "hy-md-link",
         onClick: (e: MouseEvent) => {
           if (!plainClick(e)) return;
@@ -170,17 +181,26 @@ function link(app: AppServices, href: string, children: (VNode | string)[]): VNo
       children,
     );
   }
+  /* No href: a middle click, the context menu or a drag cannot open it without the confirm. */
+  const go = (): void => {
+    if (app.confirmExternal(href)) window.open(href, "_blank", "noopener,noreferrer");
+  };
   return h(
     "a",
     {
-      href,
+      role: "link",
+      tabindex: 0,
       class: "hy-md-link hy-md-link--external",
-      rel: "noopener noreferrer nofollow",
-      target: "_blank",
       title: href,
+      "data-href": href,
       onClick: (e: MouseEvent) => {
         e.preventDefault();
-        if (app.confirmExternal(href)) window.open(href, "_blank", "noopener,noreferrer");
+        go();
+      },
+      onKeydown: (e: KeyboardEvent) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        go();
       },
     },
     children,

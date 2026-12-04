@@ -15,7 +15,8 @@
   "main": "./web/dist/halyard-components.js",
   "types": "./web/dist/types/index.d.ts",
   "files": [
-    "web/dist"
+    "web/dist",
+    "web/THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": [
     "*.css"

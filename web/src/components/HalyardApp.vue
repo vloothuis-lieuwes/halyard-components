@@ -257,7 +257,13 @@ const sideServices: AppServices = { ...services, open: (p) => open(p, "reset") }
 /** The page path the URL names: the path and query, or the fragment in hash routing. */
 function urlPath(): string {
   if (props.routing === "none" || typeof location === "undefined") return "";
-  if (props.routing === "hash") return decodeURI(location.hash.slice(1));
+  if (props.routing === "hash") {
+    try {
+      return decodeURI(location.hash.slice(1));
+    } catch {
+      return "";
+    }
+  }
   const p = location.pathname + location.search;
   return p === "/" ? "" : p;
 }

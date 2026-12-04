@@ -485,6 +485,7 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-diff { margin: 0; outline: none; }
 .hy-diff-label { font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); margin-bottom: 4px; }
 .hy-diff-body { white-space: pre-wrap; padding: var(--rl-space-3); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); background: var(--rl-color-bg-sunken); }
+.hy-diff-cut { font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); margin: 4px 0 0; }
 .hy-diff-body--source { font: var(--rl-font-size-sm) / 1.5 var(--hy-mono); }
 .hy-diff-ins { background: var(--rl-color-success-bg); color: var(--rl-color-success-fg); text-decoration: underline; }
 .hy-diff-del { background: var(--rl-color-danger-bg); color: var(--rl-color-danger); text-decoration: line-through; }
