@@ -486,3 +486,20 @@ describe("list tables like the SPA", () => {
     expect((w.find(".hy-quick-add input").element as HTMLInputElement).value).toBe("");
   });
 });
+
+describe("settings sections", () => {
+  it("draws a part action that starts with a choice as a select that opens the rest of the form", async () => {
+    const p = fixturePage("item.json");
+    const part = p.markup!.find((m) => m.kind === "part@1")!;
+    p.actions = [...(p.actions ?? []), {
+      id: "set:prop", label: "Add property default", scope: { level: "markup", target: part.id }, submit: true,
+      form: [{ name: "property", label: "Property", type: "choice", choices: [{ value: "priority", label: "priority" }] }, { name: "value", label: "Value", type: "text" }],
+    } as Action];
+    const { svc } = services();
+    const { w } = view(p, svc);
+    const sel = w.find(`[data-hy-markup="${part.id}"] .hy-choice-start select`);
+    expect(sel.find("option").text()).toBe("Add property default…");
+    await sel.setValue("priority");
+    expect((w.find('.hy-dialog [data-input="property"] select').element as HTMLSelectElement).value).toBe("priority");
+  });
+});

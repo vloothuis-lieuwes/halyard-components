@@ -698,3 +698,10 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .hy-sort:hover { color: var(--rl-color-text); }
 .hy-sort:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 2px; }
+
+/* Section actions that start with a choice: a full-width select under the heading, as the SPA's settings cards. */
+.hy-choice-start { flex-basis: 100%; order: 10; display: block; margin-top: var(--rl-space-3); max-width: 680px; }
+.hy-choice-start select { width: 100%; height: var(--rl-control-height); padding: 0 var(--rl-space-3); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); font: inherit; color: var(--rl-color-text); }
+/* Parts drawn as cards (surface@1) keep their heading inside the card. */
+.hy-decor-box.hy-surface--card > .hy-item-part { margin: 0; }
+.hy-decor-box.hy-surface--card { max-width: 760px; }
