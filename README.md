@@ -7,8 +7,8 @@ decorations (`surface@1`, `shade@1`), and the shape a page must have
 before a client may use that lens. A page without a lens, or one that
 fails the check, renders as the plain outline.
 
-`spec/manifest/` defines the types and their props, one file per type. `spec/vocabulary.md`
-adds the rules a manifest cannot state.
+`spec/manifest/` defines the types and their props, one file per type.
+`spec/vocabulary.md` adds the rules a manifest cannot state.
 
 ## Types, caps and fallbacks
 

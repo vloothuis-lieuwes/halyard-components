@@ -5,8 +5,9 @@ Core: Halyard 2.0.
 This vocabulary names the lenses, block types, markup kinds, link kinds and
 decorations that the `halyard-components` libraries draw.
 
-`manifest/` defines every type and its props, one file per type: the member types, which
-props are core and which are optional, and their defaults. The Go and
+`manifest/` defines every type and its props, one file per type: the
+member types, which props are core and which are optional, and their
+defaults. The Go and
 TypeScript decoders and encoders are generated from it. This document does
 not repeat the props. It adds the rules a manifest cannot state: page
 shapes, meaning, drawing and fallbacks.
