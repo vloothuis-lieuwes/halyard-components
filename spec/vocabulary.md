@@ -60,6 +60,9 @@ headings, so `section@1` does not stand in for them.
   palette colour per field key. A client draws that field's value as a
   coloured tag. Presentation only: the value is in `fields`, and a client
   may ignore the colour. Unknown names read as `gray`.
+- `color` (`bar@1`, flow `node`): a named palette colour for the whole
+  bar or node, such as a status colour. Presentation only; `tone` and the
+  fields carry the meaning.
 - `key`: a short identifier shown next to the label, such as `TKT-12`.
 - `markdown` (`text@1`, `message@1`): Markdown source. A client that
   renders Markdown uses it in place of `text`. Servers MUST also send
@@ -455,3 +458,29 @@ that the list was cut.
 An edge whose node was cut is not drawn. A cut diff shows that the change
 is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to
 1 to 4.
+
+## 14. Selection rules
+
+- Selecting a node of a `flow@1` block selects the block whose id equals
+  the node id, when the page has one, so its actions apply.
+- Choosing a closed `tab@1` runs the tab's first navigation action, when
+  it has one. Otherwise the client shows the tab's children.
+
+## 15. Menus, external entries and view text
+
+- **Action menus.** An action whose `props.menu` is a string belongs to a
+  menu with that label (for example `"Create"`). A client draws the
+  actions of one scope that share a `menu` as one menu button, in page
+  order, at the place of the first of them. A client that does not group
+  draws them as separate actions.
+- **External entries.** A `menuitem@1` with `href` opens that address in
+  the browser (web: same tab for a path of the same origin, a new tab for
+  another origin; native and terminal: the system browser, after showing
+  the address and asking). Only `http`, `https` and absolute paths are
+  allowed; a client ignores any other `href`. The server sends no
+  credentials in it.
+- **Indent.** `menuitem@1` `level` indents an entry under the one before
+  it. Clients clamp it to 0 to 3.
+- **View text.** The `header` and `footer` page props of `board@1`,
+  `timeline@1`, `calendar@1` and `table@1` are Markdown drawn above and
+  below the lens, under the Markdown rules of section 12.

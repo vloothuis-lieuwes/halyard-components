@@ -184,6 +184,25 @@
           ],
           "default": "neutral",
           "doc": "A colour or symbol hint."
+        },
+        "color": {
+          "type": "enum",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "default": "gray",
+          "doc": "A named palette colour for the whole item. Presentation only."
         }
       }
     },
@@ -363,6 +382,25 @@
           "type": "list<fieldcolor>",
           "default": [],
           "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+        },
+        "color": {
+          "type": "enum",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "default": "gray",
+          "doc": "A named palette colour for the whole item. Presentation only."
         }
       }
     },
@@ -700,6 +738,16 @@
           "type": "string",
           "doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.",
           "default": ""
+        },
+        "level": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Indent level, 0 to 3, for nested entries."
+        },
+        "href": {
+          "type": "string",
+          "default": "",
+          "doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
         }
       }
     }
@@ -843,6 +891,16 @@
             "wall"
           ],
           "default": "columns"
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
         }
       }
     },
@@ -856,7 +914,19 @@
       ],
       "links": [
         "depends@1"
-      ]
+      ],
+      "props": {
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
+        }
+      }
     },
     "item@1": {
       "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
@@ -883,6 +953,16 @@
           "type": "list<column>",
           "default": [],
           "doc": "The columns. A table needs at least one."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
         }
       },
       "blocks": [
@@ -920,6 +1000,16 @@
           "type": "string",
           "doc": "An ISO date inside the period to show first. Empty: today.",
           "default": ""
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
         }
       },
       "blocks": [
