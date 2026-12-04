@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -227,5 +228,25 @@ func rewriteFallback(t *testing.T, path string, fx *fallbackFixture) {
 	}
 	if err := os.WriteFile(path, buf.Bytes(), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Code fallbacks read props built by a generated Encode, which holds typed
+// Go values, the same as props decoded from JSON.
+func TestFallbackReadsEncodedProps(t *testing.T) {
+	props := vocab.LogV1{Lines: []string{"one", "two"}, Dropped: 3, Done: true}.Encode()
+	var mapFn func(context.Context, halyard.FallbackItem) (string, halyard.Props, error)
+	for _, f := range vocab.Fallbacks {
+		if f.From == vocab.TypeLogV1 {
+			mapFn = f.Map
+		}
+	}
+	_, out, err := mapFn(context.Background(), halyard.FallbackItem{Type: vocab.TypeLogV1, Label: "Job", Props: props})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, _, _ := baseline.DecodeEntryV1(out)
+	if !strings.Contains(e.Text, "two") || !strings.Contains(e.Text, "3 earlier") {
+		t.Fatalf("log fallback text = %q", e.Text)
 	}
 }

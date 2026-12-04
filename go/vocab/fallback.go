@@ -2,11 +2,13 @@ package vocab
 
 import (
 	"context"
+	"encoding/json"
 	"strconv"
 	"strings"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 )
 
 // Fallbacks are code for the declared steps to entry@1 whose result the
@@ -35,7 +37,7 @@ func NewFallback(report func(halyard.FallbackProblem)) *halyard.Fallback {
 // Key field when there is a key, the fields and the text, plus what the
 // block's type adds.
 func entryFallback(_ context.Context, it halyard.FallbackItem) (string, halyard.Props, error) {
-	p := it.Props
+	p := canonical(it.Type, it.Props)
 	e := baseline.EntryV1{Fields: []baseline.Field{}}
 	add := func(label, value string) {
 		e.Fields = append(e.Fields, baseline.Field{Label: label, Value: value})
@@ -155,4 +157,24 @@ func list(v any) []any {
 func obj(v any) map[string]any {
 	m, _ := v.(map[string]any)
 	return m
+}
+
+// canonical returns props as the manifest decodes them from JSON: lists
+// as []any, integers as int64, objects as map[string]any. A server may
+// hand over props straight from a generated Encode, which holds typed Go
+// values such as []string, so they go through JSON first. Props that do
+// not encode are returned as they are.
+func canonical(typ string, props halyard.Props) map[string]any {
+	raw, err := json.Marshal(props)
+	if err != nil {
+		return props
+	}
+	var plain map[string]any
+	if err := json.Unmarshal(raw, &plain); err != nil {
+		return props
+	}
+	if r, ok := Manifest.Decode(manifest.KindBlock, typ, plain); ok && r.Value != nil {
+		return r.Value
+	}
+	return plain
 }
