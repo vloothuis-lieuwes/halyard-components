@@ -6,7 +6,7 @@ import { firstNavigation, gestureOf, PageIndex, problemsAbout, useView } from ".
 import { decorClasses, decorations } from "../decor";
 import { blockProps, columns, type Column } from "../vocab";
 import ActionBar from "./ActionBar.vue";
-import FieldValue from "./FieldValue.vue";
+import FieldControls from "./FieldControls.vue";
 import HyIcon from "./HyIcon.vue";
 import MarkupHead from "./MarkupHead.vue";
 
@@ -205,8 +205,7 @@ const marks = (b: Block, group: string): Record<string, boolean> => ({
               <span v-for="(p, j) in problems(l.block)" :key="j" class="hy-block-problem" role="alert">{{ p.detail || p.code }}</span>
             </th>
             <td v-for="c in cols" :key="c.field" :class="`hy-align--${c.align}`" :data-field="c.field">
-              <FieldValue :value="cell(l.block, c.field)?.value ?? ''" :color="blockProps(l.block).colors[c.field]" />
-              <ActionBar :actions="fieldActions(l.block, c.field)" :perf="{ subject: l.block.id, field: c.field }" small :label="c.label" />
+              <FieldControls :value="cell(l.block, c.field)?.value ?? ''" :color="blockProps(l.block).colors[c.field]" :actions="fieldActions(l.block, c.field)" :perf="{ subject: l.block.id, field: c.field }" :label="c.label" />
               <span v-for="(p, j) in problems(l.block, c.field)" :key="j" class="hy-field-problem" role="alert">{{ p.detail || p.code }}</span>
             </td>
             <td class="hy-row-actions">

@@ -430,3 +430,17 @@ describe("vocabulary 15", () => {
     expect(w.find(`.hy-tl-bar[data-hy-bar="${bar.id}"], [data-hy-bar="${bar.id}"]`).classes()).toContain("hy-color--purple");
   });
 });
+
+describe("click-to-edit fields", () => {
+  it("makes a one-input field action the value itself", async () => {
+    const { svc } = services();
+    const { w } = render(fixturePage("table.json"), svc);
+    const cell = w.find('[data-hy-block="T-1"] [data-field="priority"]');
+    const edit = cell.find("button.hy-field-edit");
+    expect(edit.attributes("data-action")).toBe("priority");
+    expect(edit.text()).toBe("high");
+    expect(cell.find(".hy-actions").exists()).toBe(false);
+    await edit.trigger("click");
+    expect(w.find(".hy-dialog select").exists()).toBe(true);
+  });
+});

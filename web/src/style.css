@@ -638,3 +638,14 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-color--blue { --hy-tone: var(--hy-color-blue); --hy-tone-bg: var(--rl-tag-blue-bg); --hy-tone-fg: var(--rl-tag-blue-fg); }
 .hy-color--purple { --hy-tone: var(--hy-color-purple); --hy-tone-bg: var(--rl-tag-purple-bg); --hy-tone-fg: var(--rl-tag-purple-fg); }
 .hy-cal-event[class*="hy-color--"] { border-left-color: var(--hy-tone); background: var(--hy-tone-bg); }
+
+/* Click-to-edit field values, as the SPA: the value is the control, a pencil shows on hover. */
+.hy-field-edit { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: -2px -6px; padding: 2px 6px; border: 0; border-radius: var(--rl-radius-sm); background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.hy-field-edit:hover:not(:disabled) { background: var(--rl-color-bg-hover); }
+.hy-field-edit:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 0; }
+.hy-field-pencil { opacity: 0; color: var(--rl-color-text-muted); transition: opacity var(--rl-duration-fast); }
+.hy-field-edit:hover .hy-field-pencil, .hy-field-edit:focus-visible .hy-field-pencil { opacity: 1; }
+.hy-board .hy-field .hy-field-edit { pointer-events: auto; }
+/* Item pages: property lists as the SPA's, a label column without colons and roomy rows. */
+.hy-item .hy-fields { grid-template-columns: 130px 1fr; gap: var(--rl-space-4) var(--rl-space-2); font-size: var(--rl-font-size-md); }
+.hy-item .hy-fields dt::after { content: none; }
