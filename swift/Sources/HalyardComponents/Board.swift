@@ -1,0 +1,225 @@
+import Halyard
+import HalyardUI
+import SwiftUI
+
+/// board@1: lanes of cards, optionally in swimlane groups, as columns or a
+/// wall. Cards drag between lanes (the drop gesture, with `before` for
+/// manual order); every drag also has its menu twin in the card menu.
+struct BoardLens: View {
+    let item: LensItem<Components.BoardV1>
+    @State private var userCollapsed: [ID: Bool] = [:]
+    @State private var closedGroups: Set<ID> = []
+    @Environment(\.horizontalSizeClass) private var size
+
+    var body: some View {
+        let groups = item.root.children.filter { $0.markup.map { TypeName.canonical($0.kind) == "group@1" } ?? false }
+        Group {
+            if !groups.isEmpty {
+                ScrollView(.vertical) {
+                    LazyVStack(alignment: .leading, spacing: 16) {
+                        ForEach(groups, id: \.markup!.id) { g in swimlane(g) }
+                    }
+                    .padding()
+                }
+            } else if item.props.layout == .wall && size != .compact {
+                ScrollView(.vertical) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 16, alignment: .top)], spacing: 16) {
+                        ForEach(lanes(item.root), id: \.markup!.id) { lane in
+                            LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: false)
+                        }
+                    }
+                    .padding()
+                }
+            } else {
+                ScrollView(.horizontal) {
+                    HStack(alignment: .top, spacing: 16) {
+                        ForEach(lanes(item.root), id: \.markup!.id) { lane in
+                            LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: true)
+                        }
+                    }
+                    .padding()
+                }
+            }
+        }
+        .safeAreaInset(edge: .top) { Notices(problems: item.problems, warnings: item.warnings) }
+    }
+
+    private func lanes(_ node: TreeNode) -> [TreeNode] {
+        node.children.filter { $0.markup.map { TypeName.canonical($0.kind) == "lane@1" } ?? false }
+    }
+
+    private func binding(_ lane: TreeNode) -> Binding<Bool> {
+        let id = lane.markup!.id
+        let initial = Components.LaneV1.decode(lane.markup?.props)?.collapsed ?? false
+        return Binding(get: { userCollapsed[id] ?? initial }, set: { userCollapsed[id] = $0 })
+    }
+
+    @ViewBuilder
+    private func swimlane(_ g: TreeNode) -> some View {
+        let m = g.markup!
+        let props = Components.GroupV1.decode(m.props)
+        let open = !closedGroups.contains(m.id)
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                if open { closedGroups.insert(m.id) } else { closedGroups.remove(m.id) }
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: open ? "chevron.down" : "chevron.right").font(.caption)
+                    ToneDot(tone: props?.tone.rawValue ?? "neutral")
+                    Text(verbatim: m.name).font(.headline)
+                    if let c = props?.count, c >= 0 { Text(verbatim: "\(c)").foregroundStyle(.secondary) }
+                }
+            }
+            .buttonStyle(.plain)
+            .overlay(alignment: .trailing) {
+                let actions = item.markupActions(m.id)
+                if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id).offset(x: 32) }
+            }
+            if open {
+                ScrollView(.horizontal) {
+                    HStack(alignment: .top, spacing: 16) {
+                        ForEach(lanes(g), id: \.markup!.id) { lane in
+                            LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: false)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One lane: header with tone, label, count, summary and collapse; cards below.
+struct LaneView: View {
+    let item: LensItem<Components.BoardV1>
+    let lane: TreeNode
+    @Binding var collapsed: Bool
+    let scrolls: Bool
+    @State private var targeted = false
+
+    var body: some View {
+        let m = lane.markup!
+        let props = Components.LaneV1.decode(m.props)
+        let cards = blocks(lane)
+        Group {
+            if collapsed {
+                VStack(spacing: 8) {
+                    Button { collapsed = false } label: { Image(systemName: "chevron.right") }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(Text(verbatim: "Open \(m.name)"))
+                    ToneDot(tone: props?.tone.rawValue ?? "neutral")
+                    Text(verbatim: m.name).font(.headline).fixedSize().rotationEffect(.degrees(90)).frame(width: 24, height: 120)
+                    Text(verbatim: count(props, cards.count)).font(.caption).foregroundStyle(.secondary)
+                    if let s = props?.summary, !s.isEmpty { Text(verbatim: s).font(.caption2).foregroundStyle(.secondary) }
+                }
+                .padding(.vertical, 8)
+                .frame(width: 44)
+                .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    header(m, props, cards.count)
+                    if scrolls {
+                        ScrollView(.vertical) { list(cards, m, props) }
+                    } else {
+                        list(cards, m, props)
+                    }
+                }
+                .frame(width: 300)
+                .containerRelativeFrame(.horizontal) { w, _ in min(300, w * 0.86) }
+            }
+        }
+        .background(targeted ? Color.accentColor.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .dropDestination(for: String.self) { ids, _ in
+            guard let id = ids.first else { return false }
+            return item.drop(ID(id), on: m.id, before: "")
+        } isTargeted: { targeted = $0 }
+    }
+
+    private func count(_ p: Components.LaneV1?, _ shown: Int) -> String {
+        guard let c = p?.count, c >= 0 else { return "\(shown)" }
+        return "\(c)"
+    }
+
+    private func header(_ m: Markup, _ p: Components.LaneV1?, _ shown: Int) -> some View {
+        HStack(spacing: 6) {
+            ToneDot(tone: p?.tone.rawValue ?? "neutral")
+            Text(verbatim: m.name).font(.headline)
+            Text(verbatim: count(p, shown)).foregroundStyle(.secondary)
+            if let s = p?.summary, !s.isEmpty { Text(verbatim: s).font(.caption).foregroundStyle(.secondary) }
+            Spacer()
+            let actions = item.markupActions(m.id)
+            if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
+            Button { collapsed = true } label: { Image(systemName: "chevron.left") }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text(verbatim: "Collapse \(m.name)"))
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private func list(_ cards: [Block], _ m: Markup, _ p: Components.LaneV1?) -> some View {
+        LazyVStack(alignment: .leading, spacing: 8) {
+            ForEach(cards) { card in
+                CardShell(item: item, block: card, lane: m.id)
+            }
+            if let c = p?.count, c > cards.count {
+                Text(verbatim: "+\(c - cards.count) more").font(.caption).foregroundStyle(.secondary).padding(.horizontal, 4)
+            }
+        }
+        .padding(.bottom, 8)
+    }
+}
+
+/// A card on a board: the registered card view in a panel, a tap opens its
+/// first navigation action, the context menu holds its actions, and it
+/// drags to other lanes. A drop on a card puts the dragged card before it.
+struct CardShell: View {
+    let item: LensItem<Components.BoardV1>
+    let block: Block
+    let lane: ID
+    @State private var targeted = false
+
+    var body: some View {
+        let actions = item.blockActions(block.id)
+        item.content(for: block)
+            .padding(12)
+            .background(.background, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(item.highlighted == block.id ? Color.accentColor : Color.secondary.opacity(0.25)))
+            .overlay(alignment: .top) {
+                if targeted { Rectangle().fill(Color.accentColor).frame(height: 3).offset(y: -5) }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 8))
+            .onTapGesture { if let a = item.primaryAction(block.id) { item.perform(a, subject: block.id) } }
+            .contextMenu { ActionItems(actions: actions) { item.perform($0, subject: block.id) } }
+            .draggable(block.id.string) {
+                Text(verbatim: block.name).padding(8).background(.background, in: RoundedRectangle(cornerRadius: 6))
+            }
+            .dropDestination(for: String.self) { ids, _ in
+                guard let id = (ids.first.map { ID($0) }), id != block.id else { return false }
+                return item.drop(id, on: lane, before: block.id)
+            } isTargeted: { targeted = $0 }
+            .accessibilityElement(children: .combine)
+            .accessibilityActions { ActionItems(actions: actions) { item.perform($0, subject: block.id) } }
+    }
+}
+
+/// Refusals and warnings of the last submit, above a lens.
+struct Notices: View {
+    let problems: [Problem]
+    let warnings: [Problem]
+
+    var body: some View {
+        if !problems.isEmpty || !warnings.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(Array(problems.enumerated()), id: \.offset) { _, p in
+                    Label { Text(verbatim: p.detail ?? p.code) } icon: { Image(systemName: "xmark.octagon").foregroundStyle(.red) }
+                }
+                ForEach(Array(warnings.enumerated()), id: \.offset) { _, p in
+                    Label { Text(verbatim: p.detail ?? p.code) } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange) }
+                }
+            }
+            .font(.callout)
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.bar)
+        }
+    }
+}

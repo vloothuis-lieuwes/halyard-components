@@ -40,3 +40,28 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  swift:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: swift
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - run: swift build -Xswiftc -warnings-as-errors
+      - run: swift test
+      - name: Install XcodeGen 2.46.0 (pinned by hash)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+          echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+      - run: xcodegen generate
+        working-directory: swift/RelaApp
+      - run: xcodebuild -project RelaApp.xcodeproj -scheme RelaApp-iOS -destination 'generic/platform=iOS Simulator' build
+        working-directory: swift/RelaApp
+      - run: xcodebuild -project RelaApp.xcodeproj -scheme RelaApp-macOS -destination 'platform=macOS' build
+        working-directory: swift/RelaApp
