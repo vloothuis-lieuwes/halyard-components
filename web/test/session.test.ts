@@ -274,7 +274,7 @@ describe("HalyardApp with a session", () => {
     expect((document.activeElement as HTMLElement | null)?.dataset["hyBlock"]).toBe("T-3");
   });
 
-  it("keeps several moves pending at once", async () => {
+  it("keeps several moves pending at once and sends them in order", async () => {
     const c = new FakeClient();
     const w = await mountWith(c);
     await lane(w, "lane:ready").find(".hy-card-slot").trigger("dragstart");
@@ -283,16 +283,15 @@ describe("HalyardApp with a session", () => {
     await lane(w, "lane:ready").find(".hy-card-slot").trigger("dragstart");
     await lane(w, "lane:doing").trigger("drop");
     await flushPromises();
-    expect(c.submits.map((s) => [s.subject, s.target])).toEqual([
-      ["T-1", "lane:done"],
-      ["T-2", "lane:doing"],
-    ]);
+    // The window's submit queue sends the second only after the first is answered (core 7.3).
+    expect(c.submits.map((s) => [s.subject, s.target])).toEqual([["T-1", "lane:done"]]);
     expect(cardsIn(w, "lane:ready")).toEqual([]);
     expect(w.find(".hy-page").attributes("aria-busy")).toBe("true");
     c.pending[0]!.resolve({ outcome: "refused", refused: [{ code: "stale" }] });
     await flushPromises();
     expect(cardsIn(w, "lane:ready")).toEqual(["T-1"]);
     expect(cardsIn(w, "lane:doing")).toEqual(["T-2"]);
+    expect(c.submits.map((s) => [s.subject, s.target])).toEqual([["T-1", "lane:done"], ["T-2", "lane:doing"]]);
     c.pending[1]!.resolve({ outcome: "refused", refused: [{ code: "stale" }] });
     await flushPromises();
     expect(cardsIn(w, "lane:ready")).toEqual(["T-1", "T-2"]);

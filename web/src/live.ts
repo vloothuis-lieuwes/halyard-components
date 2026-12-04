@@ -1,9 +1,10 @@
-import { PageSession, ProblemError, type Page, type Problem, type SessionOptions, type StreamState } from "@sourcehaven/halyard";
+import { PageSession, ProblemError, SubmitDropped, type Page, type Problem, type SessionOptions, type StreamState, type SubmitQueue } from "@sourcehaven/halyard";
 import { shallowRef, type ShallowRef } from "vue";
 import type { AppClient } from "./context";
 
 /** Turns an error into a problem for display. */
 export function asProblem(e: unknown): Problem {
+  if (e instanceof SubmitDropped) return { code: "not_sent", detail: `Not sent (${e.reason}): an earlier change failed or the page changed.` };
   return e instanceof ProblemError ? e.problem : { code: "unavailable", detail: e instanceof Error ? e.message : String(e) };
 }
 
@@ -52,9 +53,9 @@ export class LivePage {
     });
   }
 
-  /** Builds a live page for path. */
-  static open(client: AppClient, path: string, opts: SessionOptions): LivePage {
-    return new LivePage(client, new PageSession(client, path, opts));
+  /** Builds a live page for path. Its submits go through queue, which the window shares (core 7.3). */
+  static open(queue: SubmitQueue, path: string, opts: SessionOptions): LivePage {
+    return new LivePage(queue.client as AppClient, new PageSession(queue, path, opts));
   }
 
   get path(): string {

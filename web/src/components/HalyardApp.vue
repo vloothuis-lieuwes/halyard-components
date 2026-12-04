@@ -7,6 +7,7 @@ import {
   outcomeNav,
   Resolver,
   SideTracker,
+  SubmitQueue,
   sideNavigate,
   validPath,
   type Action,
@@ -68,7 +69,9 @@ const shellError = shallowRef<ReturnType<typeof asProblem> | null>(null);
 const stack = ref<Screen[]>([]);
 const main = shallowRef<LivePage | null>(null);
 const side = shallowRef<LivePage | null>(null);
-const tracker = new SideTracker(props.client, opts);
+/* One submit queue per window: the screen and the side page submit in order through it (core 7.3). */
+const queue = new SubmitQueue(props.client);
+const tracker = new SideTracker(queue, opts);
 const loadingMain = ref(false);
 const progress = useDelayed(() => loadingMain.value || (main.value?.state.value.pending ?? 0) > 0, PENDING.navDelayMs, PENDING.navMinMs);
 const dirty = ref(new Set<string>());
@@ -117,7 +120,7 @@ async function show(): Promise<void> {
   const path = current.value;
   if (!path || main.value?.path === path) return;
   main.value?.close();
-  const live = LivePage.open(props.client, path, opts);
+  const live = LivePage.open(queue, path, opts);
   main.value = live;
   loadingMain.value = true;
   const ok = await live.load();
@@ -383,6 +386,7 @@ onBeforeUnmount(() => {
   main.value?.close();
   side.value?.close();
   tracker.close();
+  queue.close();
   if (props.hash) window.removeEventListener("hashchange", onHash);
   document.removeEventListener("visibilitychange", onVisibility);
   document.removeEventListener("keydown", onKey);
