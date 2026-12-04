@@ -142,6 +142,25 @@ public enum Components: Vocabulary {
             "node": {
               "doc": "A node of a flow@1.",
               "members": {
+                "color": {
+                  "type": "enum",
+                  "default": "gray",
+                  "values": [
+                    "gray",
+                    "red",
+                    "orange",
+                    "amber",
+                    "yellow",
+                    "green",
+                    "teal",
+                    "blue",
+                    "indigo",
+                    "violet",
+                    "purple",
+                    "pink"
+                  ],
+                  "doc": "A named palette colour for the whole item. Presentation only."
+                },
                 "id": {
                   "type": "string",
                   "role": "core",
@@ -298,6 +317,25 @@ public enum Components: Vocabulary {
             "bar@1": {
               "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
               "props": {
+                "color": {
+                  "type": "enum",
+                  "default": "gray",
+                  "values": [
+                    "gray",
+                    "red",
+                    "orange",
+                    "amber",
+                    "yellow",
+                    "green",
+                    "teal",
+                    "blue",
+                    "indigo",
+                    "violet",
+                    "purple",
+                    "pink"
+                  ],
+                  "doc": "A named palette colour for the whole item. Presentation only."
+                },
                 "fieldColors": {
                   "type": "list<fieldcolor>",
                   "default": [],
@@ -540,10 +578,20 @@ public enum Components: Vocabulary {
                   "default": "",
                   "doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
                 },
+                "href": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+                },
                 "icon": {
                   "type": "string",
                   "default": "",
                   "doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
+                },
+                "level": {
+                  "type": "integer",
+                  "default": 0,
+                  "doc": "Indent level, 0 to 3, for nested entries."
                 },
                 "tone": {
                   "type": "enum",
@@ -835,6 +883,16 @@ public enum Components: Vocabulary {
             "board@1": {
               "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
               "props": {
+                "footer": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Markdown shown below the lens. Empty: none."
+                },
+                "header": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Markdown shown above the lens. Empty: none."
+                },
                 "layout": {
                   "type": "enum",
                   "default": "columns",
@@ -860,6 +918,16 @@ public enum Components: Vocabulary {
                   "type": "string",
                   "default": "",
                   "doc": "An ISO date inside the period to show first. Empty: today."
+                },
+                "footer": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Markdown shown below the lens. Empty: none."
+                },
+                "header": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Markdown shown above the lens. Empty: none."
                 },
                 "view": {
                   "type": "enum",
@@ -930,6 +998,16 @@ public enum Components: Vocabulary {
                   "type": "list<column>",
                   "default": [],
                   "doc": "The columns. A table needs at least one."
+                },
+                "footer": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Markdown shown below the lens. Empty: none."
+                },
+                "header": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Markdown shown above the lens. Empty: none."
                 }
               },
               "blocks": [
@@ -950,6 +1028,18 @@ public enum Components: Vocabulary {
             },
             "timeline@1": {
               "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
+              "props": {
+                "footer": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Markdown shown below the lens. Empty: none."
+                },
+                "header": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Markdown shown above the lens. Empty: none."
+                }
+              },
               "blocks": [
                 "bar@1"
               ],
@@ -1142,6 +1232,20 @@ public enum Components: Vocabulary {
 
     /// Struct node. A node of a flow@1.
     public struct Node: Equatable, Sendable {
+        public enum ColorValue: String, Sendable, CaseIterable {
+            case gray
+            case red
+            case orange
+            case amber
+            case yellow
+            case green
+            case teal
+            case blue
+            case indigo
+            case violet
+            case purple
+            case pink
+        }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
             case attention
@@ -1149,6 +1253,8 @@ public enum Components: Vocabulary {
             case waiting
             case done
         }
+        /// A named palette colour for the whole item. Presentation only.
+        public var color: ColorValue
         /// Unique within the block.
         public var id: String
         /// What the user sees.
@@ -1158,6 +1264,7 @@ public enum Components: Vocabulary {
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
+            self.color = ColorValue(rawValue: values["color"].string) ?? .gray
             self.id = values["id"].string
             self.label = values["label"].string
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
@@ -1284,6 +1391,20 @@ public enum Components: Vocabulary {
     public struct BarV1: BlockProps, Equatable {
         public static let typeName = "bar@1"
         public static var vocabulary: Manifest { Components.manifest }
+        public enum ColorValue: String, Sendable, CaseIterable {
+            case gray
+            case red
+            case orange
+            case amber
+            case yellow
+            case green
+            case teal
+            case blue
+            case indigo
+            case violet
+            case purple
+            case pink
+        }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
             case attention
@@ -1291,6 +1412,8 @@ public enum Components: Vocabulary {
             case waiting
             case done
         }
+        /// A named palette colour for the whole item. Presentation only.
+        public var color: ColorValue
         /// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
         public var fieldColors: [Components.Fieldcolor]
         /// Labelled values. Servers repeat the dates here.
@@ -1306,6 +1429,7 @@ public enum Components: Vocabulary {
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
+            self.color = ColorValue(rawValue: values["color"].string) ?? .gray
             self.fieldColors = values["fieldColors"].list.map { Components.Fieldcolor(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
@@ -1499,8 +1623,12 @@ public enum Components: Vocabulary {
         public var badge: Int
         /// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
         public var current: String
+        /// An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
+        public var href: String
         /// A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon.
         public var icon: String
+        /// Indent level, 0 to 3, for nested entries.
+        public var level: Int
         /// A colour or symbol hint.
         public var tone: ToneValue
 
@@ -1508,7 +1636,9 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.badge = values["badge"].int
             self.current = values["current"].string
+            self.href = values["href"].string
             self.icon = values["icon"].string
+            self.level = values["level"].int
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
         }
     }
@@ -1785,11 +1915,17 @@ public enum Components: Vocabulary {
             case columns
             case wall
         }
+        /// Markdown shown below the lens. Empty: none.
+        public var footer: String
+        /// Markdown shown above the lens. Empty: none.
+        public var header: String
         /// columns: lanes side by side. wall: lanes wrap as a grid of panels.
         public var layout: LayoutValue
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
+            self.footer = values["footer"].string
+            self.header = values["header"].string
             self.layout = LayoutValue(rawValue: values["layout"].string) ?? .columns
         }
     }
@@ -1805,12 +1941,18 @@ public enum Components: Vocabulary {
         }
         /// An ISO date inside the period to show first. Empty: today.
         public var anchor: String
+        /// Markdown shown below the lens. Empty: none.
+        public var footer: String
+        /// Markdown shown above the lens. Empty: none.
+        public var header: String
         /// The initial view.
         public var view: ViewValue
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.anchor = values["anchor"].string
+            self.footer = values["footer"].string
+            self.header = values["header"].string
             self.view = ViewValue(rawValue: values["view"].string) ?? .month
         }
     }
@@ -1854,10 +1996,16 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         /// The columns. A table needs at least one.
         public var columns: [Components.Column]
+        /// Markdown shown below the lens. Empty: none.
+        public var footer: String
+        /// Markdown shown above the lens. Empty: none.
+        public var header: String
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.columns = values["columns"].list.map { Components.Column(Optional($0).object) }
+            self.footer = values["footer"].string
+            self.header = values["header"].string
         }
     }
 
@@ -1875,9 +2023,15 @@ public enum Components: Vocabulary {
     public struct TimelineV1: LensProps, Equatable {
         public static let typeName = "timeline@1"
         public static var vocabulary: Manifest { Components.manifest }
+        /// Markdown shown below the lens. Empty: none.
+        public var footer: String
+        /// Markdown shown above the lens. Empty: none.
+        public var header: String
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
+            self.footer = values["footer"].string
+            self.header = values["header"].string
         }
     }
 

@@ -16,6 +16,8 @@ func openTab(_ tabs: [TreeNode], chosen: ID?) -> TreeNode? {
 struct TabBar: View {
     let tabs: [TreeNode]
     @Binding var chosen: ID?
+    /// Runs a closed tab's first navigation action, if it has one (section 14). True when it did.
+    var navigate: (ID) -> Bool = { _ in false }
 
     var body: some View {
         let open = openTab(tabs, chosen: chosen)?.markup?.id
@@ -24,7 +26,10 @@ struct TabBar: View {
                 ForEach(tabs, id: \.markup!.id) { t in
                     let m = t.markup!
                     let count = Components.TabV1.decode(m.props)?.count ?? -1
-                    Button { chosen = m.id } label: {
+                    Button {
+                        if m.id != open, navigate(m.id) { return }
+                        chosen = m.id
+                    } label: {
                         HStack(spacing: 4) {
                             Text(verbatim: m.name)
                             if count >= 0 { Text(verbatim: "\(count)").foregroundStyle(.secondary).font(.caption) }
@@ -88,7 +93,7 @@ struct ItemNodes: View {
                 if isKind(m, "tab@1") {
                     if i == firstTab {
                         VStack(alignment: .leading, spacing: 10) {
-                            TabBar(tabs: tabs, chosen: $chosen)
+                            TabBar(tabs: tabs, chosen: $chosen, navigate: { tabNavigation(item, $0) })
                             if let open = openTab(tabs, chosen: chosen), let om = open.markup {
                                 let actions = item.markupActions(om.id)
                                 if !actions.isEmpty {
@@ -167,7 +172,7 @@ struct Tabbed<P, Content: View>: View {
         let kids = item.root.children
         if !kids.isEmpty, kids.allSatisfy({ isKind($0.markup, "tab@1") }) {
             VStack(spacing: 0) {
-                TabBar(tabs: kids, chosen: $chosen).padding(.horizontal)
+                TabBar(tabs: kids, chosen: $chosen, navigate: { tabNavigation(item, $0) }).padding(.horizontal)
                 if let open = openTab(kids, chosen: chosen) {
                     lens(item.with(root: TreeNode(children: open.children)))
                 }
@@ -176,4 +181,12 @@ struct Tabbed<P, Content: View>: View {
             lens(item)
         }
     }
+}
+
+/// Runs the first navigation action of tab, if any (section 14).
+@MainActor func tabNavigation<P>(_ item: LensItem<P>, _ tab: ID) -> Bool {
+    guard let a = item.markupActions(tab).first(where: { $0.submit != true && !($0.to ?? "").isEmpty && ($0.form ?? []).isEmpty })
+    else { return false }
+    item.perform(a, subject: tab)
+    return true
 }

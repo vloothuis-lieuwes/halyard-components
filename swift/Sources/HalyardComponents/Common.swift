@@ -184,14 +184,48 @@ struct Badges: View {
     }
 }
 
-/// The context menu entries for a block's actions.
+/// The context menu entries for a block's actions; actions that share
+/// `props.menu` form one submenu (section 15).
 struct ActionItems: View {
     let actions: [Action]
     let run: (Action) -> Void
 
     var body: some View {
-        ForEach(actions) { a in
-            Button(role: a.weight == "decline" ? .destructive : nil) { run(a) } label: { Text(verbatim: a.label) }
+        ForEach(actionGroups(actions)) { g in
+            if let menu = g.menu {
+                Menu {
+                    ForEach(g.actions) { a in button(a) }
+                } label: {
+                    Text(verbatim: menu)
+                }
+            } else if let a = g.actions.first {
+                button(a)
+            }
+        }
+    }
+
+    private func button(_ a: Action) -> some View {
+        Button(role: a.weight == "decline" ? .destructive : nil) { run(a) } label: { Text(verbatim: a.label) }
+    }
+}
+
+/// Markdown above and below a lens: the `header` and `footer` page props (section 15).
+struct ViewText<Content: View>: View {
+    let header: String
+    let footer: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !header.isEmpty {
+                MarkdownView(header).padding(.horizontal).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            content()
+            if !footer.isEmpty {
+                MarkdownView(footer).padding(.horizontal).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 }

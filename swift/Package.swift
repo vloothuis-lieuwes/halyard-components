@@ -10,7 +10,7 @@ let package = Package(
         .library(name: "HalyardComponents", targets: ["HalyardComponents"]),
     ],
     dependencies: [
-        .package(name: "Halyard", path: "../../../halyard/swift-core"),
+        .package(name: "Halyard", path: "../../../halyard/halyard-rela-port-1af3a0"),
     ],
     targets: [
         .target(name: "HalyardComponents", dependencies: [

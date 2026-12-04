@@ -8,7 +8,7 @@ packages:
   HalyardComponents:
     path: ..
   Halyard:
-    path: ../../../../halyard/swift-core
+    path: ../../../../halyard/halyard-rela-port-1af3a0
 settings:
   base:
     SWIFT_VERSION: "6.0"

@@ -87,8 +87,10 @@ struct MenuRow: View {
         let props = Components.MenuitemV1.decode(block.props)
         let actions = item.blockActions(block.id)
         let primary = item.primaryAction(block.id)
+        let href = props?.href ?? ""
         Button {
-            if let primary { item.perform(primary, subject: block.id) }
+            // An external entry shows its address and opens it only if the user agrees (section 15).
+            if !href.isEmpty { item.openExternal(href) } else if let primary { item.perform(primary, subject: block.id) }
         } label: {
             HStack(spacing: 8) {
                 if let s = props.flatMap({ symbol($0.icon) }) {
@@ -97,6 +99,9 @@ struct MenuRow: View {
                     Color.clear.frame(width: 20, height: 1)
                 }
                 Text(verbatim: block.name).lineLimit(1)
+                if !href.isEmpty {
+                    Image(systemName: "arrow.up.right.square").font(.caption).foregroundStyle(.tertiary)
+                }
                 Spacer(minLength: 4)
                 if let badge = props?.badge, badge >= 0 {
                     HStack(spacing: 4) {
@@ -106,6 +111,7 @@ struct MenuRow: View {
                 }
             }
             .contentShape(Rectangle())
+            .padding(.leading, CGFloat(min(max(props?.level ?? 0, 0), 3)) * 16)
         }
         .buttonStyle(.plain)
         .listRowBackground(current ? Color.accentColor.opacity(0.15) : nil)

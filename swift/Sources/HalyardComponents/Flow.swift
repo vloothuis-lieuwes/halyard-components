@@ -54,31 +54,60 @@ func flowLayout(_ nodes: [Components.Node], _ edges: [Components.Edge]) -> FlowL
 /// list the same data as text for screen readers.
 struct FlowView: View {
     let item: BlockItem<Components.FlowV1>
+    @State private var selected: (id: ID, label: String)?
 
     var body: some View {
         let p = item.props
         let layout = flowLayout(p.nodes, p.edges)
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: item.label).font(.subheadline.weight(.medium))
-            Canvas { ctx, size in draw(ctx, size, p.nodes, layout) }
+                .confirmationDialog(Text(verbatim: selected?.label ?? ""),
+                    isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } }),
+                    presenting: selected) { node in
+                    ForEach(item.actions(of: node.id)) { a in
+                        Button { item.perform(a, subject: node.id) } label: { Text(verbatim: a.label) }
+                    }
+                }
+            GeometryReader { geo in
+                Canvas { ctx, size in draw(ctx, size, p.nodes, layout) }
+                    .contentShape(Rectangle())
+                    .onTapGesture { at in select(at, geo.size, p.nodes, layout) }
+            }
                 .frame(minHeight: 220)
                 .accessibilityLabel(Text(verbatim: item.label))
                 .accessibilityValue(Text(verbatim: p.fields.map { "\($0.label) \($0.value)" }.joined(separator: ", ")))
         }
     }
 
-    private func draw(_ ctx: GraphicsContext, _ size: CGSize, _ nodes: [Components.Node], _ layout: FlowLayout) {
+    /// Selecting a node selects the block with the node's id, so its actions apply (section 14).
+    private func select(_ at: CGPoint, _ size: CGSize, _ nodes: [Components.Node], _ layout: FlowLayout) {
+        let frames = nodeFrames(size, nodes, layout).frames
+        guard let hit = frames.first(where: { $0.value.insetBy(dx: -8, dy: -4).contains(at) }) else { return }
+        let id = ID(hit.key)
+        guard item.hasBlock(id) else { return }
+        let actions = item.actions(of: id)
+        let nav = actions.first { $0.submit != true && !($0.to ?? "").isEmpty && ($0.form ?? []).isEmpty }
+        if let nav, actions.count == 1 {
+            item.perform(nav, subject: id)
+        } else if !actions.isEmpty {
+            let n = nodes.first { $0.id == hit.key }
+            selected = (id, n.map { $0.label.isEmpty ? $0.id : $0.label } ?? hit.key)
+        }
+    }
+
+    private func nodeFrames(_ size: CGSize, _ nodes: [Components.Node], _ layout: FlowLayout)
+        -> (frames: [String: CGRect], scale: CGFloat, total: (String) -> Double)
+    {
         let cols = max(layout.columns, 1)
         let nodeWidth: CGFloat = 12
         let gap: CGFloat = 14
         let labelRoom: CGFloat = 90
         let usable = max(size.width - nodeWidth - labelRoom, 1)
         let drawn = nodes.prefix(500).filter { layout.column[$0.id] != nil }
-        func total(_ id: String) -> Double {
+        let total: (String) -> Double = { id in
             max(layout.edges.filter { $0.from == id }.reduce(0) { $0 + $1.value },
                 layout.edges.filter { $0.to == id }.reduce(0) { $0 + $1.value })
         }
-        // One scale for all columns so a band keeps its width end to end.
         var scale = CGFloat.infinity
         for c in 0..<cols {
             let inCol = drawn.filter { layout.column[$0.id] == c }
@@ -96,6 +125,13 @@ struct FlowView: View {
                 y += h + gap
             }
         }
+        return (frame, scale, total)
+    }
+
+    private func draw(_ ctx: GraphicsContext, _ size: CGSize, _ nodes: [Components.Node], _ layout: FlowLayout) {
+        let (frame, scale, total) = nodeFrames(size, nodes, layout)
+        let drawn = nodes.prefix(500).filter { layout.column[$0.id] != nil }
+        if layout.edges.isEmpty && drawn.isEmpty { return }
         var outOffset: [String: CGFloat] = [:]
         var inOffset: [String: CGFloat] = [:]
         for e in layout.edges {

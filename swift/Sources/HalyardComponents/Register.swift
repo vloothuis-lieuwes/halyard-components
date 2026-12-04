@@ -16,12 +16,28 @@ extension Renderers {
     /// Registers the halyard-components views. Pages with a lens whose shape
     /// check fails fall back to the outline, as the vocabulary requires.
     public mutating func addComponents() {
-        lens(Components.BoardV1.self) { item in checked(item, "board@1") { Tabbed(item: item) { BoardLens(item: $0) } } }
-        lens(Components.TableV1.self) { item in checked(item, "table@1") { Tabbed(item: item) { TableLens(item: $0) } } }
-        lens(Components.TimelineV1.self) { item in checked(item, "timeline@1") { Tabbed(item: item) { TimelineLens(item: $0) } } }
+        lens(Components.BoardV1.self) { item in
+            checked(item, "board@1") {
+                ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { BoardLens(item: $0) } }
+            }
+        }
+        lens(Components.TableV1.self) { item in
+            checked(item, "table@1") {
+                ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TableLens(item: $0) } }
+            }
+        }
+        lens(Components.TimelineV1.self) { item in
+            checked(item, "timeline@1") {
+                ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TimelineLens(item: $0) } }
+            }
+        }
         lens(Components.ItemV1.self) { item in checked(item, "item@1") { ItemLens(item: item) } }
         lens(Components.MenuV1.self) { item in checked(item, "menu@1") { MenuLens(item: item) } }
-        lens(Components.CalendarV1.self) { item in checked(item, "calendar@1") { Tabbed(item: item) { CalendarLens(item: $0) } } }
+        lens(Components.CalendarV1.self) { item in
+            checked(item, "calendar@1") {
+                ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { CalendarLens(item: $0) } }
+            }
+        }
         lens(Components.DashboardV1.self) { item in checked(item, "dashboard@1") { Tabbed(item: item) { DashboardLens(item: $0) } } }
         lens(Components.ThreadV1.self) { item in checked(item, "thread@1") { Tabbed(item: item) { ThreadLens(item: $0) } } }
 

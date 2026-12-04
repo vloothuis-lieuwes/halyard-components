@@ -73,3 +73,19 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type) async throws -> (Len
     #expect(sent.values?["start"] == .string("2026-12-03"))
     #expect(sent.values?["end"] == .string("2026-12-14"))
 }
+
+@MainActor @Test func externalEntriesAskFirstAndOnlyForWebAddresses() async throws {
+    let (item, _) = try await lensItem("menu.json", Components.MenuV1.self)
+    item.openExternal("javascript:alert(1)")
+    #expect(item.context.external == nil)
+    item.openExternal("https://example.org/help")
+    #expect(item.context.external?.absoluteString == "https://example.org/help")
+}
+
+@MainActor @Test func aClosedTabWithoutNavigationOnlyOpens() async throws {
+    let (item, client) = try await lensItem("item-tabs.json", Components.ItemV1.self)
+    let tab = try #require(item.page.markup?.first { TypeName.canonical($0.kind) == "tab@1" })
+    let navigates = item.markupActions(tab.id).contains { $0.submit != true && !($0.to ?? "").isEmpty }
+    #expect(tabNavigation(item, tab.id) == navigates)
+    #expect(await client.submits.isEmpty)
+}
