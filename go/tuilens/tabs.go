@@ -15,6 +15,8 @@ import (
 // it draws a tab bar and gives the inner lens a page of the open tab's
 // children only. < and > switch tabs. Other pages pass through.
 type tabbed struct {
+	env    tui.LensEnv
+	text   bool // draws the page's header and footer Markdown
 	inner  tui.LensView
 	tabs   []*halyard.Markup
 	open   string // the user's choice
@@ -23,7 +25,36 @@ type tabbed struct {
 }
 
 func withTabs(open func(tui.LensEnv) tui.LensView) func(tui.LensEnv) tui.LensView {
-	return func(env tui.LensEnv) tui.LensView { return &tabbed{inner: open(env)} }
+	return func(env tui.LensEnv) tui.LensView { return &tabbed{env: env, inner: open(env)} }
+}
+
+// withText is withTabs that also draws the page props header and footer,
+// Markdown above and below the lens (vocabulary 15).
+func withText(open func(tui.LensEnv) tui.LensView) func(tui.LensEnv) tui.LensView {
+	return func(env tui.LensEnv) tui.LensView { return &tabbed{env: env, text: true, inner: open(env)} }
+}
+
+// navAction returns the first navigation action of markup id.
+func navAction(res *halyard.Resolver, id string) *halyard.Action {
+	for _, a := range res.MarkupActions(id) {
+		if !a.Submit && a.To != "" && len(a.Form) == 0 {
+			return a
+		}
+	}
+	return nil
+}
+
+// pageText draws a Markdown page prop in at most most lines.
+func pageText(p *halyard.Page, prop string, width, most int) []string {
+	s, _ := p.Props[prop].(string)
+	if s == "" || most <= 0 {
+		return nil
+	}
+	lines := markdown(s, width)
+	if len(lines) > most {
+		lines = append(lines[:most-1], stDim.Render("…"))
+	}
+	return lines
 }
 
 // tabsOf returns the root tab markup when every root child is a tab.
@@ -123,6 +154,17 @@ func subPage(p *tui.LensPage, tab *halyard.Node) (*tui.LensPage, error) {
 }
 
 func (t *tabbed) View(width, height int, st tui.LensState) string {
+	if !t.text || t.full == nil {
+		return t.tabView(width, height, st)
+	}
+	head := pageText(t.full.Page, "header", width, height/4)
+	foot := pageText(t.full.Page, "footer", width, height/6)
+	inner := max(3, height-len(head)-len(foot))
+	out := append(head, t.tabView(width, inner, st))
+	return strings.Join(append(out, foot...), "\n")
+}
+
+func (t *tabbed) tabView(width, height int, st tui.LensState) string {
 	if t.tabs == nil {
 		return t.inner.View(width, height, st)
 	}
@@ -155,6 +197,11 @@ func (t *tabbed) Key(k string) (bool, tea.Cmd) {
 			cur = (cur - 1 + len(t.tabs)) % len(t.tabs)
 		} else {
 			cur = (cur + 1) % len(t.tabs)
+		}
+		// A closed tab with a navigation action opens its page
+		// (vocabulary 14); else it shows its children.
+		if a := navAction(t.full.Res, t.tabs[cur].ID); a != nil {
+			return true, t.env.Perform(a, t.tabs[cur].ID)
 		}
 		t.open = t.tabs[cur].ID
 		t.SetPage(t.full)

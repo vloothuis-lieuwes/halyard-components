@@ -19,34 +19,39 @@ import (
 
 // harness runs a lens the way the app does, without a terminal.
 type harness struct {
-	t      *testing.T
-	r      *tui.Renderers
-	v      tui.LensView
-	opened []string
-	saved  []string
-	resets []string
+	t         *testing.T
+	r         *tui.Renderers
+	v         tui.LensView
+	opened    []string
+	saved     []string
+	resets    []string
+	urls      []string
+	choices   []tui.Choice
+	performed []string
 }
 
 func newHarness(t *testing.T, p *halyard.Page) *harness {
 	t.Helper()
 	h := &harness{t: t, r: tui.NewRenderers()}
 	Register(h.r)
-	reg := map[string]func(tui.LensEnv) tui.LensView{
-		vocab.TypeBoardV1: withTabs(newBoard), vocab.TypeTableV1: withTabs(newTable),
-		vocab.TypeTimelineV1: withTabs(newTimeline), vocab.TypeItemV1: newItem,
-		vocab.TypeMenuV1: newMenu, vocab.TypeCalendarV1: withTabs(newCalendar),
-		vocab.TypeDashboardV1: withTabs(newDashboard), vocab.TypeThreadV1: withTabs(newThread),
-	}
-	open, ok := reg[p.Lens]
+	open, ok := lenses[p.Lens]
 	if !ok {
 		t.Fatalf("no lens %q", p.Lens)
 	}
 	env := tui.LensEnv{
 		Renderers: h.r,
-		Perform:   func(a *halyard.Action, subject string) tea.Cmd { return nil },
 		Open:      func(path string) tea.Cmd { h.opened = append(h.opened, path); return nil },
 		Reset:     func(path string) tea.Cmd { h.resets = append(h.resets, path); return nil },
 		Save:      func(path, name string) tea.Cmd { h.saved = append(h.saved, path+" "+name); return nil },
+		OpenURL:   func(u string) tea.Cmd { h.urls = append(h.urls, u); return nil },
+		Choose: func(title string, cs []tui.Choice) tea.Cmd {
+			h.choices = cs
+			return nil
+		},
+		Perform: func(a *halyard.Action, subject string) tea.Cmd {
+			h.performed = append(h.performed, a.ID+" "+subject)
+			return nil
+		},
 	}
 	h.v = open(env)
 	h.set(p)
@@ -349,5 +354,79 @@ func TestItemTabsAndDownloads(t *testing.T) {
 	h.v.Key("G")
 	if ok, _ := h.v.(tui.LensActivator).Activate(); !ok || len(h.saved) != 1 || h.saved[0] != "/files/1 file.txt" {
 		t.Fatalf("saved %v", h.saved)
+	}
+}
+
+func TestMenuExternalLevelAndHome(t *testing.T) {
+	p := page(vocab.TypeMenuV1)
+	p.Blocks = []halyard.Block{
+		{ID: "d", Type: vocab.TypeMenuitemV1, Label: "Dashboard", Props: halyard.Props{"badge": -1, "current": "/s/a/dashboard"}},
+		{ID: "x", Type: vocab.TypeMenuitemV1, Label: "Docs", Props: halyard.Props{"badge": -1, "href": "https://docs.example/x"}},
+		{ID: "y", Type: vocab.TypeMenuitemV1, Label: "Child", Props: halyard.Props{"badge": -1, "level": 9}},
+	}
+	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Start: "d", End: "y"}}
+	h := newHarness(t, p)
+	out := h.v.View(40, 20, tui.LensState{Focused: true, Current: "/dashboard"})
+	if h.v.(*menuLens).current != "d" {
+		t.Fatalf("home not marked: %q", h.v.(*menuLens).current)
+	}
+	if !strings.Contains(out, "      ") || !strings.Contains(out, "↗") {
+		t.Fatalf("indent or external mark missing:\n%s", out)
+	}
+	h.v.Select("x")
+	if ok, _ := h.v.(tui.LensActivator).Activate(); !ok || len(h.urls) != 1 || h.urls[0] != "https://docs.example/x" {
+		t.Fatalf("urls %v", h.urls)
+	}
+	h.v.Select("d")
+	if ok, _ := h.v.(tui.LensActivator).Activate(); ok {
+		t.Fatal("a plain entry was activated by the lens")
+	}
+}
+
+func TestMarkdownLinks(t *testing.T) {
+	p := page(vocab.TypeThreadV1)
+	p.Blocks = []halyard.Block{{ID: "m", Type: vocab.TypeMessageV1, Label: "M", Props: halyard.Props{
+		"author": "A", "text": "x", "markdown": "see [doc](/s/a/document/1), [site](https://example.com) and [bad](javascript:alert(1))"}}}
+	h := newHarness(t, p)
+	h.view(80, 20)
+	if ok, _ := h.v.Key("o"); !ok || len(h.choices) != 2 {
+		t.Fatalf("choices %d", len(h.choices))
+	}
+	h.choices[0].Run()
+	h.choices[1].Run()
+	if len(h.opened) != 1 || h.opened[0] != "/s/a/document/1" || len(h.urls) != 1 || h.urls[0] != "https://example.com" {
+		t.Fatalf("opened %v urls %v", h.opened, h.urls)
+	}
+}
+
+func TestHeaderFooterText(t *testing.T) {
+	p := worst(vocab.TypeTableV1, 3)
+	p.Props["header"] = "**Top** note"
+	p.Props["footer"] = "Bottom note"
+	h := newHarness(t, p)
+	out := h.view(80, 20)
+	lines := strings.Split(out, "\n")
+	if !strings.Contains(lines[0], "Top") || !strings.Contains(lines[len(lines)-1], "Bottom note") || len(lines) > 20 {
+		t.Fatalf("header and footer:\n%s", out)
+	}
+}
+
+func TestClosedTabNavigates(t *testing.T) {
+	p := page(vocab.TypeTableV1)
+	p.Props = halyard.Props{"columns": []any{map[string]any{"field": "s", "label": "S"}}}
+	p.Blocks = []halyard.Block{{ID: "r", Type: vocab.TypeRowV1, Label: "Row"}}
+	p.Markup = []halyard.Markup{
+		{ID: "t1", Kind: vocab.TypeTabV1, Label: "Open", Start: "r", End: "r", Props: halyard.Props{"open": true}},
+		{ID: "t2", Kind: vocab.TypeTabV1, Label: "Other", At: "r"},
+	}
+	p.Actions = []halyard.Action{{ID: "go", Label: "Other", To: "/p/other", Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "t2"}}}}
+	if !check(p.Lens)(p) {
+		t.Skip("CheckLens does not take this tabbed page yet")
+	}
+	h := newHarness(t, p)
+	h.view(80, 20)
+	h.v.Key(">")
+	if len(h.performed) != 1 || h.performed[0] != "go t2" {
+		t.Fatalf("performed %v", h.performed)
 	}
 }

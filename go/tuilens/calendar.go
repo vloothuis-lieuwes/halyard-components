@@ -30,6 +30,7 @@ type event struct {
 	label string
 	key   string
 	tone  string
+	color string
 	from  time.Time // local day of the start
 	to    time.Time // local day of the end, inclusive
 	timed bool
@@ -74,7 +75,7 @@ func (c *calendar) SetPage(p *tui.LensPage) {
 		if !ok1 || !ok2 || t.Before(f) {
 			continue
 		}
-		e := event{id: b.ID, label: b.Name(), key: one(bp.Key), tone: bp.Tone, from: day(f), to: day(t), timed: timed}
+		e := event{id: b.ID, label: b.Name(), key: one(bp.Key), tone: bp.Tone, color: bp.Color, from: day(f), to: day(t), timed: timed}
 		if timed {
 			e.clock = f.Format("15:04")
 			if !t.After(f) || (day(t) != day(f) && t.Equal(day(t))) {
@@ -181,7 +182,7 @@ func (c *calendar) View(width, height int, st tui.LensState) string {
 
 func (c *calendar) eventText(i int, w int, st tui.LensState) string {
 	e := c.events[i]
-	s := toneDot(e.tone) + " "
+	s := colorStyle(e.color, e.tone).Render("●") + " "
 	if st.Marked[e.id] {
 		s = stMarked.Render("◆") + " "
 	}

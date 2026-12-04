@@ -67,14 +67,30 @@ func (v *menuLens) entry(blk *halyard.Block) item {
 			prefix, _, _ = strings.Cut(v.navPath(blk.ID), "?")
 		}
 		v.prefixes[blk.ID] = prefix
-		return item{id: blk.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
-			line := menuLine(blk.Name(), p, w-2, blk.ID == v.current)
+		ind := strings.Repeat("  ", int(min(max(p.Level, 0), 3)))
+		href := ""
+		if rb := v.rawBlock(blk.ID); rb != nil {
+			rp, _, _ := vocab.DecodeMenuitemV1(rb.Props)
+			href = rp.Href
+		}
+		it := item{id: blk.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
+			label := blk.Name()
+			if href != "" {
+				label += " ↗"
+			}
+			line := ind + menuLine(label, p, w-2-len(ind), blk.ID == v.current)
 			g := "  "
 			if blk.ID == v.current {
 				g = stCurrent.Render("▎ ")
 			}
 			return []string{highlight(g+line, sel, w)}
 		}}
+		if href != "" {
+			// An external entry opens in the browser after asking
+			// (vocabulary 15); OpenURL refuses other addresses.
+			it.act = func() tea.Cmd { return v.env.OpenURL(href) }
+		}
+		return it
 	case isType(&halyard.Node{Block: blk}, vocab.TypeSwitchV1):
 		p, _, _ := vocab.DecodeSwitchV1(blk.Props)
 		return item{id: blk.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
@@ -96,20 +112,44 @@ func (v *menuLens) mark(path string) {
 		return
 	}
 	v.lastPath = path
+	best := v.match(path, func(s string) string { return s })
+	if best == "" {
+		// The shell's home and other pages outside a space have no
+		// space in their path; compare without it.
+		best = v.match(unspaced(path), unspaced)
+	}
+	if best != v.current {
+		v.current = best
+		v.l.cache = map[cacheKey][]string{}
+	}
+}
+
+// match returns the entry whose prefix, after norm, path equals or lies
+// under; the longest prefix wins, then the first entry.
+func (v *menuLens) match(path string, norm func(string) string) string {
 	best, bestLen := "", -1
 	for _, it := range v.l.items {
 		pre, ok := v.prefixes[it.id]
 		if !ok || pre == "" {
 			continue
 		}
+		pre = norm(pre)
 		if (path == pre || strings.HasPrefix(path, strings.TrimSuffix(pre, "/")+"/")) && len(pre) > bestLen {
 			best, bestLen = it.id, len(pre)
 		}
 	}
-	if best != v.current {
-		v.current = best
-		v.l.cache = map[cacheKey][]string{}
+	return best
+}
+
+// unspaced drops a leading /s/<space> from a path.
+func unspaced(p string) string {
+	if rest, ok := strings.CutPrefix(p, "/s/"); ok {
+		if i := strings.IndexByte(rest, '/'); i >= 0 {
+			return rest[i:]
+		}
+		return "/"
 	}
+	return p
 }
 
 func (v *menuLens) View(width, height int, st tui.LensState) string {

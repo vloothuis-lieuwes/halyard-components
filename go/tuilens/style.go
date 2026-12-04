@@ -41,6 +41,14 @@ func toneColor(tone string) lipgloss.Style {
 	return lipgloss.NewStyle().Foreground(lipgloss.Color("7"))
 }
 
+// colorStyle is the palette colour name when set, else the tone's colour.
+func colorStyle(color, tone string) lipgloss.Style {
+	if c, ok := palette[color]; ok {
+		return lipgloss.NewStyle().Foreground(lipgloss.Color(c))
+	}
+	return toneColor(tone)
+}
+
 // toneDot is a coloured dot for a tone; the shape also differs, so the
 // tone does not rely on colour alone.
 func toneDot(tone string) string {

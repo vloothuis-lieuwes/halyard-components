@@ -168,14 +168,36 @@ func (v *listLens) View(width, height int, st tui.LensState) string {
 	return joinLines(lines, height)
 }
 
-func (v *listLens) Key(k string) (bool, tea.Cmd) { return v.l.key(k, v.height-2), nil }
+func (v *listLens) Key(k string) (bool, tea.Cmd) {
+	if k == "o" {
+		if cs := v.links(v.l.selected()); len(cs) > 0 {
+			return true, v.env.Choose("Links", cs)
+		}
+		return false, nil
+	}
+	return v.l.key(k, v.height-2), nil
+}
+
+// links returns the link choices of the Markdown props of block id, read
+// from the raw page; the labels are cleaned.
+func (b *base) links(id string) []tui.Choice {
+	rb := b.rawBlock(id)
+	if rb == nil {
+		return nil
+	}
+	md, _ := rb.Props["markdown"].(string)
+	if md == "" {
+		return nil
+	}
+	return linkChoices(b.env, linksOf(md))
+}
 
 func (v *listLens) Selected() string { return v.l.selected() }
 
 func (v *listLens) Select(id string) bool { return v.l.selectID(id) }
 
-// Activate runs a row that is neither a block nor markup, such as a
-// download.
+// Activate runs a row's own action, such as a download or an external
+// entry.
 func (v *listLens) Activate() (bool, tea.Cmd) {
 	it, ok := v.l.current()
 	if !ok || it.act == nil {

@@ -88,17 +88,17 @@ func (t *timeline) rows() []item {
 				}
 				m := c.Markup
 				items = append(items, item{id: m.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
-					return []string{t.line(stBold.Render(strings.Repeat(" ", depth)+"▸ "+m.Name()), span, gp.Tone, true, w, sel)}
+					return []string{t.line(stBold.Render(strings.Repeat(" ", depth)+"▸ "+m.Name()), span, gp.Tone, "", true, w, sel)}
 				}})
 				walk(c, depth+1)
 				continue
 			}
 			blk := c.Block
 			var span *vocab.Span
-			tone, key := "", ""
+			tone, key, color := "", "", ""
 			if manifest.SameType(blk.Type, vocab.TypeBarV1) {
 				p, _, _ := vocab.DecodeBarV1(blk.Props)
-				span, tone, key = &p.Span, p.Tone, p.Key
+				span, tone, key, color = &p.Span, p.Tone, p.Key, p.Color
 				if f, to, ok := spanDays(span); ok {
 					grow(f, to)
 				}
@@ -111,7 +111,7 @@ func (t *timeline) rows() []item {
 				if key != "" {
 					label += stKey.Render(one(key)) + " "
 				}
-				return []string{t.line(label+blk.Name(), span, tone, false, w, sel)}
+				return []string{t.line(label+blk.Name(), span, tone, color, false, w, sel)}
 			}})
 		}
 	}
@@ -125,7 +125,7 @@ func (t *timeline) rows() []item {
 func (t *timeline) cells(width int) int { return max(10, width-labelW-3) }
 
 // line draws a row: its label, then its span on the axis.
-func (t *timeline) line(label string, span *vocab.Span, tone string, group bool, width int, sel bool) string {
+func (t *timeline) line(label string, span *vocab.Span, tone, color string, group bool, width int, sel bool) string {
 	n := t.cells(width)
 	axis := []rune(strings.Repeat(" ", n))
 	today := int(time.Now().UTC().Truncate(24*time.Hour).Sub(t.start).Hours()/24) / t.perCell
@@ -156,7 +156,7 @@ func (t *timeline) line(label string, span *vocab.Span, tone string, group bool,
 			axis[n-1] = '▸'
 		}
 	}
-	s := fit(label, labelW) + " " + toneColor(tone).Render(string(axis))
+	s := fit(label, labelW) + " " + colorStyle(color, tone).Render(string(axis))
 	return highlight(s, sel, width)
 }
 

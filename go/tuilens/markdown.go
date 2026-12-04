@@ -3,6 +3,7 @@ package tuilens
 import (
 	"strings"
 
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 )
@@ -171,6 +172,43 @@ func wrap(s string, width int, pre string) []string {
 		rest := strings.Split(lipgloss.Wrap(strings.Join(lines[1:], " "), max(5, width-lipgloss.Width(pre)), " "), "\n")
 		for _, l := range rest {
 			out = append(out, pre+l)
+		}
+	}
+	return out
+}
+
+// mdLink is a link or image of Markdown source.
+type mdLink struct{ text, target string }
+
+// linksOf returns the links and images of src, at most 50.
+func linksOf(src string) []mdLink {
+	src = tui.Clip(src, maxMarkdown)
+	var out []mdLink
+	for i := 0; i < len(src) && len(out) < 50; i++ {
+		if src[i] != '[' {
+			continue
+		}
+		if text, target, n, ok := link(src[i:]); ok {
+			out = append(out, mdLink{text, target})
+			i += n - 1
+		}
+	}
+	return out
+}
+
+// linkChoices turns links into choices (vocabulary 12): a server path
+// opens as navigation, an http or https address in the browser after
+// asking. Other targets are text only and are left out.
+func linkChoices(env tui.LensEnv, links []mdLink) []tui.Choice {
+	var out []tui.Choice
+	for _, l := range links {
+		target := l.target
+		label := one(l.text) + "  " + one(target)
+		switch {
+		case strings.HasPrefix(target, "/") && !strings.HasPrefix(target, "//"):
+			out = append(out, tui.Choice{Label: label, Run: func() tea.Cmd { return env.Open(target) }})
+		case strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://"):
+			out = append(out, tui.Choice{Label: label + " ↗", Run: func() tea.Cmd { return env.OpenURL(target) }})
 		}
 	}
 	return out

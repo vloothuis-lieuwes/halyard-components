@@ -38,17 +38,21 @@ func Register(r *tui.Renderers) {
 	tui.Link(r, vocab.TypeDependsV1, viewDepends)
 	tui.Link(r, vocab.TypeDownloadV1, viewDownload)
 
-	lens := func(name string, open func(tui.LensEnv) tui.LensView) {
+	for name, open := range lenses {
 		tui.Lens(r, name, check(name), open)
 	}
-	lens(vocab.TypeBoardV1, withTabs(newBoard))
-	lens(vocab.TypeTableV1, withTabs(newTable))
-	lens(vocab.TypeTimelineV1, withTabs(newTimeline))
-	lens(vocab.TypeItemV1, newItem)
-	lens(vocab.TypeMenuV1, newMenu)
-	lens(vocab.TypeCalendarV1, withTabs(newCalendar))
-	lens(vocab.TypeDashboardV1, withTabs(newDashboard))
-	lens(vocab.TypeThreadV1, withTabs(newThread))
+}
+
+// lenses are the lens views by lens name.
+var lenses = map[string]func(tui.LensEnv) tui.LensView{
+	vocab.TypeBoardV1:     withText(newBoard),
+	vocab.TypeTableV1:     withText(newTable),
+	vocab.TypeTimelineV1:  withText(newTimeline),
+	vocab.TypeItemV1:      newItem,
+	vocab.TypeMenuV1:      newMenu,
+	vocab.TypeCalendarV1:  withText(newCalendar),
+	vocab.TypeDashboardV1: withTabs(newDashboard),
+	vocab.TypeThreadV1:    withTabs(newThread),
 }
 
 // check is the vocabulary's shape check for lens name. The page given is

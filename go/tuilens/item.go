@@ -188,6 +188,9 @@ func (v *itemLens) Key(k string) (bool, tea.Cmd) {
 		} else {
 			cur = (cur + 1) % len(bar.tabs)
 		}
+		if a := navAction(v.p.Res, bar.tabs[cur].ID); a != nil {
+			return true, v.env.Perform(a, bar.tabs[cur].ID)
+		}
 		v.open[bar.parent] = bar.tabs[cur].ID
 		v.l.set(v.rows())
 		return true, nil
