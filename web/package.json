@@ -30,7 +30,7 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#v0.1.1",
+    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#e0fc3909e7bc797bccaa483e76a2c59c80a4f35e",
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
