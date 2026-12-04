@@ -683,7 +683,8 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-sidebar-scroll { display: flex; flex-direction: column; }
 .hy-sidebar-scroll > .hy-side-page, .hy-sidebar-scroll > .hy-side-page > .hy-page-body { flex: 1 0 auto; display: flex; flex-direction: column; }
 .hy-side-page .hy-menu-lens { flex: 1 0 auto; }
-.hy-menu-footer { margin-top: auto; position: sticky; bottom: 0; padding-top: var(--rl-space-3); background: var(--rl-color-sidebar-bg); }
+.hy-menu-footer { padding: 0 0 var(--rl-space-1); }
+.hy-side-footer-slot:empty { display: none; }
 .hy-sidebar-foot { padding-top: 0; }
 .hy-side-skeleton { flex: 1; min-height: 200px; }
 

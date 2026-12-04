@@ -175,3 +175,6 @@ export function problemsAbout(problems: Problem[], subject: string, field?: stri
 
 /** The title of the dashboard tile a block sits in, so a block can leave out a label that repeats it. */
 export const tileTitleKey: InjectionKey<string> = Symbol("halyard-tile-title");
+
+/** A CSS selector of the element an app shell keeps for the side page's footer section, outside the scrolling sidebar. */
+export const sideFooterKey: InjectionKey<string> = Symbol("halyard-side-footer");

@@ -442,7 +442,8 @@ describe("sidebar stability", () => {
     const last = s.markup![s.markup!.length - 1]!;
     delete (last as { label?: string }).label;
     const w = await mountApp(c);
-    expect(w.find(`.hy-menu-footer[data-hy-markup="${last.id}"]`).exists()).toBe(true);
+    expect(w.find(`.hy-sidebar-foot .hy-menu-footer[data-hy-markup="${last.id}"]`).exists()).toBe(true);
+    expect(w.find(".hy-sidebar-scroll .hy-menu-footer").exists()).toBe(false);
   });
 });
 

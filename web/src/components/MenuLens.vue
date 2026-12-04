@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { canonical, nameOf, type TreeNode } from "@sourcehaven/halyard";
-import { computed, ref } from "vue";
-import { useView } from "../context";
+import { computed, inject, ref } from "vue";
+import { sideFooterKey, useView } from "../context";
 import { T } from "../vocab";
 import ActionBar from "./ActionBar.vue";
 import BlockNode from "./BlockNode.vue";
@@ -28,6 +28,7 @@ const sections = computed(() => allSections.value.filter((n) => n !== footer.val
 const actions = computed(() => view.resolver.value.pageActions());
 const perf = computed(() => (view.page.value.subject ? { subject: view.page.value.subject } : {}));
 const open = ref(false);
+const footerTarget = inject(sideFooterKey, "");
 const items = (n: TreeNode): TreeNode[] => n.children;
 </script>
 
@@ -57,11 +58,13 @@ const items = (n: TreeNode): TreeNode[] => n.children;
         </template>
       </section>
     </div>
-    <section v-if="footer" class="hy-menu-group hy-menu-footer" :data-hy-markup="footer.markup!.id">
+    <Teleport v-if="footer" :to="footerTarget || 'body'" :disabled="!footerTarget" defer>
+    <section class="hy-menu-group hy-menu-footer" :data-hy-markup="footer.markup!.id">
       <ActionBar :actions="view.resolver.value.markupActions(footer.markup!.id)" :perf="{ subject: footer.markup!.id }" small />
       <template v-for="c in items(footer)" :key="c.block?.id ?? c.markup?.id">
         <BlockNode v-if="c.block" :block="c.block" />
       </template>
     </section>
+    </Teleport>
   </nav>
 </template>

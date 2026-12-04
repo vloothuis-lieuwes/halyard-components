@@ -20,7 +20,7 @@ import {
 } from "@sourcehaven/halyard";
 import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from "vue";
 import { appKey, confirmExternal, sameOriginPath, pathOnly, plainClick, type AppServices, type FileTransport, type OpenMode, type PaletteItem } from "../app";
-import type { AppClient } from "../context";
+import { sideFooterKey, type AppClient } from "../context";
 import { PENDING, useDelayed } from "../delay";
 import { glyph } from "../format";
 import { asProblem, LivePage } from "../live";
@@ -247,6 +247,9 @@ const services: AppServices = {
   asset: (p) => (validPath(p) && props.asset ? props.asset(p) : undefined),
 };
 provide(appKey, services);
+/* The side page's footer section is drawn in the fixed sidebar footer, not in the scrolling part. */
+const sideFooterId = `hy-side-footer-${Math.random().toString(36).slice(2)}`;
+provide(sideFooterKey, `#${sideFooterId}`);
 
 /* The side page navigates by resetting the stack (core 10.2). */
 const sideServices: AppServices = { ...services, open: (p) => open(p, "reset") };
@@ -467,6 +470,7 @@ defineExpose({ navigate: (p: string) => open(p, "drill"), open, stack, dirty });
         </nav>
       </div>
       <footer class="hy-sidebar-foot">
+        <div :id="sideFooterId" class="hy-side-footer-slot" />
         <button type="button" class="hy-nav-item" @click="shortcuts = true">
           <kbd class="hy-kbd hy-nav-icon">?</kbd><span class="hy-nav-label">Shortcuts</span>
         </button>
