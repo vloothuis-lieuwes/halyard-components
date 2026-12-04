@@ -23,21 +23,28 @@ export function icon(name: string, size = 16, label = "", cls = ""): TemplateRes
     aria-hidden=${label ? nothing : "true"} role=${label ? "img" : nothing} aria-label=${label || nothing}>${svg`${unsafeSVG(body)}`}</svg>`;
 }
 
+/** When a running action started, by page and action, for the "Saving…" delay. Old entries are dropped. */
 const started = new Map<string, number>();
+
+/** Milliseconds after which a start that was never seen to end is forgotten. */
+const STARTED_TTL_MS = 10 * 60_000;
 
 /** Whether an action has run long enough to say "Saving…". Asks for a redraw when it will. */
 function saving(view: ViewContext, actionId: string): boolean {
+  const now = Date.now();
+  for (const [k, t] of started) if (now - t > STARTED_TTL_MS) started.delete(k);
+  const key = `${view.page.path}\n${actionId}`;
   if (!view.running(actionId)) {
-    started.delete(actionId);
+    started.delete(key);
     return false;
   }
-  const t = started.get(actionId);
+  const t = started.get(key);
   if (t === undefined) {
-    started.set(actionId, Date.now());
+    started.set(key, now);
     setTimeout(() => view.update(), SAVING_MS);
     return false;
   }
-  return Date.now() - t >= SAVING_MS;
+  return now - t >= SAVING_MS;
 }
 
 /**
@@ -304,6 +311,16 @@ export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number;
 /** Ids of download links whose last download failed. The renderer host is new on every redraw, so this is keyed by link id. */
 const failedDownloads = new Set<string>();
 
+/** The key of a download link on the shown page. */
+function downloadKey(view: ViewContext, linkId: string): string {
+  return `${view.page.path}\n${linkId}`;
+}
+
+/** Whether the last download of a link on this page failed. */
+export function downloadFailed(view: ViewContext, linkId: string): boolean {
+  return failedDownloads.has(downloadKey(view, linkId));
+}
+
 /**
  * Lists the page's links whose ends are both on the page; with subject,
  * only links that touch it. A `download@1` link is a download control
@@ -329,7 +346,7 @@ export function linkList(view: ViewContext, subject = "", title = "Links"): Temp
           ${downloads.map(
             (l) => html`<li class="hy-link hy-link--download">
               <button type="button" class="hy-download" data-link=${l.id} @click=${() => void download(view, l)}>${icon("download", 14)}${idx.title(l.to)}</button>
-              ${failedDownloads.has(l.id) ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}
+              ${downloadFailed(view, l.id) ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}
             </li>`,
           )}
         </ul>
@@ -351,14 +368,14 @@ export function linkList(view: ViewContext, subject = "", title = "Links"): Temp
 /** Downloads the file of a `download@1` link. */
 export async function download(view: ViewContext, l: Link): Promise<void> {
   const d = decodeDownloadV1(l.props).value;
-  failedDownloads.delete(l.id);
+  failedDownloads.delete(downloadKey(view, l.id));
   try {
     // Whatever the transport does, a path the client may not follow is never fetched.
     if (!validPath(d.path)) throw new Error("bad download path");
     if (!view.files) throw new Error("no file transport");
     await view.files.download(d.path, d.name);
   } catch {
-    failedDownloads.add(l.id);
+    failedDownloads.add(downloadKey(view, l.id));
   }
   view.update();
 }

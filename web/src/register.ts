@@ -1,6 +1,6 @@
 import { baseline, EDIT_CAP, MANY_CAP, NAV_CAP, SIDE_CAP, UPLOAD_CAP, validPath } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
-import { html } from "lit";
+import { html, nothing } from "lit";
 import { registerBlocks } from "./blocks";
 import { registerBoard } from "./board";
 import { registerCalendar } from "./calendar-view";
@@ -10,8 +10,9 @@ import { registerMenu } from "./menu-view";
 import { registerTable } from "./table";
 import { registerTabs } from "./tabs-view";
 import { registerThread } from "./thread";
+import { applyTheme, storedTheme } from "./theme";
 import { registerTimeline } from "./timeline";
-import { blockCard, decorBox, download, icon, markupHead } from "./ui";
+import { blockCard, decorBox, download, downloadFailed, icon, markupHead } from "./ui";
 import { viewOf } from "./view";
 import * as v from "./vocab";
 
@@ -24,6 +25,8 @@ const ok = <P>(p: P): { value: P; problems: []; ok: true } => ({ value: p, probl
  * types through the steps below.
  */
 export function registerComponents(r: Renderers): Renderers {
+  // The stored theme applies before the first page draws, with or without a theme switch.
+  if (typeof document !== "undefined") applyTheme(storedTheme());
   r.vocabulary(v.manifest);
   r.optimistic(v.OPTIMISTIC_SPAN, v.optimisticSpan);
   registerCards(r);
@@ -70,7 +73,8 @@ function registerLinks(r: Renderers): void {
     // A download with a path the client may not follow is left out (vocabulary 4).
     if (!validPath(it.props.path)) return html``;
     const view = viewOf(it.host);
-    return html`<button type="button" class="hy-download" data-link=${it.link.id} @click=${() => void download(view, it.link)}>${icon("download", 14)}${it.to}</button>`;
+    return html`<button type="button" class="hy-download" data-link=${it.link.id} @click=${() => void download(view, it.link)}>${icon("download", 14)}${it.to}</button>
+      ${downloadFailed(view, it.link.id) ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}`;
   });
 }
 

@@ -39,11 +39,13 @@ export function registerBlocks(r: Renderers): void {
   r.block(T.avatars, decodeAvatarsV1, (it) => avatars(it.block, it.props));
 }
 
-/** The label of the `tile@1` that holds block id, or "". A block label that repeats it is left out, as in the SPA. */
+/** The label of the `tile@1` that holds block id, at any depth, or "". A block label that repeats it is left out, as in the SPA. */
 function tileTitle(view: ViewContext, id: string): string {
-  const parent = view.index.parent.get(id);
-  const m = parent ? view.index.markup.get(parent) : undefined;
-  return m && canonical(m.kind) === T.tile ? nameOf(m) : "";
+  for (const a of view.index.ancestors(id)) {
+    const m = view.index.markup.get(a);
+    if (m && canonical(m.kind) === T.tile) return nameOf(m);
+  }
+  return "";
 }
 
 /** Fields as text for screen readers. */

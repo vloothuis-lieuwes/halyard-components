@@ -1,6 +1,6 @@
 import { render } from "lit";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { markdown, MAX_SOURCE, parseMarkdown, safeHref, type MarkdownHost } from "../src/markdown";
+import { markdown, MAX_SOURCE, parseInline, parseMarkdown, safeHref, type MarkdownHost } from "../src/markdown";
 import { sameOriginPath } from "../src/paths";
 import { fixturePage } from "./fixtures";
 import { FakeServer, mount, settle } from "./harness";
@@ -154,5 +154,14 @@ describe("markdown rules on a page", () => {
     expect(links.find((l) => l.textContent === "q")?.getAttribute("data-href")).toBe("https://t.test/q.png");
     expect(md.textContent).toContain("c");
     expect(links.some((l) => l.textContent === "c")).toBe(false);
+  });
+});
+
+describe("autolinks", () => {
+  it("follow the same target rules as other links", () => {
+    expect(parseInline("<https://good.example/path>")).toEqual([{ t: "link", href: "https://good.example/path", children: [{ t: "text", text: "https://good.example/path" }] }]);
+    for (const bad of ["<https://good.example/‮gpj.exe>", "<https://a.example/ x>"]) {
+      expect(parseInline(bad).some((n) => n.t === "link"), bad).toBe(false);
+    }
   });
 });

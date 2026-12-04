@@ -1,6 +1,7 @@
 import { nameOf, sameType, type Action, type Block, type Markup, type TreeNode } from "@sourcehaven/halyard";
-import type { Host, Renderers } from "@sourcehaven/halyard/lit";
+import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, svg, type TemplateResult } from "lit";
+import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { claimedActions } from "./claims";
 import { drawBlock } from "./draw";
@@ -13,6 +14,11 @@ import { actionDrag, blockPeriod, blockProps, CHECK_OK, checkLens, decodeTimelin
 const DAY = 864e5;
 const ROW = 32;
 const ZOOMS = [8, 16, 28, 48];
+
+/** The key of a timeline row, so a frame that adds a row does not move another row's element. */
+function rowKey(r: Row): string {
+  return r.kind === "group" ? `g:${r.markup.id}` : `b:${r.block.id}`;
+}
 
 type Row =
   | { kind: "group"; markup: Markup; span: Period | null; depth: number }
@@ -73,11 +79,9 @@ function dragActions(view: ViewContext, id: string): Map<DragMode, Action> {
  * draw and it keeps its state while the screen redraws.
  */
 export class HycTimeline extends LitElement {
-  static override properties = { view: { attribute: false }, renderers: { attribute: false }, lensHost: { attribute: false }, root: { attribute: false } };
-  view!: ViewContext;
-  renderers!: Renderers;
-  lensHost!: Host;
-  root!: TreeNode;
+  static override properties = { view: { attribute: false }, root: { attribute: false } };
+  declare view: ViewContext;
+  declare root: TreeNode;
   zoom = 2;
   drag = { id: "", mode: "move" as DragMode, x0: 0, delta: 0 };
 
@@ -113,6 +117,13 @@ export class HycTimeline extends LitElement {
     const delta = Math.round((e.clientX - this.drag.x0) / this.dayW);
     if (delta === this.drag.delta) return;
     this.drag = { ...this.drag, delta };
+    this.requestUpdate();
+  }
+
+  /** Ends a drag without a change: the pointer was cancelled or its capture lost. */
+  private cancel(): void {
+    if (!this.drag.id) return;
+    this.drag = { id: "", mode: "move", x0: 0, delta: 0 };
     this.requestUpdate();
   }
 
@@ -215,14 +226,17 @@ export class HycTimeline extends LitElement {
         acts.has(mode)
           ? html`<div class="hy-tl-grip hy-tl-grip--${mode}"
               @pointerdown=${(e: PointerEvent) => this.down(e, b, mode)}
-              @pointerup=${(e: PointerEvent) => (e.stopPropagation(), this.up(r))}></div>`
+              @pointerup=${(e: PointerEvent) => (e.stopPropagation(), this.up(r))}
+              @pointercancel=${() => this.cancel()}></div>`
           : nothing;
       return html`<div class=${cls.filter(Boolean).join(" ")} tabindex="0" role="button" data-hy-block=${b.id} data-hy-bar=${b.id}
         aria-label=${`${nameOf(b)}, ${s.start} to ${s.end}`} title=${tip}
         style=${styleMap({ top: `${i * ROW + 6}px`, left: `${left}px`, width: `${Math.max(6, x(endMs(s)) - left)}px` })}
         @focus=${() => view.select(b.id)}
         @pointerdown=${(e: PointerEvent) => this.down(e, b, "move")}
-        @pointerup=${() => this.up(r)}>
+        @pointerup=${() => this.up(r)}
+        @pointercancel=${() => this.cancel()}
+        @lostpointercapture=${() => queueMicrotask(() => this.cancel())}>
         <div class="hy-tl-fill" style=${styleMap({ width: `${(r.span.progress ?? 0) * 100}%` })}></div>
         <span class="hy-tl-bar-label">${nameOf(b)}</span>
         ${grip("start")}${grip("end")}
@@ -249,7 +263,7 @@ export class HycTimeline extends LitElement {
           <div class="hy-tl-head" style=${styleMap({ width: `${width}px` })} aria-hidden="true">
             ${days.map((d) => html`<div class="hy-tl-day ${d.weekend ? "hy-tl-weekend" : ""}"><span class="hy-tl-month">${d.month}</span><span>${d.label}</span></div>`)}
           </div>
-          <div class="hy-tl-labels">${rows.map(label)}</div>
+          <div class="hy-tl-labels">${repeat(rows, rowKey, (r) => label(r))}</div>
           <div class="hy-tl-canvas" style=${styleMap({ width: `${width}px`, height: `${height}px` })}>
             <svg class="hy-tl-arrows" width=${width} height=${height} aria-hidden="true">
               <defs>
@@ -257,7 +271,7 @@ export class HycTimeline extends LitElement {
               </defs>
               ${arrows.map((a) => svg`<path d=${a.d} marker-end="url(#hy-arrowhead)" data-link=${a.id} />`)}
             </svg>
-            ${rows.map((r, i) => (r.kind === "group" && r.span ? summary(r.markup, r.span, i) : r.kind === "bar" ? bar(r, i) : nothing))}
+            ${repeat(rows, rowKey, (r, i) => (r.kind === "group" && r.span ? summary(r.markup, r.span, i) : r.kind === "bar" ? bar(r, i) : nothing))}
           </div>
         </div>
       </div>
@@ -282,7 +296,7 @@ export function registerTimeline(r: Renderers): void {
     decodeTimelineV1,
     (it) => {
       const view = viewOf(it.host);
-      return lensFrame(view, T.timeline, html`<hyc-timeline .view=${view} .renderers=${r} .lensHost=${it.host} .root=${it.root}></hyc-timeline>`);
+      return lensFrame(view, T.timeline, html`<hyc-timeline .view=${view} .root=${it.root}></hyc-timeline>`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.timeline, page) },
   );

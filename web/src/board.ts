@@ -1,6 +1,7 @@
 import { nameOf, sameType, type Block, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
+import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
 import { decorations } from "./decor";
 import { defineOnce, drawBlock, StateElement } from "./draw";
@@ -63,7 +64,7 @@ const cards = (n: TreeNode): Block[] => PageIndex.blocksIn(n);
  * `collapsed` lane is a narrow strip until the user opens it. With bulk
  * actions on the page, each card has a checkbox.
  */
-function board(r: Renderers, view: ViewContext, root: TreeNode, el: BoardElement): TemplateResult {
+function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateResult {
   const page = view.page;
   const resolver = view.resolver;
   const wall = decodeBoardV1(page.props ?? {}).value.layout === "wall";
@@ -178,7 +179,7 @@ function board(r: Renderers, view: ViewContext, root: TreeNode, el: BoardElement
           : nothing}
       </div>
       <div class="hy-lane-cards">
-        ${list.map((b) => {
+        ${repeat(list, (b) => b.id, (b) => {
           const chosen = view.chosen.includes(b.id);
           const slot = [
             "hy-card-slot",
@@ -225,7 +226,7 @@ export function registerBoard(r: Renderers): void {
       return lensFrame(
         view,
         T.board,
-        html`${tabbedBody(view, it.root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(r, view, node, el)}></hyc-board>`)}`,
+        html`${tabbedBody(view, it.root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el)}></hyc-board>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.board, page) },

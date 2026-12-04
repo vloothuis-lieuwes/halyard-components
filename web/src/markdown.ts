@@ -72,7 +72,11 @@ export function parseInline(src: string): Inline[] {
     } else if (m[9] !== undefined && m[10] !== undefined) {
       if (safeHref(m[10])) out.push({ t: "link", href: m[10].trim(), children: parseInline(m[9]) });
       else text(m[9]);
-    } else if (m[11] !== undefined) out.push({ t: "link", href: m[11], children: [{ t: "text", text: m[11] }] });
+    } else if (m[11] !== undefined) {
+      // An autolink follows the same rules as any other link target.
+      if (safeHref(m[11])) out.push({ t: "link", href: m[11], children: [{ t: "text", text: m[11] }] });
+      else text(m[11]);
+    }
   }
   text(src.slice(at));
   return out;
@@ -182,7 +186,10 @@ function plainClick(e: MouseEvent): boolean {
 }
 
 function link(app: MarkdownHost, href: string, children: TemplateResult): TemplateResult {
-  if (targetKind(href) === "path") {
+  const kind = targetKind(href);
+  // Only a server path or a clean http(s) URL is a link; anything else stays text.
+  if (kind === "none") return html`<span>${children}</span>`;
+  if (kind === "path") {
     const to = app.href(href);
     if (!to) return html`<span>${children}</span>`;
     return html`<a class="hy-md-link" href=${to}

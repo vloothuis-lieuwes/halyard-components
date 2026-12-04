@@ -54,7 +54,7 @@ const dayNum = (d: Day): number => parseDay(d)!.getDate();
  */
 export class HycCalendar extends LitElement {
   static override properties = { view: { attribute: false } };
-  view!: ViewContext;
+  declare view: ViewContext;
   expanded = new Set<Day>();
   dragging: { id: string; grab: Day; offsetMin: number } | null = null;
   over = "";

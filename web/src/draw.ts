@@ -1,6 +1,6 @@
 import { canonical, type Block } from "@sourcehaven/halyard";
 import type { View } from "@sourcehaven/halyard/lit";
-import { LitElement, nothing } from "lit";
+import { html, LitElement, nothing } from "lit";
 import { decorations } from "./decor";
 import { blockCard, decorBox, unsupportedBlock, type CardOptions } from "./ui";
 import type { Part, ViewContext } from "./view";
@@ -29,11 +29,6 @@ export function defineOnce(name: string, ctor: CustomElementConstructor): void {
 }
 
 /**
- * The core client draws a new renderer host on every redraw, so state that
- * must survive a redraw lives in an element. A state element holds it and
- * draws through `draw`, which the lens sets on every redraw.
- */
-/**
  * A light-DOM element that keeps renderer state across redraws. The web
  * client redraws the whole screen on every change and makes a new host
  * each time, so state such as a drag or the open tab lives in an element
@@ -60,6 +55,13 @@ export class StateElement extends LitElement {
   }
 
   protected override render(): Part {
-    return this.fn ? this.fn(this as never) : nothing;
+    if (!this.fn) return nothing;
+    // The element draws outside the client's own guard around lenses, so it catches here.
+    try {
+      return this.fn(this as never);
+    } catch (e) {
+      console.warn(`halyard-components: ${this.localName} failed: ${e instanceof Error ? e.name : typeof e}`);
+      return html`<p class="hy-invalid" role="alert">This part of the page cannot be shown.</p>`;
+    }
   }
 }

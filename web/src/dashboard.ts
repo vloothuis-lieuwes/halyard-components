@@ -1,11 +1,11 @@
 import { canonical, nameOf, type Block, type TreeNode } from "@sourcehaven/halyard";
-import { plainClick, type Host, type Renderers, type View } from "@sourcehaven/halyard/lit";
+import { plainClick, type Host, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { claimedActions } from "./claims";
 import { decorations } from "./decor";
 import { drawBlock } from "./draw";
-import { actionBar, decorBox, fieldValue, icon, lensFrame, unsupportedBlock } from "./ui";
+import { actionBar, decorBox, fieldValue, icon, lensFrame } from "./ui";
 import { firstNavigation, PageIndex, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, decodeDashboardV1, decodeTileV1, T } from "./vocab";
 
@@ -47,7 +47,7 @@ function blockNav(view: ViewContext, b: Block): { action: ReturnType<typeof firs
  * cards: the title column links to the row's navigation action (a button
  * when there is no URL), then one column per field. Other blocks draw with their own views.
  */
-function tileBody(r: Renderers, view: ViewContext, host: Host, blocks: Block[]): TemplateResult {
+function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
   const rows = blocks.length > 0 && blocks.every((b) => canonical(b.type) === T.row);
   if (!rows) return html`${blocks.map((b) => drawBlock(view, b))}`;
   const seen = new Map<string, string>();
@@ -87,7 +87,7 @@ function tileBody(r: Renderers, view: ViewContext, host: Host, blocks: Block[]):
  * navigation action, and its blocks. The arrow is a real link; without a
  * URL (memory routing) it is a button.
  */
-function tile(r: Renderers, view: ViewContext, host: Host, t: Tile): TemplateResult {
+function tile(view: ViewContext, t: Tile): TemplateResult {
   const m = t.node.markup!;
   const title = nameOf(m);
   const all = view.resolver.markupActions(m.id);
@@ -116,7 +116,7 @@ function tile(r: Renderers, view: ViewContext, host: Host, t: Tile): TemplateRes
               : html`<button type="button" class="hy-tile-open" title=${open.label} aria-label=${`${open.label}: ${title}`} data-action=${open.id} @click=${follow}
                   >${icon("arrow-up-right", 16)}</button>`}
         </header>
-        <div class="hy-tile-body">${tileBody(r, view, host, PageIndex.blocksIn(t.node))}</div>
+        <div class="hy-tile-body">${tileBody(view, PageIndex.blocksIn(t.node))}</div>
       </section>`,
     )}
   </div>`;
@@ -127,7 +127,7 @@ function tile(r: Renderers, view: ViewContext, host: Host, t: Tile): TemplateRes
  * row by row in page order (vocabulary 11.3). Blocks outside a tile follow
  * the grid.
  */
-function dashboard(r: Renderers, host: Host, root: TreeNode): TemplateResult {
+function dashboard(host: Host, root: TreeNode): TemplateResult {
   const view = viewOf(host);
   const cols = Math.min(4, Math.max(1, decodeDashboardV1(view.page.props ?? {}).value.columns || 3));
   const loose = root.children.filter((n) => n.block);
@@ -135,7 +135,7 @@ function dashboard(r: Renderers, host: Host, root: TreeNode): TemplateResult {
     view,
     T.dashboard,
     html`<div class="hy-dashboard" style=${styleMap({ "--hy-dash-cols": String(cols) })}>
-      ${layoutTiles(root, cols).map((t) => tile(r, view, host, t))}
+      ${layoutTiles(root, cols).map((t) => tile(view, t))}
       ${loose.length ? html`<div class="hy-tile-loose">${loose.map((n) => drawBlock(view, n.block!))}</div>` : nothing}
     </div>`,
   );
@@ -143,7 +143,7 @@ function dashboard(r: Renderers, host: Host, root: TreeNode): TemplateResult {
 
 /** Registers the `dashboard@1` lens. */
 export function registerDashboard(r: Renderers): void {
-  r.lens(T.dashboard, decodeDashboardV1, (it) => dashboard(r, it.host, it.root), {
+  r.lens(T.dashboard, decodeDashboardV1, (it) => dashboard(it.host, it.root), {
     check: (page) => checkLens(page) === CHECK_OK,
     claims: (page) => claimedActions(T.dashboard, page),
   });

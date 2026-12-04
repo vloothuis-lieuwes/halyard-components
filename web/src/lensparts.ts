@@ -1,10 +1,4 @@
-import { canonical, type Block, type Input } from "@sourcehaven/halyard";
-import type { Renderers, View } from "@sourcehaven/halyard/lit";
-import { LitElement, nothing } from "lit";
-import { decorations } from "./decor";
-import { blockCard, decorBox, unsupportedBlock, type CardOptions } from "./ui";
-import type { Part, ViewContext } from "./view";
-import { blockProps, T } from "./vocab";
+import type { Input } from "@sourcehaven/halyard";
 
 
 

@@ -2,6 +2,7 @@ import { nameOf, type Action, type Block, type TreeNode } from "@sourcehaven/hal
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
+import { repeat } from "lit/directives/repeat.js";
 import { claimedActions, isQuickAdd, sortInput } from "./claims";
 import { decorClasses, decorations } from "./decor";
 import { plainClick } from "@sourcehaven/halyard/lit";
@@ -139,9 +140,11 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
   const selecting = view.manyActions.length > 0;
   const rowIds = lines.flatMap((l) => (l.kind === "row" ? [l.block.id] : []));
   const allChosen = rowIds.length > 0 && rowIds.every((id) => view.chosen.includes(id));
+  // Select-all replaces the choice with the rows of this table, as the SPA does.
   const toggleAll = (on: boolean): void => {
-    if (on) for (const id of rowIds.slice(0, SELECT_ALL_CAP)) view.choose(id, true);
-    else for (const id of [...view.chosen]) view.choose(id, false);
+    const rows = new Set(on ? rowIds.slice(0, SELECT_ALL_CAP) : []);
+    for (const id of [...view.chosen]) if (!rows.has(id)) view.choose(id, false);
+    for (const id of rows) if (!view.chosen.includes(id)) view.choose(id, true);
   };
 
   // Manual order.
@@ -254,7 +257,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
         </tr>
       </thead>
       <tbody @drop=${drop} @dragend=${() => el.endDrag()}>
-        ${lines.map((l) => (l.kind === "group" ? groupLine(l) : rowLine(l.block, l.group)))}
+        ${repeat(lines, (l) => (l.kind === "group" ? `g:${l.node.markup!.id}` : `r:${l.block.id}`), (l) => (l.kind === "group" ? groupLine(l) : rowLine(l.block, l.group)))}
       </tbody>
     </table>
     ${quickAdd

@@ -21,7 +21,7 @@ const TONE_COLOR: Record<string, string> = {
 
 /** Returns the colour of series or slice i with tone. */
 export function colorOf(tone: string, i: number): string {
-  return TONE_COLOR[tone] ?? PALETTE[i % PALETTE.length]!;
+  return (Object.prototype.hasOwnProperty.call(TONE_COLOR, tone) ? TONE_COLOR[tone] : undefined) ?? PALETTE[i % PALETTE.length]!;
 }
 
 /** Caps series and points at the vocabulary limits (13). */

@@ -1,6 +1,6 @@
 import { canonical, nameOf, validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
-import { html, LitElement, nothing, svg, type TemplateResult } from "lit";
+import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
 import { defineOnce, drawBlock } from "./draw";
@@ -254,7 +254,8 @@ export class HycSwitch extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    document.removeEventListener("pointerdown", this.outside);
+    // A switch that leaves the page closes, so its outside listener never outlives it.
+    this.setOpen(false);
   }
 
   private outside = (e: Event): void => {

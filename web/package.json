@@ -28,11 +28,11 @@
     "demo": "vite --config demo/vite.config.ts"
   },
   "peerDependencies": {
-    "@sourcehaven/halyard": "^0.1.1",
+    "@sourcehaven/halyard": "^0.2.0",
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#4d0ae014c2d45907aeb5ab98092ad8ebb99eb957",
+    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#06adc6f5a3b0832efef2ed3b9b1140b61929f354",
     "@types/node": "^26.6.11",
     "happy-dom": "^21.0.4",
     "lit": "^3.3.3",

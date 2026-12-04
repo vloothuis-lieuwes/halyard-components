@@ -80,23 +80,14 @@
 @keyframes hy-progress { 0% { transform: scaleX(.05); opacity: 1; } 60% { transform: scaleX(.8); } 100% { transform: scaleX(1); opacity: .2; } }
 
 .hy-sidebar { width: var(--rl-sidebar-width); flex: none; display: flex; flex-direction: column; height: 100%; background: var(--rl-color-sidebar-bg); border-right: 1px solid var(--rl-color-border); }
-.hy-app--collapsed .hy-sidebar { display: none; }
-.hy-sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-.hy-sidebar-foot { padding: var(--rl-space-3); display: flex; flex-direction: column; gap: 2px; }
 .hy-sidebar .hy-page { min-height: 0; }
-.hy-collapse { position: absolute; top: 14px; left: calc(var(--rl-sidebar-width) - 36px); z-index: 5; display: inline-flex; padding: 4px; border: 0; border-radius: var(--rl-radius-md); background: transparent; color: var(--rl-color-text-muted); cursor: pointer; }
-.hy-collapse:hover { background: var(--rl-color-sidebar-hover); color: var(--rl-color-text); }
-.hy-app--collapsed .hy-collapse { left: 8px; }
-.hy-main { flex: 1; min-width: 0; height: 100%; overflow: auto; background: var(--rl-color-bg); }
-.hy-app--collapsed .hy-main .hy-page-header { padding-left: 56px; }
-.hy-stack-bar { padding: var(--rl-space-3) var(--hy-gutter) 0; }
 .hy-stream { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-subtle); padding: 2px var(--rl-space-2); min-height: 16px; }
 .hy-stream[data-state="live"]::before { content: "●"; color: var(--rl-color-status-green); margin-right: 4px; }
 .hy-stream[data-state="reconnecting"]::before { content: "●"; color: var(--rl-color-status-amber); margin-right: 4px; }
 .hy-gone { padding: var(--rl-space-6) var(--hy-gutter); }
 
 /* ---- Sidebar menu (menu@1) ---- */
-.hy-menu-lens, .hy-shell-nav { display: flex; flex-direction: column; padding: 0 var(--rl-space-3) var(--rl-space-3); }
+.hy-menu-lens { display: flex; flex-direction: column; padding: 0 var(--rl-space-3) var(--rl-space-3); }
 .hy-menu-head { display: flex; align-items: center; gap: var(--rl-space-2); padding: var(--rl-space-3) 36px var(--rl-space-2) 0; min-height: 52px; }
 .hy-menu-title { font-weight: var(--rl-font-weight-semibold); padding: 0 var(--rl-space-2); }
 .hy-menu-actions { margin-left: auto; }
@@ -139,18 +130,9 @@
 .hy-segmented button[aria-pressed="true"] { background: var(--rl-color-bg); color: var(--rl-color-text); box-shadow: var(--rl-shadow-sm); }
 .hy-sidebar .hy-theme { margin-top: var(--rl-space-2); background: transparent; }
 .hy-sidebar .hy-theme button[aria-pressed="true"] { background: var(--rl-color-bg); }
-.hy-sidebar-foot .hy-nav-item .hy-kbd:last-child { margin-left: auto; }
 
 /* ---- Page header, toolbar and filter bar ---- */
 .hy-page { display: flex; flex-direction: column; min-height: 100%; }
-.hy-page--bare { min-height: 0; }
-.hy-page-header { padding: var(--rl-space-5) var(--hy-gutter) var(--rl-space-4); border-bottom: 1px solid var(--rl-color-border); background: var(--rl-color-bg); }
-.hy-page-title-row { display: flex; align-items: center; gap: var(--rl-space-3); min-width: 0; min-height: 34px; }
-.hy-page-title { margin: 0; min-width: 0; font-size: var(--rl-font-size-xl); font-weight: var(--rl-font-weight-semibold); line-height: var(--rl-line-height-tight); }
-.hy-page-actions { margin-left: auto; gap: var(--rl-space-2); }
-.hy-page-body { padding: var(--rl-space-4) var(--hy-gutter) var(--rl-space-8); flex: 1; min-height: 0; }
-.hy-page--bare > .hy-page-body { padding: 0; }
-.hy-page[aria-busy="true"] .hy-page-title::after { content: ""; }
 .hy-invalid, .hy-notice { padding: 8px 12px; border-radius: var(--hy-radius); background: var(--hy-warning-bg); color: var(--hy-warning-fg); }
 
 .hy-filter-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: flex-end; gap: var(--rl-space-3); margin-top: var(--rl-space-4); }
@@ -290,7 +272,7 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-drop-before::before, .hy-drop-end { content: ""; display: block; height: 3px; margin: -5px 0 2px; border-radius: 2px; background: var(--rl-color-accent); }
 .hy-drag-source { opacity: .5; }
 .hy-busy { opacity: .6; }
-.hy-choose { position: absolute; top: 10px; right: 10px; z-index: 1; }
+.hy-card-slot > .hy-choose { position: absolute; top: 10px; right: 10px; z-index: 1; }
 .hy-chosen .hy-block { border-color: var(--rl-color-accent); background: var(--rl-color-bg-selected); }
 
 .hy-bulk-bar { position: sticky; top: 0; z-index: var(--rl-z-sticky-raised); display: flex; align-items: center; gap: var(--rl-space-2); margin: 0 0 var(--rl-space-3); padding: var(--rl-space-2) var(--rl-space-3); border-radius: var(--rl-radius-lg); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-raised); box-shadow: var(--rl-shadow-md); }
@@ -368,10 +350,10 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-table .hy-align--center { text-align: center; }
 .hy-table td .hy-actions { margin-left: 4px; }
 .hy-table-group th { background: var(--rl-color-bg-sunken); padding: 4px var(--rl-space-4); height: auto; }
-.hy-row:hover { background: var(--rl-color-bg-sunken); }
-.hy-row.hy-chosen, .hy-row.hy-selected { background: var(--rl-color-bg-selected); }
+tr.hy-row:hover { background: var(--rl-color-bg-sunken); }
+tr.hy-row.hy-chosen, tr.hy-row.hy-selected { background: var(--rl-color-bg-selected); }
 .hy-row:not(.hy-tone--neutral) > th:first-child, .hy-row:not(.hy-tone--neutral) > td:first-child { box-shadow: inset 3px 0 0 var(--hy-tone); }
-.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -2px; }
+tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -2px; }
 .hy-row th[scope="row"] { font-weight: var(--rl-font-weight-normal); color: var(--rl-color-text); white-space: nowrap; max-width: 640px; overflow: hidden; text-overflow: ellipsis; }
 .hy-row th[scope="row"] .hy-key { margin-right: 8px; }
 .hy-row th[scope="row"] .hy-badge { margin-left: 6px; }
@@ -575,14 +557,12 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 @media (max-width: 767px) {
   .hy-app { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
   .hy-sidebar { width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--rl-color-border); }
-  .hy-collapse { left: auto; right: 8px; }
-  .hy-main { overflow: visible; }
+  .hy-main-area { overflow: visible; }
 }
 
 /* Card menu in the top right corner, so it does not push the fields down. */
 .hy-block-head .hy-menu { position: absolute; top: var(--rl-space-2); right: var(--rl-space-2); }
 .hy-block-head:has(.hy-menu) .hy-title { padding-right: 20px; }
-.hy-main > .hy-problems { margin: var(--rl-space-6) var(--hy-gutter); }
 .hy-flow .hy-chart-svg { max-height: 340px; }
 .hy-chart .hy-chart-svg { max-width: 760px; }
 
@@ -682,17 +662,11 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-metric-value { font-size: 44px; }
 
 /* Sidebar: the side page fills the column; its footer section sits at the bottom above the app footer, as in the SPA. */
-.hy-sidebar-scroll { display: flex; flex-direction: column; }
-.hy-sidebar-scroll > .hy-side-page, .hy-sidebar-scroll > .hy-side-page > .hy-page-body { flex: 1 0 auto; display: flex; flex-direction: column; }
-.hy-side-page .hy-menu-lens { flex: 1 0 auto; }
 .hy-menu-footer { padding: 0 0 var(--rl-space-1); }
 .hy-side-footer-slot:empty { display: none; }
-.hy-sidebar-foot { padding-top: 0; }
 .hy-side-skeleton { flex: 1; min-height: 200px; }
 
 /* Tables: sortable headers, "+ Filter" next to search, quick-add row (as the SPA list). */
-.hy-header-filters { display: flex; justify-content: flex-end; align-items: center; gap: var(--rl-space-2); margin-top: var(--rl-space-3); }
-.hy-header-filters .hy-filter-bar--search { margin-top: 0; }
 .hy-filter-popover { position: relative; }
 .hy-filter-popover > summary { list-style: none; height: 34px; }
 .hy-filter-popover > summary::-webkit-details-marker { display: none; }
@@ -710,8 +684,3 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-decor-box.hy-surface--card { max-width: 760px; }
 
 /* The scrolling part ends above the fixed footer: a rule marks the edge, and the last scrolled item clears it. */
-.hy-sidebar-scroll { padding-bottom: var(--rl-space-3); }
-.hy-sidebar-foot { flex: none; border-top: 1px solid var(--rl-color-border); padding-top: var(--rl-space-2); background: var(--rl-color-sidebar-bg); }
-.hy-sidebar-foot .hy-menu-footer .hy-nav-item { padding-top: 4px; padding-bottom: 4px; }
-.hy-page-header .hy-view-text--header { margin: var(--rl-space-2) 0 0; }
-.hy-page--bare .hy-view-text--header { display: none; }
