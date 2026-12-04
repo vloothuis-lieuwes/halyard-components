@@ -780,7 +780,7 @@ export const manifest: Manifest = {
         "href": {
           "type": "string",
           "default": "",
-          "doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+          "doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
         },
         "icon": {
           "type": "string",
@@ -1753,7 +1753,7 @@ export interface MenuitemV1 {
   badge: number;
   /** A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to. */
   current: string;
-  /** An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none. */
+  /** An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none. */
   href: string;
   /** A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon. */
   icon: string;
