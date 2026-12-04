@@ -51,11 +51,13 @@ describe("props", () => {
       id: "c",
       type: "card@1",
       label: "C",
-      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v" }], text: "", fieldColors: [] }),
+      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v" }], text: "", fieldColors: [{ field: "f", color: "teal" }] }),
     };
     const p = blockProps(card);
     expect(p).toMatchObject({ type: T.card, known: true, key: "T-1", tone: "done", badges: ["a"] });
     expect(p.fields).toMatchObject([{ label: "L", value: "v" }]);
+    expect(p.colors).toEqual({ f: "teal" });
+    expect(blockProps({ ...card, props: { fieldColors: [{ field: "f", color: "chartreuse" }, { field: "f", color: "red" }] } }).colors).toEqual({ f: "gray" });
     expect(blockProps({ ...card, props: { tone: "purple" } }).tone).toBe("neutral");
     expect(blockProps({ id: "e", type: "entry@1", label: "E", props: { text: "hi" } })).toMatchObject({ known: true, text: "hi" });
     expect(blockProps({ id: "x", type: "gantt@1", label: "X" }).known).toBe(false);

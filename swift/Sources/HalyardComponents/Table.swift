@@ -1,0 +1,234 @@
+import Halyard
+import HalyardUI
+import SwiftUI
+
+/// One table row: the block and its cells by column field.
+struct TableRowModel: Identifiable {
+    let block: Block
+    let props: Components.RowV1?
+    var id: ID { block.id }
+
+    func cell(_ field: String) -> Baseline.Field? {
+        if let f = props?.fields.first(where: { $0.field == field }) { return f }
+        // An entry@1 fallback row has fields too.
+        return Baseline.EntryV1.decode(block.props)?.fields.first { $0.field == field }
+    }
+}
+
+/// A group of rows; the loose rows form a group without markup.
+struct TableGroup: Identifiable {
+    let markup: Markup?
+    let rows: [TableRowModel]
+    var id: String { markup?.id.string ?? "" }
+}
+
+/// The groups of a table page, in page order.
+func tableGroups(_ root: TreeNode) -> [TableGroup] {
+    var out: [TableGroup] = []
+    let loose = blocks(root)
+    if !loose.isEmpty { out.append(TableGroup(markup: nil, rows: loose.map(rowModel))) }
+    for c in root.children {
+        if let m = c.markup { out.append(TableGroup(markup: m, rows: allBlocks(c).map(rowModel))) }
+    }
+    return out
+}
+
+private func rowModel(_ b: Block) -> TableRowModel { TableRowModel(block: b, props: Components.RowV1.decode(b.props)) }
+
+/// table@1: a macOS `Table` with a column per page column; on a narrow
+/// screen a list whose rows condense the columns under the label.
+struct TableLens: View {
+    let item: LensItem<Components.TableV1>
+    @Environment(\.horizontalSizeClass) private var size
+
+    var body: some View {
+        let groups = tableGroups(item.root)
+        let columns = item.props.columns
+        Group {
+            #if os(macOS)
+            if #available(macOS 14.4, *) {
+                WideTable(item: item, groups: groups, columns: columns)
+            } else {
+                CondensedTable(item: item, groups: groups, columns: columns)
+            }
+            #else
+            CondensedTable(item: item, groups: groups, columns: columns)
+            #endif
+        }
+        .safeAreaInset(edge: .top) { Notices(problems: item.problems, warnings: item.warnings) }
+    }
+}
+
+#if os(macOS)
+@available(macOS 14.4, *)
+struct WideTable: View {
+    let item: LensItem<Components.TableV1>
+    let groups: [TableGroup]
+    let columns: [Components.Column]
+    @State private var picked: Set<ID> = []
+
+    var body: some View {
+        let selection = item.isSelecting ? item.selection : $picked
+        Table(of: TableRowModel.self, selection: selection) {
+            TableColumn("Name") { (row: TableRowModel) in
+                HStack(spacing: 6) {
+                    ToneDot(tone: row.props?.tone.rawValue ?? "neutral")
+                    KeyText(key: row.props?.key ?? "")
+                    Text(verbatim: row.block.name).lineLimit(1)
+                    Badges(badges: row.props?.badges ?? [])
+                }
+            }
+            .width(min: 220, ideal: 360)
+            TableColumnForEach(Array(columns.enumerated()), id: \.offset) { _, col in
+                TableColumn(Text(verbatim: col.label.isEmpty ? col.field : col.label)) { (row: TableRowModel) in
+                    Cell(item: item, row: row, column: col)
+                }
+                .alignment(col.align == .end ? .trailing : col.align == .center ? .center : .leading)
+            }
+        } rows: {
+            ForEach(groups) { g in
+                if let m = g.markup {
+                    Section {
+                        ForEach(g.rows) { row in rowContent(row, group: m.id) }
+                    } header: {
+                        GroupHeading(item: item, markup: m, shown: g.rows.count)
+                    }
+                } else {
+                    ForEach(g.rows) { row in rowContent(row, group: nil) }
+                }
+            }
+        }
+        .contextMenu(forSelectionType: ID.self) { ids in
+            if ids.count == 1, let id = ids.first {
+                ActionItems(actions: item.blockActions(id)) { item.perform($0, subject: id) }
+            }
+        } primaryAction: { ids in
+            if ids.count == 1, let id = ids.first, let a = item.primaryAction(id) { item.perform(a, subject: id) }
+        }
+    }
+
+    private func rowContent(_ row: TableRowModel, group: ID?) -> some TableRowContent<TableRowModel> {
+        TableRow(row)
+            .draggable(row.block.id.string)
+            .dropDestination(for: String.self) { ids in
+                guard let group, let id = (ids.first.map { ID($0) }), id != row.id else { return }
+                item.drop(id, on: group, before: row.id)
+            }
+    }
+}
+#endif
+
+/// One cell: the row's field for the column, with its field actions.
+struct Cell: View {
+    let item: LensItem<Components.TableV1>
+    let row: TableRowModel
+    let column: Components.Column
+
+    var body: some View {
+        if let f = row.cell(column.field) {
+            if let b = item.blockItem(row.block, as: Components.RowV1.self) {
+                FieldValue(item: b, field: f, chip: false, color: fieldColor(row.props?.fieldColors ?? [], f.field))
+            } else {
+                Text(verbatim: f.value)
+            }
+        }
+    }
+}
+
+/// A group heading with its count and actions.
+struct GroupHeading<P>: View {
+    let item: LensItem<P>
+    let markup: Markup
+    let shown: Int
+
+    var body: some View {
+        let p = Components.GroupV1.decode(markup.props)
+        HStack(spacing: 6) {
+            ToneDot(tone: p?.tone.rawValue ?? "neutral")
+            Text(verbatim: markup.name)
+            if let c = p?.count, c >= 0 { Text(verbatim: "\(c)").foregroundStyle(.secondary) }
+            if let c = p?.count, c > shown { Text(verbatim: "+\(c - shown) more").font(.caption).foregroundStyle(.secondary) }
+            Spacer()
+            let actions = item.markupActions(markup.id)
+            if !actions.isEmpty { ActionMenu(actions: actions, subject: markup.id) }
+        }
+    }
+}
+
+/// The narrow table: a list whose rows show the label, then the columns
+/// condensed as `label value` pairs.
+struct CondensedTable: View {
+    let item: LensItem<Components.TableV1>
+    let groups: [TableGroup]
+    let columns: [Components.Column]
+
+    var body: some View {
+        SelectableList {
+            ForEach(groups) { g in
+                if let m = g.markup {
+                    Section {
+                        rows(g, m.id)
+                    } header: {
+                        GroupHeading(item: item, markup: m, shown: g.rows.count)
+                    }
+                } else {
+                    rows(g, nil)
+                }
+            }
+        }
+        #if os(iOS)
+        .listStyle(.plain)
+        #endif
+    }
+
+    private func rows(_ g: TableGroup, _ group: ID?) -> some View {
+        ForEach(g.rows) { row in
+            CondensedRow(item: item, row: row, columns: columns)
+                .draggable(row.block.id.string)
+                .dropDestination(for: String.self) { ids, _ in
+                    guard let group, let id = (ids.first.map { ID($0) }), id != row.id else { return false }
+                    return item.drop(id, on: group, before: row.id)
+                }
+        }
+    }
+}
+
+struct CondensedRow: View {
+    let item: LensItem<Components.TableV1>
+    let row: TableRowModel
+    let columns: [Components.Column]
+
+    var body: some View {
+        let actions = item.blockActions(row.id)
+        let primary = item.primaryAction(row.id)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                ToneDot(tone: row.props?.tone.rawValue ?? "neutral")
+                KeyText(key: row.props?.key ?? "")
+                Text(verbatim: row.block.name).lineLimit(2)
+                Spacer(minLength: 4)
+                if primary != nil, !item.isSelecting {
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                }
+            }
+            let cells = columns.compactMap { c in row.cell(c.field).map { (c, $0) } }
+            if !cells.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(Array(cells.enumerated()), id: \.offset) { _, pair in
+                            HStack(spacing: 3) {
+                                Text(verbatim: pair.0.label.isEmpty ? pair.0.field : pair.0.label)
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Cell(item: item, row: row, column: pair.0).font(.caption)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { if !item.isSelecting, let primary { item.perform(primary, subject: row.id) } }
+        .contextMenu { ActionItems(actions: actions) { item.perform($0, subject: row.id) } }
+        .listRowBackground(item.highlighted == row.id ? Color.accentColor.opacity(0.15) : nil)
+    }
+}

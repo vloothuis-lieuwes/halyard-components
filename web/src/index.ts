@@ -1,7 +1,12 @@
 export * from "./vocab";
-export { caps, renders, lensRenderer, blockRenderer } from "./registry";
+export { caps, clientCaps, renders, lensRenderer, blockRenderer } from "./registry";
+export { appKey, useApp, fileTransport, standaloneServices, dispositionName, type AppServices, type FileTransport, type OpenMode } from "./app";
+export { useTheme, applyTheme, type Theme } from "./theme";
+export { claimedActions } from "./claims";
+export { sankey, niceMax, categories } from "./chart";
+export { LivePage } from "./live";
 export { decorations, decorClass, decorClasses } from "./decor";
-export { MarkdownView, parseMarkdown, parseInline, safeHref, type Inline, type MdBlock } from "./markdown";
+export { MarkdownView, parseMarkdown, parseInline, safeHref, targetKind, type Inline, type MdBlock } from "./markdown";
 export {
   useView,
   viewKey,
@@ -26,3 +31,10 @@ export { default as Unsupported } from "./components/Unsupported.vue";
 export { default as ActionBar } from "./components/ActionBar.vue";
 export { default as FormDialog } from "./components/FormDialog.vue";
 export { default as ProblemList } from "./components/ProblemList.vue";
+export { default as MenuLens } from "./components/MenuLens.vue";
+export { default as CalendarLens } from "./components/CalendarLens.vue";
+export { default as DashboardLens } from "./components/DashboardLens.vue";
+export { default as ThreadLens } from "./components/ThreadLens.vue";
+export { default as FilterBar } from "./components/FilterBar.vue";
+export { default as TabBar } from "./components/TabBar.vue";
+export { default as CommandPalette } from "./components/CommandPalette.vue";

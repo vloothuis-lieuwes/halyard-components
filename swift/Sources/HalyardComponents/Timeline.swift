@@ -1,0 +1,295 @@
+import Halyard
+import HalyardUI
+import SwiftUI
+
+/// One timeline row: a group heading or a bar.
+struct TimelineRow: Identifiable {
+    let id: ID
+    let label: String
+    let key: String
+    let tone: String
+    let span: SpanRange?
+    let progress: Double
+    let depth: Int
+    let block: Block?
+}
+
+/// The rows of a timeline page: groups with their summary span, then their bars.
+func timelineRows(_ root: TreeNode) -> [TimelineRow] {
+    var out: [TimelineRow] = []
+    func walk(_ node: TreeNode, _ depth: Int) {
+        for c in node.children {
+            if let b = c.block {
+                let p = Components.BarV1.decode(b.props)
+                out.append(TimelineRow(id: b.id, label: b.name, key: p?.key ?? "", tone: p?.tone.rawValue ?? "neutral",
+                    span: p.flatMap { SpanRange($0.span) }, progress: p?.span.progress ?? -1, depth: depth, block: b))
+            } else if let m = c.markup {
+                let g = Components.GroupV1.decode(m.props)
+                out.append(TimelineRow(id: m.id, label: m.name, key: "", tone: g?.tone.rawValue ?? "neutral",
+                    span: g?.span.flatMap(SpanRange.init), progress: g?.span?.progress ?? -1, depth: depth, block: nil))
+                walk(c, depth + 1)
+            }
+        }
+    }
+    walk(root, 0)
+    return out
+}
+
+/// The days a timeline shows: from two days before the first span to two days after the last.
+func timelineBounds(_ rows: [TimelineRow], today: Date = Date()) -> (start: Date, days: Int) {
+    let cal = Calendar.current
+    let spans = rows.compactMap(\.span)
+    let first = cal.startOfDay(for: spans.map(\.start).min() ?? today)
+    let last = spans.map(\.end).max() ?? today
+    let start = cal.date(byAdding: .day, value: -2, to: first) ?? first
+    let days = (cal.dateComponents([.day], from: start, to: last).day ?? 0) + 4
+    return (start, min(max(days, 14), 3660))
+}
+
+/// timeline@1: a gantt chart. Labels on the left, bars on a day axis with
+/// group summary bars, depends arrows and a today line. Bars with a drag
+/// action move by dragging the body, and resize by their ends.
+struct TimelineLens: View {
+    let item: LensItem<Components.TimelineV1>
+    @State private var dayWidth: CGFloat = 28
+    private let rowHeight: CGFloat = 34
+    private let labelWidth: CGFloat = 230
+
+    var body: some View {
+        let rows = timelineRows(item.root)
+        let bounds = timelineBounds(rows)
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                Button { dayWidth = max(6, dayWidth / 1.5) } label: { Image(systemName: "minus.magnifyingglass") }
+                    .accessibilityLabel("Zoom out")
+                Button { dayWidth = min(80, dayWidth * 1.5) } label: { Image(systemName: "plus.magnifyingglass") }
+                    .accessibilityLabel("Zoom in")
+            }
+            .buttonStyle(.borderless)
+            .padding(.horizontal)
+            .padding(.vertical, 4)
+            // One scroll view for both axes: the labels scroll with the bars.
+            ScrollViewReader { proxy in
+                ScrollView([.vertical, .horizontal]) {
+                    ZStack(alignment: .topLeading) {
+                        // The axis is drawn in chunks: one canvas over years of days is too large to draw.
+                        HStack(spacing: 0) {
+                            ForEach(Array(stride(from: 0, to: bounds.days, by: 14)), id: \.self) { first in
+                                Axis(start: Calendar.current.date(byAdding: .day, value: first, to: bounds.start) ?? bounds.start,
+                                    days: min(14, bounds.days - first), dayWidth: dayWidth,
+                                    height: 30 + CGFloat(rows.count) * rowHeight)
+                                    .id("axis\(first)")
+                            }
+                        }
+                        .padding(.leading, labelWidth)
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            Color.clear.frame(height: 30)
+                            ForEach(rows) { row in
+                                HStack(spacing: 0) {
+                                    label(row)
+                                        .frame(width: labelWidth)
+                                        .background(.background)
+                                    BarTrack(item: item, row: row, origin: bounds.start, dayWidth: dayWidth)
+                                        .frame(width: CGFloat(bounds.days) * dayWidth, height: rowHeight, alignment: .leading)
+                                }
+                            }
+                        }
+                        if CGFloat(bounds.days) * dayWidth < 16_000 {
+                            Arrows(links: dependsLinks, rows: rows, origin: bounds.start, dayWidth: dayWidth, rowHeight: rowHeight)
+                                .padding(.leading, labelWidth)
+                                .allowsHitTesting(false)
+                        }
+                    }
+                }
+                .onAppear {
+                    // Start near today, or at the first bar when today is outside the range.
+                    let cal = Calendar.current
+                    let today = cal.dateComponents([.day], from: bounds.start, to: Date()).day ?? 0
+                    let first = rows.compactMap(\.span).map(\.start).min().map {
+                        cal.dateComponents([.day], from: bounds.start, to: $0).day ?? 0
+                    } ?? 0
+                    let target = (0..<bounds.days).contains(today) ? today : first
+                    if target > 40 { proxy.scrollTo("axis\(max(0, target - 10) / 14 * 14)", anchor: .topLeading) }
+                }
+            }
+        }
+        .safeAreaInset(edge: .top) { Notices(problems: item.problems, warnings: item.warnings) }
+    }
+
+    private var dependsLinks: [Halyard.Link] {
+        (item.page.links ?? []).filter { TypeName.canonical($0.kind) == "depends@1" }
+    }
+
+    @ViewBuilder
+    private func label(_ row: TimelineRow) -> some View {
+        let actions = row.block.map { item.blockActions($0.id) } ?? item.markupActions(row.id)
+        HStack(spacing: 6) {
+            if row.block == nil { Image(systemName: "chevron.down").font(.caption2).foregroundStyle(.secondary) }
+            KeyText(key: row.key)
+            Text(verbatim: row.label).font(row.block == nil ? .subheadline.weight(.semibold) : .subheadline).lineLimit(1)
+            Spacer(minLength: 0)
+            if !actions.isEmpty { ActionMenu(actions: actions, subject: row.id) }
+        }
+        .padding(.leading, 8 + CGFloat(row.depth) * 12)
+        .padding(.trailing, 6)
+        .frame(height: rowHeight)
+        .contentShape(Rectangle())
+        .onTapGesture { if let b = row.block, let a = item.primaryAction(b.id) { item.perform(a, subject: b.id) } }
+        .contextMenu { ActionItems(actions: actions) { item.perform($0, subject: row.id) } }
+    }
+}
+
+/// Day ticks, month labels and the today line.
+struct Axis: View {
+    let start: Date
+    let days: Int
+    let dayWidth: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        Canvas { ctx, size in
+            let cal = Calendar.current
+            let step = dayWidth < 12 ? 7 : 1
+            for i in stride(from: 0, to: days, by: step) {
+                guard let d = cal.date(byAdding: .day, value: i, to: start) else { continue }
+                let x = CGFloat(i) * dayWidth
+                let weekend = cal.isDateInWeekend(d)
+                if weekend, step == 1 {
+                    ctx.fill(Path(CGRect(x: x, y: 30, width: dayWidth, height: size.height - 30)), with: .color(.secondary.opacity(0.06)))
+                }
+                ctx.stroke(Path { $0.move(to: CGPoint(x: x, y: 22)); $0.addLine(to: CGPoint(x: x, y: size.height)) },
+                    with: .color(.secondary.opacity(0.12)))
+                let dayNumber = cal.component(.day, from: d)
+                if dayWidth >= 18 || dayNumber == 1 || step == 7 {
+                    ctx.draw(Text(verbatim: "\(dayNumber)").font(.caption2).foregroundStyle(.secondary), at: CGPoint(x: x + dayWidth / 2, y: 22))
+                }
+                if dayNumber == 1 || i == 0 {
+                    ctx.draw(Text(d, format: .dateTime.month(.abbreviated).year()).font(.caption.weight(.semibold)),
+                        at: CGPoint(x: x + 2, y: 8), anchor: .leading)
+                }
+            }
+            let today = cal.dateComponents([.day], from: start, to: cal.startOfDay(for: Date())).day ?? -1
+            if today >= 0, today < days {
+                let x = CGFloat(today) * dayWidth + dayWidth / 2
+                ctx.stroke(Path { $0.move(to: CGPoint(x: x, y: 28)); $0.addLine(to: CGPoint(x: x, y: size.height)) },
+                    with: .color(.red.opacity(0.7)), lineWidth: 1.5)
+            }
+        }
+        .frame(width: CGFloat(days) * dayWidth, height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// x position of a moment on the axis.
+func xPosition(_ d: Date, origin: Date, dayWidth: CGFloat) -> CGFloat {
+    CGFloat(d.timeIntervalSince(origin) / 86400) * dayWidth
+}
+
+/// One bar on its row, draggable when the bar has drag actions.
+struct BarTrack: View {
+    let item: LensItem<Components.TimelineV1>
+    let row: TimelineRow
+    let origin: Date
+    let dayWidth: CGFloat
+    @State private var offset: CGFloat = 0
+    @State private var mode = "move"
+
+    var body: some View {
+        if let span = row.span {
+            let x = xPosition(span.start, origin: origin, dayWidth: dayWidth)
+            let w = max(6, xPosition(span.end, origin: origin, dayWidth: dayWidth) - x)
+            let drags = row.block.map(dragActions) ?? [:]
+            let group = row.block == nil
+            let tone = row.tone == "neutral" && !group ? "active" : row.tone
+            let shownX = x + (mode == "end" ? 0 : offset)
+            let shownW = max(6, mode == "move" ? w : mode == "start" ? w - offset : w + offset)
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: group ? 2 : 5).fill(toneColor(tone).opacity(group ? 0.35 : 0.3))
+                if row.progress > 0 {
+                    RoundedRectangle(cornerRadius: group ? 2 : 5).fill(toneColor(tone).opacity(0.8))
+                        .frame(width: shownW * min(1, row.progress))
+                }
+                if !group, shownW > 40 {
+                    Text(verbatim: row.label).font(.caption2).lineLimit(1).padding(.horizontal, 6)
+                }
+            }
+            .frame(width: shownW, height: group ? 10 : 22)
+            .overlay(alignment: .leading) { handle("start", drags) }
+            .overlay(alignment: .trailing) { handle("end", drags) }
+            .offset(x: shownX)
+            .gesture(drags["move"] == nil ? nil : drag("move", drags))
+            .help(Text(verbatim: row.label))
+            .accessibilityLabel(Text(verbatim: row.label))
+        }
+    }
+
+    @ViewBuilder
+    private func handle(_ m: String, _ drags: [String: Action]) -> some View {
+        if drags[m] != nil {
+            Color.clear.frame(width: 8).contentShape(Rectangle())
+                #if os(macOS)
+                .onHover { inside in if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() } }
+                #endif
+                .gesture(drag(m, drags))
+        }
+    }
+
+    private func drag(_ m: String, _ drags: [String: Action]) -> some Gesture {
+        DragGesture(minimumDistance: 3)
+            .onChanged { v in
+                mode = m
+                offset = (v.translation.width / dayWidth).rounded() * dayWidth
+            }
+            .onEnded { v in
+                let days = (v.translation.width / dayWidth).rounded()
+                offset = 0
+                mode = "move"
+                guard days != 0, let span = row.span, let a = drags[m], let b = row.block else { return }
+                let moved = span.moved(by: Double(days) * 86400, mode: m)
+                item.perform(a, subject: b.id, values: ["start": .string(moved.start), "end": .string(moved.end)])
+            }
+    }
+
+    /// The block's drag actions by mode (vocabulary section 3). Unknown modes are not offered.
+    private func dragActions(_ b: Block) -> [String: Action] {
+        var out: [String: Action] = [:]
+        for a in item.blockActions(b.id) where a.scope.level == "gesture" && a.scope.gesture == "drag" {
+            let raw = a.props?["drag"]?.objectValue ?? [:]
+            let mode = raw["mode"]?.stringValue ?? "move"
+            guard ["move", "start", "end"].contains(mode), out[mode] == nil else { continue }
+            out[mode] = a
+        }
+        return out
+    }
+}
+
+/// Depends arrows from the end of one bar to the start of another.
+struct Arrows: View {
+    let links: [Halyard.Link]
+    let rows: [TimelineRow]
+    let origin: Date
+    let dayWidth: CGFloat
+    let rowHeight: CGFloat
+
+    var body: some View {
+        Canvas { ctx, _ in
+            let index = Dictionary(rows.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
+            for l in links {
+                guard let i = index[l.from], let j = index[l.to], let a = rows[i].span, let b = rows[j].span else { continue }
+                let p0 = CGPoint(x: xPosition(a.end, origin: origin, dayWidth: dayWidth), y: 30 + (CGFloat(i) + 0.5) * rowHeight)
+                let p1 = CGPoint(x: xPosition(b.start, origin: origin, dayWidth: dayWidth), y: 30 + (CGFloat(j) + 0.5) * rowHeight)
+                var path = Path()
+                path.move(to: p0)
+                path.addCurve(to: p1, control1: CGPoint(x: p0.x + 16, y: p0.y), control2: CGPoint(x: p1.x - 16, y: p1.y))
+                ctx.stroke(path, with: .color(.secondary), lineWidth: 1)
+                var head = Path()
+                head.move(to: p1)
+                head.addLine(to: CGPoint(x: p1.x - 6, y: p1.y - 4))
+                head.addLine(to: CGPoint(x: p1.x - 6, y: p1.y + 4))
+                head.closeSubpath()
+                ctx.fill(head, with: .color(.secondary))
+            }
+        }
+    }
+}

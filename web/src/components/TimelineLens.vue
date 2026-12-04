@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { colorClass } from "../format";
 import { nameOf, sameType, type Action, type Block, type Markup, type TreeNode } from "@sourcehaven/halyard";
 import { computed, reactive, ref } from "vue";
 import { gestureOf, useView } from "../context";
@@ -223,6 +224,7 @@ function focusBar(id: string): void {
               :class="[
                 'hy-tl-bar',
                 `hy-tone--${blockProps(r.block).tone}`,
+                colorClass(blockProps(r.block).color),
                 {
                   'hy-selected': view.selected.value === r.block.id,
                   'hy-tl-movable': dragActions(r.block.id).has('move'),

@@ -1,0 +1,317 @@
+import Halyard
+import HalyardUI
+import SwiftUI
+
+/// The colour of a vocabulary tone (section 2). An unknown tone is neutral.
+/// Colours follow the SPA palette: neutral grey, attention red, active
+/// blue, waiting amber, done green.
+public func toneColor(_ tone: String) -> Color {
+    switch tone {
+    case "attention": Color(red: 0.86, green: 0.21, blue: 0.27)
+    case "active": Color(red: 0.31, green: 0.38, blue: 0.85)
+    case "waiting": Color(red: 0.85, green: 0.6, blue: 0.1)
+    case "done": Color(red: 0.13, green: 0.6, blue: 0.33)
+    default: Color.secondary
+    }
+}
+
+/// The SF Symbol for a vocabulary icon name (section 10), or nil for an unknown name.
+public func symbol(_ icon: String) -> String? {
+    [
+        "archive": "archivebox", "bell": "bell", "board": "rectangle.split.3x1", "bug": "ladybug",
+        "calendar": "calendar", "chart": "chart.bar", "clock": "clock", "dashboard": "square.grid.2x2",
+        "document": "doc.text", "flow": "arrow.triangle.branch", "folder": "folder", "home": "house",
+        "inbox": "tray", "link": "link", "list": "list.bullet", "lock": "lock", "plus": "plus",
+        "search": "magnifyingglass", "settings": "gearshape", "star": "star", "table": "tablecells",
+        "tag": "tag", "timeline": "chart.bar.xaxis", "trash": "trash", "user": "person", "users": "person.2",
+    ][icon]
+}
+
+/// The colour of a vocabulary colour name (fieldColors), or nil for an unknown name.
+public func namedColor(_ name: String) -> Color? {
+    switch name {
+    case "gray": .gray
+    case "red": Color(red: 0.86, green: 0.15, blue: 0.15)
+    case "orange": Color(red: 0.92, green: 0.35, blue: 0.05)
+    case "amber": Color(red: 0.85, green: 0.47, blue: 0.02)
+    case "yellow": Color(red: 0.79, green: 0.54, blue: 0.02)
+    case "green": Color(red: 0.09, green: 0.64, blue: 0.29)
+    case "teal": Color(red: 0.05, green: 0.58, blue: 0.53)
+    case "blue": Color(red: 0.15, green: 0.39, blue: 0.92)
+    case "indigo": Color(red: 0.31, green: 0.27, blue: 0.9)
+    case "violet": Color(red: 0.49, green: 0.23, blue: 0.93)
+    case "purple": Color(red: 0.58, green: 0.2, blue: 0.92)
+    case "pink": Color(red: 0.86, green: 0.15, blue: 0.47)
+    default: nil
+    }
+}
+
+/// The colour name for a field key from a fieldColors list.
+func fieldColor(_ colors: [Components.Fieldcolor], _ field: String) -> String? {
+    field.isEmpty ? nil : colors.first { $0.field == field }?.color.rawValue
+}
+
+/// A small rounded label, as the SPA draws badges and field values. A colour
+/// name tints it as a capsule tag.
+struct Chip: View {
+    let text: String
+    var tone: String = "neutral"
+    var color: String? = nil
+
+    var body: some View {
+        let tint = color.flatMap(namedColor)
+        Text(verbatim: text)
+            .font(.caption)
+            .lineLimit(1)
+            .padding(.horizontal, tint == nil ? 6 : 8)
+            .padding(.vertical, 2)
+            .foregroundStyle(tint ?? (tone == "neutral" ? Color.primary : toneColor(tone)))
+            .background((tint ?? toneColor(tone)).opacity(tint == nil ? 0.12 : 0.15),
+                in: RoundedRectangle(cornerRadius: tint == nil ? 4 : 9))
+    }
+}
+
+/// A short identifier such as TKT-12.
+struct KeyText: View {
+    let key: String
+
+    var body: some View {
+        if !key.isEmpty {
+            Text(verbatim: key).font(.system(.caption2, design: .monospaced)).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// A tone dot.
+struct ToneDot: View {
+    let tone: String
+
+    var body: some View {
+        Circle().fill(toneColor(tone)).frame(width: 8, height: 8).accessibilityHidden(true)
+    }
+}
+
+/// The value of a field with its field actions: a choice action becomes an
+/// inline menu of its choices, other actions open their form.
+struct FieldValue<P>: View {
+    let item: BlockItem<P>
+    let field: Baseline.Field
+    var chip = true
+    var color: String? = nil
+
+    var body: some View {
+        let actions = field.field.isEmpty ? [] : item.fieldActions(field.field)
+        if actions.isEmpty {
+            label
+        } else {
+            Menu {
+                ForEach(actions) { a in
+                    if let input = choiceInput(a) {
+                        Section(a.label) {
+                            ForEach(Array((input.choices ?? []).enumerated()), id: \.offset) { _, c in
+                                Button {
+                                    item.edit(a, field: field.field, value: .string(c.value))
+                                } label: {
+                                    if c.value == field.value || c.label == field.value {
+                                        Label { Text(verbatim: c.label) } icon: { Image(systemName: "checkmark") }
+                                    } else {
+                                        Text(verbatim: c.label)
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Button { item.perform(a, field: ID(field.field)) } label: { Text(verbatim: a.label) }
+                    }
+                }
+            } label: {
+                label
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .fixedSize()
+            .accessibilityLabel(Text(verbatim: "\(field.label): \(field.value)"))
+        }
+    }
+
+    @ViewBuilder private var label: some View {
+        if chip || color != nil {
+            Chip(text: field.value.isEmpty ? "–" : field.value, color: color)
+        } else {
+            Text(verbatim: field.value.isEmpty ? "–" : field.value)
+        }
+    }
+}
+
+/// The input of a field action that sets `value` from a choice list, if that is its only input.
+func choiceInput(_ a: Action) -> Input? {
+    guard let form = a.form, form.count == 1, let input = form.first, input.name == "value", input.type == "choice" else {
+        return nil
+    }
+    return input
+}
+
+/// Fields as `label: value` lines, as the SPA's cards show them.
+struct FieldLines<P>: View {
+    let item: BlockItem<P>
+    let fields: [Baseline.Field]
+    var colors: [Components.Fieldcolor] = []
+
+    var body: some View {
+        if !fields.isEmpty {
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(Array(fields.enumerated()), id: \.offset) { _, f in
+                    HStack(spacing: 4) {
+                        Text(verbatim: "\(f.label):").font(.caption).foregroundStyle(.secondary)
+                        FieldValue(item: item, field: f, color: fieldColor(colors, f.field))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Badges as chips.
+struct Badges: View {
+    let badges: [String]
+
+    var body: some View {
+        if !badges.isEmpty {
+            HStack(spacing: 4) {
+                ForEach(Array(badges.prefix(8).enumerated()), id: \.offset) { _, b in Chip(text: b) }
+            }
+        }
+    }
+}
+
+/// The context menu entries for a block's actions; actions that share
+/// `props.menu` form one submenu (section 15).
+struct ActionItems: View {
+    let actions: [Action]
+    let run: (Action) -> Void
+
+    var body: some View {
+        ForEach(actionGroups(actions)) { g in
+            if let menu = g.menu {
+                Menu {
+                    ForEach(g.actions) { a in button(a) }
+                } label: {
+                    Text(verbatim: menu)
+                }
+            } else if let a = g.actions.first {
+                button(a)
+            }
+        }
+    }
+
+    private func button(_ a: Action) -> some View {
+        Button(role: a.weight == "decline" ? .destructive : nil) { run(a) } label: { Text(verbatim: a.label) }
+    }
+}
+
+/// Markdown above and below a lens: the `header` and `footer` page props (section 15).
+struct ViewText<Content: View>: View {
+    let header: String
+    let footer: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !header.isEmpty {
+                MarkdownView(header).padding(.horizontal).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            content()
+            if !footer.isEmpty {
+                MarkdownView(footer).padding(.horizontal).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+/// The blocks directly in a tree node, in order.
+func blocks(_ node: TreeNode) -> [Block] { node.children.compactMap(\.block) }
+
+/// Every block under a tree node, in order.
+func allBlocks(_ node: TreeNode) -> [Block] {
+    node.children.flatMap { c in c.block.map { [$0] } ?? allBlocks(c) }
+}
+
+/// A Markdown prop when set, else plain text.
+struct RichText: View {
+    let text: String
+    let markdown: String
+
+    var body: some View {
+        if !markdown.isEmpty {
+            MarkdownView(markdown)
+        } else if !text.isEmpty {
+            Text(verbatim: text)
+        }
+    }
+}
+
+/// Parses an ISO 8601 date (`YYYY-MM-DD`) or date-time.
+func parseInstant(_ s: String) -> (date: Date, allDay: Bool)? {
+    if s.count == 10 {
+        let parts = s.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+            let d = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        else { return nil }
+        return (d, true)
+    }
+    let f = ISO8601DateFormatter()
+    if let d = f.date(from: s) { return (d, false) }
+    f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    return f.date(from: s).map { ($0, false) }
+}
+
+/// A day as `YYYY-MM-DD` in the user's calendar.
+func isoDay(_ d: Date) -> String {
+    let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+    return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+}
+
+/// A date-time as ISO 8601 with the user's offset.
+func isoDateTime(_ d: Date) -> String {
+    let f = ISO8601DateFormatter()
+    f.timeZone = .current
+    f.formatOptions = [.withInternetDateTime]
+    return f.string(from: d)
+}
+
+/// A span as dates: the first moment and the end (the end of the last day for dates).
+struct SpanRange: Equatable {
+    let start: Date
+    let end: Date
+    let allDay: Bool
+
+    init?(_ span: Components.Span) {
+        guard let s = parseInstant(span.start), let e = parseInstant(span.end), s.allDay == e.allDay else { return nil }
+        start = s.date
+        allDay = s.allDay
+        end = s.allDay ? Calendar.current.date(byAdding: .day, value: 1, to: e.date) ?? e.date : e.date
+        if end < start { return nil }
+    }
+
+    /// The span moved by delta seconds, or with one end moved, as ISO strings.
+    func moved(by delta: TimeInterval, mode: String) -> (start: String, end: String) {
+        let cal = Calendar.current
+        if allDay {
+            let days = Int((delta / 86400).rounded())
+            let lastDay = cal.date(byAdding: .day, value: -1, to: end) ?? end
+            var s = start, e = lastDay
+            if mode != "end" { s = cal.date(byAdding: .day, value: days, to: start) ?? start }
+            if mode != "start" { e = cal.date(byAdding: .day, value: days, to: lastDay) ?? lastDay }
+            if e < s { (s, e) = mode == "start" ? (e, e) : (s, s) }
+            return (isoDay(s), isoDay(e))
+        }
+        let step = (delta / 900).rounded() * 900  // Quarter hours.
+        var s = start, e = end
+        if mode != "end" { s = start.addingTimeInterval(step) }
+        if mode != "start" { e = end.addingTimeInterval(step) }
+        if e < s { e = s }
+        return (isoDateTime(s), isoDateTime(e))
+    }
+}
