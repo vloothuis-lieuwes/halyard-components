@@ -1,0 +1,96 @@
+{
+  "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
+  "props": {
+    "key": {
+      "type": "string",
+      "default": "",
+      "doc": "A short identifier shown next to the label."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "A colour or symbol hint."
+    },
+    "fields": {
+      "type": "list<halyard.field>",
+      "default": [],
+      "doc": "Labelled values. Servers repeat the dates here."
+    },
+    "text": {
+      "type": "string",
+      "default": "",
+      "doc": "Plain text."
+    },
+    "span": {
+      "type": "span",
+      "role": "core",
+      "doc": "When the work happens."
+    },
+    "fieldColors": {
+      "type": "list<fieldcolor>",
+      "default": [],
+      "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+    },
+    "color": {
+      "type": "enum",
+      "values": [
+        "gray",
+        "red",
+        "orange",
+        "amber",
+        "yellow",
+        "green",
+        "teal",
+        "blue",
+        "indigo",
+        "violet",
+        "purple",
+        "pink"
+      ],
+      "default": "gray",
+      "doc": "A named palette colour for the whole item. Presentation only."
+    }
+  },
+  "fallback": [
+    {
+      "to": "row@1",
+      "props": {
+        "key": {
+          "from": "/props/key"
+        },
+        "tone": {
+          "from": "/props/tone"
+        },
+        "fields": {
+          "from": "/props/fields"
+        },
+        "text": {
+          "from": "/props/text"
+        },
+        "fieldColors": {
+          "from": "/props/fieldColors"
+        }
+      },
+      "doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
+    },
+    {
+      "to": "entry@1",
+      "props": {
+        "fields": {
+          "from": "/props/fields"
+        },
+        "text": {
+          "from": "/props/text"
+        }
+      },
+      "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+    }
+  ]
+}

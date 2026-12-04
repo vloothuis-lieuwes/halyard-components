@@ -1,0 +1,15 @@
+{
+  "doc": "One value of a series.",
+  "members": {
+    "x": {
+      "type": "string",
+      "doc": "The category or ISO 8601 date on the x axis.",
+      "role": "core"
+    },
+    "y": {
+      "type": "number",
+      "doc": "The value.",
+      "default": 0
+    }
+  }
+}

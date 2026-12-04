@@ -1,0 +1,20 @@
+{
+  "doc": "A person shown by avatars@1.",
+  "members": {
+    "name": {
+      "type": "string",
+      "doc": "Display name.",
+      "role": "core"
+    },
+    "detail": {
+      "type": "string",
+      "doc": "More about them, such as the tool they use.",
+      "default": ""
+    },
+    "agent": {
+      "type": "boolean",
+      "doc": "True for an automated agent.",
+      "default": false
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
+  "blocks": [
+    "bar@1"
+  ],
+  "markup": [
+    "group@1"
+  ],
+  "links": [
+    "depends@1"
+  ],
+  "props": {
+    "header": {
+      "type": "string",
+      "default": "",
+      "doc": "Markdown shown above the lens. Empty: none."
+    },
+    "footer": {
+      "type": "string",
+      "default": "",
+      "doc": "Markdown shown below the lens. Empty: none."
+    }
+  }
+}

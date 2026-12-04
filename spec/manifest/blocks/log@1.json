@@ -1,0 +1,53 @@
+{
+  "doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
+  "props": {
+    "lines": {
+      "type": "list<string>",
+      "doc": "The last output lines, oldest first. At most 1000.",
+      "default": []
+    },
+    "dropped": {
+      "type": "integer",
+      "doc": "Lines before the window that are not sent.",
+      "default": 0
+    },
+    "done": {
+      "type": "boolean",
+      "doc": "True when the job has ended.",
+      "default": false
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "A colour or symbol hint."
+    }
+  },
+  "fallback": [
+    {
+      "to": "entry@1",
+      "props": {
+        "fields": {
+          "each": "/props/lines",
+          "to": {
+            "object": {
+              "label": {
+                "value": "Line"
+              },
+              "value": {
+                "from": ""
+              }
+            }
+          }
+        }
+      },
+      "doc": "One Line field per line. Go servers write the lines as text with a Status field instead."
+    }
+  ]
+}

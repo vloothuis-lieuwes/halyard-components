@@ -111,12 +111,12 @@ func TestGenerated(t *testing.T) {
 	}
 	gen := exec.Command("go", "run", "github.com/vloothuis-lieuwes/halyard/go/cmd/halyard",
 		"gen", "-check", "-go", "vocab_gen.go", "-package", "vocab",
-		"-ts", "../../web/src/vocab.gen.ts", "../../spec/manifest.json")
+		"-ts", "../../web/src/vocab.gen.ts", "../../spec/manifest")
 	if out, err := gen.CombinedOutput(); err != nil {
 		t.Fatalf("gen -check: %v\n%s", err, out)
 	}
 	diff := exec.Command("go", "run", "github.com/vloothuis-lieuwes/halyard/go/cmd/halyard",
-		"diff", "../../spec/manifest.released.json", "../../spec/manifest.json")
+		"diff", "../../spec/manifest.released.json", "../../spec/manifest")
 	if out, err := diff.CombinedOutput(); err != nil {
 		t.Fatalf("diff against released: %v\n%s", err, out)
 	}

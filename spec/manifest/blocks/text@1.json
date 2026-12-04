@@ -1,0 +1,26 @@
+{
+  "doc": "A piece of text. Fallback: entry@1 with text.",
+  "props": {
+    "text": {
+      "type": "string",
+      "default": "",
+      "doc": "Plain text. Servers always send it."
+    },
+    "markdown": {
+      "type": "string",
+      "default": "",
+      "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML."
+    }
+  },
+  "fallback": [
+    {
+      "to": "entry@1",
+      "props": {
+        "text": {
+          "from": "/props/text"
+        }
+      },
+      "doc": "The plain text."
+    }
+  ]
+}

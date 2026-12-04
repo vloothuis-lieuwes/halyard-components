@@ -46,7 +46,7 @@ export function typeClass(name: string): string {
   return parseTypeName(name)?.name ?? "unknown";
 }
 
-/** Vocabulary name, as in `spec/manifest.json`. */
+/** Vocabulary name, as in `spec/manifest/vocabulary.json`. */
 export const NAME = manifest.vocabulary;
 
 /** The baseline and this vocabulary. `CATALOG.propTypes` fits `PageSession`. */

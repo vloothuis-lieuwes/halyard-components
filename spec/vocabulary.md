@@ -5,15 +5,17 @@ Core: Halyard 2.0.
 This vocabulary names the lenses, block types, markup kinds, link kinds and
 decorations that the `halyard-components` libraries draw.
 
-`manifest.json` defines every type and its props: the member types, which
-props are core and which are optional, and their defaults. The Go and
+`manifest/` defines every type and its props, one file per type: the
+member types, which props are core and which are optional, and their
+defaults. The Go and
 TypeScript decoders and encoders are generated from it. This document does
 not repeat the props. It adds the rules a manifest cannot state: page
 shapes, meaning, drawing and fallbacks.
 
 `manifest.released.json` is the last released manifest. `halyard diff`
 compares the two and fails on a change that breaks readers (core manifest
-spec, section 5). Copy `manifest.json` over it on a release.
+spec, section 5). On a release, bundle the tree over it:
+`halyard bundle spec/manifest spec/manifest.released.json`.
 
 **Rule of the outline.** Anything a user must see goes in the label and in
 the props the outline draws (`text`, `fields`). Other props add drawing,
@@ -204,7 +206,7 @@ A client sends the types it draws as caps (core 18.2). The web and TUI
 clients build their caps from their registry of renderers. A server MUST
 send only types in the caps or the baseline (core 18.3).
 
-`spec/manifest.json` declares the fallback of every block, markup and link
+`spec/manifest/` declares the fallback of every block, markup and link
 type (manifest 6). A server runs core's type fallback over each page with
 this manifest, so a provider builds pages in this vocabulary only. Card,
 header and bar fall back to `row@1` first when the client draws it, then

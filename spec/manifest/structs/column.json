@@ -1,0 +1,25 @@
+{
+  "doc": "One table column.",
+  "members": {
+    "field": {
+      "type": "string",
+      "role": "core",
+      "doc": "The key of the row field that fills the cell."
+    },
+    "label": {
+      "type": "string",
+      "default": "",
+      "doc": "The heading. Empty: the field key."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "start",
+      "doc": "How the cells align."
+    }
+  }
+}

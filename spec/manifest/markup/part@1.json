@@ -1,0 +1,9 @@
+{
+  "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
+  "fallback": [
+    {
+      "to": "section@1",
+      "doc": "A section with the same label."
+    }
+  ]
+}

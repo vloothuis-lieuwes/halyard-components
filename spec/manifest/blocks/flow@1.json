@@ -1,0 +1,31 @@
+{
+  "doc": "A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.",
+  "props": {
+    "nodes": {
+      "type": "list<node>",
+      "doc": "At most 500.",
+      "default": []
+    },
+    "edges": {
+      "type": "list<edge>",
+      "doc": "At most 2000.",
+      "default": []
+    },
+    "fields": {
+      "type": "list<halyard.field>",
+      "doc": "Labelled values, in display order.",
+      "default": []
+    }
+  },
+  "fallback": [
+    {
+      "to": "entry@1",
+      "props": {
+        "fields": {
+          "from": "/props/fields"
+        }
+      },
+      "doc": "The flow's fields. Go servers write one field per edge when it has none."
+    }
+  ]
+}

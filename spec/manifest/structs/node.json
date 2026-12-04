@@ -1,0 +1,46 @@
+{
+  "doc": "A node of a flow@1.",
+  "members": {
+    "id": {
+      "type": "string",
+      "doc": "Unique within the block.",
+      "role": "core"
+    },
+    "label": {
+      "type": "string",
+      "doc": "What the user sees.",
+      "default": ""
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "A colour or symbol hint."
+    },
+    "color": {
+      "type": "enum",
+      "values": [
+        "gray",
+        "red",
+        "orange",
+        "amber",
+        "yellow",
+        "green",
+        "teal",
+        "blue",
+        "indigo",
+        "violet",
+        "purple",
+        "pink"
+      ],
+      "default": "gray",
+      "doc": "A named palette colour for the whole item. Presentation only."
+    }
+  }
+}

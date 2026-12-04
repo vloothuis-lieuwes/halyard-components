@@ -1,0 +1,21 @@
+{
+  "doc": "One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1.",
+  "props": {
+    "count": {
+      "type": "integer",
+      "doc": "Items in the tab. -1: unknown.",
+      "default": -1
+    },
+    "open": {
+      "type": "boolean",
+      "doc": "The tab shown first. At most one sibling sets it; none: the first.",
+      "default": false
+    }
+  },
+  "fallback": [
+    {
+      "to": "section@1",
+      "doc": "A section with the same label."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "doc": "A single value, such as a count. Fallback: entry@1 with a Value field.",
+  "props": {
+    "value": {
+      "type": "string",
+      "doc": "The formatted value.",
+      "role": "core"
+    },
+    "unit": {
+      "type": "string",
+      "doc": "Unit after the value.",
+      "default": ""
+    },
+    "delta": {
+      "type": "string",
+      "doc": "Change against a reference, formatted, such as +3.",
+      "default": ""
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "A colour or symbol hint."
+    }
+  },
+  "fallback": [
+    {
+      "to": "entry@1",
+      "props": {
+        "text": {
+          "template": "{/props/value} {/props/unit}"
+        }
+      },
+      "doc": "The value and unit as text. Go servers write a Value field with the delta instead."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "doc": "A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change.",
+  "props": {
+    "hunks": {
+      "type": "list<hunk>",
+      "doc": "The pieces in order. At most 2000.",
+      "default": []
+    },
+    "format": {
+      "type": "enum",
+      "doc": "How to read the text.",
+      "values": [
+        "text",
+        "markdown"
+      ],
+      "default": "text"
+    }
+  },
+  "fallback": [
+    {
+      "to": "entry@1",
+      "props": {
+        "fields": {
+          "each": "/props/hunks",
+          "to": {
+            "object": {
+              "label": {
+                "from": "/op",
+                "map": {
+                  "equal": "Same",
+                  "insert": "Added",
+                  "delete": "Removed"
+                }
+              },
+              "value": {
+                "from": "/text"
+              }
+            }
+          }
+        }
+      },
+      "doc": "One field per hunk: Same, Added or Removed, and its text. Go servers write the change as text instead."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
+  "props": {
+    "path": {
+      "type": "string",
+      "role": "core",
+      "doc": "The file's path under the server base. Must pass core 10.1 path rules."
+    },
+    "name": {
+      "type": "string",
+      "default": "",
+      "doc": "The suggested file name. Empty: the name the server sends."
+    }
+  },
+  "fallback": [
+    {
+      "to": "related@1",
+      "label": {
+        "value": "download"
+      },
+      "doc": "A related link with the label download. The client cannot fetch the file; the outline still lists it."
+    }
+  ]
+}
