@@ -78,7 +78,7 @@ async function start(): Promise<{ w: VueWrapper; c: FakeClient }> {
   const c = new FakeClient();
   c.pages["/board"] = fixturePage("board.json");
   c.pages["/item/T-1"] = fixturePage("item.json");
-  const w = mount(HalyardApp, { props: { client: c, hash: false }, attachTo: document.body });
+  const w = mount(HalyardApp, { props: { client: c, routing: "none" }, attachTo: document.body });
   wrapper = w;
   await flushPromises();
   return { w, c };
@@ -159,6 +159,11 @@ describe("HalyardApp with a fake client", () => {
     expect(cardsIn(w, "lane:done")).toEqual(["T-3", "T-1"]);
     c.pending[0]!.resolve({ outcome: "refused", refused: [{ code: "forbidden", detail: "No." }] });
     await flushPromises();
+    // A refused form stays open with the refusal, so the user can change it.
+    expect(w.find(".hy-dialog").text()).toContain("No.");
+    window.confirm = () => true;
+    await w.find(".hy-dialog .hy-dialog-buttons button").trigger("click");
+    expect(w.find(".hy-dialog").exists()).toBe(false);
 
     (w.find('[data-hy-block="T-2"]').element as HTMLElement).focus();
     await w.find('[data-hy-block="T-2"]').trigger("keydown", { key: "Enter" });
@@ -187,7 +192,7 @@ describe("timeline drag", () => {
   it("fills start and end from a drag and holds the bar until the outcome", async () => {
     const c = new FakeClient();
     c.pages["/timeline"] = fixturePage("timeline.json");
-    const w = mount(HalyardApp, { props: { client: c, hash: false, path: "/timeline" }, attachTo: document.body });
+    const w = mount(HalyardApp, { props: { client: c, routing: "none", path: "/timeline" }, attachTo: document.body });
     wrapper = w;
     await flushPromises();
     const bar = w.find('[data-hy-bar="B-2"]');
@@ -212,7 +217,7 @@ describe("timeline drag", () => {
   it("does not drag a bar whose class lacks the drag action", async () => {
     const c = new FakeClient();
     c.pages["/timeline"] = fixturePage("timeline.json");
-    const w = mount(HalyardApp, { props: { client: c, hash: false, path: "/timeline" }, attachTo: document.body });
+    const w = mount(HalyardApp, { props: { client: c, routing: "none", path: "/timeline" }, attachTo: document.body });
     wrapper = w;
     await flushPromises();
     const bar = w.find('[data-hy-bar="B-1"]');
@@ -227,7 +232,7 @@ describe("timeline drag", () => {
 describe("HalyardApp with a session", () => {
   async function mountWith(c: FakeClient, path = "/board"): Promise<VueWrapper> {
     c.pages["/board"] ??= fixturePage("board.json");
-    const w = mount(HalyardApp, { props: { client: c, hash: false, path, retryMs: 0 }, attachTo: document.body });
+    const w = mount(HalyardApp, { props: { client: c, routing: "none", path, retryMs: 0 }, attachTo: document.body });
     wrapper = w;
     await flushPromises();
     return w;

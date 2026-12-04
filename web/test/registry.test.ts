@@ -7,11 +7,7 @@ import { CATALOG, T } from "../src/vocab";
 import { fixturePage } from "./fixtures";
 
 /** Types of the rela port that the web client does not draw yet. The web renderers empty this list. */
-const PENDING: readonly string[] = [
-  T.menu, T.calendar, T.dashboard, T.thread,
-  T.menuitem, T.switch, T.metric, T.chart, T.message, T.diff, T.log, T.flow, T.avatars,
-  T.tab, T.tile, T.download,
-];
+const PENDING: readonly string[] = [];
 
 describe("registry", () => {
   it("draws every vocabulary type and the baseline", () => {
