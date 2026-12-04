@@ -12,12 +12,13 @@ import (
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
-// table draws table@1: column headings pinned on top, one line per row,
-// group headings between.
+// table draws table@1 as the web client does: a Title column with the
+// row's key and label, then the page's columns; headings pinned on top,
+// one line per row, group headings between.
 type table struct {
 	listLens
 	cols   []vocab.Column
-	widths []int // natural widths, measured per change
+	widths []int // natural widths, measured per change; 0 is the title
 }
 
 func newTable(env tui.LensEnv) tui.LensView {
@@ -30,9 +31,10 @@ func newTable(env tui.LensEnv) tui.LensView {
 
 func (t *table) rows() []item {
 	t.cols, _ = vocab.PageColumns(t.page())
-	t.widths = make([]int, len(t.cols))
+	t.widths = make([]int, len(t.cols)+1)
+	t.widths[0] = 5
 	for i, c := range t.cols {
-		t.widths[i] = lipgloss.Width(one(c.Label))
+		t.widths[i+1] = lipgloss.Width(one(c.Label))
 	}
 	var items []item
 	measured := 0
@@ -49,9 +51,11 @@ func (t *table) rows() []item {
 			if measured < 300 {
 				measured++
 				fs := rowFields(blk)
+				key, _ := rowKey(blk)
+				t.widths[0] = max(t.widths[0], min(60, lipgloss.Width(key)+1+lipgloss.Width(blk.Name())))
 				for i, col := range t.cols {
 					if v := fieldValue(fs, col.Field); v != "" {
-						t.widths[i] = max(t.widths[i], min(40, lipgloss.Width(one(v))))
+						t.widths[i+1] = max(t.widths[i+1], min(40, lipgloss.Width(one(v))))
 					}
 				}
 			}
@@ -62,6 +66,15 @@ func (t *table) rows() []item {
 	}
 	walk(t.root(), 0)
 	return items
+}
+
+// rowKey returns the key and tone of a row@1 block.
+func rowKey(b *halyard.Block) (key, tone string) {
+	if manifest.SameType(b.Type, vocab.TypeRowV1) {
+		p, _, _ := vocab.DecodeRowV1(b.Props)
+		return one(p.Key), p.Tone
+	}
+	return "", ""
 }
 
 // rowFields returns the fields of a row@1 or entry@1 block.
@@ -83,9 +96,10 @@ func fieldValue(fs []baseline.Field, key string) string {
 	return ""
 }
 
-// layout fits the columns into width.
+// layout fits the title and the columns into width. The title shrinks
+// first, to no less than 16 cells.
 func (t *table) layout(width int) []int {
-	ws := make([]int, len(t.cols))
+	ws := make([]int, len(t.widths))
 	total := 0
 	for i, w := range t.widths {
 		ws[i] = max(3, w)
@@ -95,9 +109,11 @@ func (t *table) layout(width int) []int {
 	for total > avail {
 		// Shrink the widest column.
 		wi := 0
-		for i := range ws {
-			if ws[i] > ws[wi] {
-				wi = i
+		if ws[0] <= 16 {
+			for i := range ws {
+				if ws[i] > ws[wi] {
+					wi = i
+				}
 			}
 		}
 		if ws[wi] <= 3 {
@@ -110,13 +126,10 @@ func (t *table) layout(width int) []int {
 }
 
 func (t *table) heading(width int) []string {
-	if len(t.cols) == 0 {
-		return nil
-	}
 	ws := t.layout(width)
-	var parts []string
+	parts := []string{fit("Title", ws[0])}
 	for i, c := range t.cols {
-		parts = append(parts, fit(one(c.Label), ws[i]))
+		parts = append(parts, fit(one(c.Label), ws[i+1]))
 	}
 	return []string{"    " + stBold.Render(strings.Join(parts, "  ")), stDim.Render(strings.Repeat("─", width))}
 }
@@ -129,24 +142,25 @@ func (t *table) line(b *halyard.Block, fs []baseline.Field, width int, sel, mark
 		p, _, _ := vocab.DecodeRowV1(b.Props)
 		tone, colors = p.Tone, p.FieldColors
 	}
-	var parts []string
-	any := false
+	key, _ := rowKey(b)
+	title := b.Name()
+	if key != "" {
+		title = stKey.Render(key) + " " + title
+	}
+	parts := []string{fit(title, ws[0])}
 	for i, c := range t.cols {
+		w := ws[i+1]
 		v := one(fieldValue(fs, c.Field))
-		any = any || v != ""
 		if c.Align == "end" || c.Align == "right" {
-			v = strings.Repeat(" ", max(0, ws[i]-lipgloss.Width(v))) + v
+			v = strings.Repeat(" ", max(0, w-lipgloss.Width(v))) + v
 		}
-		v = fit(v, ws[i])
-		if c := colorOf(colors, c.Field); c != "" && strings.TrimSpace(v) != "" {
-			v = tag(cut(strings.TrimSpace(v), ws[i]-2), c) + strings.Repeat(" ", max(0, ws[i]-lipgloss.Width(cut(strings.TrimSpace(v), ws[i]-2))-2))
+		if col := colorOf(colors, c.Field); col != "" && v != "" {
+			short := cut(v, w-2)
+			v = tag(short, col) + strings.Repeat(" ", max(0, w-lipgloss.Width(short)-2))
 		}
-		parts = append(parts, v)
+		parts = append(parts, fit(v, w))
 	}
 	text := strings.Join(parts, "  ")
-	if !any {
-		text = b.Name()
-	}
 	g := "  "
 	if marked {
 		g = stMarked.Render("◆ ")
