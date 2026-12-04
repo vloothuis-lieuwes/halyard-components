@@ -1,13 +1,16 @@
 # @sourcehaven/halyard-components
 
-Vue 3 components for the `halyard-components` vocabulary
-(`../spec/vocabulary.md`) of Halyard, a server-driven UI protocol. It builds
-on the TypeScript runtime `@sourcehaven/halyard` (`../../halyard/ts`).
+Lit renderers for the `halyard-components` vocabulary
+(`../spec/vocabulary.md`) of Halyard, a server-driven UI protocol. They
+plug into the web client of halyard core, `<halyard-app>` from
+`@sourcehaven/halyard/lit`, which does the protocol work: shell, side page,
+screen stack, forms, bulk actions, uploads, streams and keyboard.
+`DESIGN-lit.md` describes the move from Vue and its threat model.
 
 ## Install
 
-The package expects `vue` 3.5 and `@sourcehaven/halyard` as peers. Build the
-runtime first (`npm run build` in `halyard/ts`), then:
+The package expects `lit` 3 and `@sourcehaven/halyard` as peers. A Git
+install of halyard core builds and exports the Lit client.
 
 ```bash
 npm install
@@ -16,155 +19,86 @@ npm install
 ## Use
 
 ```ts
-import { HalyardClient } from "@sourcehaven/halyard";
-import { caps, HalyardApp } from "@sourcehaven/halyard-components";
+import { Renderers } from "@sourcehaven/halyard/lit";
+import "@sourcehaven/halyard/lit/app";
+import { registerComponents } from "@sourcehaven/halyard-components";
 import "@sourcehaven/halyard-components/style.css";
+import { html } from "lit";
 
-const client = new HalyardClient({ base: "https://example.test/halyard", token, caps: clientCaps() });
-const files = fileTransport(base, fetch, (f, signal) => client.upload(f, f.name, signal));
-createApp(HalyardApp, { client, files }).mount("#app");
+const app = document.querySelector("halyard-app")!;
+app.renderers = registerComponents(new Renderers());
+app.footer = () => html`<hyc-theme-switch></hyc-theme-switch>`;
+app.server = "/api/halyard";
 ```
 
-`HalyardApp` draws the layout of rela's SPA: the side page (core 10.2) as
-the left sidebar, the top screen of the navigation stack (core 10.1) with
-its title, page actions and query forms as a filter bar, then the lens.
-It has a light, dark or system theme, a command palette (cmd-K), a
-shortcuts list (`?`), a progress bar for loads slower than 250 ms and
-"Saving…" labels for saves slower than 500 ms. A hidden browser tab closes
-its streams and fetches both pages again when shown. `files` handles
-`file` inputs and `download@1` links; `asset` resolves Markdown images.
-`clientCaps()` adds the core caps (`edit@1`, `nav@1`, `side@1`, `many@1`,
-`upload@1`) to the vocabulary caps. The colours come from rela's SPA tokens
-(`src/styles/tokens.css`). `demo/fixtures.html` shows every fixture in the
-app without a server.
+Load this package's stylesheet instead of the client's own `style.css`.
+Both use the same class names; this one also styles the client's shell in
+the look of rela's SPA, from its tokens (`src/styles/tokens.css`), in
+light, dark or system theme.
 
-`HalyardApp` loads the shell, shows its navigation, opens the page in
-`location.hash` (or the shell's home), and keeps it live with a
-`PageSession`, which follows the stream and reconnects with backoff. When
-the page is `gone` it shows the problem and stops streaming. After an
-outcome it selects the outcome's `focus`. Set `hash: false` to route in
-memory and pass `path` for the first page.
+`registerComponents(r)` registers the manifest, every lens, block, markup
+kind, link kind and decoration of the vocabulary, the `span` optimistic
+kind, and a layout for tabbed pages. The client builds its caps from the
+registry, so the server sends nothing this client does not draw.
 
-`caps()` lists the types the renderer registry draws, so the server sends
-nothing else. Without caps the server sends only the baseline.
+## What it draws
 
-To host pages in your own shell, use `PageView` with a `PageSession`. Pass
-`OPTIMISTIC_KINDS` so timeline drags show the `span` optimistic kind, and
-`CATALOG.propTypes` so `set` changes apply to this vocabulary's blocks:
-
-```vue
-<PageView :page="session.page" :problems="session.problems" :warnings="session.warnings"
-          :pending="session.pending.length > 0" :focus="focus"
-          :submit="(a, perf) => session.submit(a, perf)" :navigate="go" />
-```
-
-`session` is `new PageSession(client, path, { kinds: OPTIMISTIC_KINDS, types: CATALOG.propTypes })`;
-set `focus` to a new `{ id }` when `session.takeFocus()` returns one.
-
-`PageView` picks the lens with `effectiveLens(page, renders)` and draws it
-with `lensRenderer`. A page without a lens, with a lens the registry does
-not draw, or that fails `checkLens` is drawn as the outline. The
-`data-lens` (`outline` or the lens name) and `data-lens-problem` attributes
-on its root say which lens was drawn and why.
-
-## Registry
-
-`src/registry.ts` maps type names to renderers:
-
-- `lensRenderer(name)` returns the lens component, or null.
-- `blockRenderer(name)` returns the block component, or `Unsupported`.
-- `renders(name)` reports whether a lens, block, markup or link type is
-  drawn.
-- `caps()` lists the drawn types that are not in the baseline. It includes
-  the decorations `surface@1` and `shade@1`.
-
-Every lens draws the baseline types: `entry@1` blocks, `section@1` markup
-and `related@1` links. A block of a type the registry does not draw shows
-as `Unsupported`: its label, its type and its actions. Markup and links of
-an unknown kind show their label with an "unsupported" mark.
-
-## Components
-
-| Component | What it draws |
+| Module | Types |
 |---|---|
-| `HalyardApp` | Shell navigation, the current page, stream state. |
-| `PageView` | Toolbar with page actions, problems, the chosen lens, the form dialog. |
-| `BoardLens` | Lanes and swimlane groups of cards. Dragging a card highlights only the lanes `Resolver.dropTargets` allows. |
-| `TimelineLens` | Bars on a day axis, group summary bars from `props.span`, `depends` arrows, zoom. Bars with a `drag` action move or resize; with `optimistic: "span"` the bar keeps its new place until the outcome arrives. |
-| `ItemLens` | Header block, sections and parts, related links. |
-| `TableLens` | Rows under `props.columns`, group headings, cell field actions, row menu. |
-| `ListLens` | The outline with tones, badges, actions, links. |
-| `BlockNode` | One block, with the renderer the registry has for its type, inside its decorations. |
-| `DecorBox` | One box per decoration around its content, outermost first. Lenses use it around lanes, groups and sections. |
-| `BlockCard` | The renderer of every block type this vocabulary and the baseline define. |
-| `Unsupported` | The placeholder for a block type the registry does not draw. |
-| `ActionBar` | Buttons for actions, styled by `weight`, with key hints. |
-| `FormDialog` | A modal for an action's `form`, for every core input type. |
-| `ProblemList` | Refusals or warnings. |
+| `register.ts` | The card family (`entry`, `card`, `bar`, `row`, `header`, `text`), markup headings, `depends` and `download` links, `surface` and `shade` decorations. |
+| `board.ts` | `board@1` with `lane@1` and `group@1`: drag and drop onto allowed lanes, manual order, wall layout, collapsed lanes, bulk choice. |
+| `table.ts` | `table@1` with `row@1`: columns, sortable headers, quick add, select-all, manual order, cell field actions. |
+| `item.ts` | `item@1`: header, sections and parts, click-to-edit fields, related links and downloads. |
+| `tabs-view.ts` | `tab@1` and tabbed pages: a tab bar and the open tab; choosing a closed tab runs its navigation action. |
+| `timeline.ts` | `timeline@1`: bars on a day axis, drag to move and resize, zoom, `depends` arrows, a detail pane. |
+| `calendar-view.ts` | `calendar@1`: month, week and day views, period controls, drag to a day or a 15-minute slot. |
+| `dashboard.ts` | `dashboard@1` with `tile@1`: a grid of tiles, rows as a compact table, a corner link. |
+| `menu-view.ts` | `menu@1`, `menuitem@1`, `switch@1`: the sidebar menu with the active entry, external entries and the space switcher. |
+| `thread.ts` | `thread@1` and `message@1`: messages with Markdown and reactions, and a composer. |
+| `blocks.ts` | `metric@1`, `chart@1`, `diff@1`, `log@1`, `flow@1`, `avatars@1`. |
 
-Actions are placed as in vocabulary section 5. Gesture actions are also
-offered as ordinary actions: the drop twin asks for the target lane, the drag
-twin shows the form with the bar's dates.
+Renderers share a `ViewContext` (`view.ts`) over the client's renderer
+host: the page, its resolver and index, problems, selection, pending state,
+the bulk choice, and the ways to run actions and follow links. It never
+gives the client, the session or the token. The client draws a new host on
+every redraw, so state that must survive a redraw lives in small light-DOM
+elements (`hyc-*`, `StateElement` in `draw.ts`).
 
-Keyboard: cards, bars and rows are focusable. Arrow up and down move between
-them. Enter opens the block's first navigation action. An action's `key`
-runs it while its scope is selected: the focused block's block and field
-actions, then the enclosing markup's actions, then the page's actions.
+Server text reaches the DOM only through Lit text bindings. Links to page
+paths go only through the host's `link`, `href` or `actionHref`; Markdown
+and external menu entries follow vocabulary 12 and 15 (`markdown.ts`,
+`paths.ts`). Icons come from a closed map of vendored Lucide artwork
+(`icons.ts`, ISC, see `THIRD_PARTY_NOTICES.md`).
 
-Markdown in `props.markdown` is rendered by a small parser into Vue nodes.
-It supports paragraphs, headings, lists, quotes, fenced code, emphasis,
-inline code and links. HTML is never interpreted, and only `http`, `https`,
-`mailto` and relative links become links.
+## Theme
 
-## Vocabulary helpers
-
-`src/vocab.gen.ts` is generated from `../spec/manifest.json` (run
-`go generate ./vocab` in `../go`). It has a type, a decoder and an encoder
-per type, plus `manifest` and `names`. `src/vocab.ts` adds:
-
-- `CATALOG` (the baseline and this vocabulary) and `T` (type names);
-- `blockProps` and `markupProps`, which decode props by type;
-- `period`, `blockPeriod`, `markupPeriod`, `columns` and `actionDrag`;
-- `checkLens`, `effectiveLens` and `knownLens`;
-- `optimisticSpan` and `OPTIMISTIC_KINDS`.
-
-## Theming
-
-All colours are CSS custom properties on `:root`. Tones use
-`--hy-tone-<tone>` (stroke) and `--hy-tone-<tone>-bg` (fill) for `neutral`,
-`attention`, `active`, `waiting` and `done`. Override them in your own
-stylesheet:
-
-```css
-:root { --hy-tone-attention: #c2410c; --hy-accent: #7c3aed; }
-```
+`<hyc-theme-switch>` offers system, light and dark. It stores the choice in
+`localStorage` under `halyard-theme` and sets class `light` or `dark` on
+the root element. Override colours with the `--hy-*` and `--rl-*` custom
+properties.
 
 ## Demo
 
-The demo in `demo/` runs `HalyardApp` against the Go demo server.
+`npm run demo` serves two pages on http://localhost:5175:
+
+- `/` runs the client against the Go demo server. The dev server proxies
+  `/halyard/*` to `VITE_HALYARD_URL` (default `http://localhost:7710`).
+- `/fixtures.html` shows every passing fixture without a server. Submits
+  are refused.
 
 ```bash
 (cd ../go && go run ./cmd/demo-server)   # serves :7710
-npm run demo                             # http://localhost:5175
+npm run demo
+VITE_HALYARD_URL=http://localhost:7711 npm run demo   # another server
 ```
-
-The Vite dev server proxies `/halyard/*` to `VITE_HALYARD_URL` (default
-`http://localhost:7710`), so the browser makes same-origin requests:
-
-```bash
-VITE_HALYARD_URL=http://localhost:7711 npm run demo
-```
-
-The Chaos button asks the demo server to change a ticket as another user,
-which shows the live stream at work.
 
 ## Scripts
 
 | Script | Does |
 |---|---|
 | `npm run build` | Library build to `dist/` plus type declarations. |
-| `npm test` | Vitest with jsdom: fixtures, lenses, the registry, optimistic changes and rollback. |
-| `npm run typecheck` | `vue-tsc` over sources, tests and demo. |
-| `npm run demo` | The demo dev server. |
+| `npm test` | Vitest with happy-dom: the fixtures, every lens and block, Markdown, the vocabulary helpers and the registry. |
+| `npm run typecheck` | `tsc` over sources, tests and demo. |
+| `npm run demo` | The demos. |
 
 The tests read the shared fixtures in `../fixtures`.

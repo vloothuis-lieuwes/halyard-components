@@ -99,3 +99,37 @@ Reviewed with Jeroen on 2026-12-04. He approved every proposal below.
 | Remove the Vue package after phase 2? | Yes, in the same PR as the Lit renderers. |
 | Default routing of `<halyard-app>`? | `path` for apps that own the origin (rela), `hash` stays available. The default becomes `path`. |
 | Credentials? | `omit` by default; apps pass `fetch` for cookie sessions. |
+
+## 7. Outcome of the port
+
+Phase 1 (core shell parity) is halyard PR #23. The core changes phase 2
+needed are halyard PR #25: the root package exports the Lit client, link
+renderers get the host, `<halyard-app>` has a `footer`, `Renderers.layout`
+draws pages no lens draws, and the host draws the bulk bar, the page
+notices and single blocks.
+
+Differences from the Vue client:
+
+- A task screen is a modal dialog, not a back bar (section 6).
+- `ChoiceStart` (a section action whose first input is a choice, drawn as a
+  select) is not ported: the host cannot open a form with its first input
+  filled. Such an action is an ordinary button that opens its form.
+- Tabbed pages work without a lens and with the board, table and item
+  lenses. The timeline, calendar, dashboard, thread and menu lenses draw
+  the whole page.
+- The unlabelled last section of a side menu is drawn at the end of the
+  menu, not in a separate sidebar footer.
+- "Saving…" appears after 500 ms but has no minimum display time.
+- The client builds a new renderer host on every redraw, so state that must
+  survive a redraw (drag, zoom, open tab, composer text) lives in light-DOM
+  elements (`hyc-*`).
+- One stylesheet: this package's `style.css` styles the client's shell and
+  the renderers. It replaces the client's own `style.css`.
+
+Threat model additions, beyond section 5:
+
+| Threat | Mitigation |
+|---|---|
+| A download link fetches a path the client may not follow. | `download@1` links with a path that fails `validPath` are left out, and the download helper refuses such a path whatever the transport does. The core transport also refuses dot segments and paths that leave the base. |
+| The theme choice is personal data. | It is `light` or `dark` under `halyard-theme`, or nothing; no personal data. |
+

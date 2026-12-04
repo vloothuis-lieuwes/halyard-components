@@ -48,8 +48,8 @@ breaks readers.
 | `go/demo`             | An in-memory ticket tracker served over Halyard.                |
 | `go/cmd/demo-server`  | Runs the demo server.                                           |
 | `go/cmd/demo-tui`     | Runs the terminal client against a server.                      |
-| `web/`                | `@sourcehaven/halyard-components`: Vue 3 lenses, `HalyardApp`, the renderer registry. |
-| `web/demo/`           | The web demo app.                                               |
+| `web/`                | `@sourcehaven/halyard-components`: Lit renderers for the web client in `@sourcehaven/halyard/lit`. |
+| `web/demo/`           | The web demos: against the Go demo server, and every fixture without a server. |
 
 The Go module expects the Halyard core next to this repository, at
 `../halyard`.
