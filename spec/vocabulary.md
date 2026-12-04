@@ -495,5 +495,5 @@ is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to
 - **Indent.** `menuitem@1` `level` indents an entry under the one before
   it. Clients clamp it to 0 to 3.
 - **View text.** The `header` and `footer` page props of `board@1`,
-  `timeline@1`, `calendar@1` and `table@1` are Markdown drawn above and
+  `timeline@1`, `calendar@1`, `table@1` and `dashboard@1` are Markdown drawn above and
   below the lens, under the Markdown rules of section 12.

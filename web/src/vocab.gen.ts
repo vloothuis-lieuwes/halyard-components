@@ -1272,6 +1272,16 @@ export const manifest: Manifest = {
           "type": "integer",
           "default": 3,
           "doc": "Grid columns, 1 to 4."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the tiles. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
         }
       },
       "blocks": [
@@ -2045,6 +2055,10 @@ export function encodeCalendarV1(v: CalendarV1): Record<string, unknown> {
 export interface DashboardV1 {
   /** Grid columns, 1 to 4. */
   columns: number;
+  /** Markdown shown below the tiles. Empty: none. */
+  footer: string;
+  /** Markdown shown above the tiles, such as the dashboard's description. Empty: none. */
+  header: string;
 }
 
 /** Decodes the props of lens dashboard@1. */
