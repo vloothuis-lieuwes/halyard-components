@@ -18,7 +18,7 @@ import {
   type Screen,
   type Shell,
 } from "@sourcehaven/halyard";
-import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from "vue";
 import { appKey, confirmExternal, sameOriginPath, pathOnly, plainClick, type AppServices, type FileTransport, type OpenMode, type PaletteItem } from "../app";
 import type { AppClient } from "../context";
 import { PENDING, useDelayed } from "../delay";
@@ -89,7 +89,20 @@ const home = computed(() => shell.value?.home || shell.value?.nav[0]?.path || ""
 const mainState = computed(() => main.value?.state.value ?? null);
 const sideState = computed(() => side.value?.state.value ?? null);
 const mainPage = computed(() => mainState.value?.page ?? null);
-const sidePage = computed(() => (sideState.value?.gone ? null : (sideState.value?.page ?? null)));
+const loadedSide = computed(() => (sideState.value?.gone ? null : (sideState.value?.page ?? null)));
+/*
+ * While a new side page loads, the last one stays; the shell's flat nav is
+ * drawn only when no side page applies (core 10.2), never as a stand-in
+ * while one loads. Before the first side page arrives, a shell that names
+ * one gets an empty sidebar.
+ */
+const lastSide = shallowRef<Page | null>(null);
+const sideExpected = ref(false);
+watch(loadedSide, (p) => {
+  if (p) lastSide.value = p;
+});
+const sidePage = computed(() => loadedSide.value ?? (side.value ? lastSide.value : null));
+const sideLoading = computed(() => !sidePage.value && (!!side.value || (sideExpected.value && !main.value?.state.value.page)));
 
 const groups = computed(() => {
   const out: { group: string; items: NavItem[] }[] = [];
@@ -145,6 +158,10 @@ function followSide(page: Page | null): void {
   if (s === before && side.value) return;
   side.value?.close();
   side.value = s ? new LivePage(props.client, s) : null;
+  if (!s && page) {
+    lastSide.value = null;
+    sideExpected.value = false;
+  }
   if (side.value) {
     const live = side.value;
     void live.load().then((ok) => ok && visible() && live.watch());
@@ -386,6 +403,7 @@ onMounted(async () => {
   window.addEventListener("beforeunload", onUnload);
   try {
     shell.value = await props.client.shell();
+    sideExpected.value = !!shell.value.side;
   } catch (e) {
     shellError.value = asProblem(e);
   }
@@ -430,6 +448,7 @@ defineExpose({ navigate: (p: string) => open(p, "drill"), open, stack, dirty });
           bare
           :keys="false"
         />
+        <div v-else-if="sideLoading" class="hy-side-skeleton" aria-busy="true" aria-label="Loading navigation" />
         <nav v-else class="hy-shell-nav" :aria-label="shell?.title ?? 'Navigation'">
           <div class="hy-menu-head"><span class="hy-menu-title">{{ shell?.title }}</span></div>
           <section v-for="g in groups" :key="g.group" class="hy-menu-group">
@@ -448,9 +467,6 @@ defineExpose({ navigate: (p: string) => open(p, "drill"), open, stack, dirty });
         </nav>
       </div>
       <footer class="hy-sidebar-foot">
-        <button type="button" class="hy-nav-item" @click="palette = true">
-          <HyIcon class="hy-nav-icon" name="search" /><span class="hy-nav-label">Go to…</span><kbd class="hy-kbd">⌘K</kbd>
-        </button>
         <button type="button" class="hy-nav-item" @click="shortcuts = true">
           <kbd class="hy-kbd hy-nav-icon">?</kbd><span class="hy-nav-label">Shortcuts</span>
         </button>

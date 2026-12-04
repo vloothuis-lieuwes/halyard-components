@@ -17,7 +17,14 @@ const roots = computed(() => view.index.value.root.children);
 const lead = computed(() => roots.value.filter((n) => n.block));
 const switcher = computed(() => lead.value.filter((n) => canonical(n.block!.type) === T.switch));
 const others = computed(() => lead.value.filter((n) => canonical(n.block!.type) !== T.switch));
-const sections = computed(() => roots.value.filter((n) => n.markup));
+const allSections = computed(() => roots.value.filter((n) => n.markup));
+/* An unlabelled last section is the sidebar footer (Settings, About, the user), pinned at the bottom as in the SPA. */
+const footer = computed(() => {
+  const list = allSections.value;
+  const last = list[list.length - 1];
+  return list.length > 1 && last && !last.markup!.label ? last : null;
+});
+const sections = computed(() => allSections.value.filter((n) => n !== footer.value));
 const actions = computed(() => view.resolver.value.pageActions());
 const perf = computed(() => (view.page.value.subject ? { subject: view.page.value.subject } : {}));
 const open = ref(false);
@@ -50,5 +57,11 @@ const items = (n: TreeNode): TreeNode[] => n.children;
         </template>
       </section>
     </div>
+    <section v-if="footer" class="hy-menu-group hy-menu-footer" :data-hy-markup="footer.markup!.id">
+      <ActionBar :actions="view.resolver.value.markupActions(footer.markup!.id)" :perf="{ subject: footer.markup!.id }" small />
+      <template v-for="c in items(footer)" :key="c.block?.id ?? c.markup?.id">
+        <BlockNode v-if="c.block" :block="c.block" />
+      </template>
+    </section>
   </nav>
 </template>

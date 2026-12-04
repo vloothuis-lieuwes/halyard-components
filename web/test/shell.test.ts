@@ -423,3 +423,25 @@ describe("URL path routing", () => {
     history.replaceState(null, "", "/");
   });
 });
+
+describe("sidebar stability", () => {
+  it("keeps the side page while the next page loads and never shows the flat nav meanwhile", async () => {
+    const c = app();
+    const w = await mountApp(c);
+    const slow = c.page.bind(c);
+    c.page = (path: string) => (path === "/s/eng/calendar" ? new Promise<Page>(() => {}) : slow(path));
+    await w.find('.hy-sidebar [data-hy-block="calendar"]').trigger("click", { button: 0 });
+    await flushPromises();
+    expect(w.find(".hy-sidebar .hy-menu-lens").exists()).toBe(true);
+    expect(w.find(".hy-shell-nav").exists()).toBe(false);
+  });
+
+  it("pins an unlabelled last side section at the bottom", async () => {
+    const c = app();
+    const s = c.pages.get("/s/eng/_side")!;
+    const last = s.markup![s.markup!.length - 1]!;
+    delete (last as { label?: string }).label;
+    const w = await mountApp(c);
+    expect(w.find(`.hy-menu-footer[data-hy-markup="${last.id}"]`).exists()).toBe(true);
+  });
+});
