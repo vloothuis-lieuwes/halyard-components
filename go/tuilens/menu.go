@@ -174,7 +174,7 @@ func (v *menuLens) Key(k string) (bool, tea.Cmd) {
 		if len(opts) == 0 {
 			return true, nil
 		}
-		cur := int(p.Selected)
+		cur := min(max(int(p.Selected), -1), len(opts)-1)
 		d := 1
 		if k == "left" || k == "h" {
 			d = -1

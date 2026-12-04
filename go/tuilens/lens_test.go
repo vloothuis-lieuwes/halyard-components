@@ -126,34 +126,80 @@ func TestFixtures(t *testing.T) {
 	}
 }
 
-const evil = "\x1b]52;c;cHduZWQ=\x07\x1b[2J\u009b31m‮gnp.exe "
+const evil = "\x1b]52;c;cHduZWQ=\x07\x1b[2J\u0085\u009b31m‮gnp.exe "
 
 func TestHostileTextNeverReachesTerminal(t *testing.T) {
+	ran := map[string]bool{}
 	for _, fx := range fixtures(t) {
 		p := fx.Page
 		if p.Lens == "" || !check(p.Lens)(&p) {
 			continue
 		}
 		b, _ := json.Marshal(p)
-		// Put hostile text into every string value of the page.
-		s := strings.ReplaceAll(string(b), `"label":"`, `"label":"`+jsonEsc(evil))
-		s = strings.ReplaceAll(s, `"text":"`, `"text":"`+jsonEsc(evil))
-		s = strings.ReplaceAll(s, `"value":"`, `"value":"`+jsonEsc(evil))
+		var doc any
+		json.Unmarshal(b, &doc)
+		// Put hostile text into every label and every string prop that is
+		// not structure (dates, paths, enums), Markdown included.
+		poison(doc, false)
+		b, _ = json.Marshal(doc)
 		var bad halyard.Page
-		if err := json.Unmarshal([]byte(s), &bad); err != nil {
+		if err := json.Unmarshal(b, &bad); err != nil {
 			t.Fatal(err)
 		}
 		if !check(bad.Lens)(&bad) {
 			continue
 		}
+		ran[bad.Lens] = true
 		h := newHarness(t, &bad)
-		for _, k := range []string{"", "down", "right", "down"} {
+		for _, k := range []string{"", "down", "right", "down", "o"} {
 			if k != "" {
 				h.v.Key(k)
 			}
 			out := h.view(120, 40)
-			if strings.Contains(out, "\x1b]") || strings.Contains(out, "\x1b[2J") || strings.ContainsAny(out, "\a\u009b‮ ") {
+			if strings.Contains(out, "\x1b]") || strings.Contains(out, "\x1b[2J") || strings.ContainsAny(out, "\a\u0085\u009b‮ ") {
 				t.Fatalf("%s: hostile text reached the frame: %q", fx.Name, out)
+			}
+		}
+	}
+	for _, lens := range []string{vocab.TypeBoardV1, vocab.TypeTableV1, vocab.TypeTimelineV1, vocab.TypeItemV1,
+		vocab.TypeMenuV1, vocab.TypeCalendarV1, vocab.TypeDashboardV1, vocab.TypeThreadV1} {
+		if !ran[lens] {
+			t.Errorf("no poisoned fixture ran for %s", lens)
+		}
+	}
+}
+
+// structural names props whose values are dates, paths, enums or ids,
+// which hostile text would only make invalid.
+var structural = map[string]bool{"start": true, "end": true, "anchor": true, "path": true, "href": true, "to": true,
+	"tone": true, "color": true, "view": true, "op": true, "format": true, "icon": true, "field": true, "current": true,
+	"id": true, "type": true, "kind": true, "lens": true, "subject": true, "position": true, "halyard": true, "target": true}
+
+// poison prefixes evil to labels and to non-structural strings in props.
+func poison(v any, inProps bool) {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, val := range x {
+			switch {
+			case structural[k]:
+			case k == "props":
+				poison(val, true)
+			case k == "label" || inProps:
+				if str, ok := val.(string); ok {
+					x[k] = evil + str
+				} else {
+					poison(val, inProps)
+				}
+			default:
+				poison(val, inProps)
+			}
+		}
+	case []any:
+		for i, e := range x {
+			if str, ok := e.(string); ok && inProps {
+				x[i] = evil + str
+			} else {
+				poison(e, inProps)
 			}
 		}
 	}
@@ -224,6 +270,33 @@ func worst(lens string, n int) *halyard.Page {
 	return p
 }
 
+// heavy returns blocks in their worst form at the section 13 limits: long
+// Markdown, a full stacked chart, a full diff and a full log.
+func heavy() []halyard.Block {
+	md := strings.Repeat("**a** [l](/x) `c` _e_ ", 16<<10/22)
+	var series []any
+	for s := range 32 {
+		var pts []any
+		for i := range 1000 {
+			pts = append(pts, map[string]any{"x": fmt.Sprintf("x%d", i), "y": float64(s + i)})
+		}
+		series = append(series, map[string]any{"label": fmt.Sprintf("s%d", s), "points": pts})
+	}
+	var hunks, lines []any
+	for range 2000 {
+		hunks = append(hunks, map[string]any{"op": "insert", "text": "hunk "})
+	}
+	for i := range 1000 {
+		lines = append(lines, fmt.Sprintf("line %d", i))
+	}
+	return []halyard.Block{
+		{ID: "h0", Type: vocab.TypeTextV1, Label: "Notes", Props: halyard.Props{"text": "t", "markdown": md}},
+		{ID: "h1", Type: vocab.TypeChartV1, Label: "Chart", Props: halyard.Props{"kind": "stacked", "series": series}},
+		{ID: "h2", Type: vocab.TypeDiffV1, Label: "Diff", Props: halyard.Props{"hunks": hunks}},
+		{ID: "h3", Type: vocab.TypeLogV1, Label: "Log", Props: halyard.Props{"lines": lines}},
+	}
+}
+
 // TestWorstCase bounds every lens: a page of 60 000 items loads once per
 // change and every frame after a key stays under 200 ms.
 func TestWorstCase(t *testing.T) {
@@ -257,6 +330,39 @@ func TestWorstCase(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestWorstCaseBlocks bounds the frame of an item page holding 84 of the
+// heaviest blocks a server may send. A block is decoded and drawn the
+// first time it shows and kept until the page changes, so the first frame
+// over new blocks is the slow one: about 0.5 s here with up to 44 such
+// blocks on screen. The bound is loose for slow runners with the race
+// detector.
+func TestWorstCaseBlocks(t *testing.T) {
+	p := page(vocab.TypeItemV1)
+	p.Subject = "hd"
+	p.Blocks = append([]halyard.Block{{ID: "hd", Type: vocab.TypeHeaderV1, Label: "H"}}, heavy()...)
+	for i := range 20 {
+		for _, b := range heavy() {
+			b.ID = fmt.Sprintf("%s-%d", b.ID, i)
+			p.Blocks = append(p.Blocks, b)
+		}
+	}
+	h := newHarness(t, p)
+	h.view(160, 45)
+	for _, k := range []string{"G", "g", "down", "pgdown", "end"} {
+		start := time.Now()
+		h.v.Key(k)
+		out := h.view(160, 45)
+		d := time.Since(start)
+		t.Logf("%q %v", k, d)
+		if d > 5*time.Second {
+			t.Errorf("frame after %q took %v", k, d)
+		}
+		if n := strings.Count(out, "\n") + 1; n > 45 {
+			t.Errorf("frame after %q has %d lines", k, n)
+		}
 	}
 }
 
@@ -322,6 +428,14 @@ func TestMenuSwitchAndCurrent(t *testing.T) {
 	if len(h.resets) != 1 || h.resets[0] != "/s/b/dashboard" {
 		t.Fatalf("resets %v", h.resets)
 	}
+	// A selected index out of range does not panic.
+	for _, sel := range []int{-10, 99} {
+		p.Blocks[0].Props["selected"] = sel
+		h.set(p)
+		h.v.Select("sw")
+		h.v.Key("left")
+		h.v.Key("right")
+	}
 }
 
 func TestItemTabsAndDownloads(t *testing.T) {
@@ -386,7 +500,7 @@ func TestMenuExternalLevelAndHome(t *testing.T) {
 func TestMarkdownLinks(t *testing.T) {
 	p := page(vocab.TypeThreadV1)
 	p.Blocks = []halyard.Block{{ID: "m", Type: vocab.TypeMessageV1, Label: "M", Props: halyard.Props{
-		"author": "A", "text": "x", "markdown": "see [doc](/s/a/document/1), [site](https://example.com) and [bad](javascript:alert(1))"}}}
+		"author": "A", "text": "x", "markdown": "see [doc](/s/a/document/1), [site](https://example.com) and [bad](javascript:alert(1)) [b2](//evil.example) [b3](/\\evil.example) [b4](data:text/html,x)"}}}
 	h := newHarness(t, p)
 	h.view(80, 20)
 	if ok, _ := h.v.Key("o"); !ok || len(h.choices) != 2 {

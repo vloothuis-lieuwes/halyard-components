@@ -280,7 +280,8 @@ func logLines(label string, p vocab.LogV1, width int) []string {
 	}
 	lines := p.Lines
 	if len(lines) > maxLines {
-		lines = lines[len(lines)-maxLines:]
+		// Vocabulary 13: draw the first lines up to the limit.
+		lines = lines[:maxLines]
 	}
 	for _, l := range lines {
 		out = append(out, stCode.Render(cut("  "+one(l), width)))

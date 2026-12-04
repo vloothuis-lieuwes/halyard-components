@@ -75,13 +75,20 @@ func xs(series []vocab.Series) []string {
 	return out
 }
 
-func valueAt(s vocab.Series, x string) (float64, bool) {
-	for _, pt := range s.Points {
-		if pt.X == x {
-			return pt.Y, true
+// pointMaps returns each series' y by x, the first point of an x winning,
+// so charts look values up in constant time and a frame stays linear in
+// the points.
+func pointMaps(series []vocab.Series) []map[string]float64 {
+	out := make([]map[string]float64, len(series))
+	for i, s := range series {
+		out[i] = make(map[string]float64, len(s.Points))
+		for _, pt := range s.Points {
+			if _, dup := out[i][pt.X]; !dup {
+				out[i][pt.X] = pt.Y
+			}
 		}
 	}
-	return 0, false
+	return out
 }
 
 func xWidth(labels []string, width int) int {
@@ -105,6 +112,7 @@ func legend(series []vocab.Series) string {
 
 func barChart(series []vocab.Series, width int) []string {
 	labels := xs(series)
+	at := pointMaps(series)
 	most := 0.0
 	for _, s := range series {
 		for _, pt := range s.Points {
@@ -120,13 +128,13 @@ func barChart(series []vocab.Series, width int) []string {
 			if i == 0 {
 				name = one(x)
 			}
-			v, ok := valueAt(s, x)
+			v, ok := at[i][x]
 			if !ok {
 				continue
 			}
 			out = append(out, "  "+fit(name, lw)+" "+seriesStyle(i, s.Tone).Render(bar(v, most, bw))+" "+stDim.Render(num(v)))
 		}
-		if len(out) > 400 {
+		if len(out) >= maxChartRows {
 			break
 		}
 	}
@@ -138,11 +146,12 @@ func barChart(series []vocab.Series, width int) []string {
 
 func stackedChart(series []vocab.Series, width int) []string {
 	labels := xs(series)
+	at := pointMaps(series)
 	most := 0.0
 	for _, x := range labels {
 		t := 0.0
-		for _, s := range series {
-			if v, ok := valueAt(s, x); ok && v > 0 {
+		for i := range series {
+			if v, ok := at[i][x]; ok && v > 0 {
 				t += v
 			}
 		}
@@ -155,7 +164,7 @@ func stackedChart(series []vocab.Series, width int) []string {
 		var sb strings.Builder
 		used, total := 0, 0.0
 		for i, s := range series {
-			v, ok := valueAt(s, x)
+			v, ok := at[i][x]
 			if !ok || v <= 0 || most <= 0 {
 				continue
 			}
@@ -167,7 +176,7 @@ func stackedChart(series []vocab.Series, width int) []string {
 			}
 		}
 		out = append(out, "  "+fit(one(x), lw)+" "+fit(sb.String(), bw)+" "+stDim.Render(num(total)))
-		if len(out) > 400 {
+		if len(out) >= maxChartRows {
 			break
 		}
 	}
@@ -176,6 +185,10 @@ func stackedChart(series []vocab.Series, width int) []string {
 	}
 	return out
 }
+
+// maxChartRows bounds the rows of one chart, so a chart at the limits of
+// vocabulary 13 draws in a few milliseconds; the rest is cut.
+const maxChartRows = 60
 
 var sparks = []rune("▁▂▃▄▅▆▇█")
 
@@ -242,7 +255,7 @@ func pieChart(s vocab.Series, width int) []string {
 		}
 		share := pt.Y / total * 100
 		out = append(out, "  "+fit(one(pt.X), lw)+" "+seriesStyle(i, "").Render(bar(pt.Y, most, bw))+" "+stDim.Render(fmt.Sprintf("%s (%.0f%%)", num(pt.Y), share)))
-		if len(out) > 400 {
+		if len(out) >= maxChartRows {
 			break
 		}
 	}

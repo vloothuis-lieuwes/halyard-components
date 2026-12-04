@@ -5,6 +5,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 )
 
@@ -205,7 +206,7 @@ func linkChoices(env tui.LensEnv, links []mdLink) []tui.Choice {
 		target := l.target
 		label := one(l.text) + "  " + one(target)
 		switch {
-		case strings.HasPrefix(target, "/") && !strings.HasPrefix(target, "//"):
+		case halyard.ValidPath(target):
 			out = append(out, tui.Choice{Label: label, Run: func() tea.Cmd { return env.Open(target) }})
 		case strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://"):
 			out = append(out, tui.Choice{Label: label + " ↗", Run: func() tea.Cmd { return env.OpenURL(target) }})
