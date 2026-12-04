@@ -138,7 +138,7 @@ describe("forms", () => {
     vi.useFakeTimers();
     let finish!: (o: unknown) => void;
     const { svc } = services();
-    const { w } = view(formPage([{ name: "t", label: "T", type: "text" }]), svc, () => new Promise((r) => (finish = r)));
+    const { w } = view(formPage([{ name: "t", label: "T", type: "text" }, { name: "n", label: "N", type: "number" }]), svc, () => new Promise((r) => (finish = r)));
     await w.find("[data-action='make']").trigger("click");
     await w.find(".hy-dialog").trigger("submit");
     const btn = () => w.find(".hy-dialog button[type=submit]");
@@ -155,7 +155,7 @@ describe("forms", () => {
 
   it("registers a form with unsaved edits and asks before discarding it", async () => {
     const { svc } = services();
-    const { w } = view(formPage([{ name: "t", label: "T", type: "text" }]), svc);
+    const { w } = view(formPage([{ name: "t", label: "T", type: "text" }, { name: "n", label: "N", type: "number" }]), svc);
     await w.find("[data-action='make']").trigger("click");
     await w.find(".hy-dialog input").setValue("x");
     expect(svc.dirty.value.size).toBe(1);
@@ -443,5 +443,46 @@ describe("sidebar stability", () => {
     delete (last as { label?: string }).label;
     const w = await mountApp(c);
     expect(w.find(`.hy-menu-footer[data-hy-markup="${last.id}"]`).exists()).toBe(true);
+  });
+});
+
+describe("list tables like the SPA", () => {
+  it("sorts by column headers through the sort input and hides it from the filters", async () => {
+    const p = fixturePage("table.json");
+    p.actions = [
+      ...(p.actions ?? []),
+      {
+        id: "filter", label: "Filter", key: "f", scope: { level: "page" }, to: "/table",
+        form: [
+          { name: "q", label: "Search", type: "text", value: "" },
+          { name: "status", label: "Status", type: "choice", value: "", choices: [{ value: "ready", label: "Ready" }] },
+          { name: "sort", label: "Sort", type: "choice", value: "-priority", choices: [{ value: "", label: "Default" }, { value: "priority", label: "p" }, { value: "-priority", label: "-p" }] },
+        ],
+      },
+    ];
+    const { svc, opened } = services();
+    const { w } = view(p, svc);
+    const head = w.find('thead th[aria-sort="descending"]');
+    expect(head.text()).toContain("Priority");
+    expect(w.find(".hy-filter-popover").exists()).toBe(true);
+    expect(w.findAll(".hy-filter-bar select").some((s) => s.attributes("name") === "sort")).toBe(false);
+    await head.find("button.hy-sort").trigger("click");
+    expect(opened).toEqual([{ path: "/table", mode: "replace" }]);
+    const status = w.findAll('thead button.hy-sort');
+    expect(status).toHaveLength(1);
+  });
+
+  it("draws a one-text-input submit as the + Add row", async () => {
+    const p = fixturePage("table.json");
+    p.actions = [...(p.actions ?? []), { id: "add", label: "Add", scope: { level: "page" }, submit: true, form: [{ name: "title", label: "Title", type: "text", required: true }] } as Action];
+    const { svc } = services();
+    const { w, submits } = view(p, svc);
+    expect(w.find(".hy-page-actions [data-action='add']").exists()).toBe(false);
+    await w.find(".hy-quick-add-button").trigger("click");
+    await w.find(".hy-quick-add input").setValue("New row");
+    await w.find(".hy-quick-add form").trigger("submit");
+    await flushPromises();
+    expect(submits[0]!.perf.values).toEqual({ title: "New row" });
+    expect((w.find(".hy-quick-add input").element as HTMLInputElement).value).toBe("");
   });
 });

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { nameOf, type Block, type TreeNode } from "@sourcehaven/halyard";
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { plainClick } from "../app";
-import { firstNavigation, gestureOf, PageIndex, problemsAbout, useView } from "../context";
+import { isQuickAdd, sortInput } from "../claims";
+import { firstNavigation, gestureOf, initialValue, PageIndex, problemsAbout, useView } from "../context";
 import { decorClasses, decorations } from "../decor";
 import { blockProps, columns, type Column } from "../vocab";
 import ActionBar from "./ActionBar.vue";
@@ -27,6 +28,45 @@ const titleCol = computed<Column | null>(() => {
   return rows.length > 0 && rows.every((b) => (blockProps(b).fields.find((f) => f.field === c.field)?.value ?? "") === nameOf(b)) ? c : null;
 });
 const cols = computed<Column[]>(() => (titleCol.value ? allCols.value.slice(1) : allCols.value));
+
+/* Sortable headers (as the SPA): the page's sort query input, by column field; a click cycles ascending, descending, default. */
+const titleField = computed(() => titleCol.value?.field ?? "title");
+const sorter = computed(() => sortInput(view.page.value, [titleField.value, ...cols.value.map((c) => c.field)]));
+const sortValue = computed(() => (sorter.value ? String(initialValue(sorter.value.input) ?? "") : ""));
+const sortDir = (field: string): "asc" | "desc" | "" => (sortValue.value === field ? "asc" : sortValue.value === `-${field}` ? "desc" : "");
+function sortBy(field: string): void {
+  const s = sorter.value;
+  if (!s || !s.fields.has(field)) return;
+  const has = (v: string): boolean => (s.input.choices ?? []).some((c) => c.value === v);
+  const d = sortDir(field);
+  const next = d === "" ? (has(field) ? field : `-${field}`) : d === "asc" && has(`-${field}`) ? `-${field}` : "";
+  const values: Record<string, unknown> = {};
+  for (const i of s.action.form ?? []) values[i.name] = initialValue(i);
+  values[s.input.name] = next;
+  view.run(s.action, { values });
+}
+/* Quick add: the "+ Add" row under the table, an inline input that submits on Enter. */
+const quickAdd = computed(() => view.resolver.value.pageActions().find(isQuickAdd) ?? null);
+const adding = ref(false);
+const addText = ref("");
+const addBox = ref<HTMLInputElement | null>(null);
+async function startAdd(): Promise<void> {
+  adding.value = true;
+  await nextTick();
+  addBox.value?.focus();
+}
+async function submitAdd(): Promise<void> {
+  const a = quickAdd.value;
+  const text = addText.value.trim();
+  if (!a || !text) return;
+  const perf = view.page.value.subject ? { subject: view.page.value.subject } : {};
+  const out = (await view.submit(a, { ...perf, values: { [a.form![0]!.name]: text } })) as { outcome?: string } | undefined;
+  if (out?.outcome === "stored") addText.value = "";
+}
+const ariaSort = (field: string): "ascending" | "descending" | undefined => {
+  const d = sortDir(field);
+  return d === "asc" ? "ascending" : d === "desc" ? "descending" : undefined;
+};
 
 type Line = { kind: "group"; node: TreeNode; depth: number; shown: number } | { kind: "row"; block: Block; group: string };
 
@@ -144,8 +184,18 @@ const marks = (b: Block, group: string): Record<string, boolean> => ({
           <th v-if="selecting" class="hy-col-check" scope="col">
             <input type="checkbox" :checked="allChosen" aria-label="Select all" @change="toggleAll(($event.target as HTMLInputElement).checked)" />
           </th>
-          <th scope="col" class="hy-col-title">{{ titleCol ? titleCol.label || titleCol.field : "Title" }}</th>
-          <th v-for="c in cols" :key="c.field" scope="col" :class="`hy-align--${c.align}`">{{ c.label || c.field }}</th>
+          <th scope="col" class="hy-col-title" :aria-sort="ariaSort(titleField)">
+            <button v-if="sorter?.fields.has(titleField)" type="button" class="hy-sort" :data-sort="sortDir(titleField) || undefined" @click="sortBy(titleField)">
+              {{ titleCol ? titleCol.label || titleCol.field : "Title" }}<HyIcon v-if="sortDir(titleField)" :name="sortDir(titleField) === 'asc' ? 'arrow-up' : 'arrow-down'" :size="12" />
+            </button>
+            <template v-else>{{ titleCol ? titleCol.label || titleCol.field : "Title" }}</template>
+          </th>
+          <th v-for="c in cols" :key="c.field" scope="col" :class="`hy-align--${c.align}`" :aria-sort="ariaSort(c.field)">
+            <button v-if="sorter?.fields.has(c.field)" type="button" class="hy-sort" :data-sort="sortDir(c.field) || undefined" @click="sortBy(c.field)">
+              {{ c.label || c.field }}<HyIcon v-if="sortDir(c.field)" :name="sortDir(c.field) === 'asc' ? 'arrow-up' : 'arrow-down'" :size="12" />
+            </button>
+            <template v-else>{{ c.label || c.field }}</template>
+          </th>
           <th scope="col" class="hy-col-actions"><span class="hy-visually-hidden">Actions</span></th>
         </tr>
       </thead>
@@ -215,5 +265,19 @@ const marks = (b: Block, group: string): Record<string, boolean> => ({
         </template>
       </tbody>
     </table>
+    <div v-if="quickAdd" class="hy-quick-add" :data-action="quickAdd.id">
+      <form v-if="adding" @submit.prevent="submitAdd">
+        <input
+          ref="addBox"
+          v-model="addText"
+          type="text"
+          :aria-label="quickAdd.form![0]!.label || quickAdd.label"
+          :placeholder="quickAdd.form![0]!.label || quickAdd.label"
+          @keydown.esc="adding = false"
+          @blur="!addText && (adding = false)"
+        />
+      </form>
+      <button v-else type="button" class="hy-quick-add-button" @click="startAdd"><HyIcon name="plus" :size="14" />{{ quickAdd.label }}</button>
+    </div>
   </div>
 </template>

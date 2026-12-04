@@ -686,3 +686,15 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-menu-footer { margin-top: auto; position: sticky; bottom: 0; padding-top: var(--rl-space-3); background: var(--rl-color-sidebar-bg); }
 .hy-sidebar-foot { padding-top: 0; }
 .hy-side-skeleton { flex: 1; min-height: 200px; }
+
+/* Tables: sortable headers, "+ Filter" next to search, quick-add row (as the SPA list). */
+.hy-header-filters { display: flex; justify-content: flex-end; align-items: center; gap: var(--rl-space-2); margin-top: var(--rl-space-3); }
+.hy-header-filters .hy-filter-bar--search { margin-top: 0; }
+.hy-filter-popover { position: relative; }
+.hy-filter-popover > summary { list-style: none; height: 34px; }
+.hy-filter-popover > summary::-webkit-details-marker { display: none; }
+.hy-filter-popover-body { position: absolute; right: 0; top: 100%; z-index: var(--rl-z-menu); margin-top: 4px; padding: var(--rl-space-3); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-raised); border-radius: var(--rl-radius-lg); box-shadow: var(--rl-shadow-lg); }
+.hy-filter-popover-body .hy-filter-bar { margin: 0; flex-direction: column; align-items: stretch; }
+.hy-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.hy-sort:hover { color: var(--rl-color-text); }
+.hy-sort:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 2px; }

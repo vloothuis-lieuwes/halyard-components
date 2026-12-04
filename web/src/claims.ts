@@ -1,4 +1,4 @@
-import { canonical, isQueryForm, type Action, type Page } from "@sourcehaven/halyard";
+import { canonical, isQueryForm, type Action, type Input, type Page } from "@sourcehaven/halyard";
 import { pathOnly } from "./app";
 import { T } from "./vocab";
 
@@ -19,10 +19,16 @@ export function isComposer(a: Action): boolean {
   return !!a.submit && a.weight === "main" && f.length === 1 && f[0]!.type === "longtext";
 }
 
+/** Reports whether a is a table's quick add: a submit with one text input, drawn as the "+ Add" row. */
+export function isQuickAdd(a: Action): boolean {
+  const f = a.form ?? [];
+  return !!a.submit && f.length === 1 && f[0]!.type === "text";
+}
+
 /**
  * Returns the ids of the page actions the lens draws itself, so the page
  * header leaves them out: the calendar's period controls, the thread's
- * composer, and every page action of a menu.
+ * composer, every page action of a menu, and a table's quick add.
  */
 export function claimedActions(lens: string, page: Page): Set<string> {
   const acts = (page.actions ?? []).filter((a) => a.scope.level === "page");
@@ -35,6 +41,37 @@ export function claimedActions(lens: string, page: Page): Set<string> {
     }
     case T.menu:
       return new Set(acts.map((a) => a.id));
+    case T.table: {
+      const q = acts.find(isQuickAdd);
+      return new Set(q ? [q.id] : []);
+    }
   }
   return new Set();
+}
+
+/** A query form input that sorts a table: its choices are column fields, `-` first for descending. */
+export interface SortInput {
+  action: Action;
+  input: Input;
+  /** The sortable fields. */
+  fields: Set<string>;
+}
+
+/**
+ * Returns the sort input of a table page, if a page query form has a choice
+ * input whose choice values name columns (`field` ascending, `-field`
+ * descending). The table draws it as sortable column headers, so the
+ * filter bar leaves it out. fields are the table's column fields.
+ */
+export function sortInput(page: Page, fields: readonly string[]): SortInput | null {
+  const want = new Set(fields);
+  for (const a of page.actions ?? []) {
+    if (a.scope.level !== "page" || !isQueryForm(a)) continue;
+    for (const i of a.form ?? []) {
+      if (i.type !== "choice") continue;
+      const named = new Set((i.choices ?? []).map((c) => c.value.replace(/^-/, "")).filter((v) => want.has(v)));
+      if (named.size > 0) return { action: a, input: i, fields: named };
+    }
+  }
+  return null;
 }

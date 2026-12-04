@@ -16,7 +16,7 @@ import {
 } from "@sourcehaven/halyard";
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import { appKey, standaloneServices, type AppServices } from "../app";
-import { claimedActions, isSamePageNav } from "../claims";
+import { claimedActions, isSamePageNav, sortInput } from "../claims";
 import {
   formFor,
   isNavigation,
@@ -28,7 +28,7 @@ import {
 } from "../context";
 import { lensRenderer, renders } from "../registry";
 import { isTabbed } from "../tabs";
-import { blockProps, decodeTabV1, effectiveLens, T } from "../vocab";
+import { blockProps, columns, decodeTabV1, effectiveLens, T } from "../vocab";
 import { MarkdownView } from "../markdown";
 import ActionBar from "./ActionBar.vue";
 import FilterBar from "./FilterBar.vue";
@@ -264,6 +264,13 @@ const pagePerf = computed<Performance>(() => (props.page.subject ? { subject: pr
 const claimed = computed(() => claimedActions(lens.value, props.page));
 const allPageActions = computed(() => resolver.value.pageActions().filter((a) => !claimed.value.has(a.id)));
 const queryForms = computed(() => allPageActions.value.filter(isQueryForm));
+/* On a table the sort input is the column headers, and the other filters sit behind "+ Filter" next to search, as in the SPA list. */
+const tableLens = computed(() => lens.value === T.table);
+const hiddenInputs = computed(() => {
+  if (!tableLens.value) return [];
+  const s = sortInput(props.page, ["title", ...(columns(props.page) ?? []).map((c) => c.field)]);
+  return s ? [`${s.action.id}/${s.input.name}`] : [];
+});
 /* Pagination (navigation to this page with another query) goes under the lens, as the SPA's pager; the rest is the header toolbar. */
 const pager = computed(() => allPageActions.value.filter((a) => !isQueryForm(a) && isSamePageNav(a, props.page)));
 const toolbar = computed(() =>
@@ -381,7 +388,10 @@ defineExpose({ ctx });
         <h1 :class="['hy-page-title', { 'hy-visually-hidden': lens === T.item }]">{{ props.page.title }}</h1>
         <ActionBar v-if="!invalid" class="hy-page-actions" :actions="toolbar" :perf="pagePerf" label="Page actions" />
       </div>
-      <FilterBar v-if="!invalid && queryForms.length" part="search" :actions="queryForms" :perf="pagePerf" />
+      <div v-if="!invalid && queryForms.length" class="hy-header-filters">
+        <FilterBar part="search" :actions="queryForms" :perf="pagePerf" />
+        <FilterBar v-if="tableLens" part="filters" popover :actions="queryForms" :perf="pagePerf" :hide="hiddenInputs" />
+      </div>
     </header>
     <div class="hy-page-body">
       <p v-if="invalid" class="hy-invalid" role="alert">
@@ -391,7 +401,7 @@ defineExpose({ ctx });
         <p v-if="newer" class="hy-notice" role="status">
           This page uses Halyard {{ props.page.halyard }}, which is newer than this client understands. It is shown as an outline.
         </p>
-        <FilterBar v-if="queryForms.length" part="filters" :actions="queryForms" :perf="pagePerf" />
+        <FilterBar v-if="queryForms.length && !tableLens" part="filters" :actions="queryForms" :perf="pagePerf" />
         <ProblemList :problems="props.problems" kind="refused" :titles="titles" />
         <ProblemList :problems="pageWarnings" kind="warning" :titles="titles" />
         <div v-if="chosen.length" class="hy-bulk-bar" role="toolbar" aria-label="Selected items">

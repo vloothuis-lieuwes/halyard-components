@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: "FilterBar" });
 import type { Action, Input, Performance } from "@sourcehaven/halyard";
 import { computed, onBeforeUnmount, reactive, ref, useId, watch } from "vue";
 import { initialValue, useView } from "../context";
@@ -11,10 +12,18 @@ import HyIcon from "./HyIcon.vue";
  * Enter. Applying opens the query path in place of this screen. A value
  * the user is editing is kept when the page updates.
  */
-const props = withDefaults(defineProps<{ actions: Action[]; perf?: Performance; part?: "all" | "search" | "filters" }>(), {
-  perf: () => ({}),
-  part: "all",
-});
+const props = withDefaults(
+  defineProps<{
+    actions: Action[];
+    perf?: Performance;
+    part?: "all" | "search" | "filters";
+    /** Inputs another control draws, as `actionId/inputName`, such as a table's sort. */
+    hide?: string[];
+    /** Draws the filters behind a "Filter" button, as the SPA's list page. */
+    popover?: boolean;
+  }>(),
+  { perf: () => ({}), part: "all", hide: () => [], popover: false },
+);
 const view = useView();
 const uid = useId();
 
@@ -55,13 +64,22 @@ function toggle(a: Action, i: Input, value: string, on: boolean): void {
 
 const isText = (i: Input): boolean => !["choice", "multichoice", "boolean", "date", "number"].includes(i.type);
 /* As in the SPA: the search box sits in the header, the other filters in a row under it. */
-const shown = (i: Input): boolean => props.part === "all" || (props.part === "search") === isText(i);
-const forms = computed(() => props.actions.filter((a) => (a.form ?? []).some(shown)));
+const partOf = (i: Input): boolean => props.part === "all" || (props.part === "search") === isText(i);
+const formsAll = computed(() => props.actions.filter((a) => (a.form ?? []).some((i) => partOf(i) && !props.hide.includes(`${a.id}/${i.name}`))));
+const forms = formsAll;
+const shownIn = (a: Action) => (a.form ?? []).filter((i) => partOf(i) && !props.hide.includes(`${a.id}/${i.name}`));
+const filterKey = computed(() => props.actions.find((a) => a.key)?.key ?? "");
 onBeforeUnmount(() => timer && clearTimeout(timer));
 </script>
 
 <template>
-  <div v-if="forms.length" :class="['hy-filter-bar', `hy-filter-bar--${props.part}`]" role="search">
+  <details v-if="forms.length && props.popover" class="hy-filter-popover">
+    <summary class="hy-act"><HyIcon name="plus" :size="14" />Filter<kbd v-if="filterKey" aria-hidden="true">{{ filterKey }}</kbd></summary>
+    <div class="hy-filter-popover-body">
+      <FilterBar :actions="props.actions" :perf="props.perf" part="filters" :hide="props.hide" />
+    </div>
+  </details>
+  <div v-else-if="forms.length" :class="['hy-filter-bar', `hy-filter-bar--${props.part}`]" role="search">
     <form
       v-for="a in forms"
       :key="a.id"
@@ -70,7 +88,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
       :aria-label="a.label"
       @submit.prevent="apply(a)"
     >
-      <template v-for="i in (a.form ?? []).filter(shown)" :key="i.name">
+      <template v-for="i in shownIn(a)" :key="i.name">
         <label v-if="isText(i)" class="hy-search-box">
           <HyIcon name="search" />
           <span class="hy-visually-hidden">{{ i.label }}</span>
