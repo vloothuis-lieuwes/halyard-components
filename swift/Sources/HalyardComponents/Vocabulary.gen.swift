@@ -312,7 +312,28 @@ public enum Components: Vocabulary {
                   "default": [],
                   "doc": "At most 50."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "fields": {
+                      "each": "/props/people",
+                      "to": {
+                        "object": {
+                          "label": {
+                            "value": "Person"
+                          },
+                          "value": {
+                            "from": "/name"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "doc": "One Person field per person. Go servers write the names as text instead."
+                }
+              ]
             },
             "bar@1": {
               "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
@@ -373,7 +394,42 @@ public enum Components: Vocabulary {
                   ],
                   "doc": "A colour or symbol hint."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "row@1",
+                  "props": {
+                    "fieldColors": {
+                      "from": "/props/fieldColors"
+                    },
+                    "fields": {
+                      "from": "/props/fields"
+                    },
+                    "key": {
+                      "from": "/props/key"
+                    },
+                    "text": {
+                      "from": "/props/text"
+                    },
+                    "tone": {
+                      "from": "/props/tone"
+                    }
+                  },
+                  "doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
+                },
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "fields": {
+                      "from": "/props/fields"
+                    },
+                    "text": {
+                      "from": "/props/text"
+                    }
+                  },
+                  "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+                }
+              ]
             },
             "card@1": {
               "doc": "A card on a board. Fallback: entry@1 with the same fields and text.",
@@ -419,7 +475,45 @@ public enum Components: Vocabulary {
                   ],
                   "doc": "A colour or symbol hint."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "row@1",
+                  "props": {
+                    "badges": {
+                      "from": "/props/badges"
+                    },
+                    "fieldColors": {
+                      "from": "/props/fieldColors"
+                    },
+                    "fields": {
+                      "from": "/props/fields"
+                    },
+                    "key": {
+                      "from": "/props/key"
+                    },
+                    "text": {
+                      "from": "/props/text"
+                    },
+                    "tone": {
+                      "from": "/props/tone"
+                    }
+                  },
+                  "doc": "A plain row with the same key, tone, badges, fields and text. The category is left out."
+                },
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "fields": {
+                      "from": "/props/fields"
+                    },
+                    "text": {
+                      "from": "/props/text"
+                    }
+                  },
+                  "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+                }
+              ]
             },
             "chart@1": {
               "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
@@ -450,7 +544,18 @@ public enum Components: Vocabulary {
                   "default": "",
                   "doc": "Unit of y."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "fields": {
+                      "from": "/props/fields"
+                    }
+                  },
+                  "doc": "The chart's fields."
+                }
+              ]
             },
             "diff@1": {
               "doc": "A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change.",
@@ -469,7 +574,33 @@ public enum Components: Vocabulary {
                   "default": [],
                   "doc": "The pieces in order. At most 2000."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "fields": {
+                      "each": "/props/hunks",
+                      "to": {
+                        "object": {
+                          "label": {
+                            "from": "/op",
+                            "map": {
+                              "delete": "Removed",
+                              "equal": "Same",
+                              "insert": "Added"
+                            }
+                          },
+                          "value": {
+                            "from": "/text"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "doc": "One field per hunk: Same, Added or Removed, and its text. Go servers write the change as text instead."
+                }
+              ]
             },
             "flow@1": {
               "doc": "A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.",
@@ -489,7 +620,18 @@ public enum Components: Vocabulary {
                   "default": [],
                   "doc": "At most 500."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "fields": {
+                      "from": "/props/fields"
+                    }
+                  },
+                  "doc": "The flow's fields. Go servers write one field per edge when it has none."
+                }
+              ]
             },
             "header@1": {
               "doc": "The head of an item page. Fallback: entry@1.",
@@ -531,7 +673,45 @@ public enum Components: Vocabulary {
                   ],
                   "doc": "A colour or symbol hint."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "row@1",
+                  "props": {
+                    "badges": {
+                      "from": "/props/badges"
+                    },
+                    "fieldColors": {
+                      "from": "/props/fieldColors"
+                    },
+                    "fields": {
+                      "from": "/props/fields"
+                    },
+                    "key": {
+                      "from": "/props/key"
+                    },
+                    "text": {
+                      "from": "/props/text"
+                    },
+                    "tone": {
+                      "from": "/props/tone"
+                    }
+                  },
+                  "doc": "A plain row with the same key, tone, badges, fields and text."
+                },
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "fields": {
+                      "from": "/props/fields"
+                    },
+                    "text": {
+                      "from": "/props/text"
+                    }
+                  },
+                  "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+                }
+              ]
             },
             "log@1": {
               "doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
@@ -563,7 +743,28 @@ public enum Components: Vocabulary {
                   ],
                   "doc": "A colour or symbol hint."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "fields": {
+                      "each": "/props/lines",
+                      "to": {
+                        "object": {
+                          "label": {
+                            "value": "Line"
+                          },
+                          "value": {
+                            "from": ""
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "doc": "One Line field per line. Go servers write the lines as text with a Status field instead."
+                }
+              ]
             },
             "menuitem@1": {
               "doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
@@ -605,7 +806,13 @@ public enum Components: Vocabulary {
                   ],
                   "doc": "A colour or symbol hint."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "doc": "The label. Go servers add a Count field when the badge is 0 or more."
+                }
+              ]
             },
             "message@1": {
               "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
@@ -652,7 +859,18 @@ public enum Components: Vocabulary {
                   ],
                   "doc": "A colour or symbol hint."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "text": {
+                      "template": "{/props/author}: {/props/text}"
+                    }
+                  },
+                  "doc": "The author and the text. Go servers write Author, At and Reactions fields and mark an edited message."
+                }
+              ]
             },
             "metric@1": {
               "doc": "A single value, such as a count. Fallback: entry@1 with a Value field.",
@@ -684,7 +902,18 @@ public enum Components: Vocabulary {
                   "role": "core",
                   "doc": "The formatted value."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "text": {
+                      "template": "{/props/value} {/props/unit}"
+                    }
+                  },
+                  "doc": "The value and unit as text. Go servers write a Value field with the delta instead."
+                }
+              ]
             },
             "row@1": {
               "doc": "A table row, or a related item on an item page. Fallback: entry@1.",
@@ -726,7 +955,21 @@ public enum Components: Vocabulary {
                   ],
                   "doc": "A colour or symbol hint."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "fields": {
+                      "from": "/props/fields"
+                    },
+                    "text": {
+                      "from": "/props/text"
+                    }
+                  },
+                  "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+                }
+              ]
             },
             "switch@1": {
               "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
@@ -741,7 +984,28 @@ public enum Components: Vocabulary {
                   "default": -1,
                   "doc": "Index of the current option. -1: none."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "fields": {
+                      "each": "/props/options",
+                      "to": {
+                        "object": {
+                          "label": {
+                            "from": "/label"
+                          },
+                          "value": {
+                            "from": "/path"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "doc": "One field per option: its label and path. Go servers add a Current field first."
+                }
+              ]
             },
             "text@1": {
               "doc": "A piece of text. Fallback: entry@1 with text.",
@@ -756,7 +1020,18 @@ public enum Components: Vocabulary {
                   "default": "",
                   "doc": "Plain text. Servers always send it."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "entry@1",
+                  "props": {
+                    "text": {
+                      "from": "/props/text"
+                    }
+                  },
+                  "doc": "The plain text."
+                }
+              ]
             }
           },
           "markup": {
@@ -784,7 +1059,13 @@ public enum Components: Vocabulary {
                   ],
                   "doc": "A colour or symbol hint."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "section@1",
+                  "doc": "A section with the same label."
+                }
+              ]
             },
             "lane@1": {
               "doc": "A board column. Fallback: section@1.",
@@ -816,10 +1097,22 @@ public enum Components: Vocabulary {
                   ],
                   "doc": "A colour or symbol hint."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "section@1",
+                  "doc": "A section with the same label."
+                }
+              ]
             },
             "part@1": {
-              "doc": "A sub-heading inside a section of an item page. Fallback: section@1."
+              "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
+              "fallback": [
+                {
+                  "to": "section@1",
+                  "doc": "A section with the same label."
+                }
+              ]
             },
             "tab@1": {
               "doc": "One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1.",
@@ -834,7 +1127,13 @@ public enum Components: Vocabulary {
                   "default": false,
                   "doc": "The tab shown first. At most one sibling sets it; none: the first."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "section@1",
+                  "doc": "A section with the same label."
+                }
+              ]
             },
             "tile@1": {
               "doc": "A dashboard card. Fallback: section@1.",
@@ -856,12 +1155,27 @@ public enum Components: Vocabulary {
                   "default": 1,
                   "doc": "Grid columns it spans, 1 to 4."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "section@1",
+                  "doc": "A section with the same label."
+                }
+              ]
             }
           },
           "links": {
             "depends@1": {
-              "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends."
+              "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.",
+              "fallback": [
+                {
+                  "to": "related@1",
+                  "label": {
+                    "value": "depends"
+                  },
+                  "doc": "A related link with the label depends."
+                }
+              ]
             },
             "download@1": {
               "doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
@@ -876,7 +1190,16 @@ public enum Components: Vocabulary {
                   "role": "core",
                   "doc": "The file's path under the server base. Must pass core 10.1 path rules."
                 }
-              }
+              },
+              "fallback": [
+                {
+                  "to": "related@1",
+                  "label": {
+                    "value": "download"
+                  },
+                  "doc": "A related link with the label download. The client cannot fetch the file; the outline still lists it."
+                }
+              ]
             }
           },
           "lenses": {
