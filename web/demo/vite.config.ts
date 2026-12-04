@@ -1,4 +1,3 @@
-import vue from "@vitejs/plugin-vue";
 import { defineConfig, loadEnv } from "vite";
 
 export default defineConfig(({ mode }) => {
@@ -6,15 +5,12 @@ export default defineConfig(({ mode }) => {
   const target = env["VITE_HALYARD_URL"] || process.env["VITE_HALYARD_URL"] || "http://localhost:7710";
   return {
     root: import.meta.dirname,
-    plugins: [vue()],
     server: {
       port: 5175,
+      strictPort: true,
+      host: "localhost",
       proxy: {
-        "/halyard": {
-          target,
-          changeOrigin: true,
-          rewrite: (p: string) => p.replace(/^\/halyard/, ""),
-        },
+        "/halyard": { target, changeOrigin: true, rewrite: (p: string) => p.replace(/^\/halyard/, "") },
       },
     },
   };

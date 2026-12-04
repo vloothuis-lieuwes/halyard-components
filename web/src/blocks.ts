@@ -1,0 +1,323 @@
+import { canonical, nameOf, type Block, type Field } from "@sourcehaven/halyard";
+import type { Renderers } from "@sourcehaven/halyard/lit";
+import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from "lit";
+import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } from "./chart";
+import "./follow";
+import { cleanLine, initials, tagOf } from "./format";
+import { actionBar } from "./ui";
+import { viewOf, type ViewContext } from "./view";
+import {
+  decodeAvatarsV1,
+  decodeChartV1,
+  decodeDiffV1,
+  decodeFlowV1,
+  decodeLogV1,
+  decodeMetricV1,
+  sentColor,
+  T,
+  type AvatarsV1,
+  type ChartV1,
+  type DiffV1,
+  type FlowV1,
+  type LogV1,
+  type MetricV1,
+} from "./vocab";
+
+/** The limits of vocabulary 13 these blocks keep. */
+export const LIMITS = { hunks: 2000, lines: 1000, people: 50 } as const;
+
+/** How many avatars show before a count of the rest. */
+export const AVATARS_SHOWN = 6;
+
+/** Registers the data blocks: metric, chart, diff, log, flow and avatars (vocabulary 11). */
+export function registerBlocks(r: Renderers): void {
+  r.block(T.metric, decodeMetricV1, (it) => metric(viewOf(it.host), it.block, it.props));
+  r.block(T.chart, decodeChartV1, (it) => chart(viewOf(it.host), it.block, it.props));
+  r.block(T.diff, decodeDiffV1, (it) => diff(viewOf(it.host), it.block, it.props));
+  r.block(T.log, decodeLogV1, (it) => log(viewOf(it.host), it.block, it.props));
+  r.block(T.flow, decodeFlowV1, (it) => flow(viewOf(it.host), it.block, it.props));
+  r.block(T.avatars, decodeAvatarsV1, (it) => avatars(it.block, it.props));
+}
+
+/** The label of the `tile@1` that holds block id, at any depth, or "". A block label that repeats it is left out, as in the SPA. */
+function tileTitle(view: ViewContext, id: string): string {
+  for (const a of view.index.ancestors(id)) {
+    const m = view.index.markup.get(a);
+    if (m && canonical(m.kind) === T.tile) return nameOf(m);
+  }
+  return "";
+}
+
+/** Fields as text for screen readers. */
+function hiddenFields(fields: Field[]): TemplateResult | typeof nothing {
+  return fields.length
+    ? html`<dl class="hy-visually-hidden">${fields.map((f) => html`<dt>${f.label}</dt><dd>${f.value}</dd>`)}</dl>`
+    : nothing;
+}
+
+/** A `metric@1`: the value large, the unit after it and the delta beside it, all as the server formatted them. */
+function metric(view: ViewContext, block: Block, p: MetricV1): TemplateResult {
+  const label = nameOf(block);
+  return html`<div class="hy-metric hy-tone--${p.tone}" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
+    ${label !== tileTitle(view, block.id) ? html`<div class="hy-metric-label">${label}</div>` : nothing}
+    <div class="hy-metric-line">
+      <span class="hy-metric-value">${p.value}</span>
+      ${p.unit ? html`<span class="hy-metric-unit">${p.unit}</span>` : nothing}
+      ${p.delta ? html`<span class="hy-metric-delta">${p.delta}</span>` : nothing}
+    </div>
+    ${actionBar(view, view.resolver.blockActions(block.id), { subject: block.id }, true)}
+  </div>`;
+}
+
+const W = 480;
+const H = 200;
+const L = 36;
+const B = 24;
+const PLOT_W = W - L - 8;
+const PLOT_H = H - B - 8;
+const R = 80;
+
+const short = (x: string): string => (x.length > 10 ? x.slice(0, 9) + "…" : x);
+
+/**
+ * A `chart@1` drawn as SVG (vocabulary 11.3): grouped bars, stacked bars,
+ * lines or a pie of the first series; one series as bars is a bar list.
+ * Series and points keep their order; the client never sorts, sums across
+ * x or fills gaps. At most 32 series of 1000 points (vocabulary 13). The
+ * fields are the same data as text, for screen readers. Colours come from
+ * the closed palette of `chart.ts`.
+ */
+function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
+  const label = nameOf(block);
+  const series = capSeries(p.series);
+  const xs = categories(series);
+  let m = 0;
+  if (p.kind === "stacked") {
+    for (const x of xs) m = Math.max(m, series.reduce((s, ser) => s + Math.max(0, valueAt(ser, x) ?? 0), 0));
+  } else for (const s of series) for (const pt of s.points) if (Number.isFinite(pt.y)) m = Math.max(m, pt.y);
+  const yMax = niceMax(m);
+  const ticks: number[] = [];
+  for (let v = 0; v <= yMax.max + 1e-9; v += yMax.step) ticks.push(v);
+  const y = (v: number): number => 8 + PLOT_H - (Math.max(0, v) / yMax.max) * PLOT_H;
+  const band = PLOT_W / Math.max(1, xs.length);
+  const bx = (i: number): number => L + i * band;
+
+  const barList = p.kind === "bar" && series.length === 1;
+  const pie = (): { d: string; fill: string; label: string; v: number }[] => {
+    const s = series[0];
+    if (!s) return [];
+    const pts = s.points.filter((pt) => pt.y > 0 && Number.isFinite(pt.y));
+    const total = pts.reduce((a, pt) => a + pt.y, 0);
+    let a = 0;
+    return pts.map((pt, i) => {
+      const a0 = a;
+      a += (pt.y / total) * Math.PI * 2;
+      return { d: slicePath(R, a0, a), fill: colorOf("neutral", i), label: pt.x, v: pt.y };
+    });
+  };
+  const slices = p.kind === "pie" ? pie() : [];
+  const legend =
+    p.kind === "pie"
+      ? slices.map((s) => ({ label: `${s.label} (${s.v})`, color: s.fill }))
+      : series.map((s, i) => ({ label: s.label, color: colorOf(s.tone, i) }));
+
+  const bars = (): SVGTemplateResult[] => {
+    const out: SVGTemplateResult[] = [];
+    const rect = (x: number, top: number, w: number, h: number, fill: string, title: string): SVGTemplateResult =>
+      svg`<rect class="hy-chart-bar" x=${x} y=${top} width=${w} height=${Math.max(0, h)} fill=${fill} rx="2"><title>${title}</title></rect>`;
+    xs.forEach((x, i) => {
+      if (p.kind === "stacked") {
+        let acc = 0;
+        series.forEach((s, si) => {
+          const v = Math.max(0, valueAt(s, x) ?? 0);
+          if (!v) return;
+          out.push(rect(bx(i) + band * 0.2, y(acc + v), band * 0.6, y(acc) - y(acc + v), colorOf(s.tone, si), `${s.label}, ${x}: ${v}`));
+          acc += v;
+        });
+      } else {
+        const w = (band * 0.7) / Math.max(1, series.length);
+        series.forEach((s, si) => {
+          const v = valueAt(s, x);
+          if (v === null) return;
+          out.push(rect(bx(i) + band * 0.15 + si * w, y(v), Math.max(1, w - 1), y(0) - y(v), colorOf(s.tone, si), `${s.label}, ${x}: ${v}`));
+        });
+      }
+    });
+    return out;
+  };
+
+  const lines = (): SVGTemplateResult[] =>
+    series.map((s, si) => {
+      const color = colorOf(s.tone, si);
+      const pts = s.points
+        .map((pt) => ({ i: xs.indexOf(pt.x), v: pt.y, x: pt.x }))
+        .filter((q) => q.i >= 0 && Number.isFinite(q.v))
+        .map((q) => ({ cx: bx(q.i) + band / 2, cy: y(q.v), v: q.v, x: q.x }));
+      const d = pts.map((q, i) => `${i ? "L" : "M"} ${q.cx} ${q.cy}`).join(" ");
+      return svg`<g>
+        <path d=${d} fill="none" stroke=${color} stroke-width="2"></path>
+        ${pts.map((q) => svg`<circle cx=${q.cx} cy=${q.cy} r="3" fill=${color}><title>${s.label}, ${q.x}: ${q.v}</title></circle>`)}
+      </g>`;
+    });
+
+  const listRows = (): TemplateResult[] => {
+    const s = series[0]!;
+    const max = Math.max(0, ...s.points.map((pt) => (Number.isFinite(pt.y) ? pt.y : 0)));
+    const color = colorOf(s.tone, 0);
+    return s.points.map((pt) => {
+      const pct = max > 0 && Number.isFinite(pt.y) ? Math.max(0, (pt.y / max) * 100) : 0;
+      return html`<li class="hy-bar-row">
+        <span class="hy-bar-label">${pt.x}</span><span class="hy-bar-track" aria-hidden="true"><span class="hy-bar-fill" style=${`width: ${pct}%; background: ${color}`}></span></span><span class="hy-bar-value">${pt.y}</span>
+      </li>`;
+    });
+  };
+
+  let body: TemplateResult;
+  if (barList) {
+    body = html`<ul class="hy-bar-list" aria-label=${label}>${listRows()}</ul>`;
+  } else if (p.kind === "pie") {
+    body = html`<svg class="hy-chart-svg hy-chart-pie" viewBox=${`0 0 ${2 * R} ${2 * R}`} role="img" aria-label=${label}>
+      ${slices.map((s) => svg`<path d=${s.d} fill=${s.fill} stroke="var(--rl-color-bg)" stroke-width="1"><title>${s.label}: ${s.v}</title></path>`)}
+    </svg>`;
+  } else {
+    body = html`<svg class="hy-chart-svg" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${label}>
+      <g class="hy-chart-grid">
+        ${ticks.map(
+          (t) => svg`<line x1=${L} x2=${W - 8} y1=${y(t)} y2=${y(t)}></line>
+            <text x=${L - 4} y=${y(t) + 3} text-anchor="end">${Number(t.toFixed(2))}</text>`,
+        )}
+        ${p.unit ? svg`<text x="2" y="10" class="hy-chart-unit">${p.unit}</text>` : nothing}
+      </g>
+      <g class="hy-chart-x">
+        ${xs.map((x, i) => svg`<text x=${bx(i) + band / 2} y=${H - 8} text-anchor="middle">${short(x)}</text>`)}
+      </g>
+      ${p.kind === "line" ? lines() : bars()}
+    </svg>`;
+  }
+  return html`<figure class="hy-chart" tabindex="0" data-hy-block=${block.id} data-kind=${p.kind} @focus=${() => view.select(block.id)}>
+    ${label !== tileTitle(view, block.id) ? html`<figcaption class="hy-chart-label">${label}</figcaption>` : nothing}
+    ${body}
+    ${!barList && (legend.length > 1 || p.kind === "pie")
+      ? html`<ul class="hy-chart-legend">
+          ${legend.map((l) => html`<li><span class="hy-chart-swatch" style=${`background: ${l.color}`}></span>${l.label}</li>`)}
+        </ul>`
+      : nothing}
+    ${hiddenFields(p.fields)}
+  </figure>`;
+}
+
+/**
+ * A `diff@1`: the server's hunks in order, inserts underlined and deletes
+ * struck through. Markdown shows as source. At most 2000 hunks; a cut diff
+ * says it is incomplete (vocabulary 13).
+ */
+function diff(view: ViewContext, block: Block, p: DiffV1): TemplateResult {
+  const hunks = p.hunks.slice(0, LIMITS.hunks);
+  const cut = p.hunks.length > LIMITS.hunks;
+  return html`<figure class="hy-diff" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
+    <figcaption class="hy-diff-label">${nameOf(block)}</figcaption>
+    <div class="hy-diff-body ${p.format === "markdown" ? "hy-diff-body--source" : ""}">${hunks.map((h) =>
+      h.op === "insert"
+        ? html`<ins class="hy-diff-ins">${h.text}</ins>`
+        : h.op === "delete"
+          ? html`<del class="hy-diff-del">${h.text}</del>`
+          : html`<span>${h.text}</span>`,
+    )}</div>
+    ${cut ? html`<p class="hy-diff-cut" role="note">This change is incomplete: only the first ${LIMITS.hunks} parts are shown.</p>` : nothing}
+  </figure>`;
+}
+
+/**
+ * A `log@1`: job output in a fixed-width face, a note for dropped lines, a
+ * running mark, and the view kept at the end when the user was there. At
+ * most 1000 lines, cleaned of control characters (vocabulary 11.6, 13).
+ */
+function log(view: ViewContext, block: Block, p: LogV1): TemplateResult {
+  const lines = p.lines.slice(0, LIMITS.lines).map(cleanLine);
+  const content = html`${p.dropped > 0 ? html`<span class="hy-log-dropped">${p.dropped} earlier lines not shown\n</span>` : nothing}${lines.map((l) => `${l}\n`)}`;
+  return html`<figure class="hy-log hy-tone--${p.tone}" data-hy-block=${block.id} tabindex="0" @focus=${() => view.select(block.id)}>
+    <figcaption class="hy-log-head">
+      <span class="hy-log-label">${nameOf(block)}</span>
+      ${p.done
+        ? html`<span class="hy-log-done">Finished</span>`
+        : html`<span class="hy-log-running" role="status"><span class="hy-spinner" aria-hidden="true"></span>Running</span>`}
+    </figcaption>
+    <hyc-follow .kind=${"log"} .content=${content}></hyc-follow>
+  </figure>`;
+}
+
+const FW = 640;
+const FH = 280;
+const NW = 12;
+
+/**
+ * A `flow@1` drawn as a sankey (vocabulary 11.6). Selecting a node selects
+ * the block with that id, when the page has one (vocabulary 14). The
+ * fields hold the same data as text.
+ */
+function flow(view: ViewContext, block: Block, p: FlowV1): TemplateResult {
+  const layout = sankey(p.nodes, p.edges, FW - 160, FH, NW);
+  const byId = new Map(p.nodes.map((n) => [n.id, n]));
+  const label = (id: string): string => byId.get(id)?.label ?? id;
+  const blocks = view.index.blocks;
+  const pick = (id: string): void => {
+    if (!blocks.has(id)) return;
+    view.select(id);
+    const esc = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(id) : id.replace(/["\\]/g, "\\$&");
+    document.querySelector<HTMLElement>(`[data-hy-block="${esc}"]`)?.focus();
+  };
+  // A node `color` (vocabulary 2) paints it with that palette colour; otherwise the tone or the series palette.
+  const fill = (id: string, tone: string, i: number): string => {
+    const c = sentColor(byId.get(id));
+    return c ? `var(--hy-color-${tagOf(c)})` : colorOf(tone, i);
+  };
+  const band = (e: { x0: number; y0: number; x1: number; y1: number }): string => {
+    const m = (e.x0 + e.x1) / 2;
+    return `M ${e.x0} ${e.y0} C ${m} ${e.y0}, ${m} ${e.y1}, ${e.x1} ${e.y1}`;
+  };
+  return html`<figure class="hy-flow" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
+    <figcaption class="hy-chart-label">${nameOf(block)}</figcaption>
+    <svg class="hy-chart-svg" viewBox=${`-4 -4 ${FW + 8} ${FH + 8}`} role="img" aria-label=${nameOf(block)}>
+      <g transform="translate(80 0)">
+        ${layout.edges.map(
+          (e) => svg`<path class="hy-flow-edge" d=${band(e)} stroke-width=${e.w} fill="none"><title>${label(e.from)} → ${label(e.to)}: ${e.value}</title></path>`,
+        )}
+        ${layout.nodes.map((n, i) => {
+          const link = blocks.has(n.id);
+          const cls = ["hy-flow-node", link ? "hy-flow-node--link" : "", view.selected === n.id ? "hy-selected" : ""].filter(Boolean).join(" ");
+          return svg`<g class=${cls} data-node=${n.id} tabindex=${link ? "0" : nothing} role=${link ? "button" : nothing}
+            @click=${() => pick(n.id)} @keydown=${(e: KeyboardEvent) => e.key === "Enter" && pick(n.id)}>
+            <rect x=${n.x} y=${n.y} width=${NW} height=${n.h} fill=${fill(n.id, n.tone, i)} rx="2"><title>${n.label}</title></rect>
+            <text x=${n.col === 0 ? n.x - 4 : n.x + NW + 4} y=${n.y + n.h / 2 + 4} text-anchor=${n.col === 0 ? "end" : "start"} class="hy-flow-label">${n.label}</text>
+          </g>`;
+        })}
+      </g>
+    </svg>
+    ${hiddenFields(p.fields)}
+  </figure>`;
+}
+
+/** A hue from a name, so a person keeps one colour. */
+export function hue(s: string): number {
+  return [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+}
+
+/**
+ * An `avatars@1`: initials of the people present; name and detail on hover
+ * or focus; agents marked. At most 50 people count (vocabulary 13); the
+ * first six show, then a count of the rest.
+ */
+function avatars(block: Block, p: AvatarsV1, max = AVATARS_SHOWN): TemplateResult {
+  const people = p.people.slice(0, LIMITS.people);
+  const shown = people.slice(0, max);
+  const rest = people.length - shown.length;
+  return html`<div class="hy-avatars" role="group" aria-label=${nameOf(block)} data-hy-block=${block.id}>
+    <span class="hy-visually-hidden">${nameOf(block)}</span>
+    ${shown.map((x) => {
+      const parts = [x.name, x.detail, x.agent ? "automated" : ""].filter(Boolean);
+      return html`<span class="hy-avatar ${x.agent ? "hy-avatar--agent" : ""}" style=${`--hy-avatar-hue: ${hue(x.name)}`} tabindex="0"
+        title=${parts.join(" · ")} aria-label=${parts.join(", ")}>${initials(x.name)}</span>`;
+    })}
+    ${rest > 0 ? html`<span class="hy-avatar hy-avatar--more" aria-label=${`${rest} more`}>+${rest}</span>` : nothing}
+  </div>`;
+}

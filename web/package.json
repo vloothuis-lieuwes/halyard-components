@@ -1,7 +1,7 @@
 {
   "name": "@sourcehaven/halyard-components",
-  "version": "0.1.2",
-  "description": "Vue 3 components for the halyard-components vocabulary of the Halyard server-driven UI protocol.",
+  "version": "0.2.0",
+  "description": "Lit renderers for the halyard-components vocabulary of the Halyard server-driven UI protocol, for the web client in @sourcehaven/halyard/lit.",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -18,28 +18,26 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./dist/halyard-components.js"
   ],
   "scripts": {
-    "build": "vite build && vue-tsc -p tsconfig.build.json",
-    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "demo": "vite --config demo/vite.config.ts"
   },
   "peerDependencies": {
-    "@sourcehaven/halyard": "^0.1.1",
-    "vue": "^3.5.0"
+    "@sourcehaven/halyard": "^0.2.0",
+    "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#976cab74419e0388b11b8272f4ca3bf19d3ceac3",
+    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#88aa004c27e35cec3e392bdfbb85905372ba1087",
     "@types/node": "^26.6.11",
-    "@vitejs/plugin-vue": "^6.1.1",
-    "@vue/test-utils": "^2.6.0",
-    "jsdom": "^31.0.1",
-    "typescript": "~6.0.3",
+    "happy-dom": "^21.0.4",
+    "lit": "^3.3.3",
+    "typescript": "^7.0.2",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2",
-    "vue": "^3.5.47",
-    "vue-tsc": "^3.3.14"
+    "vitest": "^5.1.2"
   }
 }

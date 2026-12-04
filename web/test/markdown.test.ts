@@ -1,8 +1,38 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import { h } from "vue";
-import { appKey, sameOriginPath, standaloneServices } from "../src/app";
-import { MarkdownView, MAX_SOURCE, parseMarkdown, safeHref } from "../src/markdown";
+import { render } from "lit";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { markdown, MAX_SOURCE, parseInline, parseMarkdown, safeHref, type MarkdownHost } from "../src/markdown";
+import { sameOriginPath } from "../src/paths";
+import { fixturePage } from "./fixtures";
+import { FakeServer, mount, settle } from "./harness";
+
+const realConfirm = window.confirm;
+
+/** Stubs window.confirm, which happy-dom lacks, with a fixed answer. */
+function stubConfirm(answer: boolean) {
+  const fn = vi.fn((_msg?: string) => answer);
+  window.confirm = fn;
+  return fn;
+}
+
+afterEach(() => {
+  window.confirm = realConfirm;
+  document.body.innerHTML = "";
+  history.replaceState(null, "", "/");
+  vi.restoreAllMocks();
+});
+
+/** A Markdown host: hash links, no images, opened paths recorded. */
+function host(over: Partial<MarkdownHost> = {}): MarkdownHost & { opened: string[] } {
+  const opened: string[] = [];
+  return { opened, href: (p) => `#${p}`, open: (p) => opened.push(p), asset: () => null, ...over };
+}
+
+function draw(src: string, h: MarkdownHost = host()): HTMLElement {
+  const el = document.createElement("div");
+  document.body.append(el);
+  render(markdown(h, src), el);
+  return el;
+}
 
 describe("markdown", () => {
   it("parses headings, lists, code and inline marks", () => {
@@ -23,48 +53,52 @@ describe("markdown", () => {
     ]);
   });
 
-  it("never renders raw HTML or unsafe links", () => {
-    const src = '<img src=x onerror="alert(1)"> [click](javascript:alert(1)) [ok](https://example.test) <script>x</script>';
-    const w = mount({ render: () => h(MarkdownView, { source: src }) });
-    expect(w.find("img").exists()).toBe(false);
-    expect(w.find("script").exists()).toBe(false);
-    expect(w.text()).toContain("<img src=x");
-    const links = w.findAll("a");
-    expect(links).toHaveLength(1);
-    expect(links[0]!.attributes("href")).toBeUndefined();
-    expect(links[0]!.attributes("data-href")).toBe("https://example.test");
+  it("parses tables and strike-through", () => {
+    expect(parseMarkdown("| a | b |\n|---|---|\n| 1 | 2 |")[0]).toMatchObject({ t: "table" });
+    expect(parseMarkdown("~~x~~")[0]).toMatchObject({ t: "p", children: [{ t: "del" }] });
   });
 
-  it("opens an external link only after the confirm, also from the keyboard", async () => {
-    const asked: string[] = [];
-    const opened: string[] = [];
-    const orig = window.open;
-    window.open = ((u: string) => (opened.push(u), null)) as typeof window.open;
-    try {
-      const app = { ...standaloneServices(), confirmExternal: (u: string) => (asked.push(u), false) };
-      const w = mount({ render: () => h(MarkdownView, { source: "[x](https://a.test/p)" }) }, { global: { provide: { [appKey as symbol]: app } } });
-      const a = w.find("a");
-      expect(a.attributes("href")).toBeUndefined();
-      await a.trigger("click");
-      await a.trigger("keydown", { key: "Enter" });
-      expect(asked).toEqual(["https://a.test/p", "https://a.test/p"]);
-      expect(opened).toEqual([]);
-    } finally {
-      window.open = orig;
-    }
+  it("never renders raw HTML or unsafe links", () => {
+    const src = '<img src=x onerror="alert(1)"> [click](javascript:alert(1)) [ok](https://example.test) <script>x</script>';
+    const el = draw(src);
+    expect(el.querySelector("img")).toBeNull();
+    expect(el.querySelector("script")).toBeNull();
+    expect(el.textContent).toContain("<img src=x");
+    const links = el.querySelectorAll("a");
+    expect(links).toHaveLength(1);
+    expect(links[0]!.getAttribute("href")).toBeNull();
+    expect(links[0]!.getAttribute("data-href")).toBe("https://example.test");
+  });
+
+  it("opens an external link only after the confirm, also from the keyboard", () => {
+    const asked = stubConfirm(false);
+    const opened = vi.spyOn(window, "open").mockImplementation(() => null);
+    const a = draw("[x](https://a.test/p)").querySelector("a")!;
+    expect(a.getAttribute("href")).toBeNull();
+    a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    a.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    expect(asked).toHaveBeenCalledTimes(2);
+    expect(String(asked.mock.calls[0]![0])).toContain("https://a.test/p");
+    expect(opened).not.toHaveBeenCalled();
+  });
+
+  it("opens a confirmed external link without opener or referrer", () => {
+    stubConfirm(true);
+    const opened = vi.spyOn(window, "open").mockImplementation(() => null);
+    draw("[x](https://a.test/p)").querySelector("a")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(opened).toHaveBeenCalledWith("https://a.test/p", "_blank", "noopener,noreferrer");
   });
 
   it("rejects targets with control, format or line-separator characters", () => {
-    for (const bad of ["https://a.test/\u0001x", "https://a.test/\u0085x", "https://a.test/\u202Efdp.exe", "https://a.test/\u2028x", "/e/\u202E1", "/\\evil.test", "/a\tb"]) {
+    for (const bad of ["https://a.test/\u0001x", "https://a.test/\u0085x", "https://a.test/‮fdp.exe", "https://a.test/ x", "/e/‮1", "/\\evil.test", "/a\tb"]) {
       expect(safeHref(bad), JSON.stringify(bad)).toBe(false);
     }
   });
 
   it("draws a path link that leaves the origin as text", () => {
-    const app = { ...standaloneServices(), href: (p: string) => sameOriginPath(p, "https://app.test") ?? undefined };
-    const w = mount({ render: () => h(MarkdownView, { source: "[x](/%5Cevil.test) [y](/ok)" }) }, { global: { provide: { [appKey as symbol]: app } } });
-    expect(w.findAll("a").map((a) => a.text())).toEqual(["y"]);
-    expect(w.text()).toContain("x");
+    const el = draw("[x](/%5Cevil.test) [y](/ok)", host({ href: (p) => sameOriginPath(p, "https://app.test") }));
+    expect([...el.querySelectorAll("a")].map((a) => a.textContent)).toEqual(["y"]);
+    expect(el.textContent).toContain("x");
   });
 
   it("parses the worst-case input in bounded time and cuts long sources", () => {
@@ -88,5 +122,46 @@ describe("markdown", () => {
     expect(safeHref("javascript:alert(1)")).toBe(false);
     expect(safeHref(" JAVASCRIPT:alert(1)")).toBe(false);
     expect(safeHref("data:text/html,x")).toBe(false);
+  });
+});
+
+describe("markdown rules on a page", () => {
+  it("navigates server paths, confirms external links and loads only server images", async () => {
+    const confirm = stubConfirm(false);
+    const win = vi.spyOn(window, "open").mockImplementation(() => null);
+    const page = fixturePage("item.json");
+    page.blocks.push({ id: "md", type: "text@1", label: "Notes", props: { text: "x", markdown: "[a](/e/1) [b](https://x.test/y) ![p](/f/p.png) ![q](https://t.test/q.png) [c](rel/path)" } });
+    const server = new FakeServer();
+    server.pages["/e/1"] = { halyard: "2.0", path: "/e/1", title: "E1", position: "p1", blocks: [] };
+    const { app } = await mount(page, server, {
+      asset: (p) => `/api${p}`,
+      setup: (a) => {
+        a.routing = "hash";
+      },
+    });
+    const md = app.querySelector('[data-hy-block="md"] .hy-markdown')!;
+    const links = [...md.querySelectorAll<HTMLElement>(".hy-md-link")];
+    const internal = links.find((l) => l.textContent === "a")!;
+    expect(internal.getAttribute("href")).toBe("#/e/1");
+    internal.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+    await settle(app);
+    expect(server.fetched).toContain("/e/1");
+    const ext = links.find((l) => l.textContent === "b")!;
+    ext.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(String(confirm.mock.calls[0]![0])).toContain("https://x.test/y");
+    expect(win).not.toHaveBeenCalled();
+    expect([...md.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/api/f/p.png"]);
+    expect(links.find((l) => l.textContent === "q")?.getAttribute("data-href")).toBe("https://t.test/q.png");
+    expect(md.textContent).toContain("c");
+    expect(links.some((l) => l.textContent === "c")).toBe(false);
+  });
+});
+
+describe("autolinks", () => {
+  it("follow the same target rules as other links", () => {
+    expect(parseInline("<https://good.example/path>")).toEqual([{ t: "link", href: "https://good.example/path", children: [{ t: "text", text: "https://good.example/path" }] }]);
+    for (const bad of ["<https://good.example/‮gpj.exe>", "<https://a.example/ x>"]) {
+      expect(parseInline(bad).some((n) => n.t === "link"), bad).toBe(false);
+    }
   });
 });

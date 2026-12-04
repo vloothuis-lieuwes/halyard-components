@@ -1,0 +1,167 @@
+import type { Action, Page } from "@sourcehaven/halyard";
+import type { HalyardAppElement } from "@sourcehaven/halyard/lit/app";
+import { afterEach, describe, expect, it } from "vitest";
+import { registerBoard } from "../src/board";
+import { fixturePage } from "./fixtures";
+import { FakeServer, mount, settle } from "./harness";
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+const show = (page: Page, server = new FakeServer()) => mount(page, server, { setup: (app) => registerBoard(app.renderers) });
+
+const lane = (app: HalyardAppElement, id: string): HTMLElement => app.querySelector<HTMLElement>(`[data-hy-lane="${id}"]`)!;
+const cardsIn = (app: HalyardAppElement, id: string): string[] =>
+  [...lane(app, id).querySelectorAll<HTMLElement>(".hy-lane-cards > .hy-card-slot [data-hy-block]")].map((c) => c.dataset["hyBlock"] ?? "");
+
+function fire(el: Element, type: string, init: { clientY?: number } = {}): void {
+  el.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), init));
+}
+
+describe("board@1", () => {
+  it("draws lanes, counts, tones and card capabilities", async () => {
+    const { app } = await show(fixturePage("board.json"));
+    expect(app.querySelector(".hy-lens--board .hy-board")).not.toBeNull();
+    expect(app.querySelectorAll(".hy-lane")).toHaveLength(3);
+    const ready = lane(app, "lane:ready");
+    expect(ready.querySelectorAll("[data-hy-block]")).toHaveLength(2);
+    expect(ready.querySelector(".hy-more")?.textContent?.trim()).toBe("+3 more");
+    expect(lane(app, "lane:done").classList).toContain("hy-tone--done");
+    const t1 = app.querySelector('[data-hy-block="T-1"]')!;
+    expect(t1.querySelector('[data-field="priority"] [data-action="priority"]')).not.toBeNull();
+    expect(app.querySelector('[data-hy-block="T-3"] [data-field="priority"] [data-action="priority"]')).toBeNull();
+    expect([...t1.querySelectorAll(".hy-badge")].map((b) => b.textContent?.trim())).toEqual(["bug", "m"]);
+  });
+
+  it("draws swimlanes", async () => {
+    const { app } = await show(fixturePage("board-swimlanes.json"));
+    expect(app.querySelectorAll(".hy-swim")).toHaveLength(3);
+    expect(app.querySelector('[data-hy-group="group:low"] [data-hy-lane="lane:low:doing"] [data-hy-block="T-2"]')).not.toBeNull();
+  });
+
+  it("wraps the whole lane, heading included, in its surface", async () => {
+    const { app } = await show(fixturePage("board.json"));
+    const box = app.querySelector('.hy-decor-box[data-hy-decor="surface@1"]')!;
+    expect([...box.classList]).toEqual(expect.arrayContaining(["hy-surface--well", "hy-surface--tone-danger", "hy-surface--inset-md"]));
+    expect(box.querySelector('[data-hy-lane="lane:doing"] .hy-mhead')).not.toBeNull();
+    expect(app.querySelectorAll(".hy-decor-box")).toHaveLength(1);
+  });
+
+  it("nests block decorations outermost first and drops unknown ones", async () => {
+    const page = fixturePage("board.json");
+    page.blocks[0] = {
+      ...page.blocks[0]!,
+      decor: [{ name: "shade@1", props: { tone: "done" } }, { name: "glitter@1" }, { name: "surface@1", props: { variant: "card", inset: "lg" } }],
+    };
+    const { app } = await show(page);
+    const inner = app.querySelector('[data-hy-decor="shade@1"] [data-hy-decor="surface@1"]')!;
+    expect([...inner.classList]).toEqual(expect.arrayContaining(["hy-surface--card", "hy-surface--inset-lg", "hy-surface--tone-neutral"]));
+    expect(inner.querySelector('[data-hy-block="T-1"]')).not.toBeNull();
+    expect(app.querySelectorAll(".hy-decor-box")).toHaveLength(3);
+    expect(app.textContent).not.toContain("glitter");
+  });
+
+  it("wraps a wall, shows lane summaries and opens a collapsed lane on request", async () => {
+    const { app } = await show(fixturePage("board-wall.json"));
+    expect(app.querySelector(".hy-board")!.classList).toContain("hy-board--wall");
+    const strip = app.querySelector<HTMLElement>(".hy-lane--collapsed")!;
+    expect(strip).not.toBeNull();
+    const id = strip.dataset["hyLane"]!;
+    expect(app.querySelector(".hy-lane-summary")).not.toBeNull();
+    strip.click();
+    await settle(app);
+    expect(app.querySelector(`section[data-hy-lane="${id}"]`)).not.toBeNull();
+    app.querySelector<HTMLElement>(`section[data-hy-lane="${id}"] .hy-lane-fold`)!.click();
+    await settle(app);
+    expect(app.querySelector(`button.hy-lane--collapsed[data-hy-lane="${id}"]`)).not.toBeNull();
+  });
+
+  it("draws coloured field values as tags", async () => {
+    const page = fixturePage("board.json");
+    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldColors: [{ field: "priority", color: "orange" }] };
+    const { app } = await show(page);
+    const tag = app.querySelector('[data-hy-block="T-1"] [data-field="priority"] .hy-tag')!;
+    expect(tag.classList).toContain("hy-tag--amber");
+    expect(tag.getAttribute("data-color")).toBe("orange");
+    expect(app.querySelector('[data-hy-block="T-2"] [data-field="priority"] .hy-tag')).toBeNull();
+  });
+
+  it("highlights only allowed lanes, ignores a drop elsewhere and moves on a drop onto an allowed lane", async () => {
+    const { app, server } = await show(fixturePage("board.json"));
+    expect(cardsIn(app, "lane:ready")).toEqual(["T-1", "T-2"]);
+    const slot = lane(app, "lane:ready").querySelector(".hy-card-slot")!;
+    expect(slot.getAttribute("draggable")).toBe("true");
+    fire(slot, "dragstart");
+    await settle(app);
+    expect(app.querySelector(".hy-board")!.classList).toContain("hy-dragging");
+    expect(lane(app, "lane:doing").classList).toContain("hy-drop-ok");
+    expect(lane(app, "lane:done").classList).toContain("hy-drop-ok");
+    expect(lane(app, "lane:ready").classList).toContain("hy-drop-no");
+    expect(lane(app, "lane:doing").getAttribute("aria-dropeffect")).toBe("move");
+
+    fire(lane(app, "lane:ready"), "drop");
+    await settle(app);
+    expect(server.submits).toHaveLength(0);
+    expect(app.querySelector(".hy-board")!.classList).not.toContain("hy-dragging");
+
+    fire(lane(app, "lane:ready").querySelector(".hy-card-slot")!, "dragstart");
+    await settle(app);
+    fire(lane(app, "lane:doing"), "dragover");
+    await settle(app);
+    expect(lane(app, "lane:doing").classList).toContain("hy-drop-over");
+    fire(lane(app, "lane:doing"), "drop");
+    await settle(app);
+    expect(server.submits).toHaveLength(1);
+    expect(server.submits[0]).toMatchObject({ action: "move", subject: "T-1", target: "lane:doing" });
+    expect(server.submits[0]!.values).toBeUndefined();
+  });
+
+  it("sends before when a card is dropped onto a place in a lane", async () => {
+    const page = fixturePage("board.json");
+    const move = page.actions!.find((a) => a.id === "move")!;
+    move.form = [{ name: "before", label: "Before", type: "text" }];
+    page.classes!["closed"] = { drop: ["lane:ready", "lane:done"] };
+    const { app, server } = await show(page);
+    fire(app.querySelector('[data-hy-block="T-3"]')!.closest(".hy-card-slot")!, "dragstart");
+    await settle(app);
+    const slots = lane(app, "lane:ready").querySelectorAll<HTMLElement>(".hy-card-slot");
+    slots[1]!.getBoundingClientRect = () => ({ top: 0, height: 100, bottom: 100, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON() {} });
+    fire(slots[1]!, "dragover", { clientY: 10 });
+    await settle(app);
+    expect(slots[1]!.classList).toContain("hy-drop-before");
+    fire(lane(app, "lane:ready"), "drop");
+    await settle(app);
+    expect(server.submits[0]).toMatchObject({ action: "move", subject: "T-3", target: "lane:ready", values: { before: "T-2" } });
+  });
+
+  it("drops at the end of a lane with an empty before", async () => {
+    const page = fixturePage("board.json");
+    page.actions!.find((a) => a.id === "move")!.form = [{ name: "before", label: "Before", type: "text" }];
+    const { app, server } = await show(page);
+    fire(lane(app, "lane:ready").querySelector(".hy-card-slot")!, "dragstart");
+    await settle(app);
+    fire(lane(app, "lane:done"), "dragover");
+    fire(lane(app, "lane:done"), "drop");
+    await settle(app);
+    expect(server.submits[0]).toMatchObject({ subject: "T-1", target: "lane:done", values: { before: "" } });
+  });
+
+  it("offers checkboxes when bulk actions exist", async () => {
+    const page = fixturePage("board.json");
+    page.actions = [...(page.actions ?? []), { id: "close", label: "Close", scope: { level: "block" }, submit: true, many: true } as Action];
+    page.classes!["open"]!.actions = ["close"];
+    page.classes!["closed"]!.actions = ["close"];
+    const { app, server } = await show(page);
+    const boxes = app.querySelectorAll<HTMLInputElement>(".hy-choose input");
+    expect(boxes).toHaveLength(3);
+    boxes[0]!.checked = true;
+    boxes[0]!.dispatchEvent(new Event("change"));
+    await settle(app);
+    expect(app.querySelector('[data-hy-block="T-1"]')!.closest(".hy-card-slot")!.classList).toContain("hy-chosen");
+    const bulk = [...app.querySelectorAll<HTMLButtonElement>(".hy-bulk button")].find((b) => b.textContent?.trim() === "Close")!;
+    bulk.click();
+    await settle(app);
+    expect(server.submits[0]).toMatchObject({ action: "close", subjects: ["T-1"] });
+  });
+});

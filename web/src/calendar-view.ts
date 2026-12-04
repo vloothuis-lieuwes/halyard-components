@@ -1,0 +1,321 @@
+import { canonical, nameOf, type Action, type Block } from "@sourcehaven/halyard";
+import { plainClick, type Renderers } from "@sourcehaven/halyard/lit";
+import { html, LitElement, nothing, type TemplateResult } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
+import { styleMap } from "lit/directives/style-map.js";
+import { addDays, anchorOf, covers, dayOf, daysBetween, parseDay, periodLabel, shiftIso, stepAnchor, timeLabel, toEvent, viewDays, type CalEvent, type Day } from "./calendar";
+import { claimedActions, isPeriodForm, isSamePageNav } from "./claims";
+import { colorClass } from "./format";
+import { fieldValue, icon, lensFrame } from "./ui";
+import { firstNavigation, gestureOf, viewOf, type ViewContext } from "./view";
+import { actionDrag, blockProps, CHECK_OK, checkLens, decodeCalendarV1, T } from "./vocab";
+
+/** Height in pixels of one hour in week and day view. */
+const HOUR = 44;
+/** Events a month cell shows before "+N more". */
+const LIMIT = 3;
+const hours = Array.from({ length: 24 }, (_, i) => i);
+
+interface Item {
+  block: Block;
+  ev: CalEvent;
+}
+
+/** The bars of a page as calendar events, in the user's time zone. */
+function itemsOf(blocks: readonly Block[]): Item[] {
+  return blocks
+    .filter((b) => canonical(b.type) === T.bar)
+    .flatMap((b) => {
+      const s = blockProps(b).span;
+      const ev = s ? toEvent(b.id, s.start, s.end) : null;
+      return ev ? [{ block: b, ev }] : [];
+    });
+}
+
+const dragAction = (view: ViewContext, b: Block): Action | undefined =>
+  view.resolver.blockActions(b.id).find((a) => gestureOf(a) === "drag" && actionDrag(a)?.mode === "move");
+
+/* Fields of an event card: those with a colour are tags; the rest are lines, except dates, which the grid already shows. */
+const tags = (b: Block) => {
+  const p = blockProps(b);
+  return p.fields.filter((f) => f.value && f.field && p.colors[f.field]);
+};
+const lines = (b: Block) => {
+  const p = blockProps(b);
+  return p.fields.filter((f) => f.value && !(f.field && p.colors[f.field]) && !/^\d{4}-\d{2}-\d{2}/.test(f.value)).slice(0, 2);
+};
+
+const dayNum = (d: Day): number => parseDay(d)!.getDate();
+
+/**
+ * The state of one calendar screen: the month cells opened past "+N more",
+ * and the event being dragged with the cell under it. Light DOM, so the
+ * stylesheet applies; the lens hands it the view on every draw.
+ */
+export class HycCalendar extends LitElement {
+  static override properties = { view: { attribute: false } };
+  declare view: ViewContext;
+  expanded = new Set<Day>();
+  dragging: { id: string; grab: Day; offsetMin: number } | null = null;
+  over = "";
+  private scroller: HTMLElement | null = null;
+
+  protected override createRenderRoot(): HTMLElement {
+    return this;
+  }
+
+  /** In week and day view, scroll the hours to the morning once per grid. */
+  protected override updated(): void {
+    const el = this.querySelector<HTMLElement>(".hy-cal-scroll");
+    if (el && el !== this.scroller) el.scrollTop = 7 * HOUR;
+    this.scroller = el;
+  }
+
+  private dragStart(e: DragEvent, x: Item, d: Day, timed: boolean): void {
+    if (!dragAction(this.view, x.block)) return;
+    let offsetMin = 0;
+    if (timed && !x.ev.allDay && e.currentTarget instanceof HTMLElement) {
+      const r = e.currentTarget.getBoundingClientRect();
+      offsetMin = (((e.clientY ?? 0) - r.top) / HOUR) * 60 || 0;
+    }
+    this.dragging = { id: x.block.id, grab: d, offsetMin };
+    e.dataTransfer?.setData("text/plain", x.block.id);
+    if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+  }
+
+  private dragEnd(): void {
+    this.dragging = null;
+    if (this.over) {
+      this.over = "";
+      this.requestUpdate();
+    }
+  }
+
+  private dragOver(e: DragEvent, key: string): void {
+    if (!this.dragging) return;
+    e.preventDefault();
+    if (this.over !== key) {
+      this.over = key;
+      this.requestUpdate();
+    }
+  }
+
+  /** Drops the dragged event on day d, at minutes past midnight in the time grid; fills start and end. */
+  private dropOn(e: DragEvent, d: Day, minutes?: number): void {
+    const g = this.dragging;
+    this.dragging = null;
+    this.over = "";
+    this.requestUpdate();
+    if (!g) return;
+    e.preventDefault();
+    const x = itemsOf(this.view.page.blocks).find((i) => i.block.id === g.id);
+    const a = x && dragAction(this.view, x.block);
+    const s = x && blockProps(x.block).span;
+    if (!x || !a || !s) return;
+    const dd = daysBetween(g.grab, d);
+    let ms = 0;
+    if (minutes !== undefined && Number.isFinite(minutes) && !x.ev.allDay) {
+      const startLocal = new Date(x.ev.start);
+      const was = startLocal.getHours() * 60 + startLocal.getMinutes();
+      const target = Math.round((minutes - g.offsetMin) / 15) * 15;
+      ms = (target - was) * 60_000;
+    }
+    if (dd === 0 && ms === 0) return;
+    this.view.run(a, { subject: x.block.id, values: { start: shiftIso(s.start, dd, ms), end: shiftIso(s.end, dd, ms) } });
+  }
+
+  protected override render(): TemplateResult | typeof nothing {
+    const view = this.view;
+    if (!view) return nothing;
+    const props = decodeCalendarV1(view.page.props ?? {}).value;
+    const mode = props.view || "month";
+    const today = dayOf(new Date());
+    const anchor: Day = parseDay(props.anchor) ? props.anchor : today;
+    const days = viewDays(mode, anchor);
+    const label = periodLabel(mode, anchor);
+    const actions = view.resolver.pageActions();
+    const period = actions.find(isPeriodForm);
+    const navs = actions.filter((a) => isSamePageNav(a, view.page));
+    const prev = navs.find((a) => anchorOf(a.to!) && anchorOf(a.to!) < anchor) ?? null;
+    const next = navs.find((a) => anchorOf(a.to!) > anchor) ?? null;
+    const views = period?.form?.find((i) => i.name === "view")?.choices ?? [];
+    const items = itemsOf(view.page.blocks);
+    const selected = view.selected;
+
+    /* The period form opens its query path in place of this screen. */
+    const go = (viewName: string, a: Day): void => {
+      if (!period) return;
+      const q = view.resolver.query(period, "", undefined, { view: viewName, anchor: a });
+      if (q.ok) view.open(q.path, "replace");
+    };
+    const step = (dir: number): void => {
+      const a = dir < 0 ? prev : next;
+      if (a) view.run(a);
+      else go(mode, stepAnchor(mode, anchor, dir));
+    };
+    const onDay = (d: Day, allDay?: boolean): Item[] =>
+      items
+        .filter((x) => covers(x.ev, d) && (allDay === undefined || x.ev.allDay === allDay))
+        .sort((a, b) => Number(b.ev.allDay) - Number(a.ev.allDay) || a.ev.start - b.ev.start);
+    const nav = (b: Block): Action | undefined => firstNavigation(view.resolver.blockActions(b.id).filter((a) => a.scope.level === "block"));
+    const href = (b: Block): string | undefined => {
+      const a = nav(b);
+      const to = a ? view.resolver.fill(a, b.id) : null;
+      return (to && view.href(to)) || undefined;
+    };
+    const open = (e: MouseEvent, b: Block): void => {
+      view.select(b.id);
+      const a = nav(b);
+      if (!a || !plainClick(e)) return;
+      e.preventDefault();
+      view.run(a, { subject: b.id });
+    };
+    const inMonth = (d: Day): boolean => mode !== "month" || d.slice(0, 7) === anchor.slice(0, 7);
+    const continues = (x: Item, d: Day): boolean => x.ev.allDay && x.ev.first < d && addDays(d, 0) !== x.ev.first;
+    const evClass = (x: Item, extra: string[] = []): string => {
+      const p = blockProps(x.block);
+      return ["hy-cal-event", ...extra, `hy-tone--${p.tone}`, colorClass(p.color)].filter(Boolean).join(" ");
+    };
+    const draggable = (b: Block): string => (dragAction(view, b) ? "true" : "false");
+
+    const monthEvent = (x: Item, d: Day): TemplateResult => {
+      const p = blockProps(x.block);
+      const t = tags(x.block);
+      return html`<a href=${ifDefined(href(x.block))}
+        class=${evClass(x, [!x.ev.allDay ? "hy-cal-event--timed" : "", continues(x, d) ? "hy-cal-event--cont" : "", selected === x.block.id ? "hy-selected" : ""])}
+        data-hy-block=${x.block.id} draggable=${draggable(x.block)} tabindex="0"
+        @click=${(e: MouseEvent) => open(e, x.block)} @focus=${() => view.select(x.block.id)}
+        @dragstart=${(e: DragEvent) => this.dragStart(e, x, d, false)} @dragend=${() => this.dragEnd()}>
+        <span class="hy-cal-event-line">
+          ${!x.ev.allDay ? html`<span class="hy-cal-time">${timeLabel(x.ev.start)}</span>` : nothing}
+          <span class="hy-cal-event-label">${nameOf(x.block)}</span>
+        </span>
+        ${t.length ? html`<span class="hy-cal-event-tags">${t.map((f) => fieldValue(f.value, p.colors[f.field!]))}</span>` : nothing}
+        ${lines(x.block).map((f) => html`<span class="hy-cal-event-field"><span class="hy-cal-event-field-label">${f.label}:</span> ${f.value}</span>`)}
+      </a>`;
+    };
+
+    const month = (): TemplateResult => {
+      const weekNames = viewDays("week", anchor).map((d) => parseDay(d)!.toLocaleDateString(undefined, { weekday: "short" }));
+      return html`<div class="hy-cal-month" role="grid" aria-label=${label}>
+        <div class="hy-cal-weekdays" role="row">${weekNames.map((n) => html`<span role="columnheader">${n}</span>`)}</div>
+        <div class="hy-cal-cells">
+          ${days.map((d) => {
+            const evs = onDay(d);
+            const open = this.expanded.has(d);
+            const cls = ["hy-cal-cell", !inMonth(d) ? "hy-cal-out" : "", d === today ? "hy-cal-today" : "", this.over === d ? "hy-drop-over" : ""];
+            return html`<div role="gridcell" class=${cls.filter(Boolean).join(" ")} data-day=${d}
+              @dragover=${(e: DragEvent) => this.dragOver(e, d)} @dragenter=${(e: DragEvent) => this.dragOver(e, d)} @drop=${(e: DragEvent) => this.dropOn(e, d)}>
+              <span class="hy-cal-daynum">${dayNum(d)}</span>
+              ${evs.map((x, i) => (i < LIMIT || open ? monthEvent(x, d) : nothing))}
+              ${evs.length > LIMIT && !open
+                ? html`<button type="button" class="hy-cal-more" @click=${() => ((this.expanded = new Set([...this.expanded, d])), this.requestUpdate())}>+${evs.length - LIMIT} more</button>`
+                : nothing}
+            </div>`;
+          })}
+        </div>
+      </div>`;
+    };
+
+    const week = (): TemplateResult => html`<div class="hy-cal-week" style=${styleMap({ "--hy-cal-days": String(days.length) })}>
+      <div class="hy-cal-week-head">
+        <span class="hy-cal-gutter"></span>
+        ${days.map((d) => html`<span class="hy-cal-colhead ${d === today ? "hy-cal-today" : ""}">${parseDay(d)!.toLocaleDateString(undefined, { weekday: "short" })} <b>${dayNum(d)}</b></span>`)}
+      </div>
+      <div class="hy-cal-allday">
+        <span class="hy-cal-gutter">all-day</span>
+        ${days.map(
+          (d) => html`<div class="hy-cal-allday-cell ${this.over === `a${d}` ? "hy-drop-over" : ""}"
+            @dragover=${(e: DragEvent) => this.dragOver(e, `a${d}`)} @drop=${(e: DragEvent) => this.dropOn(e, d)}>
+            ${onDay(d, true).map(
+              (x) => html`<a href=${ifDefined(href(x.block))} class=${evClass(x)} data-hy-block=${x.block.id} draggable=${draggable(x.block)}
+                @click=${(e: MouseEvent) => open(e, x.block)} @dragstart=${(e: DragEvent) => this.dragStart(e, x, d, false)} @dragend=${() => this.dragEnd()}
+                >${nameOf(x.block)}</a>`,
+            )}
+          </div>`,
+        )}
+      </div>
+      <div class="hy-cal-scroll">
+        <div class="hy-cal-hours">${hours.map((h) => html`<span class="hy-cal-hour" style=${styleMap({ height: `${HOUR}px` })}>${String(h).padStart(2, "0")}:00</span>`)}</div>
+        ${days.map(
+          (d) => html`<div class="hy-cal-daycol ${d === today ? "hy-cal-today" : ""} ${this.over === `t${d}` ? "hy-drop-over" : ""}"
+            style=${styleMap({ height: `${24 * HOUR}px` })} data-day=${d}
+            @dragover=${(e: DragEvent) => this.dragOver(e, `t${d}`)} @drop=${(e: DragEvent) => this.dropOn(e, d, minutesAt(e))}>
+            ${onDay(d, false).map(
+              (x) => html`<a href=${ifDefined(href(x.block))} class=${evClass(x, ["hy-cal-event--block"])} style=${styleMap(timedStyle(x, d))}
+                data-hy-block=${x.block.id} draggable=${draggable(x.block)}
+                @click=${(e: MouseEvent) => open(e, x.block)} @dragstart=${(e: DragEvent) => this.dragStart(e, x, d, true)} @dragend=${() => this.dragEnd()}>
+                <span class="hy-cal-time">${timeLabel(x.ev.start)}</span>
+                <span class="hy-cal-event-label">${nameOf(x.block)}</span>
+              </a>`,
+            )}
+          </div>`,
+        )}
+      </div>
+    </div>`;
+
+    return html`<div class="hy-calendar" data-view=${mode}>
+      <div class="hy-cal-head">
+        <div class="hy-cal-nav">
+          <button type="button" class="hy-icon-button" aria-label="Previous" ?disabled=${!prev && !period} @click=${() => step(-1)}>${icon("chevron-left")}</button>
+          ${period ? html`<button type="button" class="hy-act" @click=${() => go(mode, today)}>Today</button>` : nothing}
+          <button type="button" class="hy-icon-button" aria-label="Next" ?disabled=${!next && !period} @click=${() => step(1)}>${icon("chevron-right")}</button>
+          <h2 class="hy-cal-title">${label}</h2>
+        </div>
+        ${views.length
+          ? html`<div class="hy-segmented" role="group" aria-label="View">
+              ${views.map(
+                (c) => html`<button type="button" aria-pressed=${c.value === mode ? "true" : "false"} @click=${() => c.value !== mode && go(c.value, anchor)}>${c.label}</button>`,
+              )}
+            </div>`
+          : nothing}
+      </div>
+      ${mode === "month" ? month() : week()}
+    </div>`;
+  }
+}
+
+/** The top and height of a timed event in the time grid of day d. */
+function timedStyle(x: Item, d: Day): Record<string, string> {
+  const dayStart = parseDay(d)!.getTime();
+  const a = Math.max(x.ev.start, dayStart);
+  const b = Math.min(x.ev.end, dayStart + 86_400_000);
+  const top = ((a - dayStart) / 3_600_000) * HOUR;
+  const h = Math.max(18, ((b - a) / 3_600_000) * HOUR);
+  return { top: `${top}px`, height: `${h}px` };
+}
+
+/** Minutes past midnight at the pointer in a day column. */
+function minutesAt(e: DragEvent): number {
+  const el = e.currentTarget as HTMLElement;
+  return ((e.clientY - el.getBoundingClientRect().top) / HOUR) * 60;
+}
+
+if (!customElements.get("hyc-calendar")) customElements.define("hyc-calendar", HycCalendar);
+
+/**
+ * Registers the `calendar@1` lens (vocabulary 11.2): a month, week or day
+ * grid of the page's bars. The period controls are the server's page
+ * actions: the query form with `view` and `anchor` drives Today and the
+ * view switch, and the navigation actions to this page with another
+ * anchor are Previous and Next. A bar with a `drag` action moves by
+ * dragging it to another day, or in week and day view to another time;
+ * the drop fills `start` and `end`.
+ */
+export function registerCalendar(r: Renderers): void {
+  r.lens(
+    T.calendar,
+    decodeCalendarV1,
+    (it) => {
+      const view = viewOf(it.host);
+      return lensFrame(view, T.calendar, html`<hyc-calendar .view=${view}></hyc-calendar>`);
+    },
+    { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.calendar, page) },
+  );
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "hyc-calendar": HycCalendar;
+  }
+}

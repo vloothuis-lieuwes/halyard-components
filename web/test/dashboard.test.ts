@@ -1,0 +1,74 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { registerDashboard } from "../src/dashboard";
+import { fixturePage } from "./fixtures";
+import { mount, settle, type MountOptions } from "./harness";
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+const setup: MountOptions = { setup: (app) => registerDashboard(app.renderers) };
+
+describe("dashboard@1", () => {
+  it("fills tiles row by row and spans widths", async () => {
+    const { app } = await mount(fixturePage("dashboard.json"), undefined, setup);
+    const grid = app.querySelector(".hy-lens--dashboard .hy-dashboard") as HTMLElement;
+    expect(grid.style.getPropertyValue("--hy-dash-cols")).toBe("3");
+    const cells = [...app.querySelectorAll(".hy-tile-cell")];
+    // row/column/span of each tile: the 2-wide Status tile does not fit after three 1-wide tiles, so it starts row 2.
+    expect(cells.map((c) => c.getAttribute("data-grid"))).toEqual(["1/1/1", "1/2/1", "1/3/1", "2/1/2", "2/3/1", "3/1/3"]);
+    expect((cells[3] as HTMLElement).style.gridColumn).toBe("1 / span 2");
+    expect(app.querySelector('[data-hy-markup="t:bugs"]')!.classList).toContain("hy-tone--attention");
+  });
+
+  it("wraps a tile in its decoration", async () => {
+    const { app } = await mount(fixturePage("dashboard.json"), undefined, setup);
+    const box = app.querySelector('.hy-decor-box[data-hy-decor="surface@1"]')!;
+    expect(box.classList).toContain("hy-surface--card");
+    expect(box.querySelector('[data-hy-markup="t:overdue"]')).not.toBeNull();
+  });
+
+  it("draws rows as a table, the open action as an arrow, and other blocks with their own views", async () => {
+    const { app, server } = await mount(fixturePage("dashboard.json"), undefined, setup);
+    const rows = [...app.querySelectorAll('[data-hy-markup="t:overdue"] .hy-tile-table tbody tr')];
+    expect(rows).toHaveLength(2);
+    expect([...app.querySelectorAll('[data-hy-markup="t:overdue"] .hy-tile-table thead th')].map((t) => t.textContent)).toEqual(["Title", "Due"]);
+    expect(rows[0]!.querySelector(".hy-tile-link")!.textContent).toBe("Fix login");
+    expect(rows[0]!.querySelector("td .hy-field-value")!.textContent).toBe("2026-11-28");
+    expect(app.querySelector('[data-hy-markup="t:status"] [data-hy-block="c:status"]')).not.toBeNull();
+    // Memory routing has no URLs, so the arrow is a button; with routing it is a link (see below).
+    const arrow = app.querySelector('[data-hy-markup="t:bugs"] .hy-tile-open') as HTMLElement;
+    expect(arrow.getAttribute("data-action")).toBe("bugs");
+    expect(app.querySelector('[data-hy-markup="t:bugs"] .hy-tile-head .hy-actions')).toBeNull();
+    arrow.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+    await settle(app);
+    expect(server.fetched).toContain("/s/eng/t/bug?status=open");
+  });
+
+  it("follows a row's navigation action from its title link", async () => {
+    const { app, server } = await mount(fixturePage("dashboard.json"), undefined, setup);
+    const link = app.querySelector('[data-hy-block="TKT-15"] .hy-tile-link') as HTMLElement;
+    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+    await settle(app);
+    expect(server.fetched).toContain("/s/eng/e/TKT-15");
+  });
+
+  it("makes the arrow and row titles real links when routing has URLs", async () => {
+    const { app } = await mount(fixturePage("dashboard.json"), undefined, {
+      setup: (a) => {
+        a.routing = "hash";
+        registerDashboard(a.renderers);
+      },
+    });
+    const arrow = app.querySelector('[data-hy-markup="t:bugs"] a.hy-tile-open')!;
+    expect(arrow.getAttribute("href")).toContain("/s/eng/t/bug?status=open");
+    expect(app.querySelector('[data-hy-block="TKT-12"] a.hy-tile-link')!.getAttribute("href")).toContain("/s/eng/e/TKT-12");
+  });
+
+  it("draws the dashboard header text", async () => {
+    const page = fixturePage("dashboard.json");
+    page.props = { ...(page.props ?? {}), header: "Overview of **everything**." };
+    const { app } = await mount(page, undefined, setup);
+    expect(app.querySelector(".hy-view-text--header strong")!.textContent).toBe("everything");
+  });
+});

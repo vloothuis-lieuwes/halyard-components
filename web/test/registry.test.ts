@@ -1,63 +1,59 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import PageView from "../src/components/PageView.vue";
-import Unsupported from "../src/components/Unsupported.vue";
-import { blockRenderer, caps, lensRenderer, renders } from "../src/registry";
+import { Renderers } from "@sourcehaven/halyard/lit";
+import { afterEach, describe, expect, it } from "vitest";
+import { registerComponents } from "../src/register";
 import { CATALOG, T } from "../src/vocab";
 import { fixturePage } from "./fixtures";
+import { mount } from "./harness";
 
-/** Types of the rela port that the web client does not draw yet. The web renderers empty this list. */
-const PENDING: readonly string[] = [];
+afterEach(() => {
+  document.body.innerHTML = "";
+});
 
 describe("registry", () => {
+  const r = registerComponents(new Renderers());
+
   it("draws every vocabulary type and the baseline", () => {
-    for (const n of [...CATALOG.caps(), T.entry, T.section, T.related]) expect(renders(n), n).toBe(!PENDING.includes(n));
-    expect(renders("gantt@1")).toBe(false);
-    expect(renders("card@2")).toBe(false);
-    expect(lensRenderer(T.board)).not.toBeNull();
-    expect(lensRenderer("gantt@1")).toBeNull();
-    expect(blockRenderer("gantt@1")).toBe(Unsupported);
-    expect(blockRenderer(T.card)).not.toBe(Unsupported);
+    for (const n of CATALOG.caps()) expect(r.draws(CATALOG.kind(n)!, n), n).toBe(true);
+    for (const n of [T.entry]) expect(r.draws("block", n)).toBe(true);
+    expect(r.draws("markup", T.section)).toBe(true);
+    expect(r.draws("link", T.related)).toBe(true);
+    expect(r.draws("lens", "gantt@1")).toBe(false);
+    expect(r.draws("block", "card@2")).toBe(false);
   });
 
   it("builds caps from what it draws, without the baseline", () => {
-    expect(caps()).toEqual(CATALOG.caps().filter((n) => !PENDING.includes(n)));
-    expect(caps()).not.toContain(T.entry);
-    expect(caps()).toEqual(expect.arrayContaining([T.surface, T.shade]));
+    const caps = r.caps.filter((n) => !n.endsWith("edit@1") && !n.endsWith("nav@1"));
+    expect([...caps].sort()).toEqual([...CATALOG.caps()].sort());
+    expect(caps).not.toContain(T.entry);
+    expect(caps).toEqual(expect.arrayContaining([T.surface, T.shade]));
   });
 });
 
 describe("unsupported types", () => {
-  it("draws a block of an unknown type as a placeholder with its label", () => {
+  it("draws a block of an unknown type as a placeholder with its label", async () => {
     const page = fixturePage("board.json");
     page.blocks[1] = { ...page.blocks[1]!, type: "widget@3" };
-    const w = mount(PageView, { props: { page } });
-    expect(w.attributes("data-lens")).toBe(T.board);
-    const b = w.find('[data-hy-block="T-2"]');
-    expect(b.classes()).toContain("hy-unsupported");
-    expect(b.text()).toContain("Write docs");
-    expect(b.text()).toContain("unsupported widget@3");
-    w.unmount();
+    const { app } = await mount(page);
+    expect(app.querySelector(".hy-board")).not.toBeNull();
+    const text = app.textContent ?? "";
+    expect(text).toContain("Write docs");
+    expect(text).toContain("widget@3");
   });
 
-  it("marks markup and links of an unknown kind in the outline", () => {
+  it("marks markup and links of an unknown kind in the outline", async () => {
     const page = fixturePage("outline.json");
     page.markup = [...(page.markup ?? []), { id: "m", kind: "swim@1", label: "Swim", at: page.blocks[0]!.id }];
     page.links = [...(page.links ?? []), { id: "l9", kind: "blocks@1", label: "Blocks", from: page.blocks[0]!.id, to: page.blocks[1]!.id }];
-    const w = mount(PageView, { props: { page } });
-    expect(w.attributes("data-lens")).toBe("outline");
-    expect(w.text()).toContain("unsupported swim@1");
-    expect(w.text()).toContain("unsupported blocks@1");
-    w.unmount();
+    const { app } = await mount(page);
+    expect(app.textContent).toContain("swim@1");
+    expect(app.textContent).toContain("blocks@1");
   });
 
-  it.each(["board.json", "timeline.json", "item.json", "table.json"])("%s: draws entry blocks in the lens", (file) => {
+  it.each(["board.json", "timeline.json", "item.json", "table.json"])("%s: draws entry blocks in the lens", async (file) => {
     const page = fixturePage(file);
     page.blocks = page.blocks.map((b) => ({ id: b.id, type: T.entry, label: b.label, props: { text: "plain" } }));
-    const w = mount(PageView, { props: { page } });
-    expect(w.attributes("data-lens")).toBe(page.lens);
-    expect(w.find(".hy-unsupported").exists()).toBe(false);
-    for (const b of page.blocks) expect(w.text()).toContain(b.label);
-    w.unmount();
+    const { app } = await mount(page);
+    expect(app.querySelector(".hy-unsupported")).toBeNull();
+    for (const b of page.blocks) expect(app.textContent).toContain(b.label);
   });
 });

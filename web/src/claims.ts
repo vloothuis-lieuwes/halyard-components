@@ -1,5 +1,5 @@
 import { canonical, isQueryForm, type Action, type Input, type Page } from "@sourcehaven/halyard";
-import { pathOnly } from "./app";
+import { pathOnly } from "./paths";
 import { T } from "./vocab";
 
 /** Reports whether a is a query form with both `view` and `anchor` inputs: the period control of a calendar. */

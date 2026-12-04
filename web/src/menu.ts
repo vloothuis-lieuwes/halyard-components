@@ -1,6 +1,6 @@
 import { canonical, type Action, type Page, type Resolver } from "@sourcehaven/halyard";
-import { pathOnly } from "./app";
-import { firstNavigation } from "./context";
+import { pathOnly } from "./paths";
+import { firstNavigation } from "./view";
 import { decodeMenuitemV1, T } from "./vocab";
 
 /** Returns the first navigation action of a block: a block action with `to`, no submit and no form (vocabulary 11.1). */
