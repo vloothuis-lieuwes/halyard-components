@@ -1347,6 +1347,16 @@
           "type": "integer",
           "doc": "Grid columns, 1 to 4.",
           "default": 3
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the tiles. Empty: none."
         }
       },
       "blocks": [

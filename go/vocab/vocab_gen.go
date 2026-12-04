@@ -1277,6 +1277,16 @@ const manifestJSON = `{
 					"type": "integer",
 					"default": 3,
 					"doc": "Grid columns, 1 to 4."
+				},
+				"footer": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown below the tiles. Empty: none."
+				},
+				"header": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
 				}
 			},
 			"blocks": [
@@ -2934,6 +2944,10 @@ func (v CalendarV1) Encode() map[string]any {
 type DashboardV1 struct {
 	// Grid columns, 1 to 4.
 	Columns int64 `json:"columns"`
+	// Markdown shown below the tiles. Empty: none.
+	Footer string `json:"footer"`
+	// Markdown shown above the tiles, such as the dashboard's description. Empty: none.
+	Header string `json:"header"`
 }
 
 // DecodeDashboardV1 decodes the props of lens dashboard@1. ok is false when a
@@ -2947,6 +2961,8 @@ func dashboardV1FromValue(v any) DashboardV1 {
 	m := manifest.Object(v)
 	return DashboardV1{
 		Columns: manifest.Int(m["columns"]),
+		Footer:  manifest.String(m["footer"]),
+		Header:  manifest.String(m["header"]),
 	}
 }
 
@@ -2954,6 +2970,8 @@ func dashboardV1FromValue(v any) DashboardV1 {
 func (v DashboardV1) Encode() map[string]any {
 	m := map[string]any{
 		"columns": v.Columns,
+		"footer":  v.Footer,
+		"header":  v.Header,
 	}
 	return m
 }
