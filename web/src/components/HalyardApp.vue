@@ -19,7 +19,7 @@ import {
   type Shell,
 } from "@sourcehaven/halyard";
 import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef } from "vue";
-import { appKey, confirmExternal, pathOnly, plainClick, type AppServices, type FileTransport, type OpenMode, type PaletteItem } from "../app";
+import { appKey, confirmExternal, sameOriginPath, pathOnly, plainClick, type AppServices, type FileTransport, type OpenMode, type PaletteItem } from "../app";
 import type { AppClient } from "../context";
 import { PENDING, useDelayed } from "../delay";
 import { glyph } from "../format";
@@ -104,14 +104,15 @@ const groups = computed(() => {
 
 function href(path: string): string | undefined {
   if (!validPath(path)) return undefined;
-  if (props.routing === "path") return path;
+  if (props.routing === "path") return typeof location === "undefined" ? undefined : (sameOriginPath(path, location.origin) ?? undefined);
   return props.routing === "hash" ? `#${path}` : undefined;
 }
 
 function setHash(path: string, push: boolean): void {
   if (props.routing === "none" || typeof location === "undefined") return;
   if (urlPath() === path) return;
-  const url = props.routing === "hash" ? `#${path}` : path;
+  const url = props.routing === "hash" ? `#${path}` : sameOriginPath(path, location.origin);
+  if (url === null) return;
   if (push) history.pushState(null, "", url);
   else history.replaceState(history.state, "", url);
 }

@@ -29,6 +29,7 @@ import {
 import { lensRenderer, renders } from "../registry";
 import { isTabbed } from "../tabs";
 import { blockProps, decodeTabV1, effectiveLens, T } from "../vocab";
+import { MarkdownView } from "../markdown";
 import ActionBar from "./ActionBar.vue";
 import FilterBar from "./FilterBar.vue";
 import FormDialog from "./FormDialog.vue";
@@ -251,6 +252,14 @@ async function confirmInline(values: Record<string, unknown>): Promise<void> {
   }
 }
 
+/* View text (vocabulary 15): Markdown above and below the lens of a board, timeline, calendar or table. */
+const VIEW_TEXT: readonly string[] = [T.board, T.timeline, T.calendar, T.table];
+const viewText = computed(() => {
+  if (!VIEW_TEXT.includes(lens.value)) return { header: "", footer: "" };
+  const p = (props.page.props ?? {}) as { header?: unknown; footer?: unknown };
+  return { header: typeof p.header === "string" ? p.header : "", footer: typeof p.footer === "string" ? p.footer : "" };
+});
+
 const pagePerf = computed<Performance>(() => (props.page.subject ? { subject: props.page.subject } : {}));
 const claimed = computed(() => claimedActions(lens.value, props.page));
 const allPageActions = computed(() => resolver.value.pageActions().filter((a) => !claimed.value.has(a.id)));
@@ -400,6 +409,7 @@ defineExpose({ ctx });
           </button>
           <button type="button" class="hy-act hy-act--ghost" @click="chosen = []">Clear</button>
         </div>
+        <MarkdownView v-if="viewText.header.trim()" class="hy-view-text hy-view-text--header" :source="viewText.header" />
         <FormDialog
           v-if="pageForm"
           :key="`${props.page.path}#${pageForm.id}`"
@@ -420,6 +430,7 @@ defineExpose({ ctx });
           <component :is="lensView" v-if="node === openTabNode" />
         </TabBar>
         <component :is="lensView" v-else-if="!pageForm" />
+        <MarkdownView v-if="viewText.footer.trim()" class="hy-view-text hy-view-text--footer" :source="viewText.footer" />
         <ActionBar v-if="pager.length" class="hy-pager" :actions="pager" :perf="pagePerf" label="Pages" />
       </template>
     </div>

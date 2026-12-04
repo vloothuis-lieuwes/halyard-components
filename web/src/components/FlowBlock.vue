@@ -3,7 +3,8 @@ import { nameOf, type Block } from "@sourcehaven/halyard";
 import { computed } from "vue";
 import { colorOf, sankey } from "../chart";
 import { useView } from "../context";
-import { decodeFlowV1 } from "../vocab";
+import { tagOf } from "../format";
+import { decodeFlowV1, sentColor } from "../vocab";
 
 /** A `flow@1` drawn as a sankey (vocabulary 11.6). The fields hold the same data as text. */
 const props = defineProps<{ block: Block; menu?: boolean; showText?: boolean }>();
@@ -20,6 +21,11 @@ function pick(id: string): void {
   view.selected.value = id;
   document.querySelector<HTMLElement>(`[data-hy-block="${CSS.escape(id)}"]`)?.focus();
 }
+/* A node `color` (vocabulary 2) paints it with that palette colour; otherwise the tone or the series palette. */
+const nodeFill = (n: { tone: string; id: string }, i: number): string => {
+  const c = sentColor(p.value.nodes.find((x) => x.id === n.id));
+  return c ? `var(--hy-color-${tagOf(c)})` : colorOf(n.tone, i);
+};
 const band = (e: { x0: number; y0: number; x1: number; y1: number }): string => {
   const m = (e.x0 + e.x1) / 2;
   return `M ${e.x0} ${e.y0} C ${m} ${e.y0}, ${m} ${e.y1}, ${e.x1} ${e.y1}`;
@@ -49,7 +55,7 @@ const band = (e: { x0: number; y0: number; x1: number; y1: number }): string => 
           @click="pick(n.id)"
           @keydown.enter="pick(n.id)"
         >
-          <rect :x="n.x" :y="n.y" :width="NW" :height="n.h" :fill="colorOf(n.tone, i)" rx="2"><title>{{ n.label }}</title></rect>
+          <rect :x="n.x" :y="n.y" :width="NW" :height="n.h" :fill="nodeFill(n, i)" rx="2"><title>{{ n.label }}</title></rect>
           <text
             :x="n.col === 0 ? n.x - 4 : n.x + NW + 4"
             :y="n.y + n.h / 2 + 4"

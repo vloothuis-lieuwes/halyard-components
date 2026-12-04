@@ -611,3 +611,30 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-form-inline { max-width: 720px; }
 .hy-dialog--inline { width: auto; max-height: none; overflow: visible; padding: 0; border: 0; box-shadow: none; background: transparent; }
 .hy-dialog--inline .hy-dialog-buttons { justify-content: flex-start; flex-direction: row-reverse; }
+
+/* Vocabulary 15: action menus, view text, indented entries. */
+.hy-action-menu { position: relative; display: inline-flex; }
+.hy-action-menu-list { right: 0; margin-top: 4px; }
+.hy-view-text { color: var(--rl-color-text-muted); margin: 0 0 var(--rl-space-4); max-width: 860px; }
+.hy-view-text--footer { margin: var(--rl-space-4) 0 0; }
+
+/* Palette colours (`color` on bars and flow nodes): solid, tint and text, as the SPA's status and tag tokens. */
+:root {
+  --hy-color-grey: var(--rl-color-status-grey);
+  --hy-color-red: var(--rl-color-status-red);
+  --hy-color-amber: var(--rl-color-status-amber);
+  --hy-color-yellow: var(--rl-color-status-yellow);
+  --hy-color-green: var(--rl-color-status-green);
+  --hy-color-teal: var(--rl-color-status-teal);
+  --hy-color-blue: var(--rl-color-status-blue);
+  --hy-color-purple: var(--rl-tag-purple-fg);
+}
+.hy-color--grey { --hy-tone: var(--hy-color-grey); --hy-tone-bg: var(--rl-tag-grey-bg); --hy-tone-fg: var(--rl-tag-grey-fg); }
+.hy-color--red { --hy-tone: var(--hy-color-red); --hy-tone-bg: var(--rl-tag-red-bg); --hy-tone-fg: var(--rl-tag-red-fg); }
+.hy-color--amber { --hy-tone: var(--hy-color-amber); --hy-tone-bg: var(--rl-tag-amber-bg); --hy-tone-fg: var(--rl-tag-amber-fg); }
+.hy-color--yellow { --hy-tone: var(--hy-color-yellow); --hy-tone-bg: var(--rl-tag-yellow-bg); --hy-tone-fg: var(--rl-tag-yellow-fg); }
+.hy-color--green { --hy-tone: var(--hy-color-green); --hy-tone-bg: var(--rl-tag-green-bg); --hy-tone-fg: var(--rl-tag-green-fg); }
+.hy-color--teal { --hy-tone: var(--hy-color-teal); --hy-tone-bg: var(--rl-tag-teal-bg); --hy-tone-fg: var(--rl-tag-teal-fg); }
+.hy-color--blue { --hy-tone: var(--hy-color-blue); --hy-tone-bg: var(--rl-tag-blue-bg); --hy-tone-fg: var(--rl-tag-blue-fg); }
+.hy-color--purple { --hy-tone: var(--hy-color-purple); --hy-tone-bg: var(--rl-tag-purple-bg); --hy-tone-fg: var(--rl-tag-purple-fg); }
+.hy-cal-event[class*="hy-color--"] { border-left-color: var(--hy-tone); background: var(--hy-tone-bg); }

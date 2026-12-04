@@ -229,7 +229,7 @@ describe("diff, log, flow", () => {
   });
 
   it("lays out a sankey by longest path and drops cycles and bad edges", () => {
-    const n = (id: string) => ({ id, label: id, tone: "neutral" as const });
+    const n = (id: string) => ({ id, label: id, tone: "neutral" as const, color: "gray" as const });
     const out = sankey([n("a"), n("b"), n("c")], [
       { from: "a", to: "b", value: 3 },
       { from: "b", to: "c", value: 2 },
@@ -353,5 +353,80 @@ describe("flow node and closed tab rules", () => {
     expect(opened).toEqual([{ path: "/s/eng/e/TKT-12/comments", mode: "drill" }]);
     await w.find('[data-tab="tab:deps"]').trigger("click");
     expect(opened).toHaveLength(1);
+  });
+});
+
+describe("same-origin links", () => {
+  it("keeps server paths on this origin and drops fragments", async () => {
+    const { sameOriginPath, externalTarget } = await import("../src/app");
+    const o = "https://app.example";
+    expect(sameOriginPath("/kanban/x?a=1#frag", o)).toBe("/kanban/x?a=1");
+    for (const bad of ["//evil.example", "/\\evil.example", "/%5Cevil", "/%5cevil", "/\t/evil", "relative", "/\n/evil"]) expect(sameOriginPath(bad, o), bad).toBeNull();
+    expect(externalTarget("/docs", o)).toBe("same");
+    expect(externalTarget("//evil.example/x", o)).toBeNull();
+    expect(externalTarget(`${o}/docs`, o)).toBe("same");
+    expect(externalTarget("https://other.example/", o)).toBe("new");
+    expect(externalTarget("javascript:alert(1)", o)).toBeNull();
+    expect(externalTarget("mailto:a@b.example", o)).toBeNull();
+  });
+});
+
+describe("vocabulary 15", () => {
+  it("groups actions that share props.menu into one menu button at the first one's place", async () => {
+    const { svc } = services();
+    const page = fixturePage("table.json");
+    page.actions = [
+      ...(page.actions ?? []),
+      { id: "a1", label: "Ticket", scope: { level: "page" }, to: "/new/ticket", props: { menu: "Create" } },
+      { id: "plain", label: "Export", scope: { level: "page" }, to: "/export" },
+      { id: "a2", label: "Bug", scope: { level: "page" }, to: "/new/bug", props: { menu: "Create" } },
+    ];
+    const { w } = render(page, svc);
+    const bar = w.find(".hy-page-actions");
+    expect(bar.findAll(":scope > *").map((e) => e.attributes("data-menu") ?? e.attributes("data-action"))).toEqual(["Create", "plain"]);
+    await bar.find("[data-menu='Create'] button").trigger("click");
+    expect(bar.findAll("[data-menu='Create'] [data-action]").map((e) => e.attributes("data-action"))).toEqual(["a1", "a2"]);
+  });
+
+  it("draws external entries as browser links and indents by level", () => {
+    const { svc } = services();
+    const page = fixturePage("menu.json");
+    const items = page.blocks.filter((b) => b.type === "menuitem@1");
+    items[0]!.props = { ...(items[0]!.props as object), href: "https://docs.other.example/x", level: 0 };
+    items[1]!.props = { ...(items[1]!.props as object), href: "/help?x=1#top", level: 2 };
+    items[2]!.props = { ...(items[2]!.props as object), href: "javascript:alert(1)", level: 9 };
+    const { w } = render(page, svc);
+    const a0 = w.find(`[data-hy-block="${items[0]!.id}"]`);
+    expect(a0.attributes("href")).toBe("https://docs.other.example/x");
+    expect(a0.attributes("target")).toBe("_blank");
+    expect(a0.attributes("rel")).toContain("noopener");
+    const a1 = w.find(`[data-hy-block="${items[1]!.id}"]`);
+    expect(a1.attributes("href")).toBe("/help?x=1");
+    expect(a1.attributes("target")).toBeUndefined();
+    expect(a1.attributes("data-level")).toBe("2");
+    const a2 = w.find(`[data-hy-block="${items[2]!.id}"]`);
+    expect(a2.attributes("href")).not.toContain("javascript");
+    expect(a2.attributes("data-level")).toBe("3");
+  });
+
+  it("draws header and footer Markdown around a table, board, timeline or calendar", () => {
+    const { svc } = services();
+    const page = fixturePage("table.json");
+    page.props = { ...(page.props ?? {}), header: "Sorted by **priority**.", footer: "[More](/table?all=1)" };
+    const { w } = render(page, svc);
+    expect(w.find(".hy-view-text--header strong").text()).toBe("priority");
+    expect(w.find(".hy-view-text--footer a").attributes("href")).toBe("#/table?all=1");
+    const item = fixturePage("item.json");
+    item.props = { header: "x" };
+    expect(render(item, svc).w.find(".hy-view-text").exists()).toBe(false);
+  });
+
+  it("paints a bar with its palette colour", () => {
+    const { svc } = services();
+    const page = fixturePage("timeline.json");
+    const bar = page.blocks.find((b) => b.type === "bar@1")!;
+    bar.props = { ...(bar.props as object), color: "violet" };
+    const { w } = render(page, svc);
+    expect(w.find(`.hy-tl-bar[data-hy-bar="${bar.id}"], [data-hy-bar="${bar.id}"]`).classes()).toContain("hy-color--purple");
   });
 });

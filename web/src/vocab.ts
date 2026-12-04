@@ -130,6 +130,8 @@ export interface BlockProps {
   category: Category | null;
   /** Field key to its named palette colour (`fieldColors`); a coloured field draws as a tag. */
   colors: Record<string, FieldColorName>;
+  /** `bar@1` `color`: a palette colour for the whole bar, or null when the server sent none. */
+  color: FieldColorName | null;
 }
 
 /** A named palette colour of `fieldColors`. */
@@ -137,6 +139,13 @@ export type FieldColorName = Fieldcolor["color"];
 
 /** The colour names of `fieldColors`; an unknown name reads as gray (vocabulary 2). */
 export const FIELD_COLORS: readonly FieldColorName[] = ["gray", "red", "orange", "amber", "yellow", "green", "teal", "blue", "indigo", "violet", "purple", "pink"];
+
+/** The `color` prop when the server sent one: the decoded default (gray) is not a colour choice. */
+export function sentColor(props: unknown): FieldColorName | null {
+  const c = (props as { color?: unknown } | null | undefined)?.color;
+  if (typeof c !== "string" || !c) return null;
+  return FIELD_COLORS.includes(c as FieldColorName) ? (c as FieldColorName) : "gray";
+}
 
 function colorMap(list: readonly Fieldcolor[] | undefined): Record<string, FieldColorName> {
   const out: Record<string, FieldColorName> = {};
@@ -161,6 +170,7 @@ export function blockProps(b: Block): BlockProps {
     span: null,
     category: null,
     colors: {},
+    color: null,
   };
   switch (out.type) {
     case T.entry: {
@@ -175,7 +185,7 @@ export function blockProps(b: Block): BlockProps {
     case T.bar: {
       const r = decodeBarV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, fields: v.fields, text: v.text, span: r.ok ? v.span : null, colors: colorMap(v.fieldColors) };
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, fields: v.fields, text: v.text, span: r.ok ? v.span : null, colors: colorMap(v.fieldColors), color: sentColor(b.props) };
     }
     case T.row:
     case T.header: {

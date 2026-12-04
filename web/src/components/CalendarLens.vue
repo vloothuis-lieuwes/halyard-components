@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { colorClass } from "../format";
 import { canonical, nameOf, type Action, type Block } from "@sourcehaven/halyard";
 import { computed, ref } from "vue";
 import { plainClick } from "../app";
@@ -205,7 +206,7 @@ const continues = (x: Item, d: Day): boolean => x.ev.allDay && x.ev.first < d &&
             <a
               v-if="i < LIMIT || expanded.has(d)"
               :href="href(x.block)"
-              :class="['hy-cal-event', `hy-tone--${blockProps(x.block).tone}`, { 'hy-cal-event--timed': !x.ev.allDay, 'hy-cal-event--cont': continues(x, d), 'hy-selected': view.selected.value === x.block.id }]"
+              :class="['hy-cal-event', `hy-tone--${blockProps(x.block).tone}`, colorClass(blockProps(x.block).color), { 'hy-cal-event--timed': !x.ev.allDay, 'hy-cal-event--cont': continues(x, d), 'hy-selected': view.selected.value === x.block.id }]"
               :data-hy-block="x.block.id"
               :draggable="!!dragAction(x.block)"
               tabindex="0"
@@ -250,7 +251,7 @@ const continues = (x: Item, d: Day): boolean => x.ev.allDay && x.ev.first < d &&
             v-for="x in onDay(d, true)"
             :key="x.block.id"
             :href="href(x.block)"
-            :class="['hy-cal-event', `hy-tone--${blockProps(x.block).tone}`]"
+            :class="['hy-cal-event', `hy-tone--${blockProps(x.block).tone}`, colorClass(blockProps(x.block).color)]"
             :data-hy-block="x.block.id"
             :draggable="!!dragAction(x.block)"
             @click="open($event, x.block)"
@@ -275,7 +276,7 @@ const continues = (x: Item, d: Day): boolean => x.ev.allDay && x.ev.first < d &&
             v-for="x in onDay(d, false)"
             :key="x.block.id"
             :href="href(x.block)"
-            :class="['hy-cal-event', 'hy-cal-event--block', `hy-tone--${blockProps(x.block).tone}`]"
+            :class="['hy-cal-event', 'hy-cal-event--block', `hy-tone--${blockProps(x.block).tone}`, colorClass(blockProps(x.block).color)]"
             :style="timedStyle(x, d)"
             :data-hy-block="x.block.id"
             :draggable="!!dragAction(x.block)"

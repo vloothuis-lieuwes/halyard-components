@@ -60,3 +60,21 @@ export const ICON_MAP: Record<string, string> = {
 export function glyph(name: string): string {
   return Object.prototype.hasOwnProperty.call(ICON_MAP, name) ? ICON_MAP[name]! : "";
 }
+
+/**
+ * The SPA tag pair a vocabulary palette colour name draws with: the SPA has
+ * eight; orange takes amber as in the SPA, indigo takes blue, violet takes
+ * purple, pink takes red. An unknown name reads as grey.
+ */
+export function tagOf(name: string | null | undefined): string {
+  const TAG: Record<string, string> = {
+    gray: "grey", red: "red", orange: "amber", amber: "amber", yellow: "yellow", green: "green",
+    teal: "teal", blue: "blue", indigo: "blue", violet: "purple", purple: "purple", pink: "red",
+  };
+  return (name && Object.prototype.hasOwnProperty.call(TAG, name) ? TAG[name] : undefined) ?? "grey";
+}
+
+/** The class that paints an item with a palette colour, or "" when it has none. */
+export function colorClass(name: string | null | undefined): string {
+  return name ? `hy-color--${tagOf(name)}` : "";
+}
