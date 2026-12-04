@@ -1,0 +1,79 @@
+{
+  "name": "markup",
+  "outline": "# Ready\n- A\n# Team\n- B\n# Details\n- C\n# History\n- D\n# Open work\n- E\n",
+  "declared": "# Ready\n- A\n# Team\n- B\n# Details\n- C\n# History\n- D\n# Open work\n- E\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/markup",
+    "title": "markup",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "a",
+        "type": "entry@1",
+        "label": "A"
+      },
+      {
+        "id": "b",
+        "type": "entry@1",
+        "label": "B"
+      },
+      {
+        "id": "c",
+        "type": "entry@1",
+        "label": "C"
+      },
+      {
+        "id": "d",
+        "type": "entry@1",
+        "label": "D"
+      },
+      {
+        "id": "e",
+        "type": "entry@1",
+        "label": "E"
+      }
+    ],
+    "markup": [
+      {
+        "id": "lane",
+        "kind": "lane@1",
+        "label": "Ready",
+        "at": "a",
+        "props": {
+          "count": 1
+        }
+      },
+      {
+        "id": "group",
+        "kind": "group@1",
+        "label": "Team",
+        "at": "b"
+      },
+      {
+        "id": "part",
+        "kind": "part@1",
+        "label": "Details",
+        "at": "c"
+      },
+      {
+        "id": "tab",
+        "kind": "tab@1",
+        "label": "History",
+        "at": "d",
+        "props": {
+          "open": true
+        }
+      },
+      {
+        "id": "tile",
+        "kind": "tile@1",
+        "label": "Open work",
+        "at": "e",
+        "props": {
+          "width": 2
+        }
+      }
+    ]
+  }
+}

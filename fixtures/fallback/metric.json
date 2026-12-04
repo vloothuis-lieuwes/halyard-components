@@ -1,0 +1,24 @@
+{
+  "name": "metric",
+  "outline": "- Lead time\n  Value: 3.4 days (-0.6)\n",
+  "declared": "- Lead time\n  > 3.4 days\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/metric",
+    "title": "metric",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "lead",
+        "type": "metric@1",
+        "label": "Lead time",
+        "props": {
+          "delta": "-0.6",
+          "tone": "done",
+          "unit": "days",
+          "value": "3.4"
+        }
+      }
+    ]
+  }
+}
