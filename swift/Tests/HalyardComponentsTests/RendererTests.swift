@@ -74,6 +74,50 @@ import Testing
     #expect(safeFileName("../../etc/passwd") == "passwd")
     #expect(safeFileName("..") == "download")
     #expect(safeFileName("a\u{0}b.txt") == "ab.txt")
+    #expect(safeFileName("C:\\x\\report.pdf") == "report.pdf")
+    #expect(safeFileName("a\u{85}b\u{2028}c\u{2029}.txt") == "abc.txt")
+    #expect(safeFileName("invoice\u{202E}fdp.exe") == "invoicefdp.exe")
+    #expect(safeFileName("\u{2066}\u{200F}") == "download")
+    let long = safeFileName(String(repeating: "é", count: 1000))
+    #expect(long.utf8.count <= 255 && !long.isEmpty)
+}
+
+/// Props of the wrong type never crash: a bad optional member takes its
+/// default, and a bad core member makes the typed props nil, so the view
+/// falls back.
+@Test func wrongTypesDecodeToDefaultsOrNothing() throws {
+    let dash = try #require(Components.DashboardV1.decode(["columns": .string("x"), "header": .number(1), "footer": .array([])]))
+    #expect(dash.columns == 3 && dash.header.isEmpty && dash.footer.isEmpty)
+    let flow = try #require(Components.FlowV1.decode(["nodes": .string("x"), "edges": .number(1)]))
+    #expect(flow.nodes.isEmpty && flow.edges.isEmpty)
+    #expect(Components.BarV1.decode(["span": .string("2026-12-01")]) == nil)
+    #expect(Components.MetricV1.decode(["value": .object([:])]) == nil)
+    #expect(SpanRange(Components.Span(["start": .number(1), "end": .bool(true)])) == nil)
+}
+
+/// The largest flow (500 nodes, 2000 edges, long chain plus back edges)
+/// lays out quickly; more nodes and edges than that are cut.
+@Test func theLargestFlowIsBounded() {
+    func node(_ i: Int) -> Components.Node { Components.Node(["id": .string("n\(i)")]) }
+    func edge(_ a: Int, _ b: Int) -> Components.Edge {
+        Components.Edge(["from": .string("n\(a)"), "to": .string("n\(b)"), "value": .number(1)])
+    }
+    let nodes = (0..<600).map(node)
+    var edges = (0..<599).map { edge($0, $0 + 1) }
+    edges += (0..<2000).map { edge(($0 * 7) % 600, ($0 * 13) % 600) }
+    let clock = ContinuousClock()
+    var layout: FlowLayout?
+    let took = clock.measure { layout = flowLayout(nodes, edges) }
+    #expect(took < .seconds(2))
+    #expect((layout?.edges.count ?? .max) <= 2000)
+    #expect((layout?.column.count ?? .max) <= 500)
+}
+
+/// A timeline from year 1 to 9999 is cut to 3660 days.
+@Test func theWidestTimelineIsBounded() throws {
+    let span = try #require(SpanRange(Components.Span(["start": .string("0001-01-01"), "end": .string("9999-12-31")])))
+    let row = TimelineRow(id: "a", label: "a", key: "", tone: "neutral", span: span, progress: -1, depth: 0, block: nil)
+    #expect(timelineBounds([row]).days == 3660)
 }
 
 @Test func tabsOpenTheChosenThenTheMarkedTab() throws {

@@ -76,8 +76,11 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type) async throws -> (Len
 
 @MainActor @Test func externalEntriesAskFirstAndOnlyForWebAddresses() async throws {
     let (item, _) = try await lensItem("menu.json", Components.MenuV1.self)
-    item.openExternal("javascript:alert(1)")
-    #expect(item.context.external == nil)
+    for bad in ["javascript:alert(1)", "//evil.example", "/\\evil.example", "file:///etc/passwd", "mailto:a@example.org",
+                "data:text/html,x", "", "relative/path", "/a\u{2028}b"] {
+        item.openExternal(bad)
+        #expect(item.context.external == nil, "\(bad)")
+    }
     item.openExternal("https://example.org/help")
     #expect(item.context.external?.absoluteString == "https://example.org/help")
 }

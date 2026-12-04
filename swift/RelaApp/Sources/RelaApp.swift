@@ -1,6 +1,7 @@
 import Halyard
 import HalyardComponents
 import HalyardUI
+import RelaSettings
 import SwiftUI
 
 /// A generic Halyard app pointed at a rela server. It knows Halyard and the
@@ -36,11 +37,8 @@ struct RootView: View {
     var body: some View {
         Group {
             if let server = settings.server {
-                let origin = Origin(server)
                 HalyardApp(server: server, renderers: .components(),
-                    // The token is read per request for the origin the app was built for,
-                    // so a changed URL never receives the old server's token.
-                    token: { Keychain.token(for: origin) },
+                    token: tokenProvider(keychain, server: server),
                     settings: { editing = true },
                     start: settings.startPath)
                     .id(server)

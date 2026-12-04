@@ -26,6 +26,8 @@ targetTemplates:
     dependencies:
       - package: HalyardComponents
         product: HalyardComponents
+      - package: HalyardComponents
+        product: RelaSettings
       - package: Halyard
         product: Halyard
       - package: Halyard
@@ -34,9 +36,9 @@ targetTemplates:
       path: Generated/${target_name}-Info.plist
       properties:
         CFBundleDisplayName: Rela
-        # Plain http only to local addresses (loopback development); no
-        # arbitrary-loads exception in any build. The client also refuses
-        # http to any host other than loopback.
+        # ATS: only the local-networking exception (loopback, .local and
+        # unqualified hosts), no arbitrary loads, in every build. The app and
+        # the core client refuse plain http to any host other than loopback.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
 targets:

@@ -63,11 +63,26 @@ struct DownloadView: View {
     }
 }
 
-/// A file name without directory parts or control characters.
+/// A file name without directory parts, control characters, line or
+/// paragraph separators or bidirectional overrides, at most 255 UTF-8 bytes.
 func safeFileName(_ name: String) -> String {
     let last = name.split(whereSeparator: { $0 == "/" || $0 == "\\" || $0 == ":" }).last.map(String.init) ?? ""
-    let clean = String(String.UnicodeScalarView(last.unicodeScalars.filter { $0.value >= 0x20 && $0.value != 0x7f }))
-    return clean.isEmpty || clean == "." || clean == ".." ? "download" : clean
+    var clean = String.UnicodeScalarView()
+    var bytes = 0
+    for c in last.unicodeScalars where !unsafeInFileName(c) {
+        bytes += String(c).utf8.count
+        if bytes > 255 { break }
+        clean.append(c)
+    }
+    let out = String(clean)
+    return out.isEmpty || out == "." || out == ".." ? "download" : out
+}
+
+private func unsafeInFileName(_ c: Unicode.Scalar) -> Bool {
+    switch c.value {
+    case 0...0x1f, 0x7f...0x9f, 0x2028, 0x2029, 0x200e, 0x200f, 0x202a...0x202e, 0x2066...0x2069: true
+    default: false
+    }
 }
 
 #if os(iOS)
