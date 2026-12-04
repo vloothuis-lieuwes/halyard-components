@@ -140,6 +140,25 @@ export const manifest: Manifest = {
     "node": {
       "doc": "A node of a flow@1.",
       "members": {
+        "color": {
+          "type": "enum",
+          "default": "gray",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "doc": "A named palette colour for the whole item. Presentation only."
+        },
         "id": {
           "type": "string",
           "role": "core",
@@ -296,6 +315,25 @@ export const manifest: Manifest = {
     "bar@1": {
       "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
       "props": {
+        "color": {
+          "type": "enum",
+          "default": "gray",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "doc": "A named palette colour for the whole item. Presentation only."
+        },
         "fieldColors": {
           "type": "list<fieldcolor>",
           "default": [],
@@ -538,10 +576,20 @@ export const manifest: Manifest = {
           "default": "",
           "doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
         },
+        "href": {
+          "type": "string",
+          "default": "",
+          "doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+        },
         "icon": {
           "type": "string",
           "default": "",
           "doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
+        },
+        "level": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Indent level, 0 to 3, for nested entries."
         },
         "tone": {
           "type": "enum",
@@ -833,6 +881,16 @@ export const manifest: Manifest = {
     "board@1": {
       "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
       "props": {
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
+        },
         "layout": {
           "type": "enum",
           "default": "columns",
@@ -858,6 +916,16 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "An ISO date inside the period to show first. Empty: today."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
         },
         "view": {
           "type": "enum",
@@ -928,6 +996,16 @@ export const manifest: Manifest = {
           "type": "list<column>",
           "default": [],
           "doc": "The columns. A table needs at least one."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
         }
       },
       "blocks": [
@@ -948,6 +1026,18 @@ export const manifest: Manifest = {
     },
     "timeline@1": {
       "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
+      "props": {
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
+        }
+      },
       "blocks": [
         "bar@1"
       ],
@@ -1078,6 +1168,8 @@ export interface Hunk {
 
 /** Struct node. A node of a flow@1. */
 export interface Node {
+  /** A named palette colour for the whole item. Presentation only. */
+  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
   /** Unique within the block. */
   id: string;
   /** What the user sees. */
@@ -1160,6 +1252,8 @@ export function encodeAvatarsV1(v: AvatarsV1): Record<string, unknown> {
 
 /** The props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field. */
 export interface BarV1 {
+  /** A named palette colour for the whole item. Presentation only. */
+  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
   /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
   fieldColors: Fieldcolor[];
   /** Labelled values. Servers repeat the dates here. */
@@ -1326,8 +1420,12 @@ export interface MenuitemV1 {
   badge: number;
   /** A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to. */
   current: string;
+  /** An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none. */
+  href: string;
   /** A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon. */
   icon: string;
+  /** Indent level, 0 to 3, for nested entries. */
+  level: number;
   /** A colour or symbol hint. */
   tone: "neutral" | "attention" | "active" | "waiting" | "done";
 }
@@ -1580,6 +1678,10 @@ export function encodeDownloadV1(v: DownloadV1): Record<string, unknown> {
 
 /** The props of lens board@1. Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only. */
 export interface BoardV1 {
+  /** Markdown shown below the lens. Empty: none. */
+  footer: string;
+  /** Markdown shown above the lens. Empty: none. */
+  header: string;
   /** columns: lanes side by side. wall: lanes wrap as a grid of panels. */
   layout: "columns" | "wall";
 }
@@ -1598,6 +1700,10 @@ export function encodeBoardV1(v: BoardV1): Record<string, unknown> {
 export interface CalendarV1 {
   /** An ISO date inside the period to show first. Empty: today. */
   anchor: string;
+  /** Markdown shown below the lens. Empty: none. */
+  footer: string;
+  /** Markdown shown above the lens. Empty: none. */
+  header: string;
   /** The initial view. */
   view: "month" | "week" | "day";
 }
@@ -1660,6 +1766,10 @@ export function encodeMenuV1(v: MenuV1): Record<string, unknown> {
 export interface TableV1 {
   /** The columns. A table needs at least one. */
   columns: Column[];
+  /** Markdown shown below the lens. Empty: none. */
+  footer: string;
+  /** Markdown shown above the lens. Empty: none. */
+  header: string;
 }
 
 /** Decodes the props of lens table@1. */
@@ -1688,6 +1798,10 @@ export function encodeThreadV1(v: ThreadV1): Record<string, unknown> {
 
 /** The props of lens timeline@1. A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1. */
 export interface TimelineV1 {
+  /** Markdown shown below the lens. Empty: none. */
+  footer: string;
+  /** Markdown shown above the lens. Empty: none. */
+  header: string;
 }
 
 /** Decodes the props of lens timeline@1. */
