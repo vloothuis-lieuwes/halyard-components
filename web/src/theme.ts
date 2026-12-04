@@ -59,7 +59,7 @@ export class ThemeSwitchElement extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    return html`<div class="hy-theme" role="group" aria-label="Theme">
+    return html`<div class="hy-theme hy-segmented" role="group" aria-label="Theme">
       ${(Object.keys(LABELS) as Theme[]).map(
         (t) => html`<button type="button" class="hy-theme-option" aria-pressed=${this.theme === t ? "true" : "false"} @click=${() => this.choose(t)}>${LABELS[t]}</button>`,
       )}

@@ -5,6 +5,7 @@
  * unless the root element has class `light` or `dark`.
  */
 @import "./styles/tokens.css";
+@import "./styles/shell.css";
 
 :root {
   --hy-font: var(--rl-font-size-md) / var(--rl-line-height-normal) var(--rl-font-family);
