@@ -1,0 +1,373 @@
+import { canonical, linkName, nameOf, validPath, type Action, type Block, type Decorated, type Link, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
+import { html, nothing, svg, type TemplateResult } from "lit";
+import { unsafeSVG } from "lit/directives/unsafe-svg.js";
+import { decorClass } from "./decor";
+import { tagOf } from "./format";
+import { icons } from "./icons";
+import { markdown } from "./markdown";
+import { firstNavigation, problemsAbout, type ViewContext } from "./view";
+import { blockProps, decodeDownloadV1, markupProps, T, typeClass, type FieldColorName } from "./vocab";
+
+/** Milliseconds before a running action's label reads "Saving…", so quick answers do not flash it. */
+export const SAVING_MS = 500;
+
+/**
+ * One glyph of the icon set. The body comes from a closed map of vendored
+ * markup keyed by name, never from page data, so `unsafeSVG` is safe here.
+ * An unknown name draws nothing but keeps the space.
+ */
+export function icon(name: string, size = 16, label = ""): TemplateResult {
+  const body = Object.prototype.hasOwnProperty.call(icons, name) ? icons[name]! : "";
+  return html`<svg class="hy-icon" width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden=${label ? nothing : "true"} role=${label ? "img" : nothing} aria-label=${label || nothing}>${svg`${unsafeSVG(body)}`}</svg>`;
+}
+
+const started = new Map<string, number>();
+
+/** Whether an action has run long enough to say "Saving…". Asks for a redraw when it will. */
+function saving(view: ViewContext, actionId: string): boolean {
+  if (!view.running(actionId)) {
+    started.delete(actionId);
+    return false;
+  }
+  const t = started.get(actionId);
+  if (t === undefined) {
+    started.set(actionId, Date.now());
+    setTimeout(() => view.update(), SAVING_MS);
+    return false;
+  }
+  return Date.now() - t >= SAVING_MS;
+}
+
+/** Returns the menu label of an action (vocabulary 15), or "". */
+export function menuOf(a: Action): string {
+  const m = (a.props as { menu?: unknown } | undefined)?.menu;
+  return typeof m === "string" ? m.trim() : "";
+}
+
+/**
+ * One action. A navigation action is a real link, so cmd-click opens a
+ * new tab. While its submit runs for more than half a second the label
+ * reads "Saving…"; both labels share one grid cell, so the button keeps
+ * its width.
+ */
+export function actionButton(view: ViewContext, a: Action, perf: Performance = {}, small = false): TemplateResult {
+  const running = view.running(a.id);
+  const busy = saving(view, a.id);
+  const cls = `hy-act hy-act--${a.weight ?? "other"}${small ? " hy-act--small" : ""}${busy ? " hy-act--saving" : ""}`;
+  const url = !a.submit && !a.form?.length ? view.actionHref(a, perf.subject ?? view.page.subject ?? "") : null;
+  const kbd = a.key ? html`<kbd aria-hidden="true">${a.key}</kbd>` : nothing;
+  const click = (e: MouseEvent): void => {
+    e.stopPropagation();
+    if (url && (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)) return;
+    e.preventDefault();
+    view.run(a, perf);
+  };
+  if (url) {
+    return html`<a href=${url} class=${cls} title=${a.help ?? nothing} aria-keyshortcuts=${a.key ?? nothing} data-action=${a.id} @click=${click}
+      ><span class="hy-act-labels"><span class="hy-act-label">${a.label}</span></span>${kbd}</a>`;
+  }
+  return html`<button type="button" class=${cls} title=${a.help ?? nothing} ?disabled=${(view.busy(perf.subject ?? "") && !!a.submit) || running}
+    aria-keyshortcuts=${a.key ?? nothing} aria-busy=${running ? "true" : nothing} data-action=${a.id} @click=${click}>
+    <span class="hy-act-labels">
+      <span class="hy-act-label ${busy ? "hy-act-label--hidden" : ""}">${a.label}</span>
+      <span class="hy-act-label ${busy ? "" : "hy-act-label--hidden"}" aria-hidden="true">Saving…</span>
+    </span>${kbd}
+  </button>`;
+}
+
+/** One menu button for the actions that share a `props.menu` label (vocabulary 15), in page order. */
+export function actionMenu(view: ViewContext, label: string, actions: Action[], perf: Performance = {}, small = false): TemplateResult {
+  const main = actions.some((a) => a.weight === "main");
+  return html`<details class="hy-menu hy-action-menu" data-menu=${label}>
+    <summary class="hy-act ${main ? "hy-act--main" : "hy-act--other"}${small ? " hy-act--small" : ""}" aria-haspopup="true">
+      ${label}${icon("chevron-down", 14)}
+    </summary>
+    <div class="hy-menu-list hy-action-menu-list" role="menu"
+      @click=${(e: Event) => (e.currentTarget as HTMLElement).closest("details")?.removeAttribute("open")}>
+      <div class="hy-actions">${actions.map((a) => actionButton(view, a, perf, true))}</div>
+    </div>
+  </details>`;
+}
+
+/**
+ * A row of action buttons. perf names the subject the actions apply to.
+ * Actions that share a `props.menu` label are one menu button at the place
+ * of the first of them (vocabulary 15).
+ */
+export function actionBar(view: ViewContext, actions: Action[], perf: Performance = {}, small = false, label = "Actions"): TemplateResult | typeof nothing {
+  if (actions.length === 0) return nothing;
+  type Item = { action: Action } | { menu: string; actions: Action[] };
+  const items: Item[] = [];
+  const menus = new Map<string, { menu: string; actions: Action[] }>();
+  for (const a of actions) {
+    const m = menuOf(a);
+    if (!m) {
+      items.push({ action: a });
+      continue;
+    }
+    const at = menus.get(m);
+    if (at) at.actions.push(a);
+    else {
+      const it = { menu: m, actions: [a] };
+      menus.set(m, it);
+      items.push(it);
+    }
+  }
+  return html`<div class="hy-actions" role="group" aria-label=${label}>
+    ${items.map((it) => ("menu" in it ? actionMenu(view, it.menu, it.actions, perf, small) : actionButton(view, it.action, perf, small)))}
+  </div>`;
+}
+
+/** A field value: plain text, or with a field colour a coloured tag. */
+export function fieldValue(value: string, color?: FieldColorName): TemplateResult {
+  return color && value
+    ? html`<span class="hy-field-value hy-tag hy-tag--${tagOf(color)}" data-color=${color}>${value}</span>`
+    : html`<span class="hy-field-value">${value}</span>`;
+}
+
+/**
+ * A field value and its field actions. A field action with a one-input
+ * form is the value itself: clicking it opens the edit, with a pencil on
+ * hover. Other field actions stay buttons.
+ */
+export function fieldControls(view: ViewContext, value: string, color: FieldColorName | undefined, actions: Action[], perf: Performance, label = ""): TemplateResult {
+  const edit = actions.find((a) => !!a.submit && a.form?.length === 1);
+  const rest = actions.filter((a) => a !== edit);
+  return html`${edit
+    ? html`<button type="button" class="hy-field-edit" data-action=${edit.id} title=${edit.label} aria-label=${`${edit.label}: ${value || "empty"}`}
+        aria-keyshortcuts=${edit.key ?? nothing} ?disabled=${view.running(edit.id)}
+        @click=${(e: Event) => (e.stopPropagation(), view.run(edit, perf))}>
+        ${fieldValue(value || "—", value ? color : undefined)}${icon("edit", 13)}
+      </button>`
+    : fieldValue(value, color)}${actionBar(view, rest, perf, true, label)}`;
+}
+
+/** Lists problems (core section 8) as refusals or warnings. */
+export function problemList(problems: Problem[], kind: "refused" | "warning" = "refused", titles?: (id: string) => string): TemplateResult | typeof nothing {
+  if (problems.length === 0) return nothing;
+  return html`<ul class="hy-problems hy-problems--${kind}" role=${kind === "refused" ? "alert" : "status"}>
+    ${problems.map((p) => {
+      const subject = p.subject ? (titles?.(p.subject) ?? p.subject) : "";
+      const field = p.path?.startsWith("/fields/") ? p.path.slice(8) : "";
+      return html`<li data-code=${p.code}>
+        <code class="hy-problem-code">${p.code}</code>
+        ${subject ? html`<span class="hy-problem-subject">${subject}${field ? ` · ${field}` : ""}</span>` : nothing}
+        <span class="hy-problem-detail">${p.detail ?? ""}</span>
+      </li>`;
+    })}
+  </ul>`;
+}
+
+/** Wraps content in one box per decoration, outermost first. */
+export function decorBox(items: readonly Decorated[], content: TemplateResult): TemplateResult {
+  return items.reduceRight(
+    (inner, d) => html`<div class=${["hy-decor", "hy-decor-box", ...decorClass(d)].join(" ")} data-hy-decor=${d.name}>${inner}</div>`,
+    content,
+  );
+}
+
+/** Focus selects the block; a click focuses it. */
+function selectable(view: ViewContext, id: string): { focus: () => void; click: (e: Event) => void } {
+  return { focus: () => view.select(id), click: (e: Event) => (e.currentTarget as HTMLElement).focus() };
+}
+
+/** Options of {@link blockCard}. */
+export interface CardOptions {
+  /** Put block actions behind a menu button. */
+  menu?: boolean;
+  /** Show the block's text. Default true. */
+  showText?: boolean;
+}
+
+/**
+ * Draws one block of the card family (entry, card, bar, row, header, text)
+ * with its tone, badges, fields, text and actions. The first navigation
+ * action is the title link, so cmd-click opens a new tab.
+ */
+export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {}): TemplateResult {
+  const p = blockProps(block);
+  const label = nameOf(block);
+  const fields = p.fields.filter((f) => f.value !== "" || f.field);
+  const all = view.resolver.blockActions(block.id);
+  const nav = firstNavigation(all.filter((a) => a.scope.level === "block"));
+  const to = nav ? view.resolver.fill(nav, block.id) : null;
+  const url = to ? view.href(to) : null;
+  const actions = all.filter((a) => a !== nav || !url);
+  const shown = new Set(fields.map((f) => f.field).filter(Boolean));
+  const problems = view.problems.filter((pr) => {
+    if (pr.subject !== block.id) return false;
+    const field = pr.path?.startsWith("/fields/") ? pr.path.slice(8) : "";
+    return !field || !shown.has(field);
+  });
+  const perf = { subject: block.id };
+  const sel = selectable(view, block.id);
+  const follow = (e: MouseEvent): void => {
+    if (!nav) return;
+    e.stopPropagation();
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    view.run(nav, perf);
+  };
+  const cls = [
+    "hy-block",
+    `hy-block--${typeClass(block.type)}`,
+    `hy-tone--${p.tone}`,
+    view.selected === block.id ? "hy-selected" : "",
+    problems.length ? "hy-has-problem" : "",
+  ];
+  return html`<article class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${block.id} aria-label=${label}
+    @focus=${sel.focus} @click=${sel.click}>
+    <header class="hy-block-head">
+      <span class="hy-tone-dot" aria-hidden="true"></span>
+      ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
+      ${url ? html`<a class="hy-title hy-title-link" href=${url} @click=${follow}>${label}</a>` : html`<span class="hy-title">${label}</span>`}
+      ${p.badges.map((b) => html`<span class="hy-badge">${b}</span>`)}
+      ${opts.menu && actions.length
+        ? html`<details class="hy-menu">
+            <summary class="hy-menu-button" aria-haspopup="true" aria-label=${`Actions for ${label}`} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
+            <div class="hy-menu-list" @click=${(e: Event) => (e.currentTarget as HTMLElement).closest("details")?.removeAttribute("open")}>
+              ${actionBar(view, actions, perf, true)}
+            </div>
+          </details>`
+        : nothing}
+    </header>
+    ${fields.length
+      ? html`<dl class="hy-fields">
+          ${fields.map((f) => {
+            const fp = f.field ? problemsAbout(view.problems, block.id, f.field) : [];
+            return html`<div class="hy-field ${fp.length ? "hy-has-problem" : ""}" data-field=${f.field ?? nothing}>
+              <dt>${f.label}</dt>
+              <dd>
+                ${fieldControls(view, f.value, f.field ? p.colors[f.field] : undefined, f.field ? view.resolver.fieldActions(block.id, f.field) : [], { subject: block.id, field: f.field }, f.label)}
+                ${fp.map((x) => html`<span class="hy-field-problem" role="alert">${x.detail || x.code}</span>`)}
+              </dd>
+            </div>`;
+          })}
+        </dl>`
+      : nothing}
+    ${opts.showText === false ? nothing : p.markdown ? markdown(view, p.markdown) : p.text ? html`<p class="hy-text">${p.text}</p>` : nothing}
+    ${problems.map((x) => html`<p class="hy-block-problem" role="alert">${x.detail || x.code}</p>`)}
+    ${opts.menu ? nothing : actionBar(view, actions, perf, true)}
+  </article>`;
+}
+
+/** Stands in for a block of a type this client does not draw: its label, its type and its actions. */
+export function unsupportedBlock(view: ViewContext, block: Block): TemplateResult {
+  const sel = selectable(view, block.id);
+  return html`<article class="hy-block hy-unsupported ${view.selected === block.id ? "hy-selected" : ""}" tabindex="0"
+    data-hy-block=${block.id} aria-label=${nameOf(block)} @focus=${sel.focus}>
+    <header class="hy-block-head">
+      <span class="hy-title">${nameOf(block)}</span>
+      <span class="hy-unsupported-type">unsupported ${block.type}</span>
+    </header>
+    ${actionBar(view, view.resolver.blockActions(block.id), { subject: block.id }, true)}
+  </article>`;
+}
+
+/**
+ * A markup heading: label, count, how many items are not on the page, and
+ * markup actions. supported is false for a kind this client does not draw.
+ */
+export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number; level?: number; supported?: boolean } = {}): TemplateResult {
+  const mp = markupProps(m);
+  const shown = opts.shown ?? -1;
+  const total = mp.count >= 0 ? mp.count : null;
+  const more = total !== null && shown >= 0 && total > shown ? total - shown : 0;
+  const problems = problemsAbout(view.problems, m.id);
+  const level = Math.min(6, Math.max(2, opts.level ?? 3));
+  const title = nameOf(m);
+  const head =
+    level === 2 ? html`<h2 class="hy-mtitle">${title}</h2>` : level === 3 ? html`<h3 class="hy-mtitle">${title}</h3>` : level === 4 ? html`<h4 class="hy-mtitle">${title}</h4>` : html`<h5 class="hy-mtitle">${title}</h5>`;
+  return html`<div class="hy-mhead hy-mhead--${typeClass(m.kind)} hy-tone--${mp.tone}" data-hy-markup=${m.id}>
+    ${head}
+    ${opts.supported === false || !mp.known ? html`<span class="hy-unsupported-type">unsupported ${m.kind}</span>` : nothing}
+    ${total !== null ? html`<span class="hy-count" aria-label=${`${total} items`}>${total}</span>` : nothing}
+    ${more ? html`<span class="hy-more">+${more} more</span>` : nothing}
+    ${mp.summary ? html`<span class="hy-lane-summary">${mp.summary}</span>` : nothing}
+    ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, title)}
+    ${problems.map((p) => html`<span class="hy-block-problem" role="alert">${p.detail || p.code}</span>`)}
+  </div>`;
+}
+
+const failedDownloads = new WeakMap<ViewContext, string>();
+
+/**
+ * Lists the page's links whose ends are both on the page; with subject,
+ * only links that touch it. A `download@1` link is a download control
+ * named after its `to` block: the client fetches `props.path` with the
+ * user's credentials and saves it, never navigating (vocabulary 4). A
+ * download with a bad path is left out.
+ */
+export function linkList(view: ViewContext, subject = "", title = "Links"): TemplateResult {
+  const idx = view.index;
+  const isDownload = (l: Link): boolean => canonical(l.kind) === T.download;
+  const links = (view.page.links ?? []).filter((l) => {
+    if (!idx.blocks.has(l.from) || !idx.blocks.has(l.to)) return false;
+    if (isDownload(l) && !validPath(decodeDownloadV1(l.props).value.path)) return false;
+    return !subject || l.from === subject || l.to === subject;
+  });
+  const downloads = links.filter(isDownload);
+  const others = links.filter((l) => !isDownload(l));
+  const failed = failedDownloads.get(view);
+  return html`${downloads.length
+    ? html`<section class="hy-links hy-downloads">
+        <h2 class="hy-links-title">Files</h2>
+        <ul>
+          ${downloads.map(
+            (l) => html`<li class="hy-link hy-link--download">
+              <button type="button" class="hy-download" data-link=${l.id} @click=${() => void download(view, l)}>${icon("download", 14)}${idx.title(l.to)}</button>
+              ${failed === l.id ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}
+            </li>`,
+          )}
+        </ul>
+      </section>`
+    : nothing}${others.length
+    ? html`<section class="hy-links">
+        <h2 class="hy-links-title">${title}</h2>
+        <ul>
+          ${others.map(
+            (l) => html`<li class="hy-link hy-link--${typeClass(l.kind)} ${l.from === view.selected || l.to === view.selected ? "hy-selected" : ""}">
+              <span class="hy-link-kind">${linkName(l)}</span> ${idx.title(l.from)} → ${idx.title(l.to)}
+            </li>`,
+          )}
+        </ul>
+      </section>`
+    : nothing}`;
+}
+
+/** Downloads the file of a `download@1` link. */
+export async function download(view: ViewContext, l: Link): Promise<void> {
+  const d = decodeDownloadV1(l.props).value;
+  failedDownloads.delete(view);
+  try {
+    if (!view.files) throw new Error("no file transport");
+    await view.files.download(d.path, d.name);
+  } catch {
+    failedDownloads.set(view, l.id);
+  }
+  view.update();
+}
+
+/** The lenses whose page has view text (vocabulary 15). */
+const VIEW_TEXT: readonly string[] = [T.board, T.timeline, T.calendar, T.table, T.dashboard];
+
+/**
+ * The frame of a lens: the page's view text (vocabulary 15) as Markdown
+ * above and below, the bulk bar, and the page's refusals and warnings.
+ * Every lens draws its body inside it.
+ */
+export function lensFrame(view: ViewContext, lens: string, body: TemplateResult): TemplateResult {
+  const p = (view.page.props ?? {}) as { header?: unknown; footer?: unknown };
+  const text = VIEW_TEXT.includes(lens);
+  const header = text && typeof p.header === "string" ? p.header : "";
+  const footer = text && typeof p.footer === "string" ? p.footer : "";
+  return html`<div class="hy-lens hy-lens--${typeClass(lens)}">
+    ${header ? html`<div class="hy-view-text hy-view-text--header">${markdown(view, header)}</div>` : nothing}
+    ${view.host.notices()}
+    ${view.host.bulkBar()}
+    ${body}
+    ${footer ? html`<div class="hy-view-text hy-view-text--footer">${markdown(view, footer)}</div>` : nothing}
+  </div>`;
+}

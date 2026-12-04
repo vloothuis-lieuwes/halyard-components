@@ -1,0 +1,85 @@
+import { baseline, EDIT_CAP, MANY_CAP, NAV_CAP, SIDE_CAP, UPLOAD_CAP } from "@sourcehaven/halyard";
+import type { Renderers } from "@sourcehaven/halyard/lit";
+import { html } from "lit";
+import { decorClasses } from "./decor";
+import { blockCard, decorBox, download, icon, markupHead } from "./ui";
+import { viewOf } from "./view";
+import * as v from "./vocab";
+
+const ok = <P>(p: P): { value: P; problems: []; ok: true } => ({ value: p, problems: [], ok: true });
+
+/**
+ * Registers the renderers of the halyard-components vocabulary in r: the
+ * manifest, every lens, block, markup kind, link kind and decoration this
+ * package draws, and the `span` optimistic kind. Each module adds its own
+ * types through the steps below.
+ */
+export function registerComponents(r: Renderers): Renderers {
+  r.vocabulary(v.manifest);
+  r.optimistic(v.OPTIMISTIC_SPAN, v.optimisticSpan);
+  registerCards(r);
+  registerMarkup(r);
+  registerLinks(r);
+  registerDecorations(r);
+  for (const step of steps) step(r);
+  return r;
+}
+
+/** Registration steps of other modules, run by {@link registerComponents}. */
+const steps: ((r: Renderers) => void)[] = [];
+
+/** Adds a registration step. Lens and block modules call it when they load. */
+export function addStep(step: (r: Renderers) => void): void {
+  steps.push(step);
+}
+
+/** The card family: entry, card, bar, row, header and text are drawn as cards. */
+function registerCards(r: Renderers): void {
+  r.block(v.T.entry, baseline.decodeEntryV1, (it) => blockCard(viewOf(it.host), it.block));
+  r.block(v.T.card, v.decodeCardV1, (it) => blockCard(viewOf(it.host), it.block));
+  r.block(v.T.bar, v.decodeBarV1, (it) => blockCard(viewOf(it.host), it.block));
+  r.block(v.T.row, v.decodeRowV1, (it) => blockCard(viewOf(it.host), it.block));
+  r.block(v.T.header, v.decodeHeaderV1, (it) => blockCard(viewOf(it.host), it.block));
+  r.block(v.T.text, v.decodeTextV1, (it) => blockCard(viewOf(it.host), it.block));
+}
+
+/** Markup kinds in the list layout: a heading with count, summary and actions. Lenses draw them their own way. */
+function registerMarkup(r: Renderers): void {
+  r.markup(v.T.section, baseline.decodeSectionV1, (it) => markupHead(viewOf(it.host), it.markup));
+  r.markup(v.T.lane, v.decodeLaneV1, (it) => markupHead(viewOf(it.host), it.markup));
+  r.markup(v.T.group, v.decodeGroupV1, (it) => markupHead(viewOf(it.host), it.markup));
+  r.markup(v.T.part, v.decodePartV1, (it) => markupHead(viewOf(it.host), it.markup));
+  r.markup(v.T.tab, v.decodeTabV1, (it) => markupHead(viewOf(it.host), it.markup));
+  r.markup(v.T.tile, v.decodeTileV1, (it) => markupHead(viewOf(it.host), it.markup));
+}
+
+/** Link kinds: depends as a plain link, download as a download control (vocabulary 4). */
+function registerLinks(r: Renderers): void {
+  r.link(v.T.depends, v.decodeDependsV1);
+  r.link(v.T.download, v.decodeDownloadV1, (it) => {
+    const view = viewOf(it.host);
+    return html`<button type="button" class="hy-download" data-link=${it.link.id} @click=${() => void download(view, it.link)}>${icon("download", 14)}${it.to}</button>`;
+  });
+}
+
+/** Decorations as CSS classes around the item. */
+function registerDecorations(r: Renderers): void {
+  r.decoration(v.T.surface, (p) => ok(p as never), (content, props) =>
+    decorBox([{ name: v.T.surface, props: v.decodeSurfaceV1(props).value as never }], html`${content}`),
+  );
+  r.decoration(v.T.shade, (p) => ok(p as never), (content, props) =>
+    decorBox([{ name: v.T.shade, props: v.decodeShadeV1(props).value as never }], html`${content}`),
+  );
+  void decorClasses;
+}
+
+/**
+ * The caps of the web client with these renderers, for an app that builds
+ * its own client: the vocabulary types and the core features. The client
+ * in `@sourcehaven/halyard/lit` computes this itself from its registry.
+ */
+export function clientCaps(r: Renderers, uploads = true): string[] {
+  const caps = [...r.caps, SIDE_CAP, MANY_CAP];
+  if (uploads) caps.push(UPLOAD_CAP);
+  return [...new Set([...caps, EDIT_CAP, NAV_CAP])];
+}

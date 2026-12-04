@@ -1,6 +1,5 @@
 import { validPath } from "@sourcehaven/halyard";
-import { defineComponent, h, type PropType, type VNode } from "vue";
-import { plainClick, useApp, type AppServices } from "./app";
+import { html, type TemplateResult } from "lit";
 
 /** An inline Markdown node. */
 export type Inline =
@@ -163,109 +162,121 @@ function joinLines(lines: string[]): Inline[] {
   return out;
 }
 
-function link(app: AppServices, href: string, children: (VNode | string)[]): VNode {
-  if (targetKind(href) === "path") {
-    const to = app.href(href);
-    if (!to) return h("span", children);
-    return h(
-      "a",
-      {
-        href: to,
-        class: "hy-md-link",
-        onClick: (e: MouseEvent) => {
-          if (!plainClick(e)) return;
-          e.preventDefault();
-          app.open(href, "drill");
-        },
-      },
-      children,
-    );
-  }
-  /* No href: a middle click, the context menu or a drag cannot open it without the confirm. */
-  const go = (): void => {
-    if (app.confirmExternal(href)) window.open(href, "_blank", "noopener,noreferrer");
-  };
-  return h(
-    "a",
-    {
-      role: "link",
-      tabindex: 0,
-      class: "hy-md-link hy-md-link--external",
-      title: href,
-      "data-href": href,
-      onClick: (e: MouseEvent) => {
-        e.preventDefault();
-        go();
-      },
-      onKeydown: (e: KeyboardEvent) => {
-        if (e.key !== "Enter") return;
-        e.preventDefault();
-        go();
-      },
-    },
-    children,
-  );
+/** What Markdown needs from the page: links to server paths, image URLs and the confirm before an external link. */
+export interface MarkdownHost {
+  /** The URL of a server path for a real link, or null. */
+  href(path: string): string | null;
+  /** Opens a server path in the app. */
+  open(path: string): void;
+  /** The URL of a server path for an image, or null. */
+  asset(path: string): string | null;
 }
 
-function renderInline(app: AppServices, nodes: Inline[]): (VNode | string)[] {
-  return nodes.map((n) => {
+/** Asks the user, with the full URL, whether to open an external link. */
+export function confirmExternal(url: string): boolean {
+  return typeof window !== "undefined" && window.confirm(`Open this link outside the app?\n\n${url}`);
+}
+
+function plainClick(e: MouseEvent): boolean {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
+
+function link(app: MarkdownHost, href: string, children: TemplateResult): TemplateResult {
+  if (targetKind(href) === "path") {
+    const to = app.href(href);
+    if (!to) return html`<span>${children}</span>`;
+    return html`<a class="hy-md-link" href=${to}
+      @click=${(e: MouseEvent) => {
+        if (!plainClick(e)) return;
+        e.preventDefault();
+        app.open(href);
+      }}>${children}</a>`;
+  }
+  // No href: a middle click, the context menu or a drag cannot open it without the confirm.
+  const go = (): void => {
+    if (confirmExternal(href)) window.open(href, "_blank", "noopener,noreferrer");
+  };
+  return html`<a role="link" tabindex="0" class="hy-md-link hy-md-link--external" title=${href} data-href=${href}
+    @click=${(e: MouseEvent) => (e.preventDefault(), go())}
+    @keydown=${(e: KeyboardEvent) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      go();
+    }}>${children}</a>`;
+}
+
+function renderInline(app: MarkdownHost, nodes: Inline[]): TemplateResult {
+  return html`${nodes.map((n) => {
     switch (n.t) {
       case "text":
         return n.text;
       case "code":
-        return h("code", n.text);
+        return html`<code>${n.text}</code>`;
       case "strong":
-        return h("strong", renderInline(app, n.children));
+        return html`<strong>${renderInline(app, n.children)}</strong>`;
       case "em":
-        return h("em", renderInline(app, n.children));
+        return html`<em>${renderInline(app, n.children)}</em>`;
       case "del":
-        return h("del", renderInline(app, n.children));
+        return html`<del>${renderInline(app, n.children)}</del>`;
       case "link":
         return link(app, n.href, renderInline(app, n.children));
       case "image": {
         const url = app.asset(n.src);
-        return url ? h("img", { src: url, alt: n.alt, loading: "lazy", referrerpolicy: "same-origin" }) : link(app, n.src, [n.alt || n.src]);
+        return url
+          ? html`<img src=${url} alt=${n.alt} loading="lazy" referrerpolicy="same-origin" />`
+          : link(app, n.src, html`${n.alt || n.src}`);
       }
       case "br":
-        return h("br");
+        return html`<br />`;
     }
-  });
+  })}`;
 }
 
-function renderBlock(app: AppServices, b: MdBlock): VNode {
+function heading(level: number, content: TemplateResult): TemplateResult {
+  // Headings shift by two, so a Markdown title never outranks the page title.
+  switch (Math.min(6, level + 2)) {
+    case 3:
+      return html`<h3>${content}</h3>`;
+    case 4:
+      return html`<h4>${content}</h4>`;
+    case 5:
+      return html`<h5>${content}</h5>`;
+    default:
+      return html`<h6>${content}</h6>`;
+  }
+}
+
+function renderBlock(app: MarkdownHost, b: MdBlock): TemplateResult {
   switch (b.t) {
     case "p":
-      return h("p", renderInline(app, b.children));
+      return html`<p>${renderInline(app, b.children)}</p>`;
     case "h":
-      return h(`h${Math.min(6, b.level + 2)}`, renderInline(app, b.children));
+      return heading(b.level, renderInline(app, b.children));
     case "ul":
+      return html`<ul>${b.items.map((it) => html`<li>${renderInline(app, it)}</li>`)}</ul>`;
     case "ol":
-      return h(b.t, b.items.map((it) => h("li", renderInline(app, it))));
+      return html`<ol>${b.items.map((it) => html`<li>${renderInline(app, it)}</li>`)}</ol>`;
     case "pre":
-      return h("pre", [h("code", b.text)]);
+      return html`<pre><code>${b.text}</code></pre>`;
     case "quote":
-      return h("blockquote", renderInline(app, b.children));
+      return html`<blockquote>${renderInline(app, b.children)}</blockquote>`;
     case "hr":
-      return h("hr");
+      return html`<hr />`;
     case "table":
-      return h("table", [
-        h("thead", [h("tr", b.head.map((c) => h("th", renderInline(app, c))))]),
-        h("tbody", b.rows.map((r) => h("tr", r.map((c) => h("td", renderInline(app, c)))))),
-      ]);
+      return html`<table>
+        <thead><tr>${b.head.map((c) => html`<th>${renderInline(app, c)}</th>`)}</tr></thead>
+        <tbody>${b.rows.map((r) => html`<tr>${r.map((c) => html`<td>${renderInline(app, c)}</td>`)}</tr>`)}</tbody>
+      </table>`;
   }
 }
 
 /**
- * Renders Markdown source safely as Vue nodes (vocabulary 12). No HTML is
- * interpreted. Server paths navigate in the app; http(s) links open only
- * after the user confirms the URL; images load only from server paths,
- * others show as a link with the alt text.
+ * Renders Markdown source safely as Lit templates (vocabulary 12). No HTML
+ * is interpreted: every value is a text binding. Server paths navigate in
+ * the app; http(s) links open only after the user confirms the URL;
+ * images load only from server paths, others show as a link with the alt
+ * text.
  */
-export const MarkdownView = defineComponent({
-  name: "MarkdownView",
-  props: { source: { type: String as PropType<string>, required: true } },
-  setup(props) {
-    const app = useApp();
-    return () => h("div", { class: "hy-markdown" }, parseMarkdown(props.source).map((b) => renderBlock(app, b)));
-  },
-});
+export function markdown(app: MarkdownHost, source: string): TemplateResult {
+  return html`<div class="hy-markdown">${parseMarkdown(source).map((b) => renderBlock(app, b))}</div>`;
+}
