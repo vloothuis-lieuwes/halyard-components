@@ -9,8 +9,8 @@ require (
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/vloothuis-lieuwes/halyard-components/go v0.0.0
-	github.com/vloothuis-lieuwes/halyard/go v0.1.1
-	github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0
+	github.com/vloothuis-lieuwes/halyard/go v0.1.3-0.20261204020354-11f82b590a84
+	github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0-20261204020354-11f82b590a84
 )
 
 require (
@@ -32,9 +32,5 @@ require (
 	golang.org/x/sys v0.47.0 // indirect
 )
 
-// Local checkouts until halyard go/tui (PR 9 and the lens hook) is tagged.
-replace (
-	github.com/vloothuis-lieuwes/halyard-components/go => ../
-	github.com/vloothuis-lieuwes/halyard/go => ../../../../halyard/tui-lens-hook/go
-	github.com/vloothuis-lieuwes/halyard/go/tui => ../../../../halyard/tui-lens-hook/go/tui
-)
+// The vocabulary module in this repository.
+replace github.com/vloothuis-lieuwes/halyard-components/go => ../
