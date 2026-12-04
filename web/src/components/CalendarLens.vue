@@ -22,6 +22,7 @@ import {
 import { isPeriodForm, isSamePageNav } from "../claims";
 import { firstNavigation, gestureOf, useView } from "../context";
 import { actionDrag, blockProps, decodeCalendarV1, T } from "../vocab";
+import FieldValue from "./FieldValue.vue";
 import HyIcon from "./HyIcon.vue";
 
 /**
@@ -134,6 +135,16 @@ function dropOn(e: DragEvent, d: Day, minutes?: number): void {
   view.run(a, { subject: x.block.id, values: { start: shiftIso(s.start, dd, ms), end: shiftIso(s.end, dd, ms) } });
 }
 
+/* Fields of an event card: those with a colour are tags; the rest are lines, except dates, which the grid already shows. */
+const tags = (b: Block) => {
+  const p = blockProps(b);
+  return p.fields.filter((f) => f.value && f.field && p.colors[f.field]);
+};
+const lines = (b: Block) => {
+  const p = blockProps(b);
+  return p.fields.filter((f) => f.value && !(f.field && p.colors[f.field]) && !/^\d{4}-\d{2}-\d{2}/.test(f.value)).slice(0, 2);
+};
+
 const HOUR = 44;
 const hours = Array.from({ length: 24 }, (_, i) => i);
 function timedStyle(x: Item, d: Day): Record<string, string> {
@@ -215,8 +226,17 @@ const continues = (x: Item, d: Day): boolean => x.ev.allDay && x.ev.first < d &&
               @dragstart="dragStart($event, x, d)"
               @dragend="dragging = null"
             >
-              <span v-if="!x.ev.allDay" class="hy-cal-time">{{ timeLabel(x.ev.start) }}</span>
-              <span class="hy-cal-event-label">{{ nameOf(x.block) }}</span>
+              <span class="hy-cal-event-line">
+                <span v-if="!x.ev.allDay" class="hy-cal-time">{{ timeLabel(x.ev.start) }}</span>
+                <span class="hy-cal-event-label">{{ nameOf(x.block) }}</span>
+              </span>
+              <!-- As the SPA's event card: coloured fields as tags, then the other fields as one line each. -->
+              <span v-if="tags(x.block).length" class="hy-cal-event-tags">
+                <FieldValue v-for="f in tags(x.block)" :key="f.field" :value="f.value" :color="blockProps(x.block).colors[f.field]" />
+              </span>
+              <span v-for="f in lines(x.block)" :key="f.field || f.label" class="hy-cal-event-field">
+                <span class="hy-cal-event-field-label">{{ f.label }}:</span> {{ f.value }}
+              </span>
             </a>
           </template>
           <button

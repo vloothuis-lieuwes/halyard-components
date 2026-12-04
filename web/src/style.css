@@ -649,3 +649,13 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 /* Item pages: property lists as the SPA's, a label column without colons and roomy rows. */
 .hy-item .hy-fields { grid-template-columns: 130px 1fr; gap: var(--rl-space-4) var(--rl-space-2); font-size: var(--rl-font-size-md); }
 .hy-item .hy-fields dt::after { content: none; }
+
+/* Calendar month: events as small cards, as the SPA. */
+.hy-cal-month .hy-cal-event { flex-direction: column; align-items: stretch; gap: 2px; padding: 4px 8px; }
+.hy-cal-event-line { display: flex; gap: 4px; align-items: baseline; min-width: 0; }
+.hy-cal-month .hy-cal-event-label { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hy-cal-event-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.hy-cal-event-tags .hy-tag { padding: 0 6px; font-size: var(--rl-font-size-xs); line-height: 16px; }
+.hy-cal-event-field { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rl-font-size-xs); color: var(--rl-color-text); }
+.hy-cal-event-field-label { color: var(--rl-color-text-muted); }
+.hy-cal-month .hy-cal-event--timed { flex-direction: column; }

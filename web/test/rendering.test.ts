@@ -444,3 +444,16 @@ describe("click-to-edit fields", () => {
     expect(w.find(".hy-dialog select").exists()).toBe(true);
   });
 });
+
+describe("calendar event cards", () => {
+  it("shows coloured fields as tags and other fields as lines", () => {
+    const { svc } = services();
+    const page = fixturePage("calendar.json");
+    const b = page.blocks.find((x) => x.id === "REL-4")!;
+    b.props = { ...(b.props as object), fields: [{ field: "kind", label: "Kind", value: "Chore" }, { field: "feature", label: "Feature", value: "REST API" }], fieldColors: [{ field: "kind", color: "yellow" }] };
+    const { w } = render(page, svc);
+    const ev = w.find('[data-day="2026-12-10"] [data-hy-block="REL-4"]');
+    expect(ev.find(".hy-tag--yellow").text()).toBe("Chore");
+    expect(ev.find(".hy-cal-event-field").text()).toBe("Feature: REST API");
+  });
+});
