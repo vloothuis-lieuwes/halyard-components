@@ -252,8 +252,8 @@ async function confirmInline(values: Record<string, unknown>): Promise<void> {
   }
 }
 
-/* View text (vocabulary 15): Markdown above and below the lens of a board, timeline, calendar or table. */
-const VIEW_TEXT: readonly string[] = [T.board, T.timeline, T.calendar, T.table];
+/* View text (vocabulary 15): Markdown above and below the lens of a board, timeline, calendar, table or dashboard. The header text sits under the page title, as the SPA's page description. */
+const VIEW_TEXT: readonly string[] = [T.board, T.timeline, T.calendar, T.table, T.dashboard];
 const viewText = computed(() => {
   if (!VIEW_TEXT.includes(lens.value)) return { header: "", footer: "" };
   const p = (props.page.props ?? {}) as { header?: unknown; footer?: unknown };
@@ -388,6 +388,7 @@ defineExpose({ ctx });
         <h1 :class="['hy-page-title', { 'hy-visually-hidden': lens === T.item }]">{{ props.page.title }}</h1>
         <ActionBar v-if="!invalid" class="hy-page-actions" :actions="toolbar" :perf="pagePerf" label="Page actions" />
       </div>
+      <MarkdownView v-if="viewText.header.trim()" class="hy-view-text hy-view-text--header" :source="viewText.header" />
       <div v-if="!invalid && queryForms.length" class="hy-header-filters">
         <FilterBar part="search" :actions="queryForms" :perf="pagePerf" />
         <FilterBar v-if="tableLens" part="filters" popover :actions="queryForms" :perf="pagePerf" :hide="hiddenInputs" />
@@ -419,7 +420,6 @@ defineExpose({ ctx });
           </button>
           <button type="button" class="hy-act hy-act--ghost" @click="chosen = []">Clear</button>
         </div>
-        <MarkdownView v-if="viewText.header.trim()" class="hy-view-text hy-view-text--header" :source="viewText.header" />
         <FormDialog
           v-if="pageForm"
           :key="`${props.page.path}#${pageForm.id}`"

@@ -706,3 +706,10 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 /* Parts drawn as cards (surface@1) keep their heading inside the card. */
 .hy-decor-box.hy-surface--card > .hy-item-part { margin: 0; }
 .hy-decor-box.hy-surface--card { max-width: 760px; }
+
+/* The scrolling part ends above the fixed footer: a rule marks the edge, and the last scrolled item clears it. */
+.hy-sidebar-scroll { padding-bottom: var(--rl-space-3); }
+.hy-sidebar-foot { flex: none; border-top: 1px solid var(--rl-color-border); padding-top: var(--rl-space-2); background: var(--rl-color-sidebar-bg); }
+.hy-sidebar-foot .hy-menu-footer .hy-nav-item { padding-top: 4px; padding-bottom: 4px; }
+.hy-page-header .hy-view-text--header { margin: var(--rl-space-2) 0 0; }
+.hy-page--bare .hy-view-text--header { display: none; }

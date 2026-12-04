@@ -478,3 +478,13 @@ describe("dashboard cards like the SPA", () => {
     expect(opened).toHaveLength(1);
   });
 });
+
+describe("dashboard header text", () => {
+  it("draws the dashboard header under the page title", () => {
+    const { svc } = services();
+    const page = fixturePage("dashboard.json");
+    page.props = { ...(page.props ?? {}), header: "Overview of **everything**." };
+    const { w } = render(page, svc);
+    expect(w.find(".hy-page-header .hy-view-text--header strong").text()).toBe("everything");
+  });
+});
