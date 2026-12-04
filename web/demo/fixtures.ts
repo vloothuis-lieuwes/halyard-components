@@ -42,4 +42,4 @@ const client: AppClient = {
   },
 };
 
-createApp({ render: () => h(HalyardApp, { client }) }).mount("#app");
+createApp({ render: () => h(HalyardApp, { client, routing: "hash" }) }).mount("#app");

@@ -78,7 +78,7 @@ async function start(): Promise<{ w: VueWrapper; c: FakeClient }> {
   const c = new FakeClient();
   c.pages["/board"] = fixturePage("board.json");
   c.pages["/item/T-1"] = fixturePage("item.json");
-  const w = mount(HalyardApp, { props: { client: c, hash: false }, attachTo: document.body });
+  const w = mount(HalyardApp, { props: { client: c, routing: "none" }, attachTo: document.body });
   wrapper = w;
   await flushPromises();
   return { w, c };
@@ -192,7 +192,7 @@ describe("timeline drag", () => {
   it("fills start and end from a drag and holds the bar until the outcome", async () => {
     const c = new FakeClient();
     c.pages["/timeline"] = fixturePage("timeline.json");
-    const w = mount(HalyardApp, { props: { client: c, hash: false, path: "/timeline" }, attachTo: document.body });
+    const w = mount(HalyardApp, { props: { client: c, routing: "none", path: "/timeline" }, attachTo: document.body });
     wrapper = w;
     await flushPromises();
     const bar = w.find('[data-hy-bar="B-2"]');
@@ -217,7 +217,7 @@ describe("timeline drag", () => {
   it("does not drag a bar whose class lacks the drag action", async () => {
     const c = new FakeClient();
     c.pages["/timeline"] = fixturePage("timeline.json");
-    const w = mount(HalyardApp, { props: { client: c, hash: false, path: "/timeline" }, attachTo: document.body });
+    const w = mount(HalyardApp, { props: { client: c, routing: "none", path: "/timeline" }, attachTo: document.body });
     wrapper = w;
     await flushPromises();
     const bar = w.find('[data-hy-bar="B-1"]');
@@ -232,7 +232,7 @@ describe("timeline drag", () => {
 describe("HalyardApp with a session", () => {
   async function mountWith(c: FakeClient, path = "/board"): Promise<VueWrapper> {
     c.pages["/board"] ??= fixturePage("board.json");
-    const w = mount(HalyardApp, { props: { client: c, hash: false, path, retryMs: 0 }, attachTo: document.body });
+    const w = mount(HalyardApp, { props: { client: c, routing: "none", path, retryMs: 0 }, attachTo: document.body });
     wrapper = w;
     await flushPromises();
     return w;

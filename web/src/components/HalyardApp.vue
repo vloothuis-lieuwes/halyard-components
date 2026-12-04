@@ -41,7 +41,10 @@ import ShortcutsDialog from "./ShortcutsDialog.vue";
  * shortcuts list (?). Both pages stay live; a hidden browser tab closes
  * its streams and fetches both pages again when shown (design 7).
  *
- * With `hash` set the top screen's path lives in `location.hash`, so links
+ * With `routing: "path"` (the default) the top screen's path is the URL
+ * path, as in the SPA (`/kanban/ticket_board`), kept with the history API;
+ * the server must answer the shell for such paths. `"hash"` keeps it in
+ * `location.hash`; `"none"` leaves the URL alone. Either way links
  * are real links and the back button works. `files` handles `file` inputs
  * and `download@1` links; `asset` resolves Markdown images. Build the
  * client with `clientCaps()` so the server sends what this client draws.
@@ -50,12 +53,12 @@ const props = withDefaults(
   defineProps<{
     client: AppClient;
     path?: string;
-    hash?: boolean;
+    routing?: "path" | "hash" | "none";
     retryMs?: number;
     files?: FileTransport | null;
     asset?: ((path: string) => string | undefined) | null;
   }>(),
-  { path: "", hash: true, retryMs: 1000, files: null, asset: null },
+  { path: "", routing: "path", retryMs: 1000, files: null, asset: null },
 );
 
 const opts = {
@@ -101,14 +104,16 @@ const groups = computed(() => {
 
 function href(path: string): string | undefined {
   if (!validPath(path)) return undefined;
-  return props.hash ? `#${path}` : undefined;
+  if (props.routing === "path") return path;
+  return props.routing === "hash" ? `#${path}` : undefined;
 }
 
 function setHash(path: string, push: boolean): void {
-  if (!props.hash || typeof location === "undefined") return;
-  if (decodeURI(location.hash.slice(1)) === path) return;
-  if (push) location.hash = path;
-  else history.replaceState(history.state, "", `#${path}`);
+  if (props.routing === "none" || typeof location === "undefined") return;
+  if (urlPath() === path) return;
+  const url = props.routing === "hash" ? `#${path}` : path;
+  if (push) history.pushState(null, "", url);
+  else history.replaceState(history.state, "", url);
 }
 
 function askDiscard(): boolean {
@@ -228,8 +233,16 @@ provide(appKey, services);
 /* The side page navigates by resetting the stack (core 10.2). */
 const sideServices: AppServices = { ...services, open: (p) => open(p, "reset") };
 
-function onHash(): void {
-  const p = decodeURI(location.hash.slice(1));
+/** The page path the URL names: the path and query, or the fragment in hash routing. */
+function urlPath(): string {
+  if (props.routing === "none" || typeof location === "undefined") return "";
+  if (props.routing === "hash") return decodeURI(location.hash.slice(1));
+  const p = location.pathname + location.search;
+  return p === "/" ? "" : p;
+}
+
+function onUrl(): void {
+  const p = urlPath();
   if (!p || p === current.value || !validPath(p)) return;
   const at = stack.value.findIndex((s) => s.path === p);
   stack.value = at >= 0 ? stack.value.slice(0, at + 1) : [...stack.value, { path: p }];
@@ -365,7 +378,8 @@ const THEMES: { value: Theme; label: string; icon: string }[] = [
 ];
 
 onMounted(async () => {
-  if (props.hash) window.addEventListener("hashchange", onHash);
+  if (props.routing === "hash") window.addEventListener("hashchange", onUrl);
+  if (props.routing === "path") window.addEventListener("popstate", onUrl);
   document.addEventListener("visibilitychange", onVisibility);
   document.addEventListener("keydown", onKey);
   window.addEventListener("beforeunload", onUnload);
@@ -374,7 +388,7 @@ onMounted(async () => {
   } catch (e) {
     shellError.value = asProblem(e);
   }
-  const fromHash = props.hash ? decodeURI(location.hash.slice(1)) : "";
+  const fromHash = urlPath();
   const start = [fromHash, props.path, home.value].find((p) => p && validPath(p)) ?? "";
   if (!start) return;
   stack.value = [{ path: start }];
@@ -387,7 +401,8 @@ onBeforeUnmount(() => {
   side.value?.close();
   tracker.close();
   queue.close();
-  if (props.hash) window.removeEventListener("hashchange", onHash);
+  window.removeEventListener("hashchange", onUrl);
+  window.removeEventListener("popstate", onUrl);
   document.removeEventListener("visibilitychange", onVisibility);
   document.removeEventListener("keydown", onKey);
   window.removeEventListener("beforeunload", onUnload);

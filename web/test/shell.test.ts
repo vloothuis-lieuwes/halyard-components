@@ -249,7 +249,7 @@ function app(): Client {
 }
 
 async function mountApp(c: Client): Promise<VueWrapper> {
-  const w = mount(HalyardApp, { props: { client: c, hash: false, retryMs: 0 }, attachTo: document.body });
+  const w = mount(HalyardApp, { props: { client: c, routing: "none", retryMs: 0 }, attachTo: document.body });
   wrapper = w;
   await flushPromises();
   await flushPromises();
@@ -309,7 +309,7 @@ describe("HalyardApp shell", () => {
     vi.useFakeTimers();
     const c = app();
     c.delay = 1000;
-    const w = mount(HalyardApp, { props: { client: c, hash: false }, attachTo: document.body });
+    const w = mount(HalyardApp, { props: { client: c, routing: "none" }, attachTo: document.body });
     wrapper = w;
     await vi.advanceTimersByTimeAsync(200);
     expect(w.find(".hy-progress").exists()).toBe(false);
@@ -399,5 +399,27 @@ describe("form pages", () => {
     expect(w.find(".hy-dialog--inline .hy-field-problem").text()).toBe("Too short.");
     await w.findAll(".hy-dialog--inline .hy-dialog-buttons button").find((b) => b.text() === "Cancel")!.trigger("click");
     expect(opened).toEqual([{ path: "/list", mode: "drill" }]);
+  });
+});
+
+describe("URL path routing", () => {
+  it("opens the URL path, pushes real paths and follows the back button", async () => {
+    const c = app();
+    history.replaceState(null, "", "/s/eng/calendar");
+    const w = mount(HalyardApp, { props: { client: c, retryMs: 0 }, attachTo: document.body });
+    wrapper = w;
+    await flushPromises();
+    await flushPromises();
+    expect(c.fetched).toContain("/s/eng/calendar");
+    const dash = w.find('.hy-sidebar [data-hy-block="dashboard"]');
+    expect(dash.attributes("href")).toBe("/s/eng/dashboard");
+    await dash.trigger("click", { button: 0 });
+    await flushPromises();
+    expect(location.pathname).toBe("/s/eng/dashboard");
+    history.replaceState(null, "", "/s/eng/calendar");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    await flushPromises();
+    expect((w.vm as unknown as { stack: { path: string }[] }).stack.at(-1)).toEqual({ path: "/s/eng/calendar" });
+    history.replaceState(null, "", "/");
   });
 });
