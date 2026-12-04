@@ -1,0 +1,33 @@
+{
+  "name": "bar",
+  "outline": "- Write docs\n  Key: T-2\n  Dates: 5 to 9 Jan\n",
+  "declared": "- Write docs\n  Dates: 5 to 9 Jan\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/bar",
+    "title": "bar",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "T-2",
+        "type": "bar@1",
+        "label": "Write docs",
+        "props": {
+          "color": "blue",
+          "fields": [
+            {
+              "field": "",
+              "label": "Dates",
+              "value": "5 to 9 Jan"
+            }
+          ],
+          "key": "T-2",
+          "span": {
+            "end": "2026-01-09",
+            "start": "2026-01-05"
+          }
+        }
+      }
+    ]
+  }
+}

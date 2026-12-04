@@ -202,8 +202,17 @@ passes. Otherwise it is empty, and the client draws the outline.
 
 A client sends the types it draws as caps (core 18.2). The web and TUI
 clients build their caps from their registry of renderers. A server MUST
-send only types in the caps or the baseline (core 18.3). For a client that
-lacks a type, the demo server falls back as follows:
+send only types in the caps or the baseline (core 18.3).
+
+`spec/manifest.json` declares the fallback of every block, markup and link
+type (manifest 6). A server runs core's type fallback over each page with
+this manifest, so a provider builds pages in this vocabulary only. Card,
+header and bar fall back to `row@1` first when the client draws it, then
+to `entry@1`. The manifest's expressions cannot join lists or write a part
+only when a value is set, so they give a shorter entry for some types (see
+each type's `fallback` doc). Go servers pass `vocab.Fallbacks` as code for
+those steps (manifest 6.6) and get the entries in the table below.
+`fixtures/fallback/` holds one page per type with both outlines.
 
 | Type | Fallback |
 |---|---|
@@ -223,10 +232,14 @@ lacks a type, the demo server falls back as follows:
 | A lens | No lens, when the client lacks the lens or any type on the page. |
 | A decoration | Removed (core 20.2). Nothing takes its place. |
 
-Block ids, actions and the outline content stay the same. Action selectors
-that name a type the client lacks name the fallback instead. The demo
-server falls back first and then drops the decorations that no longer apply
-(`halyard.TrimDecor`).
+Block ids, classes, tokens and the outline tree stay the same. Core
+rewrites action selectors (manifest 6.5): a selector that names a type the
+client lacks names its fallback, unless the selector would then match
+other items, such as when `row@1` and `header@1` both become `entry@1`.
+Such a selector, and a `{props.N}` placeholder whose prop the fallback
+drops, match nothing. Servers that want an action to work for every
+client target it by block id or class, and put ids, not props, in `to`.
+Decorations that no longer apply are dropped.
 
 ## 8. Decorations
 

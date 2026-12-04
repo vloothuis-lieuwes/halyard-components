@@ -341,7 +341,45 @@
           "default": [],
           "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "row@1",
+          "props": {
+            "key": {
+              "from": "/props/key"
+            },
+            "tone": {
+              "from": "/props/tone"
+            },
+            "badges": {
+              "from": "/props/badges"
+            },
+            "fields": {
+              "from": "/props/fields"
+            },
+            "text": {
+              "from": "/props/text"
+            },
+            "fieldColors": {
+              "from": "/props/fieldColors"
+            }
+          },
+          "doc": "A plain row with the same key, tone, badges, fields and text. The category is left out."
+        },
+        {
+          "to": "entry@1",
+          "props": {
+            "fields": {
+              "from": "/props/fields"
+            },
+            "text": {
+              "from": "/props/text"
+            }
+          },
+          "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+        }
+      ]
     },
     "bar@1": {
       "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
@@ -402,7 +440,42 @@
           "default": "gray",
           "doc": "A named palette colour for the whole item. Presentation only."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "row@1",
+          "props": {
+            "key": {
+              "from": "/props/key"
+            },
+            "tone": {
+              "from": "/props/tone"
+            },
+            "fields": {
+              "from": "/props/fields"
+            },
+            "text": {
+              "from": "/props/text"
+            },
+            "fieldColors": {
+              "from": "/props/fieldColors"
+            }
+          },
+          "doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
+        },
+        {
+          "to": "entry@1",
+          "props": {
+            "fields": {
+              "from": "/props/fields"
+            },
+            "text": {
+              "from": "/props/text"
+            }
+          },
+          "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+        }
+      ]
     },
     "row@1": {
       "doc": "A table row, or a related item on an item page. Fallback: entry@1.",
@@ -444,7 +517,21 @@
           "default": [],
           "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {
+            "fields": {
+              "from": "/props/fields"
+            },
+            "text": {
+              "from": "/props/text"
+            }
+          },
+          "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+        }
+      ]
     },
     "header@1": {
       "doc": "The head of an item page. Fallback: entry@1.",
@@ -486,7 +573,45 @@
           "default": [],
           "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "row@1",
+          "props": {
+            "key": {
+              "from": "/props/key"
+            },
+            "tone": {
+              "from": "/props/tone"
+            },
+            "badges": {
+              "from": "/props/badges"
+            },
+            "fields": {
+              "from": "/props/fields"
+            },
+            "text": {
+              "from": "/props/text"
+            },
+            "fieldColors": {
+              "from": "/props/fieldColors"
+            }
+          },
+          "doc": "A plain row with the same key, tone, badges, fields and text."
+        },
+        {
+          "to": "entry@1",
+          "props": {
+            "fields": {
+              "from": "/props/fields"
+            },
+            "text": {
+              "from": "/props/text"
+            }
+          },
+          "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+        }
+      ]
     },
     "text@1": {
       "doc": "A piece of text. Fallback: entry@1 with text.",
@@ -501,7 +626,18 @@
           "default": "",
           "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {
+            "text": {
+              "from": "/props/text"
+            }
+          },
+          "doc": "The plain text."
+        }
+      ]
     },
     "switch@1": {
       "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
@@ -516,7 +652,28 @@
           "doc": "Index of the current option. -1: none.",
           "default": -1
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/options",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/label"
+                  },
+                  "value": {
+                    "from": "/path"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per option: its label and path. Go servers add a Current field first."
+        }
+      ]
     },
     "metric@1": {
       "doc": "A single value, such as a count. Fallback: entry@1 with a Value field.",
@@ -548,7 +705,18 @@
           "default": "neutral",
           "doc": "A colour or symbol hint."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {
+            "text": {
+              "template": "{/props/value} {/props/unit}"
+            }
+          },
+          "doc": "The value and unit as text. Go servers write a Value field with the delta instead."
+        }
+      ]
     },
     "chart@1": {
       "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
@@ -579,7 +747,18 @@
           "doc": "Labelled values, in display order.",
           "default": []
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {
+            "fields": {
+              "from": "/props/fields"
+            }
+          },
+          "doc": "The chart's fields."
+        }
+      ]
     },
     "message@1": {
       "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
@@ -626,7 +805,18 @@
           "doc": "True when changed after posting.",
           "default": false
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {
+            "text": {
+              "template": "{/props/author}: {/props/text}"
+            }
+          },
+          "doc": "The author and the text. Go servers write Author, At and Reactions fields and mark an edited message."
+        }
+      ]
     },
     "diff@1": {
       "doc": "A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change.",
@@ -645,7 +835,33 @@
           ],
           "default": "text"
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/hunks",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/op",
+                    "map": {
+                      "equal": "Same",
+                      "insert": "Added",
+                      "delete": "Removed"
+                    }
+                  },
+                  "value": {
+                    "from": "/text"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per hunk: Same, Added or Removed, and its text. Go servers write the change as text instead."
+        }
+      ]
     },
     "log@1": {
       "doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
@@ -677,7 +893,28 @@
           "default": "neutral",
           "doc": "A colour or symbol hint."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/lines",
+              "to": {
+                "object": {
+                  "label": {
+                    "value": "Line"
+                  },
+                  "value": {
+                    "from": ""
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One Line field per line. Go servers write the lines as text with a Status field instead."
+        }
+      ]
     },
     "flow@1": {
       "doc": "A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.",
@@ -697,7 +934,18 @@
           "doc": "Labelled values, in display order.",
           "default": []
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {
+            "fields": {
+              "from": "/props/fields"
+            }
+          },
+          "doc": "The flow's fields. Go servers write one field per edge when it has none."
+        }
+      ]
     },
     "avatars@1": {
       "doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
@@ -707,7 +955,28 @@
           "doc": "At most 50.",
           "default": []
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/people",
+              "to": {
+                "object": {
+                  "label": {
+                    "value": "Person"
+                  },
+                  "value": {
+                    "from": "/name"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One Person field per person. Go servers write the names as text instead."
+        }
+      ]
     },
     "menuitem@1": {
       "doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
@@ -749,7 +1018,14 @@
           "default": "",
           "doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "entry@1",
+          "props": {},
+          "doc": "The label. Go servers add a Count field when the badge is 0 or more."
+        }
+      ]
     }
   },
   "markup": {
@@ -783,7 +1059,13 @@
           "doc": "Draw the lane collapsed until the user opens it.",
           "default": false
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "section@1",
+          "doc": "A section with the same label."
+        }
+      ]
     },
     "group@1": {
       "doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
@@ -809,10 +1091,22 @@
           "type": "span",
           "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "section@1",
+          "doc": "A section with the same label."
+        }
+      ]
     },
     "part@1": {
-      "doc": "A sub-heading inside a section of an item page. Fallback: section@1."
+      "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
+      "fallback": [
+        {
+          "to": "section@1",
+          "doc": "A section with the same label."
+        }
+      ]
     },
     "tab@1": {
       "doc": "One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1.",
@@ -827,7 +1121,13 @@
           "doc": "The tab shown first. At most one sibling sets it; none: the first.",
           "default": false
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "section@1",
+          "doc": "A section with the same label."
+        }
+      ]
     },
     "tile@1": {
       "doc": "A dashboard card. Fallback: section@1.",
@@ -849,12 +1149,27 @@
           "default": "neutral",
           "doc": "A colour or symbol hint."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "section@1",
+          "doc": "A section with the same label."
+        }
+      ]
     }
   },
   "links": {
     "depends@1": {
-      "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends."
+      "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.",
+      "fallback": [
+        {
+          "to": "related@1",
+          "label": {
+            "value": "depends"
+          },
+          "doc": "A related link with the label depends."
+        }
+      ]
     },
     "download@1": {
       "doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
@@ -869,7 +1184,16 @@
           "default": "",
           "doc": "The suggested file name. Empty: the name the server sends."
         }
-      }
+      },
+      "fallback": [
+        {
+          "to": "related@1",
+          "label": {
+            "value": "download"
+          },
+          "doc": "A related link with the label download. The client cannot fetch the file; the outline still lists it."
+        }
+      ]
     }
   },
   "lenses": {

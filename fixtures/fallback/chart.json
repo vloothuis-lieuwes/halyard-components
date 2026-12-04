@@ -1,0 +1,39 @@
+{
+  "name": "chart",
+  "outline": "- Throughput\n  W1: 3\n",
+  "declared": "- Throughput\n  W1: 3\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/chart",
+    "title": "chart",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "c",
+        "type": "chart@1",
+        "label": "Throughput",
+        "props": {
+          "fields": [
+            {
+              "field": "",
+              "label": "W1",
+              "value": "3"
+            }
+          ],
+          "kind": "bar",
+          "series": [
+            {
+              "label": "Done",
+              "points": [
+                {
+                  "x": "W1",
+                  "y": 3
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

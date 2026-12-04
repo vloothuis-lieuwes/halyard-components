@@ -1,0 +1,34 @@
+{
+  "name": "diff",
+  "outline": "- Title\n  > Fix [-login-]{+logout+}\n",
+  "declared": "- Title\n  Same: Fix \n  Removed: login\n  Added: logout\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/diff",
+    "title": "diff",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "df",
+        "type": "diff@1",
+        "label": "Title",
+        "props": {
+          "hunks": [
+            {
+              "op": "equal",
+              "text": "Fix "
+            },
+            {
+              "op": "delete",
+              "text": "login"
+            },
+            {
+              "op": "insert",
+              "text": "logout"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
