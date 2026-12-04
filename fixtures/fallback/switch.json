@@ -1,0 +1,31 @@
+{
+  "name": "switch",
+  "outline": "- Space\n  Current: Home\n  Work: /s/work\n  Home: /s/home\n",
+  "declared": "- Space\n  Work: /s/work\n  Home: /s/home\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/switch",
+    "title": "switch",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "space",
+        "type": "switch@1",
+        "label": "Space",
+        "props": {
+          "options": [
+            {
+              "label": "Work",
+              "path": "/s/work"
+            },
+            {
+              "label": "Home",
+              "path": "/s/home"
+            }
+          ],
+          "selected": 1
+        }
+      }
+    ]
+  }
+}

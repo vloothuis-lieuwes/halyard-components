@@ -76,7 +76,11 @@ func (s *Server) Submit(_ context.Context, sub *halyard.Submit, caps manifest.Ca
 	}
 	t := s.st.subject(p, sub)
 	if r := checkPreconditions(t, sub); r != nil {
-		return refused(r), nil
+		// A stale refusal shows the current page, so the user sees what
+		// changed (core 7.3).
+		out := refused(r)
+		out.Frame = &halyard.Frame{Page: p}
+		return out, nil
 	}
 	if t == nil && a.ID != "create" && a.ID != "add" {
 		return refused(refuse(halyard.CodeNotFound, sub.Subject, "", "No such ticket.")), nil

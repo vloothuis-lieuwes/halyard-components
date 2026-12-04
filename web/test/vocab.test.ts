@@ -51,7 +51,7 @@ describe("props", () => {
       id: "c",
       type: "card@1",
       label: "C",
-      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v" }], text: "" }),
+      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v" }], text: "", fieldColors: [] }),
     };
     const p = blockProps(card);
     expect(p).toMatchObject({ type: T.card, known: true, key: "T-1", tone: "done", badges: ["a"] });

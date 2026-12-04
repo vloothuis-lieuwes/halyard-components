@@ -1,0 +1,41 @@
+{
+  "name": "card",
+  "outline": "- Fix login\n  Key: T-1\n  Priority: high\n  > Login fails on Safari.\n",
+  "declared": "- Fix login\n  Priority: high\n  > Login fails on Safari.\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/card",
+    "title": "card",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "T-1",
+        "type": "card@1",
+        "label": "Fix login",
+        "props": {
+          "badges": [
+            "bug"
+          ],
+          "category": {
+            "axis": "status",
+            "value": "ready"
+          },
+          "fields": [
+            {
+              "field": "priority",
+              "label": "Priority",
+              "value": "high"
+            }
+          ],
+          "key": "T-1",
+          "text": "Login fails on Safari.",
+          "tone": "waiting"
+        },
+        "class": "open",
+        "v": {
+          "status": "s1"
+        }
+      }
+    ]
+  }
+}

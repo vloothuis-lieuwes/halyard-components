@@ -315,7 +315,28 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "At most 50."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/people",
+							"to": {
+								"object": {
+									"label": {
+										"value": "Person"
+									},
+									"value": {
+										"from": "/name"
+									}
+								}
+							}
+						}
+					},
+					"doc": "One Person field per person. Go servers write the names as text instead."
+				}
+			]
 		},
 		"bar@1": {
 			"doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
@@ -376,7 +397,42 @@ const manifestJSON = `{
 					],
 					"doc": "A colour or symbol hint."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "row@1",
+					"props": {
+						"fieldColors": {
+							"from": "/props/fieldColors"
+						},
+						"fields": {
+							"from": "/props/fields"
+						},
+						"key": {
+							"from": "/props/key"
+						},
+						"text": {
+							"from": "/props/text"
+						},
+						"tone": {
+							"from": "/props/tone"
+						}
+					},
+					"doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
+				},
+				{
+					"to": "entry@1",
+					"props": {
+						"fields": {
+							"from": "/props/fields"
+						},
+						"text": {
+							"from": "/props/text"
+						}
+					},
+					"doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+				}
+			]
 		},
 		"card@1": {
 			"doc": "A card on a board. Fallback: entry@1 with the same fields and text.",
@@ -422,7 +478,45 @@ const manifestJSON = `{
 					],
 					"doc": "A colour or symbol hint."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "row@1",
+					"props": {
+						"badges": {
+							"from": "/props/badges"
+						},
+						"fieldColors": {
+							"from": "/props/fieldColors"
+						},
+						"fields": {
+							"from": "/props/fields"
+						},
+						"key": {
+							"from": "/props/key"
+						},
+						"text": {
+							"from": "/props/text"
+						},
+						"tone": {
+							"from": "/props/tone"
+						}
+					},
+					"doc": "A plain row with the same key, tone, badges, fields and text. The category is left out."
+				},
+				{
+					"to": "entry@1",
+					"props": {
+						"fields": {
+							"from": "/props/fields"
+						},
+						"text": {
+							"from": "/props/text"
+						}
+					},
+					"doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+				}
+			]
 		},
 		"chart@1": {
 			"doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
@@ -453,7 +547,18 @@ const manifestJSON = `{
 					"default": "",
 					"doc": "Unit of y."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"props": {
+						"fields": {
+							"from": "/props/fields"
+						}
+					},
+					"doc": "The chart's fields."
+				}
+			]
 		},
 		"diff@1": {
 			"doc": "A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change.",
@@ -472,7 +577,33 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "The pieces in order. At most 2000."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/hunks",
+							"to": {
+								"object": {
+									"label": {
+										"from": "/op",
+										"map": {
+											"delete": "Removed",
+											"equal": "Same",
+											"insert": "Added"
+										}
+									},
+									"value": {
+										"from": "/text"
+									}
+								}
+							}
+						}
+					},
+					"doc": "One field per hunk: Same, Added or Removed, and its text. Go servers write the change as text instead."
+				}
+			]
 		},
 		"flow@1": {
 			"doc": "A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.",
@@ -492,7 +623,18 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "At most 500."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"props": {
+						"fields": {
+							"from": "/props/fields"
+						}
+					},
+					"doc": "The flow's fields. Go servers write one field per edge when it has none."
+				}
+			]
 		},
 		"header@1": {
 			"doc": "The head of an item page. Fallback: entry@1.",
@@ -534,7 +676,45 @@ const manifestJSON = `{
 					],
 					"doc": "A colour or symbol hint."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "row@1",
+					"props": {
+						"badges": {
+							"from": "/props/badges"
+						},
+						"fieldColors": {
+							"from": "/props/fieldColors"
+						},
+						"fields": {
+							"from": "/props/fields"
+						},
+						"key": {
+							"from": "/props/key"
+						},
+						"text": {
+							"from": "/props/text"
+						},
+						"tone": {
+							"from": "/props/tone"
+						}
+					},
+					"doc": "A plain row with the same key, tone, badges, fields and text."
+				},
+				{
+					"to": "entry@1",
+					"props": {
+						"fields": {
+							"from": "/props/fields"
+						},
+						"text": {
+							"from": "/props/text"
+						}
+					},
+					"doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+				}
+			]
 		},
 		"log@1": {
 			"doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
@@ -566,7 +746,28 @@ const manifestJSON = `{
 					],
 					"doc": "A colour or symbol hint."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/lines",
+							"to": {
+								"object": {
+									"label": {
+										"value": "Line"
+									},
+									"value": {
+										"from": ""
+									}
+								}
+							}
+						}
+					},
+					"doc": "One Line field per line. Go servers write the lines as text with a Status field instead."
+				}
+			]
 		},
 		"menuitem@1": {
 			"doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
@@ -584,7 +785,7 @@ const manifestJSON = `{
 				"href": {
 					"type": "string",
 					"default": "",
-					"doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+					"doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
 				},
 				"icon": {
 					"type": "string",
@@ -608,7 +809,13 @@ const manifestJSON = `{
 					],
 					"doc": "A colour or symbol hint."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"doc": "The label. Go servers add a Count field when the badge is 0 or more."
+				}
+			]
 		},
 		"message@1": {
 			"doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
@@ -655,7 +862,18 @@ const manifestJSON = `{
 					],
 					"doc": "A colour or symbol hint."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"props": {
+						"text": {
+							"template": "{/props/author}: {/props/text}"
+						}
+					},
+					"doc": "The author and the text. Go servers write Author, At and Reactions fields and mark an edited message."
+				}
+			]
 		},
 		"metric@1": {
 			"doc": "A single value, such as a count. Fallback: entry@1 with a Value field.",
@@ -687,7 +905,18 @@ const manifestJSON = `{
 					"role": "core",
 					"doc": "The formatted value."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"props": {
+						"text": {
+							"template": "{/props/value} {/props/unit}"
+						}
+					},
+					"doc": "The value and unit as text. Go servers write a Value field with the delta instead."
+				}
+			]
 		},
 		"row@1": {
 			"doc": "A table row, or a related item on an item page. Fallback: entry@1.",
@@ -729,7 +958,21 @@ const manifestJSON = `{
 					],
 					"doc": "A colour or symbol hint."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"props": {
+						"fields": {
+							"from": "/props/fields"
+						},
+						"text": {
+							"from": "/props/text"
+						}
+					},
+					"doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+				}
+			]
 		},
 		"switch@1": {
 			"doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
@@ -744,7 +987,28 @@ const manifestJSON = `{
 					"default": -1,
 					"doc": "Index of the current option. -1: none."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/options",
+							"to": {
+								"object": {
+									"label": {
+										"from": "/label"
+									},
+									"value": {
+										"from": "/path"
+									}
+								}
+							}
+						}
+					},
+					"doc": "One field per option: its label and path. Go servers add a Current field first."
+				}
+			]
 		},
 		"text@1": {
 			"doc": "A piece of text. Fallback: entry@1 with text.",
@@ -759,7 +1023,18 @@ const manifestJSON = `{
 					"default": "",
 					"doc": "Plain text. Servers always send it."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "entry@1",
+					"props": {
+						"text": {
+							"from": "/props/text"
+						}
+					},
+					"doc": "The plain text."
+				}
+			]
 		}
 	},
 	"markup": {
@@ -787,7 +1062,13 @@ const manifestJSON = `{
 					],
 					"doc": "A colour or symbol hint."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "section@1",
+					"doc": "A section with the same label."
+				}
+			]
 		},
 		"lane@1": {
 			"doc": "A board column. Fallback: section@1.",
@@ -819,10 +1100,22 @@ const manifestJSON = `{
 					],
 					"doc": "A colour or symbol hint."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "section@1",
+					"doc": "A section with the same label."
+				}
+			]
 		},
 		"part@1": {
-			"doc": "A sub-heading inside a section of an item page. Fallback: section@1."
+			"doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
+			"fallback": [
+				{
+					"to": "section@1",
+					"doc": "A section with the same label."
+				}
+			]
 		},
 		"tab@1": {
 			"doc": "One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1.",
@@ -837,7 +1130,13 @@ const manifestJSON = `{
 					"default": false,
 					"doc": "The tab shown first. At most one sibling sets it; none: the first."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "section@1",
+					"doc": "A section with the same label."
+				}
+			]
 		},
 		"tile@1": {
 			"doc": "A dashboard card. Fallback: section@1.",
@@ -859,12 +1158,27 @@ const manifestJSON = `{
 					"default": 1,
 					"doc": "Grid columns it spans, 1 to 4."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "section@1",
+					"doc": "A section with the same label."
+				}
+			]
 		}
 	},
 	"links": {
 		"depends@1": {
-			"doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends."
+			"doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.",
+			"fallback": [
+				{
+					"to": "related@1",
+					"label": {
+						"value": "depends"
+					},
+					"doc": "A related link with the label depends."
+				}
+			]
 		},
 		"download@1": {
 			"doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
@@ -879,7 +1193,16 @@ const manifestJSON = `{
 					"role": "core",
 					"doc": "The file's path under the server base. Must pass core 10.1 path rules."
 				}
-			}
+			},
+			"fallback": [
+				{
+					"to": "related@1",
+					"label": {
+						"value": "download"
+					},
+					"doc": "A related link with the label download. The client cannot fetch the file; the outline still lists it."
+				}
+			]
 		}
 	},
 	"lenses": {
@@ -954,6 +1277,16 @@ const manifestJSON = `{
 					"type": "integer",
 					"default": 3,
 					"doc": "Grid columns, 1 to 4."
+				},
+				"footer": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown below the tiles. Empty: none."
+				},
+				"header": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
 				}
 			},
 			"blocks": [
@@ -1214,7 +1547,7 @@ func ColumnFromValue(v any) Column {
 // Encode returns v as JSON values, writing every member.
 func (v Column) Encode() map[string]any {
 	m := map[string]any{
-		"align": v.Align,
+		"align": manifest.EnumOr(v.Align, "start"),
 		"field": v.Field,
 		"label": v.Label,
 	}
@@ -1249,7 +1582,7 @@ func DragFromValue(v any) Drag {
 func (v Drag) Encode() map[string]any {
 	m := map[string]any{
 		"axis": v.Axis,
-		"mode": v.Mode,
+		"mode": manifest.EnumOr(v.Mode, "move"),
 	}
 	return m
 }
@@ -1320,7 +1653,7 @@ func FieldcolorFromValue(v any) Fieldcolor {
 // Encode returns v as JSON values, writing every member.
 func (v Fieldcolor) Encode() map[string]any {
 	m := map[string]any{
-		"color": v.Color,
+		"color": manifest.EnumOr(v.Color, "gray"),
 		"field": v.Field,
 	}
 	return m
@@ -1406,10 +1739,10 @@ func NodeFromValue(v any) Node {
 // Encode returns v as JSON values, writing every member.
 func (v Node) Encode() map[string]any {
 	m := map[string]any{
-		"color": v.Color,
+		"color": manifest.EnumOr(v.Color, "gray"),
 		"id":    v.Id,
 		"label": v.Label,
-		"tone":  v.Tone,
+		"tone":  manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -1560,7 +1893,7 @@ func (v Series) Encode() map[string]any {
 	m := map[string]any{
 		"label":  v.Label,
 		"points": manifest.ListValue(v.Points, Point.Encode),
-		"tone":   v.Tone,
+		"tone":   manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -1685,13 +2018,13 @@ func barV1FromValue(v any) BarV1 {
 // Encode returns the props of v, writing every member.
 func (v BarV1) Encode() map[string]any {
 	m := map[string]any{
-		"color":       v.Color,
+		"color":       manifest.EnumOr(v.Color, "gray"),
 		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
 		"span":        v.Span.Encode(),
 		"text":        v.Text,
-		"tone":        v.Tone,
+		"tone":        manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -1751,7 +2084,7 @@ func (v CardV1) Encode() map[string]any {
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
 		"text":        v.Text,
-		"tone":        v.Tone,
+		"tone":        manifest.EnumOr(v.Tone, "neutral"),
 	}
 	if v.Category != nil {
 		m["category"] = v.Category.Encode()
@@ -1800,7 +2133,7 @@ func chartV1FromValue(v any) ChartV1 {
 func (v ChartV1) Encode() map[string]any {
 	m := map[string]any{
 		"fields": manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"kind":   v.Kind,
+		"kind":   manifest.EnumOr(v.Kind, "bar"),
 		"series": manifest.ListValue(v.Series, Series.Encode),
 		"unit":   v.Unit,
 	}
@@ -1839,7 +2172,7 @@ func diffV1FromValue(v any) DiffV1 {
 // Encode returns the props of v, writing every member.
 func (v DiffV1) Encode() map[string]any {
 	m := map[string]any{
-		"format": v.Format,
+		"format": manifest.EnumOr(v.Format, "text"),
 		"hunks":  manifest.ListValue(v.Hunks, Hunk.Encode),
 	}
 	return m
@@ -1933,7 +2266,7 @@ func (v HeaderV1) Encode() map[string]any {
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
 		"text":        v.Text,
-		"tone":        v.Tone,
+		"tone":        manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -1982,7 +2315,7 @@ func (v LogV1) Encode() map[string]any {
 		"done":    v.Done,
 		"dropped": v.Dropped,
 		"lines":   manifest.ListValue(v.Lines, manifest.Self[string]),
-		"tone":    v.Tone,
+		"tone":    manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -1993,7 +2326,7 @@ type MenuitemV1 struct {
 	Badge int64 `json:"badge"`
 	// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
 	Current string `json:"current"`
-	// An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
+	// An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
 	Href string `json:"href"`
 	// A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon.
 	Icon string `json:"icon"`
@@ -2039,7 +2372,7 @@ func (v MenuitemV1) Encode() map[string]any {
 		"href":    v.Href,
 		"icon":    v.Icon,
 		"level":   v.Level,
-		"tone":    v.Tone,
+		"tone":    manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -2100,7 +2433,7 @@ func (v MessageV1) Encode() map[string]any {
 		"markdown":  v.Markdown,
 		"reactions": manifest.ListValue(v.Reactions, Reaction.Encode),
 		"text":      v.Text,
-		"tone":      v.Tone,
+		"tone":      manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -2147,7 +2480,7 @@ func metricV1FromValue(v any) MetricV1 {
 func (v MetricV1) Encode() map[string]any {
 	m := map[string]any{
 		"delta": v.Delta,
-		"tone":  v.Tone,
+		"tone":  manifest.EnumOr(v.Tone, "neutral"),
 		"unit":  v.Unit,
 		"value": v.Value,
 	}
@@ -2206,7 +2539,7 @@ func (v RowV1) Encode() map[string]any {
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
 		"text":        v.Text,
-		"tone":        v.Tone,
+		"tone":        manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -2314,7 +2647,7 @@ func groupV1FromValue(v any) GroupV1 {
 func (v GroupV1) Encode() map[string]any {
 	m := map[string]any{
 		"count": v.Count,
-		"tone":  v.Tone,
+		"tone":  manifest.EnumOr(v.Tone, "neutral"),
 	}
 	if v.Span != nil {
 		m["span"] = v.Span.Encode()
@@ -2366,7 +2699,7 @@ func (v LaneV1) Encode() map[string]any {
 		"collapsed": v.Collapsed,
 		"count":     v.Count,
 		"summary":   v.Summary,
-		"tone":      v.Tone,
+		"tone":      manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -2459,7 +2792,7 @@ func tileV1FromValue(v any) TileV1 {
 // Encode returns the props of v, writing every member.
 func (v TileV1) Encode() map[string]any {
 	m := map[string]any{
-		"tone":  v.Tone,
+		"tone":  manifest.EnumOr(v.Tone, "neutral"),
 		"width": v.Width,
 	}
 	return m
@@ -2555,7 +2888,7 @@ func (v BoardV1) Encode() map[string]any {
 	m := map[string]any{
 		"footer": v.Footer,
 		"header": v.Header,
-		"layout": v.Layout,
+		"layout": manifest.EnumOr(v.Layout, "columns"),
 	}
 	return m
 }
@@ -2602,7 +2935,7 @@ func (v CalendarV1) Encode() map[string]any {
 		"anchor": v.Anchor,
 		"footer": v.Footer,
 		"header": v.Header,
-		"view":   v.View,
+		"view":   manifest.EnumOr(v.View, "month"),
 	}
 	return m
 }
@@ -2611,6 +2944,10 @@ func (v CalendarV1) Encode() map[string]any {
 type DashboardV1 struct {
 	// Grid columns, 1 to 4.
 	Columns int64 `json:"columns"`
+	// Markdown shown below the tiles. Empty: none.
+	Footer string `json:"footer"`
+	// Markdown shown above the tiles, such as the dashboard's description. Empty: none.
+	Header string `json:"header"`
 }
 
 // DecodeDashboardV1 decodes the props of lens dashboard@1. ok is false when a
@@ -2624,6 +2961,8 @@ func dashboardV1FromValue(v any) DashboardV1 {
 	m := manifest.Object(v)
 	return DashboardV1{
 		Columns: manifest.Int(m["columns"]),
+		Footer:  manifest.String(m["footer"]),
+		Header:  manifest.String(m["header"]),
 	}
 }
 
@@ -2631,6 +2970,8 @@ func dashboardV1FromValue(v any) DashboardV1 {
 func (v DashboardV1) Encode() map[string]any {
 	m := map[string]any{
 		"columns": v.Columns,
+		"footer":  v.Footer,
+		"header":  v.Header,
 	}
 	return m
 }
@@ -2798,7 +3139,7 @@ func shadeV1FromValue(v any) ShadeV1 {
 // Encode returns the props of v, writing every member.
 func (v ShadeV1) Encode() map[string]any {
 	m := map[string]any{
-		"tone": v.Tone,
+		"tone": manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -2848,9 +3189,9 @@ func surfaceV1FromValue(v any) SurfaceV1 {
 // Encode returns the props of v, writing every member.
 func (v SurfaceV1) Encode() map[string]any {
 	m := map[string]any{
-		"inset":   v.Inset,
-		"tone":    v.Tone,
-		"variant": v.Variant,
+		"inset":   manifest.EnumOr(v.Inset, "md"),
+		"tone":    manifest.EnumOr(v.Tone, "neutral"),
+		"variant": manifest.EnumOr(v.Variant, "plain"),
 	}
 	return m
 }

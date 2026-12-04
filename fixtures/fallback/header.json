@@ -1,0 +1,32 @@
+{
+  "name": "header",
+  "outline": "- Ticket T-4\n  Key: T-4\n  Owner: Ann\n  > The head.\n",
+  "declared": "- Ticket T-4\n  Owner: Ann\n  > The head.\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/header",
+    "title": "header",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "T-4",
+        "type": "header@1",
+        "label": "Ticket T-4",
+        "props": {
+          "badges": [
+            "epic"
+          ],
+          "fields": [
+            {
+              "field": "",
+              "label": "Owner",
+              "value": "Ann"
+            }
+          ],
+          "key": "T-4",
+          "text": "The head."
+        }
+      }
+    ]
+  }
+}

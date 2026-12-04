@@ -1,0 +1,29 @@
+{
+  "name": "avatars",
+  "outline": "- Here\n  > Ann, Bot (agent)\n",
+  "declared": "- Here\n  Person: Ann\n  Person: Bot\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/avatars",
+    "title": "avatars",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "who",
+        "type": "avatars@1",
+        "label": "Here",
+        "props": {
+          "people": [
+            {
+              "name": "Ann"
+            },
+            {
+              "agent": true,
+              "name": "Bot"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
