@@ -1,0 +1,309 @@
+import { canonical, nameOf, validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
+import type { Renderers } from "@sourcehaven/halyard/lit";
+import { html, LitElement, nothing, svg, type TemplateResult } from "lit";
+import { repeat } from "lit/directives/repeat.js";
+import { claimedActions } from "./claims";
+import { defineOnce, drawBlock } from "./draw";
+import { glyph } from "./format";
+import { currentEntry, entryAction } from "./menu";
+import { externalTarget, sameOriginPath } from "./paths";
+import { actionBar, icon, lensFrame } from "./ui";
+import { viewOf, type ViewContext } from "./view";
+import { CHECK_OK, checkLens, decodeMenuitemV1, decodeMenuV1, decodeSwitchV1, T, type MenuitemV1, type SwitchV1 } from "./vocab";
+
+/** The most options a switch offers (vocabulary 13). */
+export const MAX_OPTIONS = 50;
+
+/**
+ * Registers the `menu@1` lens and its blocks: `menuitem@1` and `switch@1`
+ * (vocabulary 11.1). The lens claims every page action: it draws them in
+ * its own "+" menu.
+ */
+export function registerMenu(r: Renderers): void {
+  r.lens(
+    T.menu,
+    decodeMenuV1,
+    (it) => {
+      const view = viewOf(it.host);
+      const draw = (b: Block): unknown => drawBlock(viewOf(it.host), b);
+      return lensFrame(view, T.menu, menuLens(view, it.root, draw));
+    },
+    { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.menu, page) },
+  );
+  r.block(T.menuitem, decodeMenuitemV1, (it) => menuItem(viewOf(it.host), it.block, it.props));
+  r.block(T.switch, decodeSwitchV1, (it) => switchBlock(viewOf(it.host), it.block, it.props));
+}
+
+const key = (n: TreeNode): string => n.block?.id ?? n.markup?.id ?? "";
+
+/**
+ * The sidebar: the switcher and presence first, with the page actions in a
+ * "+" menu next to the switcher; then each section as a headed list of
+ * entries. An unlabelled last section is the sidebar footer (Settings,
+ * About, the user): it comes last with class `hy-side-footer`, so the app
+ * can pin it at the bottom.
+ */
+function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown): TemplateResult {
+  const page = view.page;
+  const roots = root.children;
+  const lead = roots.filter((n) => n.block);
+  const switcher = lead.filter((n) => canonical(n.block!.type) === T.switch);
+  const others = lead.filter((n) => canonical(n.block!.type) !== T.switch);
+  const all = roots.filter((n) => n.markup);
+  const last = all[all.length - 1];
+  const footer = all.length > 1 && last && !last.markup!.label ? last : null;
+  const sections = all.filter((n) => n !== footer);
+  const actions = view.host.pageActions();
+  const perf = page.subject ? { subject: page.subject } : {};
+  const entries = (s: TreeNode): unknown => repeat(s.children.filter((c) => c.block), key, (c) => draw(c.block!));
+  return html`<nav class="hy-menu-lens" aria-label=${page.title}>
+    <div class="hy-menu-head">
+      ${repeat(switcher, key, (n) => draw(n.block!))}
+      ${switcher.length ? nothing : html`<span class="hy-menu-title">${page.title}</span>`}
+      ${actions.length
+        ? html`<details class="hy-menu hy-menu-actions" @keydown=${closeOnEscape}>
+            <summary class="hy-icon-button" aria-haspopup="true" aria-label="More" title="More">${icon("plus")}</summary>
+            <div class="hy-menu-list" @click=${CLOSE_MENU}>${actionBar(view, actions, perf, true, "Page actions")}</div>
+          </details>`
+        : nothing}
+    </div>
+    ${repeat(others, key, (n) => html`<div class="hy-menu-lead">${draw(n.block!)}</div>`)}
+    <div class="hy-menu-sections">
+      ${repeat(
+        sections,
+        key,
+        (s) => html`<section class="hy-menu-group" data-hy-markup=${s.markup!.id}>
+          ${s.markup!.label ? html`<h2 class="hy-menu-group-head">${nameOf(s.markup!)}</h2>` : nothing}
+          ${actionBar(view, view.resolver.markupActions(s.markup!.id), { subject: s.markup!.id }, true)}
+          ${entries(s)}
+        </section>`,
+      )}
+    </div>
+    ${footer
+      ? html`<section class="hy-menu-group hy-menu-footer hy-side-footer" data-hy-markup=${footer.markup!.id}>
+          ${actionBar(view, view.resolver.markupActions(footer.markup!.id), { subject: footer.markup!.id }, true)}
+          ${entries(footer)}
+        </section>`
+      : nothing}
+  </nav>`;
+}
+
+/** Closes the `details` menu that holds the event target. */
+function closeMenu(e: Event): void {
+  (e.target as HTMLElement).closest("details")?.removeAttribute("open");
+}
+
+/** A capturing click listener: action buttons stop the click from bubbling. */
+const CLOSE_MENU = { handleEvent: closeMenu, capture: true };
+
+function closeOnEscape(e: KeyboardEvent): void {
+  if (e.key !== "Escape") return;
+  const d = e.currentTarget as HTMLElement;
+  if (!d.hasAttribute("open")) return;
+  d.removeAttribute("open");
+  d.querySelector("summary")?.focus();
+}
+
+/**
+ * Where an external entry opens (vocabulary 15), or null when it has none
+ * or its `href` is not allowed. A same-origin entry is rebuilt from this
+ * origin, so it cannot leave it; another origin must be an http(s) URL.
+ */
+export function externalLink(href: string, origin: string): { href: string; target: "same" | "new" } | null {
+  const t = externalTarget(href, origin);
+  if (!t) return null;
+  if (t === "same") {
+    let path = href;
+    if (!href.startsWith("/")) {
+      const u = new URL(href);
+      path = u.pathname + u.search;
+    }
+    const same = sameOriginPath(path, origin);
+    return same ? { href: same, target: "same" } : null;
+  }
+  const u = new URL(href);
+  return u.protocol === "http:" || u.protocol === "https:" ? { href: u.href, target: "new" } : null;
+}
+
+function plainClick(e: MouseEvent): boolean {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
+
+/**
+ * A `menuitem@1`: a sidebar entry with icon, label and badge. It is a real
+ * link to its first navigation action, so cmd-click opens a new tab, or a
+ * browser link for an external `href` (vocabulary 15). The entry whose
+ * prefix best matches the current screen is active. Its other actions sit
+ * in a context menu, opened with a right click or the menu key.
+ */
+function menuItem(view: ViewContext, block: Block, p: MenuitemV1): TemplateResult {
+  const r = view.resolver;
+  const nav = entryAction(r, block.id);
+  const to = nav ? r.fill(nav, block.id) : null;
+  const external = p.href && typeof location !== "undefined" ? externalLink(p.href, location.origin) : null;
+  const href = external?.href ?? (to ? view.href(to) : null);
+  const level = Math.min(3, Math.max(0, Math.trunc(p.level || 0)));
+  const active = currentEntry(view.page, r, view.current) === block.id;
+  const others = r.blockActions(block.id).filter((a) => a !== nav);
+  const perf = { subject: block.id };
+  const cls = ["hy-nav-item", `hy-tone--${p.tone}`, active ? "hy-nav-item--active" : ""].filter(Boolean).join(" ");
+  const click = (e: MouseEvent): void => {
+    view.select(block.id);
+    if (external || !nav || !plainClick(e)) return;
+    e.preventDefault();
+    view.run(nav, perf);
+  };
+  const menu = (e: MouseEvent): void => {
+    if (!others.length) return;
+    e.preventDefault();
+    const list = (e.currentTarget as HTMLElement).parentElement?.querySelector<HTMLElement>(":scope > .hy-nav-menu");
+    if (list) list.hidden = !list.hidden;
+  };
+  // Capturing, since action buttons stop the click from bubbling.
+  const hide = { handleEvent: (e: Event): void => void ((e.currentTarget as HTMLElement).hidden = true), capture: true };
+  return html`<div class="hy-nav-row" data-hy-menuitem=${block.id}>
+    <a class=${cls}
+      style=${level ? `padding-left: calc(var(--rl-space-2) + ${level * 16}px)` : nothing}
+      data-level=${level || nothing}
+      href=${href ?? nothing}
+      tabindex=${href ? nothing : "0"}
+      target=${external?.target === "new" ? "_blank" : nothing}
+      rel=${external?.target === "new" ? "noopener noreferrer" : nothing}
+      aria-current=${active ? "page" : nothing}
+      aria-haspopup=${others.length ? "menu" : nothing}
+      data-hy-block=${block.id}
+      aria-keyshortcuts=${nav?.key ?? nothing}
+      @click=${click}
+      @focus=${() => view.select(block.id)}
+      @contextmenu=${menu}>
+      ${icon(glyph(p.icon), 16, "", "hy-nav-icon")}
+      <span class="hy-nav-label">${nameOf(block)}</span>
+      ${p.badge >= 0
+        ? html`<span class="hy-nav-badge" aria-label=${`${p.badge}`}><span class="hy-nav-badge-dot" aria-hidden="true"></span>${p.badge}</span>`
+        : nothing}
+    </a>
+    ${others.length
+      ? html`<div class="hy-menu-list hy-nav-menu" hidden @click=${hide}
+          @keydown=${(e: KeyboardEvent) => e.key === "Escape" && hide.handleEvent(e)}>${actionBar(view, others, perf, true)}</div>`
+      : nothing}
+  </div>`;
+}
+
+/** One option of a switch with its index among all options. */
+interface SwitchOption {
+  label: string;
+  path: string;
+  i: number;
+}
+
+/**
+ * A `switch@1`: a picker of places, such as spaces (vocabulary 11.1). It
+ * shows the selected option, or the block's label. Choosing another opens
+ * its path as a new stack bottom; the app asks first when a form has
+ * unsaved edits. Only the first 50 options count, and options with a bad
+ * path are left out.
+ */
+function switchBlock(view: ViewContext, block: Block, p: SwitchV1): TemplateResult {
+  const options = p.options
+    .slice(0, MAX_OPTIONS)
+    .map((o, i) => ({ label: o.label, path: o.path, i }))
+    .filter((o) => validPath(o.path));
+  const current = p.options[p.selected]?.label || nameOf(block);
+  return html`<hyc-switch .blockId=${block.id} .label=${nameOf(block)} .current=${current} .options=${options}
+    .selected=${p.selected} .choose=${(path: string) => view.open(path, "reset")}></hyc-switch>`;
+}
+
+/** `<hyc-switch>`: the switch picker, which keeps its open state across redraws. Light DOM. */
+export class HycSwitch extends LitElement {
+  static override properties = {
+    blockId: { attribute: false },
+    label: { attribute: false },
+    current: { attribute: false },
+    options: { attribute: false },
+    selected: { attribute: false },
+    choose: { attribute: false },
+    open: { state: true },
+  };
+  declare blockId: string;
+  declare label: string;
+  declare current: string;
+  declare options: SwitchOption[];
+  declare selected: number;
+  declare choose: (path: string) => void;
+  declare open: boolean;
+
+  constructor() {
+    super();
+    this.blockId = "";
+    this.label = "";
+    this.current = "";
+    this.options = [];
+    this.selected = -1;
+    this.choose = () => {};
+    this.open = false;
+  }
+
+  override createRenderRoot(): HTMLElement {
+    return this;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.style.display = "contents";
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    document.removeEventListener("pointerdown", this.outside);
+  }
+
+  private outside = (e: Event): void => {
+    if (!this.contains(e.target as Node)) this.setOpen(false);
+  };
+
+  private setOpen(on: boolean): void {
+    this.open = on;
+    if (on) document.addEventListener("pointerdown", this.outside);
+    else document.removeEventListener("pointerdown", this.outside);
+  }
+
+  private pick(o: SwitchOption): void {
+    this.setOpen(false);
+    if (o.i !== this.selected) this.choose(o.path);
+  }
+
+  private escape = (e: KeyboardEvent): void => {
+    if (e.key === "Escape") this.setOpen(false);
+  };
+
+  protected override render(): TemplateResult {
+    return html`<div class="hy-switch" data-hy-block=${this.blockId}>
+      <button type="button" class="hy-switch-button" aria-haspopup="listbox" aria-expanded=${this.open ? "true" : "false"}
+        aria-label=${`${this.label}: ${this.current}`} @click=${() => this.setOpen(!this.open)} @keydown=${this.escape}>
+        ${icon("layout", 18)}
+        <span class="hy-visually-hidden">${this.label}</span>
+        <span class="hy-switch-label">${this.current}</span>
+        ${icon("chevron-down", 14)}
+      </button>
+      ${this.open
+        ? html`<ul class="hy-switch-list" role="listbox" aria-label=${this.label} @keydown=${this.escape}>
+            ${this.options.map(
+              (o) => html`<li role="option" aria-selected=${o.i === this.selected ? "true" : "false"}>
+                <button type="button" class=${o.i === this.selected ? "hy-active" : ""} @click=${() => this.pick(o)}>
+                  ${o.label}${o.i === this.selected ? icon("check", 14) : nothing}
+                </button>
+              </li>`,
+            )}
+          </ul>`
+        : nothing}
+    </div>`;
+  }
+}
+
+defineOnce("hyc-switch", HycSwitch);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "hyc-switch": HycSwitch;
+  }
+}

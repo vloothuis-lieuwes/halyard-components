@@ -1,0 +1,233 @@
+import { nameOf, sameType, type Block, type TreeNode } from "@sourcehaven/halyard";
+import type { Renderers } from "@sourcehaven/halyard/lit";
+import { html, nothing, type TemplateResult } from "lit";
+import { claimedActions } from "./claims";
+import { decorations } from "./decor";
+import { defineOnce, drawBlock, StateElement } from "./draw";
+import { ordered, upperHalf } from "./lensparts";
+import { tabbedBody } from "./tabs-view";
+import { decorBox, lensFrame, markupHead } from "./ui";
+import { gestureOf, PageIndex, viewOf, type ViewContext } from "./view";
+import { CHECK_OK, checkLens, decodeBoardV1, markupProps, T } from "./vocab";
+
+/** The state of a board: the drag in progress and the lanes the user opened. */
+export class BoardElement extends StateElement {
+  /** The card being dragged, or "". */
+  dragId = "";
+  /** The lane under the pointer, or "". */
+  over = "";
+  /** The card the dragged card would land before: "" for the end, null when not known. */
+  dropBefore: string | null = null;
+  /** Collapsed lanes the user opened (true) or closed again (false). */
+  opened: Record<string, boolean> = {};
+  /** The `collapsed` prop of each lane as last drawn, so a server change resets the user's choice. */
+  seen: Record<string, boolean> = {};
+
+  endDrag(): void {
+    this.dragId = "";
+    this.over = "";
+    this.dropBefore = null;
+    this.requestUpdate();
+  }
+}
+defineOnce("hyc-board", BoardElement);
+
+interface Row {
+  group: TreeNode | null;
+  lanes: TreeNode[];
+}
+
+/** Lanes by swimlane: a group's lanes in one row, consecutive lanes outside groups in another. */
+function rowsOf(root: TreeNode): Row[] {
+  const out: Row[] = [];
+  for (const n of root.children) {
+    if (n.markup && sameType(n.markup.kind, T.group)) {
+      out.push({ group: n, lanes: n.children });
+      continue;
+    }
+    const last = out[out.length - 1];
+    if (last && !last.group) last.lanes.push(n);
+    else out.push({ group: null, lanes: [n] });
+  }
+  return out;
+}
+
+const decor = (n: TreeNode | null) => (n?.markup ? decorations("markup", n.markup.kind, n.markup.decor) : []);
+const cards = (n: TreeNode): Block[] => PageIndex.blocksIn(n);
+
+/**
+ * The `board@1` lens: lanes of cards, optionally in swimlane groups, side
+ * by side or, with `layout: wall`, wrapped as a grid of panels. Dragging a
+ * card highlights only the lanes it may drop on. When the drop action has
+ * a `before` input, the card lands where it is dropped (manual order). A
+ * `collapsed` lane is a narrow strip until the user opens it. With bulk
+ * actions on the page, each card has a checkbox.
+ */
+function board(r: Renderers, view: ViewContext, root: TreeNode, el: BoardElement): TemplateResult {
+  const page = view.page;
+  const resolver = view.resolver;
+  const wall = decodeBoardV1(page.props ?? {}).value.layout === "wall";
+  const drops = (page.actions ?? []).filter((a) => gestureOf(a) === "drop");
+
+  // Collapsed lanes: the user's choice per lane holds until the server changes the prop.
+  for (const m of page.markup ?? []) {
+    if (!sameType(m.kind, T.lane)) continue;
+    const c = markupProps(m).collapsed;
+    if (el.seen[m.id] !== undefined && el.seen[m.id] !== c) delete el.opened[m.id];
+    el.seen[m.id] = c;
+  }
+  const collapsed = (l: TreeNode): boolean => !!l.markup && markupProps(l.markup).collapsed && !el.opened[l.markup.id];
+  const setOpen = (id: string, on: boolean): void => {
+    el.opened = { ...el.opened, [id]: on };
+    el.requestUpdate();
+  };
+
+  const allowed = new Set(el.dragId ? drops.flatMap((a) => resolver.dropTargets(a.id, el.dragId)) : []);
+  const draggable = (id: string): boolean => drops.some((a) => resolver.dropTargets(a.id, id).length > 0);
+  const selecting = view.manyActions.length > 0;
+
+  const start = (e: DragEvent, id: string): void => {
+    el.dragId = id;
+    view.select(id);
+    if (e.dataTransfer) {
+      e.dataTransfer.setData("text/plain", id);
+      e.dataTransfer.effectAllowed = "move";
+    }
+    el.requestUpdate();
+  };
+  const enter = (e: DragEvent, lane: string): void => {
+    if (!allowed.has(lane)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+    if (el.over !== lane) el.dropBefore = null;
+    if (el.over !== lane) el.requestUpdate();
+    el.over = lane;
+  };
+  // Tracks which card the dragged card would land before, from the pointer's place on a card.
+  const overCard = (e: DragEvent, lane: TreeNode, id: string): void => {
+    if (!lane.markup || !allowed.has(lane.markup.id)) return;
+    const list = cards(lane).map((b) => b.id);
+    const before = upperHalf(e, e.currentTarget as HTMLElement) ? id : (list[list.indexOf(id) + 1] ?? "");
+    if (before !== el.dropBefore || el.over !== lane.markup.id) {
+      el.dropBefore = before;
+      el.over = lane.markup.id;
+      el.requestUpdate();
+    }
+  };
+  const leave = (e: DragEvent, lane: string): void => {
+    const to = e.relatedTarget as Node | null;
+    if (to && (e.currentTarget as HTMLElement).contains(to)) return;
+    if (el.over === lane) {
+      el.over = "";
+      el.dropBefore = null;
+      el.requestUpdate();
+    }
+  };
+  const drop = (e: DragEvent, lane: TreeNode): void => {
+    const id = el.dragId;
+    const laneId = lane.markup?.id ?? "";
+    const ok = allowed.has(laneId);
+    let before = el.dropBefore;
+    el.endDrag();
+    if (!id || !ok) return;
+    e.preventDefault();
+    const action = resolver.dropAction(id, laneId);
+    if (!action) return;
+    if (!ordered(action)) {
+      view.run(action, { subject: id, target: laneId });
+      return;
+    }
+    const list = cards(lane).map((x) => x.id);
+    if (before === null) before = "";
+    if (before === id) before = list[list.indexOf(id) + 1] ?? "";
+    view.run(action, { subject: id, target: laneId, values: { before } });
+  };
+
+  const strip = (l: TreeNode): TemplateResult => {
+    const m = l.markup!;
+    const mp = markupProps(m);
+    return html`<button type="button" class="hy-lane hy-lane--collapsed hy-tone--${mp.tone}" data-hy-lane=${m.id} aria-label=${`Open ${nameOf(m)}`}
+      @click=${() => setOpen(m.id, true)}>
+      <span class="hy-tone-dot" aria-hidden="true"></span>
+      <span class="hy-lane-strip-label">${nameOf(m)}</span>
+      ${mp.count >= 0 ? html`<span class="hy-count">${mp.count}</span>` : nothing}
+      ${mp.summary ? html`<span class="hy-lane-summary">${mp.summary}</span>` : nothing}
+      <span hidden>${cards(l).map((b) => html`<span>${nameOf(b)}</span>`)}</span>
+    </button>`;
+  };
+
+  const lane = (l: TreeNode, grouped: boolean): TemplateResult => {
+    const id = l.markup?.id ?? "";
+    const mp = l.markup ? markupProps(l.markup) : null;
+    const list = cards(l);
+    const cls = [
+      "hy-lane",
+      `hy-tone--${mp?.tone ?? "neutral"}`,
+      el.dragId && allowed.has(id) ? "hy-drop-ok" : "",
+      el.dragId && !allowed.has(id) ? "hy-drop-no" : "",
+      el.over && el.over === id ? "hy-drop-over" : "",
+    ];
+    return html`<section class=${cls.filter(Boolean).join(" ")} data-hy-lane=${l.markup?.id ?? nothing}
+      aria-dropeffect=${el.dragId && allowed.has(id) ? "move" : nothing}
+      @dragenter=${(e: DragEvent) => enter(e, id)} @dragover=${(e: DragEvent) => enter(e, id)}
+      @dragleave=${(e: DragEvent) => leave(e, id)} @drop=${(e: DragEvent) => drop(e, l)}>
+      <div class="hy-lane-head">
+        ${l.markup ? markupHead(view, l.markup, { shown: list.length, level: grouped ? 3 : 2 }) : nothing}
+        ${l.markup && mp?.collapsed
+          ? html`<button type="button" class="hy-icon-button hy-lane-fold" aria-label=${`Collapse ${nameOf(l.markup)}`} @click=${() => setOpen(id, false)}>‹</button>`
+          : nothing}
+      </div>
+      <div class="hy-lane-cards">
+        ${list.map((b) => {
+          const chosen = view.chosen.includes(b.id);
+          const slot = [
+            "hy-card-slot",
+            view.busy(b.id) ? "hy-busy" : "",
+            el.dragId === b.id ? "hy-drag-source" : "",
+            el.over && el.over === id && el.dropBefore === b.id && el.dragId !== b.id ? "hy-drop-before" : "",
+            chosen ? "hy-chosen" : "",
+          ];
+          return html`<div class=${slot.filter(Boolean).join(" ")} draggable=${draggable(b.id) ? "true" : "false"}
+            @dragstart=${(e: DragEvent) => start(e, b.id)} @dragover=${(e: DragEvent) => overCard(e, l, b.id)} @dragend=${() => el.endDrag()}>
+            ${selecting
+              ? html`<label class="hy-choose"><input type="checkbox" .checked=${chosen} aria-label=${`Select ${nameOf(b)}`}
+                  @change=${(e: Event) => view.choose(b.id, (e.target as HTMLInputElement).checked)} /></label>`
+              : nothing}
+            ${drawBlock(view, b, { menu: true })}
+          </div>`;
+        })}
+        ${el.over && el.over === id && el.dropBefore === "" ? html`<div class="hy-drop-end" aria-hidden="true"></div>` : nothing}
+      </div>
+    </section>`;
+  };
+
+  const cls = ["hy-board", el.dragId ? "hy-dragging" : "", wall ? "hy-board--wall" : ""];
+  return html`<div class=${cls.filter(Boolean).join(" ")}>
+    ${rowsOf(root).map((row) =>
+      decorBox(
+        decor(row.group),
+        html`<section class="hy-swim" data-hy-group=${row.group?.markup?.id ?? nothing}>
+          ${row.group?.markup ? markupHead(view, row.group.markup, { shown: cards(row.group).length, level: 2 }) : nothing}
+          <div class="hy-lanes">${row.lanes.map((l) => decorBox(decor(l), collapsed(l) ? strip(l) : lane(l, !!row.group)))}</div>
+        </section>`,
+      ),
+    )}
+  </div>`;
+}
+
+/** Registers the `board@1` lens. */
+export function registerBoard(r: Renderers): void {
+  r.lens(
+    T.board,
+    decodeBoardV1,
+    (it) => {
+      const view = viewOf(it.host);
+      return lensFrame(
+        view,
+        T.board,
+        html`${tabbedBody(view, it.root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(r, view, node, el)}></hyc-board>`)}`,
+      );
+    },
+    { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.board, page) },
+  );
+}

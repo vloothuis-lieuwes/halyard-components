@@ -1,0 +1,59 @@
+import { Renderers } from "@sourcehaven/halyard/lit";
+import { afterEach, describe, expect, it } from "vitest";
+import { registerComponents } from "../src/register";
+import { CATALOG, T } from "../src/vocab";
+import { fixturePage } from "./fixtures";
+import { mount } from "./harness";
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("registry", () => {
+  const r = registerComponents(new Renderers());
+
+  it("draws every vocabulary type and the baseline", () => {
+    for (const n of CATALOG.caps()) expect(r.draws(CATALOG.kind(n)!, n), n).toBe(true);
+    for (const n of [T.entry]) expect(r.draws("block", n)).toBe(true);
+    expect(r.draws("markup", T.section)).toBe(true);
+    expect(r.draws("link", T.related)).toBe(true);
+    expect(r.draws("lens", "gantt@1")).toBe(false);
+    expect(r.draws("block", "card@2")).toBe(false);
+  });
+
+  it("builds caps from what it draws, without the baseline", () => {
+    const caps = r.caps.filter((n) => !n.endsWith("edit@1") && !n.endsWith("nav@1"));
+    expect([...caps].sort()).toEqual([...CATALOG.caps()].sort());
+    expect(caps).not.toContain(T.entry);
+    expect(caps).toEqual(expect.arrayContaining([T.surface, T.shade]));
+  });
+});
+
+describe("unsupported types", () => {
+  it("draws a block of an unknown type as a placeholder with its label", async () => {
+    const page = fixturePage("board.json");
+    page.blocks[1] = { ...page.blocks[1]!, type: "widget@3" };
+    const { app } = await mount(page);
+    expect(app.querySelector(".hy-board")).not.toBeNull();
+    const text = app.textContent ?? "";
+    expect(text).toContain("Write docs");
+    expect(text).toContain("widget@3");
+  });
+
+  it("marks markup and links of an unknown kind in the outline", async () => {
+    const page = fixturePage("outline.json");
+    page.markup = [...(page.markup ?? []), { id: "m", kind: "swim@1", label: "Swim", at: page.blocks[0]!.id }];
+    page.links = [...(page.links ?? []), { id: "l9", kind: "blocks@1", label: "Blocks", from: page.blocks[0]!.id, to: page.blocks[1]!.id }];
+    const { app } = await mount(page);
+    expect(app.textContent).toContain("swim@1");
+    expect(app.textContent).toContain("blocks@1");
+  });
+
+  it.each(["board.json", "timeline.json", "item.json", "table.json"])("%s: draws entry blocks in the lens", async (file) => {
+    const page = fixturePage(file);
+    page.blocks = page.blocks.map((b) => ({ id: b.id, type: T.entry, label: b.label, props: { text: "plain" } }));
+    const { app } = await mount(page);
+    expect(app.querySelector(".hy-unsupported")).toBeNull();
+    for (const b of page.blocks) expect(app.textContent).toContain(b.label);
+  });
+});

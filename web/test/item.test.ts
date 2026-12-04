@@ -1,0 +1,85 @@
+import type { Page } from "@sourcehaven/halyard";
+import type { FileTransport } from "@sourcehaven/halyard/lit";
+import { afterEach, describe, expect, it } from "vitest";
+import { registerItem } from "../src/item";
+import { fixturePage } from "./fixtures";
+import { FakeServer, mount, settle } from "./harness";
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+const show = (page: Page, files?: FileTransport) =>
+  mount(page, new FakeServer(), { ...(files ? { files } : {}), setup: (app) => registerItem(app.renderers) });
+const text = (el: Element | null | undefined): string => el?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+
+describe("item@1", () => {
+  it("draws the header, sections and parts", async () => {
+    const { app } = await show(fixturePage("item.json"));
+    expect(app.querySelector(".hy-lens--item .hy-item")).not.toBeNull();
+    expect(text(app.querySelector(".hy-item-title"))).toBe("Fix login");
+    expect(text(app.querySelector(".hy-item-eyebrow .hy-key"))).toBe("T-1");
+    expect(app.querySelectorAll(".hy-item-section")).toHaveLength(2);
+    expect(app.querySelectorAll(".hy-item-part")).toHaveLength(2);
+    expect(app.querySelector('.hy-item-header [data-action="start"]')).not.toBeNull();
+    expect(app.querySelector('[data-hy-markup="part:blocks"] [data-action="adddep"]')).not.toBeNull();
+    expect(text(app.querySelector('[data-hy-section="sec:about"] .hy-markdown strong'))).toBe("cannot");
+    expect(app.querySelector('[data-hy-section="part:deps"] [data-hy-block="dep:T-2"]')).not.toBeNull();
+  });
+
+  it("wraps the header block in its surface", async () => {
+    const { app } = await show(fixturePage("item.json"));
+    const box = app.querySelector('.hy-decor-box[data-hy-decor="surface@1"]')!;
+    expect(box.classList).toContain("hy-surface--card");
+    expect(box.querySelector('.hy-item-header[data-hy-block="header"]')).not.toBeNull();
+  });
+
+  it("makes a one-input header field action the value itself and opens its form", async () => {
+    const { app } = await show(fixturePage("item.json"));
+    const edit = app.querySelector<HTMLButtonElement>('.hy-item-header [data-field="priority"] button.hy-field-edit')!;
+    expect(edit.getAttribute("data-action")).toBe("priority");
+    edit.click();
+    await settle(app);
+    expect(app.querySelector("dialog[open], .hy-dialog")).not.toBeNull();
+  });
+
+  it("draws coloured header fields as tags", async () => {
+    const page = fixturePage("item.json");
+    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldColors: [{ field: "status", color: "green" }] };
+    const { app } = await show(page);
+    expect(app.querySelector('.hy-item-header [data-field="status"] .hy-tag')!.classList).toContain("hy-tag--green");
+  });
+
+  it("selects the header on focus", async () => {
+    const { app } = await show(fixturePage("item.json"));
+    app.querySelector<HTMLElement>(".hy-item-header")!.focus();
+    await settle(app);
+    expect(app.querySelector(".hy-item-header")!.classList).toContain("hy-selected");
+  });
+
+  it("lists downloads related to the header and fetches them with the file transport, never navigating", async () => {
+    const calls: [string, string][] = [];
+    const files: FileTransport = {
+      upload: async () => "",
+      download: async (path: string, name?: string) => void calls.push([path, name ?? ""]),
+    };
+    const { app, server } = await show(fixturePage("item-tabs.json"), files);
+    const before = server.fetched.length;
+    app.querySelector<HTMLButtonElement>('[data-link="dl:log"]')!.click();
+    await settle(app);
+    expect(calls).toEqual([["/s/eng/e/TKT-12/files/login.log", "login.log"]]);
+    expect(server.fetched).toHaveLength(before);
+  });
+
+  it("does not draw view text on an item page", async () => {
+    const page = fixturePage("item.json");
+    page.props = { header: "x" };
+    const { app } = await show(page);
+    expect(app.querySelector(".hy-view-text")).toBeNull();
+  });
+
+  it("falls back to the list without a subject", async () => {
+    const { app } = await show(fixturePage("item-no-subject.json"));
+    expect(app.querySelector(".hy-item")).toBeNull();
+  });
+});

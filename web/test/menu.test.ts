@@ -1,0 +1,285 @@
+import type { Page } from "@sourcehaven/halyard";
+import { afterEach, describe, expect, it } from "vitest";
+import { registerBlocks } from "../src/blocks";
+import { externalLink, registerMenu } from "../src/menu-view";
+import { externalTarget, sameOriginPath } from "../src/paths";
+import { fixturePage } from "./fixtures";
+import { FakeServer, mount, settle, type MountOptions } from "./harness";
+
+afterEach(() => {
+  document.body.innerHTML = "";
+  history.replaceState(null, "", "/");
+});
+
+/** Mounts with the menu renderers; hash routing gives real link URLs. */
+function opts(hash = true): MountOptions {
+  return {
+    setup: (app) => {
+      registerMenu(app.renderers);
+      registerBlocks(app.renderers);
+      if (hash) app.routing = "hash";
+    },
+  };
+}
+
+const blank = (path: string, title = "X"): Page => ({ halyard: "2.0", path, title, position: "p1", blocks: [] });
+
+/** A server that also serves the pages the menu entries open. */
+function server(): FakeServer {
+  const s = new FakeServer();
+  for (const p of ["/s/eng/inbox", "/s/eng/t/bug", "/s/eng/board", "/s/support", "/s/eng/new"]) s.pages[p] = blank(p);
+  return s;
+}
+
+function click(el: Element, init: MouseEventInit = {}): MouseEvent {
+  const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init });
+  el.dispatchEvent(e);
+  return e;
+}
+
+const text = (el: Element | null | undefined): string => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
+
+describe("menu@1", () => {
+  it("draws the lens with every outline title and claims the page actions", async () => {
+    const { app } = await mount(fixturePage("menu.json"), server(), opts());
+    expect(app.querySelector(".hy-lens--menu nav.hy-menu-lens")).not.toBeNull();
+    const all = text(app);
+    for (const t of ["Space", "Online", "Work", "Inbox", "Next action", "Open work", "TKT-12 Fix login", "More", "Settings"]) expect(all).toContain(t);
+    expect(app.querySelector(".hy-header .hy-menu")).toBeNull();
+    expect(app.querySelector(".hy-menu-actions [data-action='new']")).not.toBeNull();
+  });
+
+  it("falls back to the list for a menu item at the root", async () => {
+    const { app } = await mount(fixturePage("menu-item-at-root.json"), server(), opts());
+    expect(app.querySelector(".hy-menu-lens")).toBeNull();
+    expect(text(app)).toContain("Inbox");
+  });
+
+  it("draws entries as real links with badges and marks the longest matching prefix", async () => {
+    const page = fixturePage("menu.json");
+    page.path = "/s/eng/t/bug/TKT-1?x=1";
+    const s = server();
+    const { app } = await mount(page, s, opts());
+    const bugs = app.querySelector<HTMLAnchorElement>('a[data-hy-block="bugs"]')!;
+    expect(bugs.getAttribute("href")).toBe("#/s/eng/t/bug?status=open");
+    expect(bugs.getAttribute("aria-current")).toBe("page");
+    expect(bugs.classList).toContain("hy-nav-item--active");
+    expect(text(bugs.querySelector(".hy-nav-badge"))).toBe("5");
+    expect(app.querySelector('[data-hy-block="next"] .hy-nav-badge')).toBeNull();
+    expect(app.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+    expect(bugs.querySelector("svg.hy-nav-icon")).not.toBeNull();
+    const e = click(bugs);
+    expect(e.defaultPrevented).toBe(true);
+    await settle(app);
+    expect(s.fetched).toContain("/s/eng/t/bug?status=open");
+    // A drill: the new screen has a back button.
+    expect(app.querySelector(".hy-back")).not.toBeNull();
+  });
+
+  it("leaves a cmd-click to the browser", async () => {
+    const s = server();
+    const { app } = await mount(fixturePage("menu.json"), s, opts());
+    const before = s.fetched.length;
+    const inbox = app.querySelector('a[data-hy-block="inbox"]')!;
+    let left = false;
+    window.addEventListener("click", (e) => ((left = !e.defaultPrevented), e.preventDefault()), { once: true });
+    click(inbox, { metaKey: true });
+    await settle(app);
+    expect(left).toBe(true);
+    expect(s.fetched.length).toBe(before);
+  });
+
+  it("switches space as a new stack bottom", async () => {
+    const s = server();
+    const { app } = await mount(fixturePage("menu.json"), s, opts());
+    expect(text(app.querySelector(".hy-switch-label"))).toBe("Engineering");
+    const button = app.querySelector<HTMLButtonElement>(".hy-switch-button")!;
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    button.click();
+    await settle(app);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    const opts2 = [...app.querySelectorAll<HTMLButtonElement>(".hy-switch-list button")];
+    expect(opts2.map(text)).toEqual(["Engineering", "Support", "Personal"]);
+    expect(app.querySelector('.hy-switch-list [aria-selected="true"]')?.textContent).toContain("Engineering");
+    opts2[1]!.click();
+    await settle(app);
+    expect(s.fetched).toContain("/s/support");
+    // A reset: one screen, no back button.
+    expect(app.querySelector(".hy-back")).toBeNull();
+  });
+
+  it("keeps the switch open across a redraw and closes on Escape or an outside press", async () => {
+    const { app } = await mount(fixturePage("menu.json"), server(), opts());
+    app.querySelector<HTMLButtonElement>(".hy-switch-button")!.click();
+    await settle(app);
+    app.requestUpdate();
+    await settle(app);
+    expect(app.querySelector(".hy-switch-list")).not.toBeNull();
+    app.querySelector(".hy-switch-list")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await settle(app);
+    expect(app.querySelector(".hy-switch-list")).toBeNull();
+    app.querySelector<HTMLButtonElement>(".hy-switch-button")!.click();
+    await settle(app);
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await settle(app);
+    expect(app.querySelector(".hy-switch-list")).toBeNull();
+  });
+
+  it("leaves out switch options with a bad path and offers at most 50", async () => {
+    const page = fixturePage("menu.json");
+    const sw = page.blocks.find((b) => b.id === "space")!;
+    sw.props = {
+      selected: 99,
+      options: [{ label: "Evil", path: "//evil.test/x" }, ...Array.from({ length: 60 }, (_, i) => ({ label: `S${i}`, path: `/s/${i}` }))],
+    };
+    const { app } = await mount(page, server(), opts());
+    // selected out of range: the block's label.
+    expect(text(app.querySelector(".hy-switch-label"))).toBe("Space");
+    app.querySelector<HTMLButtonElement>(".hy-switch-button")!.click();
+    await settle(app);
+    const labels = [...app.querySelectorAll(".hy-switch-list button")].map(text);
+    expect(labels).not.toContain("Evil");
+    expect(labels).toHaveLength(49);
+    expect(labels[labels.length - 1]).toBe("S48");
+  });
+
+  it("shows presence with agents marked", async () => {
+    const { app } = await mount(fixturePage("menu.json"), server(), opts());
+    const av = [...app.querySelectorAll<HTMLElement>(".hy-menu-lead .hy-avatars .hy-avatar")];
+    expect(av.map(text)).toEqual(["AV", "BK", "TB"]);
+    expect(av[2]!.classList).toContain("hy-avatar--agent");
+    expect(av[1]!.getAttribute("title")).toBe("Bas Kok · macOS app");
+    expect(av[2]!.getAttribute("aria-label")).toBe("Triage bot, automated");
+  });
+
+  it("puts the page actions in the + menu, grouping props.menu (vocabulary 15)", async () => {
+    const page = fixturePage("menu.json");
+    page.actions = [
+      ...(page.actions ?? []),
+      { id: "a1", label: "Ticket", scope: { level: "page" }, to: "/new/ticket", props: { menu: "Create" } },
+      { id: "plain", label: "Export", scope: { level: "page" }, to: "/export" },
+      { id: "a2", label: "Bug", scope: { level: "page" }, to: "/new/bug", props: { menu: "Create" } },
+    ];
+    const { app } = await mount(page, server(), opts());
+    const bar = app.querySelector(".hy-menu-actions .hy-menu-list > .hy-actions")!;
+    expect([...bar.children].map((e) => e.getAttribute("data-menu") ?? e.getAttribute("data-action"))).toEqual(["new", "Create", "plain"]);
+    expect([...bar.querySelectorAll("[data-menu='Create'] [data-action]")].map((e) => e.getAttribute("data-action"))).toEqual(["a1", "a2"]);
+  });
+
+  it("opens the page action form from the + menu", async () => {
+    const { app } = await mount(fixturePage("menu.json"), server(), opts());
+    const details = app.querySelector<HTMLDetailsElement>(".hy-menu-actions")!;
+    details.setAttribute("open", "");
+    app.querySelector<HTMLButtonElement>('.hy-menu-actions [data-action="new"]')!.click();
+    await settle(app);
+    expect(details.hasAttribute("open")).toBe(false);
+    expect(app.querySelector("dialog[open], .hy-dialog")).not.toBeNull();
+  });
+
+  it("opens other entry actions in a context menu", async () => {
+    const page = fixturePage("menu.json");
+    page.actions = [...(page.actions ?? []), { id: "pin", label: "Pin", scope: { level: "block", target: "inbox" }, submit: true }];
+    page.classes = { pinnable: { actions: ["pin"] } };
+    page.blocks.find((b) => b.id === "inbox")!.class = "pinnable";
+    const s = server();
+    const { app } = await mount(page, s, opts());
+    expect(app.querySelector('[data-hy-menuitem="next"] .hy-nav-menu')).toBeNull();
+    const list = app.querySelector<HTMLElement>('[data-hy-menuitem="inbox"] .hy-nav-menu')!;
+    expect(list.hidden).toBe(true);
+    const e = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+    app.querySelector('a[data-hy-block="inbox"]')!.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(true);
+    expect(list.hidden).toBe(false);
+    app.requestUpdate();
+    await settle(app);
+    expect(list.hidden).toBe(false);
+    list.querySelector<HTMLButtonElement>('[data-action="pin"]')!.click();
+    await settle(app);
+    expect(list.hidden).toBe(true);
+    expect(s.submits.map((x) => [x.action, x.subject])).toEqual([["pin", "inbox"]]);
+  });
+
+  it("draws external entries as browser links and indents by level", async () => {
+    const page = fixturePage("menu.json");
+    const items = page.blocks.filter((b) => b.type === "menuitem@1");
+    items[0]!.props = { ...(items[0]!.props as object), href: "https://docs.other.example/x", level: 0 };
+    items[1]!.props = { ...(items[1]!.props as object), href: "/help?x=1#top", level: 2 };
+    items[2]!.props = { ...(items[2]!.props as object), href: "javascript:alert(1)", level: 9 };
+    items[3]!.props = { ...(items[3]!.props as object), href: `${location.origin}/docs?a=1` };
+    const s = server();
+    const { app } = await mount(page, s, opts());
+    const a = (id: string): HTMLAnchorElement => app.querySelector<HTMLAnchorElement>(`a[data-hy-block="${id}"]`)!;
+    const a0 = a(items[0]!.id);
+    expect(a0.getAttribute("href")).toBe("https://docs.other.example/x");
+    expect(a0.getAttribute("target")).toBe("_blank");
+    expect(a0.getAttribute("rel")).toBe("noopener noreferrer");
+    const a1 = a(items[1]!.id);
+    expect(a1.getAttribute("href")).toBe("/help?x=1");
+    expect(a1.getAttribute("target")).toBeNull();
+    expect(a1.getAttribute("data-level")).toBe("2");
+    expect(a1.getAttribute("style")).toContain("32px");
+    const a2 = a(items[2]!.id);
+    expect(a2.getAttribute("href")).not.toContain("javascript");
+    expect(a2.getAttribute("data-level")).toBe("3");
+    expect(a(items[3]!.id).getAttribute("href")).toBe("/docs?a=1");
+    // An external entry is left to the browser: no Halyard navigation.
+    window.addEventListener("click", (e) => e.preventDefault(), { once: true });
+    const before = s.fetched.length;
+    click(a0);
+    await settle(app);
+    expect(s.fetched.length).toBe(before);
+  });
+
+  it("works as the side page and pins an unlabelled last section at the end", async () => {
+    const side = fixturePage("menu.json");
+    const last = side.markup![side.markup!.length - 1]!;
+    delete (last as { label?: string }).label;
+    const s = server();
+    s.pages[side.path] = side;
+    const main: Page = { ...blank("/s/eng/board", "Board"), side: side.path };
+    s.pages["/s/eng/inbox"] = { ...blank("/s/eng/inbox", "Inbox"), side: side.path };
+    const { app } = await mount(main, s, opts());
+    const nav = app.querySelector(".hy-sidebar .hy-menu-lens")!;
+    expect(nav).not.toBeNull();
+    const foot = nav.querySelector(`:scope > .hy-menu-footer.hy-side-footer[data-hy-markup="${last.id}"]`);
+    expect(foot).not.toBeNull();
+    expect(nav.lastElementChild).toBe(foot);
+    expect(nav.querySelector(".hy-menu-sections .hy-menu-footer")).toBeNull();
+    expect(text(foot)).toContain("Settings");
+    expect(app.querySelector('.hy-sidebar a[data-hy-block="board"]')!.getAttribute("aria-current")).toBe("page");
+    click(app.querySelector('.hy-sidebar a[data-hy-block="inbox"]')!);
+    await settle(app);
+    expect(s.fetched).toContain("/s/eng/inbox");
+    expect(app.querySelector('.hy-sidebar a[data-hy-block="inbox"]')!.getAttribute("aria-current")).toBe("page");
+  });
+
+  it("draws a link-less entry as a focusable item in memory routing", async () => {
+    const { app } = await mount(fixturePage("menu.json"), server(), opts(false));
+    const inbox = app.querySelector<HTMLAnchorElement>('a[data-hy-block="inbox"]')!;
+    expect(inbox.hasAttribute("href")).toBe(false);
+    expect(inbox.getAttribute("tabindex")).toBe("0");
+  });
+});
+
+describe("same-origin links", () => {
+  it("keeps server paths on this origin and drops fragments", () => {
+    const o = "https://app.example";
+    expect(sameOriginPath("/kanban/x?a=1#frag", o)).toBe("/kanban/x?a=1");
+    for (const bad of ["//evil.example", "/\\evil.example", "/%5Cevil", "/%5cevil", "/\t/evil", "relative", "/\n/evil"]) expect(sameOriginPath(bad, o), bad).toBeNull();
+    expect(externalTarget("/docs", o)).toBe("same");
+    expect(externalTarget("//evil.example/x", o)).toBeNull();
+    expect(externalTarget(`${o}/docs`, o)).toBe("same");
+    expect(externalTarget("https://other.example/", o)).toBe("new");
+    expect(externalTarget("javascript:alert(1)", o)).toBeNull();
+    expect(externalTarget("mailto:a@b.example", o)).toBeNull();
+  });
+
+  it("builds external entry links only from allowed addresses", () => {
+    const o = "https://app.example";
+    expect(externalLink("https://other.example/a b", o)).toBeNull();
+    expect(externalLink("/\\evil.example", o)).toBeNull();
+    expect(externalLink(`${o}/x?y=1#z`, o)).toEqual({ href: "/x?y=1", target: "same" });
+    expect(externalLink("HTTPS://Other.example/p", o)).toEqual({ href: "https://other.example/p", target: "new" });
+    expect(externalLink("data:text/html,x", o)).toBeNull();
+  });
+});

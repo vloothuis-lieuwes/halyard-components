@@ -1,7 +1,16 @@
-import { baseline, EDIT_CAP, MANY_CAP, NAV_CAP, SIDE_CAP, UPLOAD_CAP } from "@sourcehaven/halyard";
+import { baseline, EDIT_CAP, MANY_CAP, NAV_CAP, SIDE_CAP, UPLOAD_CAP, validPath } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html } from "lit";
-import { decorClasses } from "./decor";
+import { registerBlocks } from "./blocks";
+import { registerBoard } from "./board";
+import { registerCalendar } from "./calendar-view";
+import { registerDashboard } from "./dashboard";
+import { registerItem } from "./item";
+import { registerMenu } from "./menu-view";
+import { registerTable } from "./table";
+import { registerTabs } from "./tabs-view";
+import { registerThread } from "./thread";
+import { registerTimeline } from "./timeline";
 import { blockCard, decorBox, download, icon, markupHead } from "./ui";
 import { viewOf } from "./view";
 import * as v from "./vocab";
@@ -21,16 +30,17 @@ export function registerComponents(r: Renderers): Renderers {
   registerMarkup(r);
   registerLinks(r);
   registerDecorations(r);
-  for (const step of steps) step(r);
+  registerBlocks(r);
+  registerMenu(r);
+  registerThread(r);
+  registerBoard(r);
+  registerTable(r);
+  registerItem(r);
+  registerTimeline(r);
+  registerCalendar(r);
+  registerDashboard(r);
+  registerTabs(r);
   return r;
-}
-
-/** Registration steps of other modules, run by {@link registerComponents}. */
-const steps: ((r: Renderers) => void)[] = [];
-
-/** Adds a registration step. Lens and block modules call it when they load. */
-export function addStep(step: (r: Renderers) => void): void {
-  steps.push(step);
 }
 
 /** The card family: entry, card, bar, row, header and text are drawn as cards. */
@@ -57,6 +67,8 @@ function registerMarkup(r: Renderers): void {
 function registerLinks(r: Renderers): void {
   r.link(v.T.depends, v.decodeDependsV1);
   r.link(v.T.download, v.decodeDownloadV1, (it) => {
+    // A download with a path the client may not follow is left out (vocabulary 4).
+    if (!validPath(it.props.path)) return html``;
     const view = viewOf(it.host);
     return html`<button type="button" class="hy-download" data-link=${it.link.id} @click=${() => void download(view, it.link)}>${icon("download", 14)}${it.to}</button>`;
   });
@@ -70,7 +82,6 @@ function registerDecorations(r: Renderers): void {
   r.decoration(v.T.shade, (p) => ok(p as never), (content, props) =>
     decorBox([{ name: v.T.shade, props: v.decodeShadeV1(props).value as never }], html`${content}`),
   );
-  void decorClasses;
 }
 
 /**

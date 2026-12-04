@@ -1,0 +1,286 @@
+import { nameOf, type Action, type Block, type TreeNode } from "@sourcehaven/halyard";
+import type { Renderers } from "@sourcehaven/halyard/lit";
+import { html, nothing, type TemplateResult } from "lit";
+import { live } from "lit/directives/live.js";
+import { claimedActions, isQuickAdd, sortInput } from "./claims";
+import { decorClasses, decorations } from "./decor";
+import { plainClick } from "@sourcehaven/halyard/lit";
+import { defineOnce, StateElement } from "./draw";
+import { initialValue, ordered, upperHalf } from "./lensparts";
+import { tabbedBody } from "./tabs-view";
+import { actionBar, fieldControls, icon, lensFrame, markupHead } from "./ui";
+import { firstNavigation, gestureOf, PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
+import { blockProps, CHECK_OK, checkLens, columns, decodeTableV1, T, type Column } from "./vocab";
+
+/** The most rows "select all" chooses. */
+const SELECT_ALL_CAP = 500;
+
+/** The state of a table: the quick-add row and the manual-order drag. */
+export class TableElement extends StateElement {
+  adding = false;
+  addText = "";
+  dragId = "";
+  dropAt: { group: string; before: string } | null = null;
+
+  endDrag(): void {
+    this.dragId = "";
+    this.dropAt = null;
+    this.requestUpdate();
+  }
+}
+defineOnce("hyc-table", TableElement);
+
+type Line = { kind: "group"; node: TreeNode; depth: number; shown: number } | { kind: "row"; block: Block; group: string };
+
+/** The group headings and rows of a subtree, in tree order. */
+function linesOf(root: TreeNode): Line[] {
+  const out: Line[] = [];
+  const walk = (n: TreeNode, depth: number, group: string): void => {
+    for (const c of n.children) {
+      if (c.markup) {
+        const at = out.length;
+        out.push({ kind: "group", node: c, depth, shown: 0 });
+        walk(c, depth + 1, c.markup.id);
+        (out[at] as Extract<Line, { kind: "group" }>).shown = out.slice(at).filter((l) => l.kind === "row").length;
+      } else if (c.block) out.push({ kind: "row", block: c.block, group });
+    }
+  };
+  walk(root, 0, "");
+  return out;
+}
+
+/**
+ * The `table@1` lens: rows (row@1 or entry@1) under the page's `columns`
+ * prop, with optional group headings. The title is a real link to the
+ * row's first navigation action. With bulk actions on the page, rows have
+ * checkboxes. When a drop action with a `before` input applies, rows have
+ * a drag handle to order them by hand within or between groups. The
+ * page's sort input is the column headers, and a one-text-input submit is
+ * the "+ Add" row under the table.
+ */
+function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateResult {
+  const page = view.page;
+  const resolver = view.resolver;
+  const lines = linesOf(root);
+  const rows = PageIndex.blocksIn(root);
+  const allCols = columns(page) ?? [];
+
+  // A first column whose cells repeat every row's label is the title column: its heading names the title, and it is not drawn twice.
+  const first = allCols[0];
+  const titleCol: Column | null =
+    first && rows.length > 0 && rows.every((b) => (blockProps(b).fields.find((f) => f.field === first.field)?.value ?? "") === nameOf(b)) ? first : null;
+  const cols = titleCol ? allCols.slice(1) : allCols;
+  const titleField = titleCol?.field ?? "title";
+  const titleLabel = titleCol ? titleCol.label || titleCol.field : "Title";
+
+  // Sortable headers: the page's sort query input, by column field; a click cycles ascending, descending, default.
+  const sorter = sortInput(page, [titleField, ...cols.map((c) => c.field)]);
+  const sortValue = sorter ? String(initialValue(sorter.input) ?? "") : "";
+  const sortDir = (field: string): "asc" | "desc" | "" => (sortValue === field ? "asc" : sortValue === `-${field}` ? "desc" : "");
+  const ariaSort = (field: string): string | typeof nothing => {
+    const d = sortDir(field);
+    return d === "asc" ? "ascending" : d === "desc" ? "descending" : nothing;
+  };
+  const sortBy = (field: string): void => {
+    if (!sorter || !sorter.fields.has(field)) return;
+    const has = (v: string): boolean => (sorter.input.choices ?? []).some((c) => c.value === v);
+    const d = sortDir(field);
+    const next = d === "" ? (has(field) ? field : `-${field}`) : d === "asc" && has(`-${field}`) ? `-${field}` : "";
+    const q = resolver.query(sorter.action, page.subject ?? "", "", { [sorter.input.name]: next });
+    if (q.ok) view.open(q.path, "replace");
+  };
+  const heading = (field: string, label: string): TemplateResult =>
+    sorter?.fields.has(field)
+      ? html`<button type="button" class="hy-sort" data-sort=${sortDir(field) || nothing} @click=${() => sortBy(field)}>${label}${sortDir(field)
+          ? icon(sortDir(field) === "asc" ? "arrow-up" : "arrow-down", 12)
+          : nothing}</button>`
+      : html`${label}`;
+
+  // Quick add.
+  const quickAdd = resolver.pageActions().find(isQuickAdd) ?? null;
+  const startAdd = (): void => {
+    el.adding = true;
+    el.requestUpdate();
+    void el.updateComplete.then(() => el.querySelector<HTMLInputElement>(".hy-quick-add input")?.focus());
+  };
+  const submitAdd = async (e: Event): Promise<void> => {
+    e.preventDefault();
+    const text = el.addText.trim();
+    if (!quickAdd || !text) return;
+    const perf = page.subject ? { subject: page.subject } : {};
+    const out = await view.submit(quickAdd, { ...perf, values: { [quickAdd.form![0]!.name]: text } });
+    if (out?.outcome === "stored") {
+      el.addText = "";
+      el.requestUpdate();
+    }
+  };
+  const stopAdd = (): void => {
+    el.adding = false;
+    el.requestUpdate();
+  };
+
+  // Rows.
+  const nav = (b: Block): Action | undefined => firstNavigation(resolver.blockActions(b.id).filter((a) => a.scope.level === "block"));
+  const href = (b: Block): string | null => {
+    const a = nav(b);
+    const to = a ? resolver.fill(a, b.id) : null;
+    return to ? view.href(to) : null;
+  };
+  const follow = (e: MouseEvent, b: Block): void => {
+    const a = nav(b);
+    if (!a) return;
+    e.stopPropagation();
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    view.run(a, { subject: b.id });
+  };
+
+  // Bulk choice.
+  const selecting = view.manyActions.length > 0;
+  const rowIds = lines.flatMap((l) => (l.kind === "row" ? [l.block.id] : []));
+  const allChosen = rowIds.length > 0 && rowIds.every((id) => view.chosen.includes(id));
+  const toggleAll = (on: boolean): void => {
+    if (on) for (const id of rowIds.slice(0, SELECT_ALL_CAP)) view.choose(id, true);
+    else for (const id of [...view.chosen]) view.choose(id, false);
+  };
+
+  // Manual order.
+  const orderAction = (id: string, target: string): Action | null => {
+    const a = resolver.dropAction(id, target);
+    return a && ordered(a) ? a : null;
+  };
+  const orderable = (b: Block): boolean =>
+    (page.actions ?? []).some((a) => gestureOf(a) === "drop" && ordered(a) && resolver.dropTargets(a.id, b.id).length > 0);
+  const groupRows = (group: string): string[] => {
+    const n = lines.find((l) => l.kind === "group" && l.node.markup!.id === group);
+    return n && n.kind === "group" ? PageIndex.blocksIn(n.node).map((b) => b.id) : [];
+  };
+  const setDropAt = (at: { group: string; before: string }): void => {
+    if (el.dropAt?.group === at.group && el.dropAt.before === at.before) return;
+    el.dropAt = at;
+    el.requestUpdate();
+  };
+  const dragStart = (e: DragEvent, b: Block): void => {
+    el.dragId = b.id;
+    e.dataTransfer?.setData("text/plain", b.id);
+    if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+    el.requestUpdate();
+  };
+  const overRow = (e: DragEvent, b: Block, group: string): void => {
+    if (!el.dragId || !group || !orderAction(el.dragId, group)) return;
+    e.preventDefault();
+    const list = groupRows(group);
+    setDropAt({ group, before: upperHalf(e, e.currentTarget as HTMLElement) ? b.id : (list[list.indexOf(b.id) + 1] ?? "") });
+  };
+  const overGroup = (e: DragEvent, group: string): void => {
+    if (!el.dragId || !orderAction(el.dragId, group)) return;
+    e.preventDefault();
+    setDropAt({ group, before: groupRows(group)[0] ?? "" });
+  };
+  const drop = (e: DragEvent): void => {
+    const id = el.dragId;
+    const at = el.dropAt;
+    el.endDrag();
+    if (!id || !at) return;
+    e.preventDefault();
+    const a = orderAction(id, at.group);
+    if (!a) return;
+    const list = groupRows(at.group);
+    const before = at.before === id ? (list[list.indexOf(id) + 1] ?? "") : at.before;
+    view.run(a, { subject: id, target: at.group, values: { before } });
+  };
+
+  const groupLine = (l: Extract<Line, { kind: "group" }>): TemplateResult => {
+    const m = l.node.markup!;
+    const cls = ["hy-table-group", ...decorClasses(decorations("markup", m.kind, m.decor))];
+    return html`<tr class=${cls.join(" ")} data-depth=${l.depth} @dragover=${(e: DragEvent) => overGroup(e, m.id)}>
+      <th colspan=${cols.length + (selecting ? 3 : 2)} scope="rowgroup">${markupHead(view, m, { shown: l.shown, level: 3 })}</th>
+    </tr>`;
+  };
+
+  const rowLine = (b: Block, group: string): TemplateResult => {
+    const p = blockProps(b);
+    const chosen = view.chosen.includes(b.id);
+    const url = href(b);
+    const navAction = url ? nav(b) : undefined;
+    const cls = [
+      "hy-row",
+      `hy-tone--${p.tone}`,
+      ...decorClasses(decorations("block", b.type, b.decor)),
+      el.dropAt && el.dropAt.group === group && el.dropAt.before === b.id && el.dragId !== b.id ? "hy-drop-top" : "",
+      view.selected === b.id ? "hy-selected" : "",
+      view.busy(b.id) ? "hy-busy" : "",
+      chosen ? "hy-chosen" : "",
+      el.dragId === b.id ? "hy-drag-source" : "",
+    ];
+    return html`<tr class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${b.id}
+      @focus=${() => view.select(b.id)} @click=${(e: Event) => (e.currentTarget as HTMLElement).focus()}
+      @dragover=${(e: DragEvent) => overRow(e, b, group)}>
+      ${selecting
+        ? html`<td class="hy-col-check"><input type="checkbox" .checked=${chosen} aria-label=${`Select ${nameOf(b)}`}
+            @click=${(e: Event) => e.stopPropagation()} @change=${(e: Event) => view.choose(b.id, (e.target as HTMLInputElement).checked)} /></td>`
+        : nothing}
+      <th scope="row" class="hy-col-title">
+        ${orderable(b)
+          ? html`<span class="hy-drag-handle" draggable="true" aria-label=${`Move ${nameOf(b)}`} @dragstart=${(e: DragEvent) => dragStart(e, b)}>${icon("grip-vertical", 14)}</span>`
+          : nothing}
+        ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
+        ${url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${nameOf(b)}</a>` : html`<span>${nameOf(b)}</span>`}
+        ${p.badges.map((x) => html`<span class="hy-badge">${x}</span>`)}
+        ${problemsAbout(view.problems, b.id).map((x) => html`<span class="hy-block-problem" role="alert">${x.detail || x.code}</span>`)}
+      </th>
+      ${cols.map(
+        (c) => html`<td class="hy-align--${c.align}" data-field=${c.field}>
+          ${fieldControls(view, p.fields.find((f) => f.field === c.field)?.value ?? "", p.colors[c.field], resolver.fieldActions(b.id, c.field), { subject: b.id, field: c.field }, c.label)}
+          ${problemsAbout(view.problems, b.id, c.field).map((x) => html`<span class="hy-field-problem" role="alert">${x.detail || x.code}</span>`)}
+        </td>`,
+      )}
+      <td class="hy-row-actions">${actionBar(view, resolver.blockActions(b.id).filter((a) => a !== navAction), { subject: b.id }, true)}</td>
+    </tr>`;
+  };
+
+  const addLabel = quickAdd ? quickAdd.form![0]!.label || quickAdd.label : "";
+  return html`<div class="hy-table-wrap">
+    <table class="hy-table">
+      <thead>
+        <tr>
+          ${selecting
+            ? html`<th class="hy-col-check" scope="col"><input type="checkbox" .checked=${allChosen} aria-label="Select all"
+                @change=${(e: Event) => toggleAll((e.target as HTMLInputElement).checked)} /></th>`
+            : nothing}
+          <th scope="col" class="hy-col-title" aria-sort=${ariaSort(titleField)}>${heading(titleField, titleLabel)}</th>
+          ${cols.map((c) => html`<th scope="col" class="hy-align--${c.align}" aria-sort=${ariaSort(c.field)}>${heading(c.field, c.label || c.field)}</th>`)}
+          <th scope="col" class="hy-col-actions"><span class="hy-visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody @drop=${drop} @dragend=${() => el.endDrag()}>
+        ${lines.map((l) => (l.kind === "group" ? groupLine(l) : rowLine(l.block, l.group)))}
+      </tbody>
+    </table>
+    ${quickAdd
+      ? html`<div class="hy-quick-add" data-action=${quickAdd.id}>
+          ${el.adding
+            ? html`<form @submit=${(e: Event) => void submitAdd(e)}>
+                <input type="text" .value=${live(el.addText)} aria-label=${addLabel} placeholder=${addLabel}
+                  @input=${(e: Event) => (el.addText = (e.target as HTMLInputElement).value)}
+                  @keydown=${(e: KeyboardEvent) => e.key === "Escape" && stopAdd()}
+                  @blur=${() => !el.addText && stopAdd()} />
+              </form>`
+            : html`<button type="button" class="hy-quick-add-button" @click=${startAdd}>${icon("plus", 14)}${quickAdd.label}</button>`}
+        </div>`
+      : nothing}
+  </div>`;
+}
+
+/** Registers the `table@1` lens. */
+export function registerTable(r: Renderers): void {
+  r.lens(
+    T.table,
+    decodeTableV1,
+    (it) => {
+      const view = viewOf(it.host);
+      return lensFrame(view, T.table, html`${tabbedBody(view, it.root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, el)}></hyc-table>`)}`);
+    },
+    { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.table, page) },
+  );
+}

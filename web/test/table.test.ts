@@ -1,0 +1,183 @@
+import type { Action, Page } from "@sourcehaven/halyard";
+import { afterEach, describe, expect, it } from "vitest";
+import { registerTable } from "../src/table";
+import { fixturePage } from "./fixtures";
+import { FakeServer, mount, settle } from "./harness";
+
+afterEach(() => {
+  document.body.innerHTML = "";
+  // Hash routing tests leave the opened path in the URL.
+  history.replaceState(null, "", "/");
+});
+
+const show = (page: Page, server = new FakeServer(), routing?: "hash") =>
+  mount(page, server, {
+    setup: (app) => {
+      if (routing) app.routing = routing;
+      registerTable(app.renderers);
+    },
+  });
+const text = (el: Element | null | undefined): string => el?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+
+function fire(el: Element, type: string, init: { clientY?: number } = {}): void {
+  el.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), init));
+}
+
+const sortPage = (): Page => {
+  const p = fixturePage("table.json");
+  p.actions = [
+    ...(p.actions ?? []),
+    {
+      id: "filter",
+      label: "Filter",
+      key: "f",
+      scope: { level: "page" },
+      to: "/table",
+      form: [
+        { name: "q", label: "Search", type: "text", value: "" },
+        { name: "status", label: "Status", type: "choice", value: "", choices: [{ value: "ready", label: "Ready" }] },
+        { name: "sort", label: "Sort", type: "choice", value: "-priority", choices: [{ value: "", label: "Default" }, { value: "priority", label: "p" }, { value: "-priority", label: "-p" }] },
+      ],
+    },
+  ];
+  return p;
+};
+
+describe("table@1", () => {
+  it("draws columns, groups and cells", async () => {
+    const { app } = await show(fixturePage("table.json"));
+    expect([...app.querySelectorAll("thead th")].map(text)).toEqual(["Title", "Status", "Priority", "Effort", "Actions"]);
+    expect(app.querySelectorAll("tr.hy-row")).toHaveLength(3);
+    expect(app.querySelectorAll("tr.hy-table-group")).toHaveLength(2);
+    const effort = app.querySelector('[data-hy-block="T-3"] [data-field="effort"]')!;
+    expect(text(effort)).toContain("xl");
+    expect(effort.classList).toContain("hy-align--end");
+  });
+
+  it("links the title to the row's navigation action", async () => {
+    const { app, server } = await show(fixturePage("table.json"), new FakeServer(), "hash");
+    const link = app.querySelector<HTMLAnchorElement>('[data-hy-block="T-1"] a.hy-title-link')!;
+    expect(link.getAttribute("href")).toContain("/item/T-1");
+    expect(app.querySelector('[data-hy-block="T-1"] .hy-row-actions [data-action="open"]')).toBeNull();
+    link.click();
+    await settle(app);
+    expect(server.fetched).toContain("/item/T-1");
+  });
+
+  it("colours a row with its decoration and draws coloured fields as tags", async () => {
+    const page = fixturePage("table.json");
+    page.blocks[0] = { ...page.blocks[0]!, decor: [{ name: "shade@1", props: { tone: "active" } }] };
+    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldColors: [{ field: "status", color: "indigo" }] };
+    const { app } = await show(page);
+    expect(app.querySelector('tr[data-hy-block="T-1"]')!.classList).toContain("hy-shade--active");
+    expect(app.querySelector('[data-hy-block="T-1"] [data-field="status"] .hy-tag')!.classList).toContain("hy-tag--blue");
+  });
+
+  it("makes a one-input field action the value itself", async () => {
+    const { app } = await show(fixturePage("table.json"));
+    const cell = app.querySelector('[data-hy-block="T-1"] [data-field="priority"]')!;
+    const edit = cell.querySelector<HTMLButtonElement>("button.hy-field-edit")!;
+    expect(edit.getAttribute("data-action")).toBe("priority");
+    expect(text(edit)).toBe("high");
+    expect(cell.querySelector(".hy-actions")).toBeNull();
+  });
+
+  it("sorts by column headers through the sort input", async () => {
+    const { app, server } = await show(sortPage());
+    const head = app.querySelector('thead th[aria-sort="descending"]')!;
+    expect(text(head)).toContain("Priority");
+    expect(app.querySelectorAll("thead button.hy-sort")).toHaveLength(1);
+    head.querySelector<HTMLButtonElement>("button.hy-sort")!.click();
+    await settle(app);
+    // Descending goes back to the default order.
+    expect(server.fetched.at(-1)).toBe("/table");
+  });
+
+  it("sorts ascending first from the default order", async () => {
+    const page = sortPage();
+    page.actions!.find((a) => a.id === "filter")!.form![2]!.value = "";
+    const { app, server } = await show(page);
+    expect(app.querySelector("thead th[aria-sort]")).toBeNull();
+    app.querySelector<HTMLButtonElement>("thead button.hy-sort")!.click();
+    await settle(app);
+    expect(server.fetched.at(-1)).toBe("/table?sort=priority");
+  });
+
+  it("draws a one-text-input submit as the + Add row and clears it once stored", async () => {
+    const page = fixturePage("table.json");
+    page.actions = [...(page.actions ?? []), { id: "add", label: "Add", scope: { level: "page" }, submit: true, form: [{ name: "title", label: "Title", type: "text", required: true }] } as Action];
+    const { app, server } = await show(page);
+    expect(app.querySelector(".hy-page-actions [data-action='add'], header [data-action='add']")).toBeNull();
+    app.querySelector<HTMLButtonElement>(".hy-quick-add-button")!.click();
+    await settle(app);
+    const input = app.querySelector<HTMLInputElement>(".hy-quick-add input")!;
+    input.value = "New row";
+    input.dispatchEvent(new Event("input"));
+    app.querySelector(".hy-quick-add form")!.dispatchEvent(new Event("submit", { cancelable: true }));
+    await settle(app);
+    expect(server.submits[0]).toMatchObject({ action: "add", values: { title: "New row" } });
+    expect(app.querySelector<HTMLInputElement>(".hy-quick-add input")!.value).toBe("");
+  });
+
+  it("offers checkboxes when bulk actions exist, and select all", async () => {
+    const page = fixturePage("table.json");
+    page.classes = { r: { edit: ["priority"], actions: ["close"] } };
+    page.blocks[2]!.class = "r";
+    page.actions = [...(page.actions ?? []), { id: "close", label: "Close", scope: { level: "block" }, submit: true, many: true } as Action];
+    const { app, server } = await show(page);
+    const boxes = app.querySelectorAll<HTMLInputElement>("td.hy-col-check input");
+    expect(boxes).toHaveLength(3);
+    expect(app.querySelector("tr.hy-table-group th")!.getAttribute("colspan")).toBe("6");
+    for (const i of [0, 2]) {
+      boxes[i]!.checked = true;
+      boxes[i]!.dispatchEvent(new Event("change"));
+    }
+    await settle(app);
+    expect(app.querySelectorAll("tr.hy-chosen")).toHaveLength(2);
+    [...app.querySelectorAll<HTMLButtonElement>(".hy-bulk button")].find((b) => text(b) === "Close")!.click();
+    await settle(app);
+    expect(server.submits[0]).toMatchObject({ action: "close", subjects: ["T-1", "T-3"] });
+
+    const all = app.querySelector<HTMLInputElement>('th.hy-col-check input[aria-label="Select all"]')!;
+    all.checked = true;
+    all.dispatchEvent(new Event("change"));
+    await settle(app);
+    expect(app.querySelectorAll("tr.hy-chosen")).toHaveLength(3);
+    expect(app.querySelector<HTMLInputElement>('th.hy-col-check input')!.checked).toBe(true);
+    all.checked = false;
+    all.dispatchEvent(new Event("change"));
+    await settle(app);
+    expect(app.querySelectorAll("tr.hy-chosen")).toHaveLength(0);
+  });
+
+  it("orders rows by hand with the drag handle", async () => {
+    const page = fixturePage("table.json");
+    page.actions = [
+      ...(page.actions ?? []),
+      { id: "order", label: "Order", scope: { level: "gesture", gesture: "drop", target: { kind: "group@1" } }, submit: true, form: [{ name: "before", label: "Before", type: "text" }] } as Action,
+    ];
+    page.classes = { r: { edit: ["priority"], drop: ["g:ready", "g:done"] } };
+    const { app, server } = await show(page);
+    expect(app.querySelector('[data-hy-block="T-3"] .hy-drag-handle')).toBeNull();
+    const handle = app.querySelector('[data-hy-block="T-2"] .hy-drag-handle')!;
+    expect(handle.getAttribute("draggable")).toBe("true");
+    fire(handle, "dragstart");
+    await settle(app);
+    const t1 = app.querySelector<HTMLElement>('tr[data-hy-block="T-1"]')!;
+    t1.getBoundingClientRect = () => ({ top: 0, height: 100, bottom: 100, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON() {} });
+    fire(t1, "dragover", { clientY: 10 });
+    await settle(app);
+    expect(t1.classList).toContain("hy-drop-top");
+    fire(t1, "drop");
+    await settle(app);
+    expect(server.submits[0]).toMatchObject({ action: "order", subject: "T-2", target: "g:ready", values: { before: "T-1" } });
+  });
+
+  it("draws header and footer Markdown around the table", async () => {
+    const page = fixturePage("table.json");
+    page.props = { ...(page.props ?? {}), header: "Sorted by **priority**.", footer: "[More](/table?all=1)" };
+    const { app } = await show(page, new FakeServer(), "hash");
+    expect(text(app.querySelector(".hy-view-text--header strong"))).toBe("priority");
+    expect(app.querySelector(".hy-view-text--footer a")!.getAttribute("href")).toContain("/table?all=1");
+  });
+});

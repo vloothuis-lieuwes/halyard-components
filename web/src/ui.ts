@@ -16,9 +16,9 @@ export const SAVING_MS = 500;
  * markup keyed by name, never from page data, so `unsafeSVG` is safe here.
  * An unknown name draws nothing but keeps the space.
  */
-export function icon(name: string, size = 16, label = ""): TemplateResult {
+export function icon(name: string, size = 16, label = "", cls = ""): TemplateResult {
   const body = Object.prototype.hasOwnProperty.call(icons, name) ? icons[name]! : "";
-  return html`<svg class="hy-icon" width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  return html`<svg class="hy-icon${cls ? ` ${cls}` : ""}" width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
     aria-hidden=${label ? nothing : "true"} role=${label ? "img" : nothing} aria-label=${label || nothing}>${svg`${unsafeSVG(body)}`}</svg>`;
 }
@@ -39,6 +39,17 @@ function saving(view: ViewContext, actionId: string): boolean {
   }
   return Date.now() - t >= SAVING_MS;
 }
+
+/**
+ * Closes the menu that holds a list once an item in it is clicked. It
+ * listens in the capture phase, because action buttons stop the click.
+ */
+const closeOnClick = {
+  handleEvent(e: Event): void {
+    (e.currentTarget as HTMLElement).closest("details")?.removeAttribute("open");
+  },
+  capture: true,
+};
 
 /** Returns the menu label of an action (vocabulary 15), or "". */
 export function menuOf(a: Action): string {
@@ -84,8 +95,7 @@ export function actionMenu(view: ViewContext, label: string, actions: Action[], 
     <summary class="hy-act ${main ? "hy-act--main" : "hy-act--other"}${small ? " hy-act--small" : ""}" aria-haspopup="true">
       ${label}${icon("chevron-down", 14)}
     </summary>
-    <div class="hy-menu-list hy-action-menu-list" role="menu"
-      @click=${(e: Event) => (e.currentTarget as HTMLElement).closest("details")?.removeAttribute("open")}>
+    <div class="hy-menu-list hy-action-menu-list" role="menu" @click=${closeOnClick}>
       <div class="hy-actions">${actions.map((a) => actionButton(view, a, perf, true))}</div>
     </div>
   </details>`;
@@ -227,7 +237,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
       ${opts.menu && actions.length
         ? html`<details class="hy-menu">
             <summary class="hy-menu-button" aria-haspopup="true" aria-label=${`Actions for ${label}`} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
-            <div class="hy-menu-list" @click=${(e: Event) => (e.currentTarget as HTMLElement).closest("details")?.removeAttribute("open")}>
+            <div class="hy-menu-list" @click=${closeOnClick}>
               ${actionBar(view, actions, perf, true)}
             </div>
           </details>`
@@ -291,7 +301,8 @@ export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number;
   </div>`;
 }
 
-const failedDownloads = new WeakMap<ViewContext, string>();
+/** Ids of download links whose last download failed. The renderer host is new on every redraw, so this is keyed by link id. */
+const failedDownloads = new Set<string>();
 
 /**
  * Lists the page's links whose ends are both on the page; with subject,
@@ -310,7 +321,7 @@ export function linkList(view: ViewContext, subject = "", title = "Links"): Temp
   });
   const downloads = links.filter(isDownload);
   const others = links.filter((l) => !isDownload(l));
-  const failed = failedDownloads.get(view);
+
   return html`${downloads.length
     ? html`<section class="hy-links hy-downloads">
         <h2 class="hy-links-title">Files</h2>
@@ -318,7 +329,7 @@ export function linkList(view: ViewContext, subject = "", title = "Links"): Temp
           ${downloads.map(
             (l) => html`<li class="hy-link hy-link--download">
               <button type="button" class="hy-download" data-link=${l.id} @click=${() => void download(view, l)}>${icon("download", 14)}${idx.title(l.to)}</button>
-              ${failed === l.id ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}
+              ${failedDownloads.has(l.id) ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}
             </li>`,
           )}
         </ul>
@@ -340,12 +351,14 @@ export function linkList(view: ViewContext, subject = "", title = "Links"): Temp
 /** Downloads the file of a `download@1` link. */
 export async function download(view: ViewContext, l: Link): Promise<void> {
   const d = decodeDownloadV1(l.props).value;
-  failedDownloads.delete(view);
+  failedDownloads.delete(l.id);
   try {
+    // Whatever the transport does, a path the client may not follow is never fetched.
+    if (!validPath(d.path)) throw new Error("bad download path");
     if (!view.files) throw new Error("no file transport");
     await view.files.download(d.path, d.name);
   } catch {
-    failedDownloads.set(view, l.id);
+    failedDownloads.add(l.id);
   }
   view.update();
 }
