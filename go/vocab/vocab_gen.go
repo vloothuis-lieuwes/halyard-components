@@ -785,7 +785,7 @@ const manifestJSON = `{
 				"href": {
 					"type": "string",
 					"default": "",
-					"doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+					"doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
 				},
 				"icon": {
 					"type": "string",
@@ -1277,6 +1277,16 @@ const manifestJSON = `{
 					"type": "integer",
 					"default": 3,
 					"doc": "Grid columns, 1 to 4."
+				},
+				"footer": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown below the tiles. Empty: none."
+				},
+				"header": {
+					"type": "string",
+					"default": "",
+					"doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
 				}
 			},
 			"blocks": [
@@ -2316,7 +2326,7 @@ type MenuitemV1 struct {
 	Badge int64 `json:"badge"`
 	// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
 	Current string `json:"current"`
-	// An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
+	// An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
 	Href string `json:"href"`
 	// A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon.
 	Icon string `json:"icon"`
@@ -2934,6 +2944,10 @@ func (v CalendarV1) Encode() map[string]any {
 type DashboardV1 struct {
 	// Grid columns, 1 to 4.
 	Columns int64 `json:"columns"`
+	// Markdown shown below the tiles. Empty: none.
+	Footer string `json:"footer"`
+	// Markdown shown above the tiles, such as the dashboard's description. Empty: none.
+	Header string `json:"header"`
 }
 
 // DecodeDashboardV1 decodes the props of lens dashboard@1. ok is false when a
@@ -2947,6 +2961,8 @@ func dashboardV1FromValue(v any) DashboardV1 {
 	m := manifest.Object(v)
 	return DashboardV1{
 		Columns: manifest.Int(m["columns"]),
+		Footer:  manifest.String(m["footer"]),
+		Header:  manifest.String(m["header"]),
 	}
 }
 
@@ -2954,6 +2970,8 @@ func dashboardV1FromValue(v any) DashboardV1 {
 func (v DashboardV1) Encode() map[string]any {
 	m := map[string]any{
 		"columns": v.Columns,
+		"footer":  v.Footer,
+		"header":  v.Header,
 	}
 	return m
 }

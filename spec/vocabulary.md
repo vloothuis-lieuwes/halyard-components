@@ -489,11 +489,15 @@ is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to
 - **External entries.** A `menuitem@1` with `href` opens that address in
   the browser (web: same tab for a path of the same origin, a new tab for
   another origin; native and terminal: the system browser, after showing
-  the address and asking). Only `http`, `https` and absolute paths are
-  allowed; a client ignores any other `href`. The server sends no
-  credentials in it.
+  the address and asking). Only `http` and `https` URLs and paths that
+  start with exactly one `/` and pass the core 10.1 path rules are
+  allowed; a client ignores any other `href`, such as `//host`, `/\host`
+  or `javascript:`. Unlike a Markdown link (section 12), the web client
+  opens an entry of another origin without asking: the entry comes from
+  the server's own menu, not from user text, and the browser shows its
+  address as for any link. The server sends no credentials in it.
 - **Indent.** `menuitem@1` `level` indents an entry under the one before
   it. Clients clamp it to 0 to 3.
 - **View text.** The `header` and `footer` page props of `board@1`,
-  `timeline@1`, `calendar@1` and `table@1` are Markdown drawn above and
+  `timeline@1`, `calendar@1`, `table@1` and `dashboard@1` are Markdown drawn above and
   below the lens, under the Markdown rules of section 12.

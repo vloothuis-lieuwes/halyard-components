@@ -780,7 +780,7 @@ export const manifest: Manifest = {
         "href": {
           "type": "string",
           "default": "",
-          "doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+          "doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
         },
         "icon": {
           "type": "string",
@@ -1272,6 +1272,16 @@ export const manifest: Manifest = {
           "type": "integer",
           "default": 3,
           "doc": "Grid columns, 1 to 4."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the tiles. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
         }
       },
       "blocks": [
@@ -1743,7 +1753,7 @@ export interface MenuitemV1 {
   badge: number;
   /** A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to. */
   current: string;
-  /** An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none. */
+  /** An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none. */
   href: string;
   /** A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon. */
   icon: string;
@@ -2045,6 +2055,10 @@ export function encodeCalendarV1(v: CalendarV1): Record<string, unknown> {
 export interface DashboardV1 {
   /** Grid columns, 1 to 4. */
   columns: number;
+  /** Markdown shown below the tiles. Empty: none. */
+  footer: string;
+  /** Markdown shown above the tiles, such as the dashboard's description. Empty: none. */
+  header: string;
 }
 
 /** Decodes the props of lens dashboard@1. */

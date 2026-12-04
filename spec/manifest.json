@@ -1016,7 +1016,7 @@
         "href": {
           "type": "string",
           "default": "",
-          "doc": "An external http(s) URL, or an absolute path outside the Halyard base, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+          "doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
         }
       },
       "fallback": [
@@ -1347,6 +1347,16 @@
           "type": "integer",
           "doc": "Grid columns, 1 to 4.",
           "default": 3
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the tiles. Empty: none."
         }
       },
       "blocks": [
