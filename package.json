@@ -1,6 +1,6 @@
 {
   "name": "@sourcehaven/halyard-components",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Lit renderers for the halyard-components vocabulary of the Halyard server-driven UI protocol.",
   "type": "module",
   "license": "MIT",
@@ -19,7 +19,8 @@
     "web/THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./web/dist/halyard-components.js"
   ],
   "scripts": {
     "prepare": "npm --prefix web ci && npm --prefix web run build"

@@ -10,7 +10,8 @@ export function pathOnly(p: string): string {
  * null for anything else, which the client ignores.
  */
 export function externalTarget(href: string, origin: string): "same" | "new" | null {
-  if (!href || /[\s\\]/.test(href)) return null;
+  // Whitespace, backslashes, and control, format and line-separator characters make an entry go nowhere.
+  if (!href || /[\s\\\p{Cc}\p{Cf}\u2028\u2029]/u.test(href)) return null;
   if (href.startsWith("/")) return sameOriginPath(href, origin) === null ? null : "same";
   let u: URL;
   try {

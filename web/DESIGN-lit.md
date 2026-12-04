@@ -1,14 +1,14 @@
 # Porting the web renderers from Vue to Lit: design
 
 This document plans the move of `web/` from Vue 3 to Lit, on top of the
-web client in halyard core (`ts/lit`, `@sourcehaven/halyard-lit`). It
+web client in halyard core (`ts/lit`, exported as `@sourcehaven/halyard/lit`). It
 follows `spec/vocabulary.md` and core 2.1. `ts/lit/DESIGN.md` in halyard
 core describes the client it builds on.
 
 ## 1. Goal
 
 One web stack. rela and any other app embed `<halyard-app>` from
-`@sourcehaven/halyard-lit` and register this package's renderers. The Vue
+`@sourcehaven/halyard/lit` and register this package's renderers. The Vue
 package is removed once the Lit package passes the behaviours that
 `web/test` encodes today. Nothing ships twice.
 
@@ -77,15 +77,16 @@ where credentials go. Changes and new paths:
 | Threat | Mitigation |
 |---|---|
 | Markdown becomes HTML or script. | The hand-written parser is kept. Its output is Lit templates; raw HTML stays text. Source is cut at 100,000 characters and inline spans are bounded, so parsing is linear. Tests from `markdown.test.ts` are kept. |
-| A Markdown or `menuitem@1` link sends the user to another site. | This is the one deliberate exception to "no server value in `href`". A link is rendered only through one helper: a server path passes `validPath` and is resolved by `href(path)` against the base with an origin check; an external `http(s)` URL is never put in `href`, and opens only after a confirm showing the full URL, with `noopener,noreferrer`. `menuitem@1` external entries follow vocabulary 15. Control, format and line-separator characters make a target text. |
+| A Markdown or `menuitem@1` link sends the user to another site. | This is the one deliberate exception to "no server value in `href`". Markdown links go through one helper (`markdown.ts`): a server path passes `validPath` and is resolved by `href(path)` against the base with an origin check; an external `http(s)` URL is never put in `href`, and opens only after a confirm showing the full URL, with `noopener,noreferrer`; control, format and line-separator characters make a target text, also in autolinks. `menuitem@1` external entries go through a second helper (`paths.ts`, `externalTarget`), as vocabulary 15 says: a same-origin path or URL is rebuilt from this origin; another origin must be `http(s)` and opens in a new tab with `noopener noreferrer`, without a confirm (residual risk, as vocabulary 15 allows); whitespace, backslashes, and control, format and line-separator characters make the entry go nowhere. Both are tested. |
 | Markdown images load from another site (tracking). | Images load only from server paths through `asset(path)`, with `referrerpolicy="same-origin"`. Other images become links. |
-| Icons inject markup. | Icons are vendored Lucide bodies in a closed map, rendered with Lit's `svg` from constant strings. A name outside the map draws nothing. Server text never reaches the icon path. |
+| Icons inject markup. | Icons are vendored Lucide bodies in a closed map, drawn with Lit's `unsafeSVG` from those constant strings only, after a `hasOwnProperty` check. A name outside the map draws nothing. Server text never reaches the icon path. |
 | A download saves under a hostile name or runs in the page. | Downloads pass `validPath`, go to the app's own origin, and save through a blob URL with `download`. The name from `Content-Disposition` is cleaned of path separators and control and format characters and cut to 200 characters. rela sends `attachment` and `nosniff`. |
 | An upload is sent to another host. | Uploads go through the app's `files` transport to the configured base only. |
-| Cookie credentials enable CSRF. | `credentials` stays `"omit"` by default. An app may pass its own `fetch` (rela: same-origin cookies with `Origin` and `Referer`). Such a server must check the origin of every state-changing request; rela's `guard.go` requires JSON submits and an allowed origin. The `fetch` passed in is still wrapped in `boundedFetch`: no redirects, 8 MiB bodies. |
+| Cookie credentials enable CSRF. | `credentials` stays `"omit"` by default. An app may pass its own `fetch` (rela: same-origin cookies with `Origin` and `Referer`). Such a server must check the origin of every state-changing request; rela's `guard.go` requires JSON submits and an allowed origin. The `fetch` passed in is still wrapped in `boundedFetch`: no redirects, and 8 MiB for page bodies and stream events. Downloads are not capped, because a file may be larger than a page (residual risk: a large download uses memory until it is saved). |
 | Path routing turns a page path into a URL path. | The URL path is the page path only after `validPath` and a same-origin check; backslashes, also as `%5c`, and control characters are refused. A path that fails falls back to home. |
-| Theme preference in storage. | The theme choice (`system`, `light`, `dark`) is stored in `localStorage` under `halyard-theme`. It is a user preference, holds no personal data, and is listed in the README. |
+| Theme preference in storage. | The theme choice is stored in `localStorage` under `halyard-theme`: `light` or `dark`, or nothing for system. It is a user preference, holds no personal data, and is listed in the README. |
 | Log, diff and chart data exhaust the page. | The limits of vocabulary 13 are kept: 1000 log lines, 2000 diff hunks, 32 series and 1000 points, 500 nodes and 2000 edges, 50 avatars and switch entries, 50 relation choices, 500 bulk subjects. Log lines are cleaned of ANSI, C0, C1 and bidi controls. |
+| A renderer submits more than the user meant. | Renderers build submits and navigation in a few places: drag and drop on the board, calendar, timeline and table, the thread composer, table quick add, the calendar's and table's query controls, and the space switcher. They submit only actions the server declared on the page, through the client (`host.submit` or `perform`), with values the server must check (core 7.1). Query paths come from the core `Resolver.query`; switcher paths pass `validPath`. |
 | Unsaved edits are lost on navigation. | The dirty register asks before a reset, a side navigation or leaving the page. |
 
 ## 6. Design review
