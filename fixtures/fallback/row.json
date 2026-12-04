@@ -1,0 +1,29 @@
+{
+  "name": "row",
+  "outline": "- Ship v1\n  Key: T-3\n  Status: done\n  > Released.\n",
+  "declared": "- Ship v1\n  Status: done\n  > Released.\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/row",
+    "title": "row",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "T-3",
+        "type": "row@1",
+        "label": "Ship v1",
+        "props": {
+          "fields": [
+            {
+              "field": "status",
+              "label": "Status",
+              "value": "done"
+            }
+          ],
+          "key": "T-3",
+          "text": "Released."
+        }
+      }
+    ]
+  }
+}

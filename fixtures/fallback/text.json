@@ -1,0 +1,22 @@
+{
+  "name": "text",
+  "outline": "- Description\n  > Plain words.\n",
+  "declared": "- Description\n  > Plain words.\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/text",
+    "title": "text",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "d",
+        "type": "text@1",
+        "label": "Description",
+        "props": {
+          "markdown": "*Plain* words.",
+          "text": "Plain words."
+        }
+      }
+    ]
+  }
+}
