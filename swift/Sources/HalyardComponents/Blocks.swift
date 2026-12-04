@@ -26,20 +26,37 @@ struct RowView: View {
     let item: BlockItem<Components.RowV1>
 
     var body: some View {
-        let p = item.props
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            ToneDot(tone: p.tone.rawValue)
-            KeyText(key: p.key)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: item.label)
-                if !p.text.isEmpty { Text(verbatim: p.text).font(.caption).foregroundStyle(.secondary) }
+        // One line when it fits, else the fields under the label (narrow tiles, phones).
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                title
+                Spacer(minLength: 8)
+                fields
             }
-            Spacer(minLength: 8)
-            ForEach(Array(p.fields.prefix(4).enumerated()), id: \.offset) { _, f in
-                FieldValue(item: item, field: f, color: fieldColor(p.fieldColors, f.field))
+            VStack(alignment: .leading, spacing: 4) {
+                title
+                ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 6) { fields } }
             }
-            Badges(badges: p.badges)
         }
+    }
+
+    private var title: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            ToneDot(tone: item.props.tone.rawValue)
+            KeyText(key: item.props.key)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: item.label).lineLimit(2)
+                if !item.props.text.isEmpty { Text(verbatim: item.props.text).font(.caption).foregroundStyle(.secondary) }
+            }
+        }
+    }
+
+    @ViewBuilder private var fields: some View {
+        let p = item.props
+        ForEach(Array(p.fields.prefix(4).enumerated()), id: \.offset) { _, f in
+            FieldValue(item: item, field: f, color: fieldColor(p.fieldColors, f.field))
+        }
+        Badges(badges: p.badges)
     }
 }
 
