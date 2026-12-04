@@ -1,0 +1,46 @@
+{
+  "name": "menu: the sidebar of a space",
+  "check": "ok",
+  "outline": "- ! switch@1: Space\n- ! avatars@1: Online\n# ! part@1: Work\n  - ! menuitem@1: Inbox\n  - ! menuitem@1: Next action\n  - ! menuitem@1: Bugs\n  - ! menuitem@1: Board\n  - ! menuitem@1: Gantt\n  - ! menuitem@1: Calendar\n  - ! menuitem@1: Dashboard\n# ! part@1: Open work\n  - ! menuitem@1: TKT-12 Fix login\n  - ! menuitem@1: DOC-3 Release notes\n# More\n  - ! menuitem@1: Search\n  - ! menuitem@1: Settings\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/s/eng/_side",
+    "title": "Engineering",
+    "position": "p12",
+    "lens": "menu@1",
+    "blocks": [
+      {"id": "space", "type": "switch@1", "label": "Space", "props": {"options": [{"label": "Engineering", "path": "/s/eng"}, {"label": "Support", "path": "/s/support"}, {"label": "Personal", "path": "/s/me"}], "selected": 0}},
+      {"id": "online", "type": "avatars@1", "label": "Online", "props": {"people": [{"name": "Ann de Vries"}, {"name": "Bas Kok", "detail": "macOS app"}, {"name": "Triage bot", "agent": true}]}},
+      {"id": "inbox", "type": "menuitem@1", "label": "Inbox", "props": {"icon": "inbox", "badge": 3}},
+      {"id": "next", "type": "menuitem@1", "label": "Next action", "props": {"icon": "star"}},
+      {"id": "bugs", "type": "menuitem@1", "label": "Bugs", "props": {"icon": "tag", "badge": 5, "tone": "attention", "current": "/s/eng/t/bug"}},
+      {"id": "board", "type": "menuitem@1", "label": "Board", "props": {"icon": "board", "current": "/s/eng/board"}},
+      {"id": "gantt", "type": "menuitem@1", "label": "Gantt", "props": {"icon": "timeline"}},
+      {"id": "calendar", "type": "menuitem@1", "label": "Calendar", "props": {"icon": "calendar"}},
+      {"id": "dashboard", "type": "menuitem@1", "label": "Dashboard", "props": {"icon": "dashboard"}},
+      {"id": "open:TKT-12", "type": "menuitem@1", "label": "TKT-12 Fix login", "props": {"icon": "document", "tone": "waiting"}},
+      {"id": "open:DOC-3", "type": "menuitem@1", "label": "DOC-3 Release notes", "props": {"icon": "document"}},
+      {"id": "search", "type": "menuitem@1", "label": "Search", "props": {"icon": "search"}},
+      {"id": "settings", "type": "menuitem@1", "label": "Settings", "props": {"icon": "settings", "current": "/settings"}}
+    ],
+    "markup": [
+      {"id": "p:work", "kind": "part@1", "label": "Work", "start": "inbox", "end": "dashboard"},
+      {"id": "p:open", "kind": "part@1", "label": "Open work", "start": "open:TKT-12", "end": "open:DOC-3"},
+      {"id": "s:more", "kind": "section@1", "label": "More", "start": "search", "end": "settings"}
+    ],
+    "actions": [
+      {"id": "go:inbox", "label": "Open", "scope": {"level": "block", "target": "inbox"}, "to": "/s/eng/inbox"},
+      {"id": "go:next", "label": "Open", "scope": {"level": "block", "target": "next"}, "to": "/s/eng/next"},
+      {"id": "go:bugs", "label": "Open", "scope": {"level": "block", "target": "bugs"}, "to": "/s/eng/t/bug?status=open"},
+      {"id": "go:board", "label": "Open", "scope": {"level": "block", "target": "board"}, "to": "/s/eng/board"},
+      {"id": "go:gantt", "label": "Open", "scope": {"level": "block", "target": "gantt"}, "to": "/s/eng/gantt"},
+      {"id": "go:calendar", "label": "Open", "scope": {"level": "block", "target": "calendar"}, "to": "/s/eng/calendar"},
+      {"id": "go:dashboard", "label": "Open", "scope": {"level": "block", "target": "dashboard"}, "to": "/s/eng/dashboard"},
+      {"id": "go:TKT-12", "label": "Open", "scope": {"level": "block", "target": "open:TKT-12"}, "to": "/s/eng/e/TKT-12"},
+      {"id": "go:DOC-3", "label": "Open", "scope": {"level": "block", "target": "open:DOC-3"}, "to": "/s/eng/e/DOC-3"},
+      {"id": "go:search", "label": "Open", "scope": {"level": "block", "target": "search"}, "key": "/", "to": "/s/eng/search"},
+      {"id": "go:settings", "label": "Open", "scope": {"level": "block", "target": "settings"}, "to": "/settings"},
+      {"id": "new", "label": "New", "weight": "main", "scope": {"level": "page"}, "key": "n", "submit": true, "form": [{"name": "type", "label": "Type", "type": "choice", "value": "ticket", "choices": [{"value": "ticket", "label": "Ticket"}, {"value": "bug", "label": "Bug"}, {"value": "doc", "label": "Document"}]}, {"name": "title", "label": "Title", "type": "text", "required": true}]}
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "links",
+  "outline": "- Design\n- Build\n- spec.pdf\nlink depends: Design -> Build\nlink download: Design -> spec.pdf\n",
+  "declared": "- Design\n- Build\n- spec.pdf\nlink depends: Design -> Build\nlink download: Design -> spec.pdf\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/links",
+    "title": "links",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "a",
+        "type": "entry@1",
+        "label": "Design"
+      },
+      {
+        "id": "b",
+        "type": "entry@1",
+        "label": "Build"
+      },
+      {
+        "id": "f",
+        "type": "entry@1",
+        "label": "spec.pdf"
+      }
+    ],
+    "links": [
+      {
+        "id": "a>b",
+        "kind": "depends@1",
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "id": "a>f",
+        "kind": "download@1",
+        "from": "a",
+        "to": "f",
+        "props": {
+          "name": "spec.pdf",
+          "path": "/files/spec.pdf"
+        }
+      }
+    ]
+  }
+}

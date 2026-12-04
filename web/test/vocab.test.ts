@@ -51,7 +51,7 @@ describe("props", () => {
       id: "c",
       type: "card@1",
       label: "C",
-      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v" }], text: "" }),
+      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v" }], text: "", fieldColors: [] }),
     };
     const p = blockProps(card);
     expect(p).toMatchObject({ type: T.card, known: true, key: "T-1", tone: "done", badges: ["a"] });
@@ -146,5 +146,89 @@ describe("optimistic span", () => {
     const s = [sub({ start: "2026-12-05", end: "2026-12-11" })];
     expect(span(display(page, s, { kinds: OPTIMISTIC_KINDS }))).toMatchObject({ start: "2026-12-05" });
     expect(span(display(page, s))).toMatchObject({ start: "2026-12-04" });
+  });
+});
+
+describe("shape check of the rela lenses", () => {
+  const b = (id: string, type: string, props: Record<string, unknown> = {}): Block => ({ id, type, label: id, props });
+  const m = (id: string, kind: string, start: string, end: string, parent?: string): Markup => ({
+    id,
+    kind,
+    label: id,
+    start,
+    end,
+    ...(parent ? { parent } : {}),
+  });
+  const page = (lens: string, blocks: Block[], markup: Markup[] = [], props: Record<string, unknown> = {}): Page => ({
+    halyard: "2.0",
+    path: "/x",
+    title: "x",
+    position: "p1",
+    lens,
+    blocks,
+    markup,
+    props,
+  });
+  const bar = (id: string, start: string, end: string) => b(id, T.bar, { span: { start, end } });
+  const msg = (id: string) => b(id, T.message, { author: "Ann" });
+  const metric = b("m", T.metric, { value: "5" });
+  const cases: [string, Page, string][] = [
+    [
+      "menu",
+      page(T.menu, [b("sw", T.switch), b("who", T.avatars), b("a", T.menuitem), b("b", T.entry)], [m("p", T.part, "a", "a"), m("s", T.section, "b", "b")]),
+      "ok",
+    ],
+    ["menu item at root", page(T.menu, [b("a", T.menuitem)]), "menu_shape"],
+    ["menu switch after sections", page(T.menu, [b("a", T.menuitem), b("sw", T.switch)], [m("p", T.part, "a", "a")]), "menu_shape"],
+    ["menu nested markup", page(T.menu, [b("a", T.menuitem)], [m("p", T.part, "a", "a"), m("q", T.part, "a", "a", "p")]), "menu_shape"],
+    ["menu card in part", page(T.menu, [b("a", T.card)], [m("p", T.part, "a", "a")]), "menu_shape"],
+    [
+      "calendar",
+      page(T.calendar, [bar("a", "2026-12-01", "2026-12-03"), bar("b", "2026-12-04T09:00:00Z", "2026-12-04T10:00:00Z"), b("c", T.entry)], [], {
+        view: "month",
+        anchor: "2026-12-01",
+      }),
+      "ok",
+    ],
+    ["calendar bad span", page(T.calendar, [bar("a", "2026-12-03", "2026-12-01")]), "calendar_shape"],
+    ["calendar bad anchor", page(T.calendar, [], [], { anchor: "December" }), "calendar_shape"],
+    ["calendar with markup", page(T.calendar, [bar("a", "2026-12-01", "2026-12-01")], [m("g", T.group, "a", "a")]), "calendar_shape"],
+    [
+      "dashboard",
+      page(T.dashboard, [metric, b("c", T.chart), b("r", T.row), b("e", T.entry)], [m("t1", T.tile, "m", "m"), m("t2", T.tile, "c", "e")]),
+      "ok",
+    ],
+    ["dashboard block outside tile", page(T.dashboard, [metric]), "dashboard_shape"],
+    ["dashboard section", page(T.dashboard, [metric], [m("s", T.section, "m", "m")]), "dashboard_shape"],
+    ["dashboard message in tile", page(T.dashboard, [msg("x")], [m("t", T.tile, "x", "x")]), "dashboard_shape"],
+    ["thread", page(T.thread, [msg("a"), msg("b"), b("c", T.entry)], [m("d", T.group, "b", "c")]), "ok"],
+    ["thread row", page(T.thread, [b("a", T.row)]), "thread_shape"],
+    ["thread nested group", page(T.thread, [msg("a")], [m("d", T.group, "a", "a"), m("e", T.group, "a", "a", "d")]), "thread_shape"],
+  ];
+  it.each(cases)("%s", (_name, p, want) => {
+    expect(checkLens(p)).toBe(want);
+  });
+});
+
+describe("tabbed pages", () => {
+  const tabbed = (inner: object[]) => ({
+    halyard: "2.0", lens: "board@1",
+    blocks: [{ id: "c1", type: "card@1", label: "One" }, { id: "c2", type: "card@1", label: "Two" }],
+    markup: inner,
+  });
+  it("checks each tab's children with the lens", () => {
+    const page = tabbed([
+      { id: "t1", kind: "tab@1", start: "c1", end: "c1", label: "A" },
+      { id: "l1", kind: "lane@1", axis: "column", start: "c1", end: "c1", label: "Todo", parent: "t1" },
+      { id: "t2", kind: "tab@1", start: "c2", end: "c2", label: "B" },
+      { id: "l2", kind: "lane@1", axis: "column", start: "c2", end: "c2", label: "Done", parent: "t2" },
+    ]);
+    expect(checkLens(page as never)).toBe("ok");
+  });
+  it("fails when a tab breaks the lens shape", () => {
+    const page = tabbed([
+      { id: "t1", kind: "tab@1", start: "c1", end: "c2", label: "A" },
+    ]);
+    expect(checkLens(page as never)).toBe("board_shape");
   });
 });

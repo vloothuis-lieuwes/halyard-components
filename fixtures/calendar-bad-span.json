@@ -1,0 +1,16 @@
+{
+  "name": "calendar with a span that ends before it starts",
+  "check": "calendar_shape",
+  "outline": "- ! bar@1: Release 4.2\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/s/eng/calendar",
+    "title": "Calendar",
+    "position": "p1",
+    "lens": "calendar@1",
+    "props": {"view": "week", "anchor": "2026-12-07"},
+    "blocks": [
+      {"id": "REL-4", "type": "bar@1", "label": "Release 4.2", "props": {"fields": [{"label": "Dates", "value": "2026-12-10 to 2026-12-09"}], "span": {"start": "2026-12-10", "end": "2026-12-09"}}}
+    ]
+  }
+}
