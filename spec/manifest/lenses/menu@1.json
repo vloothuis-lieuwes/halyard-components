@@ -1,0 +1,11 @@
+{
+  "doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+  "blocks": [
+    "menuitem@1",
+    "switch@1",
+    "avatars@1"
+  ],
+  "markup": [
+    "part@1"
+  ]
+}

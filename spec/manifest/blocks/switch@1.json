@@ -1,0 +1,36 @@
+{
+  "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
+  "props": {
+    "options": {
+      "type": "list<option>",
+      "doc": "The choices, in order. At most 50.",
+      "default": []
+    },
+    "selected": {
+      "type": "integer",
+      "doc": "Index of the current option. -1: none.",
+      "default": -1
+    }
+  },
+  "fallback": [
+    {
+      "to": "entry@1",
+      "props": {
+        "fields": {
+          "each": "/props/options",
+          "to": {
+            "object": {
+              "label": {
+                "from": "/label"
+              },
+              "value": {
+                "from": "/path"
+              }
+            }
+          }
+        }
+      },
+      "doc": "One field per option: its label and path. Go servers add a Current field first."
+    }
+  ]
+}

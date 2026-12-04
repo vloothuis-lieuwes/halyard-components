@@ -1,0 +1,17 @@
+{
+  "doc": "A tint over the item, for emphasis. It colours the background of the block box or the markup region.",
+  "props": {
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "The tint, as the vocabulary's tones."
+    }
+  }
+}

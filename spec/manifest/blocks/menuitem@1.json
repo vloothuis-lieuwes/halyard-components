@@ -1,0 +1,49 @@
+{
+  "doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
+  "props": {
+    "icon": {
+      "type": "string",
+      "doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon.",
+      "default": ""
+    },
+    "badge": {
+      "type": "integer",
+      "doc": "A count shown at the end. -1: none.",
+      "default": -1
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "A colour or symbol hint."
+    },
+    "current": {
+      "type": "string",
+      "doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.",
+      "default": ""
+    },
+    "level": {
+      "type": "integer",
+      "default": 0,
+      "doc": "Indent level, 0 to 3, for nested entries."
+    },
+    "href": {
+      "type": "string",
+      "default": "",
+      "doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+    }
+  },
+  "fallback": [
+    {
+      "to": "entry@1",
+      "props": {},
+      "doc": "The label. Go servers add a Count field when the badge is 0 or more."
+    }
+  ]
+}

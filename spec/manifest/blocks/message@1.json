@@ -1,0 +1,58 @@
+{
+  "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
+  "props": {
+    "author": {
+      "type": "string",
+      "doc": "Who wrote it.",
+      "role": "core"
+    },
+    "at": {
+      "type": "string",
+      "doc": "When, as an ISO 8601 date-time.",
+      "default": ""
+    },
+    "text": {
+      "type": "string",
+      "doc": "Plain text for the outline.",
+      "default": ""
+    },
+    "markdown": {
+      "type": "string",
+      "doc": "Markdown source. Raw HTML is never rendered.",
+      "default": ""
+    },
+    "reactions": {
+      "type": "list<reaction>",
+      "doc": "Reactions.",
+      "default": []
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "A colour or symbol hint."
+    },
+    "edited": {
+      "type": "boolean",
+      "doc": "True when changed after posting.",
+      "default": false
+    }
+  },
+  "fallback": [
+    {
+      "to": "entry@1",
+      "props": {
+        "text": {
+          "template": "{/props/author}: {/props/text}"
+        }
+      },
+      "doc": "The author and the text. Go servers write Author, At and Reactions fields and mark an edited message."
+    }
+  ]
+}

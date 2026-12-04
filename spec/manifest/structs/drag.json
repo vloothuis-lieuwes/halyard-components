@@ -1,0 +1,20 @@
+{
+  "doc": "Action props key drag: how a drag gesture fills the form. Actions are not negotiated, so no type uses this struct; clients decode it from Action.props.drag.",
+  "members": {
+    "axis": {
+      "type": "string",
+      "default": "time",
+      "doc": "The axis the gesture moves along."
+    },
+    "mode": {
+      "type": "enum",
+      "values": [
+        "move",
+        "start",
+        "end"
+      ],
+      "default": "move",
+      "doc": "move shifts both ends, start or end moves one."
+    }
+  }
+}

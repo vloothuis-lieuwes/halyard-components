@@ -1,0 +1,38 @@
+{
+  "doc": "A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.",
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        "plain",
+        "card",
+        "well"
+      ],
+      "default": "plain",
+      "doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
+    },
+    "inset": {
+      "type": "enum",
+      "values": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "doc": "The space between the surface's edge and its content."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "neutral",
+      "doc": "A colour hint for the background and the border."
+    }
+  }
+}

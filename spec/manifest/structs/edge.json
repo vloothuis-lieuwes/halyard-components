@@ -1,0 +1,20 @@
+{
+  "doc": "A weighted edge of a flow@1.",
+  "members": {
+    "from": {
+      "type": "string",
+      "doc": "Source node id.",
+      "role": "core"
+    },
+    "to": {
+      "type": "string",
+      "doc": "Target node id.",
+      "role": "core"
+    },
+    "value": {
+      "type": "number",
+      "doc": "The weight. Not negative.",
+      "default": 0
+    }
+  }
+}

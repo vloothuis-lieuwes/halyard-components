@@ -1,0 +1,32 @@
+{
+  "doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
+  "props": {
+    "count": {
+      "type": "integer",
+      "default": -1,
+      "doc": "Items in the group the user may see. -1: unknown."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "A colour or symbol hint."
+    },
+    "span": {
+      "type": "span",
+      "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
+    }
+  },
+  "fallback": [
+    {
+      "to": "section@1",
+      "doc": "A section with the same label."
+    }
+  ]
+}

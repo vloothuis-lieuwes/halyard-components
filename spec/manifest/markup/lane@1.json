@@ -1,0 +1,38 @@
+{
+  "doc": "A board column. Fallback: section@1.",
+  "props": {
+    "count": {
+      "type": "integer",
+      "default": -1,
+      "doc": "Items in the lane the user may see, also those not on the page. -1: unknown."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "A colour or symbol hint."
+    },
+    "summary": {
+      "type": "string",
+      "doc": "A formatted summary of the lane, such as a sum, computed by the server.",
+      "default": ""
+    },
+    "collapsed": {
+      "type": "boolean",
+      "doc": "Draw the lane collapsed until the user opens it.",
+      "default": false
+    }
+  },
+  "fallback": [
+    {
+      "to": "section@1",
+      "doc": "A section with the same label."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
+  "blocks": [
+    "card@1"
+  ],
+  "markup": [
+    "lane@1",
+    "group@1"
+  ],
+  "props": {
+    "layout": {
+      "type": "enum",
+      "doc": "columns: lanes side by side. wall: lanes wrap as a grid of panels.",
+      "values": [
+        "columns",
+        "wall"
+      ],
+      "default": "columns"
+    },
+    "header": {
+      "type": "string",
+      "default": "",
+      "doc": "Markdown shown above the lens. Empty: none."
+    },
+    "footer": {
+      "type": "string",
+      "default": "",
+      "doc": "Markdown shown below the lens. Empty: none."
+    }
+  }
+}

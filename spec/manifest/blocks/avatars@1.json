@@ -1,0 +1,31 @@
+{
+  "doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
+  "props": {
+    "people": {
+      "type": "list<person>",
+      "doc": "At most 50.",
+      "default": []
+    }
+  },
+  "fallback": [
+    {
+      "to": "entry@1",
+      "props": {
+        "fields": {
+          "each": "/props/people",
+          "to": {
+            "object": {
+              "label": {
+                "value": "Person"
+              },
+              "value": {
+                "from": "/name"
+              }
+            }
+          }
+        }
+      },
+      "doc": "One Person field per person. Go servers write the names as text instead."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "doc": "One data series of a chart@1.",
+  "members": {
+    "label": {
+      "type": "string",
+      "doc": "The series name.",
+      "role": "core"
+    },
+    "points": {
+      "type": "list<point>",
+      "doc": "The values, in order. At most 1000.",
+      "default": []
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "A colour or symbol hint."
+    }
+  }
+}

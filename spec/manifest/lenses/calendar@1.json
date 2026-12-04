@@ -1,0 +1,33 @@
+{
+  "doc": "A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
+  "props": {
+    "view": {
+      "type": "enum",
+      "doc": "The initial view.",
+      "values": [
+        "month",
+        "week",
+        "day"
+      ],
+      "default": "month"
+    },
+    "anchor": {
+      "type": "string",
+      "doc": "An ISO date inside the period to show first. Empty: today.",
+      "default": ""
+    },
+    "header": {
+      "type": "string",
+      "default": "",
+      "doc": "Markdown shown above the lens. Empty: none."
+    },
+    "footer": {
+      "type": "string",
+      "default": "",
+      "doc": "Markdown shown below the lens. Empty: none."
+    }
+  },
+  "blocks": [
+    "bar@1"
+  ]
+}

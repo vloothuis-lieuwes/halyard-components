@@ -1,0 +1,15 @@
+{
+  "doc": "One choice of a switch@1.",
+  "members": {
+    "label": {
+      "type": "string",
+      "doc": "What the user sees.",
+      "role": "core"
+    },
+    "path": {
+      "type": "string",
+      "doc": "The path the choice opens. Must pass core 10.1 path rules.",
+      "role": "core"
+    }
+  }
+}

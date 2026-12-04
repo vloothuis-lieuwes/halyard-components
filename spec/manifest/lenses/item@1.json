@@ -1,0 +1,18 @@
+{
+  "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
+  "blocks": [
+    "header@1",
+    "text@1",
+    "row@1",
+    "message@1",
+    "diff@1",
+    "avatars@1"
+  ],
+  "markup": [
+    "part@1",
+    "tab@1"
+  ],
+  "links": [
+    "download@1"
+  ]
+}

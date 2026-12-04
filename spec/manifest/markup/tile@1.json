@@ -1,0 +1,28 @@
+{
+  "doc": "A dashboard card. Fallback: section@1.",
+  "props": {
+    "width": {
+      "type": "integer",
+      "doc": "Grid columns it spans, 1 to 4.",
+      "default": 1
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "attention",
+        "active",
+        "waiting",
+        "done"
+      ],
+      "default": "neutral",
+      "doc": "A colour or symbol hint."
+    }
+  },
+  "fallback": [
+    {
+      "to": "section@1",
+      "doc": "A section with the same label."
+    }
+  ]
+}

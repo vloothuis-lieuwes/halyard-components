@@ -1,6 +1,6 @@
 // Package vocab implements the halyard-components vocabulary. The types,
 // decoders and encoders in vocab_gen.go are generated from
-// spec/manifest.json. This package adds views over them, the lens shape
+// spec/manifest. This package adds views over them, the lens shape
 // check and the span optimistic kind.
 package vocab
 
@@ -9,7 +9,7 @@ import (
 	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 )
 
-//go:generate go run github.com/vloothuis-lieuwes/halyard/go/cmd/halyard gen -go vocab_gen.go -package vocab -ts ../../web/src/vocab.gen.ts ../../spec/manifest.json
+//go:generate go run github.com/vloothuis-lieuwes/halyard/go/cmd/halyard gen -go vocab_gen.go -package vocab -ts ../../web/src/vocab.gen.ts ../../spec/manifest
 
 // Name is the vocabulary name.
 const Name = "halyard-components"

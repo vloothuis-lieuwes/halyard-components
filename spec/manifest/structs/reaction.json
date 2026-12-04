@@ -1,0 +1,20 @@
+{
+  "doc": "A reaction on a message@1.",
+  "members": {
+    "label": {
+      "type": "string",
+      "doc": "The emoji or short text.",
+      "role": "core"
+    },
+    "count": {
+      "type": "integer",
+      "doc": "How many people reacted.",
+      "default": 0
+    },
+    "mine": {
+      "type": "boolean",
+      "doc": "True when the user reacted.",
+      "default": false
+    }
+  }
+}

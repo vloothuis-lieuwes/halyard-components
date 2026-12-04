@@ -10,7 +10,7 @@ import (
 
 // degrade rewrites p for a client that renders caps. The lens stays only
 // when caps has it and every type on the page. Each other type outside caps
-// becomes its fallback from spec/manifest.json: a block becomes entry@1,
+// becomes its fallback from spec/manifest: a block becomes entry@1,
 // lane, group and part become section@1, and depends becomes related@1.
 // A decoration outside caps, or one that no longer applies after the
 // fallback, is dropped. Block ids never change, so a submit maps to the

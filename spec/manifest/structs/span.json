@@ -1,0 +1,20 @@
+{
+  "doc": "A time span. ISO 8601 dates or date-times. For dates, end is inclusive.",
+  "members": {
+    "start": {
+      "type": "string",
+      "role": "core",
+      "doc": "The first day or moment."
+    },
+    "end": {
+      "type": "string",
+      "role": "core",
+      "doc": "The last day, or the end moment. Not before start."
+    },
+    "progress": {
+      "type": "number",
+      "default": -1,
+      "doc": "How much is done, from 0 to 1. -1: unknown."
+    }
+  }
+}
