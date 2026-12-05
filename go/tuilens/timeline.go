@@ -127,7 +127,7 @@ func (t *timeline) cells(width int) int { return max(10, width-labelW-3) }
 func (t *timeline) line(label string, span *vocab.Span, tone, color string, group bool, width int, sel bool) string {
 	n := t.cells(width)
 	axis := []rune(strings.Repeat(" ", n))
-	today := int(time.Now().UTC().Truncate(24*time.Hour).Sub(t.start).Hours()/24) / t.perCell
+	today := int(Now().UTC().Truncate(24*time.Hour).Sub(t.start).Hours()/24) / t.perCell
 	if today >= 0 && today < n {
 		axis[today] = '┊'
 	}

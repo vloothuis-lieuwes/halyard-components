@@ -1,0 +1,36 @@
+Shape check fails: outline  │ menu with an entry outside a section › Engineering
+  menu with an entry outside│ ──────────────────────────────────────────────────────────────────────────────────────────
+                            │ ▌ ▣ Inbox                                                                                3
+                            │
+                            │   Work
+                            │     ▥ Board
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+                            │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

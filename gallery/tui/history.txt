@@ -1,0 +1,36 @@
+item: the history of a documen│ History of DOC-3
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● DOC-3 Release notes
+                              │ ▌   Versions: 3
+ WORK                         │
+  ▣ Inbox                    3│   Version 3, 3 December 2026
+  ★ Next action               │       ## 4.2
+  # Bugs                     5│
+  ▥ Board                     │       - Faster boards
+  ═ Gantt                     │     - - Login fix
+  ▦ Calendar                  │     + - Login stays valid after the session expires
+  ◫ Dashboard                 │     - draft
+                              │     + review
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │   Version 2, 1 December 2026
+▎ ▢ DOC-3 Release notes       │       Release
+                              │     + notes
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

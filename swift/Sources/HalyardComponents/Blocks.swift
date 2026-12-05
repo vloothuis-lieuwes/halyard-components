@@ -206,7 +206,7 @@ struct MessageView: View {
                 HStack(spacing: 6) {
                     Text(verbatim: p.author).font(.subheadline.weight(.semibold))
                     if let at = parseInstant(p.at)?.date {
-                        Text(at, format: .relative(presentation: .named)).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: relativeTime(at)).font(.caption).foregroundStyle(.secondary)
                     }
                     if p.edited { Text("edited").font(.caption).foregroundStyle(.tertiary) }
                 }
@@ -386,4 +386,11 @@ struct SwitchView: View {
         .menuStyle(.button)
         .buttonStyle(.plain)
     }
+}
+
+/// at relative to the components clock, such as "2 hours ago".
+func relativeTime(_ at: Date) -> String {
+    let f = RelativeDateTimeFormatter()
+    f.dateTimeStyle = .named
+    return f.localizedString(for: at, relativeTo: ComponentsClock.now())
 }

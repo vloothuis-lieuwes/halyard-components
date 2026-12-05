@@ -1,0 +1,36 @@
+Views              │ Tickets › Timeline
+  Board            │ ───────────────────────────────────────────────────────────────────────────────────────────────────
+  Board by priority│ 1d/cell · +/- · [ ]          Dec 2026                       Jan 2027                       Feb 20
+  Board, 5 per lane│                                    |      |      |      |      |      |      |      |      |
+  Timeline         │ ▸ chore                      ━━━━━━━━━━━━━━━
+  Table            │   TKT-0MMJ6D1 Give the enti… █▓ ┊
+                   │   TKT-1X1X24O Remove the de…   █▓
+                   │   TKT-3EUSCH Webhook find r…   ███▓
+                   │   TKT-5GPFZY Converge gated…    ┊  ▓▓▓▓
+                   │   TKT-5SXPBL1 Push the list…    ┊     ████
+                   │   TKT-5OWNZAU BodyWatch mis…    ┊      ▓
+                   │   TKT-6WPC86 rela-desktop w…    ┊         ▓
+                   │   TKT-0G643BE Ignore archpl…    ┊          ▓
+                   │ ▸ docs                       ━━━━
+                   │   TKT-3OL03W Decide whether… ▓▓ ┊
+                   │   TKT-6RSPA2 Guide: YAML an…   █▓
+                   │ ▸ enhancement                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▸
+                   │   TKT-0HLG9H count_related(… ▓▓▓▓▓▓▓
+                   │   TKT-0IGI4V Flush-on-autho…    ┊   ▓▓▓▓
+                   │   TKT-0POF9KR Entity refere…    ┊     ███▓
+                   │   TKT-0RBFN0 Apply relation…    ┊         ██
+                   │   TKT-0VJ0HV Single-relatio…    ┊           ▓▓▓▓
+                   │   TKT-0ZXW0Z List page writ…    ┊             ▓▓▓▓
+                   │   TKT-00QR1J Channel compos…    ┊                 ▓▓▓▓
+                   │   TKT-1ARGYN Frontend: surf…    ┊                     ██▓▓
+                   │   TKT-1BNSQRR Postgres sear…    ┊                       ███▓
+                   │   TKT-1LO3KU Declarative da…    ┊                           ▓▓▓▓
+                   │   TKT-1Q8CL8 Sort lists by …    ┊                               ▓▓▓▓▓▓▓
+                   │   TKT-1YBNQJ faces_removed …    ┊                                     █▓
+                   │   TKT-2EN0G5 Scoped relatio…    ┊                                       ████
+                   │   TKT-2EST91Z Postgres sear…    ┊                                           ▓▓▓▓
+                   │   TKT-2FDTJE Read-gate scop…    ┊                                             ▓▓▓▓
+                   │   TKT-2JOU3VK Flows: on: sc…    ┊                                                 ▓▓
+                   │   TKT-2N9T4TQ Derive postgr…    ┊                                                   ▓▓▓▓
+                   │
+● live  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

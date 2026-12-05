@@ -1,0 +1,143 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"image"
+	"image/color"
+	"image/png"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func testStories(t *testing.T) []Story {
+	t.Helper()
+	s, err := loadStories("../fixtures")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+func TestStories(t *testing.T) {
+	seen := map[string]bool{}
+	groups := map[string]int{}
+	for _, s := range testStories(t) {
+		if !storyName.MatchString(s.Name) || seen[s.Name] {
+			t.Errorf("bad or duplicate name %q", s.Name)
+		}
+		seen[s.Name] = true
+		groups[s.Group]++
+		if (s.Check == "ok") != (s.Group != groupShape) {
+			t.Errorf("%s: check %q in group %q", s.Name, s.Check, s.Group)
+		}
+	}
+	for _, g := range groupOrder {
+		if groups[g] == 0 {
+			t.Errorf("no stories in %q", g)
+		}
+	}
+}
+
+// Every story's first page loads from its own server, and the list is
+// served.
+func TestServerServesEveryStory(t *testing.T) {
+	stories := testStories(t)
+	h, err := newHandler(stories)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	for _, s := range stories {
+		req, _ := http.NewRequest("GET", srv.URL+s.Base+"/page?path="+urlQuery(s.Path), nil)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var p struct{ Path string }
+		json.NewDecoder(resp.Body).Decode(&p)
+		resp.Body.Close()
+		if resp.StatusCode != 200 || p.Path != s.Path {
+			t.Errorf("%s: HTTP %d, path %q", s.Name, resp.StatusCode, p.Path)
+		}
+	}
+	resp, err := http.Get(srv.URL + "/stories.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var list []Story
+	if err := json.NewDecoder(resp.Body).Decode(&list); err != nil || len(list) != len(stories) {
+		t.Fatalf("stories.json: %v, %d stories", err, len(list))
+	}
+}
+
+func urlQuery(s string) string {
+	return strings.NewReplacer("%", "%25", "&", "%26", "?", "%3F", "=", "%3D").Replace(s)
+}
+
+func pngOf(t *testing.T, c color.Color, changed int) []byte {
+	img := image.NewNRGBA(image.Rect(0, 0, 10, 10))
+	for i := range 100 {
+		img.Set(i%10, i/10, c)
+	}
+	for i := range changed {
+		img.Set(i%10, i/10, color.Black)
+	}
+	var b bytes.Buffer
+	if err := png.Encode(&b, img); err != nil {
+		t.Fatal(err)
+	}
+	return b.Bytes()
+}
+
+func TestPixelDiff(t *testing.T) {
+	white := color.NRGBA{255, 255, 255, 255}
+	near := color.NRGBA{250, 250, 250, 255}
+	if _, n, _ := pixelDiff(pngOf(t, white, 0), pngOf(t, near, 0)); n != 0 {
+		t.Errorf("noise counted: %d", n)
+	}
+	if d, n, _ := pixelDiff(pngOf(t, white, 0), pngOf(t, white, 3)); n != 3 || d == nil {
+		t.Errorf("changed = %d", n)
+	}
+}
+
+// A site built against a baseline marks a changed shot and a new one.
+func TestSiteMarksChanges(t *testing.T) {
+	dir := t.TempDir()
+	shots := filepath.Join(dir, "shots")
+	put := func(root, rel string, data []byte) {
+		if err := write(filepath.Join(root, rel), data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	white := color.NRGBA{255, 255, 255, 255}
+	put(shots, "macos/board.png", pngOf(t, white, 0))
+	put(shots, "tui/board.svg", []byte("<svg>a</svg>"))
+	base := filepath.Join(dir, "base")
+	if err := cmdSite([]string{"-fixtures", "../fixtures", "-shots", shots, "-out", base}); err != nil {
+		t.Fatal(err)
+	}
+	put(shots, "macos/board.png", pngOf(t, white, 5))
+	put(shots, "tui/table.svg", []byte("<svg>b</svg>"))
+	out := filepath.Join(dir, "out")
+	if err := cmdSite([]string{"-fixtures", "../fixtures", "-shots", shots, "-out", out, "-baseline", base}); err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(out, "changes.md"))
+	for _, want := range []string{"2 of 3 shots changed", "| `board` | macOS | changed, 5 px |", "| `table` | Terminal | new |"} {
+		if !strings.Contains(string(md), want) {
+			t.Errorf("changes.md lacks %q:\n%s", want, md)
+		}
+	}
+	for _, f := range []string{"index.html", "base/macos/board.png", "diff/macos/board.png", ".nojekyll"} {
+		if _, err := os.Stat(filepath.Join(out, f)); err != nil {
+			t.Error(err)
+		}
+	}
+}

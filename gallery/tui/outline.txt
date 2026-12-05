@@ -1,0 +1,36 @@
+outline: no lens, baseline typ│ Inbox                                                                         n New note
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ Welcome
+                              │ ▌   Start here.
+ WORK                         │
+▎ ▣ Inbox                    3│   To do
+  ★ Next action               │
+  # Bugs                     5│     Urgent
+  ▥ Board                     │       ▲ Fix login [bug]
+  ═ Gantt                     │         Priority: high
+  ▦ Calendar                  │     Write docs
+  ◫ Dashboard                 │       Status: ready
+                              │       Guide for new users
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │   Done
+  ▢ DOC-3 Release notes       │
+                              │   related: Fix login → Write docs
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │ ! Some items are hidden.
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

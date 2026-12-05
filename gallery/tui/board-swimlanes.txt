@@ -1,0 +1,36 @@
+board with swimlanes          │ Board by priority                                                         w No swimlanes
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▸ High (2)
+                              │ Ready (1)                   │Doing (0)                   │Done (1)
+ WORK                         │ ────────────────────────────│────────────────────────────│────────────────────────────
+  ▣ Inbox                    3│ ● T-1                       │  (empty)                   │✓ T-3
+  ★ Next action               │  Fix login                  │                            │ Ship v1
+  # Bugs                     5│                             │                            │
+▎ ▥ Board                     │ ▸ Low (1)
+  ═ Gantt                     │ Ready (0)                   │Doing (1)                   │Done (0)
+  ▦ Calendar                  │ ────────────────────────────│────────────────────────────│────────────────────────────
+  ◫ Dashboard                 │   (empty)                   │● T-2                       │  (empty)
+                              │                             │ Write docs                 │
+ OPEN WORK                    │                             │                            │
+  ▢ TKT-12 Fix login          │ ▸ None (0)
+  ▢ DOC-3 Release notes       │ Ready (0)
+                              │ ────────────────────────────────────────────────────────────────────────────────────────
+ MORE                         │   (empty)
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

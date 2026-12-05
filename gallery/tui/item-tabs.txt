@@ -1,0 +1,36 @@
+item: an entity page with rela│ TKT-12                                                                         h History
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ▲ TKT-12 Fix login [bug] [release 4.2]
+                              │ ▌   Status: doing · Owner: Bas Kok · Due: 2026-11-28
+ WORK                         │
+  ▣ Inbox                    3│   About
+  ★ Next action               │     (AD) Ann de Vries
+  # Bugs                     5│     Users are logged out when the session expires.
+  ▥ Board                     │
+  ═ Gantt                     │     Steps in the attached log </s/eng/e/TKT-12/files/login.log>. Design: [image: flow]
+  ▦ Calendar                  │     </s/eng/files/flow.png>
+  ◫ Dashboard                 │    Depends on 2   Blocks 0   Comments 2   Attachments 1   ←/→
+                              │   ────────────────────────────────────────────────────────────────────────────────────
+ OPEN WORK                    │   ✓ TKT-9 Session refresh
+▎ ▢ TKT-12 Fix login          │     Status: done
+  ▢ DOC-3 Release notes       │   ◆ TKT-3 Auth service
+                              │     Status: doing
+ MORE                         │
+  ⌕ Search                    │   Downloads
+  ⚙ Settings                  │   ⤓ login.log  enter to save
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

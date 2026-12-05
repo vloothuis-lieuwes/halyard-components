@@ -1,0 +1,114 @@
+# Gallery
+
+The gallery shows every halyard-components story in every client: web,
+macOS, iOS and the terminal. A story is a fixture page from `fixtures/` or a
+page of the demo ticket tracker. The published gallery of `main` is at
+https://vloothuis-lieuwes.github.io/halyard-components/.
+
+See `DESIGN.md` for how it works and its threat model.
+
+## Browse the stories in a client
+
+Start the gallery server:
+
+```bash
+cd gallery
+go run . serve
+```
+
+It listens on http://127.0.0.1:7747 and serves:
+
+| Base        | Contents                                              |
+| ----------- | ----------------------------------------------------- |
+| `/demo`     | The demo ticket tracker, the example app.             |
+| `/fixtures` | Every fixture that passes its lens check, with a menu. |
+| `/story/<name>` | One story, as the shots use it.                   |
+
+Point any client at a base:
+
+```bash
+cd go/tuilens
+go run ./cmd/rela-tui -server http://127.0.0.1:7747/fixtures
+```
+
+In the Rela app (debug build), enter `http://127.0.0.1:7747/fixtures` as
+the server, or start it with `HALYARD_URL=http://127.0.0.1:7747/fixtures`.
+
+For the web client, run the web demo against the server and open
+http://localhost:5175/gallery.html?base=/fixtures:
+
+```bash
+cd web
+VITE_HALYARD_URL=http://127.0.0.1:7747 npm run demo
+```
+
+## Take the shots
+
+Each script writes to `gallery/shots/<client>/<story>.png` by default.
+
+```bash
+cd gallery
+go run . tui -out shots/tui
+```
+
+```bash
+gallery/shoot-web.sh
+```
+
+```bash
+gallery/shoot-apple.sh
+```
+
+`shoot-web.sh` needs `npm ci` and `npx playwright install chromium` in
+`web/`. `shoot-apple.sh` needs Xcode, XcodeGen and an iOS simulator runtime;
+set `PLATFORMS=macos` or `PLATFORMS=ios` for one platform and `ONLY="board
+dashboard"` for some stories.
+
+Build the site, optionally against an earlier site:
+
+```bash
+cd gallery
+go run . site -shots shots -out site
+go run . baseline -url https://vloothuis-lieuwes.github.io/halyard-components -out baseline
+go run . site -shots shots -out site -baseline baseline
+```
+
+Open `site/index.html`.
+
+## TUI screens in pull requests
+
+`gallery/tui/` holds the terminal screen of every story as plain text. CI
+fails when they are stale. After a change to the terminal client or a
+fixture, run this and commit the result:
+
+```bash
+cd gallery
+go run . tui
+```
+
+The pull request then shows the change as a text diff.
+
+## Checks on a pull request
+
+The Gallery workflow takes every shot and compares it with the published
+gallery of `main`. The job summary lists the changed shots. The
+**gallery-site** artifact holds the site: changed shots have a red border,
+the shot from `main` and a picture of the changed pixels. Turn on "Changed
+only" to see just those.
+
+The site notes when the toolchain (macOS, Xcode, simulator runtime or
+browser) differs from the baseline, because then a change may come from the
+toolchain rather than the code.
+
+An iOS shot can show as changed only because its title is large in one run
+and inline in the other (see "Known limit" in `DESIGN.md`). A page that keeps
+animating, such as a running job, is shot anyway with a warning in the log.
+
+GitHub Pages must be set to "GitHub Actions" as its source (repository
+Settings, Pages). Until the first `main` build has published, pull requests
+have no baseline.
+
+## Add a story
+
+Add a fixture to `fixtures/` (its file name is the story name), or add a demo
+page to `demoStories` in `stories.go`. Then update the TUI screens.
