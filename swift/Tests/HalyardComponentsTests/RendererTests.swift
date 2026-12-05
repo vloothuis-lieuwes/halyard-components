@@ -155,3 +155,8 @@ import Testing
     let f = try #require(fixtures().first { $0.file == "thread.json" })
     #expect(composerAction(f.page.actions ?? [])?.id == "comment")
 }
+
+@MainActor @Test func regionTypesAreClaimed() {
+    let caps = Renderers.components().caps
+    for name in ["halyard-components.sidebar@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] { #expect(caps.contains(name), "\(name)") }
+}

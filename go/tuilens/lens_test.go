@@ -544,3 +544,14 @@ func TestClosedTabNavigates(t *testing.T) {
 		t.Fatalf("performed %v", h.performed)
 	}
 }
+
+func TestRegionTypesAreClaimed(t *testing.T) {
+	r := tui.NewRenderers()
+	Register(r)
+	caps := r.Caps()
+	for _, name := range []string{vocab.TypeSidebarV1, vocab.TypeFlyoutV1, vocab.TypeInspectorV1} {
+		if !caps.Has(name) {
+			t.Errorf("caps miss %s", name)
+		}
+	}
+}

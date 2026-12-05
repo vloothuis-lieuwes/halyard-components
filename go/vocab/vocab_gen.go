@@ -11,7 +11,7 @@ import (
 const manifestJSON = `{
 	"halyardManifest": 1,
 	"vocabulary": "halyard-components",
-	"doc": "Lenses, block types, markup kinds and link kinds for boards, timelines, item pages and tables.",
+	"doc": "Lenses, block types, markup kinds, link kinds and region types for boards, timelines, item pages, tables and app navigation.",
 	"structs": {
 		"axes": {
 			"doc": "A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.",
@@ -1586,6 +1586,24 @@ const manifestJSON = `{
 				}
 			}
 		}
+	},
+	"regions": {
+		"flyout@1": {
+			"doc": "A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset) and closes the flyout."
+		},
+		"inspector@1": {
+			"doc": "Details of the selected row or the current record. Wide screen: a trailing column after the main screen, inline or over it when space is short. Phone: a sheet, opened by a button named by label. Region stack: the top page, with a back control when the stack holds more than one page and a close control. Navigation from an inspector page pushes onto the screen stack (rule push), so back returns to where the user was.",
+			"props": {
+				"label": {
+					"type": "string",
+					"default": "Details",
+					"doc": "The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text."
+				}
+			}
+		},
+		"sidebar@1": {
+			"doc": "App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail."
+		}
 	}
 }`
 
@@ -1630,10 +1648,13 @@ const (
 	TypeSpanV1      = "halyard-components.span@1"
 	TypeSurfaceV1   = "halyard-components.surface@1"
 	TypeWeightV1    = "halyard-components.weight@1"
+	TypeFlyoutV1    = "halyard-components.flyout@1"
+	TypeInspectorV1 = "halyard-components.inspector@1"
+	TypeSidebarV1   = "halyard-components.sidebar@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeHeaderV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRowV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeSplitV1, TypeStackV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1}
+var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeHeaderV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRowV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeSplitV1, TypeStackV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
@@ -3572,5 +3593,75 @@ func (v WeightV1) Encode() map[string]any {
 	m := map[string]any{
 		"grow": v.Grow,
 	}
+	return m
+}
+
+// FlyoutV1 holds the props of region flyout@1. A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset) and closes the flyout.
+type FlyoutV1 struct {
+}
+
+// DecodeFlyoutV1 decodes the props of region flyout@1. ok is false when a
+// core prop is missing or bad.
+func DecodeFlyoutV1(props map[string]any) (v FlyoutV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindRegion, TypeFlyoutV1, props)
+	return flyoutV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func flyoutV1FromValue(_ any) FlyoutV1 {
+	return FlyoutV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v FlyoutV1) Encode() map[string]any {
+	m := map[string]any{}
+	return m
+}
+
+// InspectorV1 holds the props of region inspector@1. Details of the selected row or the current record. Wide screen: a trailing column after the main screen, inline or over it when space is short. Phone: a sheet, opened by a button named by label. Region stack: the top page, with a back control when the stack holds more than one page and a close control. Navigation from an inspector page pushes onto the screen stack (rule push), so back returns to where the user was.
+type InspectorV1 struct {
+	// The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text.
+	Label string `json:"label"`
+}
+
+// DecodeInspectorV1 decodes the props of region inspector@1. ok is false when a
+// core prop is missing or bad.
+func DecodeInspectorV1(props map[string]any) (v InspectorV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindRegion, TypeInspectorV1, props)
+	return inspectorV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func inspectorV1FromValue(v any) InspectorV1 {
+	m := manifest.Object(v)
+	return InspectorV1{
+		Label: manifest.String(m["label"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v InspectorV1) Encode() map[string]any {
+	m := map[string]any{
+		"label": v.Label,
+	}
+	return m
+}
+
+// SidebarV1 holds the props of region sidebar@1. App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail.
+type SidebarV1 struct {
+}
+
+// DecodeSidebarV1 decodes the props of region sidebar@1. ok is false when a
+// core prop is missing or bad.
+func DecodeSidebarV1(props map[string]any) (v SidebarV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindRegion, TypeSidebarV1, props)
+	return sidebarV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func sidebarV1FromValue(_ any) SidebarV1 {
+	return SidebarV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v SidebarV1) Encode() map[string]any {
+	m := map[string]any{}
 	return m
 }

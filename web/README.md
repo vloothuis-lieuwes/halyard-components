@@ -3,7 +3,7 @@
 Lit renderers for the `halyard-components` vocabulary
 (`../spec/vocabulary.md`) of Halyard, a server-driven UI protocol. They
 plug into the web client of halyard core, `<halyard-app>` from
-`@sourcehaven/halyard/lit`, which does the protocol work: shell, side page,
+`@sourcehaven/halyard/lit`, which does the protocol work: shell, regions,
 screen stack, forms, bulk actions, uploads, streams and keyboard.
 `DESIGN-lit.md` describes the move from Vue and its threat model.
 

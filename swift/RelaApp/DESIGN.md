@@ -36,5 +36,5 @@ code: everything it shows comes from the server.
 | A download overwrites files or hides its name | Names lose directory parts, control characters, separators and bidi overrides, cut to 255 bytes; macOS saves through a save panel; iOS writes to the app's temporary folder for the share sheet | Downloads up to 8 MiB stay in the temporary folder until the system clears it |
 | A deep link switches the server silently | The server changes only in Settings | None known |
 
-Server-side rules for uploads, bulk actions and the side page are in core
-`spec/design/side-bulk-upload.md`; client rules in core `swift/DESIGN.md`.
+Server-side rules for uploads and bulk actions are in core
+`spec/design/side-bulk-upload.md`; regions are in core `spec/design/regions.md`; client rules in core `swift/DESIGN.md`.

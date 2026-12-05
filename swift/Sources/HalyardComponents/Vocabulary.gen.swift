@@ -8,7 +8,7 @@ public enum Components: Vocabulary {
         {
           "halyardManifest": 1,
           "vocabulary": "halyard-components",
-          "doc": "Lenses, block types, markup kinds and link kinds for boards, timelines, item pages and tables.",
+          "doc": "Lenses, block types, markup kinds, link kinds and region types for boards, timelines, item pages, tables and app navigation.",
           "structs": {
             "axes": {
               "doc": "A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.",
@@ -1583,6 +1583,24 @@ public enum Components: Vocabulary {
                 }
               }
             }
+          },
+          "regions": {
+            "flyout@1": {
+              "doc": "A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset) and closes the flyout."
+            },
+            "inspector@1": {
+              "doc": "Details of the selected row or the current record. Wide screen: a trailing column after the main screen, inline or over it when space is short. Phone: a sheet, opened by a button named by label. Region stack: the top page, with a back control when the stack holds more than one page and a close control. Navigation from an inspector page pushes onto the screen stack (rule push), so back returns to where the user was.",
+              "props": {
+                "label": {
+                  "type": "string",
+                  "default": "Details",
+                  "doc": "The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text."
+                }
+              }
+            },
+            "sidebar@1": {
+              "doc": "App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail."
+            }
           }
         }
         """#)
@@ -2704,6 +2722,39 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.grow = values["grow"].int
+        }
+    }
+
+    /// The props of region flyout@1. A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset) and closes the flyout.
+    public struct FlyoutV1: RegionProps, Equatable {
+        public static let typeName = "halyard-components.flyout@1"
+        public static var vocabulary: Manifest { Components.manifest }
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+        }
+    }
+
+    /// The props of region inspector@1. Details of the selected row or the current record. Wide screen: a trailing column after the main screen, inline or over it when space is short. Phone: a sheet, opened by a button named by label. Region stack: the top page, with a back control when the stack holds more than one page and a close control. Navigation from an inspector page pushes onto the screen stack (rule push), so back returns to where the user was.
+    public struct InspectorV1: RegionProps, Equatable {
+        public static let typeName = "halyard-components.inspector@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text.
+        public var label: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.label = values["label"].string
+        }
+    }
+
+    /// The props of region sidebar@1. App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail.
+    public struct SidebarV1: RegionProps, Equatable {
+        public static let typeName = "halyard-components.sidebar@1"
+        public static var vocabulary: Manifest { Components.manifest }
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
         }
     }
 }
