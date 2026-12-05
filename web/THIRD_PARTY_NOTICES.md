@@ -51,7 +51,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 `@milkdown/core`, `ctx`, `preset-commonmark`, `preset-gfm`,
 `plugin-history`, `plugin-listener`, `utils` and `prose`, version 7.22.3
-(https://milkdown.dev), MIT License, Copyright (c) 2021-present Mirone.
+(https://milkdown.dev), MIT License, Copyright (c) 2020-present Mirone.
 They bring ProseMirror (MIT, Copyright (C) 2015-2017 by Marijn Haverbeke
 and others), remark, unified, micromark and mdast utilities (MIT, Titus
 Wormer and contributors), lodash-es (MIT, OpenJS Foundation), nanoid (MIT,
