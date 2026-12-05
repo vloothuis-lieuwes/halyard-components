@@ -31,8 +31,8 @@
     ],
     "actions": [
       {"id": "comments", "kind": "open", "label": "All comments", "scope": {"level": "markup", "target": "tab:comments"}, "to": "/s/eng/e/TKT-12/comments"},
-      {"id": "adddep", "kind": "submit", "label": "Add dependency", "scope": {"level": "markup", "target": "tab:deps"}, "form": [{"name": "target", "label": "Ticket", "type": "text", "required": true}]},
-      {"id": "status", "kind": "submit", "label": "Change status", "key": "s", "scope": {"level": "field", "field": "status", "target": "header"}, "touches": ["status"], "optimistic": "set", "form": [{"name": "value", "label": "Status", "type": "choice", "value": "doing", "choices": [{"value": "doing", "label": "Doing"}, {"value": "review", "label": "Review"}, {"value": "done", "label": "Done"}]}]},
+      {"id": "adddep", "kind": "submit", "label": "Add dependency", "scope": {"level": "markup", "target": "tab:deps"}},
+      {"id": "status", "kind": "submit", "label": "Change status", "key": "s", "scope": {"level": "field", "field": "status", "target": "header"}, "touches": ["status"], "optimistic": "set"},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/s/eng/e/{id}"},
       {"id": "history", "kind": "open", "label": "History", "scope": {"level": "page"}, "key": "h", "to": "/s/eng/e/TKT-12/history"}
     ],

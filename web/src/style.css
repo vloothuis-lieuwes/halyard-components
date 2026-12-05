@@ -513,6 +513,12 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-input input:focus, .hy-input select:focus, .hy-input textarea:focus { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
 .hy-input fieldset { border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .hy-dialog-buttons { display: flex; justify-content: flex-end; gap: var(--rl-space-2); }
+/* Form markup (core 6.5): input blocks in the page, the form's actions after its last block. */
+.hy-form { display: flex; flex-direction: column; gap: var(--rl-space-3, 12px); max-width: 720px; }
+.hy-form > .hy-buttons { display: flex; gap: var(--rl-space-2); }
+.hy-input .hy-help { font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); }
+.hy-input .hy-error { font-size: var(--rl-font-size-sm); color: var(--rl-color-danger); }
+.hyc-page-forms { margin-bottom: var(--rl-space-3, 12px); }
 .hy-relation { position: relative; }
 .hy-relation-list { position: absolute; z-index: var(--rl-z-menu); left: 0; right: 0; top: 100%; max-height: 240px; overflow-y: auto; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-raised); border-radius: var(--rl-radius-md); box-shadow: var(--rl-shadow-lg); }
 .hy-relation-list li { padding: 6px 8px; border-radius: var(--rl-radius-sm); cursor: pointer; }

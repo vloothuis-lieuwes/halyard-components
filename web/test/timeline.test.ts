@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { claimedActions } from "../src/claims";
 import { registerTimeline } from "../src/timeline";
 import { T } from "../src/vocab";
-import { fixturePage } from "./fixtures";
+import { addForm, fixturePage } from "./fixtures";
 import { FakeServer, mount, settle, type MountOptions } from "./harness";
 
 afterEach(() => {
@@ -91,7 +91,6 @@ describe("halyard-components.timeline@1", () => {
       scope: { level: "gesture", gesture: "drag", target: { type: "halyard-components.bar@1" } },
       touches: ["end"],
       kind: "submit",
-      form: [{ name: "start", label: "Start", type: "date" }, { name: "end", label: "End", type: "date" }],
       props: { drag: { axis: "time", mode: "end" } },
     });
     page.classes!["plan"]!.actions!.push("resize");
@@ -173,11 +172,10 @@ describe("halyard-components.timeline@1", () => {
     const other = { id: "up", kind: "open", label: "Up", scope: { level: "page" }, to: "/timeline?view=month" } as const;
     page.actions = [step, other];
     expect(claimedActions(T.timeline, page).has("wk")).toBe(false);
-    page.actions = [
-      step,
-      other,
-      { id: "period", kind: "open", label: "Period", scope: { level: "page" }, to: "/timeline", form: [{ name: "view", label: "View", type: "choice", choices: [] }, { name: "anchor", label: "Anchor", type: "date" }] },
-    ];
+    addForm(page, "period", "Period", { id: "period", kind: "open", label: "Period", to: "/timeline" }, [
+      { name: "view", label: "View", input: "choice", choices: [] },
+      { name: "anchor", label: "Anchor", input: "date" },
+    ]);
     const claimed = claimedActions(T.timeline, page);
     expect(claimed.has("wk")).toBe(true);
     expect(claimed.has("up")).toBe(false);

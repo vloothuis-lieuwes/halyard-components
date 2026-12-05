@@ -17,33 +17,33 @@ extension Renderers {
     /// check fails fall back to the outline, as the vocabulary requires.
     public mutating func addComponents() {
         lens(Components.BoardV1.self) { item in
-            checked(item, "halyard-components.board@1") {
+            checked(item, "halyard-components.board@1") { item in
                 ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { BoardLens(item: $0) } }
             }
         }
         lens(Components.TableV1.self) { item in
-            checked(item, "halyard-components.table@1") {
+            checked(item, "halyard-components.table@1") { item in
                 ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TableLens(item: $0) } }
             }
         }
         lens(Components.TimelineV1.self) { item in
-            checked(item, "halyard-components.timeline@1") {
+            checked(item, "halyard-components.timeline@1") { item in
                 ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TimelineLens(item: $0) } }
             }
         }
-        lens(Components.ItemV1.self) { item in checked(item, "halyard-components.item@1") { ItemLens(item: item) } }
-        lens(Components.MenuV1.self) { item in checked(item, "halyard-components.menu@1") { MenuLens(item: item) } }
+        lens(Components.ItemV1.self) { item in checked(item, "halyard-components.item@1") { item in ItemLens(item: item) } }
+        lens(Components.MenuV1.self) { item in checked(item, "halyard-components.menu@1") { item in MenuLens(item: item) } }
         lens(Components.CalendarV1.self) { item in
-            checked(item, "halyard-components.calendar@1") {
+            checked(item, "halyard-components.calendar@1") { item in
                 ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { CalendarLens(item: $0) } }
             }
         }
         lens(Components.DashboardV1.self) { item in
-            checked(item, "halyard-components.dashboard@1") {
+            checked(item, "halyard-components.dashboard@1") { item in
                 ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { DashboardLens(item: $0) } }
             }
         }
-        lens(Components.ThreadV1.self) { item in checked(item, "halyard-components.thread@1") { Tabbed(item: item) { ThreadLens(item: $0) } } }
+        lens(Components.ThreadV1.self) { item in checked(item, "halyard-components.thread@1", keep: composerKeep(item)) { item in Tabbed(item: item) { ThreadLens(item: $0) } } }
 
         block(Components.CardV1.self) { CardView(item: $0) }
         block(Components.RowV1.self) { RowView(item: $0) }
@@ -85,14 +85,16 @@ extension Renderers {
     }
 }
 
-/// Draws the lens when the page has its shape, else the outline (section 6).
+/// Draws the lens when the page has its shape, else the outline (section
+/// 6). The lens gets the page without its page forms, except those in
+/// keep, which it draws itself; the others are drawn above it (section 1).
 @MainActor @ViewBuilder
-func checked<P, V: View>(_ item: LensItem<P>, _ lens: String, @ViewBuilder _ view: () -> V) -> some View {
+func checked<P, V: View>(_ item: LensItem<P>, _ lens: String, keep: Set<ID> = [], @ViewBuilder _ view: (LensItem<P>) -> V) -> some View {
     if let problem = checkLens(item.page, item.root, lens) {
         let _ = log(problem)
         OutlineFallback(item: item)
     } else {
-        view()
+        withPageForms(item, keep: keep, view)
     }
 }
 
@@ -124,6 +126,8 @@ struct OutlineNodes<P>: View {
             } else if let m = n.markup {
                 Section {
                     OutlineNodes(item: item, nodes: n.children)
+                    // A form's actions follow its last block (spec 6.5).
+                    if m.kind == formType { FormButtons(item: item, form: m.id) }
                 } header: {
                     item.header(for: m)
                 }

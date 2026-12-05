@@ -13,6 +13,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -331,10 +332,17 @@ func (m *Model) recompute() {
 	m.res, m.viewErr = halyard.NewResolver(v)
 	m.newer = major(v.Halyard) > major(halyard.Version)
 	m.lens, m.lensCode = vocab.EffectiveLens(v, draws)
-	if m.forceList || m.newer || m.res == nil {
+	// A page with an input block is drawn as the outline, so no lens hides
+	// an input (core 6.5).
+	if m.forceList || m.newer || m.res == nil || hasInput(v) {
 		m.lens = ""
 	}
 	m.keepFocus()
+}
+
+// hasInput reports whether the page has an input block (core 6.5).
+func hasInput(p *halyard.Page) bool {
+	return slices.ContainsFunc(p.Blocks, func(b halyard.Block) bool { return b.Type == baseline.TypeInputV1 })
 }
 
 func major(v string) int {

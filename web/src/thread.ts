@@ -1,9 +1,10 @@
-import type { Action, Block } from "@sourcehaven/halyard";
+import type { Block } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
-import { claimedActions, isComposer } from "./claims";
+import { claimedActions } from "./claims";
+import { isComposer, pageForms, splitForms, submitForm, type PageForm } from "./forms";
 import { defineOnce, drawBlock } from "./draw";
 import "./follow";
 import { formatAt, initials } from "./format";
@@ -14,8 +15,8 @@ import { CHECK_OK, checkLens, decodeMessageV1, decodeThreadV1, T, type MessageV1
 
 /**
  * Registers the `halyard-components.thread@1` lens and the `halyard-components.message@1` block (vocabulary
- * 11.4). The lens claims its composer: a main page action with one
- * longtext input.
+ * 11.4). The lens draws its composer: a page form with one longtext
+ * input and a main submit (vocabulary 5.1).
  */
 export function registerThread(r: Renderers): void {
   r.lens(
@@ -24,8 +25,9 @@ export function registerThread(r: Renderers): void {
     (it) => {
       const view = viewOf(it.host);
       const draw = (b: Block): unknown => drawBlock(viewOf(it.host), b);
-      const nodes = it.root.children;
-      const composer = view.host.pageActions().find(isComposer);
+      const composer = pageForms(view.resolver, it.root).find(isComposer);
+      const { root, forms } = splitForms(view, it.root, (f) => f.id === composer?.id);
+      const nodes = root.children;
       const content = html`${repeat(
         nodes,
         (n) => n.block?.id ?? n.markup?.id ?? "",
@@ -42,9 +44,9 @@ export function registerThread(r: Renderers): void {
       return lensFrame(
         view,
         T.thread,
-        html`<div class="hy-thread">
+        html`${forms}<div class="hy-thread">
           <hyc-follow .kind=${"thread"} .content=${content}></hyc-follow>
-          ${composer ? html`<hyc-composer .view=${view} .action=${composer}></hyc-composer>` : nothing}
+          ${composer ? html`<hyc-composer .view=${view} .form=${composer}></hyc-composer>` : nothing}
         </div>`,
       );
     },
@@ -102,13 +104,13 @@ function message(view: ViewContext, block: Block, p: MessageV1): TemplateResult 
 export class HycComposer extends LitElement {
   static override properties = {
     view: { attribute: false },
-    action: { attribute: false },
+    form: { attribute: false },
     text: { state: true },
     sending: { state: true },
     saving: { state: true },
   };
   declare view: ViewContext | null;
-  declare action: Action | null;
+  declare form: PageForm | null;
   declare text: string;
   declare sending: boolean;
   declare saving: boolean;
@@ -116,7 +118,7 @@ export class HycComposer extends LitElement {
   constructor() {
     super();
     this.view = null;
-    this.action = null;
+    this.form = null;
     this.text = "";
     this.sending = false;
     this.saving = false;
@@ -131,20 +133,19 @@ export class HycComposer extends LitElement {
     this.style.display = "contents";
   }
 
-  /** Sends the text through the composer action. */
+  /** Sends the text through the composer's form action. */
   async send(): Promise<void> {
     const view = this.view;
-    const a = this.action;
-    const input = a?.form?.[0];
-    if (!view || !a || !input || !this.text.trim() || this.sending) return;
+    const f = this.form;
+    const input = f?.fields[0];
+    if (!view || !f || !input || !this.text.trim() || this.sending) return;
     this.sending = true;
     // "Saving…" only after a while, so quick answers do not flash it.
     const timer = setTimeout(() => {
       if (this.sending) this.saving = true;
     }, SAVING_MS);
     try {
-      const subject = view.page.subject;
-      const out = await view.submit(a, { ...(subject ? { subject } : {}), values: { [input.name]: this.text } });
+      const out = await submitForm(view, f, { [input.name]: this.text });
       if (out?.outcome === "stored") {
         this.text = "";
         this.closest(".hy-thread")?.querySelector("hyc-follow")?.pin();
@@ -164,8 +165,8 @@ export class HycComposer extends LitElement {
   };
 
   protected override render(): TemplateResult | typeof nothing {
-    const a = this.action;
-    const input = a?.form?.[0];
+    const a = this.form?.submit;
+    const input = this.form?.fields[0];
     if (!a || !input) return nothing;
     const id = `composer-${a.id}`;
     return html`<form class="hy-composer" data-action=${a.id} @submit=${(e: Event) => (e.preventDefault(), void this.send())}>

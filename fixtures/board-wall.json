@@ -20,7 +20,7 @@
     ],
     "actions": [
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.card@1"}}, "to": "/s/eng/e/{id}"},
-      {"id": "move", "kind": "submit", "label": "Move", "help": "Move to a lane, before a card", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "halyard-components.lane@1"}}, "touches": ["status", "rank"], "optimistic": "move", "form": [{"name": "before", "label": "Before", "type": "text"}]}
+      {"id": "move", "kind": "submit", "label": "Move", "help": "Move to a lane, before a card", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "halyard-components.lane@1"}}, "touches": ["status", "rank"], "optimistic": "move", "props": {"order": "manual"}}
     ],
     "classes": {
       "c": {"drop": ["*"]}

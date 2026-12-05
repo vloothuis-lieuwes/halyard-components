@@ -3,8 +3,8 @@ import HalyardUI
 import SwiftUI
 
 /// board@1: lanes of cards, optionally in swimlane groups, as columns or a
-/// wall. Cards drag between lanes (the drop gesture, with `before` for
-/// manual order); every drag also has its menu twin in the card menu.
+/// wall. Cards drag between lanes (the drop gesture, with `before` when it
+/// orders by hand); every drag also has its menu twin in the card menu.
 /// Dragging a selected card drags the selection (spec 6.8): a lane shows
 /// "n of m" for the selected cards that may drop there, and a drop sends
 /// those cards.
@@ -139,7 +139,7 @@ struct LaneView: View {
         }
         .dropDestination(for: String.self) { ids, _ in
             guard let id = ids.first.map({ ID($0) }) else { return false }
-            return item.bulkDrop(id, on: m.id) || item.drop(id, on: m.id, before: "")
+            return item.bulkDrop(id, on: m.id) || item.orderedDrop(id, on: m.id, before: "")
         } isTargeted: { targeted = $0 }
     }
 
@@ -203,7 +203,7 @@ struct CardShell: View {
             }
             .dropDestination(for: String.self) { ids, _ in
                 guard let id = (ids.first.map { ID($0) }), id != block.id else { return false }
-                return item.bulkDrop(id, on: lane) || item.drop(id, on: lane, before: block.id)
+                return item.bulkDrop(id, on: lane) || item.orderedDrop(id, on: lane, before: block.id)
             } isTargeted: { targeted = $0 }
             .accessibilityElement(children: .combine)
             .accessibilityActions { ActionItems(actions: actions) { item.perform($0, subject: block.id) } }

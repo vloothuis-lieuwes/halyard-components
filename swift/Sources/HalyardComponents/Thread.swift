@@ -2,11 +2,33 @@ import Halyard
 import HalyardUI
 import SwiftUI
 
-/// A page action the thread draws as a composer: `main`, a submit, one longtext input.
-func composerAction(_ actions: [Action]) -> Action? {
-    actions.first { a in
-        a.weight == "main" && a.kind == "submit" && (a.form ?? []).count == 1 && a.form?.first?.type == "longtext"
+/// The page form a thread draws as its composer (vocabulary section 5.1):
+/// one longtext input and a submit form action of weight main.
+struct Composer {
+    let form: ID
+    let input: Block
+    let action: Action
+}
+
+/// The composer of a thread page, if it has one.
+@MainActor
+func composer<P>(_ item: LensItem<P>) -> Composer? {
+    for n in item.root.children where isPageForm(n) {
+        guard let m = n.markup else { continue }
+        let inputs = formInputs(n)
+        guard inputs.count == 1, inputs[0].type == "longtext",
+            let input = allBlocks(n).first(where: { $0.id == inputs[0].id }),
+            let a = item.formActions(m.id).first(where: { $0.kind == "submit" && $0.weight == "main" })
+        else { continue }
+        return Composer(form: m.id, input: input, action: a)
     }
+    return nil
+}
+
+/// The page form the thread lens draws itself, so it stays in the lens's root.
+@MainActor
+func composerKeep<P>(_ item: LensItem<P>) -> Set<ID> {
+    composer(item).map { [$0.form] } ?? []
 }
 
 /// thread@1: messages oldest first, in day groups, with a composer at the
@@ -14,7 +36,6 @@ func composerAction(_ actions: [Action]) -> Action? {
 /// is at the end.
 struct ThreadLens: View {
     let item: LensItem<Components.ThreadV1>
-    @State private var draft = ""
     @State private var atEnd = true
 
     var body: some View {
@@ -23,7 +44,9 @@ struct ThreadLens: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     ForEach(Array(item.root.children.enumerated()), id: \.offset) { _, n in
-                        if let b = n.block {
+                        if isPageForm(n) {
+                            EmptyView()
+                        } else if let b = n.block {
                             item.view(for: b)
                         } else if let m = n.markup {
                             HStack {
@@ -46,24 +69,18 @@ struct ThreadLens: View {
             .onChange(of: all.count) { if atEnd { withAnimation { proxy.scrollTo("end", anchor: .bottom) } } }
         }
         .safeAreaInset(edge: .bottom) {
-            if let a = composerAction(item.pageActions), let input = a.form?.first {
+            if let c = composer(item) {
+                // The input block keeps what the user typed; the form action sends it (spec 6.5).
                 HStack(alignment: .bottom) {
-                    TextField(text: $draft, prompt: Text(verbatim: input.label), axis: .vertical) { Text(verbatim: input.label) }
-                        .lineLimit(1...6)
-                        .textFieldStyle(.roundedBorder)
-                        .onChange(of: draft) { item.setDirty(!draft.isEmpty) }
+                    item.content(for: c.input)
                     Button {
-                        let text = draft
-                        draft = ""
-                        item.setDirty(false)
-                        item.perform(a, values: [input.name: .string(text)])
+                        item.perform(c.action, subject: c.form)
                     } label: {
                         Image(systemName: "arrow.up.circle.fill").font(.title2)
                     }
                     .buttonStyle(.borderless)
-                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .keyboardShortcut(.return, modifiers: .command)
-                    .accessibilityLabel(Text(verbatim: a.label))
+                    .accessibilityLabel(Text(verbatim: c.action.label))
                 }
                 .padding(10)
                 .background(.bar)

@@ -1,36 +1,36 @@
 dashboard: metrics, a chart an│ Dashboard
  ◂ Engineering ▸              │ / Range  (none)
  (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
-                              │ ▌ ▲ Bugs ──────────────────────────────────────────────────────────────────────────────…
- WORK                         │     Open bugs
-  ▣ Inbox                    3│     5  +2
+                              │   Range
+ WORK                         │   ▌ Since: —  enter to edit
+  ▣ Inbox                    3│     [ Range ]
   ★ Next action               │
-  # Bugs                     5│   Speed ───────────────────────────────────────────────────────────────────────────────
-  ▥ Board                     │     Cycle time
-  ═ Gantt                     │     3.4 days  -0.6
+  # Bugs                     5│   ▲ Bugs
+  ▥ Board                     │     Open bugs
+  ═ Gantt                     │     5  +2
   ▦ Calendar                  │
-▎ ◫ Dashboard                 │   Work in progress ────────────────────────────────────────────────────────────────────
-                              │     In progress
- OPEN WORK                    │     12
+▎ ◫ Dashboard                 │   Speed
+                              │     Cycle time
+ OPEN WORK                    │     3.4 days  -0.6
   ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │   Status ──────────────────────────────────────────────────────────────────────────────
+  ▢ DOC-3 Release notes       │   Work in progress
+                              │     In progress
+ MORE                         │     12
+  ⌕ Search                    │
+  ⚙ Settings                  │   Status
                               │     Tickets by status
- MORE                         │       Ready ███████████████                                                     9
-  ⌕ Search                    │       Doing ████████████████████                                                12
-  ⚙ Settings                  │       Done  ███████████████████████████████████████████████████████████████████ 40
+                              │       Ready ███████████████                                                     9
+                              │       Doing ████████████████████                                                12
+                              │       Done  ███████████████████████████████████████████████████████████████████ 40
                               │       ■ Bug  ■ Ticket
                               │
-                              │   Overdue ─────────────────────────────────────────────────────────────────────────────
+                              │   Overdue
                               │     ▲ TKT-12 Fix login [bug]
                               │       Due: 2026-11-28
                               │     ◐ TKT-15 Rotate keys
                               │       Due: 2026-12-01
                               │
-                              │   Throughput ──────────────────────────────────────────────────────────────────────────
+                              │   Throughput
                               │     Closed per week
                               │       Closed ▂▅▁█ 7…14
-                              │              2026-11-09 … 2026-11-30
-                              │
-                              │
-                              │
 ● static  enter open · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit

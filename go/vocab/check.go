@@ -20,11 +20,38 @@ func CheckLens(p *halyard.Page) (ok bool, code string) {
 		}
 		return false, halyard.CodeInvalid
 	}
+	if pruned, ok := withoutPageForms(p, root); ok {
+		p = pruned
+		if root, err = halyard.Tree(p); err != nil {
+			return false, halyard.CodeInvalid
+		}
+	}
 	if tabs := rootTabs(root); tabs != nil && isLens(p.Lens) {
 		return checkTabs(p, tabs)
 	}
 	return checkShape(p, root)
 }
+
+// withoutPageForms returns the page without its page forms: root
+// children of kind halyard.form@1 and the blocks in them (section 1). ok is
+// false when the page has none.
+func withoutPageForms(p *halyard.Page, root *halyard.Node) (*halyard.Page, bool) {
+	kept := make([]*halyard.Node, 0, len(root.Children))
+	for _, c := range root.Children {
+		if !IsPageForm(c) {
+			kept = append(kept, c)
+		}
+	}
+	if len(kept) == len(root.Children) {
+		return nil, false
+	}
+	sub := *p
+	sub.Blocks, sub.Markup = halyard.Flatten(&halyard.Node{Children: kept})
+	return &sub, true
+}
+
+// IsPageForm reports whether root child n is a page form (section 1).
+func IsPageForm(n *halyard.Node) bool { return n.Markup != nil && halyard.IsForm(n.Markup) }
 
 // rootTabs returns the root's children when every one is tab@1 markup,
 // and nil otherwise (section 1, tabbed pages).

@@ -34,12 +34,17 @@ func (s *store) page(path string, caps manifest.Caps) (*halyard.Page, error) {
 		p = s.timeline(path)
 	case u.Path == "/table":
 		p = s.table(path)
+	case u.Path == "/new":
+		p = s.newTicket(path, u.Query().Get("lane"))
 	case strings.HasPrefix(u.Path, "/item/"):
-		t := s.byID[strings.TrimPrefix(u.Path, "/item/")]
+		id, rest, _ := strings.Cut(strings.TrimPrefix(u.Path, "/item/"), "/")
+		t := s.byID[id]
 		if t == nil {
 			return nil, server.ErrNotFound
 		}
-		p = s.item(path, t)
+		if p = s.itemTask(path, t, rest); p == nil {
+			return nil, server.ErrNotFound
+		}
 	default:
 		return nil, server.ErrNotFound
 	}
@@ -91,28 +96,111 @@ func field(key, label, value string) baseline.Field {
 	return baseline.Field{Field: key, Label: label, Value: value}
 }
 
-func choices(values []string) []halyard.Choice {
-	out := make([]halyard.Choice, len(values))
+func choices(values []string) []baseline.Choice {
+	out := make([]baseline.Choice, len(values))
 	for i, v := range values {
-		out[i] = halyard.Choice{Value: v, Label: v}
+		out[i] = baseline.Choice{Value: v, Label: v}
 	}
 	return out
 }
 
-func fieldAction(id, label, key, fld string, target *halyard.Target, values []string) halyard.Action {
-	return halyard.Action{ID: id, Label: label, Key: key, Kind: halyard.KindSubmit, Optimistic: "set", Touches: []string{fld},
-		Scope: halyard.Scope{Level: halyard.LevelField, Field: fld, Target: target},
-		Form:  []halyard.Input{{Name: "value", Label: label, Type: "choice", Required: true, Choices: choices(values)}}}
+// fieldAction opens the page that edits fld of the ticket as a task (core
+// 6.5). ticket is the ticket id, or "{id}" where the block id is one.
+func fieldAction(id, label, key, fld string, target *halyard.Target, ticket string) halyard.Action {
+	return halyard.Action{ID: id, Label: label, Key: key, Kind: halyard.KindOpen, Intent: halyard.IntentTask,
+		Prefetch: halyard.PrefetchIntent, To: "/item/" + ticket + "/edit/" + fld,
+		Scope: halyard.Scope{Level: halyard.LevelField, Field: fld, Target: target}}
 }
 
 func sel(k, v string) *halyard.Target { return &halyard.Target{Selector: map[string]string{k: v}} }
 
-func createForm() []halyard.Input {
-	return []halyard.Input{
-		{Name: "title", Label: "Title", Type: "text", Required: true},
-		{Name: "priority", Label: "Priority", Type: "choice", Value: "medium", Choices: choices(priorities)},
-	}
+// input is an input block (core 6.5).
+func input(id, label string, in baseline.InputV1) halyard.Block {
+	return halyard.Block{ID: id, Type: baseline.TypeInputV1, Label: label, Props: in.Encode()}
 }
+
+// form is form markup over its blocks (core 6.5).
+func form(id, label string, blocks ...halyard.Block) *halyard.Node {
+	n := markupNode(halyard.Markup{ID: id, Kind: baseline.TypeFormV1, Label: label})
+	for _, b := range blocks {
+		n.Children = append(n.Children, blockNode(b))
+	}
+	return n
+}
+
+// formScope targets form markup id.
+func formScope(id string) halyard.Scope {
+	return halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: id}}
+}
+
+// taskPage is a page that holds one form and its submit action, opened as
+// a task (core 6.5). subject is the ticket it changes, or "".
+func taskPage(path, title, subject string, f *halyard.Node, submit halyard.Action) *halyard.Page {
+	p := newPage(path, title, "")
+	p.Subject = subject
+	finish(p, &halyard.Node{Children: []*halyard.Node{f}})
+	submit.Kind = halyard.KindSubmit
+	submit.Weight = "main"
+	submit.Scope = formScope(f.Markup.ID)
+	p.Actions = []halyard.Action{submit}
+	return p
+}
+
+// newTicket is the form that creates a ticket, in lane when it names one.
+func (s *store) newTicket(path, lane string) *halyard.Page {
+	title := "New ticket"
+	pr := "medium"
+	if g, st, ok := laneParts(lane); ok {
+		title += " in " + statusName[st]
+		if g != "" {
+			pr = g
+		}
+	}
+	f := form("form:new", "New ticket",
+		input("in:title", "Title", baseline.InputV1{Name: "title", Required: true, Help: "One line."}),
+		input("in:priority", "Priority", baseline.InputV1{Name: "priority", Input: "choice", Value: pr, Choices: choices(priorities)}))
+	return taskPage(path, title, "", f, halyard.Action{ID: "create", Label: "Create"})
+}
+
+// itemTask builds the task pages of ticket t: the item itself when rest is
+// empty, else a form that edits a field, adds a dependant, says why it
+// will not be done or reschedules it. It returns nil for an unknown rest.
+func (s *store) itemTask(path string, t *Ticket, rest string) *halyard.Page {
+	switch rest {
+	case "":
+		return s.item(path, t)
+	case "new":
+		f := form("form:new", "New dependant",
+			input("in:title", "Title", baseline.InputV1{Name: "title", Required: true}),
+			input("in:priority", "Priority", baseline.InputV1{Name: "priority", Input: "choice", Value: "medium", Choices: choices(priorities)}))
+		return taskPage(path, "Dependant of "+t.ID, t.ID, f, halyard.Action{ID: "adddep", Label: "Add dependant"})
+	case "wontdo":
+		f := form("form:wontdo", "Won't do",
+			input("in:note", "Why not?", baseline.InputV1{Name: "note", Input: "longtext", Required: true}))
+		return taskPage(path, "Won't do "+t.ID, t.ID, f, halyard.Action{ID: "wontdo", Label: "Won't do", Touches: []string{"status"}})
+	case "reschedule":
+		f := form("form:plan", "Plan",
+			input("in:start", "Start", baseline.InputV1{Name: "start", Input: "date", Required: true, Value: day(t.Start)}),
+			input("in:end", "End", baseline.InputV1{Name: "end", Input: "date", Required: true, Value: day(t.End)}))
+		f.Markup.V = t.versions()
+		return taskPage(path, "Reschedule "+t.ID, t.ID, f, halyard.Action{ID: "reschedule", Label: "Reschedule", Touches: []string{"start", "end"}})
+	}
+	fld, ok := strings.CutPrefix(rest, "edit/")
+	values := map[string][]string{"priority": priorities, "effort": efforts, "kind": kinds}[fld]
+	if !ok || values == nil {
+		return nil
+	}
+	cur := map[string]string{"priority": t.Priority, "effort": t.Effort, "kind": t.Kind}[fld]
+	label := fieldName[fld]
+	f := form("form:"+fld, label,
+		input("in:value", label, baseline.InputV1{Name: "value", Input: "choice", Required: true, Value: cur, Choices: choices(values)}))
+	// The form carries the field's token, so a change by someone else is
+	// refused as stale (core 6.5).
+	f.Markup.V = t.versions()
+	return taskPage(path, label+" of "+t.ID, t.ID, f, halyard.Action{ID: fld, Label: "Save", Touches: []string{fld}})
+}
+
+var fieldName = map[string]string{"priority": "Priority", "effort": "Effort", "kind": "Kind"}
 
 func laneID(group, status string) string {
 	if group == "" {
@@ -187,20 +275,21 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 		swimTo, swimLabel = "/board", "No swimlanes"
 	}
 	p.Actions = []halyard.Action{
-		{ID: "create", Label: "Create ticket", Weight: "main", Key: "n", Kind: halyard.KindSubmit,
-			Scope: halyard.Scope{Level: halyard.LevelPage}, Form: createForm()},
+		{ID: "create", Label: "Create ticket", Weight: "main", Key: "n", Kind: halyard.KindOpen, To: "/new",
+			Intent: halyard.IntentTask, Prefetch: halyard.PrefetchIntent, Scope: halyard.Scope{Level: halyard.LevelPage}},
 		{ID: "swim", Kind: halyard.KindOpen, Label: swimLabel, Key: "w", To: swimTo, Scope: halyard.Scope{Level: halyard.LevelPage}},
-		{ID: "add", Label: "Add card", Help: "Create a ticket in this lane", Key: "a", Kind: halyard.KindSubmit,
-			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeLaneV1)}, Form: createForm()[:1]},
+		{ID: "add", Label: "Add card", Help: "Create a ticket in this lane", Key: "a", Kind: halyard.KindOpen, To: "/new?lane={id}",
+			Intent: halyard.IntentTask, Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeLaneV1)}},
 		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}",
 			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCardV1)}},
 		{ID: "move", Label: "Move", Help: "Move to another lane", Weight: "main", Key: "m", Kind: halyard.KindSubmit,
 			Optimistic: "move", Touches: []string{"status"},
 			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrop, Target: sel("kind", vocab.TypeLaneV1)}},
-		fieldAction("priority", "Change priority", "p", "priority", sel("type", vocab.TypeCardV1), priorities),
+		fieldAction("priority", "Change priority", "p", "priority", sel("type", vocab.TypeCardV1), "{id}"),
+		// Without a note the server answers needs_input with the page that
+		// asks why (core 7.2).
 		{ID: "wontdo", Label: "Won't do", Help: "Close without doing it", Weight: "decline", Key: "x", Kind: halyard.KindSubmit,
-			Touches: []string{"status"}, Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCardV1)},
-			Form: []halyard.Input{{Name: "note", Label: "Why not?", Type: "longtext", Required: true}}},
+			Touches: []string{"status"}, Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCardV1)}},
 	}
 	if truncated {
 		more := "/board?limit=0"
@@ -279,19 +368,17 @@ func (s *store) timeline(path string) *halyard.Page {
 	}
 	finish(p, root)
 	p.Classes = cl
-	dateForm := []halyard.Input{
-		{Name: "start", Label: "Start", Type: "date", Required: true},
-		{Name: "end", Label: "End", Type: "date", Required: true},
-	}
+	// A drag sends start and end; its twin sends none, and the server asks
+	// for the dates with needs_input (vocabulary 3).
 	p.Actions = []halyard.Action{
 		{ID: "reschedule", Label: "Reschedule", Help: "Move the bar; dependants move with it", Weight: "main", Kind: halyard.KindSubmit,
-			Optimistic: vocab.OptimisticSpan, Touches: []string{"start", "end"}, Form: dateForm,
+			Optimistic: vocab.OptimisticSpan, Touches: []string{"start", "end"},
 			Props: halyard.Props{"drag": vocab.Drag{Axis: "time", Mode: vocab.DragModeMove}.Encode()},
 			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBarV1)}},
 		{ID: "resize", Label: "Change end", Kind: halyard.KindSubmit, Optimistic: vocab.OptimisticSpan,
-			Touches: []string{"start", "end"}, Form: dateForm,
-			Props: halyard.Props{"drag": vocab.Drag{Axis: "time", Mode: vocab.DragModeEnd}.Encode()},
-			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBarV1)}},
+			Touches: []string{"start", "end"},
+			Props:   halyard.Props{"drag": vocab.Drag{Axis: "time", Mode: vocab.DragModeEnd}.Encode()},
+			Scope:   halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBarV1)}},
 		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock}},
 	}
 	return p
@@ -330,8 +417,8 @@ func (s *store) table(path string) *halyard.Page {
 	p.Classes = cl
 	p.Actions = []halyard.Action{
 		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRowV1)}},
-		fieldAction("priority", "Change priority", "p", "priority", nil, priorities),
-		fieldAction("effort", "Change effort", "e", "effort", nil, efforts),
+		fieldAction("priority", "Change priority", "p", "priority", nil, "{id}"),
+		fieldAction("effort", "Change effort", "e", "effort", nil, "{id}"),
 	}
 	return p
 }
@@ -375,8 +462,7 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 	p.Actions = []halyard.Action{
 		{ID: "board", Kind: halyard.KindOpen, Label: "Board", Key: "b", To: "/board", Scope: halyard.Scope{Level: halyard.LevelPage}},
 		{ID: "wontdo", Label: "Won't do", Help: "Close without doing it", Weight: "decline", Key: "x", Kind: halyard.KindSubmit,
-			Scope: halyard.Scope{Level: halyard.LevelPage},
-			Form:  []halyard.Input{{Name: "note", Label: "Why not?", Type: "longtext", Required: true}}},
+			Scope: halyard.Scope{Level: halyard.LevelPage}},
 	}
 	main := forward(t)
 	for i, st := range statuses {
@@ -390,11 +476,11 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 	}
 	header := &halyard.Target{ID: "header"}
 	p.Actions = append(p.Actions,
-		fieldAction("priority", "Change priority", "p", "priority", header, priorities),
-		fieldAction("effort", "Change effort", "e", "effort", header, efforts),
-		fieldAction("kind", "Change kind", "k", "kind", header, kinds),
+		fieldAction("priority", "Change priority", "p", "priority", header, t.ID),
+		fieldAction("effort", "Change effort", "e", "effort", header, t.ID),
+		fieldAction("kind", "Change kind", "k", "kind", header, t.ID),
 		halyard.Action{ID: "adddep", Label: "Add dependant", Help: "Create a ticket that waits for this one", Key: "a",
-			Kind: halyard.KindSubmit, Form: createForm(),
+			Kind: halyard.KindOpen, To: "/item/" + t.ID + "/new", Intent: halyard.IntentTask, Prefetch: halyard.PrefetchIntent,
 			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "part:blocks"}}},
 		halyard.Action{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}",
 			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("class", "related")}},

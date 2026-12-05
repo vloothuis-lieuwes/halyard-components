@@ -2,6 +2,7 @@ import { nameOf, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers, View } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { claimedActions } from "./claims";
+import { splitForms } from "./forms";
 import { decorations } from "./decor";
 import { markdown } from "./markdown";
 import { drawBlock } from "./draw";
@@ -76,7 +77,8 @@ export function registerItem(r: Renderers): void {
     decodeItemV1,
     (it) => {
       const view = viewOf(it.host);
-      return lensFrame(view, T.item, html`${tabbedBody(view, it.root, (node) => item(r, view, node))}`);
+      const { root, forms } = splitForms(view, it.root, () => false);
+      return lensFrame(view, T.item, html`${forms}${tabbedBody(view, root, (node) => item(r, view, node))}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.item, page) },
   );

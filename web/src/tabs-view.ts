@@ -6,7 +6,7 @@ import { defineOnce, StateElement } from "./draw";
 import { isTabbed } from "./tabs";
 import { actionBar } from "./ui";
 import { viewOf, type Part, type ViewContext } from "./view";
-import { decodeTabV1 } from "./vocab";
+import { decodeTabV1, isPageForm } from "./vocab";
 
 let uids = 0;
 
@@ -48,7 +48,7 @@ export function tabBar(view: ViewContext, tabs: TreeNode[], panel: (node: TreeNo
         el.requestUpdate();
         return;
       }
-      const a = view.resolver.markupActions(id).find((x) => x.kind !== "submit" && !!x.to && !x.form?.length);
+      const a = view.resolver.markupActions(id).find((x) => x.kind !== "submit" && !!x.to);
       const empty = (tabs.find((t) => t.markup!.id === id)?.children.length ?? 0) === 0;
       if (a && empty) el.pending = id;
       else {
@@ -104,5 +104,12 @@ export function tabbedBody(view: ViewContext, root: TreeNode, body: (node: TreeN
 
 /** Registers the layout of tabbed pages that no lens draws: the tab bar, and the list layout of the open tab. */
 export function registerTabs(r: Renderers): void {
-  r.layout((_page, root, host, list) => (isTabbed(root) ? tabbedBody(viewOf(host), root, (n) => list(n)) : null));
+  r.layout((_page, root, host, list) => {
+    // Page forms aside (vocabulary 1): they draw above the tab bar.
+    const forms = root.children.filter(isPageForm);
+    const rest = forms.length ? { ...root, children: root.children.filter((c) => !isPageForm(c)) } : root;
+    if (!isTabbed(rest)) return null;
+    const view = viewOf(host);
+    return html`${forms.length ? html`<div class="hyc-page-forms">${view.tree(forms)}</div>` : nothing}${tabbedBody(view, rest, (n) => list(n))}`;
+  });
 }

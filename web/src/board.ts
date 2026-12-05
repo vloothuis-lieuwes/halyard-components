@@ -3,6 +3,7 @@ import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
+import { splitForms } from "./forms";
 import { decorations } from "./decor";
 import { defineOnce, drawBlock, StateElement } from "./draw";
 import { ordered, startCardDrag, upperHalf } from "./lensparts";
@@ -260,10 +261,11 @@ export function registerBoard(r: Renderers): void {
     decodeBoardV1,
     (it) => {
       const view = viewOf(it.host);
+      const { root, forms } = splitForms(view, it.root, () => false);
       return lensFrame(
         view,
         T.board,
-        html`${tabbedBody(view, it.root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el)}></hyc-board>`)}`,
+        html`${forms}${tabbedBody(view, root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el)}></hyc-board>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.board, page) },

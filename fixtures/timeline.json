@@ -22,7 +22,7 @@
       {"id": "d2", "kind": "halyard-components.depends@1", "from": "B-2", "to": "B-3"}
     ],
     "actions": [
-      {"id": "reschedule", "kind": "submit", "label": "Reschedule", "help": "Dependants move with it", "scope": {"level": "gesture", "gesture": "drag", "target": {"type": "halyard-components.bar@1"}}, "touches": ["start", "end"], "optimistic": "span", "form": [{"name": "start", "label": "Start", "type": "date", "required": true}, {"name": "end", "label": "End", "type": "date", "required": true}], "props": {"drag": {"axis": "time", "mode": "move"}}},
+      {"id": "reschedule", "kind": "submit", "label": "Reschedule", "help": "Dependants move with it", "scope": {"level": "gesture", "gesture": "drag", "target": {"type": "halyard-components.bar@1"}}, "touches": ["start", "end"], "optimistic": "span", "props": {"drag": {"axis": "time", "mode": "move"}}},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block"}, "to": "/item/{id}"}
     ],
     "classes": {

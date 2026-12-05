@@ -86,7 +86,7 @@ struct FlowView: View {
         let id = ID(hit.key)
         guard item.hasBlock(id) else { return }
         let actions = item.actions(of: id)
-        let nav = actions.first { $0.kind != "submit" && !($0.to ?? "").isEmpty && ($0.form ?? []).isEmpty }
+        let nav = actions.first { $0.kind != "submit" && !($0.to ?? "").isEmpty }
         if let nav, actions.count == 1 {
             item.perform(nav, subject: id)
         } else if !actions.isEmpty {

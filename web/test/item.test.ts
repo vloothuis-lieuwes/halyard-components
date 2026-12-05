@@ -34,13 +34,15 @@ describe("halyard-components.item@1", () => {
     expect(box.querySelector('.hy-item-header[data-hy-block="header"]')).not.toBeNull();
   });
 
-  it("makes a one-input header field action the value itself and opens its form", async () => {
-    const { app } = await show(fixturePage("item.json"));
+  it("makes the first header field action the value itself and runs it without values", async () => {
+    const { app, server } = await show(fixturePage("item.json"));
     const edit = app.querySelector<HTMLButtonElement>('.hy-item-header [data-field="priority"] button.hy-field-edit')!;
     expect(edit.getAttribute("data-action")).toBe("priority");
     edit.click();
     await settle(app);
-    expect(app.querySelector("dialog[open], .hy-dialog")).not.toBeNull();
+    // A server that needs a value answers needs_input (core 7.2).
+    expect(server.submits[0]).toMatchObject({ action: "priority", subject: "header", field: "priority" });
+    expect(server.submits[0]!.values).toBeUndefined();
   });
 
   it("draws coloured header fields as tags", async () => {

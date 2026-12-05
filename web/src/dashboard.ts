@@ -3,6 +3,7 @@ import { plainClick, type Host, type Renderers } from "@sourcehaven/halyard/lit"
 import { html, nothing, type TemplateResult } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { claimedActions } from "./claims";
+import { splitForms } from "./forms";
 import { decorations } from "./decor";
 import { drawBlock } from "./draw";
 import { actionBar, decorBox, fieldValue, icon, lensFrame } from "./ui";
@@ -128,14 +129,15 @@ function tile(view: ViewContext, t: Tile): TemplateResult {
  * row by row in page order (vocabulary 11.3). Blocks outside a tile follow
  * the grid.
  */
-function dashboard(host: Host, root: TreeNode): TemplateResult {
+function dashboard(host: Host, all: TreeNode): TemplateResult {
   const view = viewOf(host);
+  const { root, forms } = splitForms(view, all, () => false);
   const cols = Math.min(4, Math.max(1, decodeDashboardV1(view.page.props ?? {}).value.columns || 3));
   const loose = root.children.filter((n) => n.block);
   return lensFrame(
     view,
     T.dashboard,
-    html`<div class="hy-dashboard" style=${styleMap({ "--hy-dash-cols": String(cols) })}>
+    html`${forms}<div class="hy-dashboard" style=${styleMap({ "--hy-dash-cols": String(cols) })}>
       ${layoutTiles(root, cols).map((t) => tile(view, t))}
       ${loose.length ? html`<div class="hy-tile-loose">${loose.map((n) => drawBlock(view, n.block!))}</div>` : nothing}
     </div>`,

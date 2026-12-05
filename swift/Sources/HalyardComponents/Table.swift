@@ -113,7 +113,7 @@ struct WideTable: View {
             .draggable(row.block.id.string)
             .dropDestination(for: String.self) { ids in
                 guard let group, let id = (ids.first.map { ID($0) }), id != row.id else { return }
-                item.drop(id, on: group, before: row.id)
+                item.orderedDrop(id, on: group, before: row.id)
             }
     }
 }
@@ -198,7 +198,7 @@ struct CondensedTable: View {
                 .draggable(row.block.id.string)
                 .dropDestination(for: String.self) { ids, _ in
                     guard let group, let id = (ids.first.map { ID($0) }), id != row.id else { return false }
-                    return item.drop(id, on: group, before: row.id)
+                    return item.orderedDrop(id, on: group, before: row.id)
                 }
         }
     }

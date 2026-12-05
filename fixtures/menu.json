@@ -40,7 +40,7 @@
       {"id": "go:DOC-3", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "open:DOC-3"}, "to": "/s/eng/e/DOC-3"},
       {"id": "go:search", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "search"}, "key": "/", "to": "/s/eng/search"},
       {"id": "go:settings", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "settings"}, "to": "/settings"},
-      {"id": "new", "kind": "submit", "label": "New", "weight": "main", "scope": {"level": "page"}, "key": "n", "form": [{"name": "type", "label": "Type", "type": "choice", "value": "ticket", "choices": [{"value": "ticket", "label": "Ticket"}, {"value": "bug", "label": "Bug"}, {"value": "doc", "label": "Document"}]}, {"name": "title", "label": "Title", "type": "text", "required": true}]}
+      {"id": "new", "kind": "open", "label": "New", "weight": "main", "scope": {"level": "page"}, "key": "n", "to": "/s/eng/new", "intent": "task", "prefetch": "intent"}
     ]
   }
 }

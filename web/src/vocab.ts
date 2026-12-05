@@ -1,4 +1,4 @@
-import { baseline, Catalog, parseTypeName, clone, tree, flatten, InvalidPage, type Action, type Block, type Field, type Markup, type OptimisticKinds, type Page, type Submit, type TreeNode } from "@sourcehaven/halyard";
+import { baseline, BASELINE_FORM, Catalog, parseTypeName, clone, tree, flatten, InvalidPage, type Action, type Block, type Field, type Markup, type OptimisticKinds, type Page, type Submit, type TreeNode } from "@sourcehaven/halyard";
 import {
   decodeBarV1,
   decodeCalendarV1,
@@ -431,6 +431,11 @@ function checkThread(root: TreeNode): ShapeCode | null {
  * first problem code. A page without a lens, or with a lens this vocabulary
  * does not define, passes. An invalid page returns the core validation code.
  */
+/** Reports whether root child n is a page form: markup of kind `halyard.form@1` (section 1). */
+export function isPageForm(n: TreeNode): boolean {
+  return n.markup?.kind === BASELINE_FORM;
+}
+
 export function checkLens(page: Page): string {
   let root: TreeNode;
   try {
@@ -438,6 +443,11 @@ export function checkLens(page: Page): string {
   } catch (e) {
     if (e instanceof InvalidPage) return e.code;
     throw e;
+  }
+  // Page forms are not part of the lens shape (section 1).
+  if (root.children.some(isPageForm)) {
+    page = { ...page, ...flatten({ children: root.children.filter((c) => !isPageForm(c)) }) };
+    root = tree(page);
   }
   const lens = page.lens ?? "";
   const tabs = root.children.length > 0 && root.children.every((c) => isKind(c, T.tab));

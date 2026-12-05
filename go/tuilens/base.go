@@ -37,10 +37,10 @@ func (b *base) page() *halyard.Page { return b.p.Page }
 func (b *base) root() *halyard.Node { return b.p.Res.Root() }
 
 // navAction returns the first navigation action of block id: it has a
-// `to`, no form and no submit (vocabulary 11.1).
+// `to` and is not a submit (vocabulary 11.1).
 func (b *base) navAction(id string) *halyard.Action {
 	for _, a := range b.p.Res.BlockActions(id) {
-		if a.Kind != halyard.KindSubmit && a.To != "" && len(a.Form) == 0 && a.Scope.Level != halyard.LevelGesture {
+		if a.Kind != halyard.KindSubmit && a.To != "" && a.Scope.Level != halyard.LevelGesture {
 			return a
 		}
 	}

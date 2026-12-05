@@ -205,3 +205,15 @@ func ActionDrag(a *halyard.Action) (Drag, bool) {
 	}
 	return Drag{}, false
 }
+
+// OrderManual is the props.order value of a drop action that orders blocks
+// by hand (vocabulary 3).
+const OrderManual = "manual"
+
+// ManualOrder reports whether a is a drop gesture action that orders blocks
+// by hand: its props.order is "manual" (vocabulary 3). The client sends the
+// value before with the drop.
+func ManualOrder(a *halyard.Action) bool {
+	o, _ := a.Props["order"].(string)
+	return a.Scope.Level == halyard.LevelGesture && a.Scope.Gesture == halyard.GestureDrop && o == OrderManual
+}

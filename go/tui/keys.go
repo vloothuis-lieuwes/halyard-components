@@ -52,6 +52,9 @@ func (m *Model) key(msg tea.KeyMsg) tea.Cmd {
 		if e, ok := m.firstNavigation(m.focus); ok {
 			return m.run(e)
 		}
+		if e, ok := m.formEntry(m.focus); ok {
+			return m.run(e)
+		}
 		m.openMenu()
 		return nil
 	case ".":

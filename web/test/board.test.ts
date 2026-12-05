@@ -2,7 +2,7 @@ import type { Action, Page } from "@sourcehaven/halyard";
 import type { HalyardAppElement } from "@sourcehaven/halyard/lit/app";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerBoard } from "../src/board";
-import { fixturePage } from "./fixtures";
+import { addForm, fixturePage } from "./fixtures";
 import { FakeServer, mount, settle } from "./harness";
 
 afterEach(() => {
@@ -32,6 +32,22 @@ describe("halyard-components.board@1", () => {
     expect(t1.querySelector('[data-field="priority"] [data-action="priority"]')).not.toBeNull();
     expect(app.querySelector('[data-hy-block="T-3"] [data-field="priority"] [data-action="priority"]')).toBeNull();
     expect([...t1.querySelectorAll(".hy-badge")].map((b) => b.textContent?.trim())).toEqual(["bug", "m"]);
+  });
+
+  it("draws a page form above the lanes as a form and keeps the board (vocabulary 1)", async () => {
+    const page = fixturePage("board.json");
+    addForm(page, "find", "Find", { id: "find", kind: "open", label: "Find", to: "/board" }, [{ name: "q", label: "Search" }]);
+    const { app, server } = await show(page);
+    expect(app.querySelectorAll(".hy-lane")).toHaveLength(3);
+    const form = app.querySelector<HTMLFormElement>(".hyc-page-forms form")!;
+    expect(form.querySelector('[data-hy-input="in:find:q"]')).not.toBeNull();
+    expect(app.querySelector(".hy-board [data-hy-input]")).toBeNull();
+    const input = form.querySelector<HTMLInputElement>('[data-hy-input="in:find:q"]')!;
+    input.value = "login";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    form.querySelector<HTMLButtonElement>(".hy-buttons button")!.click();
+    await settle(app);
+    expect(server.fetched.at(-1)).toBe("/board?q=login");
   });
 
   it("draws swimlanes", async () => {
@@ -121,7 +137,7 @@ describe("halyard-components.board@1", () => {
   it("sends before when a card is dropped onto a place in a lane", async () => {
     const page = fixturePage("board.json");
     const move = page.actions!.find((a) => a.id === "move")!;
-    move.form = [{ name: "before", label: "Before", type: "text" }];
+    move.props = { order: "manual" };
     page.classes!["closed"] = { drop: ["lane:ready", "lane:done"] };
     const { app, server } = await show(page);
     fire(app.querySelector('[data-hy-block="T-3"]')!.closest(".hy-card-slot")!, "dragstart");
@@ -138,7 +154,7 @@ describe("halyard-components.board@1", () => {
 
   it("drops at the end of a lane with an empty before", async () => {
     const page = fixturePage("board.json");
-    page.actions!.find((a) => a.id === "move")!.form = [{ name: "before", label: "Before", type: "text" }];
+    page.actions!.find((a) => a.id === "move")!.props = { order: "manual" };
     const { app, server } = await show(page);
     fire(lane(app, "lane:ready").querySelector(".hy-card-slot")!, "dragstart");
     await settle(app);

@@ -91,8 +91,9 @@ struct ToneDot: View {
     }
 }
 
-/// The value of a field with its field actions: a choice action becomes an
-/// inline menu of its choices, other actions open their form.
+/// The value of a field with its field actions: the first field action is
+/// the value itself, and tapping the value runs it (vocabulary section 5).
+/// Other field actions are in a menu that a long press opens.
 struct FieldValue<P>: View {
     let item: BlockItem<P>
     let field: Baseline.Field
@@ -101,36 +102,29 @@ struct FieldValue<P>: View {
 
     var body: some View {
         let actions = field.field.isEmpty ? [] : item.fieldActions(field.field)
-        if actions.isEmpty {
-            label
-        } else {
-            Menu {
-                ForEach(actions) { a in
-                    if let input = choiceInput(a) {
-                        Section(a.label) {
-                            ForEach(Array((input.choices ?? []).enumerated()), id: \.offset) { _, c in
-                                Button {
-                                    item.edit(a, field: field.field, value: .string(c.value))
-                                } label: {
-                                    if c.value == field.value || c.label == field.value {
-                                        Label { Text(verbatim: c.label) } icon: { Image(systemName: "checkmark") }
-                                    } else {
-                                        Text(verbatim: c.label)
-                                    }
-                                }
-                            }
+        if let first = actions.first {
+            Group {
+                if actions.count == 1 {
+                    Button { item.perform(first, field: ID(field.field)) } label: { label }
+                } else {
+                    Menu {
+                        ForEach(actions) { a in
+                            Button { item.perform(a, field: ID(field.field)) } label: { Text(verbatim: a.label) }
                         }
-                    } else {
-                        Button { item.perform(a, field: ID(field.field)) } label: { Text(verbatim: a.label) }
+                    } label: {
+                        label
+                    } primaryAction: {
+                        item.perform(first, field: ID(field.field))
                     }
+                    .menuStyle(.button)
                 }
-            } label: {
-                label
             }
-            .menuStyle(.button)
             .buttonStyle(.plain)
             .fixedSize()
             .accessibilityLabel(Text(verbatim: "\(field.label): \(field.value)"))
+            .accessibilityHint(Text(verbatim: first.label))
+        } else {
+            label
         }
     }
 
@@ -141,14 +135,6 @@ struct FieldValue<P>: View {
             Text(verbatim: field.value.isEmpty ? "–" : field.value)
         }
     }
-}
-
-/// The input of a field action that sets `value` from a choice list, if that is its only input.
-func choiceInput(_ a: Action) -> Input? {
-    guard let form = a.form, form.count == 1, let input = form.first, input.name == "value", input.type == "choice" else {
-        return nil
-    }
-    return input
 }
 
 /// Fields as `label: value` lines, as the SPA's cards show them.
@@ -313,5 +299,19 @@ struct SpanRange: Equatable {
         if mode != "start" { e = end.addingTimeInterval(step) }
         if e < s { e = s }
         return (isoDateTime(s), isoDateTime(e))
+    }
+}
+
+extension LensItem {
+    /// Drops block on markup target (spec 6.4). before, the block that now
+    /// follows it or "" for the end, is sent only when the drop orders by
+    /// hand: a drop action of the block with `props.order` `manual`
+    /// (vocabulary section 3).
+    @discardableResult
+    func orderedDrop(_ block: ID, on target: ID, before: ID) -> Bool {
+        let manual = blockActions(block).contains { a in
+            a.scope.level == "gesture" && a.scope.gesture == "drop" && a.props?["order"]?.stringValue == "manual"
+        }
+        return drop(block, on: target, before: manual ? before : nil)
     }
 }
