@@ -8,6 +8,7 @@ import { decorClasses, decorations } from "./decor";
 import { plainClick } from "@sourcehaven/halyard/lit";
 import { defineOnce, StateElement } from "./draw";
 import { initialValue, ordered, startDrag, upperHalf } from "./lensparts";
+import { filterToolbar } from "./filters";
 import { tabbedBody } from "./tabs-view";
 import { actionBar, chooseBox, fieldControls, icon, lensFrame, markupHead } from "./ui";
 import { firstNavigation, gestureOf, PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
@@ -22,6 +23,13 @@ export class TableElement extends StateElement {
   addText = "";
   dragId = "";
   dropAt: { group: string; before: string } | null = null;
+  /** The ids of the collapsed group headings. */
+  collapsed = new Set<string>();
+
+  toggleGroup(id: string): void {
+    if (!this.collapsed.delete(id)) this.collapsed.add(id);
+    this.requestUpdate();
+  }
 
   endDrag(): void {
     this.dragId = "";
@@ -31,22 +39,23 @@ export class TableElement extends StateElement {
 }
 defineOnce("hyc-table", TableElement);
 
-type Line = { kind: "group"; node: TreeNode; depth: number; shown: number } | { kind: "row"; block: Block; group: string };
+type Line = { kind: "group"; node: TreeNode; depth: number; shown: number; within: string[] } | { kind: "row"; block: Block; group: string; within: string[] };
 
 /** The group headings and rows of a subtree, in tree order. */
 function linesOf(root: TreeNode): Line[] {
   const out: Line[] = [];
-  const walk = (n: TreeNode, depth: number, group: string): void => {
+  // within lists the group headings above a line, so a collapsed heading hides it.
+  const walk = (n: TreeNode, depth: number, group: string, within: string[]): void => {
     for (const c of n.children) {
       if (c.markup) {
         const at = out.length;
-        out.push({ kind: "group", node: c, depth, shown: 0 });
-        walk(c, depth + 1, c.markup.id);
+        out.push({ kind: "group", node: c, depth, shown: 0, within });
+        walk(c, depth + 1, c.markup.id, [...within, c.markup.id]);
         (out[at] as Extract<Line, { kind: "group" }>).shown = out.slice(at).filter((l) => l.kind === "row").length;
-      } else if (c.block) out.push({ kind: "row", block: c.block, group });
+      } else if (c.block) out.push({ kind: "row", block: c.block, group, within });
     }
   };
-  walk(root, 0, "");
+  walk(root, 0, "", []);
   return out;
 }
 
@@ -57,7 +66,9 @@ function linesOf(root: TreeNode): Line[] {
  * checkboxes. When a drop action with a `before` input applies, rows have
  * a drag handle to order them by hand within or between groups. The
  * page's sort input is the column headers, and a one-text-input submit is
- * the "+ Add" row under the table.
+ * the "+ Add" row under the table. The page's query forms are a toolbar
+ * above it: search, sort, and "+ Filter" with a popover per input. Group
+ * headings collapse and select all of their rows.
  */
 function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateResult {
   const page = view.page;
@@ -149,6 +160,10 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
     for (const id of [...view.chosen]) if (!rows.has(id)) view.choose(id, false);
     for (const id of rows) if (!view.chosen.includes(id)) view.choose(id, true);
   };
+  // A group's select-all adds or removes its rows and keeps the rest of the choice.
+  const toggleGroup = (ids: string[], on: boolean): void => {
+    for (const id of ids.slice(0, SELECT_ALL_CAP)) if (view.chosen.includes(id) !== on) view.choose(id, on);
+  };
 
   // Manual order.
   const orderAction = (id: string, target: string): Action | null => {
@@ -196,11 +211,26 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
     view.run(a, { subject: id, target: at.group, values: { before } });
   };
 
+  // A group heading: a collapse control, select-all of its rows, and the heading with its tone and count.
   const groupLine = (l: Extract<Line, { kind: "group" }>): TemplateResult => {
     const m = l.node.markup!;
-    const cls = ["hy-table-group", ...decorClasses(decorations("markup", m.kind, m.decor))];
-    return html`<tr class=${cls.join(" ")} data-depth=${l.depth} @dragover=${(e: DragEvent) => overGroup(e, m.id)}>
-      <th colspan=${cols.length + (selecting ? 3 : 2)} scope="rowgroup">${markupHead(view, m, { shown: l.shown, level: 3 })}</th>
+    const folded = el.collapsed.has(m.id);
+    const cls = ["hy-table-group", folded ? "hy-collapsed" : "", ...decorClasses(decorations("markup", m.kind, m.decor))];
+    const ids = allKey === null ? [] : PageIndex.blocksIn(l.node).map((b) => b.id).filter((id) => view.selectKey(id) === allKey);
+    const all = ids.length > 0 && ids.every((id) => view.chosen.includes(id));
+    const name = nameOf(m);
+    return html`<tr class=${cls.filter(Boolean).join(" ")} data-depth=${l.depth} @dragover=${(e: DragEvent) => overGroup(e, m.id)}>
+      ${selecting
+        ? html`<td class="hy-col-check"><input type="checkbox" .checked=${live(all)} ?disabled=${ids.length === 0} aria-label=${`Select all in ${name}`}
+            @change=${(e: Event) => toggleGroup(ids, (e.target as HTMLInputElement).checked)} /></td>`
+        : nothing}
+      <th colspan=${cols.length + 2} scope="rowgroup">
+        <div class="hy-table-group-head">
+          <button type="button" class="hy-icon-button hy-group-toggle" aria-expanded=${folded ? "false" : "true"} aria-label=${`${folded ? "Expand" : "Collapse"} ${name}`}
+            @click=${() => el.toggleGroup(m.id)}>${icon(folded ? "chevron-right" : "chevron-down", 14)}</button>
+          ${markupHead(view, m, { shown: l.shown, level: 3 })}
+        </div>
+      </th>
     </tr>`;
   };
 
@@ -259,7 +289,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
         </tr>
       </thead>
       <tbody @drop=${drop} @dragend=${() => el.endDrag()}>
-        ${repeat(lines, (l) => (l.kind === "group" ? `g:${l.node.markup!.id}` : `r:${l.block.id}`), (l) => (l.kind === "group" ? groupLine(l) : rowLine(l.block, l.group)))}
+        ${repeat(lines.filter((l) => !l.within.some((g) => el.collapsed.has(g))), (l) => (l.kind === "group" ? `g:${l.node.markup!.id}` : `r:${l.block.id}`), (l) => (l.kind === "group" ? groupLine(l) : rowLine(l.block, l.group)))}
       </tbody>
     </table>
     ${quickAdd
@@ -284,7 +314,8 @@ export function registerTable(r: Renderers): void {
     decodeTableV1,
     (it) => {
       const view = viewOf(it.host);
-      return lensFrame(view, T.table, html`${tabbedBody(view, it.root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, el)}></hyc-table>`)}`);
+      const fields = (columns(view.page) ?? []).map((c) => c.field);
+      return lensFrame(view, T.table, html`${filterToolbar(view, sortInput(view.page, ["title", ...fields]))}${tabbedBody(view, it.root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, el)}></hyc-table>`)}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.table, page) },
   );

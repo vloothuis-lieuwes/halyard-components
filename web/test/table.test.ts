@@ -163,9 +163,9 @@ describe("halyard-components.table@1", () => {
     page.blocks[2]!.class = "r";
     page.actions = [...(page.actions ?? []), { id: "close", label: "Close", scope: { level: "block" }, kind: "submit", many: true } as Action];
     const { app, server } = await show(page);
-    const boxes = app.querySelectorAll<HTMLInputElement>("td.hy-col-check input");
+    const boxes = app.querySelectorAll<HTMLInputElement>("tr.hy-row td.hy-col-check input");
     expect(boxes).toHaveLength(3);
-    expect(app.querySelector("tr.hy-table-group th")!.getAttribute("colspan")).toBe("6");
+    expect(app.querySelector("tr.hy-table-group th")!.getAttribute("colspan")).toBe("5");
     for (const i of [0, 2]) {
       boxes[i]!.click();
     }
@@ -185,6 +185,69 @@ describe("halyard-components.table@1", () => {
     all.dispatchEvent(new Event("change"));
     await settle(app);
     expect(app.querySelectorAll("tr.hy-chosen")).toHaveLength(0);
+  });
+
+  it("selects all rows of one group from its heading", async () => {
+    const page = fixturePage("table.json");
+    page.classes = { r: { edit: ["priority"], actions: ["close"] } };
+    page.blocks[2]!.class = "r";
+    page.actions = [...(page.actions ?? []), { id: "close", label: "Close", scope: { level: "block" }, kind: "submit", many: true } as Action];
+    const { app } = await show(page);
+    const groups = [...app.querySelectorAll<HTMLInputElement>("tr.hy-table-group td.hy-col-check input")];
+    expect(groups).toHaveLength(2);
+    groups[0]!.checked = true;
+    groups[0]!.dispatchEvent(new Event("change"));
+    await settle(app);
+    const first = app.querySelector("tr.hy-table-group")!;
+    const inFirst: string[] = [];
+    for (let r = first.nextElementSibling; r && !r.classList.contains("hy-table-group"); r = r.nextElementSibling) inFirst.push(r.getAttribute("data-hy-block")!);
+    expect([...app.querySelectorAll("tr.hy-chosen")].map((r) => r.getAttribute("data-hy-block"))).toEqual(inFirst);
+    expect(app.querySelector(".hy-bulk")).not.toBeNull();
+  });
+
+  it("collapses a group from its heading", async () => {
+    const { app } = await show(fixturePage("table.json"));
+    const before = app.querySelectorAll("tr.hy-row").length;
+    const toggle = app.querySelector<HTMLButtonElement>("tr.hy-table-group .hy-group-toggle")!;
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    toggle.click();
+    await settle(app);
+    expect(app.querySelectorAll("tr.hy-row").length).toBeLessThan(before);
+    expect(app.querySelector("tr.hy-table-group .hy-group-toggle")!.getAttribute("aria-expanded")).toBe("false");
+    app.querySelector<HTMLButtonElement>("tr.hy-table-group .hy-group-toggle")!.click();
+    await settle(app);
+    expect(app.querySelectorAll("tr.hy-row")).toHaveLength(before);
+  });
+
+  it("draws the query form as a toolbar with + Filter", async () => {
+    const { app, server } = await show(sortPage());
+    expect(app.querySelector(".hy-filters")).toBeNull();
+    const bar = app.querySelector(".hyc-toolbar")!;
+    expect(bar.querySelector('input[type="search"]')).not.toBeNull();
+    expect(bar.querySelector(".hyc-sort select")).not.toBeNull();
+    // Status is unset, so it is behind + Filter.
+    expect(bar.querySelector('[data-filter="status"]')).toBeNull();
+    bar.querySelector<HTMLButtonElement>(".hyc-add-filter")!.click();
+    await settle(app);
+    const item = [...app.querySelectorAll<HTMLButtonElement>('.hyc-popover [role="menuitem"]')].find((b) => text(b) === "Status")!;
+    item.click();
+    await settle(app);
+    const radio = app.querySelector<HTMLInputElement>('[data-filter="status"] .hyc-popover input[type="radio"]')!;
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change"));
+    await settle(app);
+    expect(server.fetched.at(-1)).toBe("/table?status=ready&sort=-priority");
+  });
+
+  it("shows a set filter as a chip with its choice label, and clears it", async () => {
+    const page = sortPage();
+    page.actions!.at(-1)!.form![1]!.value = "ready";
+    const { app, server } = await show(page);
+    const chip = app.querySelector('[data-filter="status"]')!;
+    expect(text(chip.querySelector(".hyc-chip-open"))).toBe("Status: Ready");
+    chip.querySelector<HTMLButtonElement>(".hyc-chip-clear")!.click();
+    await settle(app);
+    expect(server.fetched.at(-1)).toBe("/table?sort=-priority");
   });
 
   it("orders rows by hand with the drag handle", async () => {
