@@ -862,6 +862,11 @@ const manifestJSON = `{
 					"default": -1,
 					"doc": "A count shown at the end. -1: none."
 				},
+				"badgeLabel": {
+					"type": "string",
+					"default": "",
+					"doc": "Short text after the badge count, such as \"te laat\". Empty: the count alone."
+				},
 				"current": {
 					"type": "string",
 					"default": "",
@@ -2588,6 +2593,8 @@ func (v LogV1) Encode() map[string]any {
 type MenuitemV1 struct {
 	// A count shown at the end. -1: none.
 	Badge int64 `json:"badge"`
+	// Short text after the badge count, such as "te laat". Empty: the count alone.
+	BadgeLabel string `json:"badgeLabel"`
 	// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
 	Current string `json:"current"`
 	// An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
@@ -2619,24 +2626,26 @@ func DecodeMenuitemV1(props map[string]any) (v MenuitemV1, problems []manifest.P
 func menuitemV1FromValue(v any) MenuitemV1 {
 	m := manifest.Object(v)
 	return MenuitemV1{
-		Badge:   manifest.Int(m["badge"]),
-		Current: manifest.String(m["current"]),
-		Href:    manifest.String(m["href"]),
-		Icon:    manifest.String(m["icon"]),
-		Level:   manifest.Int(m["level"]),
-		Tone:    manifest.String(m["tone"]),
+		Badge:      manifest.Int(m["badge"]),
+		BadgeLabel: manifest.String(m["badgeLabel"]),
+		Current:    manifest.String(m["current"]),
+		Href:       manifest.String(m["href"]),
+		Icon:       manifest.String(m["icon"]),
+		Level:      manifest.Int(m["level"]),
+		Tone:       manifest.String(m["tone"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v MenuitemV1) Encode() map[string]any {
 	m := map[string]any{
-		"badge":   v.Badge,
-		"current": v.Current,
-		"href":    v.Href,
-		"icon":    v.Icon,
-		"level":   v.Level,
-		"tone":    manifest.EnumOr(v.Tone, "neutral"),
+		"badge":      v.Badge,
+		"badgeLabel": v.BadgeLabel,
+		"current":    v.Current,
+		"href":       v.Href,
+		"icon":       v.Icon,
+		"level":      v.Level,
+		"tone":       manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }

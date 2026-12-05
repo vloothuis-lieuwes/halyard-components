@@ -152,15 +152,18 @@ func viewMenuitem(it tui.Item[vocab.MenuitemV1]) string {
 
 // menuLine draws a sidebar entry: icon, label, then the badge at the end.
 func menuLine(label string, p vocab.MenuitemV1, width int, current bool) string {
-	badge := ""
+	badge, text := "", fmt.Sprint(p.Badge)
+	if p.BadgeLabel != "" {
+		text += " " + one(p.BadgeLabel)
+	}
 	if p.Badge >= 0 {
-		badge = toneColor(p.Tone).Render(fmt.Sprint(p.Badge))
+		badge = toneColor(p.Tone).Render(text)
 	}
 	left := icon(p.Icon) + " " + label
 	if current {
 		left = stCurrent.Render(left)
 	}
-	bw := len(fmt.Sprint(p.Badge))
+	bw := lipgloss.Width(text)
 	if badge == "" {
 		bw = 0
 	}

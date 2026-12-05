@@ -859,6 +859,11 @@ public enum Components: Vocabulary {
                   "default": -1,
                   "doc": "A count shown at the end. -1: none."
                 },
+                "badgeLabel": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Short text after the badge count, such as \"te laat\". Empty: the count alone."
+                },
                 "current": {
                   "type": "string",
                   "default": "",
@@ -2186,6 +2191,8 @@ public enum Components: Vocabulary {
         }
         /// A count shown at the end. -1: none.
         public var badge: Int
+        /// Short text after the badge count, such as "te laat". Empty: the count alone.
+        public var badgeLabel: String
         /// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
         public var current: String
         /// An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
@@ -2200,6 +2207,7 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.badge = values["badge"].int
+            self.badgeLabel = values["badgeLabel"].string
             self.current = values["current"].string
             self.href = values["href"].string
             self.icon = values["icon"].string
