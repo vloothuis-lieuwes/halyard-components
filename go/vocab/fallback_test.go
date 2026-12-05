@@ -163,7 +163,7 @@ func TestFallbackFixtures(t *testing.T) {
 	}
 	for _, k := range []manifest.Kind{manifest.KindBlock, manifest.KindMarkup, manifest.KindLink} {
 		for name := range vocab.Manifest.TypesOf(k) {
-			if !seen[vocab.Manifest.Full(name)] {
+			if !seen[manifest.FullName(vocab.Manifest.Vocabulary, name)] {
 				t.Errorf("no fallback fixture for %s", name)
 			}
 		}

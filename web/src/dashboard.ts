@@ -123,7 +123,7 @@ function tile(view: ViewContext, t: Tile): TemplateResult {
 }
 
 /**
- * The `dashboard@1` lens: a grid `columns` wide of `tile@1` cards, filled
+ * The `halyard-components.dashboard@1` lens: a grid `columns` wide of `halyard-components.tile@1` cards, filled
  * row by row in page order (vocabulary 11.3). Blocks outside a tile follow
  * the grid.
  */
@@ -141,7 +141,7 @@ function dashboard(host: Host, root: TreeNode): TemplateResult {
   );
 }
 
-/** Registers the `dashboard@1` lens. */
+/** Registers the `halyard-components.dashboard@1` lens. */
 export function registerDashboard(r: Renderers): void {
   r.lens(T.dashboard, decodeDashboardV1, (it) => dashboard(it.host, it.root), {
     check: (page) => checkLens(page) === CHECK_OK,

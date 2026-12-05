@@ -13,7 +13,7 @@ function matches(path: string, prefix: string): boolean {
 }
 
 /**
- * Returns the id of the current `menuitem@1` of a menu page for the top
+ * Returns the id of the current `halyard-components.menuitem@1` of a menu page for the top
  * screen's path: the entry whose `current` prefix (or the path of its
  * navigation action) matches, the longest prefix first, then the first
  * entry (vocabulary 11.1). "" when none matches.

@@ -1,0 +1,9 @@
+{
+  "doc": "Layout: a main area and an aside, side by side when the area is expanded or wide, stacked in block order below expanded. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
+  "fallback": [
+    {
+      "to": "halyard.section@1",
+      "doc": "A section without a label: layout markup, so the children show in block order."
+    }
+  ]
+}

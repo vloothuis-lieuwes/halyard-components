@@ -17,11 +17,11 @@ func TestDecodeBlock(t *testing.T) {
 		text  string
 	}{
 		{"card", halyard.Block{Type: "halyard-components.card@1", Props: halyard.Props{"tone": "done", "text": "x"}}, true, vocab.ToneDone, "x"},
-		{"bare name is no type", halyard.Block{Type: "card", Props: halyard.Props{"key": "T-1"}}, false, vocab.ToneNeutral, ""},
+		{"card bare name", halyard.Block{Type: "card", Props: halyard.Props{"key": "T-1"}}, false, vocab.ToneNeutral, ""},
 		{"entry", halyard.Block{Type: "halyard.entry@1", Props: halyard.Props{"text": "hi"}}, true, vocab.ToneNeutral, "hi"},
 		{"text", halyard.Block{Type: "halyard-components.text@1", Props: halyard.Props{"text": "a", "markdown": "*a*"}}, true, vocab.ToneNeutral, "a"},
 		{"bad tone", halyard.Block{Type: "halyard-components.card@1", Props: halyard.Props{"tone": "purple"}}, true, vocab.ToneNeutral, ""},
-		{"unknown type", halyard.Block{Type: "gauge@1"}, false, vocab.ToneNeutral, ""},
+		{"unknown type", halyard.Block{Type: "halyard-components.gauge@1"}, false, vocab.ToneNeutral, ""},
 		{"bar without span", halyard.Block{Type: "halyard-components.bar@1"}, false, "", ""},
 	}
 	for _, tc := range cases {
@@ -49,7 +49,7 @@ func TestDecodeMarkup(t *testing.T) {
 	if !sec.Known || sec.Count != -1 {
 		t.Errorf("section %+v", sec)
 	}
-	if vocab.DecodeMarkup(&halyard.Markup{Kind: "fold@1"}).Known {
+	if vocab.DecodeMarkup(&halyard.Markup{Kind: "halyard-components.fold@1"}).Known {
 		t.Error("unknown kind known")
 	}
 	g := &halyard.Markup{Kind: "halyard-components.group@1", Props: halyard.Props{"span": map[string]any{"start": "2026-12-01", "end": "2026-12-02"}}}
@@ -128,10 +128,10 @@ func TestEffectiveLens(t *testing.T) {
 		want    string
 	}{
 		{"no lens", halyard.Page{Blocks: item}, nil, ""},
-		{"newer major", halyard.Page{Lens: "item@2", Subject: "x", Blocks: item}, nil, ""},
-		{"unknown lens", halyard.Page{Lens: "gantt@1"}, nil, ""},
+		{"newer major", halyard.Page{Lens: "halyard-components.item@2", Subject: "x", Blocks: item}, nil, ""},
+		{"unknown lens", halyard.Page{Lens: "halyard-components.gantt@1"}, nil, ""},
 		{"item", halyard.Page{Lens: "halyard-components.item@1", Subject: "x", Blocks: item}, nil, vocab.TypeItemV1},
-		{"bare name is no type", halyard.Page{Lens: "item", Subject: "x", Blocks: item}, nil, ""},
+		{"bare name", halyard.Page{Lens: "item", Subject: "x", Blocks: item}, nil, ""},
 		{"not rendered", halyard.Page{Lens: "halyard-components.item@1", Subject: "x", Blocks: item}, func(string) bool { return false }, ""},
 		{"empty board", halyard.Page{Lens: "halyard-components.board@1"}, nil, vocab.TypeBoardV1},
 	}

@@ -286,8 +286,11 @@ export function unsupportedBlock(view: ViewContext, block: Block): TemplateResul
 /**
  * A markup heading: label, count, how many items are not on the page, and
  * markup actions. supported is false for a kind this client does not draw.
+ * Layout markup (no label) has no heading.
  */
 export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number; level?: number; supported?: boolean } = {}): TemplateResult {
+  // Markup without a label is layout (core 4): no heading, no group, no actions.
+  if (!m.label) return html``;
   const mp = markupProps(m);
   const shown = opts.shown ?? -1;
   const total = mp.count >= 0 ? mp.count : null;
@@ -323,7 +326,7 @@ export function downloadFailed(view: ViewContext, linkId: string): boolean {
 
 /**
  * Lists the page's links whose ends are both on the page; with subject,
- * only links that touch it. A `download@1` link is a download control
+ * only links that touch it. A `halyard-components.download@1` link is a download control
  * named after its `to` block: the client fetches `props.path` with the
  * user's credentials and saves it, never navigating (vocabulary 4). A
  * download with a bad path is left out.
@@ -365,7 +368,7 @@ export function linkList(view: ViewContext, subject = "", title = "Links"): Temp
     : nothing}`;
 }
 
-/** Downloads the file of a `download@1` link. */
+/** Downloads the file of a `halyard-components.download@1` link. */
 export async function download(view: ViewContext, l: Link): Promise<void> {
   const d = decodeDownloadV1(l.props).value;
   failedDownloads.delete(downloadKey(view, l.id));

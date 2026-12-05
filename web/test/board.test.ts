@@ -52,7 +52,7 @@ describe("halyard-components.board@1", () => {
     const page = fixturePage("board.json");
     page.blocks[0] = {
       ...page.blocks[0]!,
-      decor: [{ name: "halyard-components.shade@1", props: { tone: "done" } }, { name: "glitter@1" }, { name: "halyard-components.surface@1", props: { variant: "card", inset: "lg" } }],
+      decor: [{ name: "halyard-components.shade@1", props: { tone: "done" } }, { name: "halyard-components.glitter@1" }, { name: "halyard-components.surface@1", props: { variant: "card", inset: "lg" } }],
     };
     const { app } = await show(page);
     const inner = app.querySelector('[data-hy-decor="halyard-components.shade@1"] [data-hy-decor="halyard-components.surface@1"]')!;

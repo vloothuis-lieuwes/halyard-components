@@ -60,7 +60,7 @@ const decor = (n: TreeNode | null) => (n?.markup ? decorations("markup", n.marku
 const cards = (n: TreeNode): Block[] => PageIndex.blocksIn(n);
 
 /**
- * The `board@1` lens: lanes of cards, optionally in swimlane groups, side
+ * The `halyard-components.board@1` lens: lanes of cards, optionally in swimlane groups, side
  * by side or, with `layout: wall`, wrapped as a grid of panels. Dragging a
  * card highlights only the lanes it may drop on. When the drop action has
  * a `before` input, the card lands where it is dropped (manual order). A
@@ -253,7 +253,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
   </div>`;
 }
 
-/** Registers the `board@1` lens. */
+/** Registers the `halyard-components.board@1` lens. */
 export function registerBoard(r: Renderers): void {
   r.lens(
     T.board,

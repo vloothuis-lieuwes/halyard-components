@@ -1198,124 +1198,19 @@
   "lenses": {
     "board@1": {
       "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
-      "props": {
-        "footer": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
-        },
-        "layout": {
-          "type": "enum",
-          "default": "columns",
-          "values": [
-            "columns",
-            "wall"
-          ],
-          "doc": "columns: lanes side by side. wall: lanes wrap as a grid of panels."
-        }
-      },
-      "blocks": [
-        "halyard-components.card@1"
-      ],
-      "markup": [
-        "halyard-components.lane@1",
-        "halyard-components.group@1"
-      ]
+      "blocks": ["halyard-components.card@1"],
+      "markup": ["halyard-components.lane@1", "halyard-components.group@1"]
     },
-    "calendar@1": {
-      "doc": "A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
-      "props": {
-        "anchor": {
-          "type": "string",
-          "default": "",
-          "doc": "An ISO date inside the period to show first. Empty: today."
-        },
-        "footer": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
-        },
-        "view": {
-          "type": "enum",
-          "default": "month",
-          "values": [
-            "month",
-            "week",
-            "day"
-          ],
-          "doc": "The initial view."
-        }
-      },
-      "blocks": [
-        "halyard-components.bar@1"
-      ]
-    },
-    "dashboard@1": {
-      "doc": "A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks.",
-      "props": {
-        "columns": {
-          "type": "integer",
-          "default": 3,
-          "doc": "Grid columns, 1 to 4."
-        },
-        "footer": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown below the tiles. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
-        }
-      },
-      "blocks": [
-        "halyard-components.metric@1",
-        "halyard-components.chart@1",
-        "halyard-components.row@1"
-      ],
-      "markup": [
-        "halyard-components.tile@1"
-      ]
+    "timeline@1": {
+      "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
+      "blocks": ["halyard-components.bar@1"],
+      "markup": ["halyard-components.group@1"],
+      "links": ["halyard-components.depends@1"]
     },
     "item@1": {
       "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
-      "blocks": [
-        "halyard-components.header@1",
-        "halyard-components.text@1",
-        "halyard-components.row@1",
-        "halyard-components.message@1",
-        "halyard-components.diff@1",
-        "halyard-components.avatars@1"
-      ],
-      "markup": [
-        "halyard-components.part@1",
-        "halyard-components.tab@1"
-      ],
-      "links": [
-        "halyard-components.download@1"
-      ]
-    },
-    "menu@1": {
-      "doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
-      "blocks": [
-        "halyard-components.menuitem@1",
-        "halyard-components.switch@1",
-        "halyard-components.avatars@1"
-      ],
-      "markup": [
-        "halyard-components.part@1"
-      ]
+      "blocks": ["halyard-components.header@1", "halyard-components.text@1", "halyard-components.row@1"],
+      "markup": ["halyard-components.part@1"]
     },
     "table@1": {
       "doc": "A table of rows, optionally in groups. Every block is a row@1 or an entry@1.",
@@ -1336,45 +1231,8 @@
           "doc": "Markdown shown above the lens. Empty: none."
         }
       },
-      "blocks": [
-        "halyard-components.row@1"
-      ],
-      "markup": [
-        "halyard-components.group@1"
-      ]
-    },
-    "thread@1": {
-      "doc": "Messages, oldest first, optionally in group@1 markup (for example per day).",
-      "blocks": [
-        "halyard-components.message@1"
-      ],
-      "markup": [
-        "halyard-components.group@1"
-      ]
-    },
-    "timeline@1": {
-      "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
-      "props": {
-        "footer": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
-        }
-      },
-      "blocks": [
-        "halyard-components.bar@1"
-      ],
-      "markup": [
-        "halyard-components.group@1"
-      ],
-      "links": [
-        "halyard-components.depends@1"
-      ]
+      "blocks": ["halyard-components.row@1"],
+      "markup": ["halyard-components.group@1"]
     }
   },
   "decorations": {

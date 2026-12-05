@@ -285,9 +285,9 @@ export class HycTimeline extends LitElement {
 if (!customElements.get("hyc-timeline")) customElements.define("hyc-timeline", HycTimeline);
 
 /**
- * Registers the `timeline@1` lens: bars on a time axis, group summary bars
- * and `depends@1` arrows. Bars with a drag action move and resize by day;
- * the drop submits `start` and `end`. An `entry@1` gets a row with its
+ * Registers the `halyard-components.timeline@1` lens: bars on a time axis, group summary bars
+ * and `halyard-components.depends@1` arrows. Bars with a drag action move and resize by day;
+ * the drop submits `start` and `end`. An `halyard.entry@1` gets a row with its
  * label and no bar.
  */
 export function registerTimeline(r: Renderers): void {

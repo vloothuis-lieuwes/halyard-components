@@ -60,7 +60,7 @@ describe("props", () => {
     expect(blockProps({ ...card, props: { fieldColors: [{ field: "f", color: "chartreuse" }, { field: "f", color: "red" }] } }).colors).toEqual({ f: "gray" });
     expect(blockProps({ ...card, props: { tone: "purple" } }).tone).toBe("neutral");
     expect(blockProps({ id: "e", type: "halyard.entry@1", label: "E", props: { text: "hi" } })).toMatchObject({ known: true, text: "hi" });
-    expect(blockProps({ id: "x", type: "gantt@1", label: "X" }).known).toBe(false);
+    expect(blockProps({ id: "x", type: "halyard-components.gantt@1", label: "X" }).known).toBe(false);
   });
 
   it("decodes markup props by kind", () => {
@@ -68,7 +68,7 @@ describe("props", () => {
     expect(markupProps(m)).toMatchObject({ type: T.lane, known: true, tone: "active", count: 3 });
     expect(markupProps({ ...m, props: {} }).count).toBe(-1);
     expect(markupProps({ ...m, kind: "halyard.section@1", props: {} }).known).toBe(true);
-    expect(markupProps({ ...m, kind: "swim@1" }).known).toBe(false);
+    expect(markupProps({ ...m, kind: "halyard-components.swim@1" }).known).toBe(false);
   });
 
   it("validates spans", () => {
@@ -106,7 +106,7 @@ describe("props", () => {
   it("falls back to the outline for an unknown or undrawn lens", () => {
     const f = fixtures.find((x) => x.file === "board.json")!;
     expect(effectiveLens(f.page).lens).toBe(T.board);
-    expect(effectiveLens({ ...f.page, lens: "gantt@1" })).toEqual({ lens: "", problem: "" });
+    expect(effectiveLens({ ...f.page, lens: "halyard-components.gantt@1" })).toEqual({ lens: "", problem: "" });
     expect(effectiveLens(f.page, () => false).lens).toBe("");
   });
 });

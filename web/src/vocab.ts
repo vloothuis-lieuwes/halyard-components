@@ -1,20 +1,4 @@
-import {
-  baseline,
-  Catalog,
-  parseTypeName,
-  clone,
-  tree,
-  flatten,
-  InvalidPage,
-  type Action,
-  type Block,
-  type Field,
-  type Markup,
-  type OptimisticKinds,
-  type Page,
-  type Submit,
-  type TreeNode,
-} from "@sourcehaven/halyard";
+import { baseline, Catalog, parseTypeName, clone, tree, flatten, InvalidPage, type Action, type Block, type Field, type Markup, type OptimisticKinds, type Page, type Submit, type TreeNode } from "@sourcehaven/halyard";
 import {
   decodeBarV1,
   decodeCalendarV1,
@@ -39,7 +23,7 @@ import {
 
 export * from "./vocab.gen";
 
-/** Returns the name part of a type name, for CSS classes: `card` for `card@1`. */
+/** Returns the name part of a type name, for CSS classes: `card` for `halyard-components.card@1`. */
 export function typeClass(name: string): string {
   return parseTypeName(name)?.name ?? "unknown";
 }
@@ -79,8 +63,13 @@ export const T = {
   part: "halyard-components.part@1",
   tab: "halyard-components.tab@1",
   tile: "halyard-components.tile@1",
+  stack: "halyard-components.stack@1",
+  grid: "halyard-components.grid@1",
+  split: "halyard-components.split@1",
   surface: "halyard-components.surface@1",
   shade: "halyard-components.shade@1",
+  span: "halyard-components.span@1",
+  weight: "halyard-components.weight@1",
   depends: "halyard-components.depends@1",
   download: "halyard-components.download@1",
   entry: "halyard.entry@1",
@@ -128,7 +117,7 @@ export interface BlockProps {
   category: Category | null;
   /** Field key to its named palette colour (`fieldColors`); a coloured field draws as a tag. */
   colors: Record<string, FieldColorName>;
-  /** `bar@1` `color`: a palette colour for the whole bar, or null when the server sent none. */
+  /** `halyard-components.bar@1` `color`: a palette colour for the whole bar, or null when the server sent none. */
   color: FieldColorName | null;
 }
 

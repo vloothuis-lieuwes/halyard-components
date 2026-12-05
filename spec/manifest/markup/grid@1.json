@@ -1,0 +1,15 @@
+{
+  "doc": "Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.",
+  "props": {
+    "cols": {
+      "type": "cols",
+      "doc": "Columns per size class. Absent: one column."
+    }
+  },
+  "fallback": [
+    {
+      "to": "halyard.section@1",
+      "doc": "A section without a label: layout markup, so the children show in block order."
+    }
+  ]
+}

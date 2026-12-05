@@ -3,7 +3,7 @@ import { ifDefined } from "lit/directives/if-defined.js";
 import { MAX_SOURCE, parseMarkdown, renderBlock, renderInline, type Inline, type MarkdownHost, type MdBlock } from "./markdown";
 
 /**
- * The rendered diff of a `diff@1`, drawn like rela's history page.
+ * The rendered diff of a `halyard-components.diff@1`, drawn like rela's history page.
  *
  * Both sides are parsed by the client's Markdown parser and split into
  * units: top-level blocks, but every list item and table row is a unit of

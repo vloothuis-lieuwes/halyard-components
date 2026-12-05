@@ -40,7 +40,7 @@ export function registerBlocks(r: Renderers): void {
   r.block(T.avatars, decodeAvatarsV1, (it) => avatars(it.block, it.props));
 }
 
-/** The label of the `tile@1` that holds block id, at any depth, or "". A block label that repeats it is left out, as in the SPA. */
+/** The label of the `halyard-components.tile@1` that holds block id, at any depth, or "". A block label that repeats it is left out, as in the SPA. */
 function tileTitle(view: ViewContext, id: string): string {
   for (const a of view.index.ancestors(id)) {
     const m = view.index.markup.get(a);
@@ -56,7 +56,7 @@ function hiddenFields(fields: Field[]): TemplateResult | typeof nothing {
     : nothing;
 }
 
-/** A `metric@1`: the value large, the unit after it and the delta beside it, all as the server formatted them. */
+/** A `halyard-components.metric@1`: the value large, the unit after it and the delta beside it, all as the server formatted them. */
 function metric(view: ViewContext, block: Block, p: MetricV1): TemplateResult {
   const label = nameOf(block);
   return html`<div class="hy-metric hy-tone--${p.tone}" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
@@ -81,7 +81,7 @@ const R = 80;
 const short = (x: string): string => (x.length > 10 ? x.slice(0, 9) + "…" : x);
 
 /**
- * A `chart@1` drawn as SVG (vocabulary 11.3): grouped bars, stacked bars,
+ * A `halyard-components.chart@1` drawn as SVG (vocabulary 11.3): grouped bars, stacked bars,
  * lines or a pie of the first series; one series as bars is a bar list.
  * Series and points keep their order; the client never sorts, sums across
  * x or fills gaps. At most 32 series of 1000 points (vocabulary 13). The
@@ -208,7 +208,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
 }
 
 /**
- * A `diff@1`: the before and after texts rebuilt from the server's hunks
+ * A `halyard-components.diff@1`: the before and after texts rebuilt from the server's hunks
  * and drawn as rela's history page draws them. Markdown renders through the
  * Markdown renderer with changed words and blocks marked; text shows a word
  * diff. Inserts are underlined and deletes struck through. When the rendered
@@ -237,7 +237,7 @@ function diff(view: ViewContext, block: Block, p: DiffV1): TemplateResult {
 }
 
 /**
- * A `log@1`: job output in a fixed-width face, a note for dropped lines, a
+ * A `halyard-components.log@1`: job output in a fixed-width face, a note for dropped lines, a
  * running mark, and the view kept at the end when the user was there. At
  * most 1000 lines, cleaned of control characters (vocabulary 11.6, 13).
  */
@@ -260,7 +260,7 @@ const FH = 280;
 const NW = 12;
 
 /**
- * A `flow@1` drawn as a sankey (vocabulary 11.6). Selecting a node selects
+ * A `halyard-components.flow@1` drawn as a sankey (vocabulary 11.6). Selecting a node selects
  * the block with that id, when the page has one (vocabulary 14). The
  * fields hold the same data as text.
  */
@@ -312,7 +312,7 @@ export function hue(s: string): number {
 }
 
 /**
- * An `avatars@1`: initials of the people present; name and detail on hover
+ * An `halyard-components.avatars@1`: initials of the people present; name and detail on hover
  * or focus; agents marked. At most 50 people count (vocabulary 13); the
  * first six show, then a count of the rest.
  */

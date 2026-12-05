@@ -58,7 +58,7 @@ var lenses = map[string]func(tui.LensEnv) tui.LensView{
 // the page as the server sent it.
 func check(name string) func(*halyard.Page) bool {
 	return func(p *halyard.Page) bool {
-		if p.Lens != name {
+		if !(p.Lens == name) {
 			return false
 		}
 		ok, _ := vocab.CheckLens(p)

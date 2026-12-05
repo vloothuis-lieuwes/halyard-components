@@ -65,7 +65,7 @@ func (c *calendar) SetPage(p *tui.LensPage) {
 	c.events, c.byDay = nil, map[time.Time][]int{}
 	for i := range p.Page.Blocks {
 		b := &p.Page.Blocks[i]
-		if b.Type != vocab.TypeBarV1 {
+		if !(b.Type == vocab.TypeBarV1) {
 			continue
 		}
 		bp, _, _ := vocab.DecodeBarV1(b.Props)

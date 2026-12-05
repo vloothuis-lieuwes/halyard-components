@@ -21,6 +21,10 @@ compares the two and fails on a change that breaks readers (core manifest
 spec, section 5). On a release, bundle the tree over it:
 `halyard bundle spec/manifest spec/manifest.released.json`.
 
+**Type names.** This document writes types by their short name, such as
+`card@1`. On the wire every type has its full name (core 2.1):
+`halyard-components.card@1`, and `halyard.entry@1` for the baseline.
+
 **Rule of the outline.** Anything a user must see goes in the label and in
 the props the outline draws (`text`, `fields`). Other props add drawing,
 never information. For example, a bar's dates are in its `span` prop *and*
@@ -510,3 +514,87 @@ is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to
 - **View text.** The `header` and `footer` page props of `board@1`,
   `timeline@1`, `calendar@1`, `table@1` and `dashboard@1` are Markdown drawn above and
   below the lens, under the Markdown rules of section 12.
+
+## 16. Layout
+
+The layout kinds give a server control over grouping and relative weight,
+never over sizes, pixels or order (core 4, core 13). Use them without a
+`label`: unlabelled markup is layout. It prints nothing in the outline,
+is not a group for assistive technology and carries no actions.
+
+- `stack@1` lays its children one after another along its `axis` prop
+  (default `column`). The core has no `axis`.
+- `grid@1` lays its children in a grid of `cols` columns, filled row by
+  row in block order.
+- `split@1` puts its first child, the main area, beside the others, the
+  aside, when its area is `expanded` or `wide`. Below that it stacks them in block
+  order.
+
+Each falls back to an unlabelled `section@1`, which the outline also
+leaves out.
+
+Decorations for children of layout markup:
+
+- `span@1` gives a direct child of `grid@1` more than one column.
+- `weight@1` gives a direct child of `stack@1` or `split@1` a share of
+  the main axis, relative to its siblings.
+
+A client drops `span@1` and `weight@1` on any other item, without a
+placeholder. Without them every child gets an equal share.
+
+**Size classes.** A layout prop of struct `cols` or `axes` has one value
+per size class. The class comes from the width of the area the markup is
+drawn in, never from the screen:
+
+| Class | Width (CSS px or dp) | Terminal columns |
+|---|---|---|
+| `slim` | under 360 | under 45 |
+| `compact` | 360-599 | 45-74 |
+| `medium` | 600-839 | 75-104 |
+| `expanded` | 840-1199 | 105-149 |
+| `wide` | 1200 and up | 150 and up |
+
+- Top-level layout markup gets the width of the region the page is drawn
+  in. Each child gets the slot its parent gives it.
+- A parent sets each child's slot from its own width and props (`cols`,
+  `weight@1`, `span@1`), never from the child's content. Classes resolve
+  top-down in one pass.
+- Blocks have no class. A decoration on a block resolves against the
+  layout markup that holds it.
+- `split@1` stacks below `expanded`. A `grid@1` drops to the largest
+  column count whose cells are at least 160 px (20 terminal columns)
+  wide.
+- **Fallback, mobile first.** A class takes the value of the largest
+  class sent at or below it; if none, the smallest sent.
+  `{"compact": 1, "expanded": 3}` gives 1 on `slim` and `medium`, 3 on
+  `wide`. Unknown class names are ignored. A plain value, such as
+  `"cols": 2`, applies to every class.
+- Above `wide` the client caps content width itself.
+- The class is never sent to the server.
+
+The manifest declares the object form, since the manifest format has no
+union types. Clients resolve the raw props with `resolveClass` (web) and
+`ResolveClass` (Go), which also accept a plain value. Strict checking
+reports a plain value as a `type` problem.
+
+**Bounds.** The manifest format has no ranges, so this section sets them.
+Every count and weight is an integer from 1 to 12. A client ignores a
+value outside that range, as if it were not sent. With no value left, a
+count or weight is 1. It also clamps a `span@1` to the grid's columns
+in the current class. A client never sizes anything from an unclamped
+value.
+
+**Rules.**
+
+- Reading and focus order is block order. No layout kind or decoration
+  reorders children. A grid fills row by row.
+- Layout never hides content. A server hides content by sending a
+  different page.
+- Layout markup draws no chrome. A border or background comes only from a
+  decoration such as `surface@1`.
+- A server SHOULD NOT nest layout markup more than 4 deep. A client MAY
+  draw deeper layout markup as a plain stack.
+
+The web client draws the layout kinds in their `compact` form for now: one
+column, in block order, without a heading. The TUI and Swift clients do
+the same through the core rule for unlabelled markup.

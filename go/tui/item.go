@@ -89,7 +89,7 @@ func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) 
 		}
 		lines = append(lines, m.itemBlockLines(c.Block, ind+"  ")...)
 	}
-	if n.Markup.Kind != vocab.TypePartV1 {
+	if !(n.Markup.Kind == vocab.TypePartV1) {
 		lines = append(lines, "")
 	}
 	return lines

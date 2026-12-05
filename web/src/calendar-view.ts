@@ -294,7 +294,7 @@ function minutesAt(e: DragEvent): number {
 if (!customElements.get("hyc-calendar")) customElements.define("hyc-calendar", HycCalendar);
 
 /**
- * Registers the `calendar@1` lens (vocabulary 11.2): a month, week or day
+ * Registers the `halyard-components.calendar@1` lens (vocabulary 11.2): a month, week or day
  * grid of the page's bars. The period controls are the server's page
  * actions: the query form with `view` and `anchor` drives Today and the
  * view switch, and the navigation actions to this page with another

@@ -14,9 +14,9 @@
       {"id": "T-3", "type": "halyard-components.card@1", "label": "Ship v1", "props": {"key": "T-3", "tone": "done", "fields": [{"field": "priority", "label": "Priority", "value": "high"}], "category": {"axis": "status", "value": "done"}}, "class": "closed", "v": {"status": "s3", "priority": "p3"}}
     ],
     "markup": [
-      {"id": "lane:ready", "kind": "halyard-components.lane@1", "label": "Ready", "axis": "column", "start": "T-1", "end": "T-2", "props": {"count": 5}},
-      {"id": "lane:doing", "kind": "halyard-components.lane@1", "label": "Doing", "axis": "column", "at": "T-3", "props": {"count": 0}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "well", "tone": "danger"}}]},
-      {"id": "lane:done", "kind": "halyard-components.lane@1", "label": "Done", "axis": "column", "start": "T-3", "end": "T-3", "props": {"count": 1, "tone": "done"}}
+      {"id": "lane:ready", "kind": "halyard-components.lane@1", "label": "Ready", "start": "T-1", "end": "T-2", "props": {"count": 5}},
+      {"id": "lane:doing", "kind": "halyard-components.lane@1", "label": "Doing", "at": "T-3", "props": {"count": 0}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "well", "tone": "danger"}}]},
+      {"id": "lane:done", "kind": "halyard-components.lane@1", "label": "Done", "start": "T-3", "end": "T-3", "props": {"count": 1, "tone": "done"}}
     ],
     "actions": [
       {"id": "create", "kind": "submit", "label": "Create ticket", "weight": "main", "scope": {"level": "page"}, "key": "n", "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},

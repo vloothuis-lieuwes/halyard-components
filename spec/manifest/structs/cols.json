@@ -1,0 +1,30 @@
+{
+  "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
+  "members": {
+    "slim": {
+      "type": "integer",
+      "default": 0,
+      "doc": "Columns when the area is slim, 1 to 12. 0: not sent."
+    },
+    "compact": {
+      "type": "integer",
+      "default": 0,
+      "doc": "Columns when the area is compact, 1 to 12. 0: not sent."
+    },
+    "medium": {
+      "type": "integer",
+      "default": 0,
+      "doc": "Columns when the area is medium, 1 to 12. 0: not sent."
+    },
+    "expanded": {
+      "type": "integer",
+      "default": 0,
+      "doc": "Columns when the area is expanded, 1 to 12. 0: not sent."
+    },
+    "wide": {
+      "type": "integer",
+      "default": 0,
+      "doc": "Columns when the area is wide, 1 to 12. 0: not sent."
+    }
+  }
+}

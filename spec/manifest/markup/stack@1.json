@@ -1,0 +1,15 @@
+{
+  "doc": "Layout: children one after another along axis. Use it without a label. Fallback: section@1.",
+  "props": {
+    "axis": {
+      "type": "axes",
+      "doc": "Direction per size class. Absent: column."
+    }
+  },
+  "fallback": [
+    {
+      "to": "halyard.section@1",
+      "doc": "A section without a label: layout markup, so the children show in block order."
+    }
+  ]
+}

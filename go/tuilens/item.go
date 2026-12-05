@@ -126,7 +126,7 @@ func (v *itemLens) downloads(items []item) []item {
 	first := true
 	for i := range v.page().Links {
 		l := &v.page().Links[i]
-		if l.Kind != vocab.TypeDownloadV1 {
+		if !(l.Kind == vocab.TypeDownloadV1) {
 			continue
 		}
 		raw := v.p.Raw.Links[i]
