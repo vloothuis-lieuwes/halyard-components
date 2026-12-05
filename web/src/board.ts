@@ -5,7 +5,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
 import { decorations } from "./decor";
 import { defineOnce, drawBlock, StateElement } from "./draw";
-import { ordered, startDrag, upperHalf } from "./lensparts";
+import { ordered, startCardDrag, upperHalf } from "./lensparts";
 import { tabbedBody } from "./tabs-view";
 import { chooseBox, decorBox, icon, lensFrame, markupHead } from "./ui";
 import { gestureOf, PageIndex, viewOf, type ViewContext } from "./view";
@@ -111,7 +111,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
     // Dragging a chosen card drags the selection when a bulk drop applies to it.
     el.group = view.chosen.includes(id) && zonesFor(view.chosen).size > 0 ? [...view.chosen] : [];
     view.select(id);
-    startDrag(e, id, e.currentTarget as HTMLElement);
+    startCardDrag(e, id, e.currentTarget as HTMLElement);
     el.requestUpdate();
   };
   const enter = (e: DragEvent, lane: string): void => {
