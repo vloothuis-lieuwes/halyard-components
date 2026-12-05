@@ -75,6 +75,9 @@ export const T = {
   entry: "halyard.entry@1",
   section: "halyard.section@1",
   related: "halyard.related@1",
+  sidebar: "halyard-components.sidebar@1",
+  flyout: "halyard-components.flyout@1",
+  inspector: "halyard-components.inspector@1",
 } as const satisfies Record<string, (typeof names)[number] | (typeof baseline.names)[number]>;
 
 /** The lenses this vocabulary defines. */

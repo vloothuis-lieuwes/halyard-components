@@ -11,7 +11,7 @@ let package = Package(
         .library(name: "RelaSettings", targets: ["RelaSettings"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/vloothuis-lieuwes/halyard", revision: "571d54e271b9319c4c6f4071645d30e39733fd96"),
+        .package(url: "https://github.com/vloothuis-lieuwes/halyard", revision: "bd6afab160f033876e3a5009b32cc41c571fecee"),
     ],
     targets: [
         .target(name: "HalyardComponents", dependencies: [

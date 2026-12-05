@@ -74,6 +74,10 @@ extension Renderers {
 
         link(Components.DownloadV1.self) { DownloadView(item: $0) }
 
+        region("halyard-components.sidebar@1", placement: .leading, rule: regionReset)
+        region("halyard-components.flyout@1", placement: .leading, rule: regionReset)
+        region("halyard-components.inspector@1", placement: .trailing, rule: regionPush)
+
         decoration(Components.SurfaceV1.self) { content, p in SurfaceDecoration(content: content, props: p) }
         decoration(Components.ShadeV1.self) { content, p in
             content.padding(4).background(toneColor(p.tone.rawValue).opacity(0.1), in: RoundedRectangle(cornerRadius: 6))

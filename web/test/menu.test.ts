@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { registerBlocks } from "../src/blocks";
 import { externalLink, registerMenu } from "../src/menu-view";
 import { externalTarget, sameOriginPath } from "../src/paths";
+import { T } from "../src/vocab";
 import { fixturePage } from "./fixtures";
 import { FakeServer, mount, settle, type MountOptions } from "./harness";
 
@@ -230,15 +231,14 @@ describe("halyard-components.menu@1", () => {
     expect(s.fetched.length).toBe(before);
   });
 
-  // The side page left core for regions; a region type for the menu is separate work.
-  it.skip("works as the side page and pins an unlabelled last section at the end", async () => {
+  it("works as a sidebar region and pins an unlabelled last section at the end", async () => {
     const side = fixturePage("menu.json");
     const last = side.markup![side.markup!.length - 1]!;
     delete (last as { label?: string }).label;
     const s = server();
     s.pages[side.path] = side;
-    const main: Page = { ...blank("/s/eng/board", "Board"), side: side.path } as Page;
-    s.pages["/s/eng/inbox"] = { ...blank("/s/eng/inbox", "Inbox"), side: side.path } as Page;
+    const main: Page = { ...blank("/s/eng/board", "Board"), regions: [{ id: "nav", type: T.sidebar, path: side.path }] };
+    s.pages["/s/eng/inbox"] = { ...blank("/s/eng/inbox", "Inbox"), regions: [{ id: "nav", type: T.sidebar, path: side.path }] };
     const { app } = await mount(main, s, opts());
     const nav = app.querySelector(".hy-sidebar .hy-menu-lens")!;
     expect(nav).not.toBeNull();

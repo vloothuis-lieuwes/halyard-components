@@ -7,9 +7,9 @@ import (
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
-// Register adds the vocabulary and every lens, block view, markup header
-// and link kind of this package to r. Decorations are not claimed: the
-// terminal draws none, so the server leaves them out.
+// Register adds the vocabulary and every lens, block view, markup header,
+// link kind and region type of this package to r. Decorations are not
+// claimed: the terminal draws none, so the server leaves them out.
 func Register(r *tui.Renderers) {
 	r.Vocabulary(vocab.Manifest)
 
@@ -36,6 +36,11 @@ func Register(r *tui.Renderers) {
 
 	tui.Link(r, vocab.TypeDependsV1, viewDepends)
 	tui.Link(r, vocab.TypeDownloadV1, viewDownload)
+
+	// Region types (spec/vocabulary.md): placement and navigation rule.
+	tui.Region(r, vocab.TypeSidebarV1, tui.Leading, halyard.RegionReset)
+	tui.Region(r, vocab.TypeFlyoutV1, tui.Leading, halyard.RegionReset)
+	tui.Region(r, vocab.TypeInspectorV1, tui.Trailing, halyard.RegionPush)
 
 	for name, open := range lenses {
 		tui.Lens(r, name, check(name), open)

@@ -1,0 +1,10 @@
+{
+  "doc": "Details of the selected row or the current record. Wide screen: a trailing column after the main screen, inline or over it when space is short. Phone: a sheet, opened by a button named by label. Region stack: the top page, with a back control when the stack holds more than one page and a close control. Navigation from an inspector page pushes onto the screen stack (rule push), so back returns to where the user was.",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Details",
+      "doc": "The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text."
+    }
+  }
+}

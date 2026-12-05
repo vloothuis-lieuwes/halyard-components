@@ -1,5 +1,5 @@
 {
   "halyardManifest": 1,
   "vocabulary": "halyard-components",
-  "doc": "Lenses, block types, markup kinds and link kinds for boards, timelines, item pages and tables."
+  "doc": "Lenses, block types, markup kinds, link kinds and region types for boards, timelines, item pages, tables and app navigation."
 }

@@ -6,7 +6,7 @@ import { decodeProps, encodeProps, type DecodeResult, type Manifest, type Field 
 export const manifest: Manifest = {
   "halyardManifest": 1,
   "vocabulary": "halyard-components",
-  "doc": "Lenses, block types, markup kinds and link kinds for boards, timelines, item pages and tables.",
+  "doc": "Lenses, block types, markup kinds, link kinds and region types for boards, timelines, item pages, tables and app navigation.",
   "structs": {
     "axes": {
       "doc": "A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.",
@@ -1581,11 +1581,29 @@ export const manifest: Manifest = {
         }
       }
     }
+  },
+  "regions": {
+    "flyout@1": {
+      "doc": "A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset) and closes the flyout."
+    },
+    "inspector@1": {
+      "doc": "Details of the selected row or the current record. Wide screen: a trailing column after the main screen, inline or over it when space is short. Phone: a sheet, opened by a button named by label. Region stack: the top page, with a back control when the stack holds more than one page and a close control. Navigation from an inspector page pushes onto the screen stack (rule push), so back returns to where the user was.",
+      "props": {
+        "label": {
+          "type": "string",
+          "default": "Details",
+          "doc": "The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text."
+        }
+      }
+    },
+    "sidebar@1": {
+      "doc": "App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail."
+    }
   }
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.avatars@1", "halyard-components.bar@1", "halyard-components.card@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.header@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.row@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.lane@1", "halyard-components.part@1", "halyard-components.split@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.tile@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1"] as const;
+export const names = ["halyard-components.avatars@1", "halyard-components.bar@1", "halyard-components.card@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.header@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.row@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.lane@1", "halyard-components.part@1", "halyard-components.split@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.tile@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1"] as const;
@@ -2434,5 +2452,49 @@ export function decodeWeightV1(props: unknown): DecodeResult<WeightV1> {
 /** Returns the props of v, writing every member. */
 export function encodeWeightV1(v: WeightV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "weight@1", v);
+}
+
+/** The props of region flyout@1. A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset) and closes the flyout. */
+export interface FlyoutV1 {
+}
+
+/** Decodes the props of region flyout@1. */
+export function decodeFlyoutV1(props: unknown): DecodeResult<FlyoutV1> {
+  return decodeProps<FlyoutV1>(manifest, "region", "flyout@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeFlyoutV1(v: FlyoutV1): Record<string, unknown> {
+  return encodeProps(manifest, "region", "flyout@1", v);
+}
+
+/** The props of region inspector@1. Details of the selected row or the current record. Wide screen: a trailing column after the main screen, inline or over it when space is short. Phone: a sheet, opened by a button named by label. Region stack: the top page, with a back control when the stack holds more than one page and a close control. Navigation from an inspector page pushes onto the screen stack (rule push), so back returns to where the user was. */
+export interface InspectorV1 {
+  /** The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text. */
+  label: string;
+}
+
+/** Decodes the props of region inspector@1. */
+export function decodeInspectorV1(props: unknown): DecodeResult<InspectorV1> {
+  return decodeProps<InspectorV1>(manifest, "region", "inspector@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeInspectorV1(v: InspectorV1): Record<string, unknown> {
+  return encodeProps(manifest, "region", "inspector@1", v);
+}
+
+/** The props of region sidebar@1. App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail. */
+export interface SidebarV1 {
+}
+
+/** Decodes the props of region sidebar@1. */
+export function decodeSidebarV1(props: unknown): DecodeResult<SidebarV1> {
+  return decodeProps<SidebarV1>(manifest, "region", "sidebar@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeSidebarV1(v: SidebarV1): Record<string, unknown> {
+  return encodeProps(manifest, "region", "sidebar@1", v);
 }
 

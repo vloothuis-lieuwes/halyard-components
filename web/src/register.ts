@@ -33,6 +33,7 @@ export function registerComponents(r: Renderers): Renderers {
   registerMarkup(r);
   registerLinks(r);
   registerDecorations(r);
+  registerRegions(r);
   registerBlocks(r);
   registerMenu(r);
   registerThread(r);
@@ -81,6 +82,13 @@ function registerLinks(r: Renderers): void {
     return html`<button type="button" class="hy-download" data-link=${it.link.id} @click=${() => void download(view, it.link)}>${icon("download", 14)}${it.to}</button>
       ${downloadFailed(view, it.link.id) ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}`;
   });
+}
+
+/** Region types: where each draws and how navigation from it works. */
+function registerRegions(r: Renderers): void {
+  r.region(v.T.sidebar, { placement: "leading", rule: "reset" });
+  r.region(v.T.flyout, { placement: "leading", rule: "reset" });
+  r.region(v.T.inspector, { placement: "trailing", rule: "push" });
 }
 
 /** Decorations as CSS classes around the item. */
