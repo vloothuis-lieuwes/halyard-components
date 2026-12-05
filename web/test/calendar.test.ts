@@ -62,6 +62,37 @@ describe("halyard-components.calendar@1", () => {
     expect(server.fetched.at(-1)).toBe("/s/eng/calendar?hide=a&hide=b");
   });
 
+  it("colours source chips from the action's choiceColors, ignoring a malformed prop", async () => {
+    const withProps = (props: unknown) => {
+      const page = fixturePage("calendar.json");
+      page.actions = [
+        ...(page.actions ?? []),
+        {
+          id: "sources",
+          kind: "open",
+          label: "Sources",
+          scope: { level: "page" },
+          to: "/s/eng/calendar",
+          props,
+          form: [{ name: "hide", label: "Hide sources", type: "multichoice", value: [], choices: [{ value: "0", label: "Audit" }, { value: "1", label: "Cert" }] }],
+        } as never,
+      ];
+      return page;
+    };
+    const classes = async (props: unknown) => {
+      const { app } = await mount(withProps(props), undefined, setup);
+      return [...app.querySelectorAll(".hy-cal-source")].map((c) => c.className);
+    };
+    const sent = await classes({ choiceColors: { hide: { "0": "blue", "1": "nope" } } });
+    const fallback = await classes(undefined);
+    expect(sent[0]).toContain("hy-color--blue");
+    expect(sent[1]).toContain("hy-color--grey");
+    expect(fallback[0]).toContain("hy-color--red");
+    expect(await classes({ choiceColors: { hide: { "0": 3 } } })).toEqual(fallback);
+    expect(await classes({ choiceColors: ["x"] })).toEqual(fallback);
+    expect(await classes({ choiceColors: { other: { "0": "blue" } } })).toEqual(fallback);
+  });
+
   it("reschedules by dragging an event to another day", async () => {
     const { app, server } = await mount(fixturePage("calendar.json"), undefined, setup);
     const ev = app.querySelector('[data-day="2026-12-10"] [data-hy-block="REL-4"]')!;
