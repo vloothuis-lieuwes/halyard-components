@@ -3,11 +3,14 @@ import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, svg, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
-import { claimedActions } from "./claims";
+import { anchorOf, dayOf } from "./calendar";
+import { claimedActions, isPeriodForm, isSamePageNav } from "./claims";
+
+import { tabbedBody } from "./tabs-view";
 import { drawBlock } from "./draw";
 import { decorations, decorClasses } from "./decor";
 import { colorClass } from "./format";
-import { lensFrame, markupHead } from "./ui";
+import { icon, lensFrame, markupHead } from "./ui";
 import { gestureOf, viewOf, type ViewContext } from "./view";
 import { actionDrag, blockPeriod, blockProps, CHECK_OK, checkLens, decodeTimelineV1, markupPeriod, markupProps, parseTime, T, type DragMode, type Period } from "./vocab";
 
@@ -184,6 +187,37 @@ export class HycTimeline extends LitElement {
     });
     const selected = view.selected;
     const selectedBar = rows.find((r): r is Exclude<Row, { kind: "group" }> => r.kind !== "group" && r.block.id === selected);
+    const todayX = x(floorDay(Date.now()));
+    const showToday = todayX >= 0 && todayX <= width;
+    /* Period controls are the server's page actions, as on the calendar: same-page links step the period, the period form jumps to today. */
+    const actions = view.resolver.pageActions();
+    const period = actions.find(isPeriodForm);
+    const navs = actions.filter((a) => isSamePageNav(a, view.page));
+    const here = anchorOf(view.page.path);
+    const prev = navs.find((a) => anchorOf(a.to!) && anchorOf(a.to!) < here) ?? (here ? null : (navs[0] ?? null));
+    const next = navs.find((a) => a !== prev && anchorOf(a.to!) > here) ?? (here ? null : (navs.find((a) => a !== prev) ?? null));
+    const modeIn = period?.form?.find((i) => i.name === "view");
+    const mode = new URLSearchParams(view.page.path.split("?")[1] ?? "").get("view") ?? String(modeIn?.value ?? "");
+    const go = (viewName: string, a: string): void => {
+      if (!period) return;
+      const q = view.resolver.query(period, "", undefined, { view: viewName, anchor: a });
+      if (q.ok) view.open(q.path, "replace");
+    };
+    const periodTools =
+      prev || next || period
+        ? html`<div class="hy-tl-period" role="group" aria-label="Period">
+            <button type="button" class="hy-icon-button" aria-label="Previous" ?disabled=${!prev} @click=${() => prev && view.run(prev)}>${icon("chevron-left")}</button>
+            ${period ? html`<button type="button" class="hy-act hy-act--small" @click=${() => go(mode, dayOf(new Date()))}>Today</button>` : nothing}
+            <button type="button" class="hy-icon-button" aria-label="Next" ?disabled=${!next} @click=${() => next && view.run(next)}>${icon("chevron-right")}</button>
+            ${modeIn?.choices?.length
+              ? html`<div class="hy-segmented" role="group" aria-label="Scale">
+                  ${modeIn.choices.map(
+                    (c) => html`<button type="button" aria-pressed=${c.value === mode ? "true" : "false"} @click=${() => c.value !== mode && go(c.value, here || dayOf(new Date()))}>${c.label}</button>`,
+                  )}
+                </div>`
+              : nothing}
+          </div>`
+        : nothing;
     const zoomTo = (z: number): void => {
       this.zoom = z;
       this.requestUpdate();
@@ -253,9 +287,12 @@ export class HycTimeline extends LitElement {
     };
 
     return html`<div class="hy-timeline">
-      <div class="hy-tl-tools" role="group" aria-label="Zoom">
+      <div class="hy-tl-tools">
+        ${periodTools}
+        <div class="hy-tl-zoom" role="group" aria-label="Zoom">
         <button type="button" class="hy-act hy-act--small" ?disabled=${this.zoom === 0} @click=${() => zoomTo(this.zoom - 1)}>Zoom out</button>
         <button type="button" class="hy-act hy-act--small" ?disabled=${this.zoom === ZOOMS.length - 1} @click=${() => zoomTo(this.zoom + 1)}>Zoom in</button>
+        </div>
       </div>
       <div class="hy-tl-scroll" @pointermove=${(e: PointerEvent) => this.move(e)}>
         <div class="hy-tl-grid" style=${styleMap({ "--hy-tl-row": `${ROW}px`, "--hy-tl-day": `${dayW}px` })}>
@@ -271,6 +308,7 @@ export class HycTimeline extends LitElement {
               </defs>
               ${arrows.map((a) => svg`<path d=${a.d} marker-end="url(#hy-arrowhead)" data-link=${a.id} />`)}
             </svg>
+            ${showToday ? html`<div class="hy-tl-today" style=${styleMap({ left: `${todayX}px` })} aria-hidden="true"></div>` : nothing}
             ${repeat(rows, rowKey, (r, i) => (r.kind === "group" && r.span ? summary(r.markup, r.span, i) : r.kind === "bar" ? bar(r, i) : nothing))}
           </div>
         </div>
@@ -296,7 +334,7 @@ export function registerTimeline(r: Renderers): void {
     decodeTimelineV1,
     (it) => {
       const view = viewOf(it.host);
-      return lensFrame(view, T.timeline, html`<hyc-timeline .view=${view} .root=${it.root}></hyc-timeline>`);
+      return lensFrame(view, T.timeline, html`${tabbedBody(view, it.root, (node) => html`<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.timeline, page) },
   );

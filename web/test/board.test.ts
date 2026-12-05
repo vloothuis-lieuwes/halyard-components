@@ -232,7 +232,18 @@ describe("card drag", () => {
     const slot = lane(app, "lane:ready").querySelector(".hy-card-slot")!;
     const inner = slot.querySelector("a") ?? slot.querySelector("[data-hy-block]")!;
     const rec = dragFrom(inner);
-    expect(rec.image).toBe(slot);
+    const image = rec.image as HTMLElement;
+    expect(image.classList).toContain("hy-drag-image");
+    expect(image.getAttribute("aria-label")).toBe("Fix login");
     expect(rec.data).toBe("T-1");
+  });
+
+  it("draws the same plain preview for a selected card as for any other", async () => {
+    const { app } = await show(fixturePage("board.json"));
+    const slot = lane(app, "lane:ready").querySelector(".hy-card-slot")!;
+    slot.querySelector(".hy-block")!.classList.add("hy-selected");
+    const image = dragFrom(slot.querySelector("[data-hy-block]")!).image as HTMLElement;
+    expect(image.classList).not.toContain("hy-selected");
+    expect(image.hasAttribute("data-hy-block")).toBe(false);
   });
 });

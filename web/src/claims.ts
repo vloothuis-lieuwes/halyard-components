@@ -34,6 +34,7 @@ export function claimedActions(lens: string, page: Page): Set<string> {
   const acts = (page.actions ?? []).filter((a) => a.scope.level === "page");
   switch (lens) {
     case T.calendar:
+    case T.timeline:
       return new Set(acts.filter((a) => isPeriodForm(a) || isSamePageNav(a, page)).map((a) => a.id));
     case T.thread: {
       const c = acts.find(isComposer);

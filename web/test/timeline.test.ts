@@ -115,4 +115,44 @@ describe("halyard-components.timeline@1", () => {
     await settle(app);
     expect(server.submits).toHaveLength(0);
   });
+
+  it("draws tabs as the tab bar, not as group rows", async () => {
+    const page = fixturePage("timeline.json");
+    page.markup = [
+      { id: "tab:board", kind: "halyard-components.tab@1", label: "Board", at: "B-1" },
+      { id: "tab:tl", kind: "halyard-components.tab@1", label: "Tijdlijn", start: "B-1", end: "B-3", props: { open: true } },
+      ...(page.markup ?? []).map((m) => ({ ...m, parent: "tab:tl" })),
+    ];
+    const { app } = await mount(page, undefined, setup);
+    expect(app.querySelector('[data-tab="tab:tl"]')).not.toBeNull();
+    const labels = [...app.querySelectorAll(".hy-tl-labels .hy-tl-label")].map((l) => l.textContent ?? "");
+    expect(labels.some((t) => t.includes("Board") || t.includes("Tijdlijn"))).toBe(false);
+    expect(app.querySelectorAll(".hy-tl-bar")).toHaveLength(3);
+  });
+
+  it("draws period steps from same-page links and claims them", async () => {
+    const page = fixturePage("timeline.json");
+    page.path = "/timeline?anchor=2026-12-01";
+    page.actions = [
+      ...(page.actions ?? []),
+      { id: "prev", kind: "open", label: "Previous", scope: { level: "page" }, to: "/timeline?anchor=2026-11-01" },
+      { id: "next", kind: "open", label: "Next", scope: { level: "page" }, to: "/timeline?anchor=2027-01-01" },
+    ];
+    const server = new FakeServer();
+    const { app } = await mount(page, server, setup);
+    const prev = app.querySelector<HTMLButtonElement>('.hy-tl-period [aria-label="Previous"]')!;
+    const next = app.querySelector<HTMLButtonElement>('.hy-tl-period [aria-label="Next"]')!;
+    expect(prev.disabled).toBe(false);
+    expect(next.disabled).toBe(false);
+    expect([...app.querySelectorAll(".hy-act")].some((b) => b.textContent?.trim() === "Previous" && !b.closest(".hy-tl-period"))).toBe(false);
+  });
+
+  it("marks today on the axis when today is in range", async () => {
+    const page = fixturePage("timeline.json");
+    const day = (d: number): string => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+    const bar = page.blocks.find((b) => b.id === "B-1")!;
+    bar.props = { ...(bar.props as object), start: day(-2), end: day(2) };
+    const { app } = await mount(page, undefined, setup);
+    expect(app.querySelector(".hy-tl-today")).not.toBeNull();
+  });
 });

@@ -33,3 +33,25 @@ export function startDrag(e: DragEvent, id: string, el: Element): void {
   const r = el.getBoundingClientRect();
   dt.setDragImage?.(el, Math.max(0, e.clientX - r.left), Math.max(0, e.clientY - r.top));
 }
+
+/**
+ * Starts a drag of card id with a plain copy of the card as the preview, so
+ * every card looks the same in flight: no hover grip, selection or chosen
+ * state. The copy sits off screen and goes after the browser took its image.
+ */
+export function startCardDrag(e: DragEvent, id: string, slot: HTMLElement): void {
+  const card = slot.querySelector<HTMLElement>(".hy-block") ?? slot;
+  const r = card.getBoundingClientRect();
+  const copy = card.cloneNode(true) as HTMLElement;
+  for (const n of [copy, ...copy.querySelectorAll<HTMLElement>(".hy-selected, .hy-chosen, .hy-busy")]) n.classList.remove("hy-selected", "hy-chosen", "hy-busy");
+  copy.classList.add("hy-drag-image");
+  copy.style.width = `${r.width}px`;
+  for (const n of [copy, ...copy.querySelectorAll<HTMLElement>("[id], [data-hy-block]")]) n.removeAttribute("id"), n.removeAttribute("data-hy-block");
+  const dt = e.dataTransfer;
+  if (!dt) return;
+  dt.setData("text/plain", id);
+  dt.effectAllowed = "move";
+  slot.parentElement?.appendChild(copy);
+  dt.setDragImage?.(copy, Math.max(0, e.clientX - r.left), Math.max(0, e.clientY - r.top));
+  setTimeout(() => copy.remove(), 0);
+}
