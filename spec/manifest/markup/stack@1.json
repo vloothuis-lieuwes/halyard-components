@@ -1,0 +1,9 @@
+{
+  "doc": "Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.",
+  "fallback": [
+    {
+      "to": "section@1",
+      "doc": "A section without a label: layout markup, so the children show in block order."
+    }
+  ]
+}

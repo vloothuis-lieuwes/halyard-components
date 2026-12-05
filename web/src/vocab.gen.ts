@@ -23,6 +23,21 @@ export const manifest: Manifest = {
         }
       }
     },
+    "cols": {
+      "doc": "A column count per size class. The client picks the class from its own width and never sends it to the server.",
+      "members": {
+        "narrow": {
+          "type": "integer",
+          "default": 1,
+          "doc": "Columns on a narrow screen, 1 to 12. Other values read as 1."
+        },
+        "wide": {
+          "type": "integer",
+          "default": 1,
+          "doc": "Columns on a wide screen, 1 to 12. Other values read as 1."
+        }
+      }
+    },
     "column": {
       "doc": "One table column.",
       "members": {
@@ -1033,6 +1048,21 @@ export const manifest: Manifest = {
     }
   },
   "markup": {
+    "grid@1": {
+      "doc": "Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.",
+      "props": {
+        "cols": {
+          "type": "cols",
+          "doc": "Columns per size class. Absent: one column."
+        }
+      },
+      "fallback": [
+        {
+          "to": "section@1",
+          "doc": "A section without a label: layout markup, so the children show in block order."
+        }
+      ]
+    },
     "group@1": {
       "doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
       "props": {
@@ -1109,6 +1139,24 @@ export const manifest: Manifest = {
         {
           "to": "section@1",
           "doc": "A section with the same label."
+        }
+      ]
+    },
+    "split@1": {
+      "doc": "Layout: a main area and an aside, side by side on a wide screen, stacked in block order on a narrow one. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
+      "fallback": [
+        {
+          "to": "section@1",
+          "doc": "A section without a label: layout markup, so the children show in block order."
+        }
+      ]
+    },
+    "stack@1": {
+      "doc": "Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.",
+      "fallback": [
+        {
+          "to": "section@1",
+          "doc": "A section without a label: layout markup, so the children show in block order."
         }
       ]
     },
@@ -1400,6 +1448,15 @@ export const manifest: Manifest = {
         }
       }
     },
+    "span@1": {
+      "doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
+      "props": {
+        "cols": {
+          "type": "cols",
+          "doc": "Columns per size class, 1 to 12, at most the grid's columns. Absent: one column."
+        }
+      }
+    },
     "surface@1": {
       "doc": "A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.",
       "props": {
@@ -1437,15 +1494,25 @@ export const manifest: Manifest = {
           "doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
         }
       }
+    },
+    "weight@1": {
+      "doc": "The share of the main axis a child of a stack@1 or split@1 takes, relative to its siblings. Applies only to a direct child of stack@1 or split@1 layout markup; elsewhere a client drops it.",
+      "props": {
+        "grow": {
+          "type": "integer",
+          "default": 1,
+          "doc": "The share, 1 to 12. Other values read as 1."
+        }
+      }
     }
   }
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["avatars@1", "bar@1", "card@1", "chart@1", "diff@1", "flow@1", "header@1", "log@1", "menuitem@1", "message@1", "metric@1", "row@1", "switch@1", "text@1", "group@1", "lane@1", "part@1", "tab@1", "tile@1", "depends@1", "download@1", "board@1", "calendar@1", "dashboard@1", "item@1", "menu@1", "table@1", "thread@1", "timeline@1", "shade@1", "surface@1"] as const;
+export const names = ["avatars@1", "bar@1", "card@1", "chart@1", "diff@1", "flow@1", "header@1", "log@1", "menuitem@1", "message@1", "metric@1", "row@1", "switch@1", "text@1", "grid@1", "group@1", "lane@1", "part@1", "split@1", "stack@1", "tab@1", "tile@1", "depends@1", "download@1", "board@1", "calendar@1", "dashboard@1", "item@1", "menu@1", "table@1", "thread@1", "timeline@1", "shade@1", "span@1", "surface@1", "weight@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
-export const decorations = ["shade@1", "surface@1"] as const;
+export const decorations = ["shade@1", "span@1", "surface@1", "weight@1"] as const;
 
 /** Struct category. The value a card has on the axis a board's lanes follow, such as its status. */
 export interface Category {
@@ -1453,6 +1520,14 @@ export interface Category {
   axis: string;
   /** The card's value on the axis, such as ready. */
   value: string;
+}
+
+/** Struct cols. A column count per size class. The client picks the class from its own width and never sends it to the server. */
+export interface Cols {
+  /** Columns on a narrow screen, 1 to 12. Other values read as 1. */
+  narrow: number;
+  /** Columns on a wide screen, 1 to 12. Other values read as 1. */
+  wide: number;
 }
 
 /** Struct column. One table column. */
@@ -1885,6 +1960,22 @@ export function encodeTextV1(v: TextV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "text@1", v);
 }
 
+/** The props of markup grid@1. Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1. */
+export interface GridV1 {
+  /** Columns per size class. Absent: one column. */
+  cols?: Cols;
+}
+
+/** Decodes the props of markup grid@1. */
+export function decodeGridV1(props: unknown): DecodeResult<GridV1> {
+  return decodeProps<GridV1>(manifest, "markup", "grid@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeGridV1(v: GridV1): Record<string, unknown> {
+  return encodeProps(manifest, "markup", "grid@1", v);
+}
+
 /** The props of markup group@1. A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1. */
 export interface GroupV1 {
   /** Items in the group the user may see. -1: unknown. */
@@ -1939,6 +2030,34 @@ export function decodePartV1(props: unknown): DecodeResult<PartV1> {
 /** Returns the props of v, writing every member. */
 export function encodePartV1(v: PartV1): Record<string, unknown> {
   return encodeProps(manifest, "markup", "part@1", v);
+}
+
+/** The props of markup split@1. Layout: a main area and an aside, side by side on a wide screen, stacked in block order on a narrow one. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1. */
+export interface SplitV1 {
+}
+
+/** Decodes the props of markup split@1. */
+export function decodeSplitV1(props: unknown): DecodeResult<SplitV1> {
+  return decodeProps<SplitV1>(manifest, "markup", "split@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeSplitV1(v: SplitV1): Record<string, unknown> {
+  return encodeProps(manifest, "markup", "split@1", v);
+}
+
+/** The props of markup stack@1. Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1. */
+export interface StackV1 {
+}
+
+/** Decodes the props of markup stack@1. */
+export function decodeStackV1(props: unknown): DecodeResult<StackV1> {
+  return decodeProps<StackV1>(manifest, "markup", "stack@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeStackV1(v: StackV1): Record<string, unknown> {
+  return encodeProps(manifest, "markup", "stack@1", v);
 }
 
 /** The props of markup tab@1. One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1. */
@@ -2167,6 +2286,22 @@ export function encodeShadeV1(v: ShadeV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "shade@1", v);
 }
 
+/** The props of decoration span@1. The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it. */
+export interface SpanV1 {
+  /** Columns per size class, 1 to 12, at most the grid's columns. Absent: one column. */
+  cols?: Cols;
+}
+
+/** Decodes the props of decoration span@1. */
+export function decodeSpanV1(props: unknown): DecodeResult<SpanV1> {
+  return decodeProps<SpanV1>(manifest, "decoration", "span@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeSpanV1(v: SpanV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "span@1", v);
+}
+
 /** The props of decoration surface@1. A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included. */
 export interface SurfaceV1 {
   /** The space between the surface's edge and its content. */
@@ -2185,5 +2320,21 @@ export function decodeSurfaceV1(props: unknown): DecodeResult<SurfaceV1> {
 /** Returns the props of v, writing every member. */
 export function encodeSurfaceV1(v: SurfaceV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "surface@1", v);
+}
+
+/** The props of decoration weight@1. The share of the main axis a child of a stack@1 or split@1 takes, relative to its siblings. Applies only to a direct child of stack@1 or split@1 layout markup; elsewhere a client drops it. */
+export interface WeightV1 {
+  /** The share, 1 to 12. Other values read as 1. */
+  grow: number;
+}
+
+/** Decodes the props of decoration weight@1. */
+export function decodeWeightV1(props: unknown): DecodeResult<WeightV1> {
+  return decodeProps<WeightV1>(manifest, "decoration", "weight@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeWeightV1(v: WeightV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "weight@1", v);
 }
 

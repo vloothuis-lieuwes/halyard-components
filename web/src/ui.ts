@@ -286,8 +286,11 @@ export function unsupportedBlock(view: ViewContext, block: Block): TemplateResul
 /**
  * A markup heading: label, count, how many items are not on the page, and
  * markup actions. supported is false for a kind this client does not draw.
+ * Layout markup (no label) has no heading.
  */
 export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number; level?: number; supported?: boolean } = {}): TemplateResult {
+  // Markup without a label is layout (core 4): no heading, no group, no actions.
+  if (!m.label) return html``;
   const mp = markupProps(m);
   const shown = opts.shown ?? -1;
   const total = mp.count >= 0 ? mp.count : null;

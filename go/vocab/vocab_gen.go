@@ -28,6 +28,21 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"cols": {
+			"doc": "A column count per size class. The client picks the class from its own width and never sends it to the server.",
+			"members": {
+				"narrow": {
+					"type": "integer",
+					"default": 1,
+					"doc": "Columns on a narrow screen, 1 to 12. Other values read as 1."
+				},
+				"wide": {
+					"type": "integer",
+					"default": 1,
+					"doc": "Columns on a wide screen, 1 to 12. Other values read as 1."
+				}
+			}
+		},
 		"column": {
 			"doc": "One table column.",
 			"members": {
@@ -1038,6 +1053,21 @@ const manifestJSON = `{
 		}
 	},
 	"markup": {
+		"grid@1": {
+			"doc": "Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.",
+			"props": {
+				"cols": {
+					"type": "cols",
+					"doc": "Columns per size class. Absent: one column."
+				}
+			},
+			"fallback": [
+				{
+					"to": "section@1",
+					"doc": "A section without a label: layout markup, so the children show in block order."
+				}
+			]
+		},
 		"group@1": {
 			"doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
 			"props": {
@@ -1114,6 +1144,24 @@ const manifestJSON = `{
 				{
 					"to": "section@1",
 					"doc": "A section with the same label."
+				}
+			]
+		},
+		"split@1": {
+			"doc": "Layout: a main area and an aside, side by side on a wide screen, stacked in block order on a narrow one. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
+			"fallback": [
+				{
+					"to": "section@1",
+					"doc": "A section without a label: layout markup, so the children show in block order."
+				}
+			]
+		},
+		"stack@1": {
+			"doc": "Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.",
+			"fallback": [
+				{
+					"to": "section@1",
+					"doc": "A section without a label: layout markup, so the children show in block order."
 				}
 			]
 		},
@@ -1405,6 +1453,15 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"span@1": {
+			"doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
+			"props": {
+				"cols": {
+					"type": "cols",
+					"doc": "Columns per size class, 1 to 12, at most the grid's columns. Absent: one column."
+				}
+			}
+		},
 		"surface@1": {
 			"doc": "A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.",
 			"props": {
@@ -1442,6 +1499,16 @@ const manifestJSON = `{
 					"doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
 				}
 			}
+		},
+		"weight@1": {
+			"doc": "The share of the main axis a child of a stack@1 or split@1 takes, relative to its siblings. Applies only to a direct child of stack@1 or split@1 layout markup; elsewhere a client drops it.",
+			"props": {
+				"grow": {
+					"type": "integer",
+					"default": 1,
+					"doc": "The share, 1 to 12. Other values read as 1."
+				}
+			}
 		}
 	}
 }`
@@ -1465,9 +1532,12 @@ const (
 	TypeRowV1       = "row@1"
 	TypeSwitchV1    = "switch@1"
 	TypeTextV1      = "text@1"
+	TypeGridV1      = "grid@1"
 	TypeGroupV1     = "group@1"
 	TypeLaneV1      = "lane@1"
 	TypePartV1      = "part@1"
+	TypeSplitV1     = "split@1"
+	TypeStackV1     = "stack@1"
 	TypeTabV1       = "tab@1"
 	TypeTileV1      = "tile@1"
 	TypeDependsV1   = "depends@1"
@@ -1481,15 +1551,17 @@ const (
 	TypeThreadV1    = "thread@1"
 	TypeTimelineV1  = "timeline@1"
 	TypeShadeV1     = "shade@1"
+	TypeSpanV1      = "span@1"
 	TypeSurfaceV1   = "surface@1"
+	TypeWeightV1    = "weight@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeHeaderV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRowV1, TypeSwitchV1, TypeTextV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeShadeV1, TypeSurfaceV1}
+var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeHeaderV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRowV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeSplitV1, TypeStackV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
-var Decorations = []string{TypeShadeV1, TypeSurfaceV1}
+var Decorations = []string{TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1}
 
 // Category is struct category. The value a card has on the axis a board's lanes follow, such as its status.
 type Category struct {
@@ -1513,6 +1585,32 @@ func (v Category) Encode() map[string]any {
 	m := map[string]any{
 		"axis":  v.Axis,
 		"value": v.Value,
+	}
+	return m
+}
+
+// Cols is struct cols. A column count per size class. The client picks the class from its own width and never sends it to the server.
+type Cols struct {
+	// Columns on a narrow screen, 1 to 12. Other values read as 1.
+	Narrow int64 `json:"narrow"`
+	// Columns on a wide screen, 1 to 12. Other values read as 1.
+	Wide int64 `json:"wide"`
+}
+
+// ColsFromValue converts a decoded cols.
+func ColsFromValue(v any) Cols {
+	m := manifest.Object(v)
+	return Cols{
+		Narrow: manifest.Int(m["narrow"]),
+		Wide:   manifest.Int(m["wide"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Cols) Encode() map[string]any {
+	m := map[string]any{
+		"narrow": v.Narrow,
+		"wide":   v.Wide,
 	}
 	return m
 }
@@ -2608,6 +2706,35 @@ func (v TextV1) Encode() map[string]any {
 	return m
 }
 
+// GridV1 holds the props of markup grid@1. Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.
+type GridV1 struct {
+	// Columns per size class. Absent: one column.
+	Cols *Cols `json:"cols,omitempty"`
+}
+
+// DecodeGridV1 decodes the props of markup grid@1. ok is false when a
+// core prop is missing or bad.
+func DecodeGridV1(props map[string]any) (v GridV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindMarkup, TypeGridV1, props)
+	return gridV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func gridV1FromValue(v any) GridV1 {
+	m := manifest.Object(v)
+	return GridV1{
+		Cols: manifest.Optional(m["cols"], ColsFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v GridV1) Encode() map[string]any {
+	m := map[string]any{}
+	if v.Cols != nil {
+		m["cols"] = v.Cols.Encode()
+	}
+	return m
+}
+
 // GroupV1 holds the props of markup group@1. A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.
 type GroupV1 struct {
 	// Items in the group the user may see. -1: unknown.
@@ -2721,6 +2848,48 @@ func partV1FromValue(_ any) PartV1 {
 
 // Encode returns the props of v, writing every member.
 func (v PartV1) Encode() map[string]any {
+	m := map[string]any{}
+	return m
+}
+
+// SplitV1 holds the props of markup split@1. Layout: a main area and an aside, side by side on a wide screen, stacked in block order on a narrow one. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.
+type SplitV1 struct {
+}
+
+// DecodeSplitV1 decodes the props of markup split@1. ok is false when a
+// core prop is missing or bad.
+func DecodeSplitV1(props map[string]any) (v SplitV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindMarkup, TypeSplitV1, props)
+	return splitV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func splitV1FromValue(_ any) SplitV1 {
+	return SplitV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v SplitV1) Encode() map[string]any {
+	m := map[string]any{}
+	return m
+}
+
+// StackV1 holds the props of markup stack@1. Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.
+type StackV1 struct {
+}
+
+// DecodeStackV1 decodes the props of markup stack@1. ok is false when a
+// core prop is missing or bad.
+func DecodeStackV1(props map[string]any) (v StackV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindMarkup, TypeStackV1, props)
+	return stackV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func stackV1FromValue(_ any) StackV1 {
+	return StackV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v StackV1) Encode() map[string]any {
 	m := map[string]any{}
 	return m
 }
@@ -3144,6 +3313,35 @@ func (v ShadeV1) Encode() map[string]any {
 	return m
 }
 
+// SpanV1 holds the props of decoration span@1. The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.
+type SpanV1 struct {
+	// Columns per size class, 1 to 12, at most the grid's columns. Absent: one column.
+	Cols *Cols `json:"cols,omitempty"`
+}
+
+// DecodeSpanV1 decodes the props of decoration span@1. ok is false when a
+// core prop is missing or bad.
+func DecodeSpanV1(props map[string]any) (v SpanV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeSpanV1, props)
+	return spanV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func spanV1FromValue(v any) SpanV1 {
+	m := manifest.Object(v)
+	return SpanV1{
+		Cols: manifest.Optional(m["cols"], ColsFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v SpanV1) Encode() map[string]any {
+	m := map[string]any{}
+	if v.Cols != nil {
+		m["cols"] = v.Cols.Encode()
+	}
+	return m
+}
+
 // SurfaceV1 holds the props of decoration surface@1. A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.
 type SurfaceV1 struct {
 	// The space between the surface's edge and its content.
@@ -3192,6 +3390,34 @@ func (v SurfaceV1) Encode() map[string]any {
 		"inset":   manifest.EnumOr(v.Inset, "md"),
 		"tone":    manifest.EnumOr(v.Tone, "neutral"),
 		"variant": manifest.EnumOr(v.Variant, "plain"),
+	}
+	return m
+}
+
+// WeightV1 holds the props of decoration weight@1. The share of the main axis a child of a stack@1 or split@1 takes, relative to its siblings. Applies only to a direct child of stack@1 or split@1 layout markup; elsewhere a client drops it.
+type WeightV1 struct {
+	// The share, 1 to 12. Other values read as 1.
+	Grow int64 `json:"grow"`
+}
+
+// DecodeWeightV1 decodes the props of decoration weight@1. ok is false when a
+// core prop is missing or bad.
+func DecodeWeightV1(props map[string]any) (v WeightV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeWeightV1, props)
+	return weightV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func weightV1FromValue(v any) WeightV1 {
+	m := manifest.Object(v)
+	return WeightV1{
+		Grow: manifest.Int(m["grow"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v WeightV1) Encode() map[string]any {
+	m := map[string]any{
+		"grow": v.Grow,
 	}
 	return m
 }

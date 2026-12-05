@@ -64,6 +64,11 @@ function registerMarkup(r: Renderers): void {
   r.markup(v.T.part, v.decodePartV1, (it) => markupHead(viewOf(it.host), it.markup));
   r.markup(v.T.tab, v.decodeTabV1, (it) => markupHead(viewOf(it.host), it.markup));
   r.markup(v.T.tile, v.decodeTileV1, (it) => markupHead(viewOf(it.host), it.markup));
+  // Layout kinds (vocabulary 16): drawn in their narrow form for now, one
+  // column in block order, with no heading when unlabelled.
+  r.markup(v.T.stack, v.decodeStackV1, (it) => markupHead(viewOf(it.host), it.markup));
+  r.markup(v.T.grid, v.decodeGridV1, (it) => markupHead(viewOf(it.host), it.markup));
+  r.markup(v.T.split, v.decodeSplitV1, (it) => markupHead(viewOf(it.host), it.markup));
 }
 
 /** Link kinds: depends as a plain link, download as a download control (vocabulary 4). */
@@ -83,6 +88,9 @@ function registerDecorations(r: Renderers): void {
   r.decoration(v.T.surface, (p) => ok(p as never), (content, props) =>
     decorBox([{ name: v.T.surface, props: v.decodeSurfaceV1(props).value as never }], html`${content}`),
   );
+  // span@1 and weight@1 have no effect in the narrow, one-column form.
+  r.decoration(v.T.span, (p) => ok(p as never), (content) => html`${content}`);
+  r.decoration(v.T.weight, (p) => ok(p as never), (content) => html`${content}`);
   r.decoration(v.T.shade, (p) => ok(p as never), (content, props) =>
     decorBox([{ name: v.T.shade, props: v.decodeShadeV1(props).value as never }], html`${content}`),
   );

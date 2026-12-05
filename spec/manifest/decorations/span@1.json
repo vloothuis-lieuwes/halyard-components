@@ -1,0 +1,9 @@
+{
+  "doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
+  "props": {
+    "cols": {
+      "type": "cols",
+      "doc": "Columns per size class, 1 to 12, at most the grid's columns. Absent: one column."
+    }
+  }
+}
