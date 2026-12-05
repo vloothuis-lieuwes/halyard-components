@@ -172,7 +172,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
   const strip = (l: TreeNode): TemplateResult => {
     const m = l.markup!;
     const mp = markupProps(m);
-    return html`<button type="button" class="hy-lane hy-lane--collapsed hy-tone--${mp.tone}" data-hy-lane=${m.id} aria-label=${`Open ${nameOf(m)}`}
+    return html`<button type="button" class="hy-lane hy-lane--collapsed hy-tone--${mp.tone}" data-hy-lane=${m.id} aria-label=${t("open", nameOf(m))}
       @click=${() => setOpen(m.id, true)}>
       <span class="hy-tone-dot" aria-hidden="true"></span>
       <span class="hy-lane-strip-label">${nameOf(m)}</span>
@@ -201,7 +201,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
         ${l.markup ? markupHead(view, l.markup, { shown: list.length, level: grouped ? 3 : 2 }) : nothing}
         ${zones.get(id) ? html`<span class="hy-drop-count">${countLabel(zones.get(id)!.subjects.length, el.group.length)}</span>` : nothing}
         ${l.markup && mp?.collapsed
-          ? html`<button type="button" class="hy-icon-button hy-lane-fold" aria-label=${`Collapse ${nameOf(l.markup)}`} @click=${() => setOpen(id, false)}>‹</button>`
+          ? html`<button type="button" class="hy-icon-button hy-lane-fold" aria-label=${t("collapse", nameOf(l.markup))} @click=${() => setOpen(id, false)}>‹</button>`
           : nothing}
       </div>
       <div class="hy-lane-cards">

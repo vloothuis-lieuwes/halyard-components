@@ -221,7 +221,7 @@ export interface MarkdownHost {
 
 /** Asks the user, with the full URL, whether to open an external link. */
 export function confirmExternal(url: string): boolean {
-  return typeof window !== "undefined" && window.confirm(`Open this link outside the app?\n\n${url}`);
+  return typeof window !== "undefined" && window.confirm(`${t("openOutside")}\n\n${url}`);
 }
 
 function plainClick(e: MouseEvent): boolean {
@@ -352,7 +352,7 @@ export function markdown(app: MarkdownHost, source: string): TemplateResult {
   const blocks = parseMarkdown(source);
   const { done, total } = taskCount(blocks);
   return html`<div class="hy-markdown">
-    ${total ? html`<p class="hy-md-progress" role="note" aria-label=${`${done} of ${total} tasks done`}>${done}/${total}</p>` : ""}
+    ${total ? html`<p class="hy-md-progress" role="note" aria-label=${t("tasksDone", done, total)}>${done}/${total}</p>` : ""}
     ${blocks.map((b) => renderBlock(app, b))}
   </div>`;
 }

@@ -223,7 +223,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
     const name = nameOf(m);
     return html`<tr class=${cls.filter(Boolean).join(" ")} data-depth=${l.depth} @dragover=${(e: DragEvent) => overGroup(e, m.id)}>
       ${selecting
-        ? html`<td class="hy-col-check"><input type="checkbox" .checked=${live(all)} ?disabled=${ids.length === 0} aria-label=${`Select all in ${name}`}
+        ? html`<td class="hy-col-check"><input type="checkbox" .checked=${live(all)} ?disabled=${ids.length === 0} aria-label=${t("selectAllIn", name)}
             @change=${(e: Event) => toggleGroup(ids, (e.target as HTMLInputElement).checked)} /></td>`
         : nothing}
       <th colspan=${cols.length + 2} scope="rowgroup">
@@ -259,7 +259,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
         : nothing}
       <th scope="row" class="hy-col-title">
         ${orderable(b)
-          ? html`<span class="hy-drag-handle" draggable="true" aria-label=${`Move ${nameOf(b)}`} @dragstart=${(e: DragEvent) => dragStart(e, b)}>${icon("grip-vertical", 14)}</span>`
+          ? html`<span class="hy-drag-handle" draggable="true" aria-label=${t("move", nameOf(b))} @dragstart=${(e: DragEvent) => dragStart(e, b)}>${icon("grip-vertical", 14)}</span>`
           : nothing}
         ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
         ${url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${nameOf(b)}</a>` : html`<span>${nameOf(b)}</span>`}

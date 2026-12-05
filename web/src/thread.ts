@@ -74,7 +74,7 @@ function message(view: ViewContext, block: Block, p: MessageV1): TemplateResult 
       <header class="hy-message-head">
         <span class="hy-message-author">${author}</span>
         ${p.at ? html`<time class="hy-message-at" datetime=${p.at} title=${p.at}>${formatAt(p.at)}</time>` : nothing}
-        ${p.edited ? html`<span class="hy-message-edited">(edited)</span>` : nothing}
+        ${p.edited ? html`<span class="hy-message-edited">${t("edited")}</span>` : nothing}
         ${actions.length
           ? html`<details class="hy-menu">
               <summary class="hy-menu-button" aria-haspopup="true" aria-label=${t("messageActions")} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>

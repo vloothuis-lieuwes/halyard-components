@@ -209,7 +209,7 @@ struct MessageView: View {
                     Text(verbatim: p.author).font(.subheadline.weight(.semibold))
                     if let at = parseInstant(p.at)?.date {
                         TimelineView(.everyMinute) { _ in
-                            Text(verbatim: relativeTime(at)).font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: relativeTime(at, locale: strings.locale)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     if p.edited { Text(verbatim: strings(.edited)).font(.caption).foregroundStyle(.tertiary) }
@@ -394,9 +394,10 @@ struct SwitchView: View {
     }
 }
 
-/// at relative to the components clock, such as "2 hours ago".
-func relativeTime(_ at: Date) -> String {
+/// at relative to the components clock, such as "2 hours ago", in locale.
+func relativeTime(_ at: Date, locale: Locale = .current) -> String {
     let f = RelativeDateTimeFormatter()
+    f.locale = locale
     f.dateTimeStyle = .named
     return f.localizedString(for: at, relativeTo: ComponentsClock.now())
 }

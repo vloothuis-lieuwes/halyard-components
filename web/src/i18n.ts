@@ -47,6 +47,16 @@ const en = {
   noMessages: "No messages yet.",
   messageActions: "Message actions",
   yours: "{0} {1}, yours",
+  open: "Open {0}",
+  allDay: "all-day",
+  openOutside: "Open this link outside the app?",
+  tasksDone: "{0} of {1} tasks done",
+  selectAllIn: "Select all in {0}",
+  move: "Move {0}",
+  edited: "(edited)",
+  actionsFor: "Actions for {0}",
+  items: "{0} items",
+  select: "Select {0}",
 };
 
 export type TextId = keyof typeof en;
@@ -92,6 +102,16 @@ const nl: Record<TextId, string> = {
   noMessages: "Nog geen berichten.",
   messageActions: "Berichtacties",
   yours: "{0} {1}, van jou",
+  open: "{0} openen",
+  allDay: "hele dag",
+  openOutside: "Deze link buiten de app openen?",
+  tasksDone: "{0} van {1} taken klaar",
+  selectAllIn: "Alles in {0} kiezen",
+  move: "{0} verplaatsen",
+  edited: "(bewerkt)",
+  actionsFor: "Acties voor {0}",
+  items: "{0} items",
+  select: "{0} kiezen",
 };
 
 const tables: Record<string, Record<TextId, string>> = { en, nl };

@@ -266,7 +266,7 @@ export class HycCalendar extends LitElement {
         ${days.map((d) => html`<span class="hy-cal-colhead ${d === today ? "hy-cal-today" : ""}">${parseDay(d)!.toLocaleDateString(intlLocale(), { weekday: "short" })} <b>${dayNum(d)}</b></span>`)}
       </div>
       <div class="hy-cal-allday">
-        <span class="hy-cal-gutter">all-day</span>
+        <span class="hy-cal-gutter">${t("allDay")}</span>
         ${days.map(
           (d) => html`<div class="hy-cal-allday-cell ${this.over === `a${d}` ? "hy-drop-over" : ""}"
             @dragover=${(e: DragEvent) => this.dragOver(e, `a${d}`)} @drop=${(e: DragEvent) => this.dropOn(e, d)}>

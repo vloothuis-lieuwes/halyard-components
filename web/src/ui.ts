@@ -245,7 +245,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
       ${p.badges.map((b) => html`<span class="hy-badge">${b}</span>`)}
       ${opts.menu && actions.length
         ? html`<details class="hy-menu">
-            <summary class="hy-menu-button" aria-haspopup="true" aria-label=${`Actions for ${label}`} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
+            <summary class="hy-menu-button" aria-haspopup="true" aria-label=${t("actionsFor", label)} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
             <div class="hy-menu-list" @click=${closeOnClick}>
               ${actionBar(view, actions, perf, true)}
             </div>
@@ -306,8 +306,8 @@ export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number;
   return html`<div class="hy-mhead hy-mhead--${typeClass(m.kind)} hy-tone--${mp.tone}" data-hy-markup=${m.id}>
     ${head}
     ${opts.supported === false || !mp.known ? html`<span class="hy-unsupported-type">unsupported ${m.kind}</span>` : nothing}
-    ${total !== null ? html`<span class="hy-count" aria-label=${`${total} items`}>${total}</span>` : nothing}
-    ${more ? html`<span class="hy-more">+${more} more</span>` : nothing}
+    ${total !== null ? html`<span class="hy-count" aria-label=${t("items", total)}>${total}</span>` : nothing}
+    ${more ? html`<span class="hy-more">${t("moreCount", more)}</span>` : nothing}
     ${mp.summary ? html`<span class="hy-lane-summary">${mp.summary}</span>` : nothing}
     ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, title)}
     ${problems.map((p) => html`<span class="hy-block-problem" role="alert">${p.detail || p.code}</span>`)}
@@ -424,8 +424,6 @@ export function lensFrame(view: ViewContext, lens: string, body: TemplateResult)
   </div>`;
 }
 
-/** Why a checkbox of another group key than the selection's is not available (spec 6.8). */
-
 /**
  * The bulk checkbox of block b, or nothing when b is not selectable (spec
  * 6.8). When b has another group key than the selection, the checkbox stays
@@ -437,7 +435,7 @@ export function chooseBox(view: ViewContext, b: Block, order: readonly string[])
   const chosen = view.chosen.includes(b.id);
   const off = !chosen && !view.fits(b.id);
   const why = `hy-why-${b.id}`;
-  return html`<input type="checkbox" class="hy-check" .checked=${chosen} aria-label=${`Select ${nameOf(b)}`}
+  return html`<input type="checkbox" class="hy-check" .checked=${chosen} aria-label=${t("select", nameOf(b))}
       aria-disabled=${off ? "true" : nothing} aria-describedby=${off ? why : nothing}
       @click=${(e: MouseEvent) => {
         e.stopPropagation();
