@@ -13,6 +13,7 @@ import { tabbedBody } from "./tabs-view";
 import { actionBar, chooseBox, fieldControls, icon, lensFrame, markupHead } from "./ui";
 import { firstNavigation, gestureOf, PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, columns, decodeTableV1, T, type Column } from "./vocab";
+import { textOf } from "./format";
 
 /** The most rows "select all" chooses. */
 const SELECT_ALL_CAP = 500;
@@ -266,7 +267,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
       </th>
       ${cols.map(
         (c) => html`<td class="hy-align--${c.align}" data-field=${c.field}>
-          ${fieldControls(view, p.fields.find((f) => f.field === c.field)?.value ?? "", p.colors[c.field], resolver.fieldActions(b.id, c.field), { subject: b.id, field: c.field }, c.label)}
+          ${fieldControls(view, textOf(p.fields.find((f) => f.field === c.field)), p.colors[c.field], resolver.fieldActions(b.id, c.field), { subject: b.id, field: c.field }, c.label)}
           ${problemsAbout(view.problems, b.id, c.field).map((x) => html`<span class="hy-field-problem" role="alert">${x.detail || x.code}</span>`)}
         </td>`,
       )}

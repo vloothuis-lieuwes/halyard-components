@@ -6,7 +6,7 @@ import { live } from "lit/directives/live.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { addDays, anchorOf, covers, dayOf, daysBetween, parseDay, periodLabel, shiftIso, stepAnchor, timeLabel, toEvent, viewDays, type CalEvent, type Day } from "./calendar";
 import { claimedActions, isPeriodForm, isSamePageNav, isSourceForm } from "./claims";
-import { colorClass } from "./format";
+import { colorClass, fieldText } from "./format";
 import { initialValue } from "./lensparts";
 import { fieldValue, icon, lensFrame } from "./ui";
 import { firstNavigation, gestureOf, viewOf, type ViewContext } from "./view";
@@ -235,7 +235,7 @@ export class HycCalendar extends LitElement {
           <span class="hy-cal-event-label">${nameOf(x.block)}</span>
         </span>
         ${t.length ? html`<span class="hy-cal-event-tags">${t.map((f) => fieldValue(f.value, p.colors[f.field!]))}</span>` : nothing}
-        ${lines(x.block).map((f) => html`<span class="hy-cal-event-field"><span class="hy-cal-event-field-label">${f.label}:</span> ${f.value}</span>`)}
+        ${lines(x.block).map((f) => html`<span class="hy-cal-event-field"><span class="hy-cal-event-field-label">${f.label}:</span> ${fieldText(f)}</span>`)}
       </a>`;
     };
 

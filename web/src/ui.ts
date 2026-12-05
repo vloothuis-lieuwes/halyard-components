@@ -2,7 +2,7 @@ import { linkName, nameOf, validPath, type Action, type Block, type Decorated, t
 import { html, nothing, svg, type TemplateResult } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { decorClass } from "./decor";
-import { tagOf } from "./format";
+import { fieldText, tagOf } from "./format";
 import { icons } from "./icons";
 import { markdown } from "./markdown";
 import { firstNavigation, problemsAbout, type ViewContext } from "./view";
@@ -257,7 +257,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
             return html`<div class="hy-field ${fp.length ? "hy-has-problem" : ""}" data-field=${f.field ?? nothing}>
               <dt>${f.label}</dt>
               <dd>
-                ${fieldControls(view, f.value, f.field ? p.colors[f.field] : undefined, f.field ? view.resolver.fieldActions(block.id, f.field) : [], { subject: block.id, field: f.field }, f.label)}
+                ${fieldControls(view, fieldText(f), f.field ? p.colors[f.field] : undefined, f.field ? view.resolver.fieldActions(block.id, f.field) : [], { subject: block.id, field: f.field }, f.label)}
                 ${fp.map((x) => html`<span class="hy-field-problem" role="alert">${x.detail || x.code}</span>`)}
               </dd>
             </div>`;

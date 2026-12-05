@@ -4,7 +4,7 @@ import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from 
 import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } from "./chart";
 import "./follow";
 import { renderedDiff, sides } from "./diff";
-import { cleanLine, initials, tagOf } from "./format";
+import { cleanLine, fieldText, initials, tagOf } from "./format";
 import { actionBar } from "./ui";
 import { viewOf, type ViewContext } from "./view";
 import {
@@ -52,7 +52,7 @@ function tileTitle(view: ViewContext, id: string): string {
 /** Fields as text for screen readers. */
 function hiddenFields(fields: Field[]): TemplateResult | typeof nothing {
   return fields.length
-    ? html`<dl class="hy-visually-hidden">${fields.map((f) => html`<dt>${f.label}</dt><dd>${f.value}</dd>`)}</dl>`
+    ? html`<dl class="hy-visually-hidden">${fields.map((f) => html`<dt>${f.label}</dt><dd>${fieldText(f)}</dd>`)}</dl>`
     : nothing;
 }
 

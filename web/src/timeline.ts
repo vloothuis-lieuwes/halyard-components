@@ -9,7 +9,7 @@ import { claimedActions, isPeriodForm, isPeriodStep } from "./claims";
 import { tabbedBody } from "./tabs-view";
 import { drawBlock } from "./draw";
 import { decorations, decorClasses } from "./decor";
-import { colorClass } from "./format";
+import { colorClass, fieldText } from "./format";
 import { icon, lensFrame, markupHead } from "./ui";
 import { gestureOf, viewOf, type ViewContext } from "./view";
 import { actionDrag, blockPeriod, blockProps, CHECK_OK, checkLens, decodeTimelineV1, markupPeriod, markupProps, parseTime, T, type DragMode, type Period } from "./vocab";
@@ -246,7 +246,7 @@ export class HycTimeline extends LitElement {
       const acts = dragActions(view, b.id);
       const s = this.shown(r);
       const left = x(ms(s.start));
-      const tip = [nameOf(b), `${s.start} – ${s.end}`, ...p.fields.filter((f) => f.value).map((f) => `${f.label}: ${f.value}`)].join("\n");
+      const tip = [nameOf(b), `${s.start} – ${s.end}`, ...p.fields.filter((f) => f.value).map((f) => `${f.label}: ${fieldText(f)}`)].join("\n");
       const cls = [
         "hy-tl-bar",
         `hy-tone--${p.tone}`,
