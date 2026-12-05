@@ -35,7 +35,7 @@ struct MenuLens: View {
         let top = blocks(item.root)
         let sections = item.root.children.filter { $0.markup != nil }
         let entries: [(id: ID, prefix: String)] = allBlocks(item.root).compactMap { b in
-            guard TypeName.canonical(b.type) == "menuitem@1" else { return nil }
+            guard b.type == "halyard-components.menuitem@1" else { return nil }
             let nav = item.primaryAction(b.id).flatMap { item.path(of: $0, subject: b.id) }
             return (b.id, currentPrefix(Components.MenuitemV1.decode(b.props), navigation: nav))
         }

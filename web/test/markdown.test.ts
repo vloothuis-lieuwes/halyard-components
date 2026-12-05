@@ -130,7 +130,7 @@ describe("markdown rules on a page", () => {
     const confirm = stubConfirm(false);
     const win = vi.spyOn(window, "open").mockImplementation(() => null);
     const page = fixturePage("item.json");
-    page.blocks.push({ id: "md", type: "text@1", label: "Notes", props: { text: "x", markdown: "[a](/e/1) [b](https://x.test/y) ![p](/f/p.png) ![q](https://t.test/q.png) [c](rel/path)" } });
+    page.blocks.push({ id: "md", type: "halyard-components.text@1", label: "Notes", props: { text: "x", markdown: "[a](/e/1) [b](https://x.test/y) ![p](/f/p.png) ![q](https://t.test/q.png) [c](rel/path)" } });
     const server = new FakeServer();
     server.pages["/e/1"] = { halyard: "2.0", path: "/e/1", title: "E1", position: "p1", blocks: [] };
     const { app } = await mount(page, server, {

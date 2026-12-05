@@ -1,4 +1,4 @@
-import { canonical, type Block } from "@sourcehaven/halyard";
+import { type Block } from "@sourcehaven/halyard";
 import type { View } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing } from "lit";
 import { decorations } from "./decor";
@@ -16,7 +16,7 @@ const CARDS: ReadonlySet<string> = new Set([T.entry, T.card, T.bar, T.row, T.hea
  * menu on a board.
  */
 export function drawBlock(view: ViewContext, b: Block, opts?: CardOptions): View {
-  if (opts && CARDS.has(canonical(b.type))) {
+  if (opts && CARDS.has(b.type)) {
     const card = blockProps(b).known ? blockCard(view, b, opts) : unsupportedBlock(view, b);
     return decorBox(decorations("block", b.type, b.decor), card);
   }

@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "space",
-        "type": "switch@1",
+        "type": "halyard-components.switch@1",
         "label": "Space",
         "props": {
           "options": [

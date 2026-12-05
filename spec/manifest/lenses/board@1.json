@@ -1,11 +1,11 @@
 {
   "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
   "blocks": [
-    "card@1"
+    "halyard-components.card@1"
   ],
   "markup": [
-    "lane@1",
-    "group@1"
+    "halyard-components.lane@1",
+    "halyard-components.group@1"
   ],
   "props": {
     "layout": {

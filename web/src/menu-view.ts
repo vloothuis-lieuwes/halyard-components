@@ -1,4 +1,4 @@
-import { canonical, nameOf, validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { nameOf, validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -15,7 +15,7 @@ import { CHECK_OK, checkLens, decodeMenuitemV1, decodeMenuV1, decodeSwitchV1, T,
 export const MAX_OPTIONS = 50;
 
 /**
- * Registers the `menu@1` lens and its blocks: `menuitem@1` and `switch@1`
+ * Registers the `halyard-components.menu@1` lens and its blocks: `halyard-components.menuitem@1` and `halyard-components.switch@1`
  * (vocabulary 11.1). The lens claims every page action: it draws them in
  * its own "+" menu.
  */
@@ -47,8 +47,8 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
   const page = view.page;
   const roots = root.children;
   const lead = roots.filter((n) => n.block);
-  const switcher = lead.filter((n) => canonical(n.block!.type) === T.switch);
-  const others = lead.filter((n) => canonical(n.block!.type) !== T.switch);
+  const switcher = lead.filter((n) => n.block!.type === T.switch);
+  const others = lead.filter((n) => n.block!.type !== T.switch);
   const all = roots.filter((n) => n.markup);
   const last = all[all.length - 1];
   const footer = all.length > 1 && last && !last.markup!.label ? last : null;
@@ -130,7 +130,7 @@ function plainClick(e: MouseEvent): boolean {
 }
 
 /**
- * A `menuitem@1`: a sidebar entry with icon, label and badge. It is a real
+ * A `halyard-components.menuitem@1`: a sidebar entry with icon, label and badge. It is a real
  * link to its first navigation action, so cmd-click opens a new tab, or a
  * browser link for an external `href` (vocabulary 15). The entry whose
  * prefix best matches the current screen is active. Its other actions sit
@@ -197,7 +197,7 @@ interface SwitchOption {
 }
 
 /**
- * A `switch@1`: a picker of places, such as spaces (vocabulary 11.1). It
+ * A `halyard-components.switch@1`: a picker of places, such as spaces (vocabulary 11.1). It
  * shows the selected option, or the block's label. Choosing another opens
  * its path as a new stack bottom; the app asks first when a form has
  * unsaved edits. Only the first 50 options count, and options with a bad

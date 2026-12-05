@@ -1,4 +1,4 @@
-import { canonical, isQueryForm, type Action, type Input, type Page } from "@sourcehaven/halyard";
+import { isQueryForm, type Action, type Input, type Page } from "@sourcehaven/halyard";
 import { pathOnly } from "./paths";
 import { T } from "./vocab";
 
@@ -32,7 +32,7 @@ export function isQuickAdd(a: Action): boolean {
  */
 export function claimedActions(lens: string, page: Page): Set<string> {
   const acts = (page.actions ?? []).filter((a) => a.scope.level === "page");
-  switch (canonical(lens)) {
+  switch (lens) {
     case T.calendar:
       return new Set(acts.filter((a) => isPeriodForm(a) || isSamePageNav(a, page)).map((a) => a.id));
     case T.thread: {

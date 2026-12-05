@@ -1,4 +1,4 @@
-import { canonical, type Action, type Page, type Resolver } from "@sourcehaven/halyard";
+import { type Action, type Page, type Resolver } from "@sourcehaven/halyard";
 import { pathOnly } from "./paths";
 import { firstNavigation } from "./view";
 import { decodeMenuitemV1, T } from "./vocab";
@@ -13,7 +13,7 @@ function matches(path: string, prefix: string): boolean {
 }
 
 /**
- * Returns the id of the current `menuitem@1` of a menu page for the top
+ * Returns the id of the current `halyard-components.menuitem@1` of a menu page for the top
  * screen's path: the entry whose `current` prefix (or the path of its
  * navigation action) matches, the longest prefix first, then the first
  * entry (vocabulary 11.1). "" when none matches.
@@ -23,7 +23,7 @@ export function currentEntry(page: Page, r: Resolver, screen: string): string {
   let best = "";
   let len = -1;
   for (const b of page.blocks) {
-    if (canonical(b.type) !== T.menuitem) continue;
+    if (b.type !== T.menuitem) continue;
     let prefix = decodeMenuitemV1(b.props).value.current;
     if (!prefix) {
       const a = entryAction(r, b.id);

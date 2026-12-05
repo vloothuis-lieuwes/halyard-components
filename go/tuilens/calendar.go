@@ -6,7 +6,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -66,7 +65,7 @@ func (c *calendar) SetPage(p *tui.LensPage) {
 	c.events, c.byDay = nil, map[time.Time][]int{}
 	for i := range p.Page.Blocks {
 		b := &p.Page.Blocks[i]
-		if !manifest.SameType(b.Type, vocab.TypeBarV1) {
+		if !(b.Type == vocab.TypeBarV1) {
 			continue
 		}
 		bp, _, _ := vocab.DecodeBarV1(b.Props)

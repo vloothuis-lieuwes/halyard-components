@@ -8,7 +8,7 @@
   },
   "fallback": [
     {
-      "to": "section@1",
+      "to": "halyard.section@1",
       "doc": "A section without a label: layout markup, so the children show in block order."
     }
   ]

@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "who",
-        "type": "avatars@1",
+        "type": "halyard-components.avatars@1",
         "label": "Here",
         "props": {
           "people": [

@@ -7,7 +7,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -64,7 +63,7 @@ func (t *timeline) rows() []item {
 		t.names[t.page().Blocks[i].ID] = t.page().Blocks[i].Name()
 	}
 	for _, l := range t.page().Links {
-		if manifest.SameType(l.Kind, vocab.TypeDependsV1) {
+		if l.Kind == vocab.TypeDependsV1 {
 			t.deps[l.To] = append(t.deps[l.To], l.From)
 		}
 	}
@@ -96,7 +95,7 @@ func (t *timeline) rows() []item {
 			blk := c.Block
 			var span *vocab.Span
 			tone, key, color := "", "", ""
-			if manifest.SameType(blk.Type, vocab.TypeBarV1) {
+			if blk.Type == vocab.TypeBarV1 {
 				p, _, _ := vocab.DecodeBarV1(blk.Props)
 				span, tone, key, color = &p.Span, p.Tone, p.Key, p.Color
 				if f, to, ok := spanDays(span); ok {

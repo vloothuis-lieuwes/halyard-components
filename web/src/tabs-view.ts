@@ -25,7 +25,7 @@ export function openTab(tabs: TreeNode[], chosen: string): TreeNode | null {
 }
 
 /**
- * A tab bar of sibling `tab@1` markup (vocabulary 11.5): label and count
+ * A tab bar of sibling `halyard-components.tab@1` markup (vocabulary 11.5): label and count
  * per tab, one open at a time, the open tab's actions above its panel.
  * panel(node, open) draws a tab's content; closed panels stay in the
  * document but hidden. Choosing a closed tab runs its navigation action,

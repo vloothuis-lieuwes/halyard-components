@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "f",
-        "type": "flow@1",
+        "type": "halyard-components.flow@1",
         "label": "Flow",
         "props": {
           "edges": [

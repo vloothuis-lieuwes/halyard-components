@@ -14,7 +14,7 @@
   },
   "fallback": [
     {
-      "to": "section@1",
+      "to": "halyard.section@1",
       "doc": "A section with the same label."
     }
   ]

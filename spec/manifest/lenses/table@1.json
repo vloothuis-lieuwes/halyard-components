@@ -18,9 +18,9 @@
     }
   },
   "blocks": [
-    "row@1"
+    "halyard-components.row@1"
   ],
   "markup": [
-    "group@1"
+    "halyard-components.group@1"
   ]
 }

@@ -33,7 +33,7 @@ type BlockProps struct {
 
 // DecodeBlock decodes the props of b against its type.
 func DecodeBlock(b *halyard.Block) BlockProps {
-	out := BlockProps{Type: manifest.Canonical(b.Type), Tone: ToneNeutral}
+	out := BlockProps{Type: b.Type, Tone: ToneNeutral}
 	props := map[string]any(b.Props)
 	switch out.Type {
 	case TypeEntry:
@@ -82,7 +82,7 @@ type MarkupProps struct {
 
 // DecodeMarkup decodes the props of m against its kind.
 func DecodeMarkup(m *halyard.Markup) MarkupProps {
-	out := MarkupProps{Type: manifest.Canonical(m.Kind), Tone: ToneNeutral, Count: -1}
+	out := MarkupProps{Type: m.Kind, Tone: ToneNeutral, Count: -1}
 	props := map[string]any(m.Props)
 	switch out.Type {
 	case TypeSection:

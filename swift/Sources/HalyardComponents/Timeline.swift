@@ -118,7 +118,7 @@ struct TimelineLens: View {
     }
 
     private var dependsLinks: [Halyard.Link] {
-        (item.page.links ?? []).filter { TypeName.canonical($0.kind) == "depends@1" }
+        (item.page.links ?? []).filter { $0.kind == "halyard-components.depends@1" }
     }
 
     @ViewBuilder

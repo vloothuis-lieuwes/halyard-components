@@ -14,7 +14,7 @@ function pointer(el: Element, type: string, clientX: number): void {
   el.dispatchEvent(new PointerEvent(type, { clientX, pointerId: 1, bubbles: true, cancelable: true, button: 0 }));
 }
 
-describe("timeline@1", () => {
+describe("halyard-components.timeline@1", () => {
   it("draws bars, group summaries and dependency arrows", async () => {
     const { app } = await mount(fixturePage("timeline.json"), undefined, setup);
     expect(app.querySelector(".hy-lens--timeline .hy-timeline")).not.toBeNull();
@@ -27,14 +27,14 @@ describe("timeline@1", () => {
 
   it("colours the row label with a decoration", async () => {
     const page = fixturePage("timeline.json");
-    page.blocks[0] = { ...page.blocks[0]!, decor: [{ name: "shade@1", props: { tone: "waiting" } }] };
+    page.blocks[0] = { ...page.blocks[0]!, decor: [{ name: "halyard-components.shade@1", props: { tone: "waiting" } }] };
     const { app } = await mount(page, undefined, setup);
     expect(app.querySelector(".hy-tl-label.hy-shade--waiting")).not.toBeNull();
   });
 
   it("paints a bar with its palette colour", async () => {
     const page = fixturePage("timeline.json");
-    const bar = page.blocks.find((b) => b.type === "bar@1")!;
+    const bar = page.blocks.find((b) => b.type === "halyard-components.bar@1")!;
     bar.props = { ...(bar.props as object), color: "violet" };
     const { app } = await mount(page, undefined, setup);
     expect(app.querySelector(`.hy-tl-bar[data-hy-bar="${bar.id}"]`)!.classList).toContain("hy-color--purple");
@@ -86,7 +86,7 @@ describe("timeline@1", () => {
     page.actions!.push({
       id: "resize",
       label: "Resize",
-      scope: { level: "gesture", gesture: "drag", target: { type: "bar@1" } },
+      scope: { level: "gesture", gesture: "drag", target: { type: "halyard-components.bar@1" } },
       touches: ["end"],
       kind: "submit",
       form: [{ name: "start", label: "Start", type: "date" }, { name: "end", label: "End", type: "date" }],

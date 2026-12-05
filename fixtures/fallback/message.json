@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "m1",
-        "type": "message@1",
+        "type": "halyard-components.message@1",
         "label": "Comment",
         "props": {
           "at": "2026-01-05T10:00:00Z",

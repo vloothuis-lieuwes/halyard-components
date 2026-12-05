@@ -20,7 +20,7 @@ func (m *Model) viewItem() ([]string, int) {
 			focus = len(lines)
 		}
 		switch {
-		case c.Block != nil && manifest.SameType(c.Block.Type, vocab.TypeHeaderV1):
+		case c.Block != nil && c.Block.Type == vocab.TypeHeaderV1:
 			lines = append(lines, m.headerLines(c.Block)...)
 		case c.Block != nil:
 			lines = append(lines, m.itemBlockLines(c.Block, "")...)
@@ -66,7 +66,7 @@ func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) 
 	id := nodeID(n)
 	title := markupLabel(n.Markup)
 	var head string
-	if manifest.SameType(n.Markup.Kind, vocab.TypePartV1) {
+	if n.Markup.Kind == vocab.TypePartV1 {
 		head = ind + "── " + title + countText(n.Markup, -1)
 	} else {
 		head = ind + "━━ " + strings.ToUpper(title) + " " + strings.Repeat("━", max(m.width-ansi.StringWidth(ind+title)-5, 0))
@@ -89,7 +89,7 @@ func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) 
 		}
 		lines = append(lines, m.itemBlockLines(c.Block, ind+"  ")...)
 	}
-	if !manifest.SameType(n.Markup.Kind, vocab.TypePartV1) {
+	if !(n.Markup.Kind == vocab.TypePartV1) {
 		lines = append(lines, "")
 	}
 	return lines
@@ -97,7 +97,7 @@ func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) 
 
 func (m *Model) itemBlockLines(b *halyard.Block, ind string) []string {
 	sel := b.ID == m.focus
-	if manifest.SameType(b.Type, vocab.TypeTextV1) {
+	if b.Type == vocab.TypeTextV1 {
 		out := []string{}
 		if t := blockLabel(b); t != "" {
 			out = append(out, highlight(ind+stBold.Render(t), sel, m.width))

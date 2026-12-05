@@ -10,35 +10,35 @@
     "blocks": [
       {
         "id": "a",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "A"
       },
       {
         "id": "b",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "B"
       },
       {
         "id": "c",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "C"
       },
       {
         "id": "d",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "D"
       }
     ],
     "markup": [
       {
         "id": "split",
-        "kind": "split@1",
+        "kind": "halyard-components.split@1",
         "start": "a",
         "end": "d"
       },
       {
         "id": "main",
-        "kind": "stack@1",
+        "kind": "halyard-components.stack@1",
         "parent": "split",
         "start": "a",
         "end": "b",
@@ -50,7 +50,7 @@
         },
         "decor": [
           {
-            "name": "weight@1",
+            "name": "halyard-components.weight@1",
             "props": {
               "grow": 2
             }
@@ -59,7 +59,7 @@
       },
       {
         "id": "grid",
-        "kind": "grid@1",
+        "kind": "halyard-components.grid@1",
         "parent": "split",
         "start": "c",
         "end": "d",

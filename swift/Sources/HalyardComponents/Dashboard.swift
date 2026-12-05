@@ -30,7 +30,7 @@ struct DashboardLens: View {
     @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
-        let tiles = item.root.children.filter { isKind($0.markup, "tile@1") }
+        let tiles = item.root.children.filter { isKind($0.markup, "halyard-components.tile@1") }
         let columns = size == .compact ? 1 : min(max(item.props.columns, 1), 4)
         let widths = tiles.map { Components.TileV1.decode($0.markup?.props)?.width ?? 1 }
         ScrollView {
@@ -56,10 +56,10 @@ struct DashboardLens: View {
     private func rowHeight(_ tiles: [TreeNode]) -> CGFloat {
         tiles.map { t in
             48 + blocks(t).reduce(CGFloat(0)) { h, b in
-                switch TypeName.canonical(b.type) {
-                case "metric@1": h + 70
-                case "chart@1": h + 220
-                case "flow@1": h + 260
+                switch b.type {
+                case "halyard-components.metric@1": h + 70
+                case "halyard-components.chart@1": h + 220
+                case "halyard-components.flow@1": h + 260
                 default: h + 44
                 }
             }
@@ -84,7 +84,7 @@ struct TileView: View {
                 if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
             }
             ForEach(blocks(node)) { b in
-                if TypeName.canonical(b.type) == "row@1" || TypeName.canonical(b.type) == "entry@1" {
+                if b.type == "halyard-components.row@1" || b.type == "halyard.entry@1" {
                     item.view(for: b)
                 } else {
                     item.content(for: b)

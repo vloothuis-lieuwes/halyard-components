@@ -15,7 +15,7 @@ function drag(el: Element, type: string, clientY = 0): void {
   el.dispatchEvent(e);
 }
 
-describe("calendar@1", () => {
+describe("halyard-components.calendar@1", () => {
   it("draws events on their days and claims the period controls", async () => {
     const { app } = await mount(fixturePage("calendar.json"), undefined, setup);
     expect(app.querySelector(".hy-lens--calendar .hy-calendar")!.getAttribute("data-view")).toBe("month");
@@ -72,7 +72,7 @@ describe("calendar@1", () => {
   it("shows three events a day and opens the rest with +N more", async () => {
     const page = fixturePage("calendar.json");
     for (let i = 0; i < 3; i++) {
-      page.blocks.push({ id: `X-${i}`, type: "bar@1", label: `Extra ${i}`, props: { span: { start: "2026-12-10", end: "2026-12-10" } } });
+      page.blocks.push({ id: `X-${i}`, type: "halyard-components.bar@1", label: `Extra ${i}`, props: { span: { start: "2026-12-10", end: "2026-12-10" } } });
     }
     const { app } = await mount(page, undefined, setup);
     const cell = (): Element => app.querySelector('[data-day="2026-12-10"]')!;

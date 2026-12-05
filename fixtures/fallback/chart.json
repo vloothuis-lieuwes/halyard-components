@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "c",
-        "type": "chart@1",
+        "type": "halyard-components.chart@1",
         "label": "Throughput",
         "props": {
           "fields": [

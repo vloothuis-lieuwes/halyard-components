@@ -19,7 +19,7 @@
   },
   "fallback": [
     {
-      "to": "entry@1",
+      "to": "halyard.entry@1",
       "props": {
         "fields": {
           "from": "/props/fields"

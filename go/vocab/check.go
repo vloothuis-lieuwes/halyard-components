@@ -42,7 +42,7 @@ func rootTabs(root *halyard.Node) []*halyard.Node {
 
 // isLens reports whether name is a lens this vocabulary defines.
 func isLens(name string) bool {
-	switch manifest.Canonical(name) {
+	switch name {
 	case TypeBoardV1, TypeTimelineV1, TypeItemV1, TypeTableV1, TypeMenuV1, TypeCalendarV1, TypeDashboardV1, TypeThreadV1:
 		return true
 	}
@@ -69,7 +69,7 @@ func checkTabs(p *halyard.Page, tabs []*halyard.Node) (bool, string) {
 
 func checkShape(p *halyard.Page, root *halyard.Node) (bool, string) {
 	var problem string
-	switch manifest.Canonical(p.Lens) {
+	switch p.Lens {
 	case TypeBoardV1:
 		problem = checkBoard(root)
 	case TypeTimelineV1:
@@ -114,7 +114,7 @@ func checkBoard(root *halyard.Node) string {
 }
 
 func isKind(n *halyard.Node, kind string) bool {
-	return n.Markup != nil && manifest.SameType(n.Markup.Kind, kind)
+	return n.Markup != nil && n.Markup.Kind == kind
 }
 
 func laneOK(n *halyard.Node) bool {
@@ -129,10 +129,10 @@ func laneOK(n *halyard.Node) bool {
 func checkTimeline(p *halyard.Page) string {
 	for i := range p.Blocks {
 		b := &p.Blocks[i]
-		if manifest.SameType(b.Type, TypeEntry) {
+		if b.Type == TypeEntry {
 			continue
 		}
-		if !manifest.SameType(b.Type, TypeBarV1) {
+		if !(b.Type == TypeBarV1) {
 			return TimelineShape
 		}
 		if _, ok := BlockPeriod(b); !ok {
@@ -146,7 +146,7 @@ func checkItem(p *halyard.Page) string {
 	if p.Subject == "" || len(p.Blocks) == 0 {
 		return ItemShape
 	}
-	if t := p.Blocks[0].Type; !manifest.SameType(t, TypeHeaderV1) && !manifest.SameType(t, TypeEntry) {
+	if t := p.Blocks[0].Type; !(t == TypeHeaderV1) && !(t == TypeEntry) {
 		return ItemShape
 	}
 	return ""
@@ -157,7 +157,7 @@ func checkTable(p *halyard.Page) string {
 		return TableShape
 	}
 	for _, b := range p.Blocks {
-		if !manifest.SameType(b.Type, TypeRowV1) && !manifest.SameType(b.Type, TypeEntry) {
+		if !(b.Type == TypeRowV1) && !(b.Type == TypeEntry) {
 			return TableShape
 		}
 	}
@@ -170,7 +170,7 @@ func isBlock(n *halyard.Node, types ...string) bool {
 		return false
 	}
 	for _, t := range types {
-		if manifest.SameType(n.Block.Type, t) {
+		if n.Block.Type == t {
 			return true
 		}
 	}
@@ -257,7 +257,7 @@ func Lens(name string) bool {
 // reports it (nil renders means every lens) and CheckLens passes. code is
 // the CheckLens problem, if any.
 func EffectiveLens(p *halyard.Page, renders func(name string) bool) (lens, code string) {
-	lens = manifest.Canonical(p.Lens)
+	lens = p.Lens
 	if p.Lens == "" || !Lens(lens) || renders != nil && !renders(lens) {
 		return "", ""
 	}

@@ -13,7 +13,7 @@ import { viewOf, type ViewContext } from "./view";
 import { CHECK_OK, checkLens, decodeMessageV1, decodeThreadV1, T, type MessageV1 } from "./vocab";
 
 /**
- * Registers the `thread@1` lens and the `message@1` block (vocabulary
+ * Registers the `halyard-components.thread@1` lens and the `halyard-components.message@1` block (vocabulary
  * 11.4). The lens claims its composer: a main page action with one
  * longtext input.
  */
@@ -59,7 +59,7 @@ const CLOSE_MENU = {
   capture: true,
 };
 
-/** A `message@1`: author, time, the Markdown (or text), an edited mark and reaction chips. Its actions are in a message menu. */
+/** A `halyard-components.message@1`: author, time, the Markdown (or text), an edited mark and reaction chips. Its actions are in a message menu. */
 function message(view: ViewContext, block: Block, p: MessageV1): TemplateResult {
   const actions = view.resolver.blockActions(block.id);
   const author = p.author || block.label || "";

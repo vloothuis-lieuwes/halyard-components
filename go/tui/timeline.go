@@ -6,7 +6,6 @@ import (
 	"time"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -89,7 +88,7 @@ func (m *Model) viewTimeline() ([]string, int) {
 	}
 	waits := map[string]bool{}
 	for _, l := range m.view.Links {
-		if manifest.SameType(l.Kind, vocab.TypeDependsV1) {
+		if l.Kind == vocab.TypeDependsV1 {
 			waits[l.To] = true
 		}
 	}

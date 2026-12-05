@@ -2,20 +2,20 @@ import Foundation
 import Halyard
 
 private let lenses: Set<String> = [
-    "board@1", "timeline@1", "item@1", "table@1", "menu@1", "calendar@1", "dashboard@1", "thread@1",
+    "halyard-components.board@1", "halyard-components.timeline@1", "halyard-components.item@1", "halyard-components.table@1", "halyard-components.menu@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.thread@1",
 ]
 
-private func kind(_ n: TreeNode, _ name: String) -> Bool { n.markup.map { TypeName.canonical($0.kind) == name } ?? false }
-private func type(_ b: Block, _ names: String...) -> Bool { names.contains(TypeName.canonical(b.type)) }
-private func isBlock(_ n: TreeNode, _ names: [String]) -> Bool { n.block.map { names.contains(TypeName.canonical($0.type)) } ?? false }
+private func kind(_ n: TreeNode, _ name: String) -> Bool { n.markup.map { $0.kind == name } ?? false }
+private func type(_ b: Block, _ names: String...) -> Bool { names.contains(b.type) }
+private func isBlock(_ n: TreeNode, _ names: [String]) -> Bool { n.block.map { names.contains($0.type) } ?? false }
 private func holds(_ n: TreeNode, _ names: [String]) -> Bool { n.children.allSatisfy { isBlock($0, names) } }
 
 /// The lens shape check (vocabulary section 6): nil when the page has the
 /// shape of lens, else the problem code. A page whose root children are all
 /// tab@1 markup passes when each tab's children have the shape.
 func checkLens(_ page: Page, _ root: TreeNode, _ lens: String) -> String? {
-    let lens = TypeName.canonical(lens)
-    if lenses.contains(lens), !root.children.isEmpty, root.children.allSatisfy({ kind($0, "tab@1") }) {
+    let lens = lens
+    if lenses.contains(lens), !root.children.isEmpty, root.children.allSatisfy({ kind($0, "halyard-components.tab@1") }) {
         for t in root.children {
             var sub = page
             let flat = flatten(TreeNode(children: t.children))
@@ -31,51 +31,51 @@ func checkLens(_ page: Page, _ root: TreeNode, _ lens: String) -> String? {
 
 private func checkShape(_ p: Page, _ root: TreeNode, _ lens: String) -> String? {
     switch lens {
-    case "board@1":
+    case "halyard-components.board@1":
         for c in root.children {
-            if kind(c, "lane@1") {
+            if kind(c, "halyard-components.lane@1") {
                 if c.children.contains(where: { $0.markup != nil }) { return "board_shape" }
-            } else if kind(c, "group@1") {
-                for l in c.children where !kind(l, "lane@1") || l.children.contains(where: { $0.markup != nil }) {
+            } else if kind(c, "halyard-components.group@1") {
+                for l in c.children where !kind(l, "halyard-components.lane@1") || l.children.contains(where: { $0.markup != nil }) {
                     return "board_shape"
                 }
             } else {
                 return "board_shape"
             }
         }
-    case "timeline@1":
+    case "halyard-components.timeline@1":
         if !barsOK(p) { return "timeline_shape" }
-    case "item@1":
-        guard !(p.subject ?? "").isEmpty, let first = p.blocks.first, type(first, "header@1", "entry@1") else { return "item_shape" }
-    case "table@1":
+    case "halyard-components.item@1":
+        guard !(p.subject ?? "").isEmpty, let first = p.blocks.first, type(first, "halyard-components.header@1", "halyard.entry@1") else { return "item_shape" }
+    case "halyard-components.table@1":
         let columns = p.props?["columns"]?.arrayValue ?? []
-        if columns.isEmpty || !p.blocks.allSatisfy({ type($0, "row@1", "entry@1") }) { return "table_shape" }
-    case "menu@1":
+        if columns.isEmpty || !p.blocks.allSatisfy({ type($0, "halyard-components.row@1", "halyard.entry@1") }) { return "table_shape" }
+    case "halyard-components.menu@1":
         var sections = false
         for c in root.children {
-            if isBlock(c, ["switch@1", "avatars@1"]) {
+            if isBlock(c, ["halyard-components.switch@1", "halyard-components.avatars@1"]) {
                 if sections { return "menu_shape" }
-            } else if kind(c, "part@1") || kind(c, "section@1") {
+            } else if kind(c, "halyard-components.part@1") || kind(c, "halyard.section@1") {
                 sections = true
-                if !holds(c, ["menuitem@1", "entry@1"]) { return "menu_shape" }
+                if !holds(c, ["halyard-components.menuitem@1", "halyard.entry@1"]) { return "menu_shape" }
             } else {
                 return "menu_shape"
             }
         }
-    case "calendar@1":
+    case "halyard-components.calendar@1":
         if !(p.markup ?? []).isEmpty { return "calendar_shape" }
         if let anchor = p.props?["anchor"]?.stringValue, !anchor.isEmpty, parseInstant(anchor)?.allDay != true {
             return "calendar_shape"
         }
         if !barsOK(p) { return "calendar_shape" }
-    case "dashboard@1":
-        for c in root.children where !kind(c, "tile@1") || !holds(c, ["metric@1", "chart@1", "row@1", "entry@1"]) {
+    case "halyard-components.dashboard@1":
+        for c in root.children where !kind(c, "halyard-components.tile@1") || !holds(c, ["halyard-components.metric@1", "halyard-components.chart@1", "halyard-components.row@1", "halyard.entry@1"]) {
             return "dashboard_shape"
         }
-    case "thread@1":
+    case "halyard-components.thread@1":
         for c in root.children {
-            if isBlock(c, ["message@1", "entry@1"]) { continue }
-            if (kind(c, "group@1") || kind(c, "section@1")) && holds(c, ["message@1", "entry@1"]) { continue }
+            if isBlock(c, ["halyard-components.message@1", "halyard.entry@1"]) { continue }
+            if (kind(c, "halyard-components.group@1") || kind(c, "halyard.section@1")) && holds(c, ["halyard-components.message@1", "halyard.entry@1"]) { continue }
             return "thread_shape"
         }
     default: break
@@ -86,8 +86,8 @@ private func checkShape(_ p: Page, _ root: TreeNode, _ lens: String) -> String? 
 /// Every block is an entry@1 or a bar@1 with a valid span.
 private func barsOK(_ p: Page) -> Bool {
     p.blocks.allSatisfy { b in
-        if type(b, "entry@1") { return true }
-        guard type(b, "bar@1"), let span = b.props?["span"]?.objectValue else { return false }
+        if type(b, "halyard.entry@1") { return true }
+        guard type(b, "halyard-components.bar@1"), let span = b.props?["span"]?.objectValue else { return false }
         return validSpan(Components.Span(span))
     }
 }

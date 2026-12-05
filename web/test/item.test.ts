@@ -13,7 +13,7 @@ const show = (page: Page, files?: FileTransport) =>
   mount(page, new FakeServer(), { ...(files ? { files } : {}), setup: (app) => registerItem(app.renderers) });
 const text = (el: Element | null | undefined): string => el?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 
-describe("item@1", () => {
+describe("halyard-components.item@1", () => {
   it("draws the header, sections and parts", async () => {
     const { app } = await show(fixturePage("item.json"));
     expect(app.querySelector(".hy-lens--item .hy-item")).not.toBeNull();
@@ -29,7 +29,7 @@ describe("item@1", () => {
 
   it("wraps the header block in its surface", async () => {
     const { app } = await show(fixturePage("item.json"));
-    const box = app.querySelector('.hy-decor-box[data-hy-decor="surface@1"]')!;
+    const box = app.querySelector('.hy-decor-box[data-hy-decor="halyard-components.surface@1"]')!;
     expect(box.classList).toContain("hy-surface--card");
     expect(box.querySelector('.hy-item-header[data-hy-block="header"]')).not.toBeNull();
   });
