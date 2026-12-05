@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fafafa; --fg: #1d1d1f; --dim: #6e6e73; --line: #d2d2d7; --card: #fff; --accent: #0a66d8; --warn: #c9184a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161617; --fg: #f5f5f7; --dim: #a1a1a6; --line: #38383b; --card: #1f1f21; --accent: #4c9bff; --warn: #ff5c8a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+  header h1 { font-size: 17px; margin: 0; }
+  header .meta { color: var(--dim); }
+  header label { user-select: none; cursor: pointer; }
+  .layout { display: grid; grid-template-columns: 230px 1fr; }
+  nav { position: sticky; top: 52px; align-self: start; max-height: calc(100vh - 52px); overflow: auto; padding: 16px 12px 40px 24px; font-size: 13px; }
+  nav h4 { margin: 14px 0 4px; color: var(--dim); font-weight: 600; }
+  nav a { display: block; color: var(--fg); text-decoration: none; padding: 1px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  nav a.changed::after { content: " ●"; color: var(--warn); }
+  main { padding: 8px 24px 80px; min-width: 0; }
+  main > h2 { margin: 28px 0 0; font-size: 20px; }
+  section.story { border-bottom: 1px solid var(--line); padding: 18px 0; scroll-margin-top: 60px; }
+  section.story h3 { margin: 0 0 2px; font-size: 15px; }
+  section.story .sub { color: var(--dim); font-size: 12px; margin-bottom: 10px; }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .shots { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; flex: 1 1 420px; max-width: 760px; }
+  figure.tall { flex: 0 1 220px; }
+  figure.changed, figure.new { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+  figcaption { font-size: 12px; color: var(--dim); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+  figcaption .badge { color: var(--warn); font-weight: 600; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 4px; }
+  details { margin-top: 6px; font-size: 12px; }
+  details summary { cursor: pointer; color: var(--accent); }
+  details img { margin-top: 6px; }
+  .note { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 14px 0; }
+  {{range $.Clients}}body.hide-{{.}} figure.{{.}} { display: none; }{{end}}
+  body.only-changed section.story:not(.changed) { display: none; }
+  @media (max-width: 800px) { .layout { display: block; } nav { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{.Title}}</h1>
+  <span class="meta">{{.Total}} shots · built {{.Built}}{{if .Baseline}} · <b>{{.Changed}}</b> changed against main{{end}}</span>
+  <span>
+    <label><input type="checkbox" checked data-client="web"> Web</label>
+    <label><input type="checkbox" checked data-client="macos"> macOS</label>
+    <label><input type="checkbox" checked data-client="ios"> iOS</label>
+    <label><input type="checkbox" checked data-client="tui"> Terminal</label>
+  </span>
+  {{if .Baseline}}<label><input type="checkbox" id="only-changed"{{if .Changed}} checked{{end}}> Changed only</label>{{end}}
+</header>
+<div class="layout">
+<nav>
+  {{range .Groups}}<h4>{{.Name}}</h4>
+  {{range .Stories}}<a href="#{{.Name}}"{{if .Changed}} class="changed"{{end}}>{{.Title}}</a>
+  {{end}}{{end}}
+</nav>
+<main>
+  {{if .EnvChange}}<p class="note">The toolchain changed for {{range $i, $c := .EnvChange}}{{if $i}}, {{end}}{{$c}}{{end}} since the baseline. Some changes may come from it.</p>{{end}}
+  {{if .Missing}}<p class="note">Missing shots: {{range $i, $m := .Missing}}{{if $i}}, {{end}}<code>{{$m}}</code>{{end}}</p>{{end}}
+  {{range .Groups}}
+  <h2>{{.Name}}</h2>
+  {{range .Stories}}
+  <section class="story{{if .Changed}} changed{{end}}" id="{{.Name}}">
+    <h3>{{.Title}}</h3>
+    <div class="sub"><code>{{.Name}}</code> · <code>{{.Path}}</code>{{if ne .Check "ok"}} · lens check: <code>{{.Check}}</code>, drawn as the outline{{end}}</div>
+    <div class="shots">
+      {{range .Shots}}
+      <figure class="{{.Client}}{{if .Tall}} tall{{end}}{{if .State}} {{.State}}{{end}}">
+        <figcaption><span>{{.Label}}</span>{{if .State}}<span class="badge">{{.State}}{{if .Pixels}} · {{.Pixels}} px{{end}}</span>{{end}}</figcaption>
+        <a href="{{.Src}}"><img src="{{.Src}}" alt="{{.Label}}" loading="lazy"></a>
+        {{if .Base}}<details><summary>Before (main)</summary><a href="{{.Base}}"><img src="{{.Base}}" alt="before" loading="lazy"></a></details>{{end}}
+        {{if .Diff}}<details><summary>Changed pixels</summary><a href="{{.Diff}}"><img src="{{.Diff}}" alt="diff" loading="lazy"></a></details>{{end}}
+      </figure>
+      {{end}}
+    </div>
+  </section>
+  {{end}}{{end}}
+</main>
+</div>
+<script>
+  for (const box of document.querySelectorAll("input[data-client]")) {
+    box.addEventListener("change", () => document.body.classList.toggle("hide-" + box.dataset.client, !box.checked));
+  }
+  const only = document.getElementById("only-changed");
+  if (only) {
+    const set = () => document.body.classList.toggle("only-changed", only.checked);
+    only.addEventListener("change", set);
+    set();
+  }
+</script>
+</body>
+</html>

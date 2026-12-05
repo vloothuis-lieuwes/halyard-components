@@ -1,0 +1,36 @@
+board: a wall layout with lane│ Board
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ Doing (2)                                  │▸ ✓ Done (31)
+                              │ 11 points                                  │96 points
+ WORK                         │ ───────────────────────────────────────────│───────────────────────────────────────────
+  ▣ Inbox                    3│ ▲ TKT-12 bug                               │  collapsed
+  ★ Next action               │  Fix login                                 │
+  # Bugs                     5│  3                                         │
+▎ ▥ Board                     │ ◆ TKT-3                                    │
+  ═ Gantt                     │  Auth service                              │
+  ▦ Calendar                  │  8                                         │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

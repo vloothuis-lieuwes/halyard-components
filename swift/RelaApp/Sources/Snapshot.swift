@@ -2,25 +2,90 @@
 import AppKit
 
 /// Debug builds only: with `HALYARD_SNAPSHOT=/path.png` in the environment,
-/// writes a picture of the main window after `HALYARD_SNAPSHOT_DELAY`
-/// seconds (default 8) and quits. Used for review screenshots without the
-/// screen recording permission.
+/// writes a picture of the main window once it has stopped changing, then
+/// quits. It waits at least `HALYARD_SNAPSHOT_DELAY` seconds (default 2)
+/// and at most 30. Used for review screenshots and the gallery, without the
+/// screen recording permission. The picture is at 2x, whatever the display.
+/// `HALYARD_SNAPSHOT_CROP=detail` cuts off the sidebar column: the
+/// translucent sidebar does not draw this way.
+/// Exit status: 0 written, 2 no window or write failed, 3 never settled (the last
+/// picture is written).
 enum Snapshot {
     @MainActor static func scheduleIfAsked() {
         let env = ProcessInfo.processInfo.environment
         guard let path = env["HALYARD_SNAPSHOT"] else { return }
-        let delay = Double(env["HALYARD_SNAPSHOT_DELAY"] ?? "") ?? 8
+        let delay = Double(env["HALYARD_SNAPSHOT_DELAY"] ?? "") ?? 2
+        let detailOnly = env["HALYARD_SNAPSHOT_CROP"] == "detail"
         // Light, as the SPA screenshots are.
         DispatchQueue.main.async { NSApp?.appearance = NSAppearance(named: .aqua) }
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            guard let window = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }),
-                let view = window.contentView?.superview ?? window.contentView,
-                let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)
-            else { exit(1) }
-            view.cacheDisplay(in: view.bounds, to: rep)
-            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
-            exit(0)
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(delay))
+            let deadline = Date().addingTimeInterval(30)
+            var last: Data?
+            while Date() < deadline {
+                guard let png = capture(detailOnly: detailOnly) else {
+                    FileHandle.standardError.write(Data("snapshot: no window\n".utf8))
+                    exit(2)
+                }
+                if png == last {
+                    do {
+                        try png.write(to: URL(fileURLWithPath: path))
+                        exit(0)
+                    } catch {
+                        FileHandle.standardError.write(Data("snapshot: \(error)\n".utf8))
+                        exit(2)
+                    }
+                }
+                last = png
+                try? await Task.sleep(for: .milliseconds(700))
+            }
+            FileHandle.standardError.write(Data("snapshot: the window did not settle\n".utf8))
+            try? last?.write(to: URL(fileURLWithPath: path))
+            exit(3)
         }
+    }
+
+    /// Turns translucent sidebars and toolbars opaque: `cacheDisplay` cannot
+    /// draw what blends with the desktop behind the window.
+    @MainActor private static func flatten(_ view: NSView) {
+        if let v = view as? NSVisualEffectView, v.blendingMode != .withinWindow || v.state != .inactive {
+            v.blendingMode = .withinWindow
+            v.state = .inactive
+        }
+        view.subviews.forEach(flatten)
+    }
+
+    /// The main window as PNG at 2x.
+    @MainActor private static func capture(detailOnly: Bool) -> Data? {
+        guard let window = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }),
+            let view = window.contentView?.superview ?? window.contentView,
+            let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * 2),
+                pixelsHigh: Int(view.bounds.height * 2), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else { return nil }
+        flatten(view)
+        rep.size = view.bounds.size
+        view.cacheDisplay(in: view.bounds, to: rep)
+        guard detailOnly, let sidebar = sidebarColumn(view), let image = rep.cgImage else {
+            return rep.representation(using: .png, properties: [:])
+        }
+        let x = Int(sidebar.convert(sidebar.bounds, to: view).maxX * 2)
+        guard let cropped = image.cropping(to: CGRect(x: x, y: 0, width: image.width - x, height: image.height)) else {
+            return nil
+        }
+        return NSBitmapImageRep(cgImage: cropped).representation(using: .png, properties: [:])
+    }
+
+    /// The narrowest pane of the first split view with more than one pane.
+    /// With a floating sidebar the detail pane runs under it, full width.
+    @MainActor private static func sidebarColumn(_ view: NSView) -> NSView? {
+        if let split = view as? NSSplitView, split.arrangedSubviews.count > 1 {
+            return split.arrangedSubviews.min { $0.frame.width < $1.frame.width }
+        }
+        for sub in view.subviews {
+            if let found = sidebarColumn(sub) { return found }
+        }
+        return nil
     }
 }
 #endif

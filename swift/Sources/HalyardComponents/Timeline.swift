@@ -36,7 +36,7 @@ func timelineRows(_ root: TreeNode) -> [TimelineRow] {
 }
 
 /// The days a timeline shows: from two days before the first span to two days after the last.
-func timelineBounds(_ rows: [TimelineRow], today: Date = Date()) -> (start: Date, days: Int) {
+func timelineBounds(_ rows: [TimelineRow], today: Date = ComponentsClock.now()) -> (start: Date, days: Int) {
     let cal = Calendar.current
     let spans = rows.compactMap(\.span)
     let first = cal.startOfDay(for: spans.map(\.start).min() ?? today)
@@ -105,7 +105,7 @@ struct TimelineLens: View {
                 .onAppear {
                     // Start near today, or at the first bar when today is outside the range.
                     let cal = Calendar.current
-                    let today = cal.dateComponents([.day], from: bounds.start, to: Date()).day ?? 0
+                    let today = cal.dateComponents([.day], from: bounds.start, to: ComponentsClock.now()).day ?? 0
                     let first = rows.compactMap(\.span).map(\.start).min().map {
                         cal.dateComponents([.day], from: bounds.start, to: $0).day ?? 0
                     } ?? 0
@@ -169,7 +169,7 @@ struct Axis: View {
                         at: CGPoint(x: x + 2, y: 8), anchor: .leading)
                 }
             }
-            let today = cal.dateComponents([.day], from: start, to: cal.startOfDay(for: Date())).day ?? -1
+            let today = cal.dateComponents([.day], from: start, to: cal.startOfDay(for: ComponentsClock.now())).day ?? -1
             if today >= 0, today < days {
                 let x = CGFloat(today) * dayWidth + dayWidth / 2
                 ctx.stroke(Path { $0.move(to: CGPoint(x: x, y: 28)); $0.addLine(to: CGPoint(x: x, y: size.height)) },

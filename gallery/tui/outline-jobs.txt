@@ -1,0 +1,36 @@
+outline: a job log, a flow dia│ Analyze
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Numbers
+                              │   ▌ Lead time
+ WORK                         │   ▌ 6.1 days  +0.4
+  ▣ Inbox                    3│     Ready → Doing    ████████████████████████████████████████████████████████ 40
+  ★ Next action               │     Doing → Done     ███████████████████████████████████████████████▌         34
+  # Bugs                     5│     Doing → Won't do ████▏                                                    3
+  ▥ Board                     │
+  ═ Gantt                     │   Jobs
+  ▦ Calendar                  │     ◆ Import from remote  running…
+  ◫ Dashboard                 │       … 212 earlier lines
+                              │       fetching 120 records
+ OPEN WORK                    │       updated 7, created 2
+  ▢ TKT-12 Fix login          │       warning: TKT-40 skipped (conflict)
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

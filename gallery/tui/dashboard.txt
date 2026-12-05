@@ -1,0 +1,36 @@
+dashboard: metrics, a chart an│ Dashboard
+ ◂ Engineering ▸              │ / Range  (none)
+ (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
+                              │ ▌ ▲ Bugs ──────────────────────────────────────────────────────────────────────────────…
+ WORK                         │     Open bugs
+  ▣ Inbox                    3│     5  +2
+  ★ Next action               │
+  # Bugs                     5│   Speed ───────────────────────────────────────────────────────────────────────────────
+  ▥ Board                     │     Cycle time
+  ═ Gantt                     │     3.4 days  -0.6
+  ▦ Calendar                  │
+▎ ◫ Dashboard                 │   Work in progress ────────────────────────────────────────────────────────────────────
+                              │     In progress
+ OPEN WORK                    │     12
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │   Status ──────────────────────────────────────────────────────────────────────────────
+                              │     Tickets by status
+ MORE                         │       Ready ███████████████                                                     9
+  ⌕ Search                    │       Doing ████████████████████                                                12
+  ⚙ Settings                  │       Done  ███████████████████████████████████████████████████████████████████ 40
+                              │       ■ Bug  ■ Ticket
+                              │
+                              │   Overdue ─────────────────────────────────────────────────────────────────────────────
+                              │     ▲ TKT-12 Fix login [bug]
+                              │       Due: 2026-11-28
+                              │     ◐ TKT-15 Rotate keys
+                              │       Due: 2026-12-01
+                              │
+                              │   Throughput ──────────────────────────────────────────────────────────────────────────
+                              │     Closed per week
+                              │       Closed ▂▅▁█ 7…14
+                              │              2026-11-09 … 2026-11-30
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit

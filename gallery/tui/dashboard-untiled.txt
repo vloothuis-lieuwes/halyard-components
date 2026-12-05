@@ -1,0 +1,36 @@
+dashboard with a metric outsid│ Dashboard
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ Open bugs
+                              │ ▌ 5
+ WORK                         │
+  ▣ Inbox                    3│   Work in progress
+  ★ Next action               │     In progress
+  # Bugs                     5│     12
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+▎ ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

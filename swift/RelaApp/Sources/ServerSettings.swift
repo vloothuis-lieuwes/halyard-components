@@ -1,4 +1,5 @@
 import Foundation
+import HalyardComponents
 import RelaSettings
 import SwiftUI
 
@@ -7,7 +8,8 @@ let keychain = KeychainStore()
 
 /// The server URL in user defaults. In debug builds `HALYARD_URL` and
 /// `HALYARD_PATH` from the environment preset the server and first screen,
-/// for development and screenshots.
+/// and `HALYARD_NOW` (yyyy-MM-dd) fixes today, for development and
+/// screenshots.
 @MainActor @Observable
 final class ServerSettings {
     private(set) var server: URL?
@@ -17,6 +19,14 @@ final class ServerSettings {
     init() {
         #if DEBUG
         let env = ProcessInfo.processInfo.environment
+        if let s = env["HALYARD_NOW"] {
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = .current
+            let parts = s.split(separator: "-").compactMap { Int($0) }
+            if parts.count == 3 {
+                ComponentsClock.fixed = cal.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
+            }
+        }
         if let s = env["HALYARD_URL"], let u = URL(string: s), allowedServer(u) {
             server = u
             startPath = env["HALYARD_PATH"]

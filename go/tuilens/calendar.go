@@ -58,7 +58,7 @@ func (c *calendar) SetPage(p *tui.LensPage) {
 	prev := c.Selected()
 	cp, _, _ := vocab.DecodeCalendarV1(p.Page.Props)
 	c.view = cp.View
-	c.anchor = day(time.Now())
+	c.anchor = day(Now())
 	if a, err := time.Parse(time.DateOnly, cp.Anchor); err == nil {
 		c.anchor = a
 	}
@@ -203,7 +203,7 @@ func (c *calendar) grid(width, height, weeks int, st tui.LensState) []string {
 	}
 	out = append(out, stDim.Render(strings.Join(names, " ")))
 	cellH := max(2, (height-1)/weeks)
-	today := day(time.Now())
+	today := day(Now())
 	for w := range weeks {
 		cols := make([][]string, 7)
 		for d := range 7 {

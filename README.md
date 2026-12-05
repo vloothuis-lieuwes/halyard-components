@@ -50,6 +50,7 @@ breaks readers.
 | `go/cmd/demo-tui`     | Runs the terminal client against a server.                      |
 | `web/`                | `@sourcehaven/halyard-components`: Lit renderers for the web client in `@sourcehaven/halyard/lit`. |
 | `web/demo/`           | The web demos: against the Go demo server, and every fixture without a server. |
+| `gallery/`            | Every story in every client, with screenshots. See `gallery/README.md`. |
 
 The Go module expects the Halyard core next to this repository, at
 `../halyard`.
@@ -88,6 +89,14 @@ ticket, and every open client updates:
 ```bash
 curl -X POST localhost:7710/chaos
 ```
+
+## Gallery
+
+The gallery shows every fixture and demo page in the web, macOS, iOS and
+terminal clients side by side. The gallery of `main` is published at
+https://vloothuis-lieuwes.github.io/halyard-components/, and every pull
+request gets a report of the shots it changes. `cd gallery && go run .
+serve` serves all stories to any client. See `gallery/README.md`.
 
 ## Keys in the terminal client
 

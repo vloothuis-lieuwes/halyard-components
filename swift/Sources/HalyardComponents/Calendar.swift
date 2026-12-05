@@ -54,7 +54,7 @@ struct CalendarLens: View {
     let item: LensItem<Components.CalendarV1>
 
     var body: some View {
-        let anchor = parseInstant(item.props.anchor)?.date ?? Date()
+        let anchor = parseInstant(item.props.anchor)?.date ?? ComponentsClock.now()
         let days = periodDays(view: item.props.view.rawValue, anchor: anchor)
         let events = calendarEvents(item.root)
         VStack(spacing: 0) {
@@ -150,7 +150,7 @@ struct DayCell: View {
     }
 
     private var number: some View {
-        let today = Calendar.current.isDateInToday(day)
+        let today = ComponentsClock.isToday(day)
         let color: Color = today ? .white : inMonth ? .primary : .secondary
         return Text(verbatim: "\(Calendar.current.component(.day, from: day))")
             .font(today ? Font.caption.bold() : Font.caption)
@@ -223,7 +223,7 @@ struct DayColumns: View {
                 ForEach(days, id: \.self) { d in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(d, format: .dateTime.weekday(.abbreviated).day()).font(.caption.weight(.semibold))
-                            .foregroundStyle(Calendar.current.isDateInToday(d) ? Color.red : .primary)
+                            .foregroundStyle(ComponentsClock.isToday(d) ? Color.red : .primary)
                         ForEach(events.filter { $0.range.allDay && touches($0, d) }) { e in EventChip(item: item, event: e) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
