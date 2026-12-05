@@ -165,3 +165,24 @@ describe("autolinks", () => {
     }
   });
 });
+
+describe("markdown comments", () => {
+  it("drops HTML comments, also over several lines, and keeps other raw HTML as text", () => {
+    const md = "<!-- Voor een lezer.\nDrie vragen. -->\n# Kop\n\nA <!-- x --> b <b>c</b>";
+    expect(parseMarkdown(md)).toEqual([
+      { t: "h", level: 1, children: [{ t: "text", text: "Kop" }] },
+      { t: "p", children: [{ t: "text", text: "A  b <b>c</b>" }] },
+    ]);
+  });
+
+  it("keeps comments inside fenced code and an unclosed comment as text", () => {
+    expect(parseMarkdown("```\n<!-- kept -->\n```")).toEqual([{ t: "pre", text: "<!-- kept -->" }]);
+    expect(parseMarkdown("a <!-- open")).toEqual([{ t: "p", children: [{ t: "text", text: "a <!-- open" }] }]);
+  });
+
+  it("stays fast on many unclosed comment openers", () => {
+    const t0 = performance.now();
+    parseMarkdown("<!--".repeat(20_000));
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+});
