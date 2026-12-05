@@ -41,7 +41,7 @@ describe("catalog", () => {
     expect(CATALOG.kind(T.lane)).toBe("markup");
     expect(CATALOG.caps()).toEqual(expect.arrayContaining([T.board, T.card, T.depends]));
     expect(CATALOG.caps()).not.toContain(T.entry);
-    expect(typeClass("card@1")).toBe("card");
+    expect(typeClass("halyard-components.card@1")).toBe("card");
   });
 });
 
@@ -49,9 +49,9 @@ describe("props", () => {
   it("decodes block props by type", () => {
     const card: Block = {
       id: "c",
-      type: "card@1",
+      type: "halyard-components.card@1",
       label: "C",
-      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v" }], text: "", fieldColors: [{ field: "f", color: "teal" }] }),
+      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldColors: [{ field: "f", color: "teal" }] }),
     };
     const p = blockProps(card);
     expect(p).toMatchObject({ type: T.card, known: true, key: "T-1", tone: "done", badges: ["a"] });
@@ -59,15 +59,15 @@ describe("props", () => {
     expect(p.colors).toEqual({ f: "teal" });
     expect(blockProps({ ...card, props: { fieldColors: [{ field: "f", color: "chartreuse" }, { field: "f", color: "red" }] } }).colors).toEqual({ f: "gray" });
     expect(blockProps({ ...card, props: { tone: "purple" } }).tone).toBe("neutral");
-    expect(blockProps({ id: "e", type: "entry@1", label: "E", props: { text: "hi" } })).toMatchObject({ known: true, text: "hi" });
+    expect(blockProps({ id: "e", type: "halyard.entry@1", label: "E", props: { text: "hi" } })).toMatchObject({ known: true, text: "hi" });
     expect(blockProps({ id: "x", type: "gantt@1", label: "X" }).known).toBe(false);
   });
 
   it("decodes markup props by kind", () => {
-    const m: Markup = { id: "l", kind: "lane@1", label: "L", start: "a", end: "a", props: { tone: "active", count: 3 } };
+    const m: Markup = { id: "l", kind: "halyard-components.lane@1", label: "L", start: "a", end: "a", props: { tone: "active", count: 3 } };
     expect(markupProps(m)).toMatchObject({ type: T.lane, known: true, tone: "active", count: 3 });
     expect(markupProps({ ...m, props: {} }).count).toBe(-1);
-    expect(markupProps({ ...m, kind: "section@1", props: {} }).known).toBe(true);
+    expect(markupProps({ ...m, kind: "halyard.section@1", props: {} }).known).toBe(true);
     expect(markupProps({ ...m, kind: "swim@1" }).known).toBe(false);
   });
 
@@ -83,7 +83,7 @@ describe("props", () => {
     expect(period({ start: "2026-02-30", end: "2026-03-01", progress: -1 })).toBeNull();
     expect(period({ start: "2026-12-01", end: "2026-12-02", progress: 2 })).toBeNull();
     expect(period({ start: "2026-12-01T10:00:00Z", end: "2026-12-01T12:00:00+01:00", progress: -1 })?.dateOnly).toBe(false);
-    const b: Block = { id: "x", type: "bar@1", label: "X", props: { span: { start: "x", end: "y" } } };
+    const b: Block = { id: "x", type: "halyard-components.bar@1", label: "X", props: { span: { start: "x", end: "y" } } };
     expect(blockPeriod(b)).toBeNull();
   });
 
@@ -214,22 +214,22 @@ describe("shape check of the rela lenses", () => {
 
 describe("tabbed pages", () => {
   const tabbed = (inner: object[]) => ({
-    halyard: "2.0", lens: "board@1",
-    blocks: [{ id: "c1", type: "card@1", label: "One" }, { id: "c2", type: "card@1", label: "Two" }],
+    halyard: "2.0", lens: "halyard-components.board@1",
+    blocks: [{ id: "c1", type: "halyard-components.card@1", label: "One" }, { id: "c2", type: "halyard-components.card@1", label: "Two" }],
     markup: inner,
   });
   it("checks each tab's children with the lens", () => {
     const page = tabbed([
-      { id: "t1", kind: "tab@1", start: "c1", end: "c1", label: "A" },
-      { id: "l1", kind: "lane@1", axis: "column", start: "c1", end: "c1", label: "Todo", parent: "t1" },
-      { id: "t2", kind: "tab@1", start: "c2", end: "c2", label: "B" },
-      { id: "l2", kind: "lane@1", axis: "column", start: "c2", end: "c2", label: "Done", parent: "t2" },
+      { id: "t1", kind: "halyard-components.tab@1", start: "c1", end: "c1", label: "A" },
+      { id: "l1", kind: "halyard-components.lane@1", axis: "column", start: "c1", end: "c1", label: "Todo", parent: "t1" },
+      { id: "t2", kind: "halyard-components.tab@1", start: "c2", end: "c2", label: "B" },
+      { id: "l2", kind: "halyard-components.lane@1", axis: "column", start: "c2", end: "c2", label: "Done", parent: "t2" },
     ]);
     expect(checkLens(page as never)).toBe("ok");
   });
   it("fails when a tab breaks the lens shape", () => {
     const page = tabbed([
-      { id: "t1", kind: "tab@1", start: "c1", end: "c2", label: "A" },
+      { id: "t1", kind: "halyard-components.tab@1", start: "c1", end: "c2", label: "A" },
     ]);
     expect(checkLens(page as never)).toBe("board_shape");
   });

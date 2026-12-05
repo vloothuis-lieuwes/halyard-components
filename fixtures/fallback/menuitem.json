@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "nav:inbox",
-        "type": "menuitem@1",
+        "type": "halyard-components.menuitem@1",
         "label": "Inbox",
         "props": {
           "badge": 4,
@@ -19,7 +19,7 @@
       },
       {
         "id": "nav:all",
-        "type": "menuitem@1",
+        "type": "halyard-components.menuitem@1",
         "label": "All",
         "props": {
           "badge": -1

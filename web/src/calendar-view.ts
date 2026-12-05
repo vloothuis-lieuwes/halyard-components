@@ -1,4 +1,4 @@
-import { canonical, nameOf, type Action, type Block } from "@sourcehaven/halyard";
+import { nameOf, type Action, type Block } from "@sourcehaven/halyard";
 import { plainClick, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
@@ -24,7 +24,7 @@ interface Item {
 /** The bars of a page as calendar events, in the user's time zone. */
 function itemsOf(blocks: readonly Block[]): Item[] {
   return blocks
-    .filter((b) => canonical(b.type) === T.bar)
+    .filter((b) => b.type === T.bar)
     .flatMap((b) => {
       const s = blockProps(b).span;
       const ev = s ? toEvent(b.id, s.start, s.end) : null;

@@ -10,34 +10,34 @@
     "blocks": [
       {
         "id": "a",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "A"
       },
       {
         "id": "b",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "B"
       },
       {
         "id": "c",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "C"
       },
       {
         "id": "d",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "D"
       },
       {
         "id": "e",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "E"
       }
     ],
     "markup": [
       {
         "id": "lane",
-        "kind": "lane@1",
+        "kind": "halyard-components.lane@1",
         "label": "Ready",
         "at": "a",
         "props": {
@@ -46,19 +46,19 @@
       },
       {
         "id": "group",
-        "kind": "group@1",
+        "kind": "halyard-components.group@1",
         "label": "Team",
         "at": "b"
       },
       {
         "id": "part",
-        "kind": "part@1",
+        "kind": "halyard-components.part@1",
         "label": "Details",
         "at": "c"
       },
       {
         "id": "tab",
-        "kind": "tab@1",
+        "kind": "halyard-components.tab@1",
         "label": "History",
         "at": "d",
         "props": {
@@ -67,7 +67,7 @@
       },
       {
         "id": "tile",
-        "kind": "tile@1",
+        "kind": "halyard-components.tile@1",
         "label": "Open work",
         "at": "e",
         "props": {

@@ -23,14 +23,14 @@ function outlineContent(outline: string): { titles: string[]; details: string[] 
 }
 
 const LENS_CLASS: Record<string, string> = {
-  "board@1": ".hy-board",
-  "timeline@1": ".hy-timeline",
-  "item@1": ".hy-item",
-  "table@1": ".hy-table",
-  "menu@1": ".hy-menu-nav, .hy-menu-lens, nav",
-  "calendar@1": ".hy-calendar",
-  "dashboard@1": ".hy-dashboard",
-  "thread@1": ".hy-thread",
+  "halyard-components.board@1": ".hy-board",
+  "halyard-components.timeline@1": ".hy-timeline",
+  "halyard-components.item@1": ".hy-item",
+  "halyard-components.table@1": ".hy-table",
+  "halyard-components.menu@1": ".hy-menu-nav, .hy-menu-lens, nav",
+  "halyard-components.calendar@1": ".hy-calendar",
+  "halyard-components.dashboard@1": ".hy-dashboard",
+  "halyard-components.thread@1": ".hy-thread",
 };
 
 describe("fixtures", () => {

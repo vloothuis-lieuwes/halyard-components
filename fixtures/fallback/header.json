@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "T-4",
-        "type": "header@1",
+        "type": "halyard-components.header@1",
         "label": "Ticket T-4",
         "props": {
           "badges": [

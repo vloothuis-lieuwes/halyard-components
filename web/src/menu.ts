@@ -1,4 +1,4 @@
-import { canonical, type Action, type Page, type Resolver } from "@sourcehaven/halyard";
+import { type Action, type Page, type Resolver } from "@sourcehaven/halyard";
 import { pathOnly } from "./paths";
 import { firstNavigation } from "./view";
 import { decodeMenuitemV1, T } from "./vocab";
@@ -23,7 +23,7 @@ export function currentEntry(page: Page, r: Resolver, screen: string): string {
   let best = "";
   let len = -1;
   for (const b of page.blocks) {
-    if (canonical(b.type) !== T.menuitem) continue;
+    if (b.type !== T.menuitem) continue;
     let prefix = decodeMenuitemV1(b.props).value.current;
     if (!prefix) {
       const a = entryAction(r, b.id);

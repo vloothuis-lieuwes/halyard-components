@@ -131,13 +131,13 @@ func TestFallbackFixtures(t *testing.T) {
 				t.Fatalf("core validate: %v", err)
 			}
 			for _, b := range fx.Page.Blocks {
-				seen[manifest.Canonical(b.Type)] = true
+				seen[b.Type] = true
 			}
 			for _, m := range fx.Page.Markup {
-				seen[manifest.Canonical(m.Kind)] = true
+				seen[m.Kind] = true
 			}
 			for _, l := range fx.Page.Links {
-				seen[manifest.Canonical(l.Kind)] = true
+				seen[l.Kind] = true
 			}
 			full := fallBack(t, strict(vocab.Fallbacks), caps, &fx.Page)
 			decl := fallBack(t, strict(nil), caps, &fx.Page)
@@ -163,7 +163,7 @@ func TestFallbackFixtures(t *testing.T) {
 	}
 	for _, k := range []manifest.Kind{manifest.KindBlock, manifest.KindMarkup, manifest.KindLink} {
 		for name := range vocab.Manifest.TypesOf(k) {
-			if !seen[name] {
+			if !seen[vocab.Manifest.Full(name)] {
 				t.Errorf("no fallback fixture for %s", name)
 			}
 		}

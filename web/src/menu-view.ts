@@ -1,4 +1,4 @@
-import { canonical, nameOf, validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { nameOf, validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -47,8 +47,8 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
   const page = view.page;
   const roots = root.children;
   const lead = roots.filter((n) => n.block);
-  const switcher = lead.filter((n) => canonical(n.block!.type) === T.switch);
-  const others = lead.filter((n) => canonical(n.block!.type) !== T.switch);
+  const switcher = lead.filter((n) => n.block!.type === T.switch);
+  const others = lead.filter((n) => n.block!.type !== T.switch);
   const all = roots.filter((n) => n.markup);
   const last = all[all.length - 1];
   const footer = all.length > 1 && last && !last.markup!.label ? last : null;

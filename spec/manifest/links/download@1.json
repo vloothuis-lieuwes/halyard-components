@@ -14,7 +14,7 @@
   },
   "fallback": [
     {
-      "to": "related@1",
+      "to": "halyard.related@1",
       "label": {
         "value": "download"
       },

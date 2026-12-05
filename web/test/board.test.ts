@@ -19,7 +19,7 @@ function fire(el: Element, type: string, init: { clientY?: number } = {}): void 
   el.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), init));
 }
 
-describe("board@1", () => {
+describe("halyard-components.board@1", () => {
   it("draws lanes, counts, tones and card capabilities", async () => {
     const { app } = await show(fixturePage("board.json"));
     expect(app.querySelector(".hy-lens--board .hy-board")).not.toBeNull();
@@ -42,7 +42,7 @@ describe("board@1", () => {
 
   it("wraps the whole lane, heading included, in its surface", async () => {
     const { app } = await show(fixturePage("board.json"));
-    const box = app.querySelector('.hy-decor-box[data-hy-decor="surface@1"]')!;
+    const box = app.querySelector('.hy-decor-box[data-hy-decor="halyard-components.surface@1"]')!;
     expect([...box.classList]).toEqual(expect.arrayContaining(["hy-surface--well", "hy-surface--tone-danger", "hy-surface--inset-md"]));
     expect(box.querySelector('[data-hy-lane="lane:doing"] .hy-mhead')).not.toBeNull();
     expect(app.querySelectorAll(".hy-decor-box")).toHaveLength(1);
@@ -52,10 +52,10 @@ describe("board@1", () => {
     const page = fixturePage("board.json");
     page.blocks[0] = {
       ...page.blocks[0]!,
-      decor: [{ name: "shade@1", props: { tone: "done" } }, { name: "glitter@1" }, { name: "surface@1", props: { variant: "card", inset: "lg" } }],
+      decor: [{ name: "halyard-components.shade@1", props: { tone: "done" } }, { name: "glitter@1" }, { name: "halyard-components.surface@1", props: { variant: "card", inset: "lg" } }],
     };
     const { app } = await show(page);
-    const inner = app.querySelector('[data-hy-decor="shade@1"] [data-hy-decor="surface@1"]')!;
+    const inner = app.querySelector('[data-hy-decor="halyard-components.shade@1"] [data-hy-decor="halyard-components.surface@1"]')!;
     expect([...inner.classList]).toEqual(expect.arrayContaining(["hy-surface--card", "hy-surface--inset-lg", "hy-surface--tone-neutral"]));
     expect(inner.querySelector('[data-hy-block="T-1"]')).not.toBeNull();
     expect(app.querySelectorAll(".hy-decor-box")).toHaveLength(3);

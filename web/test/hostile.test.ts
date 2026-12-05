@@ -16,14 +16,14 @@ describe("download paths", () => {
   it("leaves out download links with a path the client may not follow, and never fetches one", async () => {
     const page = fixturePage("item.json");
     const blocks = page.blocks.map((b) => b.id);
-    page.links = BAD_PATHS.map((path, i) => ({ id: `d${i}`, kind: "download@1", from: blocks[0]!, to: blocks[1] ?? blocks[0]!, props: { path, name: "x" } }));
+    page.links = BAD_PATHS.map((path, i) => ({ id: `d${i}`, kind: "halyard-components.download@1", from: blocks[0]!, to: blocks[1] ?? blocks[0]!, props: { path, name: "x" } }));
     const files = { upload: vi.fn(), download: vi.fn(async () => {}) };
     const { app } = await mount(page, undefined, { files });
     expect(app.querySelector(".hy-download")).toBeNull();
     // Called directly, the helper refuses too, whatever the transport does.
     for (const [i, path] of BAD_PATHS.entries()) {
       const fake = { page: { path: "/p" }, files, update() {} } as unknown as Parameters<typeof download>[0];
-      await download(fake, { id: `d${i}`, kind: "download@1", from: "a", to: "b", props: { path } });
+      await download(fake, { id: `d${i}`, kind: "halyard-components.download@1", from: "a", to: "b", props: { path } });
     }
     expect(files.download).not.toHaveBeenCalled();
   });

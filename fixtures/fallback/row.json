@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "T-3",
-        "type": "row@1",
+        "type": "halyard-components.row@1",
         "label": "Ship v1",
         "props": {
           "fields": [

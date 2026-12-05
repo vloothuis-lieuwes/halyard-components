@@ -1,4 +1,4 @@
-import { dropZones, isBulkDrop, nameOf, sameType, type Action, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { dropZones, isBulkDrop, nameOf, type Action, type Block, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -45,7 +45,7 @@ interface Row {
 function rowsOf(root: TreeNode): Row[] {
   const out: Row[] = [];
   for (const n of root.children) {
-    if (n.markup && sameType(n.markup.kind, T.group)) {
+    if (n.markup && n.markup.kind === T.group) {
       out.push({ group: n, lanes: n.children });
       continue;
     }
@@ -80,7 +80,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
 
   // Collapsed lanes: the user's choice per lane holds until the server changes the prop.
   for (const m of page.markup ?? []) {
-    if (!sameType(m.kind, T.lane)) continue;
+    if (m.kind !== T.lane) continue;
     const c = markupProps(m).collapsed;
     if (el.seen[m.id] !== undefined && el.seen[m.id] !== c) delete el.opened[m.id];
     el.seen[m.id] = c;

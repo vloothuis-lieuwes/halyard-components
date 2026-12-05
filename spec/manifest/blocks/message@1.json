@@ -46,7 +46,7 @@
   },
   "fallback": [
     {
-      "to": "entry@1",
+      "to": "halyard.entry@1",
       "props": {
         "text": {
           "template": "{/props/author}: {/props/text}"

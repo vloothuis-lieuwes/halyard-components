@@ -318,7 +318,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"fields": {
 							"each": "/props/people",
@@ -400,7 +400,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "row@1",
+					"to": "halyard-components.row@1",
 					"props": {
 						"fieldColors": {
 							"from": "/props/fieldColors"
@@ -421,7 +421,7 @@ const manifestJSON = `{
 					"doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
 				},
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"fields": {
 							"from": "/props/fields"
@@ -481,7 +481,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "row@1",
+					"to": "halyard-components.row@1",
 					"props": {
 						"badges": {
 							"from": "/props/badges"
@@ -505,7 +505,7 @@ const manifestJSON = `{
 					"doc": "A plain row with the same key, tone, badges, fields and text. The category is left out."
 				},
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"fields": {
 							"from": "/props/fields"
@@ -550,7 +550,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"fields": {
 							"from": "/props/fields"
@@ -580,7 +580,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"fields": {
 							"each": "/props/hunks",
@@ -626,7 +626,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"fields": {
 							"from": "/props/fields"
@@ -679,7 +679,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "row@1",
+					"to": "halyard-components.row@1",
 					"props": {
 						"badges": {
 							"from": "/props/badges"
@@ -703,7 +703,7 @@ const manifestJSON = `{
 					"doc": "A plain row with the same key, tone, badges, fields and text."
 				},
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"fields": {
 							"from": "/props/fields"
@@ -749,7 +749,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"fields": {
 							"each": "/props/lines",
@@ -812,7 +812,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"doc": "The label. Go servers add a Count field when the badge is 0 or more."
 				}
 			]
@@ -865,7 +865,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"text": {
 							"template": "{/props/author}: {/props/text}"
@@ -908,7 +908,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"text": {
 							"template": "{/props/value} {/props/unit}"
@@ -961,7 +961,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"fields": {
 							"from": "/props/fields"
@@ -990,7 +990,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"fields": {
 							"each": "/props/options",
@@ -1026,7 +1026,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "entry@1",
+					"to": "halyard.entry@1",
 					"props": {
 						"text": {
 							"from": "/props/text"
@@ -1065,7 +1065,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "section@1",
+					"to": "halyard.section@1",
 					"doc": "A section with the same label."
 				}
 			]
@@ -1103,7 +1103,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "section@1",
+					"to": "halyard.section@1",
 					"doc": "A section with the same label."
 				}
 			]
@@ -1112,7 +1112,7 @@ const manifestJSON = `{
 			"doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
 			"fallback": [
 				{
-					"to": "section@1",
+					"to": "halyard.section@1",
 					"doc": "A section with the same label."
 				}
 			]
@@ -1133,7 +1133,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "section@1",
+					"to": "halyard.section@1",
 					"doc": "A section with the same label."
 				}
 			]
@@ -1161,7 +1161,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "section@1",
+					"to": "halyard.section@1",
 					"doc": "A section with the same label."
 				}
 			]
@@ -1172,7 +1172,7 @@ const manifestJSON = `{
 			"doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.",
 			"fallback": [
 				{
-					"to": "related@1",
+					"to": "halyard.related@1",
 					"label": {
 						"value": "depends"
 					},
@@ -1196,7 +1196,7 @@ const manifestJSON = `{
 			},
 			"fallback": [
 				{
-					"to": "related@1",
+					"to": "halyard.related@1",
 					"label": {
 						"value": "download"
 					},
@@ -1230,11 +1230,11 @@ const manifestJSON = `{
 				}
 			},
 			"blocks": [
-				"card@1"
+				"halyard-components.card@1"
 			],
 			"markup": [
-				"lane@1",
-				"group@1"
+				"halyard-components.lane@1",
+				"halyard-components.group@1"
 			]
 		},
 		"calendar@1": {
@@ -1267,7 +1267,7 @@ const manifestJSON = `{
 				}
 			},
 			"blocks": [
-				"bar@1"
+				"halyard-components.bar@1"
 			]
 		},
 		"dashboard@1": {
@@ -1290,41 +1290,41 @@ const manifestJSON = `{
 				}
 			},
 			"blocks": [
-				"metric@1",
-				"chart@1",
-				"row@1"
+				"halyard-components.metric@1",
+				"halyard-components.chart@1",
+				"halyard-components.row@1"
 			],
 			"markup": [
-				"tile@1"
+				"halyard-components.tile@1"
 			]
 		},
 		"item@1": {
 			"doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
 			"blocks": [
-				"header@1",
-				"text@1",
-				"row@1",
-				"message@1",
-				"diff@1",
-				"avatars@1"
+				"halyard-components.header@1",
+				"halyard-components.text@1",
+				"halyard-components.row@1",
+				"halyard-components.message@1",
+				"halyard-components.diff@1",
+				"halyard-components.avatars@1"
 			],
 			"markup": [
-				"part@1",
-				"tab@1"
+				"halyard-components.part@1",
+				"halyard-components.tab@1"
 			],
 			"links": [
-				"download@1"
+				"halyard-components.download@1"
 			]
 		},
 		"menu@1": {
 			"doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
 			"blocks": [
-				"menuitem@1",
-				"switch@1",
-				"avatars@1"
+				"halyard-components.menuitem@1",
+				"halyard-components.switch@1",
+				"halyard-components.avatars@1"
 			],
 			"markup": [
-				"part@1"
+				"halyard-components.part@1"
 			]
 		},
 		"table@1": {
@@ -1347,19 +1347,19 @@ const manifestJSON = `{
 				}
 			},
 			"blocks": [
-				"row@1"
+				"halyard-components.row@1"
 			],
 			"markup": [
-				"group@1"
+				"halyard-components.group@1"
 			]
 		},
 		"thread@1": {
 			"doc": "Messages, oldest first, optionally in group@1 markup (for example per day).",
 			"blocks": [
-				"message@1"
+				"halyard-components.message@1"
 			],
 			"markup": [
-				"group@1"
+				"halyard-components.group@1"
 			]
 		},
 		"timeline@1": {
@@ -1377,13 +1377,13 @@ const manifestJSON = `{
 				}
 			},
 			"blocks": [
-				"bar@1"
+				"halyard-components.bar@1"
 			],
 			"markup": [
-				"group@1"
+				"halyard-components.group@1"
 			],
 			"links": [
-				"depends@1"
+				"halyard-components.depends@1"
 			]
 		}
 	},
@@ -1451,37 +1451,37 @@ var Manifest = manifest.MustParse([]byte(manifestJSON))
 
 // Type names of vocabulary halyard-components.
 const (
-	TypeAvatarsV1   = "avatars@1"
-	TypeBarV1       = "bar@1"
-	TypeCardV1      = "card@1"
-	TypeChartV1     = "chart@1"
-	TypeDiffV1      = "diff@1"
-	TypeFlowV1      = "flow@1"
-	TypeHeaderV1    = "header@1"
-	TypeLogV1       = "log@1"
-	TypeMenuitemV1  = "menuitem@1"
-	TypeMessageV1   = "message@1"
-	TypeMetricV1    = "metric@1"
-	TypeRowV1       = "row@1"
-	TypeSwitchV1    = "switch@1"
-	TypeTextV1      = "text@1"
-	TypeGroupV1     = "group@1"
-	TypeLaneV1      = "lane@1"
-	TypePartV1      = "part@1"
-	TypeTabV1       = "tab@1"
-	TypeTileV1      = "tile@1"
-	TypeDependsV1   = "depends@1"
-	TypeDownloadV1  = "download@1"
-	TypeBoardV1     = "board@1"
-	TypeCalendarV1  = "calendar@1"
-	TypeDashboardV1 = "dashboard@1"
-	TypeItemV1      = "item@1"
-	TypeMenuV1      = "menu@1"
-	TypeTableV1     = "table@1"
-	TypeThreadV1    = "thread@1"
-	TypeTimelineV1  = "timeline@1"
-	TypeShadeV1     = "shade@1"
-	TypeSurfaceV1   = "surface@1"
+	TypeAvatarsV1   = "halyard-components.avatars@1"
+	TypeBarV1       = "halyard-components.bar@1"
+	TypeCardV1      = "halyard-components.card@1"
+	TypeChartV1     = "halyard-components.chart@1"
+	TypeDiffV1      = "halyard-components.diff@1"
+	TypeFlowV1      = "halyard-components.flow@1"
+	TypeHeaderV1    = "halyard-components.header@1"
+	TypeLogV1       = "halyard-components.log@1"
+	TypeMenuitemV1  = "halyard-components.menuitem@1"
+	TypeMessageV1   = "halyard-components.message@1"
+	TypeMetricV1    = "halyard-components.metric@1"
+	TypeRowV1       = "halyard-components.row@1"
+	TypeSwitchV1    = "halyard-components.switch@1"
+	TypeTextV1      = "halyard-components.text@1"
+	TypeGroupV1     = "halyard-components.group@1"
+	TypeLaneV1      = "halyard-components.lane@1"
+	TypePartV1      = "halyard-components.part@1"
+	TypeTabV1       = "halyard-components.tab@1"
+	TypeTileV1      = "halyard-components.tile@1"
+	TypeDependsV1   = "halyard-components.depends@1"
+	TypeDownloadV1  = "halyard-components.download@1"
+	TypeBoardV1     = "halyard-components.board@1"
+	TypeCalendarV1  = "halyard-components.calendar@1"
+	TypeDashboardV1 = "halyard-components.dashboard@1"
+	TypeItemV1      = "halyard-components.item@1"
+	TypeMenuV1      = "halyard-components.menu@1"
+	TypeTableV1     = "halyard-components.table@1"
+	TypeThreadV1    = "halyard-components.thread@1"
+	TypeTimelineV1  = "halyard-components.timeline@1"
+	TypeShadeV1     = "halyard-components.shade@1"
+	TypeSurfaceV1   = "halyard-components.surface@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.

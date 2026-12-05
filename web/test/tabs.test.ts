@@ -31,8 +31,8 @@ function tabbedTable(): Page {
   return {
     ...base,
     markup: [
-      { id: "tab:a", kind: "tab@1", label: "Open", start: "T-1", end: "T-3", props: { count: 3, open: true } },
-      { id: "tab:b", kind: "tab@1", label: "Closed", at: "T-1" },
+      { id: "tab:a", kind: "halyard-components.tab@1", label: "Open", start: "T-1", end: "T-3", props: { count: 3, open: true } },
+      { id: "tab:b", kind: "halyard-components.tab@1", label: "Closed", at: "T-1" },
       ...(base.markup ?? []).map((m) => ({ ...m, parent: "tab:a" })),
     ],
     actions: [...(base.actions ?? []), { id: "fill", kind: "open", label: "Show", scope: { level: "markup", target: "tab:b" }, to: "/table?tab=b", intent: "replace" }],
@@ -102,9 +102,9 @@ describe("tabbed pages", () => {
     const page: Page = {
       ...base,
       markup: [
-        { id: "tab:all", kind: "tab@1", label: "All", start: "T-1", end: "T-3", props: { open: true } },
+        { id: "tab:all", kind: "halyard-components.tab@1", label: "All", start: "T-1", end: "T-3", props: { open: true } },
         ...(base.markup ?? []).map((m) => ({ ...m, parent: "tab:all" })),
-        { id: "tab:mine", kind: "tab@1", label: "Mine", at: "T-3", props: { count: 0 } },
+        { id: "tab:mine", kind: "halyard-components.tab@1", label: "Mine", at: "T-3", props: { count: 0 } },
       ],
     };
     const { app } = await show(page);
@@ -118,12 +118,12 @@ describe("tabbed pages", () => {
       path: "/tabs",
       position: "p1",
       blocks: [
-        { id: "a", type: "entry@1", label: "Alpha" },
-        { id: "b", type: "entry@1", label: "Beta" },
+        { id: "a", type: "halyard.entry@1", label: "Alpha" },
+        { id: "b", type: "halyard.entry@1", label: "Beta" },
       ],
       markup: [
-        { id: "t1", kind: "tab@1", label: "One", start: "a", end: "a" },
-        { id: "t2", kind: "tab@1", label: "Two", start: "b", end: "b" },
+        { id: "t1", kind: "halyard-components.tab@1", label: "One", start: "a", end: "a" },
+        { id: "t2", kind: "halyard-components.tab@1", label: "Two", start: "b", end: "b" },
       ],
     } as Page;
     const { app } = await show(page);
@@ -149,7 +149,7 @@ describe("an empty tab with a navigation action", () => {
       resolver: { markupActions: (id: string) => (choosing && id === "b" ? [nav] : []) },
       run: (_a: unknown, perf: { subject: string }) => void ran.push(perf.subject),
     } as never;
-    const node = (id: string, open: boolean, children: unknown[]) => ({ markup: { id, kind: "tab@1", label: id, props: { open, count: -1 } }, children }) as never;
+    const node = (id: string, open: boolean, children: unknown[]) => ({ markup: { id, kind: "halyard-components.tab@1", label: id, props: { open, count: -1 } }, children }) as never;
     const host = document.createElement("div");
     document.body.append(host);
     const draw = (tabs: never[]) => render(tabBar(view, tabs, (n, open) => (open ? html`<p>${n.markup!.id}</p>` : "")), host);

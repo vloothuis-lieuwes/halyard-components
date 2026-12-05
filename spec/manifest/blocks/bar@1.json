@@ -60,7 +60,7 @@
   },
   "fallback": [
     {
-      "to": "row@1",
+      "to": "halyard-components.row@1",
       "props": {
         "key": {
           "from": "/props/key"
@@ -81,7 +81,7 @@
       "doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
     },
     {
-      "to": "entry@1",
+      "to": "halyard.entry@1",
       "props": {
         "fields": {
           "from": "/props/fields"

@@ -6,7 +6,6 @@ import (
 	"charm.land/lipgloss/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -70,7 +69,7 @@ func (t *table) rows() []item {
 
 // rowKey returns the key and tone of a row@1 block.
 func rowKey(b *halyard.Block) (key, tone string) {
-	if manifest.SameType(b.Type, vocab.TypeRowV1) {
+	if b.Type == vocab.TypeRowV1 {
 		p, _, _ := vocab.DecodeRowV1(b.Props)
 		return one(p.Key), p.Tone
 	}
@@ -79,7 +78,7 @@ func rowKey(b *halyard.Block) (key, tone string) {
 
 // rowFields returns the fields of a row@1 or entry@1 block.
 func rowFields(b *halyard.Block) []baseline.Field {
-	if manifest.SameType(b.Type, vocab.TypeRowV1) {
+	if b.Type == vocab.TypeRowV1 {
 		p, _, _ := vocab.DecodeRowV1(b.Props)
 		return p.Fields
 	}
@@ -138,7 +137,7 @@ func (t *table) line(b *halyard.Block, fs []baseline.Field, width int, sel, mark
 	ws := t.layout(width)
 	tone := ""
 	var colors []vocab.Fieldcolor
-	if manifest.SameType(b.Type, vocab.TypeRowV1) {
+	if b.Type == vocab.TypeRowV1 {
 		p, _, _ := vocab.DecodeRowV1(b.Props)
 		tone, colors = p.Tone, p.FieldColors
 	}

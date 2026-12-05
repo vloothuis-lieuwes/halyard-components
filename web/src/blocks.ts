@@ -1,4 +1,4 @@
-import { canonical, nameOf, type Block, type Field } from "@sourcehaven/halyard";
+import { nameOf, type Block, type Field } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from "lit";
 import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } from "./chart";
@@ -44,7 +44,7 @@ export function registerBlocks(r: Renderers): void {
 function tileTitle(view: ViewContext, id: string): string {
   for (const a of view.index.ancestors(id)) {
     const m = view.index.markup.get(a);
-    if (m && canonical(m.kind) === T.tile) return nameOf(m);
+    if (m && m.kind === T.tile) return nameOf(m);
   }
   return "";
 }

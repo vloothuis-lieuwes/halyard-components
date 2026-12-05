@@ -1,9 +1,13 @@
 # halyard-components vocabulary
 
-Core: Halyard 2.0.
+Core: Halyard 2.1.
 
 This vocabulary names the lenses, block types, markup kinds, link kinds and
 decorations that the `halyard-components` libraries draw.
+
+On the wire every type name is qualified with its vocabulary (core 2.1):
+`halyard-components.card@1`, and `halyard.entry@1` for the baseline. This
+document and the manifest file names use the short form, such as `card@1`.
 
 `manifest/` defines every type and its props, one file per type: the
 member types, which props are core and which are optional, and their

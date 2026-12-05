@@ -17,7 +17,7 @@ function type(area: HTMLTextAreaElement, value: string): void {
   area.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-describe("thread@1", () => {
+describe("halyard-components.thread@1", () => {
   it("draws messages in page order with group headings and every outline title", async () => {
     const { app } = await mount(fixturePage("thread.json"), new FakeServer(), opts);
     expect(app.querySelector(".hy-lens--thread .hy-thread .hy-thread-scroll")).not.toBeNull();

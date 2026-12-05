@@ -1,4 +1,4 @@
-import { canonical, nameOf, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { nameOf, type Block, type TreeNode } from "@sourcehaven/halyard";
 import { plainClick, type Host, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
@@ -48,7 +48,7 @@ function blockNav(view: ViewContext, b: Block): { action: ReturnType<typeof firs
  * when there is no URL), then one column per field. Other blocks draw with their own views.
  */
 function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
-  const rows = blocks.length > 0 && blocks.every((b) => canonical(b.type) === T.row);
+  const rows = blocks.length > 0 && blocks.every((b) => b.type === T.row);
   if (!rows) return html`${blocks.map((b) => drawBlock(view, b))}`;
   const seen = new Map<string, string>();
   for (const b of blocks) for (const f of blockProps(b).fields) if (f.field && !seen.has(f.field) && f.value !== nameOf(b)) seen.set(f.field, f.label || f.field);

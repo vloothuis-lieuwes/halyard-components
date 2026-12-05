@@ -44,7 +44,7 @@ const sortPage = (): Page => {
   return p;
 };
 
-describe("table@1", () => {
+describe("halyard-components.table@1", () => {
   it("draws columns, groups and cells", async () => {
     const { app } = await show(fixturePage("table.json"));
     expect([...app.querySelectorAll("thead th")].map(text)).toEqual(["Title", "Status", "Priority", "Effort", "Actions"]);
@@ -67,7 +67,7 @@ describe("table@1", () => {
 
   it("colours a row with its decoration and draws coloured fields as tags", async () => {
     const page = fixturePage("table.json");
-    page.blocks[0] = { ...page.blocks[0]!, decor: [{ name: "shade@1", props: { tone: "active" } }] };
+    page.blocks[0] = { ...page.blocks[0]!, decor: [{ name: "halyard-components.shade@1", props: { tone: "active" } }] };
     page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldColors: [{ field: "status", color: "indigo" }] };
     const { app } = await show(page);
     expect(app.querySelector('tr[data-hy-block="T-1"]')!.classList).toContain("hy-shade--active");
@@ -191,7 +191,7 @@ describe("table@1", () => {
     const page = fixturePage("table.json");
     page.actions = [
       ...(page.actions ?? []),
-      { id: "order", label: "Order", scope: { level: "gesture", gesture: "drop", target: { kind: "group@1" } }, kind: "submit", form: [{ name: "before", label: "Before", type: "text" }] } as Action,
+      { id: "order", label: "Order", scope: { level: "gesture", gesture: "drop", target: { kind: "halyard-components.group@1" } }, kind: "submit", form: [{ name: "before", label: "Before", type: "text" }] } as Action,
     ];
     page.classes = { r: { edit: ["priority"], drop: ["g:ready", "g:done"] } };
     const { app, server } = await show(page);

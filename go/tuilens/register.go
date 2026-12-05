@@ -2,7 +2,6 @@ package tuilens
 
 import (
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -59,7 +58,7 @@ var lenses = map[string]func(tui.LensEnv) tui.LensView{
 // the page as the server sent it.
 func check(name string) func(*halyard.Page) bool {
 	return func(p *halyard.Page) bool {
-		if !manifest.SameType(p.Lens, name) {
+		if p.Lens != name {
 			return false
 		}
 		ok, _ := vocab.CheckLens(p)

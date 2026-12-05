@@ -315,7 +315,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "fields": {
                       "each": "/props/people",
@@ -397,7 +397,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "row@1",
+                  "to": "halyard-components.row@1",
                   "props": {
                     "fieldColors": {
                       "from": "/props/fieldColors"
@@ -418,7 +418,7 @@ public enum Components: Vocabulary {
                   "doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
                 },
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "fields": {
                       "from": "/props/fields"
@@ -478,7 +478,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "row@1",
+                  "to": "halyard-components.row@1",
                   "props": {
                     "badges": {
                       "from": "/props/badges"
@@ -502,7 +502,7 @@ public enum Components: Vocabulary {
                   "doc": "A plain row with the same key, tone, badges, fields and text. The category is left out."
                 },
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "fields": {
                       "from": "/props/fields"
@@ -547,7 +547,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "fields": {
                       "from": "/props/fields"
@@ -577,7 +577,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "fields": {
                       "each": "/props/hunks",
@@ -623,7 +623,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "fields": {
                       "from": "/props/fields"
@@ -676,7 +676,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "row@1",
+                  "to": "halyard-components.row@1",
                   "props": {
                     "badges": {
                       "from": "/props/badges"
@@ -700,7 +700,7 @@ public enum Components: Vocabulary {
                   "doc": "A plain row with the same key, tone, badges, fields and text."
                 },
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "fields": {
                       "from": "/props/fields"
@@ -746,7 +746,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "fields": {
                       "each": "/props/lines",
@@ -809,7 +809,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "doc": "The label. Go servers add a Count field when the badge is 0 or more."
                 }
               ]
@@ -862,7 +862,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "text": {
                       "template": "{/props/author}: {/props/text}"
@@ -905,7 +905,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "text": {
                       "template": "{/props/value} {/props/unit}"
@@ -958,7 +958,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "fields": {
                       "from": "/props/fields"
@@ -987,7 +987,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "fields": {
                       "each": "/props/options",
@@ -1023,7 +1023,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "entry@1",
+                  "to": "halyard.entry@1",
                   "props": {
                     "text": {
                       "from": "/props/text"
@@ -1062,7 +1062,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "section@1",
+                  "to": "halyard.section@1",
                   "doc": "A section with the same label."
                 }
               ]
@@ -1100,7 +1100,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "section@1",
+                  "to": "halyard.section@1",
                   "doc": "A section with the same label."
                 }
               ]
@@ -1109,7 +1109,7 @@ public enum Components: Vocabulary {
               "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
               "fallback": [
                 {
-                  "to": "section@1",
+                  "to": "halyard.section@1",
                   "doc": "A section with the same label."
                 }
               ]
@@ -1130,7 +1130,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "section@1",
+                  "to": "halyard.section@1",
                   "doc": "A section with the same label."
                 }
               ]
@@ -1158,7 +1158,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "section@1",
+                  "to": "halyard.section@1",
                   "doc": "A section with the same label."
                 }
               ]
@@ -1169,7 +1169,7 @@ public enum Components: Vocabulary {
               "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.",
               "fallback": [
                 {
-                  "to": "related@1",
+                  "to": "halyard.related@1",
                   "label": {
                     "value": "depends"
                   },
@@ -1193,7 +1193,7 @@ public enum Components: Vocabulary {
               },
               "fallback": [
                 {
-                  "to": "related@1",
+                  "to": "halyard.related@1",
                   "label": {
                     "value": "download"
                   },
@@ -1227,11 +1227,11 @@ public enum Components: Vocabulary {
                 }
               },
               "blocks": [
-                "card@1"
+                "halyard-components.card@1"
               ],
               "markup": [
-                "lane@1",
-                "group@1"
+                "halyard-components.lane@1",
+                "halyard-components.group@1"
               ]
             },
             "calendar@1": {
@@ -1264,7 +1264,7 @@ public enum Components: Vocabulary {
                 }
               },
               "blocks": [
-                "bar@1"
+                "halyard-components.bar@1"
               ]
             },
             "dashboard@1": {
@@ -1287,41 +1287,41 @@ public enum Components: Vocabulary {
                 }
               },
               "blocks": [
-                "metric@1",
-                "chart@1",
-                "row@1"
+                "halyard-components.metric@1",
+                "halyard-components.chart@1",
+                "halyard-components.row@1"
               ],
               "markup": [
-                "tile@1"
+                "halyard-components.tile@1"
               ]
             },
             "item@1": {
               "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
               "blocks": [
-                "header@1",
-                "text@1",
-                "row@1",
-                "message@1",
-                "diff@1",
-                "avatars@1"
+                "halyard-components.header@1",
+                "halyard-components.text@1",
+                "halyard-components.row@1",
+                "halyard-components.message@1",
+                "halyard-components.diff@1",
+                "halyard-components.avatars@1"
               ],
               "markup": [
-                "part@1",
-                "tab@1"
+                "halyard-components.part@1",
+                "halyard-components.tab@1"
               ],
               "links": [
-                "download@1"
+                "halyard-components.download@1"
               ]
             },
             "menu@1": {
               "doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
               "blocks": [
-                "menuitem@1",
-                "switch@1",
-                "avatars@1"
+                "halyard-components.menuitem@1",
+                "halyard-components.switch@1",
+                "halyard-components.avatars@1"
               ],
               "markup": [
-                "part@1"
+                "halyard-components.part@1"
               ]
             },
             "table@1": {
@@ -1344,19 +1344,19 @@ public enum Components: Vocabulary {
                 }
               },
               "blocks": [
-                "row@1"
+                "halyard-components.row@1"
               ],
               "markup": [
-                "group@1"
+                "halyard-components.group@1"
               ]
             },
             "thread@1": {
               "doc": "Messages, oldest first, optionally in group@1 markup (for example per day).",
               "blocks": [
-                "message@1"
+                "halyard-components.message@1"
               ],
               "markup": [
-                "group@1"
+                "halyard-components.group@1"
               ]
             },
             "timeline@1": {
@@ -1374,13 +1374,13 @@ public enum Components: Vocabulary {
                 }
               },
               "blocks": [
-                "bar@1"
+                "halyard-components.bar@1"
               ],
               "markup": [
-                "group@1"
+                "halyard-components.group@1"
               ],
               "links": [
-                "depends@1"
+                "halyard-components.depends@1"
               ]
             }
           },
@@ -1709,7 +1709,7 @@ public enum Components: Vocabulary {
 
     /// The props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text.
     public struct AvatarsV1: BlockProps, Equatable {
-        public static let typeName = "avatars@1"
+        public static let typeName = "halyard-components.avatars@1"
         public static var vocabulary: Manifest { Components.manifest }
         /// At most 50.
         public var people: [Components.Person]
@@ -1722,7 +1722,7 @@ public enum Components: Vocabulary {
 
     /// The props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field.
     public struct BarV1: BlockProps, Equatable {
-        public static let typeName = "bar@1"
+        public static let typeName = "halyard-components.bar@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ColorValue: String, Sendable, CaseIterable {
             case gray
@@ -1774,7 +1774,7 @@ public enum Components: Vocabulary {
 
     /// The props of block card@1. A card on a board. Fallback: entry@1 with the same fields and text.
     public struct CardV1: BlockProps, Equatable {
-        public static let typeName = "card@1"
+        public static let typeName = "halyard-components.card@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -1812,7 +1812,7 @@ public enum Components: Vocabulary {
 
     /// The props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.
     public struct ChartV1: BlockProps, Equatable {
-        public static let typeName = "chart@1"
+        public static let typeName = "halyard-components.chart@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum KindValue: String, Sendable, CaseIterable {
             case bar
@@ -1840,7 +1840,7 @@ public enum Components: Vocabulary {
 
     /// The props of block diff@1. A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change.
     public struct DiffV1: BlockProps, Equatable {
-        public static let typeName = "diff@1"
+        public static let typeName = "halyard-components.diff@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum FormatValue: String, Sendable, CaseIterable {
             case text
@@ -1860,7 +1860,7 @@ public enum Components: Vocabulary {
 
     /// The props of block flow@1. A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.
     public struct FlowV1: BlockProps, Equatable {
-        public static let typeName = "flow@1"
+        public static let typeName = "halyard-components.flow@1"
         public static var vocabulary: Manifest { Components.manifest }
         /// At most 2000.
         public var edges: [Components.Edge]
@@ -1879,7 +1879,7 @@ public enum Components: Vocabulary {
 
     /// The props of block header@1. The head of an item page. Fallback: entry@1.
     public struct HeaderV1: BlockProps, Equatable {
-        public static let typeName = "header@1"
+        public static let typeName = "halyard-components.header@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -1914,7 +1914,7 @@ public enum Components: Vocabulary {
 
     /// The props of block log@1. Output of a running or finished job. Fallback: entry@1 with the lines as text.
     public struct LogV1: BlockProps, Equatable {
-        public static let typeName = "log@1"
+        public static let typeName = "halyard-components.log@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -1943,7 +1943,7 @@ public enum Components: Vocabulary {
 
     /// The props of block menuitem@1. A sidebar entry. Its first navigation action opens it. Fallback: entry@1.
     public struct MenuitemV1: BlockProps, Equatable {
-        public static let typeName = "menuitem@1"
+        public static let typeName = "halyard-components.menuitem@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -1978,7 +1978,7 @@ public enum Components: Vocabulary {
 
     /// The props of block message@1. A message in a thread, such as a comment. Fallback: entry@1 with the text.
     public struct MessageV1: BlockProps, Equatable {
-        public static let typeName = "message@1"
+        public static let typeName = "halyard-components.message@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -2016,7 +2016,7 @@ public enum Components: Vocabulary {
 
     /// The props of block metric@1. A single value, such as a count. Fallback: entry@1 with a Value field.
     public struct MetricV1: BlockProps, Equatable {
-        public static let typeName = "metric@1"
+        public static let typeName = "halyard-components.metric@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -2045,7 +2045,7 @@ public enum Components: Vocabulary {
 
     /// The props of block row@1. A table row, or a related item on an item page. Fallback: entry@1.
     public struct RowV1: BlockProps, Equatable {
-        public static let typeName = "row@1"
+        public static let typeName = "halyard-components.row@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -2080,7 +2080,7 @@ public enum Components: Vocabulary {
 
     /// The props of block switch@1. A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.
     public struct SwitchV1: BlockProps, Equatable {
-        public static let typeName = "switch@1"
+        public static let typeName = "halyard-components.switch@1"
         public static var vocabulary: Manifest { Components.manifest }
         /// The choices, in order. At most 50.
         public var options: [Components.Option]
@@ -2096,7 +2096,7 @@ public enum Components: Vocabulary {
 
     /// The props of block text@1. A piece of text. Fallback: entry@1 with text.
     public struct TextV1: BlockProps, Equatable {
-        public static let typeName = "text@1"
+        public static let typeName = "halyard-components.text@1"
         public static var vocabulary: Manifest { Components.manifest }
         /// Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML.
         public var markdown: String
@@ -2112,7 +2112,7 @@ public enum Components: Vocabulary {
 
     /// The props of markup group@1. A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.
     public struct GroupV1: MarkupProps, Equatable {
-        public static let typeName = "group@1"
+        public static let typeName = "halyard-components.group@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -2138,7 +2138,7 @@ public enum Components: Vocabulary {
 
     /// The props of markup lane@1. A board column. Fallback: section@1.
     public struct LaneV1: MarkupProps, Equatable {
-        public static let typeName = "lane@1"
+        public static let typeName = "halyard-components.lane@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -2167,7 +2167,7 @@ public enum Components: Vocabulary {
 
     /// The props of markup part@1. A sub-heading inside a section of an item page. Fallback: section@1.
     public struct PartV1: MarkupProps, Equatable {
-        public static let typeName = "part@1"
+        public static let typeName = "halyard-components.part@1"
         public static var vocabulary: Manifest { Components.manifest }
 
         /// Takes decoded values, as `decodeProps` returns them.
@@ -2177,7 +2177,7 @@ public enum Components: Vocabulary {
 
     /// The props of markup tab@1. One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1.
     public struct TabV1: MarkupProps, Equatable {
-        public static let typeName = "tab@1"
+        public static let typeName = "halyard-components.tab@1"
         public static var vocabulary: Manifest { Components.manifest }
         /// Items in the tab. -1: unknown.
         public var count: Int
@@ -2193,7 +2193,7 @@ public enum Components: Vocabulary {
 
     /// The props of markup tile@1. A dashboard card. Fallback: section@1.
     public struct TileV1: MarkupProps, Equatable {
-        public static let typeName = "tile@1"
+        public static let typeName = "halyard-components.tile@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -2216,7 +2216,7 @@ public enum Components: Vocabulary {
 
     /// The props of link depends@1. The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.
     public struct DependsV1: LinkProps, Equatable {
-        public static let typeName = "depends@1"
+        public static let typeName = "halyard-components.depends@1"
         public static var vocabulary: Manifest { Components.manifest }
 
         /// Takes decoded values, as `decodeProps` returns them.
@@ -2226,7 +2226,7 @@ public enum Components: Vocabulary {
 
     /// The props of link download@1. A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.
     public struct DownloadV1: LinkProps, Equatable {
-        public static let typeName = "download@1"
+        public static let typeName = "halyard-components.download@1"
         public static var vocabulary: Manifest { Components.manifest }
         /// The suggested file name. Empty: the name the server sends.
         public var name: String
@@ -2242,7 +2242,7 @@ public enum Components: Vocabulary {
 
     /// The props of lens board@1. Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.
     public struct BoardV1: LensProps, Equatable {
-        public static let typeName = "board@1"
+        public static let typeName = "halyard-components.board@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum LayoutValue: String, Sendable, CaseIterable {
             case columns
@@ -2265,7 +2265,7 @@ public enum Components: Vocabulary {
 
     /// The props of lens calendar@1. A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.
     public struct CalendarV1: LensProps, Equatable {
-        public static let typeName = "calendar@1"
+        public static let typeName = "halyard-components.calendar@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ViewValue: String, Sendable, CaseIterable {
             case month
@@ -2292,7 +2292,7 @@ public enum Components: Vocabulary {
 
     /// The props of lens dashboard@1. A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks.
     public struct DashboardV1: LensProps, Equatable {
-        public static let typeName = "dashboard@1"
+        public static let typeName = "halyard-components.dashboard@1"
         public static var vocabulary: Manifest { Components.manifest }
         /// Grid columns, 1 to 4.
         public var columns: Int
@@ -2311,7 +2311,7 @@ public enum Components: Vocabulary {
 
     /// The props of lens item@1. A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.
     public struct ItemV1: LensProps, Equatable {
-        public static let typeName = "item@1"
+        public static let typeName = "halyard-components.item@1"
         public static var vocabulary: Manifest { Components.manifest }
 
         /// Takes decoded values, as `decodeProps` returns them.
@@ -2321,7 +2321,7 @@ public enum Components: Vocabulary {
 
     /// The props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.
     public struct MenuV1: LensProps, Equatable {
-        public static let typeName = "menu@1"
+        public static let typeName = "halyard-components.menu@1"
         public static var vocabulary: Manifest { Components.manifest }
 
         /// Takes decoded values, as `decodeProps` returns them.
@@ -2331,7 +2331,7 @@ public enum Components: Vocabulary {
 
     /// The props of lens table@1. A table of rows, optionally in groups. Every block is a row@1 or an entry@1.
     public struct TableV1: LensProps, Equatable {
-        public static let typeName = "table@1"
+        public static let typeName = "halyard-components.table@1"
         public static var vocabulary: Manifest { Components.manifest }
         /// The columns. A table needs at least one.
         public var columns: [Components.Column]
@@ -2350,7 +2350,7 @@ public enum Components: Vocabulary {
 
     /// The props of lens thread@1. Messages, oldest first, optionally in group@1 markup (for example per day).
     public struct ThreadV1: LensProps, Equatable {
-        public static let typeName = "thread@1"
+        public static let typeName = "halyard-components.thread@1"
         public static var vocabulary: Manifest { Components.manifest }
 
         /// Takes decoded values, as `decodeProps` returns them.
@@ -2360,7 +2360,7 @@ public enum Components: Vocabulary {
 
     /// The props of lens timeline@1. A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.
     public struct TimelineV1: LensProps, Equatable {
-        public static let typeName = "timeline@1"
+        public static let typeName = "halyard-components.timeline@1"
         public static var vocabulary: Manifest { Components.manifest }
         /// Markdown shown below the lens. Empty: none.
         public var footer: String
@@ -2376,7 +2376,7 @@ public enum Components: Vocabulary {
 
     /// The props of decoration shade@1. A tint over the item, for emphasis. It colours the background of the block box or the markup region.
     public struct ShadeV1: DecorationProps, Equatable {
-        public static let typeName = "shade@1"
+        public static let typeName = "halyard-components.shade@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
@@ -2396,7 +2396,7 @@ public enum Components: Vocabulary {
 
     /// The props of decoration surface@1. A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.
     public struct SurfaceV1: DecorationProps, Equatable {
-        public static let typeName = "surface@1"
+        public static let typeName = "halyard-components.surface@1"
         public static var vocabulary: Manifest { Components.manifest }
         public enum InsetValue: String, Sendable, CaseIterable {
             case none

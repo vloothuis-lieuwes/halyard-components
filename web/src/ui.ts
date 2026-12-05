@@ -1,4 +1,4 @@
-import { canonical, linkName, nameOf, validPath, type Action, type Block, type Decorated, type Link, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
+import { linkName, nameOf, validPath, type Action, type Block, type Decorated, type Link, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
 import { html, nothing, svg, type TemplateResult } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { decorClass } from "./decor";
@@ -330,7 +330,7 @@ export function downloadFailed(view: ViewContext, linkId: string): boolean {
  */
 export function linkList(view: ViewContext, subject = "", title = "Links"): TemplateResult {
   const idx = view.index;
-  const isDownload = (l: Link): boolean => canonical(l.kind) === T.download;
+  const isDownload = (l: Link): boolean => l.kind === T.download;
   const links = (view.page.links ?? []).filter((l) => {
     if (!idx.blocks.has(l.from) || !idx.blocks.has(l.to)) return false;
     if (isDownload(l) && !validPath(decodeDownloadV1(l.props).value.path)) return false;

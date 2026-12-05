@@ -6,7 +6,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 )
 
@@ -79,11 +78,11 @@ func (b *base) rawLabel(id string) string { return b.rawLabels[id] }
 func (b *base) rawBlock(id string) *halyard.Block { return b.rawBlocks[id] }
 
 func isKind(n *halyard.Node, kind string) bool {
-	return n.Markup != nil && manifest.SameType(n.Markup.Kind, kind)
+	return n.Markup != nil && n.Markup.Kind == kind
 }
 
 func isType(n *halyard.Node, typ string) bool {
-	return n.Block != nil && manifest.SameType(n.Block.Type, typ)
+	return n.Block != nil && n.Block.Type == typ
 }
 
 // blockItem draws a block with its registered view.

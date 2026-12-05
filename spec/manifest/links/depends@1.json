@@ -2,7 +2,7 @@
   "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.",
   "fallback": [
     {
-      "to": "related@1",
+      "to": "halyard.related@1",
       "label": {
         "value": "depends"
       },
