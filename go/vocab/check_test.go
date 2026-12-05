@@ -20,7 +20,9 @@ func TestCheckLensNewLenses(t *testing.T) {
 	bar := func(id, start, end string) halyard.Block {
 		return blk(id, "halyard-components.bar@1", map[string]any{"span": map[string]any{"start": start, "end": end}})
 	}
-	msg := func(id string) halyard.Block { return blk(id, "halyard-components.message@1", map[string]any{"author": "Ann"}) }
+	msg := func(id string) halyard.Block {
+		return blk(id, "halyard-components.message@1", map[string]any{"author": "Ann"})
+	}
 	metric := blk("m", "halyard-components.metric@1", map[string]any{"value": "5"})
 	cases := []struct {
 		name string
