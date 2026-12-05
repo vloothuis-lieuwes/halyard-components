@@ -10,7 +10,7 @@ import { colorClass } from "./format";
 import { initialValue } from "./lensparts";
 import { fieldValue, icon, lensFrame } from "./ui";
 import { firstNavigation, gestureOf, viewOf, type ViewContext } from "./view";
-import { actionDrag, blockProps, CHECK_OK, checkLens, decodeCalendarV1, FIELD_COLORS, T } from "./vocab";
+import { actionDrag, blockProps, CHECK_OK, checkLens, choiceColors, decodeCalendarV1, FIELD_COLORS, T } from "./vocab";
 
 /** Height in pixels of one hour in week and day view. */
 const HOUR = 44;
@@ -178,6 +178,7 @@ export class HycCalendar extends LitElement {
       const hides = input.name === "hide";
       const set = new Set(initialValue(input) as string[]);
       const palette = FIELD_COLORS.filter((c) => c !== "gray");
+      const sent = choiceColors(sources.props, input.name);
       const toggle = (v: string): void => {
         const next = (input.choices ?? []).map((c) => c.value).filter((x) => (x === v ? !set.has(x) : set.has(x)));
         const q = view.resolver.query(sources, "", undefined, { [input.name]: next });
@@ -186,7 +187,7 @@ export class HycCalendar extends LitElement {
       return html`<div class="hy-cal-sources" role="group" aria-label=${sources.label}>
         ${(input.choices ?? []).map((c, i) => {
           const on = hides ? !set.has(c.value) : set.has(c.value);
-          return html`<button type="button" class="hy-cal-source ${colorClass(palette[i % palette.length])}" aria-pressed=${on ? "true" : "false"}
+          return html`<button type="button" class="hy-cal-source ${colorClass(sent?.[c.value] ?? palette[i % palette.length])}" aria-pressed=${on ? "true" : "false"}
             @click=${() => toggle(c.value)}><span class="hy-cal-source-dot" aria-hidden="true"></span>${c.label}</button>`;
         })}
       </div>`;

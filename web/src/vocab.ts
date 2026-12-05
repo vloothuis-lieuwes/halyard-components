@@ -134,14 +134,44 @@ export const FIELD_COLORS: readonly FieldColorName[] = ["gray", "red", "orange",
 export function sentColor(props: unknown): FieldColorName | null {
   const c = (props as { color?: unknown } | null | undefined)?.color;
   if (typeof c !== "string" || !c) return null;
-  return FIELD_COLORS.includes(c as FieldColorName) ? (c as FieldColorName) : "gray";
+  return paletteColor(c);
+}
+
+/** Maps a palette colour name to itself; an unknown name reads as gray (vocabulary 2). */
+export function paletteColor(name: string): FieldColorName {
+  return FIELD_COLORS.includes(name as FieldColorName) ? (name as FieldColorName) : "gray";
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  const proto = Object.getPrototypeOf(v) as unknown;
+  return proto === Object.prototype || proto === null;
+}
+
+/**
+ * The `choiceColors` action prop for one input: choice value to palette
+ * colour. Returns null unless props.choiceColors is a plain object whose
+ * entry for input is a plain object of strings.
+ */
+export function choiceColors(props: unknown, input: string): Record<string, FieldColorName> | null {
+  if (!isPlainObject(props)) return null;
+  const all = Object.prototype.hasOwnProperty.call(props, "choiceColors") ? props.choiceColors : undefined;
+  if (!isPlainObject(all) || !Object.prototype.hasOwnProperty.call(all, input)) return null;
+  const m = all[input];
+  if (!isPlainObject(m)) return null;
+  const out: Record<string, FieldColorName> = Object.create(null) as Record<string, FieldColorName>;
+  for (const [k, v] of Object.entries(m)) {
+    if (typeof v !== "string") return null;
+    out[k] = paletteColor(v);
+  }
+  return out;
 }
 
 function colorMap(list: readonly Fieldcolor[] | undefined): Record<string, FieldColorName> {
   const out: Record<string, FieldColorName> = {};
   for (const c of list ?? []) {
     if (!c.field || Object.prototype.hasOwnProperty.call(out, c.field)) continue;
-    out[c.field] = FIELD_COLORS.includes(c.color) ? c.color : "gray";
+    out[c.field] = paletteColor(c.color);
   }
   return out;
 }

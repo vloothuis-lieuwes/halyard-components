@@ -1,6 +1,8 @@
 import type { Outcome } from "@sourcehaven/halyard";
 import { afterEach, describe, expect, it } from "vitest";
+import { claimedActions } from "../src/claims";
 import { registerTimeline } from "../src/timeline";
+import { T } from "../src/vocab";
 import { fixturePage } from "./fixtures";
 import { FakeServer, mount, settle, type MountOptions } from "./harness";
 
@@ -145,6 +147,40 @@ describe("halyard-components.timeline@1", () => {
     expect(prev.disabled).toBe(false);
     expect(next.disabled).toBe(false);
     expect([...app.querySelectorAll(".hy-act")].some((b) => b.textContent?.trim() === "Previous" && !b.closest(".hy-tl-period"))).toBe(false);
+  });
+
+  it("leaves a drilled gantt's All work link in the header", async () => {
+    const page = fixturePage("timeline.json");
+    page.path = "/timeline?root=P-1&anchor=2026-12-01";
+    page.actions = [
+      ...(page.actions ?? []),
+      { id: "next", kind: "open", label: "Next", scope: { level: "page" }, to: "/timeline?root=P-1&anchor=2027-01-01" },
+      { id: "all", kind: "open", label: "All work", scope: { level: "page" }, to: "/timeline" },
+    ];
+    const claimed = claimedActions(T.timeline, page);
+    expect(claimed.has("next")).toBe(true);
+    expect(claimed.has("all")).toBe(false);
+    const { app } = await mount(page, undefined, setup);
+    const outside = [...app.querySelectorAll("button, a")].filter((el) => !el.closest(".hy-tl-period")).map((el) => el.textContent?.trim());
+    expect(outside).toContain("All work");
+    expect(outside).not.toContain("Next");
+  });
+
+  it("claims a link that changes only view or anchor when the page has a period form", () => {
+    const page = fixturePage("timeline.json");
+    page.path = "/timeline?root=P-1&view=month";
+    const step = { id: "wk", kind: "open", label: "Week", scope: { level: "page" }, to: "/timeline?root=P-1&view=week" } as const;
+    const other = { id: "up", kind: "open", label: "Up", scope: { level: "page" }, to: "/timeline?view=month" } as const;
+    page.actions = [step, other];
+    expect(claimedActions(T.timeline, page).has("wk")).toBe(false);
+    page.actions = [
+      step,
+      other,
+      { id: "period", kind: "open", label: "Period", scope: { level: "page" }, to: "/timeline", form: [{ name: "view", label: "View", type: "choice", choices: [] }, { name: "anchor", label: "Anchor", type: "date" }] },
+    ];
+    const claimed = claimedActions(T.timeline, page);
+    expect(claimed.has("wk")).toBe(true);
+    expect(claimed.has("up")).toBe(false);
   });
 
   it("marks today on the axis when today is in range", async () => {

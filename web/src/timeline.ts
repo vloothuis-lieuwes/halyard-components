@@ -4,7 +4,7 @@ import { html, LitElement, nothing, svg, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { anchorOf, dayOf } from "./calendar";
-import { claimedActions, isPeriodForm, isSamePageNav } from "./claims";
+import { claimedActions, isPeriodForm, isPeriodStep } from "./claims";
 
 import { tabbedBody } from "./tabs-view";
 import { drawBlock } from "./draw";
@@ -192,7 +192,7 @@ export class HycTimeline extends LitElement {
     /* Period controls are the server's page actions, as on the calendar: same-page links step the period, the period form jumps to today. */
     const actions = view.resolver.pageActions();
     const period = actions.find(isPeriodForm);
-    const navs = actions.filter((a) => isSamePageNav(a, view.page));
+    const navs = actions.filter((a) => isPeriodStep(a, view.page));
     const here = anchorOf(view.page.path);
     const prev = navs.find((a) => anchorOf(a.to!) && anchorOf(a.to!) < here) ?? (here ? null : (navs[0] ?? null));
     const next = navs.find((a) => a !== prev && anchorOf(a.to!) > here) ?? (here ? null : (navs.find((a) => a !== prev) ?? null));

@@ -13,6 +13,40 @@ export function isSamePageNav(a: Action, page: Page): boolean {
   return a.kind !== "submit" && !!a.to && !(a.form?.length) && !a.to.includes("{") && pathOnly(a.to) === pathOnly(page.path) && a.to !== page.path;
 }
 
+/** The query params a period step may change. */
+const PERIOD_PARAMS: ReadonlySet<string> = new Set(["anchor", "view"]);
+
+function queryOf(path: string): URLSearchParams {
+  const i = path.indexOf("?");
+  return new URLSearchParams(i < 0 ? "" : path.slice(i + 1).split("#")[0]);
+}
+
+/** Returns the names of the query params whose values differ between a and b. */
+function changedParams(a: URLSearchParams, b: URLSearchParams): Set<string> {
+  const out = new Set<string>();
+  for (const k of new Set([...a.keys(), ...b.keys()])) {
+    const x = a.getAll(k);
+    const y = b.getAll(k);
+    if (x.length !== y.length || x.some((v, i) => v !== y[i])) out.add(k);
+  }
+  return out;
+}
+
+/**
+ * Reports whether a is a period step of a timeline or calendar: a same-page
+ * link whose target carries an `anchor` query param, or, when the page has a
+ * period form, one that changes only `anchor` and `view`. Other same-page
+ * links, such as a drilled gantt's "All work", stay in the header.
+ */
+export function isPeriodStep(a: Action, page: Page): boolean {
+  if (!isSamePageNav(a, page)) return false;
+  const to = queryOf(a.to!);
+  if (to.has("anchor")) return true;
+  if (!(page.actions ?? []).some((x) => x.scope.level === "page" && isPeriodForm(x))) return false;
+  const changed = changedParams(queryOf(page.path), to);
+  return changed.size > 0 && [...changed].every((k) => PERIOD_PARAMS.has(k));
+}
+
 /** The input types the table toolbar draws. A query form with any other input is left to the client's filter bar. */
 const TOOLBAR_INPUTS: ReadonlySet<string> = new Set(["text", "choice", "multichoice", "date", "number", "boolean"]);
 
@@ -51,7 +85,7 @@ export function claimedActions(lens: string, page: Page): Set<string> {
     case T.calendar:
       return new Set(acts.filter((a) => isPeriodForm(a) || isSourceForm(a) || isSamePageNav(a, page)).map((a) => a.id));
     case T.timeline:
-      return new Set(acts.filter((a) => isPeriodForm(a) || isSamePageNav(a, page)).map((a) => a.id));
+      return new Set(acts.filter((a) => isPeriodForm(a) || isPeriodStep(a, page)).map((a) => a.id));
     case T.thread: {
       const c = acts.find(isComposer);
       return new Set(c ? [c.id] : []);
