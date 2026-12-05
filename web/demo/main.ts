@@ -6,7 +6,7 @@
 import { Renderers } from "@sourcehaven/halyard/lit";
 import "@sourcehaven/halyard/lit/app";
 import { html } from "lit";
-import { registerComponents } from "../src/index";
+import { enhanceMarkdownInputs, registerComponents } from "../src/index";
 import "../src/style.css";
 import "../src/theme";
 
@@ -15,3 +15,4 @@ app.routing = "hash";
 app.renderers = registerComponents(new Renderers());
 app.footer = () => html`<hyc-theme-switch></hyc-theme-switch>`;
 app.server = "/halyard";
+enhanceMarkdownInputs(app);

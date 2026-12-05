@@ -136,3 +136,37 @@ describe("tabbed pages", () => {
     expect(text(panel(app, "t1"))).not.toContain("Alpha");
   });
 });
+
+describe("an empty tab with a navigation action", () => {
+  it("keeps the open tab until the empty tab's content arrives", async () => {
+    const { html, render } = await import("lit");
+    const { tabBar } = await import("../src/tabs-view");
+    const ran: string[] = [];
+    const nav = { id: "fill", label: "Show", scope: { level: "markup", target: "b" }, to: "/x?tab=b" };
+    // The panels draw no action bar here; the tab bar sees the action when a tab is chosen.
+    let choosing = false;
+    const view = {
+      resolver: { markupActions: (id: string) => (choosing && id === "b" ? [nav] : []) },
+      run: (_a: unknown, perf: { subject: string }) => void ran.push(perf.subject),
+    } as never;
+    const node = (id: string, open: boolean, children: unknown[]) => ({ markup: { id, kind: "tab@1", label: id, props: { open, count: -1 } }, children }) as never;
+    const host = document.createElement("div");
+    document.body.append(host);
+    const draw = (tabs: never[]) => render(tabBar(view, tabs, (n, open) => (open ? html`<p>${n.markup!.id}</p>` : "")), host);
+    draw([node("a", true, [{}]), node("b", false, [])]);
+    await new Promise((r) => setTimeout(r, 0));
+    choosing = true;
+    host.querySelector<HTMLElement>('[data-tab="b"]')!.click();
+    choosing = false;
+    await new Promise((r) => setTimeout(r, 0));
+    expect(ran).toEqual(["b"]);
+    expect(host.querySelector('[data-tab="a"]')!.getAttribute("aria-selected")).toBe("true");
+    expect(host.querySelector('[data-tab="b"]')!.getAttribute("aria-busy")).toBe("true");
+    expect(host.textContent).toContain("a");
+    // The page arrives with content in b: b opens.
+    draw([node("a", true, [{}]), node("b", false, [{}])]);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(host.querySelector('[data-tab="b"]')!.getAttribute("aria-selected")).toBe("true");
+    expect(host.querySelector('[data-tab="b"]')!.hasAttribute("aria-busy")).toBe(false);
+  });
+});

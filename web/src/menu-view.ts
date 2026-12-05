@@ -177,7 +177,7 @@ function menuItem(view: ViewContext, block: Block, p: MenuitemV1): TemplateResul
       @focus=${() => view.select(block.id)}
       @contextmenu=${menu}>
       ${icon(glyph(p.icon), 16, "", "hy-nav-icon")}
-      <span class="hy-nav-label">${nameOf(block)}</span>
+      <span class="hy-nav-label" title=${nameOf(block)}>${nameOf(block)}</span>
       ${p.badge >= 0
         ? html`<span class="hy-nav-badge" aria-label=${`${p.badge}`}><span class="hy-nav-badge-dot" aria-hidden="true"></span>${p.badge}</span>`
         : nothing}

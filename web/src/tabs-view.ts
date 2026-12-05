@@ -13,6 +13,8 @@ let uids = 0;
 /** The state of one tab bar: the tab the user chose, and an id for ARIA. */
 export class TabsElement extends StateElement {
   chosen = "";
+  /** An empty tab whose page was asked for: the open tab stays until it has content. */
+  pending = "";
   readonly uid = `hyc-tabs-${++uids}`;
 }
 defineOnce("hyc-tabs", TabsElement);
@@ -27,17 +29,33 @@ export function openTab(tabs: TreeNode[], chosen: string): TreeNode | null {
  * per tab, one open at a time, the open tab's actions above its panel.
  * panel(node, open) draws a tab's content; closed panels stay in the
  * document but hidden. Choosing a closed tab runs its navigation action,
- * if it has one, so the server can fill it (vocabulary 1, 11.5).
+ * if it has one, so the server can fill it (vocabulary 1, 11.5). An empty
+ * tab opens only once its content arrives, so the page never goes blank.
  */
 export function tabBar(view: ViewContext, tabs: TreeNode[], panel: (node: TreeNode, open: boolean) => Part): TemplateResult {
   const draw = (el: TabsElement): TemplateResult => {
     const ids = tabs.map((t) => t.markup!.id);
+    const waiting = tabs.find((t) => t.markup!.id === el.pending);
+    if (!waiting) el.pending = "";
+    else if (waiting.children.length > 0) {
+      el.chosen = el.pending;
+      el.pending = "";
+    }
     const openId = openTab(tabs, el.chosen)?.markup!.id ?? "";
     const choose = (id: string): void => {
-      if (id === openId) return;
-      el.chosen = id;
-      el.requestUpdate();
+      if (id === openId) {
+        el.pending = "";
+        el.requestUpdate();
+        return;
+      }
       const a = view.resolver.markupActions(id).find((x) => !x.submit && !!x.to && !x.form?.length);
+      const empty = (tabs.find((t) => t.markup!.id === id)?.children.length ?? 0) === 0;
+      if (a && empty) el.pending = id;
+      else {
+        el.chosen = id;
+        el.pending = "";
+      }
+      el.requestUpdate();
       if (a) view.run(a, { subject: id });
     };
     const key = (e: KeyboardEvent): void => {
@@ -57,7 +75,7 @@ export function tabBar(view: ViewContext, tabs: TreeNode[], panel: (node: TreeNo
           const open = m.id === openId;
           const count = decodeTabV1(m.props).value.count;
           return html`<button id=${`${el.uid}-${m.id}`} type="button" role="tab" class="hy-tab ${open ? "hy-tab--open" : ""}" aria-selected=${open ? "true" : "false"}
-            tabindex=${open ? 0 : -1} data-tab=${m.id} @click=${() => choose(m.id)}>${nameOf(m)}${count >= 0 ? html`<span class="hy-tab-count">${count}</span>` : nothing}</button>`;
+            tabindex=${open ? 0 : -1} aria-busy=${m.id === el.pending ? "true" : nothing} data-tab=${m.id} @click=${() => choose(m.id)}>${nameOf(m)}${count >= 0 ? html`<span class="hy-tab-count">${count}</span>` : nothing}</button>`;
         })}
       </div>
       ${tabs.map((t) => {

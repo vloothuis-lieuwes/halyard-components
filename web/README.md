@@ -21,7 +21,7 @@ npm install
 ```ts
 import { Renderers } from "@sourcehaven/halyard/lit";
 import "@sourcehaven/halyard/lit/app";
-import { registerComponents } from "@sourcehaven/halyard-components";
+import { enhanceMarkdownInputs, registerComponents } from "@sourcehaven/halyard-components";
 import "@sourcehaven/halyard-components/style.css";
 import { html } from "lit";
 
@@ -29,7 +29,14 @@ const app = document.querySelector("halyard-app")!;
 app.renderers = registerComponents(new Renderers());
 app.footer = () => html`<hyc-theme-switch></hyc-theme-switch>`;
 app.server = "/api/halyard";
+enhanceMarkdownInputs(app);
 ```
+
+`enhanceMarkdownInputs(app)` puts a Milkdown editor over every `longtext`
+textarea and the thread composer. It loads on first use. The hidden
+textarea keeps the Markdown the form sends, and stays as the plain input
+when the editor cannot load. Raw HTML, images and links show as text in
+the editor.
 
 Load this package's stylesheet instead of the client's own `style.css`.
 Both use the same class names; this one also styles the client's shell in

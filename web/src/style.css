@@ -82,7 +82,7 @@
 .hy-sidebar { width: var(--rl-sidebar-width); flex: none; display: flex; flex-direction: column; height: 100%; background: var(--rl-color-sidebar-bg); border-right: 1px solid var(--rl-color-border); }
 .hy-sidebar .hy-page { min-height: 0; }
 .hy-stream { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-subtle); padding: 2px var(--rl-space-2); min-height: 16px; }
-.hy-stream[data-state="live"]::before { content: "●"; color: var(--rl-color-status-green); margin-right: 4px; }
+.hy-stream[data-state="live"] { display: none; }
 .hy-stream[data-state="reconnecting"]::before { content: "●"; color: var(--rl-color-status-amber); margin-right: 4px; }
 .hy-gone { padding: var(--rl-space-6) var(--hy-gutter); }
 
@@ -269,6 +269,10 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-drop-no { opacity: .45; }
 .hy-card-slot { position: relative; }
 .hy-card-slot[draggable="true"] { cursor: grab; }
+/* The grip of a movable card, on its left edge; links inside the card drag the card, not themselves. */
+.hy-card-grip { position: absolute; top: 12px; left: 2px; z-index: 1; margin: 0; opacity: .45; pointer-events: none; }
+.hy-card-slot:hover > .hy-card-grip, .hy-card-slot:focus-within > .hy-card-grip { opacity: 1; }
+.hy-card-slot[draggable="true"] a { -webkit-user-drag: none; }
 .hy-drop-before::before, .hy-drop-end { content: ""; display: block; height: 3px; margin: -5px 0 2px; border-radius: 2px; background: var(--rl-color-accent); }
 .hy-drag-source { opacity: .5; }
 .hy-busy { opacity: .6; }
@@ -684,3 +688,11 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-decor-box.hy-surface--card { max-width: 760px; }
 
 /* The scrolling part ends above the fixed footer: a rule marks the edge, and the last scrolled item clears it. */
+
+/* ---- Markdown editor over longtext inputs (mdeditor.ts) ---- */
+.hyc-md-editor { border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); }
+.hyc-md-editor:focus-within { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
+.hyc-md-content { min-height: 6em; padding: var(--rl-space-2) var(--rl-space-3); outline: none; white-space: pre-wrap; }
+.hyc-md-content p { margin: 0 0 var(--rl-space-2); }
+.hyc-md-content [data-type="html"], .hyc-md-image { font-family: var(--hy-mono); color: var(--rl-color-text-muted); }
+.hyc-md-link { color: var(--rl-color-accent); text-decoration: underline; }

@@ -89,10 +89,46 @@ function cells(line: string): string[] {
   return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 }
 
-/** Parses a safe subset of Markdown: paragraphs, headings, lists, quotes, rules, tables and fenced code. Raw HTML stays text. */
+/** Removes closed HTML comments from text. An unclosed `<!--` stays text. Linear: each comment is scanned once. */
+function stripComments(text: string): string {
+  let out = "";
+  let at = 0;
+  for (;;) {
+    const open = text.indexOf("<!--", at);
+    if (open < 0) break;
+    const close = text.indexOf("-->", open + 4);
+    if (close < 0) break;
+    out += text.slice(at, open);
+    at = close + 3;
+  }
+  return out + text.slice(at);
+}
+
+/** Drops HTML comments outside fenced code, as rela's SPA does. Other raw HTML is kept, to be shown as text. */
+export function dropComments(lines: string[]): string[] {
+  const out: string[] = [];
+  let run: string[] = [];
+  let fenced = false;
+  const flush = (): void => {
+    if (run.length) out.push(...stripComments(run.join("\n")).split("\n"));
+    run = [];
+  };
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) {
+      if (!fenced) flush();
+      fenced = !fenced;
+      out.push(line);
+    } else if (fenced) out.push(line);
+    else run.push(line);
+  }
+  flush();
+  return out;
+}
+
+/** Parses a safe subset of Markdown: paragraphs, headings, lists, quotes, rules, tables and fenced code. HTML comments are dropped; other raw HTML stays text. */
 export function parseMarkdown(source: string): MdBlock[] {
   const src = source.length > MAX_SOURCE ? `${source.slice(0, MAX_SOURCE)}\n\n…` : source;
-  const lines = src.replace(/\r\n?/g, "\n").split("\n");
+  const lines = dropComments(src.replace(/\r\n?/g, "\n").split("\n"));
   const out: MdBlock[] = [];
   let para: string[] = [];
   const flush = (): void => {

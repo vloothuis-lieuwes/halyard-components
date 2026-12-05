@@ -10,7 +10,7 @@ export default defineConfig({
       cssFileName: "halyard-components",
     },
     rollupOptions: {
-      external: [/^lit(\/.*)?$/, /^@sourcehaven\/halyard(\/.*)?$/],
+      external: [/^lit(\/.*)?$/, /^@sourcehaven\/halyard(\/.*)?$/, /^@milkdown\//],
     },
     sourcemap: true,
   },

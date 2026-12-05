@@ -7,7 +7,7 @@ import { claimedActions, isQuickAdd, sortInput } from "./claims";
 import { decorClasses, decorations } from "./decor";
 import { plainClick } from "@sourcehaven/halyard/lit";
 import { defineOnce, StateElement } from "./draw";
-import { initialValue, ordered, upperHalf } from "./lensparts";
+import { initialValue, ordered, startDrag, upperHalf } from "./lensparts";
 import { tabbedBody } from "./tabs-view";
 import { actionBar, fieldControls, icon, lensFrame, markupHead } from "./ui";
 import { firstNavigation, gestureOf, PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
@@ -165,8 +165,8 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
   };
   const dragStart = (e: DragEvent, b: Block): void => {
     el.dragId = b.id;
-    e.dataTransfer?.setData("text/plain", b.id);
-    if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+    const row = (e.currentTarget as HTMLElement).closest("tr");
+    startDrag(e, b.id, row ?? (e.currentTarget as HTMLElement));
     el.requestUpdate();
   };
   const overRow = (e: DragEvent, b: Block, group: string): void => {

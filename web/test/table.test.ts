@@ -161,7 +161,11 @@ describe("table@1", () => {
     expect(app.querySelector('[data-hy-block="T-3"] .hy-drag-handle')).toBeNull();
     const handle = app.querySelector('[data-hy-block="T-2"] .hy-drag-handle')!;
     expect(handle.getAttribute("draggable")).toBe("true");
-    fire(handle, "dragstart");
+    let image: Element | null = null;
+    const dt = { effectAllowed: "", setData: () => {}, setDragImage: (el: Element) => void (image = el) };
+    handle.dispatchEvent(Object.assign(new Event("dragstart", { bubbles: true, cancelable: true }), { dataTransfer: dt, clientX: 0, clientY: 0 }));
+    // The preview is the row, not the small handle.
+    expect(image).toBe(app.querySelector('tr[data-hy-block="T-2"]'));
     await settle(app);
     const t1 = app.querySelector<HTMLElement>('tr[data-hy-block="T-1"]')!;
     t1.getBoundingClientRect = () => ({ top: 0, height: 100, bottom: 100, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON() {} });
