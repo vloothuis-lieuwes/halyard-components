@@ -89,7 +89,7 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
 @MainActor @Test func aClosedTabWithoutNavigationOnlyOpens() async throws {
     let (item, client) = try await lensItem("item-tabs.json", Components.ItemV1.self)
     let tab = try #require(item.page.markup?.first { $0.kind == "halyard-components.tab@1" })
-    let navigates = item.markupActions(tab.id).contains { $0.submit != true && !($0.to ?? "").isEmpty }
+    let navigates = item.markupActions(tab.id).contains { $0.kind != "submit" && !($0.to ?? "").isEmpty }
     #expect(tabNavigation(item, tab.id) == navigates)
     #expect(await client.submits.isEmpty)
 }
