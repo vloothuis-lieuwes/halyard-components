@@ -1,5 +1,6 @@
 import type { Action, Page } from "@sourcehaven/halyard";
 import { afterEach, describe, expect, it } from "vitest";
+import { fieldText } from "../src/format";
 import { registerTable } from "../src/table";
 import { fixturePage } from "./fixtures";
 import { FakeServer, mount, settle } from "./harness";
@@ -53,6 +54,15 @@ describe("halyard-components.table@1", () => {
     const effort = app.querySelector('[data-hy-block="T-3"] [data-field="effort"]')!;
     expect(text(effort)).toContain("xl");
     expect(effort.classList).toContain("hy-align--end");
+  });
+
+  it("shows an instant field in the user's time zone", async () => {
+    const page = fixturePage("table.json");
+    const props = page.blocks[0]!.props as { fields: object[] };
+    props.fields[2] = { field: "effort", label: "Effort", value: "Dec 5, 2026, 9:48 PM UTC", kind: "instant", raw: "2026-12-05T21:48:32.5974Z" };
+    const { app } = await show(page);
+    expect(text(app.querySelector('[data-hy-block="T-1"] [data-field="effort"]'))).toBe(fieldText(props.fields[2] as { value: string; kind: string; raw: string }));
+    expect(text(app.querySelector('[data-hy-block="T-1"] [data-field="effort"]'))).not.toContain("UTC");
   });
 
   it("links the title to the row's navigation action", async () => {

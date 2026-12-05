@@ -10,6 +10,7 @@ import { tabBar, tabbedBody } from "./tabs-view";
 import { actionBar, decorBox, fieldControls, lensFrame, linkList, markupHead } from "./ui";
 import { PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, decodeItemV1, markupProps, T } from "./vocab";
+import { fieldText } from "./format";
 
 /** Draws the sections and parts of an item page; sibling tabs are one tab bar (vocabulary 11.5). */
 function itemNodes(r: Renderers, view: ViewContext, nodes: TreeNode[], depth: number): View[] {
@@ -52,7 +53,7 @@ function item(r: Renderers, view: ViewContext, root: TreeNode): TemplateResult {
                 (f) => html`<div class="hy-field" data-field=${f.field || nothing}>
                   <dt>${f.label}</dt>
                   <dd>
-                    ${fieldControls(view, f.value, f.field ? hp.colors[f.field] : undefined, f.field ? view.resolver.fieldActions(header.id, f.field) : [], { subject: header.id, field: f.field }, f.label)}
+                    ${fieldControls(view, fieldText(f), f.field ? hp.colors[f.field] : undefined, f.field ? view.resolver.fieldActions(header.id, f.field) : [], { subject: header.id, field: f.field }, f.label)}
                     ${(f.field ? problemsAbout(view.problems, header.id, f.field) : []).map((p) => html`<span class="hy-field-problem" role="alert">${p.detail || p.code}</span>`)}
                   </dd>
                 </div>`,
