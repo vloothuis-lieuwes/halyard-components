@@ -72,7 +72,7 @@ func (s *Server) Submit(_ context.Context, sub *halyard.Submit, caps manifest.Ca
 	}
 	a, prob := server.Check(p, sub)
 	if prob != nil {
-		return refused(&refusal{*prob}), nil
+		return refused(&refusal{Problem: *prob}), nil
 	}
 	t := s.st.subject(p, sub)
 	if r := checkPreconditions(t, sub); r != nil {
@@ -82,14 +82,14 @@ func (s *Server) Submit(_ context.Context, sub *halyard.Submit, caps manifest.Ca
 		out.Frame = &halyard.Frame{Page: p}
 		return out, nil
 	}
-	if t == nil && a.ID != "create" && a.ID != "add" {
+	if t == nil && a.ID != "create" {
 		return refused(refuse(halyard.CodeNotFound, sub.Subject, "", "No such ticket.")), nil
 	}
 	res, r := s.st.apply(a, t, sub)
 	if r != nil {
 		return refused(r), nil
 	}
-	out := &halyard.Outcome{Outcome: halyard.Stored, Warnings: res.warnings, Focus: res.focus}
+	out := &halyard.Outcome{Outcome: halyard.Stored, Warnings: res.warnings, Focus: res.focus, Dismiss: res.dismiss}
 	// A new dependant opens on its own page; other creations only focus.
 	if a.ID == "adddep" {
 		out.To = res.to
@@ -98,7 +98,7 @@ func (s *Server) Submit(_ context.Context, sub *halyard.Submit, caps manifest.Ca
 }
 
 func refused(r *refusal) *halyard.Outcome {
-	return &halyard.Outcome{Outcome: halyard.Refused, Refused: []halyard.Problem{r.Problem}}
+	return &halyard.Outcome{Outcome: halyard.Refused, Refused: []halyard.Problem{r.Problem}, To: r.to}
 }
 
 // Chaos changes a random open ticket as another user would, and wakes the

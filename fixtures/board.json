@@ -19,12 +19,12 @@
       {"id": "lane:done", "kind": "halyard-components.lane@1", "label": "Done", "start": "T-3", "end": "T-3", "props": {"count": 1, "tone": "done"}}
     ],
     "actions": [
-      {"id": "create", "kind": "submit", "label": "Create ticket", "weight": "main", "scope": {"level": "page"}, "key": "n", "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
-      {"id": "add", "kind": "submit", "label": "Add card", "scope": {"level": "markup", "target": {"kind": "halyard-components.lane@1"}}, "key": "a", "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
+      {"id": "create", "kind": "open", "label": "Create ticket", "weight": "main", "scope": {"level": "page"}, "key": "n", "to": "/board/new", "intent": "task", "prefetch": "intent"},
+      {"id": "add", "kind": "submit", "label": "Add card", "scope": {"level": "markup", "target": {"kind": "halyard-components.lane@1"}}, "key": "a"},
       {"id": "more", "kind": "open", "label": "Show all", "scope": {"level": "markup", "target": {"kind": "halyard-components.lane@1"}}, "to": "/board?limit=1000"},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.card@1"}}, "key": "o", "to": "/item/{id}"},
       {"id": "move", "kind": "submit", "label": "Move", "help": "Move to another lane", "weight": "main", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "halyard-components.lane@1"}}, "touches": ["status"], "optimistic": "move"},
-      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": {"type": "halyard-components.card@1"}}, "touches": ["priority"], "optimistic": "set", "form": [{"name": "value", "label": "Priority", "type": "choice", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]}
+      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": {"type": "halyard-components.card@1"}}, "touches": ["priority"], "optimistic": "set"}
     ],
     "classes": {
       "open": {"edit": ["priority"], "drop": ["lane:doing", "lane:done"]},

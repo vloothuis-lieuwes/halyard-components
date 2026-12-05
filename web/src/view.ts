@@ -222,6 +222,11 @@ export class ViewContext implements MarkdownHost {
   update(): void {
     this.host.update();
   }
+
+  /** Blocks and markup as the core list layout draws them, forms included. */
+  tree(nodes: TreeNode[]): View {
+    return this.host.tree(nodes);
+  }
 }
 
 const views = new WeakMap<Host, ViewContext>();
@@ -241,9 +246,9 @@ export function isNavigation(a: Action): boolean {
   return a.kind !== "submit" && !!a.to;
 }
 
-/** Returns the first navigation-only action among actions, without a form. */
+/** Returns the first navigation-only action among actions. */
 export function firstNavigation(actions: Action[]): Action | undefined {
-  return actions.find((a) => isNavigation(a) && !a.form?.length);
+  return actions.find(isNavigation);
 }
 
 /** Returns the gesture kind of an action, or "". */

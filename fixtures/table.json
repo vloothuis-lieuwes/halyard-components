@@ -20,7 +20,7 @@
     ],
     "actions": [
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/item/{id}"},
-      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority"}, "touches": ["priority"], "optimistic": "set", "form": [{"name": "value", "label": "Priority", "type": "choice", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]}
+      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority"}, "touches": ["priority"], "optimistic": "set"}
     ],
     "classes": {
       "r": {"edit": ["priority"]}

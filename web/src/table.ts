@@ -3,7 +3,8 @@ import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
-import { claimedActions, isQuickAdd, sortInput } from "./claims";
+import { claimedActions, sortInput } from "./claims";
+import { isQuickAdd, isToolbarForm, pageForms, splitForms, submitForm, applyQuery, type PageForm } from "./forms";
 import { decorClasses, decorations } from "./decor";
 import { plainClick } from "@sourcehaven/halyard/lit";
 import { defineOnce, StateElement } from "./draw";
@@ -71,7 +72,7 @@ function linesOf(root: TreeNode): Line[] {
  * above it: search, sort, and "+ Filter" with a popover per input. Group
  * headings collapse and select all of their rows.
  */
-function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateResult {
+function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el: TableElement): TemplateResult {
   const page = view.page;
   const resolver = view.resolver;
   const lines = linesOf(root);
@@ -87,7 +88,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
   const titleLabel = titleCol ? titleCol.label || titleCol.field : "Title";
 
   // Sortable headers: the page's sort query input, by column field; a click cycles ascending, descending, default.
-  const sorter = sortInput(page, [titleField, ...cols.map((c) => c.field)]);
+  const sorter = sortInput(forms, [titleField, ...cols.map((c) => c.field)]);
   const sortValue = sorter ? String(initialValue(sorter.input) ?? "") : "";
   const sortDir = (field: string): "asc" | "desc" | "" => (sortValue === field ? "asc" : sortValue === `-${field}` ? "desc" : "");
   const ariaSort = (field: string): string | typeof nothing => {
@@ -96,11 +97,10 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
   };
   const sortBy = (field: string): void => {
     if (!sorter || !sorter.fields.has(field)) return;
-    const has = (v: string): boolean => (sorter.input.choices ?? []).some((c) => c.value === v);
+    const has = (v: string): boolean => sorter.input.choices.some((c) => c.value === v);
     const d = sortDir(field);
     const next = d === "" ? (has(field) ? field : `-${field}`) : d === "asc" && has(`-${field}`) ? `-${field}` : "";
-    const q = resolver.query(sorter.action, page.subject ?? "", "", { [sorter.input.name]: next });
-    if (q.ok) view.open(q.path, "replace");
+    applyQuery(view, sorter.form, { [sorter.input.name]: next });
   };
   const heading = (field: string, label: string): TemplateResult =>
     sorter?.fields.has(field)
@@ -110,7 +110,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
       : html`${label}`;
 
   // Quick add.
-  const quickAdd = resolver.pageActions().find(isQuickAdd) ?? null;
+  const quickAdd = forms.find(isQuickAdd) ?? null;
   const startAdd = (): void => {
     el.adding = true;
     el.requestUpdate();
@@ -120,8 +120,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
     e.preventDefault();
     const text = el.addText.trim();
     if (!quickAdd || !text) return;
-    const perf = page.subject ? { subject: page.subject } : {};
-    const out = await view.submit(quickAdd, { ...perf, values: { [quickAdd.form![0]!.name]: text } });
+    const out = await submitForm(view, quickAdd, { [quickAdd.fields[0]!.name]: text });
     if (out?.outcome === "stored") {
       el.addText = "";
       el.requestUpdate();
@@ -275,7 +274,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
     </tr>`;
   };
 
-  const addLabel = quickAdd ? quickAdd.form![0]!.label || quickAdd.label : "";
+  const addLabel = quickAdd ? quickAdd.fields[0]!.label || quickAdd.submit!.label : "";
   return html`<div class="hy-table-wrap">
     <table class="hy-table">
       <thead>
@@ -294,7 +293,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
       </tbody>
     </table>
     ${quickAdd
-      ? html`<div class="hy-quick-add" data-action=${quickAdd.id}>
+      ? html`<div class="hy-quick-add" data-action=${quickAdd.submit!.id}>
           ${el.adding
             ? html`<form @submit=${(e: Event) => void submitAdd(e)}>
                 <input type="text" .value=${live(el.addText)} aria-label=${addLabel} placeholder=${addLabel}
@@ -302,7 +301,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
                   @keydown=${(e: KeyboardEvent) => e.key === "Escape" && stopAdd()}
                   @blur=${() => !el.addText && stopAdd()} />
               </form>`
-            : html`<button type="button" class="hy-quick-add-button" @click=${startAdd}>${icon("plus", 14)}${quickAdd.label}</button>`}
+            : html`<button type="button" class="hy-quick-add-button" @click=${startAdd}>${icon("plus", 14)}${quickAdd.submit!.label}</button>`}
         </div>`
       : nothing}
   </div>`;
@@ -316,7 +315,13 @@ export function registerTable(r: Renderers): void {
     (it) => {
       const view = viewOf(it.host);
       const fields = (columns(view.page) ?? []).map((c) => c.field);
-      return lensFrame(view, T.table, html`${filterToolbar(view, sortInput(view.page, ["title", ...fields]))}${tabbedBody(view, it.root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, el)}></hyc-table>`)}`);
+      const forms = pageForms(view.resolver, it.root);
+      const { root, forms: other } = splitForms(view, it.root, (f) => isToolbarForm(f) || isQuickAdd(f));
+      return lensFrame(
+        view,
+        T.table,
+        html`${other}${filterToolbar(view, forms, sortInput(forms, ["title", ...fields]))}${tabbedBody(view, root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
+      );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.table, page) },
   );

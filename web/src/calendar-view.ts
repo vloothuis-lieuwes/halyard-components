@@ -5,7 +5,8 @@ import { ifDefined } from "lit/directives/if-defined.js";
 import { live } from "lit/directives/live.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { addDays, anchorOf, covers, dayOf, daysBetween, parseDay, periodLabel, shiftIso, stepAnchor, timeLabel, toEvent, viewDays, type CalEvent, type Day } from "./calendar";
-import { claimedActions, isPeriodForm, isSamePageNav, isSourceForm } from "./claims";
+import { claimedActions, isSamePageNav } from "./claims";
+import { applyQuery, formCaption, isPeriodForm, isSourceForm, pageForms, splitForms } from "./forms";
 import { colorClass, fieldText } from "./format";
 import { initialValue } from "./lensparts";
 import { fieldValue, icon, lensFrame } from "./ui";
@@ -144,21 +145,20 @@ export class HycCalendar extends LitElement {
     const days = viewDays(mode, anchor);
     const label = periodLabel(mode, anchor);
     const actions = view.resolver.pageActions();
-    const period = actions.find(isPeriodForm);
+    const forms = pageForms(view.resolver, view.resolver.root);
+    const period = forms.find(isPeriodForm);
     const navs = actions.filter((a) => isSamePageNav(a, view.page));
     const prev = navs.find((a) => anchorOf(a.to!) && anchorOf(a.to!) < anchor) ?? null;
     const next = navs.find((a) => anchorOf(a.to!) > anchor) ?? null;
-    const views = period?.form?.find((i) => i.name === "view")?.choices ?? [];
-    const searchInput = period?.form?.find((i) => i.type === "text") ?? null;
-    const sources = actions.find(isSourceForm) ?? null;
+    const views = period?.fields.find((i) => i.name === "view")?.choices ?? [];
+    const searchInput = period?.fields.find((i) => i.type === "text") ?? null;
+    const sources = forms.find(isSourceForm) ?? null;
     const items = itemsOf(view.page.blocks);
     const selected = view.selected;
 
     /* The period form opens its query path in place of this screen. */
     const go = (viewName: string, a: Day): void => {
-      if (!period) return;
-      const q = view.resolver.query(period, "", undefined, { view: viewName, anchor: a });
-      if (q.ok) view.open(q.path, "replace");
+      if (period) applyQuery(view, period, { view: viewName, anchor: a });
     };
     const search = (e: Event): void => {
       this.typing = (e.target as HTMLInputElement).value;
@@ -166,26 +166,23 @@ export class HycCalendar extends LitElement {
       this.searchTimer = setTimeout(() => {
         const text = this.typing ?? "";
         this.typing = null;
-        if (!period || !searchInput) return;
-        const q = view.resolver.query(period, "", undefined, { [searchInput.name]: text });
-        if (q.ok) view.open(q.path, "replace");
+        if (period && searchInput) applyQuery(view, period, { [searchInput.name]: text });
       }, 300);
     };
     // Source toggles: one chip per choice. An input named "hide" lists the hidden sources, so a chip is on when its source is not in it.
     const sourceChips = (): TemplateResult | typeof nothing => {
-      const input = sources?.form?.[0];
+      const input = sources?.fields[0];
       if (!sources || !input) return nothing;
       const hides = input.name === "hide";
       const set = new Set(initialValue(input) as string[]);
       const palette = FIELD_COLORS.filter((c) => c !== "gray");
-      const sent = choiceColors(sources.props, input.name);
+      const sent = choiceColors(sources.query!.props, input.name);
       const toggle = (v: string): void => {
-        const next = (input.choices ?? []).map((c) => c.value).filter((x) => (x === v ? !set.has(x) : set.has(x)));
-        const q = view.resolver.query(sources, "", undefined, { [input.name]: next });
-        if (q.ok) view.open(q.path, "replace");
+        const next = input.choices.map((c) => c.value).filter((x) => (x === v ? !set.has(x) : set.has(x)));
+        applyQuery(view, sources, { [input.name]: next });
       };
-      return html`<div class="hy-cal-sources" role="group" aria-label=${sources.label}>
-        ${(input.choices ?? []).map((c, i) => {
+      return html`<div class="hy-cal-sources" role="group" aria-label=${sources.query!.label}>
+        ${input.choices.map((c, i) => {
           const on = hides ? !set.has(c.value) : set.has(c.value);
           return html`<button type="button" class="hy-cal-source ${colorClass(sent?.[c.value] ?? palette[i % palette.length])}" aria-pressed=${on ? "true" : "false"}
             @click=${() => toggle(c.value)}><span class="hy-cal-source-dot" aria-hidden="true"></span>${c.label}</button>`;
@@ -305,6 +302,7 @@ export class HycCalendar extends LitElement {
           ${period ? html`<button type="button" class="hy-act" @click=${() => go(mode, today)}>Today</button>` : nothing}
           <button type="button" class="hy-icon-button" aria-label="Next" ?disabled=${!next && !period} @click=${() => step(1)}>${icon("chevron-right")}</button>
           <h2 class="hy-cal-title">${label}</h2>
+          ${period ? html`<span class="hy-visually-hidden">${formCaption(period)}</span>` : nothing}
         </div>
         ${views.length
           ? html`<div class="hy-segmented" role="group" aria-label="View">
@@ -360,7 +358,8 @@ export function registerCalendar(r: Renderers): void {
     decodeCalendarV1,
     (it) => {
       const view = viewOf(it.host);
-      return lensFrame(view, T.calendar, html`<hyc-calendar .view=${view}></hyc-calendar>`);
+      const { forms } = splitForms(view, it.root, (f) => isPeriodForm(f) || isSourceForm(f));
+      return lensFrame(view, T.calendar, html`${forms}<hyc-calendar .view=${view}></hyc-calendar>`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.calendar, page) },
   );

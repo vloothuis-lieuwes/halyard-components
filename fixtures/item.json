@@ -22,10 +22,10 @@
     ],
     "actions": [
       {"id": "board", "kind": "open", "label": "Board", "scope": {"level": "page"}, "key": "b", "to": "/board"},
-      {"id": "wontdo", "kind": "submit", "label": "Won't do", "weight": "decline", "scope": {"level": "page"}, "form": [{"name": "note", "label": "Why not?", "type": "longtext", "required": true}]},
+      {"id": "wontdo", "kind": "submit", "label": "Won't do", "weight": "decline", "scope": {"level": "page"}},
       {"id": "start", "kind": "submit", "label": "Start", "weight": "main", "key": "1", "scope": {"level": "block", "target": "header"}, "touches": ["status"]},
-      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": "header"}, "touches": ["priority"], "optimistic": "set", "form": [{"name": "value", "label": "Priority", "type": "choice", "value": "high", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]},
-      {"id": "adddep", "kind": "submit", "label": "Add dependant", "key": "a", "scope": {"level": "markup", "target": "part:blocks"}, "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
+      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": "header"}, "touches": ["priority"], "optimistic": "set"},
+      {"id": "adddep", "kind": "submit", "label": "Add dependant", "key": "a", "scope": {"level": "markup", "target": "part:blocks"}},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/item/{props.key}"}
     ],
     "classes": {

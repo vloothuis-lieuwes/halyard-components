@@ -73,7 +73,7 @@ describe("halyard-components.thread@1", () => {
     expect(app.querySelector('.hy-message[data-hy-block="c3"]')!.classList).toContain("hy-selected");
   });
 
-  it("claims the composer and sends it, clearing only on a stored outcome", async () => {
+  it("draws the composer form and sends it, clearing only on a stored outcome", async () => {
     const server = new FakeServer();
     const { app } = await mount(fixturePage("thread.json"), server, opts);
     expect(app.querySelector(".hy-header .hy-menu")?.textContent ?? "").not.toContain("Comment");
@@ -89,7 +89,8 @@ describe("halyard-components.thread@1", () => {
     await settle(app);
     expect(server.submits).toHaveLength(1);
     expect(server.submits[0]!.action).toBe("comment");
-    expect(server.submits[0]!.subject).toBe("TKT-12");
+    // A form action's subject is its form (core 6.5).
+    expect(server.submits[0]!.subject).toBe("form:comment");
     expect(server.submits[0]!.values).toEqual({ text: "Looks good" });
     expect(app.querySelector<HTMLTextAreaElement>(".hy-composer textarea")!.value).toBe("");
   });

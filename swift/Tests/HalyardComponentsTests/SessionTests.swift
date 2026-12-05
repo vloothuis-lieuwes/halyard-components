@@ -130,3 +130,39 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
     item.selection.wrappedValue = ["T-1", "T-2"]
     #expect(item.selection.wrappedValue == ["T-1"])
 }
+
+@MainActor @Test func theThreadComposerSendsItsForm() async throws {
+    let (item, client) = try await lensItem("thread.json", Components.ThreadV1.self)
+    let c = try #require(composer(item))
+    #expect(c.form == "form:comment")
+    #expect(c.action.id == "comment")
+    item.context.setTyped(c.input.id, .string("Looks good"))
+    item.perform(c.action, subject: c.form)
+    try await settle(client, count: 1)
+    let sent = try #require(await client.submits.first)
+    #expect(sent.subject == "form:comment")
+    #expect(sent.values?["text"] == .string("Looks good"))
+}
+
+@MainActor @Test func pageFormsAreDrawnAboveTheLens() async throws {
+    let (item, _) = try await lensItem("calendar.json", Components.CalendarV1.self)
+    #expect(item.pageForms().compactMap(\.markup?.id) == ["form:period"])
+    #expect(!item.withoutPageForms().root.children.contains(where: isPageForm))
+    #expect(item.formActions("form:period").map(\.id) == ["period"])
+}
+
+@MainActor @Test func onlyAManualOrderDropSendsBefore() async throws {
+    let (wall, wallClient) = try await lensItem("board-wall.json", Components.BoardV1.self)
+    let card = try #require(wall.page.blocks.first)
+    let lane = try #require((wall.page.markup ?? []).first { wall.canDrop(card.id, on: $0.id) && $0.start != card.id })
+    #expect(wall.orderedDrop(card.id, on: lane.id, before: ""))
+    try await settle(wallClient, count: 1)
+    #expect(await wallClient.submits.first?.values?["before"] == .string(""))
+
+    let (board, boardClient) = try await lensItem("board.json", Components.BoardV1.self)
+    let first = try #require(board.page.blocks.first)
+    let target = try #require((board.page.markup ?? []).first { board.canDrop(first.id, on: $0.id) && $0.start != first.id })
+    #expect(board.orderedDrop(first.id, on: target.id, before: ""))
+    try await settle(boardClient, count: 1)
+    #expect(await boardClient.submits.first?.values?["before"] == nil)
+}

@@ -6,6 +6,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 )
 
 // fieldKeys maps a field of block id to the keys of its field actions.
@@ -80,9 +81,16 @@ func (m *Model) viewList() ([]string, int) {
 					lines = append(lines, ind+stDim.Render("  (empty)"))
 				}
 				walk(c, depth+1)
+				if halyard.IsForm(c.Markup) {
+					lines = append(lines, m.formActionLine(id, ind+"  ")...)
+				}
 				continue
 			}
 			b := c.Block
+			if b.Type == baseline.TypeInputV1 {
+				lines = append(lines, highlight(ind+m.inputLine(b), id == m.focus, m.width))
+				continue
+			}
 			title := ind + m.blockTitleLine(b)
 			lines = append(lines, highlight(title, id == m.focus, m.width))
 			lines = append(lines, m.fieldLines(b, ind+"    ")...)
@@ -94,6 +102,44 @@ func (m *Model) viewList() ([]string, int) {
 	walk(m.res.Root(), 0)
 	lines = append(lines, m.linkLines(true)...)
 	return lines, focus
+}
+
+// inputLine draws an input block (spec 6.5): its label, the value from
+// the server and its help. Enter opens the form's dialog.
+func (m *Model) inputLine(b *halyard.Block) string {
+	line := "• " + b.Name()
+	in, _, ok := baseline.DecodeInputV1(b.Props)
+	if !ok {
+		return line
+	}
+	if in.Required {
+		line += "*"
+	}
+	if vs := halyard.InputPairs(in); len(vs) > 0 {
+		line += ": " + strings.Join(vs, ", ")
+	}
+	if in.Help != "" {
+		line += "  " + stDim.Render(in.Help)
+	}
+	for _, p := range m.problemsFor(b.ID, "") {
+		line += "  " + stWarn.Render("! "+problemText(p))
+	}
+	return line
+}
+
+// formActionLine lists the form actions of form id after its last block
+// (spec 6.5).
+func (m *Model) formActionLine(id, indent string) []string {
+	var labels []string
+	for _, a := range m.res.MarkupActions(id) {
+		if m.res.IsFormAction(a, id) {
+			labels = append(labels, "[ "+a.Label+" ]")
+		}
+	}
+	if len(labels) == 0 {
+		return nil
+	}
+	return []string{indent + stDim.Render(strings.Join(labels, " ")+"  enter fills in the form")}
 }
 
 // linkLines lists links whose ends are on the page; with all false only

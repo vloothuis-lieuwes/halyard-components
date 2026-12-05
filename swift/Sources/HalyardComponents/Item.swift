@@ -185,7 +185,7 @@ struct Tabbed<P, Content: View>: View {
 
 /// Runs the first navigation action of tab, if any (section 14).
 @MainActor func tabNavigation<P>(_ item: LensItem<P>, _ tab: ID) -> Bool {
-    guard let a = item.markupActions(tab).first(where: { $0.kind != "submit" && !($0.to ?? "").isEmpty && ($0.form ?? []).isEmpty })
+    guard let a = item.markupActions(tab).first(where: { $0.kind != "submit" && !($0.to ?? "").isEmpty })
     else { return false }
     item.perform(a, subject: tab)
     return true

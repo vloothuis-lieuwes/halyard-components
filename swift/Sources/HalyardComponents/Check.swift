@@ -10,11 +10,23 @@ private func type(_ b: Block, _ names: String...) -> Bool { names.contains(b.typ
 private func isBlock(_ n: TreeNode, _ names: [String]) -> Bool { n.block.map { names.contains($0.type) } ?? false }
 private func holds(_ n: TreeNode, _ names: [String]) -> Bool { n.children.allSatisfy { isBlock($0, names) } }
 
+/// Whether root child n is a page form: markup of kind halyard.form@1 (vocabulary section 1).
+func isPageForm(_ n: TreeNode) -> Bool { kind(n, "halyard.form@1") }
+
 /// The lens shape check (vocabulary section 6): nil when the page has the
-/// shape of lens, else the problem code. A page whose root children are all
-/// tab@1 markup passes when each tab's children have the shape.
+/// shape of lens, else the problem code. Page forms and their blocks are
+/// left out first. A page whose root children are all tab@1 markup passes
+/// when each tab's children have the shape.
 func checkLens(_ page: Page, _ root: TreeNode, _ lens: String) -> String? {
-    let lens = lens
+    var page = page
+    var root = root
+    if root.children.contains(where: isPageForm) {
+        let flat = flatten(TreeNode(children: root.children.filter { !isPageForm($0) }))
+        page.blocks = flat.blocks
+        page.markup = flat.markup
+        guard let r = try? tree(page) else { return "invalid" }
+        root = r
+    }
     if lenses.contains(lens), !root.children.isEmpty, root.children.allSatisfy({ kind($0, "halyard-components.tab@1") }) {
         for t in root.children {
             var sub = page

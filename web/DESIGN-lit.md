@@ -113,8 +113,12 @@ Differences from the Vue client:
 
 - A task screen is a modal dialog, not a back bar (section 6).
 - `ChoiceStart` (a section action whose first input is a choice, drawn as a
-  select) is not ported: the host cannot open a form with its first input
-  filled. Such an action is an ordinary button that opens its form.
+  select) is not ported. Actions carry no form (core 6.5); such an action
+  is an ordinary button.
+- Forms are page blocks (core 6.5). A lens draws the page forms of
+  vocabulary 5.1 in its own controls, through `Resolver.query` and
+  `Resolver.formValues` with the form id as subject, and leaves every other
+  page form to the core client's `host.tree`, above the lens.
 - Tabbed pages work without a lens and with the board, table and item
   lenses. The timeline, calendar, dashboard, thread and menu lenses draw
   the whole page.

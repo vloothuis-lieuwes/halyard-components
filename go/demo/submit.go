@@ -2,6 +2,7 @@ package demo
 
 import (
 	"fmt"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
@@ -9,17 +10,33 @@ import (
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 )
 
-type refusal struct{ halyard.Problem }
+type refusal struct {
+	halyard.Problem
+	// to is the page that asks for input, with code needs_input.
+	to string
+}
 
 func refuse(code, subject, path, detail string) *refusal {
-	return &refusal{halyard.Problem{Code: code, Subject: subject, Path: path, Detail: detail}}
+	return &refusal{Problem: halyard.Problem{Code: code, Subject: subject, Path: path, Detail: detail}}
 }
 
 type result struct {
 	warnings []halyard.Problem
 	to       string
 	focus    string
+	// dismiss closes the task page the form was on (core 6.5).
+	dismiss bool
 }
+
+// needsInput is the refusal that asks the user for more input on the page
+// at to (core 7.2).
+func needsInput(subject, to string) *refusal {
+	return &refusal{halyard.Problem{Code: halyard.CodeNeedsInput, Subject: subject, Detail: "More input is needed."}, to}
+}
+
+// fromForm reports whether the submit is a form action: its subject is
+// form markup on a task page.
+func fromForm(sub *halyard.Submit) bool { return strings.HasPrefix(sub.Subject, "form:") }
 
 // subject maps a submit to its ticket: a block whose id is a ticket id, else
 // the page's subject (the item header, its sections and page actions).
@@ -54,31 +71,37 @@ func (s *store) apply(a *halyard.Action, t *Ticket, sub *halyard.Submit) (*resul
 	case strings.HasPrefix(a.ID, "to:"):
 		return s.transition(t, strings.TrimPrefix(a.ID, "to:"), sub.Subject)
 	case a.ID == "priority" || a.ID == "effort" || a.ID == "kind":
-		return s.setField(t, a.ID, str("value"), sub.Subject)
+		res, r := s.setField(t, a.ID, str("value"), sub.Subject)
+		if res != nil {
+			res.dismiss = true
+		}
+		return res, r
 	case a.ID == "wontdo":
+		if !fromForm(sub) {
+			// The board and the item ask for the reason on a task page.
+			return nil, needsInput(sub.Subject, "/item/"+t.ID+"/wontdo")
+		}
 		if str("note") == "" {
-			return nil, refuse(halyard.CodeInvalid, sub.Subject, "/fields/note", "Say why.")
+			return nil, refuse(halyard.CodeInvalid, sub.Subject, "/values/note", "Say why.")
 		}
 		t.Status = "done"
 		s.touch(t, "status")
-		return &result{}, nil
-	case a.ID == "create" || a.ID == "add":
-		g, st, ok := laneParts(sub.Subject)
-		if !ok && a.ID == "add" {
-			return nil, refuse(halyard.CodeInvalid, sub.Subject, "", "Not a lane.")
-		}
-		if !ok {
-			st = "backlog"
-		}
-		pr := str("priority")
-		if g != "" {
-			pr = g
+		return &result{dismiss: true}, nil
+	case a.ID == "create":
+		st, pr := "backlog", str("priority")
+		if u, err := url.Parse(sub.Path); err == nil {
+			if g, lane, ok := laneParts(u.Query().Get("lane")); ok {
+				st = lane
+				if g != "" {
+					pr = g
+				}
+			}
 		}
 		n, r := s.create(str("title"), st, pr, nil)
 		if r != nil {
 			return nil, r
 		}
-		return &result{to: "/item/" + n.ID, focus: n.ID}, nil
+		return &result{focus: n.ID, dismiss: true}, nil
 	case a.ID == "adddep":
 		n, r := s.create(str("title"), "backlog", str("priority"), t)
 		if r != nil {
@@ -86,7 +109,15 @@ func (s *store) apply(a *halyard.Action, t *Ticket, sub *halyard.Submit) (*resul
 		}
 		return &result{to: "/item/" + n.ID}, nil
 	case a.ID == "reschedule" || a.ID == "resize":
-		return s.reschedule(t, str("start"), str("end"), sub.Subject)
+		if !fromForm(sub) && (str("start") == "" || str("end") == "") {
+			// The twin of a drag sends no dates; a task page asks for them.
+			return nil, needsInput(sub.Subject, "/item/"+t.ID+"/reschedule")
+		}
+		res, r := s.reschedule(t, str("start"), str("end"), sub.Subject)
+		if res != nil && fromForm(sub) {
+			res.dismiss = true
+		}
+		return res, r
 	}
 	return nil, refuse(halyard.CodeUnknownAction, sub.Subject, "", "This action is not available.")
 }
@@ -108,7 +139,7 @@ func (s *store) transition(t *Ticket, st, subject string) (*result, *refusal) {
 func (s *store) setField(t *Ticket, f, v, subject string) (*result, *refusal) {
 	allowed := map[string][]string{"priority": priorities, "effort": efforts, "kind": kinds}[f]
 	if !slices.Contains(allowed, v) {
-		return nil, refuse(halyard.CodeInvalid, subject, "/fields/"+f, "Pick one of "+strings.Join(allowed, ", ")+".")
+		return nil, refuse(halyard.CodeInvalid, subject, "/values/value", "Pick one of "+strings.Join(allowed, ", ")+".")
 	}
 	switch f {
 	case "priority":
@@ -129,7 +160,7 @@ func (s *store) setField(t *Ticket, f, v, subject string) (*result, *refusal) {
 
 func (s *store) create(title, status, priority string, after *Ticket) (*Ticket, *refusal) {
 	if title == "" {
-		return nil, refuse(halyard.CodeInvalid, "", "/fields/title", "A title is required.")
+		return nil, refuse(halyard.CodeInvalid, "", "/values/title", "A title is required.")
 	}
 	if !slices.Contains(priorities, priority) {
 		priority = "medium"

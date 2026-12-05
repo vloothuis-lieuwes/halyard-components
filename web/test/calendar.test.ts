@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { registerCalendar } from "../src/calendar-view";
-import { fixturePage } from "./fixtures";
+import { addForm, fixturePage } from "./fixtures";
 import { clickText, mount, settle, type MountOptions } from "./harness";
 
 afterEach(() => {
@@ -41,17 +41,9 @@ describe("halyard-components.calendar@1", () => {
 
   it("draws a multichoice query form as source chips, toggled in place", async () => {
     const page = fixturePage("calendar.json");
-    page.actions = [
-      ...(page.actions ?? []),
-      {
-        id: "sources",
-        kind: "open",
-        label: "Sources",
-        scope: { level: "page" },
-        to: "/s/eng/calendar",
-        form: [{ name: "hide", label: "Hide sources", type: "multichoice", value: ["b"], choices: [{ value: "a", label: "Audit" }, { value: "b", label: "Cert" }] }],
-      },
-    ];
+    addForm(page, "sources", "Sources", { id: "sources", kind: "open", label: "Sources", to: "/s/eng/calendar" }, [
+      { name: "hide", label: "Hide sources", input: "multichoice", values: ["b"], choices: [{ value: "a", label: "Audit" }, { value: "b", label: "Cert" }] },
+    ]);
     const { app, server } = await mount(page, undefined, setup);
     expect(app.querySelector(".hy-filters")).toBeNull();
     const chips = [...app.querySelectorAll<HTMLButtonElement>(".hy-cal-source")];
@@ -65,18 +57,9 @@ describe("halyard-components.calendar@1", () => {
   it("colours source chips from the action's choiceColors, ignoring a malformed prop", async () => {
     const withProps = (props: unknown) => {
       const page = fixturePage("calendar.json");
-      page.actions = [
-        ...(page.actions ?? []),
-        {
-          id: "sources",
-          kind: "open",
-          label: "Sources",
-          scope: { level: "page" },
-          to: "/s/eng/calendar",
-          props,
-          form: [{ name: "hide", label: "Hide sources", type: "multichoice", value: [], choices: [{ value: "0", label: "Audit" }, { value: "1", label: "Cert" }] }],
-        } as never,
-      ];
+      addForm(page, "sources", "Sources", { id: "sources", kind: "open", label: "Sources", to: "/s/eng/calendar", props } as never, [
+        { name: "hide", label: "Hide sources", input: "multichoice", values: [], choices: [{ value: "0", label: "Audit" }, { value: "1", label: "Cert" }] },
+      ]);
       return page;
     };
     const classes = async (props: unknown) => {

@@ -4,7 +4,8 @@ import { html, LitElement, nothing, svg, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { anchorOf, dayOf } from "./calendar";
-import { claimedActions, isPeriodForm, isPeriodStep } from "./claims";
+import { claimedActions, isPeriodStep } from "./claims";
+import { applyQuery, formCaption, isPeriodForm, pageForms, splitForms } from "./forms";
 
 import { tabbedBody } from "./tabs-view";
 import { drawBlock } from "./draw";
@@ -139,11 +140,7 @@ export class HycTimeline extends LitElement {
     this.focusBar(r.block.id);
     const action = dragActions(this.view, r.block.id).get(mode);
     if (!delta || action?.kind !== "submit") return;
-    const values: Record<string, unknown> = {};
-    for (const i of action.form ?? []) if (i.value !== undefined) values[i.name] = i.value;
-    values["start"] = span.start;
-    values["end"] = span.end;
-    void this.view.submit(action, { subject: r.block.id, values });
+    void this.view.submit(action, { subject: r.block.id, values: { start: span.start, end: span.end } });
   }
 
   protected override render(): TemplateResult | typeof nothing {
@@ -191,25 +188,25 @@ export class HycTimeline extends LitElement {
     const showToday = todayX >= 0 && todayX <= width;
     /* Period controls are the server's page actions, as on the calendar: same-page links step the period, the period form jumps to today. */
     const actions = view.resolver.pageActions();
-    const period = actions.find(isPeriodForm);
-    const navs = actions.filter((a) => isPeriodStep(a, view.page));
+    const forms = pageForms(view.resolver, view.resolver.root);
+    const period = forms.find(isPeriodForm);
+    const navs = actions.filter((a) => isPeriodStep(a, view.page, forms));
     const here = anchorOf(view.page.path);
     const prev = navs.find((a) => anchorOf(a.to!) && anchorOf(a.to!) < here) ?? (here ? null : (navs[0] ?? null));
     const next = navs.find((a) => a !== prev && anchorOf(a.to!) > here) ?? (here ? null : (navs.find((a) => a !== prev) ?? null));
-    const modeIn = period?.form?.find((i) => i.name === "view");
+    const modeIn = period?.fields.find((i) => i.name === "view");
     const mode = new URLSearchParams(view.page.path.split("?")[1] ?? "").get("view") ?? String(modeIn?.value ?? "");
     const go = (viewName: string, a: string): void => {
-      if (!period) return;
-      const q = view.resolver.query(period, "", undefined, { view: viewName, anchor: a });
-      if (q.ok) view.open(q.path, "replace");
+      if (period) applyQuery(view, period, { view: viewName, anchor: a });
     };
     const periodTools =
       prev || next || period
         ? html`<div class="hy-tl-period" role="group" aria-label="Period">
+            ${period ? html`<span class="hy-visually-hidden">${formCaption(period)}</span>` : nothing}
             <button type="button" class="hy-icon-button" aria-label="Previous" ?disabled=${!prev} @click=${() => prev && view.run(prev)}>${icon("chevron-left")}</button>
             ${period ? html`<button type="button" class="hy-act hy-act--small" @click=${() => go(mode, dayOf(new Date()))}>Today</button>` : nothing}
             <button type="button" class="hy-icon-button" aria-label="Next" ?disabled=${!next} @click=${() => next && view.run(next)}>${icon("chevron-right")}</button>
-            ${modeIn?.choices?.length
+            ${modeIn?.choices.length
               ? html`<div class="hy-segmented" role="group" aria-label="Scale">
                   ${modeIn.choices.map(
                     (c) => html`<button type="button" aria-pressed=${c.value === mode ? "true" : "false"} @click=${() => c.value !== mode && go(c.value, here || dayOf(new Date()))}>${c.label}</button>`,
@@ -334,7 +331,8 @@ export function registerTimeline(r: Renderers): void {
     decodeTimelineV1,
     (it) => {
       const view = viewOf(it.host);
-      return lensFrame(view, T.timeline, html`${tabbedBody(view, it.root, (node) => html`<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
+      const { root, forms } = splitForms(view, it.root, isPeriodForm);
+      return lensFrame(view, T.timeline, html`${forms}${tabbedBody(view, root, (node) => html`<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.timeline, page) },
   );

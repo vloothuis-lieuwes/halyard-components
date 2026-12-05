@@ -13,8 +13,9 @@ import (
 
 // calendar draws calendar@1 (vocabulary 11.2): a month grid, a week of
 // day columns, or a day list, for the period the server built. The client
-// builds no calendar paths: the period controls are page actions, which
-// the toolbar shows. Arrows move through the events.
+// builds no calendar paths: the period controls are a page form and page
+// actions. A page with a form has input blocks, so the core TUI draws it as
+// the outline (core 6.5). Arrows move through the events.
 type calendar struct {
 	base
 	view   string

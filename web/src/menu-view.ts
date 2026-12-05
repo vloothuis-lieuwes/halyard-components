@@ -3,6 +3,7 @@ import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
+import { splitForms } from "./forms";
 import { defineOnce, drawBlock } from "./draw";
 import { glyph } from "./format";
 import { currentEntry, entryAction } from "./menu";
@@ -26,7 +27,8 @@ export function registerMenu(r: Renderers): void {
     (it) => {
       const view = viewOf(it.host);
       const draw = (b: Block): unknown => drawBlock(viewOf(it.host), b);
-      return lensFrame(view, T.menu, menuLens(view, it.root, draw));
+      const { root, forms } = splitForms(view, it.root, () => false);
+      return lensFrame(view, T.menu, html`${forms}${menuLens(view, root, draw)}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.menu, page) },
   );

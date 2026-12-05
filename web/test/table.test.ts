@@ -2,7 +2,7 @@ import type { Action, Page } from "@sourcehaven/halyard";
 import { afterEach, describe, expect, it } from "vitest";
 import { fieldText } from "../src/format";
 import { registerTable } from "../src/table";
-import { fixturePage } from "./fixtures";
+import { addForm, fixturePage, setInput } from "./fixtures";
 import { FakeServer, mount, settle } from "./harness";
 
 afterEach(() => {
@@ -26,22 +26,11 @@ function fire(el: Element, type: string, init: { clientY?: number } = {}): void 
 
 const sortPage = (): Page => {
   const p = fixturePage("table.json");
-  p.actions = [
-    ...(p.actions ?? []),
-    {
-      id: "filter",
-      kind: "open",
-      label: "Filter",
-      key: "f",
-      scope: { level: "page" },
-      to: "/table",
-      form: [
-        { name: "q", label: "Search", type: "text", value: "" },
-        { name: "status", label: "Status", type: "choice", value: "", choices: [{ value: "ready", label: "Ready" }] },
-        { name: "sort", label: "Sort", type: "choice", value: "-priority", choices: [{ value: "", label: "Default" }, { value: "priority", label: "p" }, { value: "-priority", label: "-p" }] },
-      ],
-    },
-  ];
+  addForm(p, "filter", "Filter", { id: "filter", kind: "open", label: "Filter", to: "/table" }, [
+    { name: "q", label: "Search", value: "" },
+    { name: "status", label: "Status", input: "choice", value: "", choices: [{ value: "ready", label: "Ready" }] },
+    { name: "sort", label: "Sort", input: "choice", value: "-priority", choices: [{ value: "", label: "Default" }, { value: "priority", label: "p" }, { value: "-priority", label: "-p" }] },
+  ]);
   return p;
 };
 
@@ -106,7 +95,7 @@ describe("halyard-components.table@1", () => {
 
   it("sorts ascending first from the default order", async () => {
     const page = sortPage();
-    page.actions!.find((a) => a.id === "filter")!.form![2]!.value = "";
+    setInput(page, "filter", "sort", "");
     const { app, server } = await show(page);
     expect(app.querySelector("thead th[aria-sort]")).toBeNull();
     app.querySelector<HTMLButtonElement>("thead button.hy-sort")!.click();
@@ -116,7 +105,7 @@ describe("halyard-components.table@1", () => {
 
   it("draws a one-text-input submit as the + Add row and clears it once stored", async () => {
     const page = fixturePage("table.json");
-    page.actions = [...(page.actions ?? []), { id: "add", label: "Add", scope: { level: "page" }, kind: "submit", form: [{ name: "title", label: "Title", type: "text", required: true }] } as Action];
+    addForm(page, "add", "Add", { id: "add", label: "Add", kind: "submit" }, [{ name: "title", label: "Title", required: true }], true);
     const { app, server } = await show(page);
     expect(app.querySelector(".hy-page-actions [data-action='add'], header [data-action='add']")).toBeNull();
     app.querySelector<HTMLButtonElement>(".hy-quick-add-button")!.click();
@@ -251,7 +240,7 @@ describe("halyard-components.table@1", () => {
 
   it("shows a set filter as a chip with its choice label, and clears it", async () => {
     const page = sortPage();
-    page.actions!.at(-1)!.form![1]!.value = "ready";
+    setInput(page, "filter", "status", "ready");
     const { app, server } = await show(page);
     const chip = app.querySelector('[data-filter="status"]')!;
     expect(text(chip.querySelector(".hyc-chip-open"))).toBe("Status: Ready");
@@ -264,7 +253,7 @@ describe("halyard-components.table@1", () => {
     const page = fixturePage("table.json");
     page.actions = [
       ...(page.actions ?? []),
-      { id: "order", label: "Order", scope: { level: "gesture", gesture: "drop", target: { kind: "halyard-components.group@1" } }, kind: "submit", form: [{ name: "before", label: "Before", type: "text" }] } as Action,
+      { id: "order", label: "Order", scope: { level: "gesture", gesture: "drop", target: { kind: "halyard-components.group@1" } }, kind: "submit", props: { order: "manual" } } as Action,
     ];
     page.classes = { r: { edit: ["priority"], drop: ["g:ready", "g:done"] } };
     const { app, server } = await show(page);

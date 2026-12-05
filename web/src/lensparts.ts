@@ -1,13 +1,10 @@
-import type { Input } from "@sourcehaven/halyard";
+import type { Action } from "@sourcehaven/halyard";
+import type { FormField } from "./forms";
 
-/** The initial value of an input, as a form starts with it. */
-export function initialValue(i: Input): unknown {
-  if (i.type === "boolean") return i.value === true || i.value === "true";
-  if (i.type === "multichoice") return Array.isArray(i.value) ? i.value.map(String) : [];
-  if (i.type === "number") return typeof i.value === "number" ? i.value : i.value === undefined || i.value === "" ? "" : Number(i.value);
-  return i.value === undefined || i.value === null ? "" : String(i.value);
+/** The initial value of a page form input, as its controls start with it. */
+export function initialValue(i: FormField): unknown {
+  return i.value;
 }
-
 
 /** Where the pointer is on an element: the upper half means "before it". */
 export function upperHalf(e: DragEvent, el: HTMLElement): boolean {
@@ -15,9 +12,9 @@ export function upperHalf(e: DragEvent, el: HTMLElement): boolean {
   return e.clientY < r.top + r.height / 2;
 }
 
-/** Reports whether an action has a `before` input: a drop that orders by hand. */
-export function ordered(a: { form?: Input[] }): boolean {
-  return (a.form ?? []).some((i) => i.name === "before");
+/** Reports whether a drop action orders by hand: `props.order` is `manual` (vocabulary 3). */
+export function ordered(a: Action): boolean {
+  return (a.props as { order?: unknown } | undefined)?.order === "manual";
 }
 
 /**

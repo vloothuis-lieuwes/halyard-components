@@ -40,7 +40,7 @@ in a `Dates` field.
 | `thread@1` | `message@1` blocks, oldest first, optionally inside `group@1` markup, such as one group per day. Groups hold blocks only. | A conversation, oldest message at the top (section 11.4). |
 
 **Tabbed pages.** In every lens of this vocabulary, a page whose root
-children are all `tab@1` markup is a tabbed page. The client draws a tab
+children, page forms aside, are all `tab@1` markup is a tabbed page. The client draws a tab
 bar from the tabs and draws the open tab's children with the page's lens,
 as if they were the whole page. The shape check applies to each tab's
 children in the same way. Tabs do not nest: a `tab@1` root inside a tab
@@ -56,6 +56,12 @@ Every lens also draws the baseline types (core 17): `entry@1` wherever the
 lens takes a block, `section@1` wherever it takes a heading, and
 `related@1` links. The shape check accepts them. Lanes and tiles are not
 headings, so `section@1` does not stand in for them.
+
+**Forms.** A root child of kind `halyard.form@1` (core 6.5) is a page
+form, not part of the lens shape. The lens draws some page forms its own
+way (section 5.1). It draws every other page form as the core client
+draws a form, above its own content, in page order. A form deeper in the
+tree is part of the shape like any other markup.
 
 ## 2. Props
 
@@ -109,10 +115,11 @@ A `drag` gesture action carries `props.drag`, a `drag` struct:
 
 `mode` is `move`, `start` or `end`. A missing axis reads as `time` and a
 missing mode as `move`. An unknown mode means the client does not offer the
-drag. A timeline or calendar client lets the user drag a bar and fills the
-form inputs `start` and `end` (ISO dates or date-times, the same form as
-the span). It always sends both, including the end the gesture did not
-move. The non-gesture twin shows the same form.
+drag. A timeline or calendar client lets the user drag a bar and sends the
+values `start` and `end` (ISO dates or date-times, the same form as the
+span). It always sends both, including the end the gesture did not move.
+The non-gesture twin sends no values (core 6.4); a server that needs them
+answers `needs_input` with a page that asks for the dates (core 7.2).
 
 A drag action and its twin SHOULD declare `"optimistic": "span"`, an
 optimistic kind this vocabulary adds to the core ones (core 6.7). On a
@@ -124,14 +131,14 @@ neither `start` nor `end` as a string, or the result is not a valid span.
 Only `span` changes: the `Dates` field keeps its value until the outcome
 arrives.
 
-**Manual order.** A `drop` gesture action whose `form` has an input named
-`before` lets the user order blocks by hand, on a board or in a table.
-When the user drops a block, the client fills `before` with the id of the
+**Manual order.** A `drop` gesture action with `props.order` `manual`
+lets the user order blocks by hand, on a board or in a table. When the
+user drops a block, the client sends the value `before`: the id of the
 block that now follows the dropped block in the target markup, or the
 empty string when the dropped block goes last. The value is never the
-dropped block itself. The non-gesture twin asks for the target (core 6.4)
-and shows `before` as a choice of the target's blocks plus "At the end"
-(the empty string). With `"optimistic": "move"`, the client inserts the
+dropped block itself. The non-gesture twin asks for the target only (core
+6.4) and sends no `before`; the server then puts the block last. With
+`"optimistic": "move"`, the client inserts the
 block in front of the `before` block instead of appending it, and appends
 it when that block is not in the target. The server stores the order and
 the next page shows it. A table that is ordered by hand puts its rows in
@@ -167,7 +174,7 @@ and checks access on every fetch.
 
 | Scope | Menu | Calendar | Dashboard | Thread |
 |---|---|---|---|---|
-| page | menu next to the switcher | toolbar, with the period controls | toolbar | toolbar; a `main` action with one `longtext` input MAY be drawn as a composer under the messages |
+| page | menu next to the switcher | toolbar, with the period controls | toolbar | toolbar |
 | markup | section heading | not used | tile header | group heading |
 | block | entry: selecting it opens the first navigation action; other actions in its context menu | event menu, Enter opens the first navigation action | next to the block in its tile | message menu |
 | field | not used | tooltip | not used | not used |
@@ -176,6 +183,32 @@ and checks access on every fetch.
 
 `weight: main` actions are emphasised. `decline` actions are styled as
 cancelling. Keyboard: `key` binds the action while its scope is selected.
+
+A field action is drawn as the field value itself when it is the field's
+first field action: activating the value runs it. Other field actions stay
+buttons. An edit usually opens a page with one input as a task (core 6.5),
+or is a submit that the server answers with `needs_input` (core 7.2).
+
+### 5.1 Page forms a lens draws
+
+A lens draws these page forms (section 1) in its own controls. A **query
+form** is a page form with an `open` form action (core 6.5.1); the lens
+uses its first. A **submit form** is a page form with a `submit` form
+action.
+
+| Lens | Page form | Drawn as |
+|---|---|---|
+| `table@1` | A query form whose inputs are all `text`, `choice`, `multichoice`, `date`, `number` or `boolean`. | A toolbar above the table: a search box per `text` input, and "+ Filter" with a popover per other input. A set filter is a chip. |
+| `table@1` | In such a query form, the first `choice` input whose choice values name columns (`field` ascending, `-field` descending). | Sortable column headers. |
+| `table@1` | A submit form with one `text` input. | The "+ Add" row under the table, labelled with the form action. |
+| `calendar@1`, `timeline@1` | A query form with inputs named `view` and `anchor`: the period controls. | The calendar or timeline header (section 11.2). |
+| `calendar@1` | A query form with one `multichoice` input. | Source toggles as chips. |
+| `thread@1` | A submit form with one `longtext` input and a `main` form action. | A composer under the messages. |
+
+Each change of a query form control opens the form's query at once (text
+after the user stops typing), as core 6.5.1 allows. A submit form sends
+the values of its own inputs. A lens draws a form action's outcome as the
+core client does, including `needs_input` (core 7.2).
 
 ## 6. Lens shape check
 
@@ -188,11 +221,12 @@ cancelling. Keyboard: `key` binds the action while its scope is selected.
 | `item@1` | `item_shape` | No `subject`, or the first block is neither `header@1` nor `entry@1`. |
 | `table@1` | `table_shape` | No `columns`, or a block is neither `row@1` nor `entry@1`. |
 | `menu@1` | `menu_shape` | A root child is neither a `part@1` or `section@1` that holds only `menuitem@1` and `entry@1` blocks, nor a `switch@1` or `avatars@1` block before the first such markup. |
-| `calendar@1` | `calendar_shape` | The page has markup, `anchor` is set and is not a date, or a block is neither `entry@1` nor a `bar@1` with a valid `span`. |
+| `calendar@1` | `calendar_shape` | The page has markup other than page forms, `anchor` is set and is not a date, or a block is neither `entry@1` nor a `bar@1` with a valid `span`. |
 | `dashboard@1` | `dashboard_shape` | A root child is not a `tile@1`, or a tile holds markup or a block other than `metric@1`, `chart@1`, `row@1` and `entry@1`. |
 | `thread@1` | `thread_shape` | A root child is neither a `message@1` or `entry@1` block nor a `group@1` or `section@1` that holds only such blocks. |
 
-The check does not look at the order of messages or at prop ranges. A
+The check leaves out page forms and the blocks in them (section 1). It
+does not look at the order of messages or at prop ranges. A
 client clamps values out of range (section 13).
 
 A page without a lens, or with a lens this vocabulary does not define,
@@ -320,7 +354,7 @@ does not break readers.
 `badge` count, or `badgeLabel` in its place when that is not empty. A `badge` of -1
 draws no badge. `tone` colours the badge.
 Selecting the entry runs its first navigation action: the first block
-action that applies to it and has `to` and no `form`. Its other actions
+action that applies to it, is not a `submit` and has `to`. Its other actions
 go in a context menu.
 
 `current` marks the active entry. The client takes the path of the top
@@ -358,9 +392,9 @@ that period and sets the page props to the values it used, so the props
 echo the query. An empty `anchor` means today. The server sends the bars
 that overlap the period. The client draws only that period and cuts bars
 at its edges. The client does not build calendar paths: the server sends
-the period controls as page actions, such as a query form with `view`
-and `anchor` inputs and navigation actions for the previous and next
-period. The client draws them in the calendar header.
+the period controls: a page form with `view` and `anchor` inputs and an
+`open` form action (section 5.1), and page actions that open the previous
+and next period. The client draws them in the calendar header.
 
 ### 11.3 Dashboard
 

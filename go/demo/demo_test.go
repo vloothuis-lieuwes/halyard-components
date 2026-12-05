@@ -19,7 +19,7 @@ import (
 )
 
 var fullCaps = func() manifest.Caps {
-	c, err := manifest.NewCaps(vocab.Names...)
+	c, err := manifest.NewCaps(append([]string{halyard.NavCap}, vocab.Names...)...)
 	if err != nil {
 		panic(err)
 	}
@@ -201,15 +201,16 @@ func TestFieldStaleOnItemPage(t *testing.T) {
 	if len(acts) != 1 {
 		t.Fatalf("field actions %v", acts)
 	}
-	set := func(v string) *halyard.Outcome {
-		out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Position: p.Position, Action: acts[0].ID, Subject: "header",
-			Field: "priority", Values: map[string]any{"value": v}, Preconditions: r.Preconditions(acts[0], "header")})
-		if err != nil {
-			t.Fatal(err)
-		}
-		return out
+	to, ok := r.Fill(acts[0], "header", "")
+	if !ok || acts[0].Intent != halyard.IntentTask {
+		t.Fatalf("field action %+v opens %q", acts[0], to)
 	}
-	if out := set("high"); out.Outcome != halyard.Stored {
+	fp, err := c.Page(cx, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set := func(v string) *halyard.Outcome { return submitForm(t, c, fp, map[string]any{"value": v}) }
+	if out := set("high"); out.Outcome != halyard.Stored || !out.Dismiss {
 		t.Fatalf("first set %+v", out)
 	}
 	if out := set("low"); out.Outcome != halyard.Refused || out.Refused[0].Code != halyard.CodeStale {
@@ -223,8 +224,12 @@ func TestXLMustBeSplitBeforeReview(t *testing.T) {
 	p, _ := c.Page(cx, "/item/TKT-0MMJ6D1")
 	r, _ := halyard.NewResolver(p)
 	ea := r.FieldActions("header", "effort")[0]
-	if out, _ := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: ea.ID, Subject: "header", Field: "effort",
-		Values: map[string]any{"value": "xl"}}); out.Outcome != halyard.Stored {
+	to, _ := r.Fill(ea, "header", "")
+	fp, err := c.Page(cx, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out := submitForm(t, c, fp, map[string]any{"value": "xl"}); out.Outcome != halyard.Stored {
 		t.Fatalf("effort %+v", out)
 	}
 	p, _ = c.Page(cx, p.Path)
@@ -315,10 +320,22 @@ func TestAddDependantOpensNewItem(t *testing.T) {
 	c, _, _ := start(t)
 	cx := ctx(t)
 	p, _ := c.Page(cx, "/item/TKT-0K5YH")
-	out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "adddep", Subject: "part:blocks",
-		Values: map[string]any{"title": "Follow-up"}})
-	if err != nil || out.Outcome != halyard.Stored || !strings.HasPrefix(out.To, "/item/NEW-") {
-		t.Fatalf("%v %+v", err, out)
+	r, _ := halyard.NewResolver(p)
+	i := slices.IndexFunc(r.MarkupActions("part:blocks"), func(a *halyard.Action) bool { return a.ID == "adddep" })
+	if i < 0 {
+		t.Fatal("no adddep")
+	}
+	to, _ := r.Fill(r.MarkupActions("part:blocks")[i], "part:blocks", "")
+	fp, err := c.Page(cx, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out := submitForm(t, c, fp, map[string]any{"title": ""}); out.Outcome != halyard.Refused || out.Refused[0].Path != "/values/title" {
+		t.Fatalf("empty title: %+v", out)
+	}
+	out := submitForm(t, c, fp, map[string]any{"title": "Follow-up"})
+	if out.Outcome != halyard.Stored || !strings.HasPrefix(out.To, "/item/NEW-") {
+		t.Fatalf("%+v", out)
 	}
 	np, err := c.Page(cx, out.To)
 	if err != nil || np.Blocks[0].Name() != "Follow-up" {
@@ -330,14 +347,24 @@ func TestCreateFocusesNewCard(t *testing.T) {
 	c, _, _ := start(t)
 	cx := ctx(t)
 	p, _ := c.Page(cx, "/board")
-	out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "add", Subject: "lane:ready",
-		Values: map[string]any{"title": "Fresh"}})
-	if err != nil || out.Outcome != halyard.Stored || !strings.HasPrefix(out.Focus, "NEW-") {
-		t.Fatalf("%v %+v", err, out)
+	r, _ := halyard.NewResolver(p)
+	i := slices.IndexFunc(r.MarkupActions("lane:ready"), func(a *halyard.Action) bool { return a.ID == "add" })
+	if i < 0 {
+		t.Fatal("no add on the lane")
+	}
+	to, _ := r.Fill(r.MarkupActions("lane:ready")[i], "lane:ready", "")
+	fp, err := c.Page(cx, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := submitForm(t, c, fp, map[string]any{"title": "Fresh"})
+	if out.Outcome != halyard.Stored || !out.Dismiss || !strings.HasPrefix(out.Focus, "NEW-") {
+		t.Fatalf("%+v", out)
 	}
 	np, _ := c.Page(cx, "/board")
-	if !slices.ContainsFunc(np.Blocks, func(b halyard.Block) bool { return b.ID == out.Focus }) {
-		t.Errorf("focus %s not on the board", out.Focus)
+	nr, _ := halyard.NewResolver(np)
+	if _, parent := nr.Root().Find(out.Focus); parent == nil || parent.Markup == nil || parent.Markup.ID != "lane:ready" {
+		t.Errorf("focus %s not in the ready lane", out.Focus)
 	}
 }
 
@@ -441,10 +468,13 @@ func TestBaselineSubmitStillApplies(t *testing.T) {
 	if len(acts) != 1 {
 		t.Fatalf("field actions %v", acts)
 	}
-	out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Position: p.Position, Action: acts[0].ID, Subject: "header",
-		Field: "priority", Values: map[string]any{"value": "low"}, Preconditions: r.Preconditions(acts[0], "header")})
-	if err != nil || out.Outcome != halyard.Stored {
-		t.Fatalf("%v %+v", err, out)
+	to, _ := r.Fill(acts[0], "header", "")
+	fp, err := c.Page(cx, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out := submitForm(t, c, fp, map[string]any{"value": "low"}); out.Outcome != halyard.Stored {
+		t.Fatalf("%+v", out)
 	}
 	rel := slices.IndexFunc(p.Blocks, func(b halyard.Block) bool { return b.Class == "related" })
 	if rel < 0 {
@@ -511,4 +541,94 @@ func decorOf(t *testing.T, c *client.Client, path, id string, markup bool) []hal
 	}
 	t.Fatalf("%s: no %s", path, id)
 	return nil
+}
+
+// submitForm sends the submit form action of the task page fp with
+// values (core 6.5): the subject is the form, with its tokens.
+func submitForm(t *testing.T, c *client.Client, fp *halyard.Page, values map[string]any) *halyard.Outcome {
+	t.Helper()
+	r, err := halyard.NewResolver(fp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range fp.Markup {
+		form := fp.Markup[i].ID
+		for _, a := range r.MarkupActions(form) {
+			if !r.IsFormAction(a, form) || a.Kind != halyard.KindSubmit {
+				continue
+			}
+			vals, err := r.FormValues(form, values)
+			if err != nil && err != halyard.ErrRequired {
+				t.Fatal(err)
+			}
+			if vals == nil {
+				vals = values
+			}
+			out, err := c.Submit(context.Background(), &halyard.Submit{Path: fp.Path, Position: fp.Position, Action: a.ID,
+				Subject: form, Values: vals, Preconditions: r.Preconditions(a, form)})
+			if err != nil {
+				t.Fatal(err)
+			}
+			return out
+		}
+	}
+	t.Fatalf("no submit form on %s", fp.Path)
+	return nil
+}
+
+func TestWontDoAsksForAReason(t *testing.T) {
+	c, _, _ := start(t)
+	cx := ctx(t)
+	p, _ := c.Page(cx, "/board")
+	r, _ := halyard.NewResolver(p)
+	var card string
+	for _, b := range p.Blocks {
+		if slices.ContainsFunc(r.BlockActions(b.ID), func(a *halyard.Action) bool { return a.ID == "wontdo" }) {
+			card = b.ID
+			break
+		}
+	}
+	if card == "" {
+		t.Fatal("no card with wontdo")
+	}
+	out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Position: p.Position, Action: "wontdo", Subject: card})
+	if err != nil {
+		t.Fatal(err)
+	}
+	to, ok := halyard.NeedsInput(out)
+	if !ok || to != "/item/"+card+"/wontdo" {
+		t.Fatalf("want needs_input, got %+v", out)
+	}
+	fp, err := c.Page(cx, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out := submitForm(t, c, fp, map[string]any{"note": "Duplicate"}); out.Outcome != halyard.Stored || !out.Dismiss {
+		t.Fatalf("%+v", out)
+	}
+	ip, _ := c.Page(cx, "/item/"+card)
+	if !strings.Contains(ip.Blocks[0].Props["fields"].([]any)[0].(map[string]any)["value"].(string), "Done") {
+		t.Errorf("not done: %+v", ip.Blocks[0].Props)
+	}
+}
+
+func TestDragTwinAsksForDates(t *testing.T) {
+	c, _, _ := start(t)
+	cx := ctx(t)
+	p, _ := c.Page(cx, "/timeline")
+	r, _ := halyard.NewResolver(p)
+	for _, b := range p.Blocks {
+		if !slices.ContainsFunc(r.BlockActions(b.ID), func(a *halyard.Action) bool { return a.ID == "reschedule" }) {
+			continue
+		}
+		out, err := c.Submit(cx, &halyard.Submit{Path: p.Path, Position: p.Position, Action: "reschedule", Subject: b.ID})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if to, ok := halyard.NeedsInput(out); !ok || to != "/item/"+b.ID+"/reschedule" {
+			t.Fatalf("want needs_input, got %+v", out)
+		}
+		return
+	}
+	t.Fatal("no bar to reschedule")
 }

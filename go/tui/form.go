@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -10,13 +11,43 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 )
 
-// form asks for an action's inputs. targetInput is the index of the
-// synthetic drop-target choice, or -1.
+// input is one row of the form dialog: an input block of a page form, or
+// the synthetic drop-target choice.
+type input struct {
+	Name     string
+	Label    string
+	Type     string
+	Required bool
+	Readonly bool
+	Value    any
+	Choices  []baseline.Choice
+}
+
+// formInputs returns the dialog rows of form id's input blocks (spec 6.5),
+// starting from their initial values.
+func formInputs(r *halyard.Resolver, id string) ([]input, bool) {
+	fis, ok := r.Form(id)
+	if !ok {
+		return nil, false
+	}
+	out := make([]input, 0, len(fis))
+	for _, fi := range fis {
+		out = append(out, input{Name: fi.In.Name, Label: fi.Block.Name(), Type: fi.In.Input, Required: fi.In.Required,
+			Readonly: fi.In.Readonly && fi.In.Input != halyard.InputFile, Value: halyard.InitialValue(fi.In), Choices: fi.In.Choices})
+	}
+	return out, true
+}
+
+// form asks for the inputs of a page form, or for a drop target.
+// targetInput is the index of the synthetic drop-target choice, or -1.
+// form is the id of the page form whose action e runs, or "".
 type form struct {
 	e           entry
-	inputs      []halyard.Input
+	form        string
+	inputs      []input
 	text        []textinput.Model
 	choice      []int
 	multi       []map[int]bool
@@ -27,7 +58,7 @@ type form struct {
 	err         string
 }
 
-func newForm(e entry, inputs []halyard.Input, targetInput int) *form {
+func newForm(e entry, inputs []input, targetInput int) *form {
 	f := &form{e: e, inputs: inputs, targetInput: targetInput}
 	for _, in := range inputs {
 		ti := textinput.New()
@@ -46,17 +77,17 @@ func newForm(e entry, inputs []halyard.Input, targetInput int) *form {
 				}
 			}
 		case "multichoice":
-			vals, _ := in.Value.([]any)
+			vals, _ := in.Value.([]string)
 			for j, c := range in.Choices {
-				if slices.ContainsFunc(vals, func(v any) bool { return fmt.Sprint(v) == c.Value }) {
+				if slices.Contains(vals, c.Value) {
 					f.multi[i][j] = true
 				}
 			}
 		case "boolean":
 			f.on[i], _ = in.Value.(bool)
 		default:
-			if in.Value != nil {
-				ti.SetValue(fmt.Sprint(in.Value))
+			if s, _ := in.Value.(string); s != "" {
+				ti.SetValue(s)
 			}
 		}
 		f.text = append(f.text, ti)
@@ -76,6 +107,9 @@ func (f *form) kind(i int) string {
 }
 
 func (f *form) typed(i int) bool {
+	if f.inputs[i].Readonly {
+		return false
+	}
 	switch f.kind(i) {
 	case "choice", "multichoice", "boolean":
 		return false
@@ -96,7 +130,7 @@ func (f *form) focusCmd() tea.Cmd {
 func (f *form) values() (map[string]any, string) {
 	out := map[string]any{}
 	for i, in := range f.inputs {
-		if i == f.targetInput {
+		if i == f.targetInput || in.Readonly {
 			continue
 		}
 		switch f.kind(i) {
@@ -123,19 +157,16 @@ func (f *form) values() (map[string]any, string) {
 				}
 				continue
 			}
-			n, err := strconv.ParseFloat(s, 64)
-			if err != nil {
+			if _, err := strconv.ParseFloat(s, 64); err != nil {
 				return nil, in.Label + " must be a number."
 			}
-			out[in.Name] = n
+			out[in.Name] = s
 		default:
 			s := f.text[i].Value()
 			if in.Required && strings.TrimSpace(s) == "" {
 				return nil, in.Label + " is required."
 			}
-			if s != "" || in.Required {
-				out[in.Name] = s
-			}
+			out[in.Name] = s
 		}
 	}
 	return out, ""
@@ -153,7 +184,7 @@ func (m *Model) formKey(msg tea.KeyMsg) tea.Cmd {
 	f := m.form
 	if len(f.inputs) == 0 {
 		m.form = nil
-		return m.submit(f.e, f.targetValue(), nil)
+		return m.send(f)
 	}
 	i := f.idx
 	switch k := msg.String(); k {
@@ -174,8 +205,11 @@ func (m *Model) formKey(msg tea.KeyMsg) tea.Cmd {
 			return nil
 		}
 		m.form = nil
-		return m.submit(f.e, f.targetValue(), vals)
+		return m.sendValues(f, vals)
 	case "left", "right":
+		if f.inputs[i].Readonly {
+			return nil
+		}
 		if n := len(f.inputs[i].Choices); f.kind(i) == "choice" || f.kind(i) == "multichoice" {
 			d := 1
 			if k == "left" {
@@ -189,6 +223,9 @@ func (m *Model) formKey(msg tea.KeyMsg) tea.Cmd {
 			return nil
 		}
 	case " ":
+		if f.inputs[i].Readonly {
+			return nil
+		}
 		switch f.kind(i) {
 		case "multichoice":
 			f.multi[i][f.choice[i]] = !f.multi[i][f.choice[i]]
@@ -256,4 +293,39 @@ func (f *form) lines(m *Model) []string {
 		hint += "  " + stWarn.Render(f.err)
 	}
 	return append(out, hint)
+}
+
+// send runs the dialog's action with no values of its own.
+func (m *Model) send(f *form) tea.Cmd {
+	return m.sendValues(f, nil)
+}
+
+// sendValues runs the dialog's action with what the user entered: for a
+// page form, the query of an open form action or the form's values for a
+// submit form action (spec 6.5); for a drop, the chosen target.
+func (m *Model) sendValues(f *form, vals map[string]any) tea.Cmd {
+	if f.form == "" {
+		return m.submit(f.e, f.targetValue(), nil)
+	}
+	if f.e.a.Kind == halyard.KindOpen {
+		path, err := m.res.Query(f.e.a, f.form, vals)
+		switch {
+		case errors.Is(err, halyard.ErrTooLong):
+			m.status = "The input is too long."
+			return nil
+		case errors.Is(err, halyard.ErrRequired):
+			m.status = "Fill in the required fields."
+			return nil
+		case err != nil:
+			m.status = "This action is not available."
+			return nil
+		}
+		return m.navigate(path)
+	}
+	values, err := m.res.FormValues(f.form, vals)
+	if err != nil {
+		m.status = "Fill in the required fields."
+		return nil
+	}
+	return m.submit(f.e, "", values)
 }

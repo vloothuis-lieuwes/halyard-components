@@ -82,7 +82,7 @@ func TestDropCancelAndFailClosed(t *testing.T) {
 	}
 }
 
-func TestOptimisticSetKeptOnStored(t *testing.T) {
+func TestFieldSubmitSendsNoValues(t *testing.T) {
 	f := newFake(fixture(t, "board"))
 	f.answer = func(s *halyard.Submit) *halyard.Outcome {
 		p := halyard.Clone(f.pages["/board"])
@@ -92,17 +92,13 @@ func TestOptimisticSetKeptOnStored(t *testing.T) {
 		return &halyard.Outcome{Outcome: halyard.Stored, Frame: halyard.Diff(f.pages["/board"], p)}
 	}
 	m := load(t, f, "/board")
-	press(m, "p")
-	if m.form == nil || m.form.inputs[0].Value != "high" {
-		t.Fatalf("form not prefilled: %+v", m.form)
-	}
-	cmd := press(m, "right", "enter")
-	if m.fieldValue("T-1", "priority") != "low" || len(m.pending) != 1 {
-		t.Fatalf("optimistic set not shown: %q", m.fieldValue("T-1", "priority"))
+	cmd := press(m, "p")
+	if m.form != nil || len(m.pending) != 1 {
+		t.Fatalf("field submit not sent at once: form %+v", m.form)
 	}
 	drain(m, cmd)
 	s := f.lastSubmit(t)
-	if s.Field != "priority" || s.Values["value"] != "low" || s.Preconditions["priority"] != "p1" {
+	if s.Field != "priority" || s.Values != nil || s.Preconditions["priority"] != "p1" {
 		t.Errorf("submit %+v", s)
 	}
 	if m.confirmed.Position != "p8" || m.fieldValue("T-1", "priority") != "low" || len(m.pending) != 0 {
@@ -232,17 +228,66 @@ func TestMenuAndMarkupAction(t *testing.T) {
 	if m.focus != "lane:doing" {
 		t.Fatalf("focus %s", m.focus)
 	}
-	press(m, "a")
-	if m.form == nil || m.form.e.a.ID != "add" {
-		t.Fatal("lane action not offered on the empty lane")
+	typeKeys(m, "a")
+	s := f.lastSubmit(t)
+	if s.Action != "add" || s.Subject != "lane:doing" || s.Values != nil {
+		t.Errorf("submit %+v", s)
+	}
+}
+
+func TestNeedsInputOpensItsPage(t *testing.T) {
+	ask := halyard.Clone(fixture(t, "thread"))
+	ask.Path = "/board/T-1/priority"
+	f := newFake(fixture(t, "board"), ask)
+	f.answer = func(*halyard.Submit) *halyard.Outcome {
+		return &halyard.Outcome{Outcome: halyard.Refused, To: ask.Path,
+			Refused: []halyard.Problem{{Code: halyard.CodeNeedsInput, Detail: "Pick one."}}}
+	}
+	m := load(t, f, "/board")
+	typeKeys(m, "p")
+	if m.path() != ask.Path || len(m.problems) != 0 || m.view.Path != ask.Path {
+		t.Fatalf("needs_input not followed: at %s, problems %v", m.path(), m.problems)
+	}
+}
+
+func TestQueryFormOpensItsPath(t *testing.T) {
+	cal := fixture(t, "calendar")
+	m := load(t, newFake(cal), cal.Path)
+	if m.lens != "" {
+		t.Fatalf("a page with inputs drawn by lens %s", m.lens)
+	}
+	if v := m.View(); !strings.Contains(v, "• View: month") || !strings.Contains(v, "[ Period ]") {
+		t.Fatalf("form not drawn:\n%s", v)
+	}
+	if m.focus != "in:period:view" {
+		t.Fatalf("focus %s", m.focus)
+	}
+	typeKeys(m, "enter")
+	if m.form == nil || m.form.form != "form:period" || len(m.form.inputs) != 2 {
+		t.Fatalf("form dialog %+v", m.form)
+	}
+	typeKeys(m, "right", "enter")
+	if want := "/s/eng/calendar?view=week&anchor=2026-12-01"; m.path() != want {
+		t.Errorf("opened %s, want %s", m.path(), want)
+	}
+}
+
+func TestSubmitFormSendsItsValues(t *testing.T) {
+	th := fixture(t, "thread")
+	f := newFake(th)
+	m := load(t, f, th.Path)
+	m.focus = "in:comment:text"
+	typeKeys(m, "enter")
+	if m.form == nil || m.form.e.a.ID != "comment" {
+		t.Fatalf("form dialog %+v", m.form)
 	}
 	typeKeys(m, "enter")
 	if m.form == nil || m.form.err == "" {
-		t.Fatal("required title not enforced")
+		t.Fatal("required input not enforced")
 	}
-	typeKeys(m, "N", "e", "w", "enter")
+	typeKeys(m, "H", "i", "enter")
 	s := f.lastSubmit(t)
-	if s.Action != "add" || s.Subject != "lane:doing" || s.Values["title"] != "New" {
+	if s.Action != "comment" || s.Subject != "form:comment" || s.Values["text"] != "Hi" {
 		t.Errorf("submit %+v", s)
 	}
 }
@@ -564,5 +609,22 @@ func TestSurfaceDrawsARule(t *testing.T) {
 	m.width = 140
 	if strings.Contains(m.View(), "═══") {
 		t.Error("rule without a surface")
+	}
+}
+
+func TestManualOrderPickSendsBefore(t *testing.T) {
+	wall := fixture(t, "board-wall")
+	f := newFake(wall)
+	m := load(t, f, wall.Path)
+	if m.lens != vocab.TypeBoardV1 || m.block(m.focus) == nil {
+		t.Fatalf("lens %s focus %s", m.lens, m.focus)
+	}
+	typeKeys(m, " ")
+	if m.pick == nil {
+		t.Fatal("no pick")
+	}
+	typeKeys(m, "enter")
+	if s := f.lastSubmit(t); s.Action != "move" || s.Values["before"] != "" || s.Target == "" {
+		t.Errorf("submit %+v", s)
 	}
 }

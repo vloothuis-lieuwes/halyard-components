@@ -90,8 +90,9 @@ struct HeaderView: View {
     }
 }
 
-/// A field with inline editing: a choice action is a menu, a plain text
-/// action edits in place and sends on Return, other actions open their form.
+/// A field with inline editing: a field's only action, of kind submit,
+/// edits in place and sends the text as `value` on Return; other field
+/// actions are drawn by FieldValue.
 struct EditableField<P>: View {
     let item: BlockItem<P>
     let field: Baseline.Field
@@ -102,7 +103,7 @@ struct EditableField<P>: View {
 
     var body: some View {
         let actions = field.field.isEmpty ? [] : item.fieldActions(field.field)
-        let plain = actions.count == 1 && (actions[0].form ?? []).isEmpty ? actions.first : nil
+        let plain = actions.count == 1 && actions[0].kind == "submit" ? actions.first : nil
         if let plain, editing {
             TextField(text: $text, prompt: Text(verbatim: field.label)) { Text(verbatim: field.label) }
                 .textFieldStyle(.roundedBorder)

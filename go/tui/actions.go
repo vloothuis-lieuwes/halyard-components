@@ -6,6 +6,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -145,9 +146,8 @@ func (m *Model) run(e entry) tea.Cmd {
 	switch {
 	case a.Scope.Level == halyard.LevelGesture && a.Scope.Gesture == halyard.GestureDrop:
 		return m.openDropForm(e)
-	case a.Scope.Level == halyard.LevelGesture && a.Scope.Gesture == halyard.GestureDrag:
-		m.form = newForm(e, m.dragInputs(e), -1)
-		return m.form.focusCmd()
+	case m.res.IsFormAction(a, e.subject):
+		return m.openPageForm(e)
 	case a.Kind != halyard.KindSubmit:
 		to, ok := m.res.Fill(a, e.subject, "")
 		if !ok {
@@ -155,42 +155,62 @@ func (m *Model) run(e entry) tea.Cmd {
 			return nil
 		}
 		return m.navigate(to)
-	case len(a.Form) > 0:
-		m.form = newForm(e, m.prefill(e, a.Form), -1)
-		return m.form.focusCmd()
 	}
+	// A plain submit, a field submit and the twin of a drag send no values;
+	// a server that needs some answers needs_input (spec 6.4, 7.2).
 	return m.submit(e, "", nil)
 }
 
-func (m *Model) prefill(e entry, inputs []halyard.Input) []halyard.Input {
-	out := slices.Clone(inputs)
-	for i := range out {
-		if e.field != "" && out[i].Name == "value" && out[i].Value == nil {
-			out[i].Value = m.fieldValue(e.subject, e.field)
-		}
+// openPageForm opens the dialog over the inputs of the page form that
+// form action e runs on (spec 6.5).
+func (m *Model) openPageForm(e entry) tea.Cmd {
+	inputs, ok := formInputs(m.res, e.subject)
+	if !ok {
+		m.status = "This action is not available."
+		return nil
 	}
-	return out
+	m.form = newForm(e, inputs, -1)
+	m.form.form = e.subject
+	return m.form.focusCmd()
 }
 
-func (m *Model) dragInputs(e entry) []halyard.Input {
-	out := slices.Clone(e.a.Form)
-	b := m.block(e.subject)
-	if b == nil {
-		return out
+// formEntry returns the action enter runs on input block or form id: the
+// sole main action of its form, else its sole action (spec 6.5).
+func (m *Model) formEntry(id string) (entry, bool) {
+	form := id
+	if !halyard.IsForm(m.markup(id)) {
+		form = m.formOf(id)
 	}
-	sp, ok := vocab.BlockPeriod(b)
-	if !ok {
-		return out
+	if form == "" {
+		return entry{}, false
 	}
-	for i := range out {
-		switch out[i].Name {
-		case "start":
-			out[i].Value = formatTime(sp, sp.Start)
-		case "end":
-			out[i].Value = formatTime(sp, sp.End)
+	var acts, main []*halyard.Action
+	for _, a := range m.res.MarkupActions(form) {
+		if m.res.IsFormAction(a, form) {
+			acts = append(acts, a)
+			if a.Weight == "main" {
+				main = append(main, a)
+			}
 		}
 	}
-	return out
+	switch {
+	case len(main) == 1:
+		return entry{a: main[0], subject: form}, true
+	case len(acts) == 1:
+		return entry{a: acts[0], subject: form}, true
+	}
+	return entry{}, false
+}
+
+// formOf returns the outermost form markup around id, or "".
+func (m *Model) formOf(id string) string {
+	found := ""
+	for _, p := range m.ancestors(id) {
+		if halyard.IsForm(m.markup(p)) {
+			found = p
+		}
+	}
+	return found
 }
 
 func formatTime(sp vocab.Period, t time.Time) string {
@@ -206,11 +226,13 @@ func (m *Model) openDropForm(e entry) tea.Cmd {
 		m.status = "There is nowhere to move this."
 		return nil
 	}
-	in := halyard.Input{Name: "target", Label: "To", Type: "choice", Required: true}
+	in := input{Name: "target", Label: "To", Type: "choice", Required: true}
 	for _, t := range targets {
-		in.Choices = append(in.Choices, halyard.Choice{Value: t, Label: m.markupTitle(t)})
+		in.Choices = append(in.Choices, baseline.Choice{Value: t, Label: m.markupTitle(t)})
 	}
-	m.form = newForm(e, append([]halyard.Input{in}, e.a.Form...), 0)
+	// The twin asks for the target only (spec 6.4); a manual order then
+	// puts the block last (vocabulary 3).
+	m.form = newForm(e, []input{in}, 0)
 	return m.form.focusCmd()
 }
 
@@ -274,6 +296,13 @@ func (m *Model) onOutcome(msg outcomeMsg) tea.Cmd {
 	m.takeFocus()
 	if m.gone != nil {
 		return nil
+	}
+	if to, ok := halyard.NeedsInput(out); ok {
+		// The server asks for more input: its page opens; the refusal is
+		// no error (spec 7.2).
+		m.problems = nil
+		m.status = "More input needed: " + msg.entry.a.Label
+		return tea.Batch(cmd, m.navigate(to))
 	}
 	if out.Outcome == halyard.Stored {
 		m.problems = out.Warnings
@@ -341,13 +370,13 @@ func (m *Model) pickKey(k string) tea.Cmd {
 		m.pick = nil
 		e := entry{a: p.actions[p.idx], subject: p.block}
 		target := p.targets[p.idx]
-		if len(e.a.Form) > 0 {
-			m.form = newForm(e, e.a.Form, -1)
-			m.form.target = target
-			return m.form.focusCmd()
-		}
 		m.focus = p.block
-		return m.submit(e, target, nil)
+		var values map[string]any
+		if vocab.ManualOrder(e.a) {
+			// The picked card goes last in the target lane (vocabulary 3).
+			values = map[string]any{"before": ""}
+		}
+		return m.submit(e, target, values)
 	}
 	return nil
 }

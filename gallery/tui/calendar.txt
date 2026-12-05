@@ -1,36 +1,36 @@
 calendar: a month of releases,│ Calendar                                                             [ Previous · ] Next
  ◂ Engineering ▸              │ / Period  view:month  anchor:2026-12-01
  (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
-                              │ December 2026  4 events · arrows move
- WORK                         │ Mon         Tue         Wed         Thu         Fri         Sat         Sun
-  ▣ Inbox                    3│ 30         │ 1         │ 2         │ 3         │ 4 today   │ 5         │ 6
-  ★ Next action               │ ● Sprint 8 │● Sprint 8 │● Sprint 8 │● Sprint 8 │● Sprint 8 │● Sprint 8 │● Sprint 8
-  # Bugs                     5│            │           │           │           │           │           │
-  ▥ Board                     │            │           │           │           │           │           │
-  ═ Gantt                     │            │           │           │           │           │           │
-▎ ▦ Calendar                  │            │           │           │           │           │           │
-  ◫ Dashboard                 │ ───────────────────────────────────────────────────────────────────────────────────
-                              │  7         │ 8         │ 9         │10         │11         │12         │13
- OPEN WORK                    │ ● Sprint 8 │● Sprint 8 │● Sprint 8 │● Sprint 8 │● Sprint 8 │           │
-  ▢ TKT-12 Fix login          │            │           │           │● Release …│           │           │
-  ▢ DOC-3 Release notes       │            │           │           │           │           │           │
-                              │            │           │           │           │           │           │
- MORE                         │            │           │           │           │           │           │
-  ⌕ Search                    │ ───────────────────────────────────────────────────────────────────────────────────
-  ⚙ Settings                  │ 14         │15         │16         │17         │18         │19         │20
-                              │ ● 08:30 Pl…│           │           │           │           │           │
-                              │            │           │           │           │           │           │
-                              │            │           │           │           │           │           │
-                              │            │           │           │           │           │           │
-                              │            │           │           │           │           │           │
-                              │ ───────────────────────────────────────────────────────────────────────────────────
-                              │ 21         │22         │23         │24         │25         │26         │27
-                              │            │           │           │● Office c…│● Office c…│● Office c…│● Office c…
-                              │            │           │           │           │           │           │
-                              │            │           │           │           │           │           │
-                              │            │           │           │           │           │           │
-                              │            │           │           │           │           │           │
-                              │ ───────────────────────────────────────────────────────────────────────────────────
-                              │ 28         │29         │30         │31         │ 1         │ 2         │ 3
-                              │ ● Office c…│● Office c…│● Office c…│● Office c…│● Office c…│           │
+                              │   Period
+ WORK                         │   ▌ View: Month  enter to edit
+  ▣ Inbox                    3│     Date: 2026-12-01
+  ★ Next action               │     [ Period ]
+  # Bugs                     5│   ◆ SPR-8 Sprint 8
+  ▥ Board                     │     Dates: 2026-11-30 to 2026-12-11
+  ═ Gantt                     │     2026-11-30 → 2026-12-11
+▎ ▦ Calendar                  │   ▲ REL-4 Release 4.2
+  ◫ Dashboard                 │     Dates: 2026-12-10
+                              │     2026-12-10 → 2026-12-10
+ OPEN WORK                    │   ● MTG-31 Planning
+  ▢ TKT-12 Fix login          │     Time: 2026-12-14 09:30 to 10:30 · Room: Harbour
+  ▢ DOC-3 Release notes       │     2026-12-14T09:30:00+01:00 → 2026-12-14T10:30:00+01:00
+                              │   ◐ Office closed
+ MORE                         │     Dates: 2026-12-24 to 2027-01-01
+  ⌕ Search                    │     2026-12-24 → 2027-01-01
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
 ● static  enter open · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit

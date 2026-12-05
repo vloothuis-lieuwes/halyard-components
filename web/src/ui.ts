@@ -74,7 +74,7 @@ export function actionButton(view: ViewContext, a: Action, perf: Performance = {
   const running = view.running(a.id);
   const busy = saving(view, a.id);
   const cls = `hy-act hy-act--${a.weight ?? "other"}${small ? " hy-act--small" : ""}${busy ? " hy-act--saving" : ""}`;
-  const url = a.kind !== "submit" && !a.form?.length ? view.actionHref(a, perf.subject ?? view.page.subject ?? "") : null;
+  const url = a.kind !== "submit" ? view.actionHref(a, perf.subject ?? view.page.subject ?? "") : null;
   const kbd = a.key ? html`<kbd aria-hidden="true">${a.key}</kbd>` : nothing;
   const click = (e: MouseEvent): void => {
     e.stopPropagation();
@@ -145,12 +145,12 @@ export function fieldValue(value: string, color?: FieldColorName): TemplateResul
 }
 
 /**
- * A field value and its field actions. A field action with a one-input
- * form is the value itself: clicking it opens the edit, with a pencil on
- * hover. Other field actions stay buttons.
+ * A field value and its field actions. The first field action is the
+ * value itself: clicking it runs the edit, with a pencil on hover
+ * (vocabulary 5). Other field actions stay buttons.
  */
 export function fieldControls(view: ViewContext, value: string, color: FieldColorName | undefined, actions: Action[], perf: Performance, label = ""): TemplateResult {
-  const edit = actions.find((a) => a.kind === "submit" && a.form?.length === 1);
+  const edit = actions[0];
   const rest = actions.filter((a) => a !== edit);
   return html`${edit
     ? html`<button type="button" class="hy-field-edit" data-action=${edit.id} title=${edit.label} aria-label=${`${edit.label}: ${value || "empty"}`}
