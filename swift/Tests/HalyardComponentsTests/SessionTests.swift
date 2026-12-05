@@ -24,8 +24,9 @@ actor StubClient: SessionClient {
 }
 
 @MainActor
-func lensItem<P: LensProps>(_ file: String, _ type: P.Type) async throws -> (LensItem<P>, StubClient) {
-    let f = try #require(fixtures().first { $0.file == file })
+func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -> Void = { _ in }) async throws -> (LensItem<P>, StubClient) {
+    var f = try #require(fixtures().first { $0.file == file })
+    edit(&f.page)
     let client = StubClient(f.page)
     let r = Renderers.components()
     let session = PageSession(client: client, path: f.page.path, options: r.optimisticOptions)
@@ -91,4 +92,26 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type) async throws -> (Len
     let navigates = item.markupActions(tab.id).contains { $0.submit != true && !($0.to ?? "").isEmpty }
     #expect(tabNavigation(item, tab.id) == navigates)
     #expect(await client.submits.isEmpty)
+}
+
+@MainActor @Test func tableRowsOfAnotherGroupKeyCannotJoinTheSelection() async throws {
+    let (item, _) = try await lensItem("table.json", Components.TableV1.self) { page in
+        page.classes = ["a": BlockClass(actions: ["close"], select: "a"), "b": BlockClass(actions: ["close"], select: "b"),
+            "n": BlockClass(actions: [])]
+        page.blocks[0].`class` = "a"
+        page.blocks[1].`class` = "b"
+        page.blocks[2].`class` = "n"
+        var close = Action(id: "close", kind: "submit", label: "Close", scope: Scope(level: "block"))
+        close.many = true
+        page.actions = (page.actions ?? []) + [close]
+    }
+    #expect(!selectionOff(item, "T-3"))
+    item.context.selecting = true
+    #expect(!selectionOff(item, "T-1"))
+    #expect(selectionOff(item, "T-3"))
+    item.selection.wrappedValue = ["T-1"]
+    #expect(selectionOff(item, "T-2"))
+    #expect(!selectionOff(item, "T-1"))
+    item.selection.wrappedValue = ["T-1", "T-2"]
+    #expect(item.selection.wrappedValue == ["T-1"])
 }

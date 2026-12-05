@@ -10,19 +10,19 @@ export function isPeriodForm(a: Action): boolean {
 
 /** Reports whether a only reopens the page's own path with another query, such as previous and next period. */
 export function isSamePageNav(a: Action, page: Page): boolean {
-  return !a.submit && !!a.to && !(a.form?.length) && !a.to.includes("{") && pathOnly(a.to) === pathOnly(page.path) && a.to !== page.path;
+  return a.kind !== "submit" && !!a.to && !(a.form?.length) && !a.to.includes("{") && pathOnly(a.to) === pathOnly(page.path) && a.to !== page.path;
 }
 
 /** Reports whether a is drawn as a thread's composer: a main submit with one longtext input (vocabulary 5). */
 export function isComposer(a: Action): boolean {
   const f = a.form ?? [];
-  return !!a.submit && a.weight === "main" && f.length === 1 && f[0]!.type === "longtext";
+  return a.kind === "submit" && a.weight === "main" && f.length === 1 && f[0]!.type === "longtext";
 }
 
 /** Reports whether a is a table's quick add: a submit with one text input, drawn as the "+ Add" row. */
 export function isQuickAdd(a: Action): boolean {
   const f = a.form ?? [];
-  return !!a.submit && f.length === 1 && f[0]!.type === "text";
+  return a.kind === "submit" && f.length === 1 && f[0]!.type === "text";
 }
 
 /**

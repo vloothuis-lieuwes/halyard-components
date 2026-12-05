@@ -26,8 +26,8 @@
       {"id": "lane:none:ready", "kind": "lane@1", "label": "Ready", "parent": "group:none", "axis": "column", "props": {"count": 0}}
     ],
     "actions": [
-      {"id": "flat", "label": "No swimlanes", "scope": {"level": "page"}, "key": "w", "to": "/board"},
-      {"id": "move", "label": "Move", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "lane@1"}}, "touches": ["status"], "optimistic": "move", "submit": true}
+      {"id": "flat", "kind": "open", "label": "No swimlanes", "scope": {"level": "page"}, "key": "w", "to": "/board"},
+      {"id": "move", "kind": "submit", "label": "Move", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "lane@1"}}, "touches": ["status"], "optimistic": "move"}
     ],
     "classes": {
       "c1": {"drop": ["*"]}

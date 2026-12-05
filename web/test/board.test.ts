@@ -114,6 +114,7 @@ describe("board@1", () => {
     await settle(app);
     expect(server.submits).toHaveLength(1);
     expect(server.submits[0]).toMatchObject({ action: "move", subject: "T-1", target: "lane:doing" });
+    expect(app.querySelectorAll(".hy-chosen")).toHaveLength(0);
     expect(server.submits[0]!.values).toBeUndefined();
   });
 
@@ -149,20 +150,59 @@ describe("board@1", () => {
 
   it("offers checkboxes when bulk actions exist", async () => {
     const page = fixturePage("board.json");
-    page.actions = [...(page.actions ?? []), { id: "close", label: "Close", scope: { level: "block" }, submit: true, many: true } as Action];
+    page.actions = [...(page.actions ?? []), { id: "close", label: "Close", scope: { level: "block" }, kind: "submit", many: true } as Action];
     page.classes!["open"]!.actions = ["close"];
     page.classes!["closed"]!.actions = ["close"];
     const { app, server } = await show(page);
     const boxes = app.querySelectorAll<HTMLInputElement>(".hy-choose input");
     expect(boxes).toHaveLength(3);
-    boxes[0]!.checked = true;
-    boxes[0]!.dispatchEvent(new Event("change"));
+    boxes[0]!.click();
     await settle(app);
     expect(app.querySelector('[data-hy-block="T-1"]')!.closest(".hy-card-slot")!.classList).toContain("hy-chosen");
     const bulk = [...app.querySelectorAll<HTMLButtonElement>(".hy-bulk button")].find((b) => b.textContent?.trim() === "Close")!;
     bulk.click();
     await settle(app);
     expect(server.submits[0]).toMatchObject({ action: "close", subjects: ["T-1"] });
+  });
+});
+
+describe("bulk drop (spec 6.8)", () => {
+  const bulkPage = (): Page => {
+    const page = fixturePage("board.json");
+    page.actions!.find((a) => a.id === "move")!.many = true;
+    return page;
+  };
+
+  it("drags the selection, marks lanes with counts and sends the cards that fit", async () => {
+    const { app, server } = await show(bulkPage());
+    const box = (id: string) => app.querySelector<HTMLInputElement>(`[data-hy-block="${id}"]`)!.closest(".hy-card-slot")!.querySelector<HTMLInputElement>(".hy-choose input")!;
+    box("T-1").click();
+    box("T-3").click();
+    await settle(app);
+    fire(app.querySelector('[data-hy-block="T-1"]')!.closest(".hy-card-slot")!, "dragstart");
+    await settle(app);
+    expect(lane(app, "lane:done").classList).toContain("hy-drop-ok");
+    expect(lane(app, "lane:ready").classList).toContain("hy-drop-ok");
+    expect(lane(app, "lane:done").querySelector(".hy-drop-count")!.textContent).toBe("1 of 2");
+    fire(lane(app, "lane:done"), "dragover");
+    fire(lane(app, "lane:done"), "drop");
+    await settle(app);
+    expect(server.submits[0]).toMatchObject({ action: "move", subjects: ["T-1"], target: "lane:done" });
+    expect(server.submits[0]!.subject).toBeUndefined();
+  });
+
+  it("offers a lane choice with counts as the twin of the drag", async () => {
+    const { app, server } = await show(bulkPage());
+    const slots = app.querySelectorAll<HTMLElement>(".hy-card-slot .hy-choose input");
+    slots[0]!.click();
+    slots[1]!.click();
+    await settle(app);
+    const to = (lane: string) => app.querySelector<HTMLButtonElement>(`.hy-bulk-move [data-hy-move-to="${lane}"]`);
+    expect(to("lane:ready")).toBeNull();
+    expect(to("lane:doing")!.textContent).toContain("2");
+    to("lane:doing")!.click();
+    await settle(app);
+    expect(server.submits[0]).toMatchObject({ action: "move", subjects: ["T-1", "T-2"], target: "lane:doing" });
   });
 });
 

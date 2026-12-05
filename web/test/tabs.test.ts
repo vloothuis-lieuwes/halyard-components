@@ -35,7 +35,7 @@ function tabbedTable(): Page {
       { id: "tab:b", kind: "tab@1", label: "Closed", at: "T-1" },
       ...(base.markup ?? []).map((m) => ({ ...m, parent: "tab:a" })),
     ],
-    actions: [...(base.actions ?? []), { id: "fill", label: "Show", scope: { level: "markup", target: "tab:b" }, to: "/table?tab=b", intent: "replace" }],
+    actions: [...(base.actions ?? []), { id: "fill", kind: "open", label: "Show", scope: { level: "markup", target: "tab:b" }, to: "/table?tab=b", intent: "replace" }],
   };
 }
 
@@ -142,7 +142,7 @@ describe("an empty tab with a navigation action", () => {
     const { html, render } = await import("lit");
     const { tabBar } = await import("../src/tabs-view");
     const ran: string[] = [];
-    const nav = { id: "fill", label: "Show", scope: { level: "markup", target: "b" }, to: "/x?tab=b" };
+    const nav = { id: "fill", kind: "open", label: "Show", scope: { level: "markup", target: "b" }, to: "/x?tab=b" };
     // The panels draw no action bar here; the tab bar sees the action when a tab is chosen.
     let choosing = false;
     const view = {

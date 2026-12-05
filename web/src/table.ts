@@ -9,7 +9,7 @@ import { plainClick } from "@sourcehaven/halyard/lit";
 import { defineOnce, StateElement } from "./draw";
 import { initialValue, ordered, startDrag, upperHalf } from "./lensparts";
 import { tabbedBody } from "./tabs-view";
-import { actionBar, fieldControls, icon, lensFrame, markupHead } from "./ui";
+import { actionBar, chooseBox, fieldControls, icon, lensFrame, markupHead } from "./ui";
 import { firstNavigation, gestureOf, PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, columns, decodeTableV1, T, type Column } from "./vocab";
 
@@ -139,10 +139,13 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
   // Bulk choice.
   const selecting = view.manyActions.length > 0;
   const rowIds = lines.flatMap((l) => (l.kind === "row" ? [l.block.id] : []));
-  const allChosen = rowIds.length > 0 && rowIds.every((id) => view.chosen.includes(id));
-  // Select-all replaces the choice with the rows of this table, as the SPA does.
+  // Select-all takes the selectable rows of the selection's key, or of the first selectable row's key (spec 6.8).
+  const allKey = view.chosenKey ?? rowIds.map((id) => view.selectKey(id)).find((k) => k !== null) ?? null;
+  const allRows = allKey === null ? [] : rowIds.filter((id) => view.selectKey(id) === allKey);
+  const allChosen = allRows.length > 0 && allRows.every((id) => view.chosen.includes(id));
+  // Select-all replaces the choice with those rows of this table, as the SPA does.
   const toggleAll = (on: boolean): void => {
-    const rows = new Set(on ? rowIds.slice(0, SELECT_ALL_CAP) : []);
+    const rows = new Set(on ? allRows.slice(0, SELECT_ALL_CAP) : []);
     for (const id of [...view.chosen]) if (!rows.has(id)) view.choose(id, false);
     for (const id of rows) if (!view.chosen.includes(id)) view.choose(id, true);
   };
@@ -220,8 +223,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
       @focus=${() => view.select(b.id)} @click=${(e: Event) => (e.currentTarget as HTMLElement).focus()}
       @dragover=${(e: DragEvent) => overRow(e, b, group)}>
       ${selecting
-        ? html`<td class="hy-col-check"><input type="checkbox" .checked=${chosen} aria-label=${`Select ${nameOf(b)}`}
-            @click=${(e: Event) => e.stopPropagation()} @change=${(e: Event) => view.choose(b.id, (e.target as HTMLInputElement).checked)} /></td>`
+        ? html`<td class="hy-col-check">${chooseBox(view, b, rowIds)}</td>`
         : nothing}
       <th scope="row" class="hy-col-title">
         ${orderable(b)
@@ -248,7 +250,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
       <thead>
         <tr>
           ${selecting
-            ? html`<th class="hy-col-check" scope="col"><input type="checkbox" .checked=${allChosen} aria-label="Select all"
+            ? html`<th class="hy-col-check" scope="col"><input type="checkbox" .checked=${allChosen} aria-label="Select all" ?disabled=${allRows.length === 0}
                 @change=${(e: Event) => toggleAll((e.target as HTMLInputElement).checked)} /></th>`
             : nothing}
           <th scope="col" class="hy-col-title" aria-sort=${ariaSort(titleField)}>${heading(titleField, titleLabel)}</th>

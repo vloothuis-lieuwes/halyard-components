@@ -90,7 +90,8 @@ func (s *Server) Submit(_ context.Context, sub *halyard.Submit, caps manifest.Ca
 		return refused(r), nil
 	}
 	out := &halyard.Outcome{Outcome: halyard.Stored, Warnings: res.warnings, Focus: res.focus}
-	if a.To != "" {
+	// A new dependant opens on its own page; other creations only focus.
+	if a.ID == "adddep" {
 		out.To = res.to
 	}
 	return out, nil

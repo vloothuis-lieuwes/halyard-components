@@ -1,4 +1,4 @@
-import { baseline, EDIT_CAP, MANY_CAP, NAV_CAP, SIDE_CAP, UPLOAD_CAP, validPath } from "@sourcehaven/halyard";
+import { baseline, EDIT_CAP, MANY_CAP, NAV_CAP, UPLOAD_CAP, validPath } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing } from "lit";
 import { registerBlocks } from "./blocks";
@@ -94,7 +94,7 @@ function registerDecorations(r: Renderers): void {
  * in `@sourcehaven/halyard/lit` computes this itself from its registry.
  */
 export function clientCaps(r: Renderers, uploads = true): string[] {
-  const caps = [...r.caps, SIDE_CAP, MANY_CAP];
+  const caps = [...r.caps, MANY_CAP];
   if (uploads) caps.push(UPLOAD_CAP);
   return [...new Set([...caps, EDIT_CAP, NAV_CAP])];
 }

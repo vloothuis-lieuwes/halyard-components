@@ -100,7 +100,7 @@ func choices(values []string) []halyard.Choice {
 }
 
 func fieldAction(id, label, key, fld string, target *halyard.Target, values []string) halyard.Action {
-	return halyard.Action{ID: id, Label: label, Key: key, Submit: true, Optimistic: "set", Touches: []string{fld},
+	return halyard.Action{ID: id, Label: label, Key: key, Kind: halyard.KindSubmit, Optimistic: "set", Touches: []string{fld},
 		Scope: halyard.Scope{Level: halyard.LevelField, Field: fld, Target: target},
 		Form:  []halyard.Input{{Name: "value", Label: label, Type: "choice", Required: true, Choices: choices(values)}}}
 }
@@ -187,18 +187,18 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 		swimTo, swimLabel = "/board", "No swimlanes"
 	}
 	p.Actions = []halyard.Action{
-		{ID: "create", Label: "Create ticket", Weight: "main", Key: "n", Submit: true,
+		{ID: "create", Label: "Create ticket", Weight: "main", Key: "n", Kind: halyard.KindSubmit,
 			Scope: halyard.Scope{Level: halyard.LevelPage}, Form: createForm()},
-		{ID: "swim", Label: swimLabel, Key: "w", To: swimTo, Scope: halyard.Scope{Level: halyard.LevelPage}},
-		{ID: "add", Label: "Add card", Help: "Create a ticket in this lane", Key: "a", Submit: true,
+		{ID: "swim", Kind: halyard.KindOpen, Label: swimLabel, Key: "w", To: swimTo, Scope: halyard.Scope{Level: halyard.LevelPage}},
+		{ID: "add", Label: "Add card", Help: "Create a ticket in this lane", Key: "a", Kind: halyard.KindSubmit,
 			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeLaneV1)}, Form: createForm()[:1]},
-		{ID: "open", Label: "Open", Key: "o", To: "/item/{id}",
+		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}",
 			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCardV1)}},
-		{ID: "move", Label: "Move", Help: "Move to another lane", Weight: "main", Key: "m", Submit: true,
+		{ID: "move", Label: "Move", Help: "Move to another lane", Weight: "main", Key: "m", Kind: halyard.KindSubmit,
 			Optimistic: "move", Touches: []string{"status"},
 			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrop, Target: sel("kind", vocab.TypeLaneV1)}},
 		fieldAction("priority", "Change priority", "p", "priority", sel("type", vocab.TypeCardV1), priorities),
-		{ID: "wontdo", Label: "Won't do", Help: "Close without doing it", Weight: "decline", Key: "x", Submit: true,
+		{ID: "wontdo", Label: "Won't do", Help: "Close without doing it", Weight: "decline", Key: "x", Kind: halyard.KindSubmit,
 			Touches: []string{"status"}, Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCardV1)},
 			Form: []halyard.Input{{Name: "note", Label: "Why not?", Type: "longtext", Required: true}}},
 	}
@@ -207,7 +207,7 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 		if swim {
 			more = "/board?swim=priority"
 		}
-		p.Actions = append(p.Actions, halyard.Action{ID: "more", Label: "Show all", Key: "+", To: more,
+		p.Actions = append(p.Actions, halyard.Action{ID: "more", Kind: halyard.KindOpen, Label: "Show all", Key: "+", To: more,
 			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeLaneV1)}})
 	}
 	return p
@@ -284,15 +284,15 @@ func (s *store) timeline(path string) *halyard.Page {
 		{Name: "end", Label: "End", Type: "date", Required: true},
 	}
 	p.Actions = []halyard.Action{
-		{ID: "reschedule", Label: "Reschedule", Help: "Move the bar; dependants move with it", Weight: "main", Submit: true,
+		{ID: "reschedule", Label: "Reschedule", Help: "Move the bar; dependants move with it", Weight: "main", Kind: halyard.KindSubmit,
 			Optimistic: vocab.OptimisticSpan, Touches: []string{"start", "end"}, Form: dateForm,
 			Props: halyard.Props{"drag": vocab.Drag{Axis: "time", Mode: vocab.DragModeMove}.Encode()},
 			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBarV1)}},
-		{ID: "resize", Label: "Change end", Submit: true, Optimistic: vocab.OptimisticSpan,
+		{ID: "resize", Label: "Change end", Kind: halyard.KindSubmit, Optimistic: vocab.OptimisticSpan,
 			Touches: []string{"start", "end"}, Form: dateForm,
 			Props: halyard.Props{"drag": vocab.Drag{Axis: "time", Mode: vocab.DragModeEnd}.Encode()},
 			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBarV1)}},
-		{ID: "open", Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock}},
+		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock}},
 	}
 	return p
 }
@@ -329,7 +329,7 @@ func (s *store) table(path string) *halyard.Page {
 	finish(p, root)
 	p.Classes = cl
 	p.Actions = []halyard.Action{
-		{ID: "open", Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRowV1)}},
+		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRowV1)}},
 		fieldAction("priority", "Change priority", "p", "priority", nil, priorities),
 		fieldAction("effort", "Change effort", "e", "effort", nil, efforts),
 	}
@@ -373,8 +373,8 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 	root.Children = append(root.Children, about, related)
 	finish(p, root)
 	p.Actions = []halyard.Action{
-		{ID: "board", Label: "Board", Key: "b", To: "/board", Scope: halyard.Scope{Level: halyard.LevelPage}},
-		{ID: "wontdo", Label: "Won't do", Help: "Close without doing it", Weight: "decline", Key: "x", Submit: true,
+		{ID: "board", Kind: halyard.KindOpen, Label: "Board", Key: "b", To: "/board", Scope: halyard.Scope{Level: halyard.LevelPage}},
+		{ID: "wontdo", Label: "Won't do", Help: "Close without doing it", Weight: "decline", Key: "x", Kind: halyard.KindSubmit,
 			Scope: halyard.Scope{Level: halyard.LevelPage},
 			Form:  []halyard.Input{{Name: "note", Label: "Why not?", Type: "longtext", Required: true}}},
 	}
@@ -385,7 +385,7 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 			w = "main"
 		}
 		p.Actions = append(p.Actions, halyard.Action{ID: "to:" + st, Label: transitionName[st], Weight: w,
-			Key: strconv.Itoa(i + 1), Submit: true, Touches: []string{"status"},
+			Key: strconv.Itoa(i + 1), Kind: halyard.KindSubmit, Touches: []string{"status"},
 			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "header"}}})
 	}
 	header := &halyard.Target{ID: "header"}
@@ -394,9 +394,9 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 		fieldAction("effort", "Change effort", "e", "effort", header, efforts),
 		fieldAction("kind", "Change kind", "k", "kind", header, kinds),
 		halyard.Action{ID: "adddep", Label: "Add dependant", Help: "Create a ticket that waits for this one", Key: "a",
-			Submit: true, To: "/item/{subject}", Form: createForm(),
+			Kind: halyard.KindSubmit, Form: createForm(),
 			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "part:blocks"}}},
-		halyard.Action{ID: "open", Label: "Open", Key: "o", To: "/item/{id}",
+		halyard.Action{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}",
 			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("class", "related")}},
 	)
 	return p

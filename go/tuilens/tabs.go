@@ -37,7 +37,7 @@ func withText(open func(tui.LensEnv) tui.LensView) func(tui.LensEnv) tui.LensVie
 // navAction returns the first navigation action of markup id.
 func navAction(res *halyard.Resolver, id string) *halyard.Action {
 	for _, a := range res.MarkupActions(id) {
-		if !a.Submit && a.To != "" && len(a.Form) == 0 {
+		if a.Kind != halyard.KindSubmit && a.To != "" && len(a.Form) == 0 {
 			return a
 		}
 	}

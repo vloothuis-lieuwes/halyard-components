@@ -18,10 +18,10 @@ func spanPage() *halyard.Page {
 			{ID: "N", Type: vocab.TypeCardV1},
 		},
 		Actions: []halyard.Action{
-			{ID: "drag", Label: "Drag", Submit: true, Optimistic: vocab.OptimisticSpan,
+			{ID: "drag", Label: "Drag", Kind: halyard.KindSubmit, Optimistic: vocab.OptimisticSpan,
 				Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag}},
-			{ID: "plain", Label: "Plain", Submit: true, Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag}},
-			{ID: "edit", Label: "Edit", Submit: true, Optimistic: "set", Scope: halyard.Scope{Level: halyard.LevelBlock}},
+			{ID: "plain", Label: "Plain", Kind: halyard.KindSubmit, Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag}},
+			{ID: "edit", Label: "Edit", Kind: halyard.KindSubmit, Optimistic: "set", Scope: halyard.Scope{Level: halyard.LevelBlock}},
 		},
 	}
 }

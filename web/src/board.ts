@@ -1,4 +1,4 @@
-import { nameOf, sameType, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { dropZones, isBulkDrop, nameOf, sameType, type Action, type Block, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -7,7 +7,7 @@ import { decorations } from "./decor";
 import { defineOnce, drawBlock, StateElement } from "./draw";
 import { ordered, startDrag, upperHalf } from "./lensparts";
 import { tabbedBody } from "./tabs-view";
-import { decorBox, icon, lensFrame, markupHead } from "./ui";
+import { chooseBox, decorBox, icon, lensFrame, markupHead } from "./ui";
 import { gestureOf, PageIndex, viewOf, type ViewContext } from "./view";
 import { CHECK_OK, checkLens, decodeBoardV1, markupProps, T } from "./vocab";
 
@@ -15,6 +15,8 @@ import { CHECK_OK, checkLens, decodeBoardV1, markupProps, T } from "./vocab";
 export class BoardElement extends StateElement {
   /** The card being dragged, or "". */
   dragId = "";
+  /** The chosen cards dragged with dragId when it is a bulk drag, or empty. */
+  group: string[] = [];
   /** The lane under the pointer, or "". */
   over = "";
   /** The card the dragged card would land before: "" for the end, null when not known. */
@@ -26,6 +28,7 @@ export class BoardElement extends StateElement {
 
   endDrag(): void {
     this.dragId = "";
+    this.group = [];
     this.over = "";
     this.dropBefore = null;
     this.requestUpdate();
@@ -64,6 +67,11 @@ const cards = (n: TreeNode): Block[] => PageIndex.blocksIn(n);
  * `collapsed` lane is a narrow strip until the user opens it. With bulk
  * actions on the page, each card has a checkbox.
  */
+/** "n of m" when only some of the cards apply, else "n" (spec 6.8). */
+function countLabel(n: number, m: number): string {
+  return n === m ? String(n) : `${n} of ${m}`;
+}
+
 function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateResult {
   const page = view.page;
   const resolver = view.resolver;
@@ -83,12 +91,25 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
     el.requestUpdate();
   };
 
-  const allowed = new Set(el.dragId ? drops.flatMap((a) => resolver.dropTargets(a.id, el.dragId)) : []);
+  // Bulk drop (spec 6.8): per lane, the first bulk drop action some of the cards may drop on, with those cards.
+  const bulkDrops = drops.filter(isBulkDrop);
+  const zonesFor = (ids: readonly string[]): Map<string, { action: Action; subjects: string[] }> => {
+    const out = new Map<string, { action: Action; subjects: string[] }>();
+    for (const a of bulkDrops) for (const z of dropZones(resolver, a.id, ids)) if (!out.has(z.target)) out.set(z.target, { action: a, subjects: z.subjects });
+    return out;
+  };
+  const zones = el.group.length ? zonesFor(el.group) : new Map<string, { action: Action; subjects: string[] }>();
+  const allowed = new Set(
+    el.group.length ? zones.keys() : el.dragId ? drops.flatMap((a) => resolver.dropTargets(a.id, el.dragId)) : [],
+  );
   const draggable = (id: string): boolean => drops.some((a) => resolver.dropTargets(a.id, id).length > 0);
   const selecting = view.manyActions.length > 0;
+  const order = PageIndex.blocksIn(root).map((b) => b.id);
 
   const start = (e: DragEvent, id: string): void => {
     el.dragId = id;
+    // Dragging a chosen card drags the selection when a bulk drop applies to it.
+    el.group = view.chosen.includes(id) && zonesFor(view.chosen).size > 0 ? [...view.chosen] : [];
     view.select(id);
     startDrag(e, id, e.currentTarget as HTMLElement);
     el.requestUpdate();
@@ -125,10 +146,15 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
     const id = el.dragId;
     const laneId = lane.markup?.id ?? "";
     const ok = allowed.has(laneId);
+    const zone = zones.get(laneId);
     let before = el.dropBefore;
     el.endDrag();
     if (!id || !ok) return;
     e.preventDefault();
+    if (zone) {
+      void view.submit(zone.action, { subjects: zone.subjects, target: laneId });
+      return;
+    }
     const action = resolver.dropAction(id, laneId);
     if (!action) return;
     if (!ordered(action)) {
@@ -171,6 +197,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
       @dragleave=${(e: DragEvent) => leave(e, id)} @drop=${(e: DragEvent) => drop(e, l)}>
       <div class="hy-lane-head">
         ${l.markup ? markupHead(view, l.markup, { shown: list.length, level: grouped ? 3 : 2 }) : nothing}
+        ${zones.get(id) ? html`<span class="hy-drop-count">${countLabel(zones.get(id)!.subjects.length, el.group.length)}</span>` : nothing}
         ${l.markup && mp?.collapsed
           ? html`<button type="button" class="hy-icon-button hy-lane-fold" aria-label=${`Collapse ${nameOf(l.markup)}`} @click=${() => setOpen(id, false)}>‹</button>`
           : nothing}
@@ -189,10 +216,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
           return html`<div class=${slot.filter(Boolean).join(" ")} draggable=${movable ? "true" : "false"}
             @dragstart=${(e: DragEvent) => start(e, b.id)} @dragover=${(e: DragEvent) => overCard(e, l, b.id)} @dragend=${() => el.endDrag()}>
             ${movable ? html`<span class="hy-drag-handle hy-card-grip" aria-hidden="true">${icon("grip-vertical", 14)}</span>` : nothing}
-            ${selecting
-              ? html`<label class="hy-choose"><input type="checkbox" .checked=${chosen} aria-label=${`Select ${nameOf(b)}`}
-                  @change=${(e: Event) => view.choose(b.id, (e.target as HTMLInputElement).checked)} /></label>`
-              : nothing}
+            ${selecting && view.selectKey(b.id) !== null ? html`<label class="hy-choose">${chooseBox(view, b, order)}</label>` : nothing}
             ${drawBlock(view, b, { menu: true })}
           </div>`;
         })}
@@ -201,8 +225,22 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
     </section>`;
   };
 
+  // The twin of a bulk drag: move the chosen cards to a lane picked from a list with counts.
+  const chosenZones = view.chosen.length ? zonesFor(view.chosen) : new Map<string, { action: Action; subjects: string[] }>();
+  const twin = chosenZones.size
+    ? html`<div class="hy-bulk-move" role="group" aria-label="Move selected">
+        <span class="hy-bulk-move-label">Move ${view.chosen.length} selected to</span>
+        ${[...chosenZones].map(
+          ([lane, z]) => html`<button type="button" class="hy-act hy-act--small" data-hy-move-to=${lane} ?disabled=${view.running(z.action.id)}
+            @click=${() => void view.submit(z.action, { subjects: z.subjects, target: lane })}>
+            ${view.index.title(lane)} <span class="hy-count">${countLabel(z.subjects.length, view.chosen.length)}</span>
+          </button>`,
+        )}
+      </div>`
+    : nothing;
+
   const cls = ["hy-board", el.dragId ? "hy-dragging" : "", wall ? "hy-board--wall" : ""];
-  return html`<div class=${cls.filter(Boolean).join(" ")}>
+  return html`${twin}<div class=${cls.filter(Boolean).join(" ")}>
     ${rowsOf(root).map((row) =>
       decorBox(
         decor(row.group),

@@ -1,4 +1,4 @@
-import { nameOf, tree, type Action, type Block, type Markup, type Outcome, type Page, type Performance, type Problem, type Resolver, type TreeNode } from "@sourcehaven/halyard";
+import { nameOf, selectKey, tree, type Action, type Block, type Markup, type Outcome, type Page, type Performance, type Problem, type Resolver, type TreeNode } from "@sourcehaven/halyard";
 import type { FileTransport, Host, OpenMode, View } from "@sourcehaven/halyard/lit";
 import type { TemplateResult } from "lit";
 import type { MarkdownHost } from "./markdown";
@@ -122,13 +122,53 @@ export class ViewContext implements MarkdownHost {
     return this.host.manyActions();
   }
 
+  /** The group key of block id, or null when it is not selectable: no bulk action applies (spec 6.8). */
+  selectKey(id: string): string | null {
+    return selectKey(this.resolver, id);
+  }
+
+  /** The group key the selection holds, or null when nothing is chosen. */
+  get chosenKey(): string | null {
+    const first = this.chosen[0];
+    return first === undefined ? null : this.selectKey(first);
+  }
+
+  /** Whether block id may join the selection: it is selectable and has the selection's key. */
+  fits(id: string): boolean {
+    const k = this.selectKey(id);
+    if (k === null) return false;
+    const held = this.chosenKey;
+    return held === null || held === k;
+  }
+
+  /** The block a plain click on a checkbox last chose, where a shift-click range starts. */
+  anchor = "";
+
+  /**
+   * Chooses or unchooses id from a checkbox. With shift and an anchor in
+   * order, it chooses the blocks between them too, but only those that fit
+   * the selection's key (spec 6.8).
+   */
+  chooseFrom(id: string, on: boolean, shift: boolean, order: readonly string[]): void {
+    const a = order.indexOf(this.anchor);
+    const b = order.indexOf(id);
+    if (on && shift && a >= 0 && b >= 0) {
+      const key = this.chosenKey ?? this.selectKey(this.anchor) ?? this.selectKey(id);
+      for (const x of order.slice(Math.min(a, b), Math.max(a, b) + 1))
+        if (!this.chosen.includes(x) && this.selectKey(x) === key) this.choose(x, true);
+    } else {
+      this.choose(id, on);
+    }
+    this.anchor = id;
+  }
+
   /**
    * Runs an action: with values already known (a drag that computed its
    * span), it submits them; otherwise the client opens it, asks for its
    * form or target, or submits it.
    */
   run(action: Action, perf: Performance = {}): void {
-    if (action.submit && perf.values) {
+    if (action.kind === "submit" && perf.values) {
       void this.host.submit(action, perf);
       return;
     }
@@ -198,7 +238,7 @@ export function viewOf(host: Host): ViewContext {
 
 /** Reports whether an action only navigates. */
 export function isNavigation(a: Action): boolean {
-  return !a.submit && !!a.to;
+  return a.kind !== "submit" && !!a.to;
 }
 
 /** Returns the first navigation-only action among actions, without a form. */

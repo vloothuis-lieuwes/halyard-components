@@ -74,7 +74,7 @@ export function actionButton(view: ViewContext, a: Action, perf: Performance = {
   const running = view.running(a.id);
   const busy = saving(view, a.id);
   const cls = `hy-act hy-act--${a.weight ?? "other"}${small ? " hy-act--small" : ""}${busy ? " hy-act--saving" : ""}`;
-  const url = !a.submit && !a.form?.length ? view.actionHref(a, perf.subject ?? view.page.subject ?? "") : null;
+  const url = a.kind !== "submit" && !a.form?.length ? view.actionHref(a, perf.subject ?? view.page.subject ?? "") : null;
   const kbd = a.key ? html`<kbd aria-hidden="true">${a.key}</kbd>` : nothing;
   const click = (e: MouseEvent): void => {
     e.stopPropagation();
@@ -86,7 +86,7 @@ export function actionButton(view: ViewContext, a: Action, perf: Performance = {
     return html`<a href=${url} class=${cls} title=${a.help ?? nothing} aria-keyshortcuts=${a.key ?? nothing} data-action=${a.id} @click=${click}
       ><span class="hy-act-labels"><span class="hy-act-label">${a.label}</span></span>${kbd}</a>`;
   }
-  return html`<button type="button" class=${cls} title=${a.help ?? nothing} ?disabled=${(view.busy(perf.subject ?? "") && !!a.submit) || running}
+  return html`<button type="button" class=${cls} title=${a.help ?? nothing} ?disabled=${(view.busy(perf.subject ?? "") && a.kind === "submit") || running}
     aria-keyshortcuts=${a.key ?? nothing} aria-busy=${running ? "true" : nothing} data-action=${a.id} @click=${click}>
     <span class="hy-act-labels">
       <span class="hy-act-label ${busy ? "hy-act-label--hidden" : ""}">${a.label}</span>
@@ -150,7 +150,7 @@ export function fieldValue(value: string, color?: FieldColorName): TemplateResul
  * hover. Other field actions stay buttons.
  */
 export function fieldControls(view: ViewContext, value: string, color: FieldColorName | undefined, actions: Action[], perf: Performance, label = ""): TemplateResult {
-  const edit = actions.find((a) => !!a.submit && a.form?.length === 1);
+  const edit = actions.find((a) => a.kind === "submit" && a.form?.length === 1);
   const rest = actions.filter((a) => a !== edit);
   return html`${edit
     ? html`<button type="button" class="hy-field-edit" data-action=${edit.id} title=${edit.label} aria-label=${`${edit.label}: ${value || "empty"}`}
@@ -400,4 +400,30 @@ export function lensFrame(view: ViewContext, lens: string, body: TemplateResult)
     ${body}
     ${footer ? html`<div class="hy-view-text hy-view-text--footer">${markdown(view, footer)}</div>` : nothing}
   </div>`;
+}
+
+/** Why a checkbox of another group key than the selection's is not available (spec 6.8). */
+export const OTHER_KEY_REASON = "Not available with the current selection: it holds another kind of item.";
+
+/**
+ * The bulk checkbox of block b, or nothing when b is not selectable (spec
+ * 6.8). When b has another group key than the selection, the checkbox stays
+ * focusable but is aria-disabled and described by the reason. Shift-click
+ * chooses the range from the last chosen block in order.
+ */
+export function chooseBox(view: ViewContext, b: Block, order: readonly string[]): TemplateResult | typeof nothing {
+  if (view.selectKey(b.id) === null) return nothing;
+  const chosen = view.chosen.includes(b.id);
+  const off = !chosen && !view.fits(b.id);
+  const why = `hy-why-${b.id}`;
+  return html`<input type="checkbox" class="hy-check" .checked=${chosen} aria-label=${`Select ${nameOf(b)}`}
+      aria-disabled=${off ? "true" : nothing} aria-describedby=${off ? why : nothing}
+      @click=${(e: MouseEvent) => {
+        e.stopPropagation();
+        if (off) {
+          e.preventDefault();
+          return;
+        }
+        view.chooseFrom(b.id, (e.target as HTMLInputElement).checked, e.shiftKey, order);
+      }} />${off ? html`<span id=${why} class="hy-visually-hidden">${OTHER_KEY_REASON}</span>` : nothing}`;
 }

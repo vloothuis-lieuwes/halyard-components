@@ -109,6 +109,7 @@ struct WideTable: View {
 
     private func rowContent(_ row: TableRowModel, group: ID?) -> some TableRowContent<TableRowModel> {
         TableRow(row)
+            .selectionDisabled(selectionOff(item, row.id))
             .draggable(row.block.id.string)
             .dropDestination(for: String.self) { ids in
                 guard let group, let id = (ids.first.map { ID($0) }), id != row.id else { return }
@@ -117,6 +118,16 @@ struct WideTable: View {
     }
 }
 #endif
+
+/// Why a row of another group key than the selection's cannot be selected (spec 6.8).
+let otherKeyReason = "Not available with the current selection: it holds another kind of item."
+
+/// Whether row id may not be selected now: it is not selectable, or has
+/// another group key than the selection (spec 6.8). A chosen row stays
+/// selectable so it can be unchosen.
+@MainActor func selectionOff<L>(_ item: LensItem<L>, _ id: ID) -> Bool {
+    item.isSelecting && !item.canSelect(id) && !item.selection.wrappedValue.contains(id)
+}
 
 /// One cell: the row's field for the column, with its field actions.
 struct Cell: View {
@@ -229,6 +240,8 @@ struct CondensedRow: View {
         .contentShape(Rectangle())
         .onTapGesture { if !item.isSelecting, let primary { item.perform(primary, subject: row.id) } }
         .contextMenu { ActionItems(actions: actions) { item.perform($0, subject: row.id) } }
+        .selectionDisabled(selectionOff(item, row.id))
+        .accessibilityHint(selectionOff(item, row.id) && item.blockActions(row.id).contains(where: isBulk) ? Text(verbatim: otherKeyReason) : Text(verbatim: ""))
         .listRowBackground(item.highlighted == row.id ? Color.accentColor.opacity(0.15) : nil)
     }
 }

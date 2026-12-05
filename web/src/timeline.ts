@@ -135,7 +135,7 @@ export class HycTimeline extends LitElement {
     this.requestUpdate();
     this.focusBar(r.block.id);
     const action = dragActions(this.view, r.block.id).get(mode);
-    if (!delta || !action?.submit) return;
+    if (!delta || action?.kind !== "submit") return;
     const values: Record<string, unknown> = {};
     for (const i of action.form ?? []) if (i.value !== undefined) values[i.name] = i.value;
     values["start"] = span.start;

@@ -41,7 +41,7 @@ func (b *base) root() *halyard.Node { return b.p.Res.Root() }
 // `to`, no form and no submit (vocabulary 11.1).
 func (b *base) navAction(id string) *halyard.Action {
 	for _, a := range b.p.Res.BlockActions(id) {
-		if !a.Submit && a.To != "" && len(a.Form) == 0 && a.Scope.Level != halyard.LevelGesture {
+		if a.Kind != halyard.KindSubmit && a.To != "" && len(a.Form) == 0 && a.Scope.Level != halyard.LevelGesture {
 			return a
 		}
 	}

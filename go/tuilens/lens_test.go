@@ -409,7 +409,7 @@ func TestMenuSwitchAndCurrent(t *testing.T) {
 		{ID: "m2", Type: vocab.TypeMenuitemV1, Label: "Board", Props: halyard.Props{"badge": -1, "current": "/s/a/kanban"}},
 	}
 	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Label: "Work", Start: "m1", End: "m2"}}
-	p.Actions = []halyard.Action{{ID: "go", Label: "Go", To: "/s/a/list/bugs", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "m1"}}}}
+	p.Actions = []halyard.Action{{ID: "go", Kind: halyard.KindOpen, Label: "Go", To: "/s/a/list/bugs", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "m1"}}}}
 	h := newHarness(t, p)
 	out := h.v.View(40, 20, tui.LensState{Focused: true, Current: "/s/a/kanban/x"})
 	if !strings.Contains(out, "Bugs") || !strings.Contains(out, "5") {
@@ -533,7 +533,7 @@ func TestClosedTabNavigates(t *testing.T) {
 		{ID: "t1", Kind: vocab.TypeTabV1, Label: "Open", Start: "r", End: "r", Props: halyard.Props{"open": true}},
 		{ID: "t2", Kind: vocab.TypeTabV1, Label: "Other", At: "r"},
 	}
-	p.Actions = []halyard.Action{{ID: "go", Label: "Other", To: "/p/other", Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "t2"}}}}
+	p.Actions = []halyard.Action{{ID: "go", Kind: halyard.KindOpen, Label: "Other", To: "/p/other", Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "t2"}}}}
 	if !check(p.Lens)(p) {
 		t.Skip("CheckLens does not take this tabbed page yet")
 	}
