@@ -59,6 +59,7 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
     #expect(bulkFit(item, lane: "lane:doing") == nil)
     item.selection.wrappedValue = ["T-1", "T-3"]
     #expect(bulkFit(item, lane: "lane:doing") == "1 of 2")
+    #expect(bulkFit(item, lane: "lane:doing", UIStrings(lang: "nl-NL", timeZone: nil)) == "1 van 2")
     #expect(bulkFit(item, lane: "lane:ready") == "1 of 2")
     #expect(item.bulkDrop("T-1", on: "lane:doing"))
     try await settle(client, count: 1)

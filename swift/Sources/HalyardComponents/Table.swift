@@ -62,6 +62,7 @@ struct TableLens: View {
 #if os(macOS)
 @available(macOS 14.4, *)
 struct WideTable: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.TableV1>
     let groups: [TableGroup]
     let columns: [Components.Column]
@@ -70,7 +71,7 @@ struct WideTable: View {
     var body: some View {
         let selection = item.isSelecting ? item.selection : $picked
         Table(of: TableRowModel.self, selection: selection) {
-            TableColumn("Name") { (row: TableRowModel) in
+            TableColumn(strings(.name)) { (row: TableRowModel) in
                 HStack(spacing: 6) {
                     ToneDot(tone: row.props?.tone.rawValue ?? "neutral")
                     KeyText(key: row.props?.key ?? "")
@@ -119,9 +120,6 @@ struct WideTable: View {
 }
 #endif
 
-/// Why a row of another group key than the selection's cannot be selected (spec 6.8).
-let otherKeyReason = "Not available with the current selection: it holds another kind of item."
-
 /// Whether row id may not be selected now: it is not selectable, or has
 /// another group key than the selection (spec 6.8). A chosen row stays
 /// selectable so it can be unchosen.
@@ -148,6 +146,7 @@ struct Cell: View {
 
 /// A group heading with its count and actions.
 struct GroupHeading<P>: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LensItem<P>
     let markup: Markup
     let shown: Int
@@ -158,7 +157,7 @@ struct GroupHeading<P>: View {
             ToneDot(tone: p?.tone.rawValue ?? "neutral")
             Text(verbatim: markup.name)
             if let c = p?.count, c >= 0 { Text(verbatim: "\(c)").foregroundStyle(.secondary) }
-            if let c = p?.count, c > shown { Text(verbatim: "+\(c - shown) more").font(.caption).foregroundStyle(.secondary) }
+            if let c = p?.count, c > shown { Text(verbatim: strings.more(c - shown)).font(.caption).foregroundStyle(.secondary) }
             Spacer()
             let actions = item.markupActions(markup.id)
             if !actions.isEmpty { ActionMenu(actions: actions, subject: markup.id) }
@@ -205,6 +204,7 @@ struct CondensedTable: View {
 }
 
 struct CondensedRow: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.TableV1>
     let row: TableRowModel
     let columns: [Components.Column]
@@ -241,7 +241,7 @@ struct CondensedRow: View {
         .onTapGesture { if !item.isSelecting, let primary { item.perform(primary, subject: row.id) } }
         .contextMenu { ActionItems(actions: actions) { item.perform($0, subject: row.id) } }
         .selectionDisabled(selectionOff(item, row.id))
-        .accessibilityHint(selectionOff(item, row.id) && item.blockActions(row.id).contains(where: isBulk) ? Text(verbatim: otherKeyReason) : Text(verbatim: ""))
+        .accessibilityHint(selectionOff(item, row.id) && item.blockActions(row.id).contains(where: isBulk) ? Text(verbatim: strings(.otherKind)) : Text(verbatim: ""))
         .listRowBackground(item.highlighted == row.id ? Color.accentColor.opacity(0.15) : nil)
     }
 }

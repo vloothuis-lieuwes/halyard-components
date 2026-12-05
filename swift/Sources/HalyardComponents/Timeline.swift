@@ -50,6 +50,7 @@ func timelineBounds(_ rows: [TimelineRow], today: Date = ComponentsClock.now()) 
 /// group summary bars, depends arrows and a today line. Bars with a drag
 /// action move by dragging the body, and resize by their ends.
 struct TimelineLens: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.TimelineV1>
     @State private var dayWidth: CGFloat = 28
     private let rowHeight: CGFloat = 34
@@ -62,9 +63,9 @@ struct TimelineLens: View {
             HStack {
                 Spacer()
                 Button { dayWidth = max(6, dayWidth / 1.5) } label: { Image(systemName: "minus.magnifyingglass") }
-                    .accessibilityLabel("Zoom out")
+                    .accessibilityLabel(Text(verbatim: strings(.zoomOut)))
                 Button { dayWidth = min(80, dayWidth * 1.5) } label: { Image(systemName: "plus.magnifyingglass") }
-                    .accessibilityLabel("Zoom in")
+                    .accessibilityLabel(Text(verbatim: strings(.zoomIn)))
             }
             .buttonStyle(.borderless)
             .padding(.horizontal)

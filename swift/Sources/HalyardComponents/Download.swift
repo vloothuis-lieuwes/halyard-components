@@ -11,6 +11,7 @@ import UIKit
 /// credentials and saves it: a save panel on macOS, a share sheet on iOS.
 /// Never a navigation, never a web view (section 4).
 struct DownloadView: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LinkItem<Components.DownloadV1>
     @State private var busy = false
     @State private var failed = false
@@ -32,7 +33,7 @@ struct DownloadView: View {
             }
             .buttonStyle(.borderless)
             .disabled(!ok || busy)
-            if failed { Text("The download failed.").font(.caption).foregroundStyle(.red) }
+            if failed { Text(verbatim: strings(.downloadFailed)).font(.caption).foregroundStyle(.red) }
         }
         #if os(iOS)
         .sheet(item: $shared) { ShareSheet(url: $0.url) }

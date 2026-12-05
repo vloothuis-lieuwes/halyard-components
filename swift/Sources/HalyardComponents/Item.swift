@@ -54,6 +54,7 @@ struct TabBar: View {
 /// item@1: the header with its actions, then sections of text, related
 /// rows, threads and diffs. Sibling tabs show as a tab bar.
 struct ItemLens: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.ItemV1>
 
     var body: some View {
@@ -64,7 +65,7 @@ struct ItemLens: View {
                 let files = (item.page.links ?? []).filter { $0.kind == "halyard-components.download@1" }
                 if !files.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Files").font(.headline)
+                        Text(verbatim: strings(.files)).font(.headline)
                         ForEach(files) { l in item.view(for: l) }
                     }
                 }
@@ -78,6 +79,7 @@ struct ItemLens: View {
 
 /// The nodes of an item page in order. Runs of tab@1 siblings form a tab bar.
 struct ItemNodes: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.ItemV1>
     let nodes: [TreeNode]
     let depth: Int
@@ -115,7 +117,7 @@ struct ItemNodes: View {
                             if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
                         }
                         if n.children.isEmpty {
-                            Text("None").font(.callout).foregroundStyle(.tertiary)
+                            Text(verbatim: strings(.none)).font(.callout).foregroundStyle(.tertiary)
                         }
                         ItemNodes(item: item, nodes: n.children, depth: depth + 1)
                     }

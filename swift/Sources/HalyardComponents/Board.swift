@@ -93,6 +93,7 @@ struct BoardLens: View {
 
 /// One lane: header with tone, label, count, summary and collapse; cards below.
 struct LaneView: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.BoardV1>
     let lane: TreeNode
     @Binding var collapsed: Bool
@@ -108,7 +109,7 @@ struct LaneView: View {
                 VStack(spacing: 8) {
                     Button { collapsed = false } label: { Image(systemName: "chevron.right") }
                         .buttonStyle(.borderless)
-                        .accessibilityLabel(Text(verbatim: "Open \(m.name)"))
+                        .accessibilityLabel(Text(verbatim: strings.open(m.name)))
                     ToneDot(tone: props?.tone.rawValue ?? "neutral")
                     Text(verbatim: m.name).font(.headline).fixedSize().rotationEffect(.degrees(90)).frame(width: 24, height: 120)
                     Text(verbatim: count(props, cards.count)).font(.caption).foregroundStyle(.secondary)
@@ -132,7 +133,7 @@ struct LaneView: View {
         }
         .background(targeted ? Color.accentColor.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
         .overlay(alignment: .top) {
-            if targeted, let fit = bulkFit(item, lane: m.id) {
+            if targeted, let fit = bulkFit(item, lane: m.id, strings) {
                 Text(verbatim: fit).font(.caption.bold()).padding(.horizontal, 8).padding(.vertical, 2)
                     .background(.tint, in: Capsule()).foregroundStyle(.white).offset(y: -10)
             }
@@ -159,7 +160,7 @@ struct LaneView: View {
             if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
             Button { collapsed = true } label: { Image(systemName: "chevron.left") }
                 .buttonStyle(.borderless)
-                .accessibilityLabel(Text(verbatim: "Collapse \(m.name)"))
+                .accessibilityLabel(Text(verbatim: strings.collapse(m.name)))
         }
         .padding(.horizontal, 4)
     }
@@ -170,7 +171,7 @@ struct LaneView: View {
                 CardShell(item: item, block: card, lane: m.id)
             }
             if let c = p?.count, c > cards.count {
-                Text(verbatim: "+\(c - cards.count) more").font(.caption).foregroundStyle(.secondary).padding(.horizontal, 4)
+                Text(verbatim: strings.more(c - cards.count)).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 4)
             }
         }
         .padding(.bottom, 8)
@@ -181,6 +182,7 @@ struct LaneView: View {
 /// first navigation action, the context menu holds its actions, and it
 /// drags to other lanes. A drop on a card puts the dragged card before it.
 struct CardShell: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.BoardV1>
     let block: Block
     let lane: ID
@@ -215,18 +217,18 @@ extension CardShell {
     /// card is part of a selection that drags as one.
     var dragLabel: String {
         let n = item.selection.wrappedValue.count
-        return n > 1 && !item.bulkDropZones(for: block.id).isEmpty ? "\(n) cards" : block.name
+        return n > 1 && !item.bulkDropZones(for: block.id).isEmpty ? strings.cards(n) : block.name
     }
 }
 
 /// "n of m" for a selection dragged over lane: n selected cards may drop
 /// there, of m selected. Nil when no selection drags as one.
-@MainActor func bulkFit<P>(_ item: LensItem<P>, lane: ID) -> String? {
+@MainActor func bulkFit<P>(_ item: LensItem<P>, lane: ID, _ strings: UIStrings = .en) -> String? {
     guard let any = item.selection.wrappedValue.first else { return nil }
     let zones = item.bulkDropZones(for: any)
     guard !zones.isEmpty else { return nil }
     let n = zones.first { $0.target == lane }?.subjects.count ?? 0
-    return "\(n) of \(item.selection.wrappedValue.count)"
+    return strings.nOfM(n, item.selection.wrappedValue.count)
 }
 
 /// Refusals and warnings of the last submit, above a lens.
