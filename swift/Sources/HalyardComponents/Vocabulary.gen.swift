@@ -10,6 +10,61 @@ public enum Components: Vocabulary {
           "vocabulary": "halyard-components",
           "doc": "Lenses, block types, markup kinds and link kinds for boards, timelines, item pages and tables.",
           "structs": {
+            "axes": {
+              "doc": "A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.",
+              "members": {
+                "compact": {
+                  "type": "enum",
+                  "default": "unset",
+                  "values": [
+                    "unset",
+                    "column",
+                    "row"
+                  ],
+                  "doc": "The direction when the area is compact. unset: not sent."
+                },
+                "expanded": {
+                  "type": "enum",
+                  "default": "unset",
+                  "values": [
+                    "unset",
+                    "column",
+                    "row"
+                  ],
+                  "doc": "The direction when the area is expanded. unset: not sent."
+                },
+                "medium": {
+                  "type": "enum",
+                  "default": "unset",
+                  "values": [
+                    "unset",
+                    "column",
+                    "row"
+                  ],
+                  "doc": "The direction when the area is medium. unset: not sent."
+                },
+                "slim": {
+                  "type": "enum",
+                  "default": "unset",
+                  "values": [
+                    "unset",
+                    "column",
+                    "row"
+                  ],
+                  "doc": "The direction when the area is slim. unset: not sent."
+                },
+                "wide": {
+                  "type": "enum",
+                  "default": "unset",
+                  "values": [
+                    "unset",
+                    "column",
+                    "row"
+                  ],
+                  "doc": "The direction when the area is wide. unset: not sent."
+                }
+              }
+            },
             "category": {
               "doc": "The value a card has on the axis a board's lanes follow, such as its status.",
               "members": {
@@ -26,17 +81,32 @@ public enum Components: Vocabulary {
               }
             },
             "cols": {
-              "doc": "A column count per size class. The client picks the class from its own width and never sends it to the server.",
+              "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
               "members": {
-                "narrow": {
+                "compact": {
                   "type": "integer",
-                  "default": 1,
-                  "doc": "Columns on a narrow screen, 1 to 12. Other values read as 1."
+                  "default": 0,
+                  "doc": "Columns when the area is compact, 1 to 12. 0: not sent."
+                },
+                "expanded": {
+                  "type": "integer",
+                  "default": 0,
+                  "doc": "Columns when the area is expanded, 1 to 12. 0: not sent."
+                },
+                "medium": {
+                  "type": "integer",
+                  "default": 0,
+                  "doc": "Columns when the area is medium, 1 to 12. 0: not sent."
+                },
+                "slim": {
+                  "type": "integer",
+                  "default": 0,
+                  "doc": "Columns when the area is slim, 1 to 12. 0: not sent."
                 },
                 "wide": {
                   "type": "integer",
-                  "default": 1,
-                  "doc": "Columns on a wide screen, 1 to 12. Other values read as 1."
+                  "default": 0,
+                  "doc": "Columns when the area is wide, 1 to 12. 0: not sent."
                 }
               }
             },
@@ -1145,7 +1215,7 @@ public enum Components: Vocabulary {
               ]
             },
             "split@1": {
-              "doc": "Layout: a main area and an aside, side by side on a wide screen, stacked in block order on a narrow one. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
+              "doc": "Layout: a main area and an aside, side by side when the area is expanded or wide, stacked in block order below expanded. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
               "fallback": [
                 {
                   "to": "section@1",
@@ -1154,7 +1224,13 @@ public enum Components: Vocabulary {
               ]
             },
             "stack@1": {
-              "doc": "Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.",
+              "doc": "Layout: children one after another along axis. Use it without a label. Fallback: section@1.",
+              "props": {
+                "axis": {
+                  "type": "axes",
+                  "doc": "Direction per size class. Absent: column."
+                }
+              },
               "fallback": [
                 {
                   "to": "section@1",
@@ -1511,6 +1587,54 @@ public enum Components: Vocabulary {
         }
         """#)
 
+    /// Struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.
+    public struct Axes: Equatable, Sendable {
+        public enum CompactValue: String, Sendable, CaseIterable {
+            case unset
+            case column
+            case row
+        }
+        public enum ExpandedValue: String, Sendable, CaseIterable {
+            case unset
+            case column
+            case row
+        }
+        public enum MediumValue: String, Sendable, CaseIterable {
+            case unset
+            case column
+            case row
+        }
+        public enum SlimValue: String, Sendable, CaseIterable {
+            case unset
+            case column
+            case row
+        }
+        public enum WideValue: String, Sendable, CaseIterable {
+            case unset
+            case column
+            case row
+        }
+        /// The direction when the area is compact. unset: not sent.
+        public var compact: CompactValue
+        /// The direction when the area is expanded. unset: not sent.
+        public var expanded: ExpandedValue
+        /// The direction when the area is medium. unset: not sent.
+        public var medium: MediumValue
+        /// The direction when the area is slim. unset: not sent.
+        public var slim: SlimValue
+        /// The direction when the area is wide. unset: not sent.
+        public var wide: WideValue
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.compact = CompactValue(rawValue: values["compact"].string) ?? .unset
+            self.expanded = ExpandedValue(rawValue: values["expanded"].string) ?? .unset
+            self.medium = MediumValue(rawValue: values["medium"].string) ?? .unset
+            self.slim = SlimValue(rawValue: values["slim"].string) ?? .unset
+            self.wide = WideValue(rawValue: values["wide"].string) ?? .unset
+        }
+    }
+
     /// Struct category. The value a card has on the axis a board's lanes follow, such as its status.
     public struct Category: Equatable, Sendable {
         /// The axis name, such as status.
@@ -1525,16 +1649,25 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// Struct cols. A column count per size class. The client picks the class from its own width and never sends it to the server.
+    /// Struct cols. A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.
     public struct Cols: Equatable, Sendable {
-        /// Columns on a narrow screen, 1 to 12. Other values read as 1.
-        public var narrow: Int
-        /// Columns on a wide screen, 1 to 12. Other values read as 1.
+        /// Columns when the area is compact, 1 to 12. 0: not sent.
+        public var compact: Int
+        /// Columns when the area is expanded, 1 to 12. 0: not sent.
+        public var expanded: Int
+        /// Columns when the area is medium, 1 to 12. 0: not sent.
+        public var medium: Int
+        /// Columns when the area is slim, 1 to 12. 0: not sent.
+        public var slim: Int
+        /// Columns when the area is wide, 1 to 12. 0: not sent.
         public var wide: Int
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
-            self.narrow = values["narrow"].int
+            self.compact = values["compact"].int
+            self.expanded = values["expanded"].int
+            self.medium = values["medium"].int
+            self.slim = values["slim"].int
             self.wide = values["wide"].int
         }
     }
@@ -2269,7 +2402,7 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// The props of markup split@1. Layout: a main area and an aside, side by side on a wide screen, stacked in block order on a narrow one. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.
+    /// The props of markup split@1. Layout: a main area and an aside, side by side when the area is expanded or wide, stacked in block order below expanded. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.
     public struct SplitV1: MarkupProps, Equatable {
         public static let typeName = "split@1"
         public static var vocabulary: Manifest { Components.manifest }
@@ -2279,13 +2412,16 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// The props of markup stack@1. Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.
+    /// The props of markup stack@1. Layout: children one after another along axis. Use it without a label. Fallback: section@1.
     public struct StackV1: MarkupProps, Equatable {
         public static let typeName = "stack@1"
         public static var vocabulary: Manifest { Components.manifest }
+        /// Direction per size class. Absent: column.
+        public var axis: Components.Axes?
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
+            self.axis = values["axis"].map { Components.Axes(Optional($0).object) }
         }
     }
 

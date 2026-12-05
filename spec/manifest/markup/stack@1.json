@@ -1,5 +1,11 @@
 {
-  "doc": "Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.",
+  "doc": "Layout: children one after another along axis. Use it without a label. Fallback: section@1.",
+  "props": {
+    "axis": {
+      "type": "axes",
+      "doc": "Direction per size class. Absent: column."
+    }
+  },
   "fallback": [
     {
       "to": "section@1",

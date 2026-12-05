@@ -9,8 +9,8 @@ require (
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/vloothuis-lieuwes/halyard-components/go v0.0.0
-	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261205055608-4721bf87d136
-	github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0-20261205055608-4721bf87d136
+	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261205102626-665aae791cf3
+	github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0-20261205102626-665aae791cf3
 )
 
 require (

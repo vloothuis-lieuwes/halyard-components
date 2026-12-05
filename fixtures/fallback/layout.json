@@ -42,7 +42,12 @@
         "parent": "split",
         "start": "a",
         "end": "b",
-        "axis": "column",
+        "props": {
+          "axis": {
+            "medium": "row",
+            "slim": "column"
+          }
+        },
         "decor": [
           {
             "name": "weight@1",

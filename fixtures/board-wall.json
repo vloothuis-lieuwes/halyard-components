@@ -15,8 +15,8 @@
       {"id": "TKT-1", "type": "card@1", "label": "Onboarding", "props": {"key": "TKT-1", "tone": "done", "fields": [{"field": "estimate", "label": "Estimate", "value": "5"}], "category": {"axis": "status", "value": "done"}}, "class": "c"}
     ],
     "markup": [
-      {"id": "lane:doing", "kind": "lane@1", "label": "Doing", "axis": "column", "start": "TKT-12", "end": "TKT-3", "props": {"count": 2, "summary": "11 points"}},
-      {"id": "lane:done", "kind": "lane@1", "label": "Done", "axis": "column", "start": "TKT-1", "end": "TKT-1", "props": {"count": 31, "tone": "done", "summary": "96 points", "collapsed": true}}
+      {"id": "lane:doing", "kind": "lane@1", "label": "Doing", "start": "TKT-12", "end": "TKT-3", "props": {"count": 2, "summary": "11 points"}},
+      {"id": "lane:done", "kind": "lane@1", "label": "Done", "start": "TKT-1", "end": "TKT-1", "props": {"count": 31, "tone": "done", "summary": "96 points", "collapsed": true}}
     ],
     "actions": [
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "card@1"}}, "to": "/s/eng/e/{id}"},

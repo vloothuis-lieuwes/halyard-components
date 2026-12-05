@@ -88,9 +88,9 @@ func TestCheckLensTabbedPages(t *testing.T) {
 	}
 	ok := page([]halyard.Markup{
 		{ID: "t1", Kind: "tab@1", Label: "A", Start: "c1", End: "c1"},
-		{ID: "l1", Kind: "lane@1", Label: "Todo", Axis: "column", Start: "c1", End: "c1", Parent: "t1"},
+		{ID: "l1", Kind: "lane@1", Label: "Todo", Start: "c1", End: "c1", Parent: "t1"},
 		{ID: "t2", Kind: "tab@1", Label: "B", Start: "c2", End: "c2"},
-		{ID: "l2", Kind: "lane@1", Label: "Done", Axis: "column", Start: "c2", End: "c2", Parent: "t2"},
+		{ID: "l2", Kind: "lane@1", Label: "Done", Start: "c2", End: "c2", Parent: "t2"},
 	})
 	if good, code := vocab.CheckLens(ok); !good {
 		t.Fatalf("tabbed board = %s", code)
