@@ -1,6 +1,7 @@
 # Third-party notices
 
-The built library contains icon artwork from Lucide.
+The built library contains icon artwork from Lucide. The Markdown editor
+uses Milkdown and its dependencies at run time; they are listed below.
 
 ```text
 Lucide icons (https://lucide.dev), vendored in src/icons.ts.
@@ -45,3 +46,14 @@ DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## Milkdown editor (runtime dependencies)
+
+`@milkdown/core`, `ctx`, `preset-commonmark`, `preset-gfm`,
+`plugin-history`, `plugin-listener`, `utils` and `prose`, version 7.22.3
+(https://milkdown.dev), MIT License, Copyright (c) 2021-present Mirone.
+They bring ProseMirror (MIT, Copyright (C) 2015-2017 by Marijn Haverbeke
+and others), remark, unified, micromark and mdast utilities (MIT, Titus
+Wormer and contributors), lodash-es (MIT, OpenJS Foundation), nanoid (MIT,
+Andrey Sitnik) and other MIT-licensed packages. All of them are under the
+MIT License, whose text is above. `npm ls --all` lists the full set.

@@ -688,3 +688,11 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-decor-box.hy-surface--card { max-width: 760px; }
 
 /* The scrolling part ends above the fixed footer: a rule marks the edge, and the last scrolled item clears it. */
+
+/* ---- Markdown editor over longtext inputs (mdeditor.ts) ---- */
+.hyc-md-editor { border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); }
+.hyc-md-editor:focus-within { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
+.hyc-md-content { min-height: 6em; padding: var(--rl-space-2) var(--rl-space-3); outline: none; white-space: pre-wrap; }
+.hyc-md-content p { margin: 0 0 var(--rl-space-2); }
+.hyc-md-content [data-type="html"], .hyc-md-image { font-family: var(--hy-mono); color: var(--rl-color-text-muted); }
+.hyc-md-link { color: var(--rl-color-accent); text-decoration: underline; }
