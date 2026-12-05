@@ -61,7 +61,9 @@ halyard-app summary.hy-menu-button::-webkit-details-marker { display: none; }
 halyard-app summary { list-style: none; }
 halyard-app .hy-menu-item { display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: var(--rl-radius-sm); background: none; font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap; }
 halyard-app .hy-menu-item:hover { background: var(--rl-color-bg-hover); }
-halyard-app .hy-menu-item.hy-decline { color: var(--rl-color-danger); }
+halyard-app .hy-menu-item.hy-danger { color: var(--rl-color-danger); }
+halyard-app .hy-menu-item.hy-danger:hover { background: var(--rl-color-danger-bg); }
+halyard-app .hy-menu-item.hy-decline { color: inherit; }
 halyard-app .hy-menu-item.hy-main { font-weight: var(--rl-font-weight-semibold); }
 halyard-app .hy-menu-heading { padding: 6px 8px 2px; font-size: var(--rl-font-size-xs); color: var(--rl-color-text-subtle); }
 halyard-app .hy-indent { padding-left: var(--rl-space-5); }
@@ -104,6 +106,22 @@ halyard-app dialog.hy-dialog form { display: flex; flex-direction: column; gap: 
 halyard-app .hy-buttons { display: flex; justify-content: flex-end; gap: var(--rl-space-2); }
 halyard-app .hy-buttons button { min-height: var(--rl-control-height); padding: 0 var(--rl-space-4); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); font: inherit; color: var(--rl-color-text); cursor: pointer; }
 halyard-app .hy-buttons button.hy-main { background: var(--rl-color-accent); border-color: var(--rl-color-accent); color: var(--rl-color-text-inverse); }
+halyard-app .hy-buttons button.hy-main:hover { background: var(--rl-color-accent-hover); border-color: var(--rl-color-accent-hover); }
+halyard-app .hy-buttons button.hy-danger { background: var(--rl-color-danger); border-color: var(--rl-color-danger); color: var(--rl-color-text-inverse); }
+halyard-app .hy-buttons button.hy-danger:hover { background: var(--rl-color-danger-hover); border-color: var(--rl-color-danger-hover); }
+halyard-app .hy-buttons button:not(.hy-main):not(.hy-danger):hover { background: var(--rl-color-bg-hover); }
+halyard-app dialog.hy-confirm { width: min(420px, 94vw); }
+
+/* ---- Header actions: page actions of weight main, with their key hint ---- */
+halyard-app .hy-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-2); }
+halyard-app .hy-header-actions button { display: inline-flex; align-items: center; min-height: var(--rl-control-height); padding: 0 var(--rl-space-3); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); font: inherit; color: var(--rl-color-text); cursor: pointer; }
+halyard-app .hy-header-actions button:hover:not(:disabled) { background: var(--rl-color-bg-hover); }
+halyard-app .hy-header-actions button.hy-main { background: var(--rl-color-accent); border-color: var(--rl-color-accent); color: var(--rl-color-text-inverse); }
+halyard-app .hy-header-actions button.hy-main:hover:not(:disabled) { background: var(--rl-color-accent-hover); border-color: var(--rl-color-accent-hover); }
+halyard-app .hy-header-actions button.hy-danger { border-color: var(--rl-color-danger); color: var(--rl-color-danger); }
+halyard-app .hy-header-actions button.hy-danger:hover:not(:disabled) { background: var(--rl-color-danger-bg); }
+halyard-app .hy-header-actions button:disabled { opacity: 0.6; cursor: default; }
+halyard-app .hy-header-actions kbd { margin-left: var(--rl-space-2); font: inherit; font-size: var(--rl-font-size-xs); opacity: 0.7; }
 halyard-app .hy-error { color: var(--rl-color-danger); font-size: var(--rl-font-size-sm); }
 halyard-app .hy-input.hy-inline { flex-direction: row; align-items: center; }
 halyard-app .hy-choices { display: flex; flex-direction: column; gap: 2px; }
