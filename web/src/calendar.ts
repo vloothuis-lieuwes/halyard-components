@@ -1,4 +1,5 @@
 import { parseQuery } from "@sourcehaven/halyard";
+import { intlLocale } from "./i18n";
 
 /** A local calendar day as `YYYY-MM-DD`. */
 export type Day = string;
@@ -61,12 +62,12 @@ export function stepAnchor(view: string, anchor: Day, dir: number): Day {
 /** A heading for the period: "December 2026", a week range or a day. */
 export function periodLabel(view: string, anchor: Day): string {
   const d = parseDay(anchor)!;
-  if (view === "month") return d.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-  if (view === "day") return d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  if (view === "month") return d.toLocaleDateString(intlLocale(), { month: "long", year: "numeric" });
+  if (view === "day") return d.toLocaleDateString(intlLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const days = viewDays("week", anchor);
   const a = parseDay(days[0]!)!;
   const b = parseDay(days[6]!)!;
-  return `${a.toLocaleDateString(undefined, { day: "numeric", month: "short" })} – ${b.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
+  return `${a.toLocaleDateString(intlLocale(), { day: "numeric", month: "short" })} – ${b.toLocaleDateString(intlLocale(), { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
 /** An event as the calendar draws it, in the user's time zone. */
@@ -103,7 +104,7 @@ export function covers(e: CalEvent, day: Day): boolean {
 
 /** Formats a time of day for an event start. */
 export function timeLabel(ms: number): string {
-  return new Date(ms).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  return new Date(ms).toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit" });
 }
 
 /**

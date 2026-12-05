@@ -1,4 +1,5 @@
 import { html, LitElement, type TemplateResult } from "lit";
+import { t as text, type TextId } from "./i18n";
 
 /** The theme choices of the theme switch. */
 export type Theme = "system" | "light" | "dark";
@@ -33,7 +34,7 @@ export function setTheme(t: Theme): void {
   }
 }
 
-const LABELS: Record<Theme, string> = { system: "System", light: "Light", dark: "Dark" };
+const LABELS: Record<Theme, TextId> = { system: "themeSystem", light: "themeLight", dark: "themeDark" };
 
 /**
  * A three-way theme switch: system, light, dark. It applies the stored
@@ -59,9 +60,9 @@ export class ThemeSwitchElement extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    return html`<div class="hy-theme hy-segmented" role="group" aria-label="Theme">
+    return html`<div class="hy-theme hy-segmented" role="group" aria-label=${text("theme")}>
       ${(Object.keys(LABELS) as Theme[]).map(
-        (t) => html`<button type="button" class="hy-theme-option" aria-pressed=${this.theme === t ? "true" : "false"} @click=${() => this.choose(t)}>${LABELS[t]}</button>`,
+        (t) => html`<button type="button" class="hy-theme-option" aria-pressed=${this.theme === t ? "true" : "false"} @click=${() => this.choose(t)}>${text(LABELS[t])}</button>`,
       )}
     </div>`;
   }

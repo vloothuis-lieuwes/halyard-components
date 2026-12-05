@@ -14,6 +14,8 @@ import { colorClass, fieldText } from "./format";
 import { icon, lensFrame, markupHead } from "./ui";
 import { gestureOf, viewOf, type ViewContext } from "./view";
 import { actionDrag, blockPeriod, blockProps, CHECK_OK, checkLens, decodeTimelineV1, markupPeriod, markupProps, parseTime, T, type DragMode, type Period } from "./vocab";
+import { intlLocale, t } from "./i18n";
+import { msg } from "@sourcehaven/halyard/lit";
 
 const DAY = 864e5;
 const ROW = 32;
@@ -164,7 +166,7 @@ export class HycTimeline extends LitElement {
       const date = d.getUTCDate();
       return {
         label: dayW >= 20 || d.getUTCDay() === 1 ? String(date) : "",
-        month: date === 1 || i === 0 ? d.toLocaleString(undefined, { month: "short", timeZone: "UTC" }) : "",
+        month: date === 1 || i === 0 ? d.toLocaleString(intlLocale(), { month: "short", timeZone: "UTC" }) : "",
         weekend: d.getUTCDay() === 0 || d.getUTCDay() === 6,
       };
     });
@@ -201,13 +203,13 @@ export class HycTimeline extends LitElement {
     };
     const periodTools =
       prev || next || period
-        ? html`<div class="hy-tl-period" role="group" aria-label="Period">
+        ? html`<div class="hy-tl-period" role="group" aria-label=${t("period")}>
             ${period ? html`<span class="hy-visually-hidden">${formCaption(period)}</span>` : nothing}
-            <button type="button" class="hy-icon-button" aria-label="Previous" ?disabled=${!prev} @click=${() => prev && view.run(prev)}>${icon("chevron-left")}</button>
-            ${period ? html`<button type="button" class="hy-act hy-act--small" @click=${() => go(mode, dayOf(new Date()))}>Today</button>` : nothing}
-            <button type="button" class="hy-icon-button" aria-label="Next" ?disabled=${!next} @click=${() => next && view.run(next)}>${icon("chevron-right")}</button>
+            <button type="button" class="hy-icon-button" aria-label=${t("previous")} ?disabled=${!prev} @click=${() => prev && view.run(prev)}>${icon("chevron-left")}</button>
+            ${period ? html`<button type="button" class="hy-act hy-act--small" @click=${() => go(mode, dayOf(new Date()))}>${t("today")}</button>` : nothing}
+            <button type="button" class="hy-icon-button" aria-label=${msg("next")} ?disabled=${!next} @click=${() => next && view.run(next)}>${icon("chevron-right")}</button>
             ${modeIn?.choices.length
-              ? html`<div class="hy-segmented" role="group" aria-label="Scale">
+              ? html`<div class="hy-segmented" role="group" aria-label=${t("scale")}>
                   ${modeIn.choices.map(
                     (c) => html`<button type="button" aria-pressed=${c.value === mode ? "true" : "false"} @click=${() => c.value !== mode && go(c.value, here || dayOf(new Date()))}>${c.label}</button>`,
                   )}
@@ -261,7 +263,7 @@ export class HycTimeline extends LitElement {
               @pointercancel=${() => this.cancel()}></div>`
           : nothing;
       return html`<div class=${cls.filter(Boolean).join(" ")} tabindex="0" role="button" data-hy-block=${b.id} data-hy-bar=${b.id}
-        aria-label=${`${nameOf(b)}, ${s.start} to ${s.end}`} title=${tip}
+        aria-label=${t("barSpan", nameOf(b), s.start, s.end)} title=${tip}
         style=${styleMap({ top: `${i * ROW + 6}px`, left: `${left}px`, width: `${Math.max(6, x(endMs(s)) - left)}px` })}
         @focus=${() => view.select(b.id)}
         @pointerdown=${(e: PointerEvent) => this.down(e, b, "move")}
@@ -286,9 +288,9 @@ export class HycTimeline extends LitElement {
     return html`<div class="hy-timeline">
       <div class="hy-tl-tools">
         ${periodTools}
-        <div class="hy-tl-zoom" role="group" aria-label="Zoom">
-        <button type="button" class="hy-act hy-act--small" ?disabled=${this.zoom === 0} @click=${() => zoomTo(this.zoom - 1)}>Zoom out</button>
-        <button type="button" class="hy-act hy-act--small" ?disabled=${this.zoom === ZOOMS.length - 1} @click=${() => zoomTo(this.zoom + 1)}>Zoom in</button>
+        <div class="hy-tl-zoom" role="group" aria-label=${t("zoom")}>
+        <button type="button" class="hy-act hy-act--small" ?disabled=${this.zoom === 0} @click=${() => zoomTo(this.zoom - 1)}>${t("zoomOut")}</button>
+        <button type="button" class="hy-act hy-act--small" ?disabled=${this.zoom === ZOOMS.length - 1} @click=${() => zoomTo(this.zoom + 1)}>${t("zoomIn")}</button>
         </div>
       </div>
       <div class="hy-tl-scroll" @pointermove=${(e: PointerEvent) => this.move(e)}>
@@ -311,7 +313,7 @@ export class HycTimeline extends LitElement {
         </div>
       </div>
       ${selectedBar
-        ? html`<aside class="hy-tl-detail" aria-label="Selected bar">${drawBlock(view, selectedBar.block)}</aside>`
+        ? html`<aside class="hy-tl-detail" aria-label=${t("selectedBar")}>${drawBlock(view, selectedBar.block)}</aside>`
         : nothing}
     </div>`;
   }

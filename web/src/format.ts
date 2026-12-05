@@ -1,4 +1,5 @@
 import { parseRaw } from "@sourcehaven/halyard";
+import { intlLocale, intlTimeZone } from "./i18n";
 
 /** Returns up to two initials of a name. */
 export function initials(name: string): string {
@@ -9,22 +10,24 @@ export function initials(name: string): string {
   return (first + last).toUpperCase();
 }
 
-/** Formats an ISO date-time in the user's time zone, or returns it as is when it does not parse. */
+/** Formats an ISO date-time in the shell's time zone and language, or returns it as is when it does not parse. */
 export function formatAt(at: string, now: Date = new Date()): string {
   const t = Date.parse(at);
   if (Number.isNaN(t)) return at;
   const d = new Date(t);
-  const sameDay = d.toDateString() === now.toDateString();
-  const time = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  if (sameDay) return time;
-  const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
-  if (d.getFullYear() !== now.getFullYear()) opts.year = "numeric";
-  return `${d.toLocaleDateString(undefined, opts)} ${time}`;
+  const timeZone = intlTimeZone();
+  // The calendar day in the shell's time zone, as YYYY-MM-DD.
+  const day = (x: Date): string => x.toLocaleDateString("en-CA", { timeZone });
+  const time = d.toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit", timeZone });
+  if (day(d) === day(now)) return time;
+  const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", timeZone };
+  if (day(d).slice(0, 4) !== day(now).slice(0, 4)) opts.year = "numeric";
+  return `${d.toLocaleDateString(intlLocale(), opts)} ${time}`;
 }
 
 /**
  * The text of a field (spec 17): an `instant` as a medium date and a short
- * time in the user's time zone and locale, else the server's `value`. A
+ * time in the shell's time zone and language, else the server's `value`. A
  * malformed raw value shows `value` and is reported.
  */
 export function fieldText(f: { value: string; kind?: string; raw?: string }): string {
@@ -35,7 +38,7 @@ export function fieldText(f: { value: string; kind?: string; raw?: string }): st
   // Date.parse reads milliseconds only; more digits are cut, not rounded.
   const t = Date.parse(r.raw.replace(/(\.\d{3})\d+/, "$1"));
   if (Number.isNaN(t)) return f.value;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(t);
+  return new Intl.DateTimeFormat(intlLocale(), { dateStyle: "medium", timeStyle: "short", timeZone: intlTimeZone() }).format(t);
 }
 
 /** The text of a field that may be missing: "" when it is. */

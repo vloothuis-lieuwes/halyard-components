@@ -15,6 +15,8 @@ import { actionBar, chooseBox, fieldControls, icon, lensFrame, markupHead } from
 import { firstNavigation, gestureOf, PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, columns, decodeTableV1, T, type Column } from "./vocab";
 import { textOf } from "./format";
+import { t } from "./i18n";
+import { msg } from "@sourcehaven/halyard/lit";
 
 /** The most rows "select all" chooses. */
 const SELECT_ALL_CAP = 500;
@@ -85,7 +87,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
     first && rows.length > 0 && rows.every((b) => (blockProps(b).fields.find((f) => f.field === first.field)?.value ?? "") === nameOf(b)) ? first : null;
   const cols = titleCol ? allCols.slice(1) : allCols;
   const titleField = titleCol?.field ?? "title";
-  const titleLabel = titleCol ? titleCol.label || titleCol.field : "Title";
+  const titleLabel = titleCol ? titleCol.label || titleCol.field : t("title");
 
   // Sortable headers: the page's sort query input, by column field; a click cycles ascending, descending, default.
   const sorter = sortInput(forms, [titleField, ...cols.map((c) => c.field)]);
@@ -221,12 +223,12 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
     const name = nameOf(m);
     return html`<tr class=${cls.filter(Boolean).join(" ")} data-depth=${l.depth} @dragover=${(e: DragEvent) => overGroup(e, m.id)}>
       ${selecting
-        ? html`<td class="hy-col-check"><input type="checkbox" .checked=${live(all)} ?disabled=${ids.length === 0} aria-label=${`Select all in ${name}`}
+        ? html`<td class="hy-col-check"><input type="checkbox" .checked=${live(all)} ?disabled=${ids.length === 0} aria-label=${t("selectAllIn", name)}
             @change=${(e: Event) => toggleGroup(ids, (e.target as HTMLInputElement).checked)} /></td>`
         : nothing}
       <th colspan=${cols.length + 2} scope="rowgroup">
         <div class="hy-table-group-head">
-          <button type="button" class="hy-icon-button hy-group-toggle" aria-expanded=${folded ? "false" : "true"} aria-label=${`${folded ? "Expand" : "Collapse"} ${name}`}
+          <button type="button" class="hy-icon-button hy-group-toggle" aria-expanded=${folded ? "false" : "true"} aria-label=${folded ? t("expand", name) : t("collapse", name)}
             @click=${() => el.toggleGroup(m.id)}>${icon(folded ? "chevron-right" : "chevron-down", 14)}</button>
           ${markupHead(view, m, { shown: l.shown, level: 3 })}
         </div>
@@ -257,7 +259,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
         : nothing}
       <th scope="row" class="hy-col-title">
         ${orderable(b)
-          ? html`<span class="hy-drag-handle" draggable="true" aria-label=${`Move ${nameOf(b)}`} @dragstart=${(e: DragEvent) => dragStart(e, b)}>${icon("grip-vertical", 14)}</span>`
+          ? html`<span class="hy-drag-handle" draggable="true" aria-label=${t("move", nameOf(b))} @dragstart=${(e: DragEvent) => dragStart(e, b)}>${icon("grip-vertical", 14)}</span>`
           : nothing}
         ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
         ${url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${nameOf(b)}</a>` : html`<span>${nameOf(b)}</span>`}
@@ -280,12 +282,12 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
       <thead>
         <tr>
           ${selecting
-            ? html`<th class="hy-col-check" scope="col"><input type="checkbox" .checked=${allChosen} aria-label="Select all" ?disabled=${allRows.length === 0}
+            ? html`<th class="hy-col-check" scope="col"><input type="checkbox" .checked=${allChosen} aria-label=${t("selectAll")} ?disabled=${allRows.length === 0}
                 @change=${(e: Event) => toggleAll((e.target as HTMLInputElement).checked)} /></th>`
             : nothing}
           <th scope="col" class="hy-col-title" aria-sort=${ariaSort(titleField)}>${heading(titleField, titleLabel)}</th>
           ${cols.map((c) => html`<th scope="col" class="hy-align--${c.align}" aria-sort=${ariaSort(c.field)}>${heading(c.field, c.label || c.field)}</th>`)}
-          <th scope="col" class="hy-col-actions"><span class="hy-visually-hidden">Actions</span></th>
+          <th scope="col" class="hy-col-actions"><span class="hy-visually-hidden">${msg("actions")}</span></th>
         </tr>
       </thead>
       <tbody @drop=${drop} @dragend=${() => el.endDrag()}>

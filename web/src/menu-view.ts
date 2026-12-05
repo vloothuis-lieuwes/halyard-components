@@ -11,6 +11,8 @@ import { externalTarget, sameOriginPath } from "./paths";
 import { actionBar, icon, lensFrame } from "./ui";
 import { viewOf, type ViewContext } from "./view";
 import { CHECK_OK, checkLens, decodeMenuitemV1, decodeMenuV1, decodeSwitchV1, T, type MenuitemV1, type SwitchV1 } from "./vocab";
+import { t } from "./i18n";
+import { msg } from "@sourcehaven/halyard/lit";
 
 /** The most options a switch offers (vocabulary 13). */
 export const MAX_OPTIONS = 50;
@@ -64,8 +66,8 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
       ${switcher.length ? nothing : html`<span class="hy-menu-title">${page.title}</span>`}
       ${actions.length
         ? html`<details class="hy-menu hy-menu-actions" @keydown=${closeOnEscape}>
-            <summary class="hy-icon-button" aria-haspopup="true" aria-label="More" title="More">${icon("plus")}</summary>
-            <div class="hy-menu-list" @click=${CLOSE_MENU}>${actionBar(view, actions, perf, true, "Page actions")}</div>
+            <summary class="hy-icon-button" aria-haspopup="true" aria-label=${t("more")} title=${t("more")}>${icon("plus")}</summary>
+            <div class="hy-menu-list" @click=${CLOSE_MENU}>${actionBar(view, actions, perf, true, msg("pageActions"))}</div>
           </details>`
         : nothing}
     </div>

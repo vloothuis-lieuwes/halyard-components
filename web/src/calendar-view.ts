@@ -12,6 +12,8 @@ import { initialValue } from "./lensparts";
 import { fieldValue, icon, lensFrame } from "./ui";
 import { firstNavigation, gestureOf, viewOf, type ViewContext } from "./view";
 import { actionDrag, blockProps, CHECK_OK, checkLens, choiceColors, decodeCalendarV1, FIELD_COLORS, T } from "./vocab";
+import { intlLocale, t } from "./i18n";
+import { msg } from "@sourcehaven/halyard/lit";
 
 /** Height in pixels of one hour in week and day view. */
 const HOUR = 44;
@@ -237,7 +239,7 @@ export class HycCalendar extends LitElement {
     };
 
     const month = (): TemplateResult => {
-      const weekNames = viewDays("week", anchor).map((d) => parseDay(d)!.toLocaleDateString(undefined, { weekday: "short" }));
+      const weekNames = viewDays("week", anchor).map((d) => parseDay(d)!.toLocaleDateString(intlLocale(), { weekday: "short" }));
       return html`<div class="hy-cal-month" role="grid" aria-label=${label}>
         <div class="hy-cal-weekdays" role="row">${weekNames.map((n) => html`<span role="columnheader">${n}</span>`)}</div>
         <div class="hy-cal-cells">
@@ -250,7 +252,7 @@ export class HycCalendar extends LitElement {
               <span class="hy-cal-daynum">${dayNum(d)}</span>
               ${evs.map((x, i) => (i < LIMIT || open ? monthEvent(x, d) : nothing))}
               ${evs.length > LIMIT && !open
-                ? html`<button type="button" class="hy-cal-more" @click=${() => ((this.expanded = new Set([...this.expanded, d])), this.requestUpdate())}>+${evs.length - LIMIT} more</button>`
+                ? html`<button type="button" class="hy-cal-more" @click=${() => ((this.expanded = new Set([...this.expanded, d])), this.requestUpdate())}>${t("moreCount", evs.length - LIMIT)}</button>`
                 : nothing}
             </div>`;
           })}
@@ -261,10 +263,10 @@ export class HycCalendar extends LitElement {
     const week = (): TemplateResult => html`<div class="hy-cal-week" style=${styleMap({ "--hy-cal-days": String(days.length) })}>
       <div class="hy-cal-week-head">
         <span class="hy-cal-gutter"></span>
-        ${days.map((d) => html`<span class="hy-cal-colhead ${d === today ? "hy-cal-today" : ""}">${parseDay(d)!.toLocaleDateString(undefined, { weekday: "short" })} <b>${dayNum(d)}</b></span>`)}
+        ${days.map((d) => html`<span class="hy-cal-colhead ${d === today ? "hy-cal-today" : ""}">${parseDay(d)!.toLocaleDateString(intlLocale(), { weekday: "short" })} <b>${dayNum(d)}</b></span>`)}
       </div>
       <div class="hy-cal-allday">
-        <span class="hy-cal-gutter">all-day</span>
+        <span class="hy-cal-gutter">${t("allDay")}</span>
         ${days.map(
           (d) => html`<div class="hy-cal-allday-cell ${this.over === `a${d}` ? "hy-drop-over" : ""}"
             @dragover=${(e: DragEvent) => this.dragOver(e, `a${d}`)} @drop=${(e: DragEvent) => this.dropOn(e, d)}>
@@ -298,14 +300,14 @@ export class HycCalendar extends LitElement {
     return html`<div class="hy-calendar" data-view=${mode}>
       <div class="hy-cal-head">
         <div class="hy-cal-nav">
-          <button type="button" class="hy-icon-button" aria-label="Previous" ?disabled=${!prev && !period} @click=${() => step(-1)}>${icon("chevron-left")}</button>
-          ${period ? html`<button type="button" class="hy-act" @click=${() => go(mode, today)}>Today</button>` : nothing}
-          <button type="button" class="hy-icon-button" aria-label="Next" ?disabled=${!next && !period} @click=${() => step(1)}>${icon("chevron-right")}</button>
+          <button type="button" class="hy-icon-button" aria-label=${t("previous")} ?disabled=${!prev && !period} @click=${() => step(-1)}>${icon("chevron-left")}</button>
+          ${period ? html`<button type="button" class="hy-act" @click=${() => go(mode, today)}>${t("today")}</button>` : nothing}
+          <button type="button" class="hy-icon-button" aria-label=${msg("next")} ?disabled=${!next && !period} @click=${() => step(1)}>${icon("chevron-right")}</button>
           <h2 class="hy-cal-title">${label}</h2>
           ${period ? html`<span class="hy-visually-hidden">${formCaption(period)}</span>` : nothing}
         </div>
         ${views.length
-          ? html`<div class="hy-segmented" role="group" aria-label="View">
+          ? html`<div class="hy-segmented" role="group" aria-label=${t("view")}>
               ${views.map(
                 (c) => html`<button type="button" aria-pressed=${c.value === mode ? "true" : "false"} @click=${() => c.value !== mode && go(c.value, anchor)}>${c.label}</button>`,
               )}

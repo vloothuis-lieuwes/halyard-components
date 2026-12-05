@@ -197,6 +197,7 @@ struct MetricView: View {
 
 /// A message: author, time, Markdown or text, edited mark and reactions.
 struct MessageView: View {
+    @Environment(\.halyardStrings) private var strings
     let item: BlockItem<Components.MessageV1>
 
     var body: some View {
@@ -208,10 +209,10 @@ struct MessageView: View {
                     Text(verbatim: p.author).font(.subheadline.weight(.semibold))
                     if let at = parseInstant(p.at)?.date {
                         TimelineView(.everyMinute) { _ in
-                            Text(verbatim: relativeTime(at)).font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: relativeTime(at, locale: strings.locale)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
-                    if p.edited { Text("edited").font(.caption).foregroundStyle(.tertiary) }
+                    if p.edited { Text(verbatim: strings(.edited)).font(.caption).foregroundStyle(.tertiary) }
                 }
                 RichText(text: p.text, markdown: p.markdown)
                     .foregroundStyle(p.tone == .neutral ? Color.primary : toneColor(p.tone.rawValue))
@@ -272,6 +273,7 @@ func diffText(_ hunks: [Components.Hunk]) -> AttributedString {
 
 /// Job output in a fixed-width face, kept at the end while the user is there.
 struct LogView: View {
+    @Environment(\.halyardStrings) private var strings
     let item: BlockItem<Components.LogV1>
 
     var body: some View {
@@ -281,17 +283,17 @@ struct LogView: View {
                 Text(verbatim: item.label).font(.subheadline.weight(.medium))
                 Spacer()
                 if p.done {
-                    Label("Done", systemImage: "checkmark.circle").font(.caption).foregroundStyle(toneColor("done"))
+                    Label(strings(.finished), systemImage: "checkmark.circle").font(.caption).foregroundStyle(toneColor("done"))
                 } else {
                     ProgressView().controlSize(.small)
-                    Text("Running").font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: strings(.running)).font(.caption).foregroundStyle(.secondary)
                 }
             }
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 1) {
                         if p.dropped > 0 {
-                            Text("\(p.dropped) earlier lines").foregroundStyle(.secondary)
+                            Text(verbatim: strings.earlierLines(p.dropped)).foregroundStyle(.secondary)
                         }
                         ForEach(Array(p.lines.suffix(1000).enumerated()), id: \.offset) { i, line in
                             Text(verbatim: plainLine(line)).id(i)
@@ -319,6 +321,7 @@ func plainLine(_ s: String) -> String {
 
 /// People present, as initials; the rest as a count.
 struct AvatarsView: View {
+    @Environment(\.halyardStrings) private var strings
     let item: BlockItem<Components.AvatarsV1>
     var limit = 6
 
@@ -329,7 +332,7 @@ struct AvatarsView: View {
                 Initials(name: person.name, agent: person.agent)
                     .frame(width: 26, height: 26)
                     .help(Text(verbatim: person.detail.isEmpty ? person.name : "\(person.name), \(person.detail)"))
-                    .accessibilityLabel(Text(verbatim: person.name + (person.agent ? " (agent)" : "")))
+                    .accessibilityLabel(Text(verbatim: person.name + (person.agent ? strings(.agent) : "")))
             }
             if people.count > limit {
                 Text(verbatim: "+\(people.count - limit)").font(.caption).padding(.leading, 10)
@@ -391,9 +394,10 @@ struct SwitchView: View {
     }
 }
 
-/// at relative to the components clock, such as "2 hours ago".
-func relativeTime(_ at: Date) -> String {
+/// at relative to the components clock, such as "2 hours ago", in locale.
+func relativeTime(_ at: Date, locale: Locale = .current) -> String {
     let f = RelativeDateTimeFormatter()
+    f.locale = locale
     f.dateTimeStyle = .named
     return f.localizedString(for: at, relativeTo: ComponentsClock.now())
 }

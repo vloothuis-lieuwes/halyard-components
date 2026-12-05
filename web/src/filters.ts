@@ -6,6 +6,7 @@ import { defineOnce, StateElement } from "./draw";
 import { initialValue } from "./lensparts";
 import { icon } from "./ui";
 import type { ViewContext } from "./view";
+import { t } from "./i18n";
 
 /** How long the search box waits after the last key before it opens the query. */
 const SEARCH_DEBOUNCE_MS = 300;
@@ -147,7 +148,7 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
           <span class="hyc-chip-label">${f.i.label}</span>${isSet(f.i) && valueText(f.i) ? html`: ${valueText(f.i)}` : nothing}
         </button>
         ${isSet(f.i)
-          ? html`<button type="button" class="hy-icon-button hyc-chip-clear" aria-label=${`Clear ${f.i.label}`}
+          ? html`<button type="button" class="hy-icon-button hyc-chip-clear" aria-label=${t("clear", f.i.label)}
               @click=${() => ((el.open = ""), apply(f.a, { [f.i.name]: empty(f.i) }))}>${icon("x", 12)}</button>`
           : nothing}
         ${el.open === key(f.a, f.i) ? popover(f.a, f.i) : nothing}
@@ -155,7 +156,7 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
     )}
     ${unset.length
       ? html`<span class="hyc-filter-add">
-          <button type="button" class="hyc-add-filter" aria-expanded=${el.open === "+" ? "true" : "false"} @click=${() => el.setOpen("+")}>${icon("plus", 14)}Filter</button>
+          <button type="button" class="hyc-add-filter" aria-expanded=${el.open === "+" ? "true" : "false"} @click=${() => el.setOpen("+")}>${icon("plus", 14)}${t("filter")}</button>
           ${el.open === "+"
             ? html`<div class="hyc-popover" role="menu" @keydown=${(e: KeyboardEvent) => e.key === "Escape" && el.setOpen("")}>
                 ${unset.map((f) => html`<button type="button" role="menuitem" @click=${() => el.setOpen(key(f.a, f.i))}>${f.i.label}</button>`)}

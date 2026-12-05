@@ -10,6 +10,7 @@ import { actionBar, decorBox, fieldValue, icon, lensFrame } from "./ui";
 import { firstNavigation, PageIndex, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, decodeDashboardV1, decodeTileV1, T } from "./vocab";
 import { textOf } from "./format";
+import { t } from "./i18n";
 
 
 interface Tile {
@@ -58,7 +59,7 @@ function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
   return html`<table class="hy-tile-table">
     <thead>
       <tr>
-        <th scope="col">Title</th>
+        <th scope="col">${t("title")}</th>
         ${columns.map((c) => html`<th scope="col">${c.label}</th>`)}
       </tr>
     </thead>

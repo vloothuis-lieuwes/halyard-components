@@ -155,3 +155,16 @@ import Testing
     let caps = Renderers.components().caps
     for name in ["halyard-components.sidebar@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] { #expect(caps.contains(name), "\(name)") }
 }
+
+@Test func ownTextsFollowTheShellLang() {
+    let nl = UIStrings(lang: "nl-BE", timeZone: nil)
+    #expect(nl(CMsg.zoomIn) == "Inzoomen")
+    #expect(nl(CMsg.name) == "Naam")
+    #expect(nl.more(3) == "+3 meer")
+    #expect(nl.collapse("Backlog") == "Backlog inklappen")
+    let other = UIStrings(lang: "de", timeZone: nil)
+    #expect(other(CMsg.zoomIn) == "Zoom in")
+    #expect(other.open("Backlog") == "Open Backlog")
+    // Every text has a Dutch entry.
+    for lang in ["en", "nl"] { #expect(componentTables[lang]?.count == CMsg.allCases.count) }
+}

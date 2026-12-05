@@ -12,6 +12,8 @@ import { markdown } from "./markdown";
 import { actionBar, lensFrame, markupHead, SAVING_MS } from "./ui";
 import { viewOf, type ViewContext } from "./view";
 import { CHECK_OK, checkLens, decodeMessageV1, decodeThreadV1, T, type MessageV1 } from "./vocab";
+import { t } from "./i18n";
+import { msg } from "@sourcehaven/halyard/lit";
 
 /**
  * Registers the `halyard-components.thread@1` lens and the `halyard-components.message@1` block (vocabulary
@@ -40,7 +42,7 @@ export function registerThread(r: Renderers): void {
             : n.block
               ? draw(n.block)
               : nothing,
-      )}${nodes.length ? nothing : html`<p class="hy-empty">No messages yet.</p>`}`;
+      )}${nodes.length ? nothing : html`<p class="hy-empty">${t("noMessages")}</p>`}`;
       return lensFrame(
         view,
         T.thread,
@@ -72,10 +74,10 @@ function message(view: ViewContext, block: Block, p: MessageV1): TemplateResult 
       <header class="hy-message-head">
         <span class="hy-message-author">${author}</span>
         ${p.at ? html`<time class="hy-message-at" datetime=${p.at} title=${p.at}>${formatAt(p.at)}</time>` : nothing}
-        ${p.edited ? html`<span class="hy-message-edited">(edited)</span>` : nothing}
+        ${p.edited ? html`<span class="hy-message-edited">${t("edited")}</span>` : nothing}
         ${actions.length
           ? html`<details class="hy-menu">
-              <summary class="hy-menu-button" aria-haspopup="true" aria-label="Message actions" @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
+              <summary class="hy-menu-button" aria-haspopup="true" aria-label=${t("messageActions")} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
               <div class="hy-menu-list" @click=${CLOSE_MENU}>
                 ${actionBar(view, actions, { subject: block.id }, true)}
               </div>
@@ -86,7 +88,7 @@ function message(view: ViewContext, block: Block, p: MessageV1): TemplateResult 
       ${p.reactions.length
         ? html`<ul class="hy-reactions">
             ${p.reactions.map(
-              (x) => html`<li class="hy-reaction ${x.mine ? "hy-reaction--mine" : ""}" aria-label=${`${x.label} ${x.count}${x.mine ? ", yours" : ""}`}>
+              (x) => html`<li class="hy-reaction ${x.mine ? "hy-reaction--mine" : ""}" aria-label=${x.mine ? t("yours", x.label, x.count) : `${x.label} ${x.count}`}>
                 ${x.label} <span>${x.count}</span>
               </li>`,
             )}
@@ -176,7 +178,7 @@ export class HycComposer extends LitElement {
       <button type="submit" class="hy-act hy-act--main" ?disabled=${!this.text.trim() || this.sending}>
         <span class="hy-act-labels">
           <span class="hy-act-label ${this.saving ? "hy-act-label--hidden" : ""}">${a.label}</span>
-          <span class="hy-act-label ${this.saving ? "" : "hy-act-label--hidden"}" aria-hidden="true">Saving…</span>
+          <span class="hy-act-label ${this.saving ? "" : "hy-act-label--hidden"}" aria-hidden="true">${msg("saving")}</span>
         </span>
       </button>
     </form>`;

@@ -7,6 +7,8 @@ import { icons } from "./icons";
 import { markdown } from "./markdown";
 import { firstNavigation, problemsAbout, type ViewContext } from "./view";
 import { blockProps, decodeDownloadV1, markupProps, T, typeClass, type FieldColorName } from "./vocab";
+import { t } from "./i18n";
+import { msg } from "@sourcehaven/halyard/lit";
 
 /** Milliseconds before a running action's label reads "Saving…", so quick answers do not flash it. */
 export const SAVING_MS = 500;
@@ -90,7 +92,7 @@ export function actionButton(view: ViewContext, a: Action, perf: Performance = {
     aria-keyshortcuts=${a.key ?? nothing} aria-busy=${running ? "true" : nothing} data-action=${a.id} @click=${click}>
     <span class="hy-act-labels">
       <span class="hy-act-label ${busy ? "hy-act-label--hidden" : ""}">${a.label}</span>
-      <span class="hy-act-label ${busy ? "" : "hy-act-label--hidden"}" aria-hidden="true">Saving…</span>
+      <span class="hy-act-label ${busy ? "" : "hy-act-label--hidden"}" aria-hidden="true">${msg("saving")}</span>
     </span>${kbd}
   </button>`;
 }
@@ -113,7 +115,7 @@ export function actionMenu(view: ViewContext, label: string, actions: Action[], 
  * Actions that share a `props.menu` label are one menu button at the place
  * of the first of them (vocabulary 15).
  */
-export function actionBar(view: ViewContext, actions: Action[], perf: Performance = {}, small = false, label = "Actions"): TemplateResult | typeof nothing {
+export function actionBar(view: ViewContext, actions: Action[], perf: Performance = {}, small = false, label = msg("actions")): TemplateResult | typeof nothing {
   if (actions.length === 0) return nothing;
   type Item = { action: Action } | { menu: string; actions: Action[] };
   const items: Item[] = [];
@@ -243,7 +245,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
       ${p.badges.map((b) => html`<span class="hy-badge">${b}</span>`)}
       ${opts.menu && actions.length
         ? html`<details class="hy-menu">
-            <summary class="hy-menu-button" aria-haspopup="true" aria-label=${`Actions for ${label}`} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
+            <summary class="hy-menu-button" aria-haspopup="true" aria-label=${t("actionsFor", label)} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
             <div class="hy-menu-list" @click=${closeOnClick}>
               ${actionBar(view, actions, perf, true)}
             </div>
@@ -304,8 +306,8 @@ export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number;
   return html`<div class="hy-mhead hy-mhead--${typeClass(m.kind)} hy-tone--${mp.tone}" data-hy-markup=${m.id}>
     ${head}
     ${opts.supported === false || !mp.known ? html`<span class="hy-unsupported-type">unsupported ${m.kind}</span>` : nothing}
-    ${total !== null ? html`<span class="hy-count" aria-label=${`${total} items`}>${total}</span>` : nothing}
-    ${more ? html`<span class="hy-more">+${more} more</span>` : nothing}
+    ${total !== null ? html`<span class="hy-count" aria-label=${t("items", total)}>${total}</span>` : nothing}
+    ${more ? html`<span class="hy-more">${t("moreCount", more)}</span>` : nothing}
     ${mp.summary ? html`<span class="hy-lane-summary">${mp.summary}</span>` : nothing}
     ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, title)}
     ${problems.map((p) => html`<span class="hy-block-problem" role="alert">${p.detail || p.code}</span>`)}
@@ -332,7 +334,7 @@ export function downloadFailed(view: ViewContext, linkId: string): boolean {
  * user's credentials and saves it, never navigating (vocabulary 4). A
  * download with a bad path is left out.
  */
-export function linkList(view: ViewContext, subject = "", title = "Links"): TemplateResult {
+export function linkList(view: ViewContext, subject = "", title = msg("links")): TemplateResult {
   const idx = view.index;
   const isDownload = (l: Link): boolean => l.kind === T.download;
   const links = (view.page.links ?? []).filter((l) => {
@@ -350,7 +352,7 @@ export function linkList(view: ViewContext, subject = "", title = "Links"): Temp
 
   return html`${downloads.length
     ? html`<section class="hy-links hy-downloads">
-        <h2 class="hy-links-title">Files</h2>
+        <h2 class="hy-links-title">${t("files")}</h2>
         <ul>
           ${downloads.map((l) => html`<li class="hy-link hy-link--download">${downloadButton(view, l)}</li>`)}
         </ul>
@@ -375,7 +377,7 @@ export const CARD_TYPES: ReadonlySet<string> = new Set([T.entry, T.card, T.bar, 
 /** The control of one download link, named after its `to` block, with a note when the last try failed. */
 function downloadButton(view: ViewContext, l: Link): TemplateResult {
   return html`<button type="button" class="hy-download" data-link=${l.id} @click=${(e: Event) => (e.stopPropagation(), void download(view, l))}>${icon("download", 14)}${view.index.title(l.to)}</button>
-    ${downloadFailed(view, l.id) ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}`;
+    ${downloadFailed(view, l.id) ? html`<span class="hy-field-problem" role="alert">${t("downloadFailed")}</span>` : nothing}`;
 }
 
 /** The download links whose file is block id, with a valid path. */
@@ -422,9 +424,6 @@ export function lensFrame(view: ViewContext, lens: string, body: TemplateResult)
   </div>`;
 }
 
-/** Why a checkbox of another group key than the selection's is not available (spec 6.8). */
-export const OTHER_KEY_REASON = "Not available with the current selection: it holds another kind of item.";
-
 /**
  * The bulk checkbox of block b, or nothing when b is not selectable (spec
  * 6.8). When b has another group key than the selection, the checkbox stays
@@ -436,7 +435,7 @@ export function chooseBox(view: ViewContext, b: Block, order: readonly string[])
   const chosen = view.chosen.includes(b.id);
   const off = !chosen && !view.fits(b.id);
   const why = `hy-why-${b.id}`;
-  return html`<input type="checkbox" class="hy-check" .checked=${chosen} aria-label=${`Select ${nameOf(b)}`}
+  return html`<input type="checkbox" class="hy-check" .checked=${chosen} aria-label=${t("select", nameOf(b))}
       aria-disabled=${off ? "true" : nothing} aria-describedby=${off ? why : nothing}
       @click=${(e: MouseEvent) => {
         e.stopPropagation();
@@ -445,5 +444,5 @@ export function chooseBox(view: ViewContext, b: Block, order: readonly string[])
           return;
         }
         view.chooseFrom(b.id, (e.target as HTMLInputElement).checked, e.shiftKey, order);
-      }} />${off ? html`<span id=${why} class="hy-visually-hidden">${OTHER_KEY_REASON}</span>` : nothing}`;
+      }} />${off ? html`<span id=${why} class="hy-visually-hidden">${t("otherKind")}</span>` : nothing}`;
 }

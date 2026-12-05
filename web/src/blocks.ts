@@ -23,6 +23,7 @@ import {
   type LogV1,
   type MetricV1,
 } from "./vocab";
+import { t } from "./i18n";
 
 /** The limits of vocabulary 13 these blocks keep. */
 export const LIMITS = { hunks: 2000, lines: 1000, people: 50 } as const;
@@ -232,7 +233,7 @@ function diff(view: ViewContext, block: Block, p: DiffV1): TemplateResult {
               ? html`<del class="hy-diff-del">${h.text}</del>`
               : html`<span>${h.text}</span>`,
         )}</div>`}
-    ${cut ? html`<p class="hy-diff-cut" role="note">This change is incomplete: only the first ${LIMITS.hunks} parts are shown.</p>` : nothing}
+    ${cut ? html`<p class="hy-diff-cut" role="note">${t("diffCut", LIMITS.hunks)}</p>` : nothing}
   </figure>`;
 }
 
@@ -248,8 +249,8 @@ function log(view: ViewContext, block: Block, p: LogV1): TemplateResult {
     <figcaption class="hy-log-head">
       <span class="hy-log-label">${nameOf(block)}</span>
       ${p.done
-        ? html`<span class="hy-log-done">Finished</span>`
-        : html`<span class="hy-log-running" role="status"><span class="hy-spinner" aria-hidden="true"></span>Running</span>`}
+        ? html`<span class="hy-log-done">${t("finished")}</span>`
+        : html`<span class="hy-log-running" role="status"><span class="hy-spinner" aria-hidden="true"></span>${t("running")}</span>`}
     </figcaption>
     <hyc-follow .kind=${"log"} .content=${content}></hyc-follow>
   </figure>`;
@@ -323,10 +324,10 @@ function avatars(block: Block, p: AvatarsV1, max = AVATARS_SHOWN): TemplateResul
   return html`<div class="hy-avatars" role="group" aria-label=${nameOf(block)} data-hy-block=${block.id}>
     <span class="hy-visually-hidden">${nameOf(block)}</span>
     ${shown.map((x) => {
-      const parts = [x.name, x.detail, x.agent ? "automated" : ""].filter(Boolean);
+      const parts = [x.name, x.detail, x.agent ? t("automated") : ""].filter(Boolean);
       return html`<span class="hy-avatar ${x.agent ? "hy-avatar--agent" : ""}" style=${`--hy-avatar-hue: ${hue(x.name)}`} tabindex="0"
         title=${parts.join(" · ")} aria-label=${parts.join(", ")}>${initials(x.name)}</span>`;
     })}
-    ${rest > 0 ? html`<span class="hy-avatar hy-avatar--more" aria-label=${`${rest} more`}>+${rest}</span>` : nothing}
+    ${rest > 0 ? html`<span class="hy-avatar hy-avatar--more" aria-label=${t("othersCount", rest)}>+${rest}</span>` : nothing}
   </div>`;
 }

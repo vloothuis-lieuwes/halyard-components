@@ -5,6 +5,7 @@ import { decorations } from "./decor";
 import { blockCard, CARD_TYPES, decorBox, unsupportedBlock, type CardOptions } from "./ui";
 import type { Part, ViewContext } from "./view";
 import { blockProps } from "./vocab";
+import { t } from "./i18n";
 
 /**
  * Draws a block as a lens places it: with the view registered for its
@@ -58,7 +59,7 @@ export class StateElement extends LitElement {
       return this.fn(this as never);
     } catch (e) {
       console.warn(`halyard-components: ${this.localName} failed: ${e instanceof Error ? e.name : typeof e}`);
-      return html`<p class="hy-invalid" role="alert">This part of the page cannot be shown.</p>`;
+      return html`<p class="hy-invalid" role="alert">${t("cannotShowPart")}</p>`;
     }
   }
 }
