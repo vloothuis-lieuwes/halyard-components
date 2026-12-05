@@ -82,7 +82,7 @@
 .hy-sidebar { width: var(--rl-sidebar-width); flex: none; display: flex; flex-direction: column; height: 100%; background: var(--rl-color-sidebar-bg); border-right: 1px solid var(--rl-color-border); }
 .hy-sidebar .hy-page { min-height: 0; }
 .hy-stream { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-subtle); padding: 2px var(--rl-space-2); min-height: 16px; }
-.hy-stream[data-state="live"]::before { content: "●"; color: var(--rl-color-status-green); margin-right: 4px; }
+.hy-stream[data-state="live"] { display: none; }
 .hy-stream[data-state="reconnecting"]::before { content: "●"; color: var(--rl-color-status-amber); margin-right: 4px; }
 .hy-gone { padding: var(--rl-space-6) var(--hy-gutter); }
 

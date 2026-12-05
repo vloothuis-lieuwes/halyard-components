@@ -27,7 +27,8 @@ halyard-app .hy-screen { display: flex; flex-direction: column; min-height: 100%
 halyard-app .hy-header { display: flex; align-items: center; gap: var(--rl-space-3); min-height: 34px; padding: var(--rl-space-5) var(--hy-gutter) var(--rl-space-4); border-bottom: 1px solid var(--rl-color-border); background: var(--rl-color-bg); }
 halyard-app .hy-header > .hy-title { flex: 1; margin: 0; min-width: 0; font-size: var(--rl-font-size-xl); font-weight: var(--rl-font-weight-semibold); line-height: var(--rl-line-height-tight); }
 halyard-app .hy-header > .hy-badge { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-subtle); background: none; padding: 2px var(--rl-space-2); }
-halyard-app .hy-header > .hy-badge.hy-live::before { content: "●"; color: var(--rl-color-status-green); margin-right: 4px; }
+/* A live stream is the normal state and needs no badge; Reconnecting, Sending and Gone still show. */
+halyard-app .hy-badge.hy-live { display: none; }
 halyard-app .hy-header > .hy-badge.hy-connecting::before { content: "●"; color: var(--rl-color-status-amber); margin-right: 4px; }
 halyard-app .hy-screen > .hy-page { display: block; min-height: 0; padding: var(--rl-space-4) var(--hy-gutter) var(--rl-space-8); flex: 1; }
 halyard-app .hy-sidebar .hy-page { padding: 0; }
