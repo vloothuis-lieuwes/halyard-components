@@ -52,6 +52,21 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
     #expect(sent.target == target.id)
 }
 
+@MainActor @Test func aSelectionDragDropsTheCardsThatFit() async throws {
+    let (item, client) = try await lensItem("board.json", Components.BoardV1.self) { page in
+        if let i = page.actions?.firstIndex(where: { $0.id == "move" }) { page.actions?[i].many = true }
+    }
+    #expect(bulkFit(item, lane: "lane:doing") == nil)
+    item.selection.wrappedValue = ["T-1", "T-3"]
+    #expect(bulkFit(item, lane: "lane:doing") == "1 of 2")
+    #expect(bulkFit(item, lane: "lane:ready") == "1 of 2")
+    #expect(item.bulkDrop("T-1", on: "lane:doing"))
+    try await settle(client, count: 1)
+    let sent = try #require(await client.submits.first)
+    #expect(sent.subjects == ["T-1"])
+    #expect(sent.target == "lane:doing")
+}
+
 @MainActor @Test func aTimelineDragSendsBothEnds() async throws {
     let (item, client) = try await lensItem("timeline.json", Components.TimelineV1.self)
     let bar: ID = "B-2"

@@ -5,6 +5,9 @@ import SwiftUI
 /// board@1: lanes of cards, optionally in swimlane groups, as columns or a
 /// wall. Cards drag between lanes (the drop gesture, with `before` for
 /// manual order); every drag also has its menu twin in the card menu.
+/// Dragging a selected card drags the selection (spec 6.8): a lane shows
+/// "n of m" for the selected cards that may drop there, and a drop sends
+/// those cards.
 struct BoardLens: View {
     let item: LensItem<Components.BoardV1>
     @State private var userCollapsed: [ID: Bool] = [:]
@@ -128,9 +131,15 @@ struct LaneView: View {
             }
         }
         .background(targeted ? Color.accentColor.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(alignment: .top) {
+            if targeted, let fit = bulkFit(item, lane: m.id) {
+                Text(verbatim: fit).font(.caption.bold()).padding(.horizontal, 8).padding(.vertical, 2)
+                    .background(.tint, in: Capsule()).foregroundStyle(.white).offset(y: -10)
+            }
+        }
         .dropDestination(for: String.self) { ids, _ in
-            guard let id = ids.first else { return false }
-            return item.drop(ID(id), on: m.id, before: "")
+            guard let id = ids.first.map({ ID($0) }) else { return false }
+            return item.bulkDrop(id, on: m.id) || item.drop(id, on: m.id, before: "")
         } isTargeted: { targeted = $0 }
     }
 
@@ -190,15 +199,34 @@ struct CardShell: View {
             .onTapGesture { if let a = item.primaryAction(block.id) { item.perform(a, subject: block.id) } }
             .contextMenu { ActionItems(actions: actions) { item.perform($0, subject: block.id) } }
             .draggable(block.id.string) {
-                Text(verbatim: block.name).padding(8).background(.background, in: RoundedRectangle(cornerRadius: 6))
+                Text(verbatim: dragLabel).padding(8).background(.background, in: RoundedRectangle(cornerRadius: 6))
             }
             .dropDestination(for: String.self) { ids, _ in
                 guard let id = (ids.first.map { ID($0) }), id != block.id else { return false }
-                return item.drop(id, on: lane, before: block.id)
+                return item.bulkDrop(id, on: lane) || item.drop(id, on: lane, before: block.id)
             } isTargeted: { targeted = $0 }
             .accessibilityElement(children: .combine)
             .accessibilityActions { ActionItems(actions: actions) { item.perform($0, subject: block.id) } }
     }
+}
+
+extension CardShell {
+    /// The drag preview: the card's name, or the selection's size when the
+    /// card is part of a selection that drags as one.
+    var dragLabel: String {
+        let n = item.selection.wrappedValue.count
+        return n > 1 && !item.bulkDropZones(for: block.id).isEmpty ? "\(n) cards" : block.name
+    }
+}
+
+/// "n of m" for a selection dragged over lane: n selected cards may drop
+/// there, of m selected. Nil when no selection drags as one.
+@MainActor func bulkFit<P>(_ item: LensItem<P>, lane: ID) -> String? {
+    guard let any = item.selection.wrappedValue.first else { return nil }
+    let zones = item.bulkDropZones(for: any)
+    guard !zones.isEmpty else { return nil }
+    let n = zones.first { $0.target == lane }?.subjects.count ?? 0
+    return "\(n) of \(item.selection.wrappedValue.count)"
 }
 
 /// Refusals and warnings of the last submit, above a lens.
