@@ -11,6 +11,11 @@
       "doc": "A count shown at the end. -1: none.",
       "default": -1
     },
+    "badgeLabel": {
+      "type": "string",
+      "doc": "The badge text in place of the count, such as \"2 te laat\". Shown only when badge is 0 or more. Empty: the count.",
+      "default": ""
+    },
     "tone": {
       "type": "enum",
       "values": [

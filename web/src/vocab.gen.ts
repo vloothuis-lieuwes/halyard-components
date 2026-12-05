@@ -857,6 +857,11 @@ export const manifest: Manifest = {
           "default": -1,
           "doc": "A count shown at the end. -1: none."
         },
+        "badgeLabel": {
+          "type": "string",
+          "default": "",
+          "doc": "The badge text in place of the count, such as \"2 te laat\". Shown only when badge is 0 or more. Empty: the count."
+        },
         "current": {
           "type": "string",
           "default": "",
@@ -1940,6 +1945,8 @@ export function encodeLogV1(v: LogV1): Record<string, unknown> {
 export interface MenuitemV1 {
   /** A count shown at the end. -1: none. */
   badge: number;
+  /** The badge text in place of the count, such as "2 te laat". Shown only when badge is 0 or more. Empty: the count. */
+  badgeLabel: string;
   /** A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to. */
   current: string;
   /** An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none. */

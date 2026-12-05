@@ -56,6 +56,15 @@ describe("halyard-components.menu@1", () => {
     expect(text(app)).toContain("Inbox");
   });
 
+  it("draws the badge label in place of the count", async () => {
+    const page = fixturePage("menu.json");
+    page.blocks.find((b) => b.id === "bugs")!.props!.badgeLabel = "5 te laat";
+    const { app } = await mount(page, server(), opts());
+    const badge = app.querySelector('a[data-hy-block="bugs"] .hy-nav-badge')!;
+    expect(text(badge)).toBe("5 te laat");
+    expect(badge.getAttribute("aria-label")).toBe("5 te laat");
+  });
+
   it("draws entries as real links with badges and marks the longest matching prefix", async () => {
     const page = fixturePage("menu.json");
     page.path = "/s/eng/t/bug/TKT-1?x=1";

@@ -314,7 +314,8 @@ does not break readers.
 ### 11.1 Sidebar
 
 `menuitem@1` is one sidebar entry: icon, label and, at the end, the
-`badge` count. A `badge` of -1 draws no badge. `tone` colours the badge.
+`badge` count, or `badgeLabel` in its place when that is not empty. A `badge` of -1
+draws no badge. `tone` colours the badge.
 Selecting the entry runs its first navigation action: the first block
 action that applies to it and has `to` and no `form`. Its other actions
 go in a context menu.
