@@ -47,7 +47,7 @@ func (m *Model) headerLines(b *halyard.Block) []string {
 	out = append(out, m.fieldLines(b, "    ")...)
 	var acts []string
 	for _, a := range m.res.BlockActions(b.ID) {
-		if a.Submit {
+		if a.Kind == halyard.KindSubmit {
 			acts = append(acts, actionHint(a))
 		}
 	}

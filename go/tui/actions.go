@@ -133,7 +133,7 @@ func (m *Model) entryForKey(k string) (entry, bool) {
 
 func (m *Model) firstNavigation(id string) (entry, bool) {
 	for _, a := range m.res.BlockActions(id) {
-		if !a.Submit && a.To != "" && a.Scope.Level == halyard.LevelBlock {
+		if a.Kind != halyard.KindSubmit && a.To != "" && a.Scope.Level == halyard.LevelBlock {
 			return entry{a: a, subject: id}, true
 		}
 	}
@@ -148,7 +148,7 @@ func (m *Model) run(e entry) tea.Cmd {
 	case a.Scope.Level == halyard.LevelGesture && a.Scope.Gesture == halyard.GestureDrag:
 		m.form = newForm(e, m.dragInputs(e), -1)
 		return m.form.focusCmd()
-	case !a.Submit:
+	case a.Kind != halyard.KindSubmit:
 		to, ok := m.res.Fill(a, e.subject, "")
 		if !ok {
 			m.status = "Nothing to open."
