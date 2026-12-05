@@ -35,12 +35,28 @@ interface EditOp {
   j: number;
 }
 
+/** Overrides of the bounds, for tests. */
+export interface DiffBounds {
+  cells?: number;
+  deadlineMs?: number;
+  now?: () => number;
+}
+
 class Budget {
-  cells = TOTAL_CELLS;
-  readonly end = performance.now() + DEADLINE_MS;
+  cells: number;
+  readonly now: () => number;
+  readonly end: number;
+  constructor(b: DiffBounds = {}) {
+    this.cells = b.cells ?? TOTAL_CELLS;
+    this.now = b.now ?? (() => performance.now());
+    this.end = this.now() + (b.deadlineMs ?? DEADLINE_MS);
+  }
+  get late(): boolean {
+    return this.now() > this.end;
+  }
   /** Takes `n` cells, or says the budget cannot pay for them. */
   take(n: number): boolean {
-    if (n > MAX_CELLS || n > this.cells || performance.now() > this.end) return false;
+    if (n > MAX_CELLS || n > this.cells || this.late) return false;
     this.cells -= n;
     return true;
   }
@@ -474,11 +490,11 @@ export function sides(hunks: readonly { op: string; text: string }[]): { before:
  * The rendered diff of two texts, or null when a side is larger than
  * MAX_SOURCE or the work exceeds its budget; the caller then shows the hunks.
  */
-export function renderedDiff(app: MarkdownHost, before: string, after: string, format: "text" | "markdown"): TemplateResult | null {
+export function renderedDiff(app: MarkdownHost, before: string, after: string, format: "text" | "markdown", bounds?: DiffBounds): TemplateResult | null {
   if (before.length > MAX_SOURCE || after.length > MAX_SOURCE) return null;
-  const budget = new Budget();
+  const budget = new Budget(bounds);
   if (format === "text") return diffPlain(before, after, budget);
   const rows = diffRows(app, parseMarkdown(before), parseMarkdown(after), budget);
-  if (performance.now() > budget.end) return null;
+  if (budget.late) return null;
   return html`<div class="hy-markdown hy-diff-md">${renderRows(app, rows)}</div>`;
 }
