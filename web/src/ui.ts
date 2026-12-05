@@ -265,6 +265,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
         </dl>`
       : nothing}
     ${opts.showText === false ? nothing : p.markdown ? markdown(view, p.markdown) : p.text ? html`<p class="hy-text">${p.text}</p>` : nothing}
+    ${downloadsTo(view, block.id).map((l) => html`<p class="hy-block-download">${downloadButton(view, l)}</p>`)}
     ${problems.map((x) => html`<p class="hy-block-problem" role="alert">${x.detail || x.code}</p>`)}
     ${opts.menu ? nothing : actionBar(view, actions, perf, true)}
   </article>`;
@@ -339,19 +340,19 @@ export function linkList(view: ViewContext, subject = "", title = "Links"): Temp
     if (isDownload(l) && !validPath(decodeDownloadV1(l.props).value.path)) return false;
     return !subject || l.from === subject || l.to === subject;
   });
-  const downloads = links.filter(isDownload);
+  // A download whose file block a lens draws as a card inside markup shows on that card instead.
+  const onCard = (l: Link): boolean => {
+    const b = idx.blocks.get(l.to);
+    return !!b && CARD_TYPES.has(b.type) && blockProps(b).known && idx.markup.has(idx.parent.get(l.to) ?? "");
+  };
+  const downloads = links.filter((l) => isDownload(l) && !onCard(l));
   const others = links.filter((l) => !isDownload(l));
 
   return html`${downloads.length
     ? html`<section class="hy-links hy-downloads">
         <h2 class="hy-links-title">Files</h2>
         <ul>
-          ${downloads.map(
-            (l) => html`<li class="hy-link hy-link--download">
-              <button type="button" class="hy-download" data-link=${l.id} @click=${() => void download(view, l)}>${icon("download", 14)}${idx.title(l.to)}</button>
-              ${downloadFailed(view, l.id) ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}
-            </li>`,
-          )}
+          ${downloads.map((l) => html`<li class="hy-link hy-link--download">${downloadButton(view, l)}</li>`)}
         </ul>
       </section>`
     : nothing}${others.length
@@ -366,6 +367,22 @@ export function linkList(view: ViewContext, subject = "", title = "Links"): Temp
         </ul>
       </section>`
     : nothing}`;
+}
+
+/** The types a lens draws as cards (blockCard). */
+export const CARD_TYPES: ReadonlySet<string> = new Set([T.entry, T.card, T.bar, T.row, T.header, T.text]);
+
+/** The control of one download link, named after its `to` block, with a note when the last try failed. */
+function downloadButton(view: ViewContext, l: Link): TemplateResult {
+  return html`<button type="button" class="hy-download" data-link=${l.id} @click=${(e: Event) => (e.stopPropagation(), void download(view, l))}>${icon("download", 14)}${view.index.title(l.to)}</button>
+    ${downloadFailed(view, l.id) ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}`;
+}
+
+/** The download links whose file is block id, with a valid path. */
+function downloadsTo(view: ViewContext, id: string): Link[] {
+  return (view.page.links ?? []).filter(
+    (l) => l.kind === T.download && l.to === id && view.index.blocks.has(l.from) && validPath(decodeDownloadV1(l.props).value.path),
+  );
 }
 
 /** Downloads the file of a `halyard-components.download@1` link. */

@@ -53,6 +53,16 @@ describe("markdown", () => {
     ]);
   });
 
+  it("draws GFM task lists as read-only checkboxes with a count", () => {
+    expect(parseMarkdown("- [x] a\n- [ ] b\n- c")[0]).toMatchObject({ t: "ul", tasks: [true, false, null] });
+    const el = draw("- [x] Plan\n- [ ] Do");
+    const boxes = [...el.querySelectorAll<HTMLInputElement>("li.hy-md-task input[type=checkbox]")];
+    expect(boxes.map((b) => [b.checked, b.disabled])).toEqual([[true, true], [false, true]]);
+    expect(el.querySelector(".hy-md-progress")?.textContent).toBe("1/2");
+    expect(el.textContent).not.toContain("[ ]");
+    expect(draw("- a").querySelector(".hy-md-progress")).toBeNull();
+  });
+
   it("parses tables and strike-through", () => {
     expect(parseMarkdown("| a | b |\n|---|---|\n| 1 | 2 |")[0]).toMatchObject({ t: "table" });
     expect(parseMarkdown("~~x~~")[0]).toMatchObject({ t: "p", children: [{ t: "del" }] });

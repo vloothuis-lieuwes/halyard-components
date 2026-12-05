@@ -1,6 +1,6 @@
 import { html, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
-import { MAX_SOURCE, parseMarkdown, renderBlock, renderInline, type Inline, type MarkdownHost, type MdBlock } from "./markdown";
+import { listItem, MAX_SOURCE, parseMarkdown, renderBlock, renderInline, type Inline, type MarkdownHost, type MdBlock } from "./markdown";
 
 /**
  * The rendered diff of a `halyard-components.diff@1`, drawn like rela's history page.
@@ -231,6 +231,8 @@ interface Unit {
   inline?: Inline[];
   cells?: Inline[][];
   list?: "ul" | "ol";
+  /** For a list item: done, not done, or not a task. */
+  task?: boolean | null;
 }
 
 function plainOf(nodes: readonly Inline[]): string {
@@ -246,7 +248,10 @@ function unitsOf(blocks: readonly MdBlock[], side: "a" | "b"): Unit[] {
   blocks.forEach((b, container) => {
     const base = { side, container };
     if (b.t === "ul" || b.t === "ol") {
-      for (const it of b.items) out.push({ ...base, kind: "li", list: b.t, inline: it, key: `li|${b.t}|${JSON.stringify(it)}`, words: wordsOf(plainOf(it)) });
+      b.items.forEach((it, k) => {
+        const task = b.tasks?.[k] ?? null;
+        out.push({ ...base, kind: "li", list: b.t, inline: it, task, key: `li|${b.t}|${task}|${JSON.stringify(it)}`, words: wordsOf(plainOf(it)) });
+      });
     } else if (b.t === "table") {
       out.push({ ...base, kind: "head", cells: b.head, key: `head|${JSON.stringify(b.head)}`, words: wordsOf(b.head.map(plainOf).join(" ")) });
       for (const r of b.rows) out.push({ ...base, kind: "row", cells: r, key: `row|${JSON.stringify(r)}`, words: wordsOf(r.map(plainOf).join(" ")) });
@@ -415,9 +420,10 @@ function blockOf(app: MarkdownHost, r: Row): TemplateResult {
 }
 
 function itemOf(app: MarkdownHost, r: Row): TemplateResult {
-  if (r.op === "change") return html`<li data-op="change">${r.content}</li>`;
-  if (r.op === "equal") return html`<li>${renderInline(app, r.unit.inline!)}</li>`;
-  return html`<li data-op=${r.op}>${mark(r.op, renderInline(app, r.unit.inline!))}</li>`;
+  const u = r.unit;
+  if (r.op === "change") return listItem(app, u.inline!, u.task, "change", r.content);
+  if (r.op === "equal") return listItem(app, u.inline!, u.task);
+  return listItem(app, u.inline!, u.task, r.op, html`${mark(r.op, renderInline(app, u.inline!))}`);
 }
 
 function cellsOf(app: MarkdownHost, r: Row, tag: "th" | "td"): TemplateResult[] {

@@ -1,5 +1,6 @@
 import { validPath } from "@sourcehaven/halyard";
 import { html, type TemplateResult } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 /** An inline Markdown node. */
 export type Inline =
@@ -14,7 +15,7 @@ export type Inline =
 export type MdBlock =
   | { t: "p"; children: Inline[] }
   | { t: "h"; level: number; children: Inline[] }
-  | { t: "ul" | "ol"; items: Inline[][] }
+  | { t: "ul" | "ol"; items: Inline[][]; tasks?: (boolean | null)[] }
   | { t: "pre"; text: string }
   | { t: "quote"; children: Inline[] }
   | { t: "hr" }
@@ -83,6 +84,8 @@ export function parseInline(src: string): Inline[] {
 }
 
 const LIST_ITEM = /^\s*([-*+]|\d+[.)])\s+(.*)$/;
+/** A GFM task list item: `[ ]` or `[x]` before the text. */
+const TASK = /^\[([ xX])\]\s+(.*)$/;
 const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
 
 function cells(line: string): string[] {
@@ -169,13 +172,16 @@ export function parseMarkdown(source: string): MdBlock[] {
       flush();
       const kind = /\d/.test(item[1]!) ? "ol" : "ul";
       const items: Inline[][] = [];
+      const tasks: (boolean | null)[] = [];
       for (; i < lines.length; i++) {
         const it = LIST_ITEM.exec(lines[i] ?? "");
         if (!it || (/\d/.test(it[1]!) ? "ol" : "ul") !== kind) break;
-        items.push(parseInline(it[2]!));
+        const task = TASK.exec(it[2]!);
+        tasks.push(task ? task[1] !== " " : null);
+        items.push(parseInline(task ? task[2]! : it[2]!));
       }
       i--;
-      out.push({ t: kind, items });
+      out.push(tasks.some((x) => x !== null) ? { t: kind, items, tasks } : { t: kind, items });
       continue;
     }
     if (/^\s*>/.test(line)) {
@@ -275,6 +281,27 @@ export function renderInline(app: MarkdownHost, nodes: Inline[]): TemplateResult
   })}`;
 }
 
+/** A list item, with a read-only checkbox when it is a task. */
+export function listItem(app: MarkdownHost, it: Inline[], task: boolean | null | undefined, op?: string, content?: TemplateResult): TemplateResult {
+  const body = content ?? renderInline(app, it);
+  if (task === null || task === undefined) return html`<li data-op=${ifDefined(op)}>${body}</li>`;
+  return html`<li class="hy-md-task" data-op=${ifDefined(op)}><input type="checkbox" disabled .checked=${task} aria-label=${task ? "Done" : "Not done"} />${body}</li>`;
+}
+
+/** How many task list items of the parsed source are done, out of how many. */
+export function taskCount(blocks: readonly MdBlock[]): { done: number; total: number } {
+  let done = 0;
+  let total = 0;
+  for (const b of blocks)
+    if ((b.t === "ul" || b.t === "ol") && b.tasks)
+      for (const t of b.tasks) {
+        if (t === null) continue;
+        total++;
+        if (t) done++;
+      }
+  return { done, total };
+}
+
 function heading(level: number, content: TemplateResult): TemplateResult {
   // Headings shift by two, so a Markdown title never outranks the page title.
   switch (Math.min(6, level + 2)) {
@@ -296,9 +323,9 @@ export function renderBlock(app: MarkdownHost, b: MdBlock): TemplateResult {
     case "h":
       return heading(b.level, renderInline(app, b.children));
     case "ul":
-      return html`<ul>${b.items.map((it) => html`<li>${renderInline(app, it)}</li>`)}</ul>`;
+      return html`<ul class=${ifDefined(b.tasks ? "hy-md-tasks" : undefined)}>${b.items.map((it, k) => listItem(app, it, b.tasks?.[k]))}</ul>`;
     case "ol":
-      return html`<ol>${b.items.map((it) => html`<li>${renderInline(app, it)}</li>`)}</ol>`;
+      return html`<ol class=${ifDefined(b.tasks ? "hy-md-tasks" : undefined)}>${b.items.map((it, k) => listItem(app, it, b.tasks?.[k]))}</ol>`;
     case "pre":
       return html`<pre><code>${b.text}</code></pre>`;
     case "quote":
@@ -321,5 +348,10 @@ export function renderBlock(app: MarkdownHost, b: MdBlock): TemplateResult {
  * text.
  */
 export function markdown(app: MarkdownHost, source: string): TemplateResult {
-  return html`<div class="hy-markdown">${parseMarkdown(source).map((b) => renderBlock(app, b))}</div>`;
+  const blocks = parseMarkdown(source);
+  const { done, total } = taskCount(blocks);
+  return html`<div class="hy-markdown">
+    ${total ? html`<p class="hy-md-progress" role="note" aria-label=${`${done} of ${total} tasks done`}>${done}/${total}</p>` : ""}
+    ${blocks.map((b) => renderBlock(app, b))}
+  </div>`;
 }

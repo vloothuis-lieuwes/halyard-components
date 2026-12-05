@@ -71,6 +71,14 @@ describe("halyard-components.item@1", () => {
     expect(server.fetched).toHaveLength(before);
   });
 
+  it("draws a download on its file card inside markup, not as a Files section", async () => {
+    const files: FileTransport = { upload: async () => "", download: async () => {} };
+    const { app } = await show(fixturePage("item-tabs.json"), files);
+    expect(app.querySelector(".hy-downloads")).toBeNull();
+    const btn = app.querySelector('[data-link="dl:log"]');
+    expect(btn?.closest('[data-hy-block="f:log"]')).not.toBeNull();
+  });
+
   it("does not draw view text on an item page", async () => {
     const page = fixturePage("item.json");
     page.props = { header: "x" };

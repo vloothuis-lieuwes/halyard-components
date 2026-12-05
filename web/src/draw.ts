@@ -2,12 +2,9 @@ import { type Block } from "@sourcehaven/halyard";
 import type { View } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing } from "lit";
 import { decorations } from "./decor";
-import { blockCard, decorBox, unsupportedBlock, type CardOptions } from "./ui";
+import { blockCard, CARD_TYPES, decorBox, unsupportedBlock, type CardOptions } from "./ui";
 import type { Part, ViewContext } from "./view";
-import { blockProps, T } from "./vocab";
-
-/** The types drawn as cards. */
-const CARDS: ReadonlySet<string> = new Set([T.entry, T.card, T.bar, T.row, T.header, T.text]);
+import { blockProps } from "./vocab";
 
 /**
  * Draws a block as a lens places it: with the view registered for its
@@ -16,7 +13,7 @@ const CARDS: ReadonlySet<string> = new Set([T.entry, T.card, T.bar, T.row, T.hea
  * menu on a board.
  */
 export function drawBlock(view: ViewContext, b: Block, opts?: CardOptions): View {
-  if (opts && CARDS.has(b.type)) {
+  if (opts && CARD_TYPES.has(b.type)) {
     const card = blockProps(b).known ? blockCard(view, b, opts) : unsupportedBlock(view, b);
     return decorBox(decorations("block", b.type, b.decor), card);
   }
