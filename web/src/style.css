@@ -476,6 +476,15 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-diff-body--source { font: var(--rl-font-size-sm) / 1.5 var(--hy-mono); }
 .hy-diff-ins { background: var(--rl-color-success-bg); color: var(--rl-color-success-fg); text-decoration: underline; }
 .hy-diff-del { background: var(--rl-color-danger-bg); color: var(--rl-color-danger); text-decoration: line-through; }
+.hy-diff-body--markdown { white-space: normal; background: var(--rl-color-bg); }
+.hy-diff-md > :first-child { margin-top: 0; }
+.hy-diff-md > :last-child { margin-bottom: 0; }
+.hy-diff-unit[data-op] { border-left: 3px solid var(--rl-color-border); padding-left: var(--rl-space-2); margin-left: calc(-1 * var(--rl-space-2) - 3px); }
+.hy-diff-unit[data-op="add"] { border-left-color: var(--rl-color-success-fg); }
+.hy-diff-unit[data-op="del"] { border-left-color: var(--rl-color-danger); }
+.hy-diff-unit > ins.hy-diff-ins, .hy-diff-unit > del.hy-diff-del { display: block; }
+.hy-diff-md li[data-op="add"]::marker { color: var(--rl-color-success-fg); }
+.hy-diff-md li[data-op="del"]::marker { color: var(--rl-color-danger); }
 .hy-log { margin: 0; outline: none; border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); overflow: hidden; }
 .hy-log:not(.hy-tone--neutral) { border-left: 3px solid var(--hy-tone); }
 .hy-log-head { display: flex; align-items: center; gap: var(--rl-space-2); padding: 6px 10px; background: var(--rl-color-bg-sunken); border-bottom: 1px solid var(--rl-color-border); font-size: var(--rl-font-size-sm); }

@@ -410,10 +410,13 @@ a bar MAY draw the tabs as a choice list.
 `diff@1` shows a change the server computed. `hunks` come in order:
 `equal` text as it is, `insert` text marked as added, `delete` text marked
 as removed. Marks do not rely on colour alone, for example underline and
-strike-through. The client never computes a diff and never merges or
-reorders hunks. `format` `markdown` says the text is Markdown source; the
-client shows it as source text in a fixed-width face and never renders
-it, because a hunk can cut through Markdown syntax.
+strike-through. A client may show the hunks as they come, or rebuild the
+text before the change (equal and deleted hunks) and after it (equal and
+inserted hunks) and draw its own diff of the two: a word diff for `format`
+`text`, and for `markdown` both texts rendered as Markdown (section 12)
+with added and removed words and blocks marked. A client that draws its
+own diff bounds the work, and shows the hunks as they come when a bound is
+reached.
 
 `log@1` shows the output of a job in a fixed-width face. `lines` are the
 last lines, oldest first. When `dropped` is more than 0, a line above

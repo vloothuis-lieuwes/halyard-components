@@ -104,20 +104,95 @@ describe("diff@1", () => {
     expect(app.querySelector("del.hy-diff-del")).not.toBeNull();
   });
 
-  it("draws the first 2000 hunks and says it is incomplete", async () => {
-    const page = withBlock("diff@1", { hunks: Array.from({ length: 2500 }, (_, i) => ({ op: "equal", text: `h${i} ` })) }, "d");
+  it("uses the first 2000 hunks and says it is incomplete", async () => {
+    const page = withBlock("diff@1", { hunks: Array.from({ length: 2500 }, (_, i) => ({ op: i % 2 ? "insert" : "equal", text: `h${i} ` })) }, "d");
     const app = await show(page);
     const d = app.querySelector('[data-hy-block="d"]')!;
-    expect(d.querySelectorAll(".hy-diff-body > span")).toHaveLength(2000);
+    expect(text(d.querySelector(".hy-diff-body"))).toContain("h1999");
+    expect(text(d.querySelector(".hy-diff-body"))).not.toContain("h2000");
     expect(d.querySelector(".hy-diff-cut")).not.toBeNull();
   });
 
-  it("shows Markdown as source", async () => {
-    const app = await show(withBlock("diff@1", { format: "markdown", hunks: [{ op: "insert", text: "**x**" }] }, "d"));
-    const d = app.querySelector('[data-hy-block="d"]')!;
-    expect(d.querySelector(".hy-diff-body--source")).not.toBeNull();
-    expect(text(d.querySelector("ins"))).toBe("**x**");
-    expect(d.querySelector("strong")).toBeNull();
+  const md = (hunks: { op: string; text: string }[]) => show(withBlock("diff@1", { format: "markdown", hunks }, "d"));
+  const body = (app: Element) => app.querySelector('[data-hy-block="d"] .hy-diff-body')!;
+
+  it("marks an inserted Markdown block and leaves the others plain", async () => {
+    const app = await md([
+      { op: "equal", text: "# Title\n\nFirst para.\n\n" },
+      { op: "insert", text: "A **new** block.\n\n" },
+      { op: "equal", text: "Last para." },
+    ]);
+    const b = body(app);
+    const added = b.querySelector('.hy-diff-unit[data-op="add"]')!;
+    expect(text(added.querySelector("ins.hy-diff-ins p"))).toBe("A new block.");
+    expect(added.querySelector("strong")).not.toBeNull();
+    expect(b.querySelectorAll("p")).toHaveLength(3);
+    expect(b.querySelectorAll("[data-op]")).toHaveLength(1);
+    expect(b.querySelector("h3")).not.toBeNull();
+  });
+
+  it("marks a changed word inside a paragraph", async () => {
+    const app = await md([
+      { op: "equal", text: "The quick " },
+      { op: "delete", text: "brown" },
+      { op: "insert", text: "red" },
+      { op: "equal", text: " fox jumps." },
+    ]);
+    const b = body(app);
+    expect(b.querySelectorAll("p")).toHaveLength(1);
+    expect(b.querySelector('[data-op="change"] p')).not.toBeNull();
+    expect(text(b.querySelector("del.hy-diff-del"))).toBe("brown");
+    expect(text(b.querySelector("ins.hy-diff-ins"))).toBe("red");
+  });
+
+  it("marks a changed list item inside one list", async () => {
+    const app = await md([
+      { op: "equal", text: "- apples\n- " },
+      { op: "delete", text: "green pears" },
+      { op: "insert", text: "ripe pears" },
+      { op: "equal", text: "\n- plums\n" },
+    ]);
+    const b = body(app);
+    expect(b.querySelectorAll("ul")).toHaveLength(1);
+    const items = b.querySelectorAll("li");
+    expect(items).toHaveLength(3);
+    expect(items[1]!.getAttribute("data-op")).toBe("change");
+    expect(text(items[1]!.querySelector("del"))).toBe("green");
+    expect(text(items[1]!.querySelector("ins"))).toBe("ripe");
+    expect(items[0]!.hasAttribute("data-op")).toBe(false);
+  });
+
+  it("draws a word diff for text", async () => {
+    const app = await show(withBlock("diff@1", { hunks: [{ op: "equal", text: "a b" }, { op: "insert", text: "c d" }, { op: "equal", text: " e" }] }, "d"));
+    const b = body(app);
+    expect(text(b.querySelector("ins"))).toBe("bc d");
+    expect(text(b.querySelector("del"))).toBe("b");
+    expect(b.querySelector("p")).toBeNull();
+  });
+
+  it("keeps hostile HTML as text", async () => {
+    const app = await md([
+      { op: "equal", text: "Safe <!-- hidden --> text.\n\n" },
+      { op: "insert", text: '<script>alert(1)</script> <img src="https://evil.example/x.png" onerror="alert(1)"> ![x](https://evil.example/y.png)\n' },
+    ]);
+    const b = body(app);
+    expect(b.querySelector("script, img, iframe")).toBeNull();
+    expect(text(b)).toContain("<script>alert(1)</script>");
+    expect(text(b)).not.toContain("hidden");
+  });
+
+  it("draws the worst case within the time bound", async () => {
+    const hunks = Array.from({ length: 2000 }, (_, i) =>
+      i % 2 ? { op: "insert", text: `para ${i} ${"word ".repeat(9)}changed ${i}\n\n` } : { op: "delete", text: `para ${i - 1} ${"word ".repeat(9)}old ${i}\n\n` },
+    );
+    const t0 = performance.now();
+    const app = await md(hunks);
+    expect(performance.now() - t0).toBeLessThan(3000);
+    expect(body(app).querySelector("ins, del")).not.toBeNull();
+    const big = Array.from({ length: 2000 }, (_, i) => ({ op: i % 2 ? "insert" : "delete", text: `${i}x${"y".repeat(60)} `.repeat(1) }));
+    const t1 = performance.now();
+    await show(withBlock("diff@1", { hunks: big }, "d"));
+    expect(performance.now() - t1).toBeLessThan(3000);
   });
 });
 
