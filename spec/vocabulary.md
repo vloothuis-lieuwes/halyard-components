@@ -218,6 +218,9 @@ to `entry@1`. The manifest's expressions cannot join lists or write a part
 only when a value is set, so they give a shorter entry for some types (see
 each type's `fallback` doc). Go servers pass `vocab.Fallbacks` as code for
 those steps (manifest 6.6) and get the entries in the table below.
+The table gives the English labels and words of these entries. A server
+that shows another language passes `vocab.FallbacksWith` a function that
+returns `vocab.Labels` for the request's context.
 `fixtures/fallback/` holds one page per type with both outlines.
 
 | Type | Fallback |
