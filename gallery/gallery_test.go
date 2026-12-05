@@ -141,3 +141,16 @@ func TestSiteMarksChanges(t *testing.T) {
 		}
 	}
 }
+
+// The baseline is only fetched over HTTPS, and shot keys cannot leave the
+// output folder.
+func TestBaselineGuards(t *testing.T) {
+	if err := cmdBaseline([]string{"-url", "http://example.invalid"}); err == nil {
+		t.Error("plain http accepted")
+	}
+	for _, key := range []string{"web/../x", "../web/x", "web/a/b", "other/x", "web/X"} {
+		if shotKey.MatchString(key) {
+			t.Errorf("key %q accepted", key)
+		}
+	}
+}

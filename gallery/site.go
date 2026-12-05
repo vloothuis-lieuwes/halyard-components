@@ -17,6 +17,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -128,9 +129,7 @@ func cmdSite(args []string) error {
 			rel := filepath.Join(c.Name, s.Name+c.Ext)
 			data, err := os.ReadFile(filepath.Join(*shots, rel))
 			if errors.Is(err, fs.ErrNotExist) {
-				if _, err := os.Stat(filepath.Join(*shots, c.Name)); err == nil {
-					view.Missing = append(view.Missing, c.Name+"/"+s.Name)
-				}
+				view.Missing = append(view.Missing, c.Name+"/"+s.Name)
 				continue
 			} else if err != nil {
 				return err
@@ -160,6 +159,14 @@ func cmdSite(args []string) error {
 		}
 		g.Stories = append(g.Stories, sv)
 	}
+	if base != nil {
+		for key := range base.Shots {
+			if _, ok := man.Shots[key]; !ok && !slices.Contains(view.Missing, key) {
+				view.Missing = append(view.Missing, key)
+			}
+		}
+	}
+	slices.Sort(view.Missing)
 	for _, name := range groupOrder {
 		if g := groups[name]; g != nil {
 			view.Groups = append(view.Groups, *g)
@@ -294,9 +301,7 @@ func changesMarkdown(v siteView, url string) string {
 	b.WriteString("## Gallery\n\n")
 	if !v.Baseline {
 		fmt.Fprintf(&b, "%d shots. No baseline to compare with.\n", v.Total)
-		return b.String()
-	}
-	if v.Changed == 0 {
+	} else if v.Changed == 0 {
 		fmt.Fprintf(&b, "No visual changes in %d shots.\n", v.Total)
 	} else {
 		fmt.Fprintf(&b, "%d of %d shots changed.\n\n| Story | Client | Change |\n|---|---|---|\n", v.Changed, v.Total)

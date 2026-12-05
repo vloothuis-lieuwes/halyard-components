@@ -19,7 +19,6 @@ const context = await browser.newContext({
   timezoneId: "UTC",
   reducedMotion: "reduce",
 });
-let failed = false;
 for (const s of stories) {
   if (!/^[a-z0-9-]+$/.test(s.name)) throw new Error(`bad story name ${s.name}`);
   const page = await context.newPage();
@@ -37,15 +36,11 @@ for (const s of stories) {
     if (cur.equals(prev)) shot = cur;
     prev = cur;
   }
-  if (!shot) {
-    console.error(`web ${s.name}: the page did not settle`);
-    failed = true;
-  } else {
-    await writeFile(join(out, `${s.name}.png`), shot);
-    console.log(`web ${s.name}`);
-  }
+  // A page that never settles keeps its last picture, with a warning.
+  if (!shot) console.error(`::warning::web ${s.name}: the page did not settle`);
+  await writeFile(join(out, `${s.name}.png`), shot ?? prev);
+  console.log(`web ${s.name}`);
   await page.close();
 }
 await writeFile(join(out, "ENV"), `Chromium ${browser.version()}\n`);
 await browser.close();
-process.exit(failed ? 1 : 0);

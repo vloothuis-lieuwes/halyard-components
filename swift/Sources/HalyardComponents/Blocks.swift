@@ -206,7 +206,9 @@ struct MessageView: View {
                 HStack(spacing: 6) {
                     Text(verbatim: p.author).font(.subheadline.weight(.semibold))
                     if let at = parseInstant(p.at)?.date {
-                        Text(verbatim: relativeTime(at)).font(.caption).foregroundStyle(.secondary)
+                        TimelineView(.everyMinute) { _ in
+                            Text(verbatim: relativeTime(at)).font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                     if p.edited { Text("edited").font(.caption).foregroundStyle(.tertiary) }
                 }

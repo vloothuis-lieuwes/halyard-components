@@ -51,12 +51,15 @@ func shootTUI(ctx context.Context, base string, s Story) (*screen, error) {
 			},
 		})
 	}()
-	err := settle(ctx, em, done)
+	ended, err := settle(ctx, em, done)
 	// Copy before stopping: the app leaves the alternate screen on exit.
 	scr := copyScreen(em)
 	cancel()
-	if runErr := <-done; err == nil && runErr != nil && !errors.Is(runErr, context.Canceled) {
-		err = runErr
+	// settle already took the result of an app that ended by itself.
+	if !ended {
+		if runErr := <-done; err == nil && runErr != nil && !errors.Is(runErr, context.Canceled) {
+			err = runErr
+		}
 	}
 	return scr, err
 }
@@ -81,17 +84,17 @@ func copyScreen(em *vt.SafeEmulator) *screen {
 func (s *screen) at(x, y int) *uv.Cell { return &s.cells[y][x] }
 
 // settle waits until the screen shows a page and has not changed for a
-// while.
-func settle(ctx context.Context, em *vt.SafeEmulator, done <-chan error) error {
+// while. ended reports that it received the app's result from done.
+func settle(ctx context.Context, em *vt.SafeEmulator, done <-chan error) (ended bool, err error) {
 	const quiet = 400 * time.Millisecond
 	deadline := time.Now().Add(15 * time.Second)
 	last, since := "", time.Now()
 	for time.Now().Before(deadline) {
 		select {
 		case err := <-done:
-			return fmt.Errorf("the app ended early: %v", err)
+			return true, fmt.Errorf("the app ended early: %v", err)
 		case <-ctx.Done():
-			return ctx.Err()
+			return false, ctx.Err()
 		case <-time.After(50 * time.Millisecond):
 		}
 		cur := em.String()
@@ -100,10 +103,10 @@ func settle(ctx context.Context, em *vt.SafeEmulator, done <-chan error) error {
 			continue
 		}
 		if strings.TrimSpace(cur) != "" && !strings.Contains(cur, "Loading…") && time.Since(since) >= quiet {
-			return nil
+			return false, nil
 		}
 	}
-	return errors.New("the screen did not settle")
+	return false, errors.New("the screen did not settle")
 }
 
 // screenText is the screen as plain text, without trailing spaces.

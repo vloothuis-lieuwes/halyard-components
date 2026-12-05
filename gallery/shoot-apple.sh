@@ -65,9 +65,15 @@ if [[ " $platforms " == *" macos "* ]]; then
   while IFS=$'\t' read -r name sbase path; do
     wanted "$name" || continue
     rm -f "$out/macos/$name.png"
+    status=0
     HALYARD_URL="$base$sbase" HALYARD_PATH="$path" HALYARD_NOW="$now" HALYARD_SNAPSHOT_CROP=detail \
       HALYARD_SNAPSHOT="$out/macos/$name.png" "$app" "${app_args[@]}" >/dev/null 2>"$work/app.log" ||
-      { cat "$work/app.log" >&2; echo "macos $name: the app failed" >&2; exit 1; }
+      status=$?
+    case $status in
+      0) ;;
+      3) echo "::warning::macos $name: the window did not settle" >&2 ;;
+      *) cat "$work/app.log" >&2; echo "macos $name: the app failed" >&2; exit 1 ;;
+    esac
     [ -s "$out/macos/$name.png" ] || { echo "macos $name: no picture" >&2; exit 1; }
     echo "macos $name"
   done <"$work/stories.tsv"

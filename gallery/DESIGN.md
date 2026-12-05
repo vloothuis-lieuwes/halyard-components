@@ -43,22 +43,27 @@ pull request the site marks the pictures that changed against `main`.
 - **Web shots use Playwright** against `web/demo/gallery.html`, which takes
   the story's base and path from the query string and accepts only the
   gallery's own bases.
-- **Wait for a still screen, not a fixed time.** Every shooter takes
-  pictures until two in a row are equal.
+- **Wait for a still screen.** Web and macOS take pictures until two in a
+  row are equal, iOS until three are, and the TUI waits for 400 ms without
+  change. A web or Apple page that never settles keeps its last picture,
+  with a warning.
 - **A fixed day, zone and language.** Shots use 2026-12-04, UTC and
   English: `tuilens.Now`, `ComponentsClock.fixed` (set from `HALYARD_NOW`),
   and Playwright's clock, time zone and locale.
 - **Pictures are not committed** (except TUI text). They differ by OS and
-  Xcode version, so only CI makes them, on pinned runner images. Each
-  client's shots carry an `ENV` line (OS, Xcode, runtime, browser); the site
-  says when it differs from the baseline, because then a change may come
-  from the toolchain.
+  Xcode version, so the published ones come from CI. Runner images are not
+  pinned. Each client's shots carry an `ENV` line (web: browser version;
+  macOS: OS and Xcode; iOS: runtime, device and Xcode; TUI: Go); the site
+  says when it differs from the baseline. A runner change outside that
+  line, such as new fonts, is not noticed.
 - **Comparing.** A shot is the same when its bytes match; a PNG is also the
   same when no pixel differs by more than 24 in any channel. A changed PNG
-  gets a picture of the changed pixels.
+  of the same size gets a picture of the changed pixels.
 - **Publishing.** Only `main` publishes, to GitHub Pages with
   `actions/deploy-pages`. A pull request gets the site as a workflow
-  artifact and a list of changed shots in the job summary.
+  artifact and a list of changed shots in the job summary. The deploy job
+  holds `pages: write` and `id-token: write`. Pages must be set by hand to
+  "GitHub Actions" as its source.
 
 ## Known limit: iOS titles
 
@@ -76,4 +81,5 @@ core `HalyardUI`; the fix belongs there (set the title display mode).
 | A story name walks out of the shot folder | Names are `[a-z0-9-]+`, checked when stories load, in the baseline download and in `gallery.html` | None known |
 | A tampered baseline | It is fetched over HTTPS from the project's own Pages site; each shot is checked against the manifest's SHA-256 and capped at 20 MiB | Someone who can publish to Pages can change the baseline, which only changes the comparison |
 | The gallery server is reached from the network | It listens on loopback by default; the scripts use a free loopback port | A user who passes another address exposes the demo data, which is fake |
+| A web page in the developer's browser posts to the gallery server | The demo's submit and chaos endpoints at `/demo` take writes; the data is fake and in memory | Such a page can change or reset the demo data while the server runs |
 | A third-party action or tool is replaced upstream | Actions pinned by commit; XcodeGen pinned by hash | Playwright's browser comes from the Playwright CDN for the pinned npm version |

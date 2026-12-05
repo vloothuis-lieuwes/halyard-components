@@ -8,7 +8,8 @@ import AppKit
 /// screen recording permission. The picture is at 2x, whatever the display.
 /// `HALYARD_SNAPSHOT_CROP=detail` cuts off the sidebar column: the
 /// translucent sidebar does not draw this way.
-/// Exit status: 0 written, 2 no window or write failed, 3 never settled.
+/// Exit status: 0 written, 2 no window or write failed, 3 never settled (the last
+/// picture is written).
 enum Snapshot {
     @MainActor static func scheduleIfAsked() {
         let env = ProcessInfo.processInfo.environment
@@ -39,6 +40,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .milliseconds(700))
             }
             FileHandle.standardError.write(Data("snapshot: the window did not settle\n".utf8))
+            try? last?.write(to: URL(fileURLWithPath: path))
             exit(3)
         }
     }

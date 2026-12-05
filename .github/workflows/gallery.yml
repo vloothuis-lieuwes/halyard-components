@@ -27,6 +27,7 @@ env:
 
 jobs:
   tui:
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
       TZ: UTC
@@ -45,6 +46,7 @@ jobs:
       - run: go mod tidy -diff
       - run: go vet ./...
       - run: go test ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
       - name: TUI screens match gallery/tui
         run: go run . tui -check -out ../shots/tui
       - run: go version | cut -d' ' -f3 > ../shots/tui/ENV
@@ -57,6 +59,7 @@ jobs:
           if-no-files-found: error
 
   web:
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
       TZ: UTC
@@ -80,6 +83,7 @@ jobs:
         working-directory: web
       - run: gallery/shoot-web.sh shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
         with:
           name: shots-web
           path: shots
@@ -106,12 +110,14 @@ jobs:
           echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
       - run: gallery/shoot-apple.sh shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
         with:
           name: shots-apple
           path: shots
           if-no-files-found: error
 
   site:
+    timeout-minutes: 30
     needs: [tui, web, apple]
     # Build what there is, so a failing client still shows the others.
     if: ${{ !cancelled() }}
@@ -139,7 +145,10 @@ jobs:
         run: |
           baseline=()
           if [ -f ../baseline/manifest.json ]; then baseline=(-baseline ../baseline); fi
-          go run . site -shots ../shots -out ../site -url "$PAGES_URL" "${baseline[@]}" \
+          # Links in the summary only on main: a pull request is not published.
+          url=()
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then url=(-url "$PAGES_URL"); fi
+          go run . site -shots ../shots -out ../site "${url[@]}" "${baseline[@]}" \
             -title "halyard-components gallery · ${GITHUB_SHA::7}"
           cat ../site/changes.md >> "$GITHUB_STEP_SUMMARY"
       - name: Link the site in the summary

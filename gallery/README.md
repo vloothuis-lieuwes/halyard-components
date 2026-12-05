@@ -44,7 +44,8 @@ VITE_HALYARD_URL=http://127.0.0.1:7747 npm run demo
 
 ## Take the shots
 
-Each script writes to `gallery/shots/<client>/<story>.png` by default.
+Each script writes to `gallery/shots/<client>/<story>.png` by default (the
+TUI writes `.svg`).
 
 ```bash
 cd gallery
@@ -93,7 +94,8 @@ The pull request then shows the change as a text diff.
 The Gallery workflow takes every shot and compares it with the published
 gallery of `main`. The job summary lists the changed shots. The
 **gallery-site** artifact holds the site: changed shots have a red border,
-the shot from `main` and a picture of the changed pixels. Turn on "Changed
+and the shot from `main`. A changed PNG of the same size also gets a picture
+of the changed pixels. Turn on "Changed
 only" to see just those.
 
 The site notes when the toolchain (macOS, Xcode, simulator runtime or
@@ -102,7 +104,8 @@ toolchain rather than the code.
 
 An iOS shot can show as changed only because its title is large in one run
 and inline in the other (see "Known limit" in `DESIGN.md`). A page that keeps
-animating, such as a running job, is shot anyway with a warning in the log.
+animating, such as a running job, keeps its last web or Apple shot, with a
+warning in the log.
 
 GitHub Pages must be set to "GitHub Actions" as its source (repository
 Settings, Pages). Until the first `main` build has published, pull requests
