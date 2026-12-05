@@ -9,7 +9,10 @@ halyard-app { display: block; }
 halyard-app .hy-app { display: flex; height: 100vh; }
 
 /* ---- Sidebar ---- */
-halyard-app .hy-sidebar { overflow-y: auto; }
+/* Long entry titles end in an ellipsis; the sidebar never scrolls sideways. */
+halyard-app .hy-sidebar { overflow-x: hidden; overflow-y: auto; }
+halyard-app .hy-sidebar .hy-nav-item { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+halyard-app .hy-menu-lens, halyard-app .hy-menu-group, halyard-app .hy-nav-row { min-width: 0; }
 halyard-app .hy-shell-title { padding: var(--rl-space-4) var(--rl-space-5) var(--rl-space-2); font-weight: var(--rl-font-weight-semibold); }
 halyard-app .hy-nav-group { padding: 0 var(--rl-space-3) var(--rl-space-3); }
 halyard-app .hy-nav-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }

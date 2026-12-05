@@ -283,3 +283,18 @@ describe("same-origin links", () => {
     expect(externalLink("data:text/html,x", o)).toBeNull();
   });
 });
+
+describe("sidebar overflow", () => {
+  it("gives each entry label its full text as a title, for the ellipsis", async () => {
+    const { app } = await mount(fixturePage("menu.json"), server(), opts());
+    const labels = [...app.querySelectorAll<HTMLElement>(".hy-nav-label")];
+    expect(labels.length).toBeGreaterThan(0);
+    for (const l of labels) expect(l.title).toBe(l.textContent);
+  });
+
+  it("never scrolls the sidebar sideways", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(`${import.meta.dirname}/../src/styles/shell.css`, "utf8");
+    expect(css).toMatch(/\.hy-sidebar \{ overflow-x: hidden;/);
+  });
+});
