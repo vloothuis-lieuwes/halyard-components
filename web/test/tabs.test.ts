@@ -152,7 +152,7 @@ describe("an empty tab with a navigation action", () => {
     const node = (id: string, open: boolean, children: unknown[]) => ({ markup: { id, kind: "tab@1", label: id, props: { open, count: -1 } }, children }) as never;
     const host = document.createElement("div");
     document.body.append(host);
-    const draw = (tabs: never[]) => render(tabBar(view, tabs, (n: { markup: { id: string } }, open) => (open ? html`<p>${n.markup.id}</p>` : "")), host);
+    const draw = (tabs: never[]) => render(tabBar(view, tabs, (n, open) => (open ? html`<p>${n.markup!.id}</p>` : "")), host);
     draw([node("a", true, [{}]), node("b", false, [])]);
     await new Promise((r) => setTimeout(r, 0));
     choosing = true;
