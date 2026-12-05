@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -248,5 +249,67 @@ func TestFallbackReadsEncodedProps(t *testing.T) {
 	e, _, _ := baseline.DecodeEntryV1(out)
 	if !strings.Contains(e.Text, "two") || !strings.Contains(e.Text, "3 earlier") {
 		t.Fatalf("log fallback text = %q", e.Text)
+	}
+}
+
+type langKey struct{}
+
+// dutch is a test translation of the labels; Status is left out so it
+// falls back to English.
+func dutch(ctx context.Context) vocab.Labels {
+	if ctx.Value(langKey{}) != "nl" {
+		return vocab.Labels{}
+	}
+	return vocab.Labels{Key: "Sleutel", Count: "Aantal", Current: "Huidig", Running: "bezig",
+		EarlierLines: func(n int64) string { return "(" + strconv.FormatInt(n, 10) + " eerdere regels)" }}
+}
+
+// TestFallbacksWithLabels checks that FallbacksWith writes the labels the
+// caller gives for the request's context, English for an empty field, and
+// English for every label of Fallbacks.
+func TestFallbacksWithLabels(t *testing.T) {
+	caps := baselineCaps(t)
+	page := func() *halyard.Page {
+		return &halyard.Page{Halyard: halyard.Version, Path: "/x", Position: "p", Blocks: []halyard.Block{
+			{ID: "c", Type: vocab.TypeCardV1, Label: "Fix", Props: vocab.CardV1{Key: "T-1"}.Encode()},
+			{ID: "m", Type: vocab.TypeMenuitemV1, Label: "Inbox", Props: vocab.MenuitemV1{Badge: 3}.Encode()},
+			{ID: "s", Type: vocab.TypeSwitchV1, Label: "Space", Props: vocab.SwitchV1{
+				Options: []vocab.Option{{Label: "Home", Path: "/home"}}, Selected: 0}.Encode()},
+			{ID: "l", Type: vocab.TypeLogV1, Label: "Job", Props: vocab.LogV1{Lines: []string{"a"}, Dropped: 2}.Encode()},
+		}}
+	}
+	fields := func(ctx context.Context, code []halyard.CodeFallback) string {
+		f := strict(code)
+		out, err := f.Page(ctx, caps, page())
+		if err != nil {
+			t.Fatal(err)
+		}
+		var sb strings.Builder
+		for _, b := range out.Blocks {
+			e, _, _ := baseline.DecodeEntryV1(b.Props)
+			for _, fl := range e.Fields {
+				sb.WriteString(fl.Label + "=" + fl.Value + ";")
+			}
+			sb.WriteString(e.Text + "|")
+		}
+		return sb.String()
+	}
+	nl := context.WithValue(context.Background(), langKey{}, "nl")
+	en := "Key=T-1;|Count=3;|Current=Home;Home=/home;|Status=running;(2 earlier lines)\na|"
+	for _, c := range []struct {
+		name string
+		ctx  context.Context
+		code []halyard.CodeFallback
+		want string
+	}{
+		{"dutch", nl, vocab.FallbacksWith(dutch), "Sleutel=T-1;|Aantal=3;|Huidig=Home;Home=/home;|Status=bezig;(2 eerdere regels)\na|"},
+		{"empty labels are English", context.Background(), vocab.FallbacksWith(dutch), en},
+		{"Fallbacks are English", nl, vocab.Fallbacks, en},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			if got := fields(c.ctx, c.code); got != c.want {
+				t.Errorf("\n got: %q\nwant: %q", got, c.want)
+			}
+		})
 	}
 }

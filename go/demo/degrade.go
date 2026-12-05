@@ -61,11 +61,14 @@ func allIn(p *halyard.Page, caps manifest.Caps) bool {
 	return true
 }
 
+// entryOf gives b as entry@1 with a Key field first. The demo is in
+// English, so the label is vocab.English.Key; a server in another language
+// uses vocab.FallbacksWith instead.
 func entryOf(b *halyard.Block) halyard.Block {
 	bp := vocab.DecodeBlock(b)
 	var fields []baseline.Field
 	if bp.Key != "" {
-		fields = append(fields, baseline.Field{Label: "Key", Value: bp.Key})
+		fields = append(fields, baseline.Field{Label: vocab.English.Key, Value: bp.Key})
 	}
 	fields = append(fields, bp.Fields...)
 	return halyard.Block{ID: b.ID, Type: vocab.TypeEntry, Label: b.Label, Class: b.Class, V: b.V, Decor: b.Decor,

@@ -11,39 +11,108 @@ import (
 	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 )
 
+// Labels are the words the code fallbacks write into an entry@1: field
+// labels, the status of a log, and the words in brackets after a name or
+// text. An app that shows another language passes its own to
+// FallbacksWith. An empty field, or a nil EarlierLines, uses the English
+// word from English.
+type Labels struct {
+	// Field labels.
+	Key, Value, Count, Current, Author, At, Reactions, Status string
+	// Running and Done are the values of a log's Status field.
+	Running, Done string
+	// Agent follows an agent's name and Edited an edited message's text,
+	// both in brackets.
+	Agent, Edited string
+	// To joins the two node labels of a flow edge, with a space on each
+	// side.
+	To string
+	// EarlierLines is the text of a log's first line when lines were
+	// dropped, such as "(3 earlier lines)".
+	EarlierLines func(n int64) string
+}
+
+// English are the labels of Fallbacks, as spec/vocabulary.md section 7
+// lists them.
+var English = Labels{
+	Key: "Key", Value: "Value", Count: "Count", Current: "Current",
+	Author: "Author", At: "At", Reactions: "Reactions", Status: "Status",
+	Running: "running", Done: "done", Agent: "agent", Edited: "edited", To: "to",
+	EarlierLines: func(n int64) string { return "(" + strconv.FormatInt(n, 10) + " earlier lines)" },
+}
+
+// withDefaults fills each empty field of l from English.
+func (l Labels) withDefaults() Labels {
+	def := func(s *string, d string) {
+		if *s == "" {
+			*s = d
+		}
+	}
+	def(&l.Key, English.Key)
+	def(&l.Value, English.Value)
+	def(&l.Count, English.Count)
+	def(&l.Current, English.Current)
+	def(&l.Author, English.Author)
+	def(&l.At, English.At)
+	def(&l.Reactions, English.Reactions)
+	def(&l.Status, English.Status)
+	def(&l.Running, English.Running)
+	def(&l.Done, English.Done)
+	def(&l.Agent, English.Agent)
+	def(&l.Edited, English.Edited)
+	def(&l.To, English.To)
+	if l.EarlierLines == nil {
+		l.EarlierLines = English.EarlierLines
+	}
+	return l
+}
+
 // Fallbacks are code for the declared steps to entry@1 whose result the
 // manifest's expressions cannot fully express (spec/manifest.md 6.6): a
 // Key field before the fields, a field or text built from several props,
 // or a part that depends on a value. They give the entries that
-// spec/vocabulary.md section 7 lists. A server passes them to
-// halyard.Fallback, or to server.Options.Fallbacks, with Catalog. They
-// read only the item, so they need no authorization of their own.
-var Fallbacks = func() []halyard.CodeFallback {
+// spec/vocabulary.md section 7 lists, with the English labels. A server
+// passes them to halyard.Fallback, or to server.Options.Fallbacks, with
+// Catalog. They read only the item, so they need no authorization of their
+// own.
+var Fallbacks = FallbacksWith(nil)
+
+// FallbacksWith returns Fallbacks with the labels that labels returns for
+// the request's context, so a server can write them in the language of the
+// request. labels may be nil: then the labels are English.
+func FallbacksWith(labels func(context.Context) Labels) []halyard.CodeFallback {
+	fn := func(ctx context.Context, it halyard.FallbackItem) (string, halyard.Props, error) {
+		l := English
+		if labels != nil {
+			l = labels(ctx).withDefaults()
+		}
+		return entryFallback(l, it)
+	}
 	var out []halyard.CodeFallback
 	for _, t := range []string{TypeCardV1, TypeBarV1, TypeRowV1, TypeHeaderV1,
 		TypeMetricV1, TypeFlowV1, TypeMenuitemV1, TypeSwitchV1, TypeAvatarsV1, TypeMessageV1, TypeDiffV1, TypeLogV1} {
-		out = append(out, halyard.CodeFallback{From: t, To: TypeEntry, Map: entryFallback})
+		out = append(out, halyard.CodeFallback{From: t, To: TypeEntry, Map: fn})
 	}
 	return out
-}()
+}
 
 // NewFallback returns the type fallback for this vocabulary: Catalog with
-// Fallbacks. report may be nil.
+// Fallbacks, so with English labels. report may be nil.
 func NewFallback(report func(halyard.FallbackProblem)) *halyard.Fallback {
 	return &halyard.Fallback{Catalog: Catalog, Code: Fallbacks, Report: report}
 }
 
 // entryFallback builds the entry@1 of a block (vocabulary section 7): a
 // Key field when there is a key, the fields and the text, plus what the
-// block's type adds.
-func entryFallback(_ context.Context, it halyard.FallbackItem) (string, halyard.Props, error) {
+// block's type adds. l holds the words it writes.
+func entryFallback(l Labels, it halyard.FallbackItem) (string, halyard.Props, error) {
 	p := canonical(it.Type, it.Props)
 	e := baseline.EntryV1{Fields: []baseline.Field{}}
 	add := func(label, value string) {
 		e.Fields = append(e.Fields, baseline.Field{Label: label, Value: value})
 	}
 	if k := str(p["key"]); k != "" {
-		add("Key", k)
+		add(l.Key, k)
 	}
 	for _, f := range list(p["fields"]) {
 		e.Fields = append(e.Fields, baseline.FieldFromValue(f))
@@ -58,31 +127,31 @@ func entryFallback(_ context.Context, it halyard.FallbackItem) (string, halyard.
 		if d := str(p["delta"]); d != "" {
 			v += " (" + d + ")"
 		}
-		add("Value", v)
+		add(l.Value, v)
 	case TypeFlowV1:
 		if len(e.Fields) == 0 {
 			names := map[string]string{}
 			for _, n := range list(p["nodes"]) {
 				id := str(obj(n)["id"])
 				names[id] = id
-				if l := str(obj(n)["label"]); l != "" {
-					names[id] = l
+				if lb := str(obj(n)["label"]); lb != "" {
+					names[id] = lb
 				}
 			}
 			for _, x := range list(p["edges"]) {
 				ed := obj(x)
 				v, _ := ed["value"].(float64)
-				add(names[str(ed["from"])]+" to "+names[str(ed["to"])], strconv.FormatFloat(v, 'f', -1, 64))
+				add(names[str(ed["from"])]+" "+l.To+" "+names[str(ed["to"])], strconv.FormatFloat(v, 'f', -1, 64))
 			}
 		}
 	case TypeMenuitemV1:
 		if n, ok := p["badge"].(int64); ok && n >= 0 {
-			add("Count", strconv.FormatInt(n, 10))
+			add(l.Count, strconv.FormatInt(n, 10))
 		}
 	case TypeSwitchV1:
 		opts := list(p["options"])
 		if n, ok := p["selected"].(int64); ok && n >= 0 && n < int64(len(opts)) {
-			add("Current", str(obj(opts[n])["label"]))
+			add(l.Current, str(obj(opts[n])["label"]))
 		}
 		for _, o := range opts {
 			add(str(obj(o)["label"]), str(obj(o)["path"]))
@@ -92,15 +161,15 @@ func entryFallback(_ context.Context, it halyard.FallbackItem) (string, halyard.
 		for _, x := range list(p["people"]) {
 			n := str(obj(x)["name"])
 			if b, _ := obj(x)["agent"].(bool); b {
-				n += " (agent)"
+				n += " (" + l.Agent + ")"
 			}
 			names = append(names, n)
 		}
 		e.Text = strings.Join(names, ", ")
 	case TypeMessageV1:
-		e.Fields = []baseline.Field{{Label: "Author", Value: str(p["author"])}}
+		e.Fields = []baseline.Field{{Label: l.Author, Value: str(p["author"])}}
 		if at := str(p["at"]); at != "" {
-			add("At", at)
+			add(l.At, at)
 		}
 		var rs []string
 		for _, x := range list(p["reactions"]) {
@@ -108,10 +177,10 @@ func entryFallback(_ context.Context, it halyard.FallbackItem) (string, halyard.
 			rs = append(rs, str(obj(x)["label"])+" "+strconv.FormatInt(n, 10))
 		}
 		if len(rs) > 0 {
-			add("Reactions", strings.Join(rs, ", "))
+			add(l.Reactions, strings.Join(rs, ", "))
 		}
 		if b, _ := p["edited"].(bool); b {
-			e.Text += " (edited)"
+			e.Text += " (" + l.Edited + ")"
 		}
 	case TypeDiffV1:
 		var sb strings.Builder
@@ -129,17 +198,17 @@ func entryFallback(_ context.Context, it halyard.FallbackItem) (string, halyard.
 	case TypeLogV1:
 		lines := []string{}
 		if n, _ := p["dropped"].(int64); n > 0 {
-			lines = append(lines, "("+strconv.FormatInt(n, 10)+" earlier lines)")
+			lines = append(lines, l.EarlierLines(n))
 		}
-		for _, l := range list(p["lines"]) {
-			lines = append(lines, str(l))
+		for _, ln := range list(p["lines"]) {
+			lines = append(lines, str(ln))
 		}
 		e.Text = strings.Join(lines, "\n")
-		status := "running"
+		status := l.Running
 		if b, _ := p["done"].(bool); b {
-			status = "done"
+			status = l.Done
 		}
-		add("Status", status)
+		add(l.Status, status)
 	}
 	return it.Label, e.Encode(), nil
 }
