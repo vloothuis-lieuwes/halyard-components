@@ -3,6 +3,7 @@ import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from "lit";
 import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } from "./chart";
 import "./follow";
+import { renderedDiff, sides } from "./diff";
 import { cleanLine, initials, tagOf } from "./format";
 import { actionBar } from "./ui";
 import { viewOf, type ViewContext } from "./view";
@@ -207,22 +208,30 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
 }
 
 /**
- * A `diff@1`: the server's hunks in order, inserts underlined and deletes
- * struck through. Markdown shows as source. At most 2000 hunks; a cut diff
- * says it is incomplete (vocabulary 13).
+ * A `diff@1`: the before and after texts rebuilt from the server's hunks
+ * and drawn as rela's history page draws them. Markdown renders through the
+ * Markdown renderer with changed words and blocks marked; text shows a word
+ * diff. Inserts are underlined and deletes struck through. When the rendered
+ * diff exceeds its bounds, the hunks show as they came. At most 2000 hunks;
+ * a cut diff says it is incomplete (vocabulary 11, 13).
  */
 function diff(view: ViewContext, block: Block, p: DiffV1): TemplateResult {
   const hunks = p.hunks.slice(0, LIMITS.hunks);
   const cut = p.hunks.length > LIMITS.hunks;
+  const { before, after } = sides(hunks);
+  const format = p.format === "markdown" ? "markdown" : "text";
+  const rendered = renderedDiff(view, before, after, format);
   return html`<figure class="hy-diff" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
     <figcaption class="hy-diff-label">${nameOf(block)}</figcaption>
-    <div class="hy-diff-body ${p.format === "markdown" ? "hy-diff-body--source" : ""}">${hunks.map((h) =>
-      h.op === "insert"
-        ? html`<ins class="hy-diff-ins">${h.text}</ins>`
-        : h.op === "delete"
-          ? html`<del class="hy-diff-del">${h.text}</del>`
-          : html`<span>${h.text}</span>`,
-    )}</div>
+    ${rendered
+      ? html`<div class="hy-diff-body hy-diff-body--${format}">${rendered}</div>`
+      : html`<div class="hy-diff-body hy-diff-body--hunks ${format === "markdown" ? "hy-diff-body--source" : ""}">${hunks.map((h) =>
+          h.op === "insert"
+            ? html`<ins class="hy-diff-ins">${h.text}</ins>`
+            : h.op === "delete"
+              ? html`<del class="hy-diff-del">${h.text}</del>`
+              : html`<span>${h.text}</span>`,
+        )}</div>`}
     ${cut ? html`<p class="hy-diff-cut" role="note">This change is incomplete: only the first ${LIMITS.hunks} parts are shown.</p>` : nothing}
   </figure>`;
 }

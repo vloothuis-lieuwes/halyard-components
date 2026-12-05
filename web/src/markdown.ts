@@ -248,7 +248,7 @@ function link(app: MarkdownHost, href: string, children: TemplateResult): Templa
     }}>${children}</a>`;
 }
 
-function renderInline(app: MarkdownHost, nodes: Inline[]): TemplateResult {
+export function renderInline(app: MarkdownHost, nodes: Inline[]): TemplateResult {
   return html`${nodes.map((n) => {
     switch (n.t) {
       case "text":
@@ -289,7 +289,7 @@ function heading(level: number, content: TemplateResult): TemplateResult {
   }
 }
 
-function renderBlock(app: MarkdownHost, b: MdBlock): TemplateResult {
+export function renderBlock(app: MarkdownHost, b: MdBlock): TemplateResult {
   switch (b.t) {
     case "p":
       return html`<p>${renderInline(app, b.children)}</p>`;
