@@ -15,6 +15,7 @@ import { registerTimeline } from "./timeline";
 import { blockCard, decorBox, download, downloadFailed, icon, markupHead } from "./ui";
 import { viewOf } from "./view";
 import * as v from "./vocab";
+import { t } from "./i18n";
 
 const ok = <P>(p: P): { value: P; problems: []; ok: true } => ({ value: p, problems: [], ok: true });
 
@@ -80,7 +81,7 @@ function registerLinks(r: Renderers): void {
     if (!validPath(it.props.path)) return html``;
     const view = viewOf(it.host);
     return html`<button type="button" class="hy-download" data-link=${it.link.id} @click=${() => void download(view, it.link)}>${icon("download", 14)}${it.to}</button>
-      ${downloadFailed(view, it.link.id) ? html`<span class="hy-field-problem" role="alert">Download failed.</span>` : nothing}`;
+      ${downloadFailed(view, it.link.id) ? html`<span class="hy-field-problem" role="alert">${t("downloadFailed")}</span>` : nothing}`;
   });
 }
 

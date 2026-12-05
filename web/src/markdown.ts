@@ -1,6 +1,7 @@
 import { validPath } from "@sourcehaven/halyard";
 import { html, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
+import { t } from "./i18n";
 
 /** An inline Markdown node. */
 export type Inline =
@@ -285,7 +286,7 @@ export function renderInline(app: MarkdownHost, nodes: Inline[]): TemplateResult
 export function listItem(app: MarkdownHost, it: Inline[], task: boolean | null | undefined, op?: string, content?: TemplateResult): TemplateResult {
   const body = content ?? renderInline(app, it);
   if (task === null || task === undefined) return html`<li data-op=${ifDefined(op)}>${body}</li>`;
-  return html`<li class="hy-md-task" data-op=${ifDefined(op)}><input type="checkbox" disabled .checked=${task} aria-label=${task ? "Done" : "Not done"} />${body}</li>`;
+  return html`<li class="hy-md-task" data-op=${ifDefined(op)}><input type="checkbox" disabled .checked=${task} aria-label=${task ? t("done") : t("notDone")} />${body}</li>`;
 }
 
 /** How many task list items of the parsed source are done, out of how many. */

@@ -11,6 +11,7 @@ import { tabbedBody } from "./tabs-view";
 import { chooseBox, decorBox, icon, lensFrame, markupHead } from "./ui";
 import { gestureOf, PageIndex, viewOf, type ViewContext } from "./view";
 import { CHECK_OK, checkLens, decodeBoardV1, markupProps, T } from "./vocab";
+import { t } from "./i18n";
 
 /** The state of a board: the drag in progress and the lanes the user opened. */
 export class BoardElement extends StateElement {
@@ -70,7 +71,7 @@ const cards = (n: TreeNode): Block[] => PageIndex.blocksIn(n);
  */
 /** "n of m" when only some of the cards apply, else "n" (spec 6.8). */
 function countLabel(n: number, m: number): string {
-  return n === m ? String(n) : `${n} of ${m}`;
+  return n === m ? String(n) : t("nOfM", n, m);
 }
 
 function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateResult {
@@ -229,8 +230,8 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
   // The twin of a bulk drag: move the chosen cards to a lane picked from a list with counts.
   const chosenZones = view.chosen.length ? zonesFor(view.chosen) : new Map<string, { action: Action; subjects: string[] }>();
   const twin = chosenZones.size
-    ? html`<div class="hy-bulk-move" role="group" aria-label="Move selected">
-        <span class="hy-bulk-move-label">Move ${view.chosen.length} selected to</span>
+    ? html`<div class="hy-bulk-move" role="group" aria-label=${t("moveSelected")}>
+        <span class="hy-bulk-move-label">${t("moveSelectedTo", view.chosen.length)}</span>
         ${[...chosenZones].map(
           ([lane, z]) => html`<button type="button" class="hy-act hy-act--small" data-hy-move-to=${lane} ?disabled=${view.running(z.action.id)}
             @click=${() => void view.submit(z.action, { subjects: z.subjects, target: lane })}>

@@ -12,6 +12,7 @@ import { actionBar, decorBox, fieldControls, lensFrame, linkList, markupHead } f
 import { PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, decodeItemV1, markupProps, T } from "./vocab";
 import { fieldText } from "./format";
+import { t } from "./i18n";
 
 /** Draws the sections and parts of an item page; sibling tabs are one tab bar (vocabulary 11.5). */
 function itemNodes(r: Renderers, view: ViewContext, nodes: TreeNode[], depth: number): View[] {
@@ -66,7 +67,7 @@ function item(r: Renderers, view: ViewContext, root: TreeNode): TemplateResult {
       </header>`,
     )}
     ${itemNodes(r, view, rest, 0)}
-    ${linkList(view, header.id, "Related")}
+    ${linkList(view, header.id, t("related"))}
   </div>`;
 }
 
