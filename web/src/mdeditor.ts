@@ -99,8 +99,8 @@ export function detach(ta: HTMLTextAreaElement): void {
   ta.hidden = false;
 }
 
-/** The textareas that hold Markdown: core form `longtext` inputs and the thread composer. */
-export const MARKDOWN_INPUTS = "form textarea[data-hy-input], .hy-composer textarea";
+/** The textareas that hold Markdown: core form inputs with `format: markdown` and the thread composer. */
+export const MARKDOWN_INPUTS = 'form textarea[data-hy-input][data-hy-format="markdown"], .hy-composer textarea';
 
 /**
  * Gives every Markdown textarea under root an editor, now and as forms

@@ -33,7 +33,8 @@ enhanceMarkdownInputs(app);
 ```
 
 `enhanceMarkdownInputs(app)` puts a Milkdown editor over every `longtext`
-textarea and the thread composer. It loads on first use. The hidden
+textarea with `format: markdown` and the thread composer. Other
+textareas stay plain. It loads on first use. The hidden
 textarea keeps the Markdown the form sends, and stays as the plain input
 when the editor cannot load. Raw HTML, images and links show as text in
 the editor.

@@ -70,11 +70,11 @@ describe("Markdown editor over longtext", () => {
     document.body.innerHTML = `<div id="app"></div>`;
     const root = document.getElementById("app")!;
     const stop = enhanceMarkdownInputs(root, fake().factory);
-    root.innerHTML = `<form><textarea data-hy-input="0"></textarea><input data-hy-input="1"></form>`;
+    root.innerHTML = `<form><textarea data-hy-input="0" data-hy-format="markdown"></textarea><textarea data-hy-input="1"></textarea><input data-hy-input="2"></form>`;
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));
     expect(root.querySelectorAll(".hyc-md-editor")).toHaveLength(1);
-    root.querySelector("textarea")!.remove();
+    root.querySelector("textarea[data-hy-format]")!.remove();
     await new Promise((r) => setTimeout(r, 0));
     expect(root.querySelectorAll(".hyc-md-editor")).toHaveLength(0);
     stop();
