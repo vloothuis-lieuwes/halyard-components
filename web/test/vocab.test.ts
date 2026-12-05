@@ -98,7 +98,7 @@ describe("props", () => {
     };
     expect(columns(p)?.map((c) => c.field)).toEqual(["a"]);
     expect(columns({ ...p, props: {} })).toBeNull();
-    const a = { id: "d", label: "", scope: { level: "gesture" as const } };
+    const a = { id: "d", kind: "open", label: "", scope: { level: "gesture" as const } };
     expect(actionDrag({ ...a, props: { drag: { axis: "time" } } })?.mode).toBe("move");
     expect(actionDrag({ ...a, props: { drag: { mode: "spin" } } })).toBeNull();
   });

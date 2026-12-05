@@ -30,11 +30,11 @@
       {"id": "dl:log", "kind": "download@1", "from": "header", "to": "f:log", "props": {"path": "/s/eng/e/TKT-12/files/login.log", "name": "login.log"}}
     ],
     "actions": [
-      {"id": "comments", "label": "All comments", "scope": {"level": "markup", "target": "tab:comments"}, "to": "/s/eng/e/TKT-12/comments"},
-      {"id": "adddep", "label": "Add dependency", "scope": {"level": "markup", "target": "tab:deps"}, "submit": true, "form": [{"name": "target", "label": "Ticket", "type": "text", "required": true}]},
-      {"id": "status", "label": "Change status", "key": "s", "scope": {"level": "field", "field": "status", "target": "header"}, "touches": ["status"], "optimistic": "set", "submit": true, "form": [{"name": "value", "label": "Status", "type": "choice", "value": "doing", "choices": [{"value": "doing", "label": "Doing"}, {"value": "review", "label": "Review"}, {"value": "done", "label": "Done"}]}]},
-      {"id": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "row@1"}}, "to": "/s/eng/e/{id}"},
-      {"id": "history", "label": "History", "scope": {"level": "page"}, "key": "h", "to": "/s/eng/e/TKT-12/history"}
+      {"id": "comments", "kind": "open", "label": "All comments", "scope": {"level": "markup", "target": "tab:comments"}, "to": "/s/eng/e/TKT-12/comments"},
+      {"id": "adddep", "kind": "submit", "label": "Add dependency", "scope": {"level": "markup", "target": "tab:deps"}, "form": [{"name": "target", "label": "Ticket", "type": "text", "required": true}]},
+      {"id": "status", "kind": "submit", "label": "Change status", "key": "s", "scope": {"level": "field", "field": "status", "target": "header"}, "touches": ["status"], "optimistic": "set", "form": [{"name": "value", "label": "Status", "type": "choice", "value": "doing", "choices": [{"value": "doing", "label": "Doing"}, {"value": "review", "label": "Review"}, {"value": "done", "label": "Done"}]}]},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "row@1"}}, "to": "/s/eng/e/{id}"},
+      {"id": "history", "kind": "open", "label": "History", "scope": {"level": "page"}, "key": "h", "to": "/s/eng/e/TKT-12/history"}
     ],
     "classes": {
       "h": {"edit": ["status"]}

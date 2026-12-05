@@ -88,7 +88,7 @@ describe("timeline@1", () => {
       label: "Resize",
       scope: { level: "gesture", gesture: "drag", target: { type: "bar@1" } },
       touches: ["end"],
-      submit: true,
+      kind: "submit",
       form: [{ name: "start", label: "Start", type: "date" }, { name: "end", label: "End", type: "date" }],
       props: { drag: { axis: "time", mode: "end" } },
     });

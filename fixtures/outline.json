@@ -22,10 +22,10 @@
       {"id": "l2", "kind": "related@1", "from": "T-1", "to": "GONE"}
     ],
     "actions": [
-      {"id": "new", "label": "New note", "weight": "main", "scope": {"level": "page"}, "key": "n", "submit": true, "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
-      {"id": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "card@1"}}, "to": "/item/{id}"},
-      {"id": "close", "label": "Close", "weight": "decline", "scope": {"level": "block"}, "submit": true},
-      {"id": "priority", "label": "Change priority", "scope": {"level": "field", "field": "priority"}, "key": "p", "submit": true, "touches": ["priority"], "optimistic": "set", "form": [{"name": "value", "label": "Priority", "type": "choice", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]}
+      {"id": "new", "kind": "submit", "label": "New note", "weight": "main", "scope": {"level": "page"}, "key": "n", "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "card@1"}}, "to": "/item/{id}"},
+      {"id": "close", "kind": "submit", "label": "Close", "weight": "decline", "scope": {"level": "block"}},
+      {"id": "priority", "kind": "submit", "label": "Change priority", "scope": {"level": "field", "field": "priority"}, "key": "p", "touches": ["priority"], "optimistic": "set", "form": [{"name": "value", "label": "Priority", "type": "choice", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]}
     ],
     "classes": {
       "c1": {"actions": ["close"], "edit": ["priority"]}

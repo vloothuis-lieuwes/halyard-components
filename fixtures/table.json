@@ -19,8 +19,8 @@
       {"id": "g:done", "kind": "group@1", "label": "Done", "start": "T-3", "end": "T-3", "props": {"count": 1}}
     ],
     "actions": [
-      {"id": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "row@1"}}, "to": "/item/{id}"},
-      {"id": "priority", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority"}, "touches": ["priority"], "optimistic": "set", "submit": true, "form": [{"name": "value", "label": "Priority", "type": "choice", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]}
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "row@1"}}, "to": "/item/{id}"},
+      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority"}, "touches": ["priority"], "optimistic": "set", "form": [{"name": "value", "label": "Priority", "type": "choice", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]}
     ],
     "classes": {
       "r": {"edit": ["priority"]}

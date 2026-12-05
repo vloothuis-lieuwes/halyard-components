@@ -27,9 +27,9 @@
       {"id": "t:flow", "kind": "tile@1", "label": "Throughput", "start": "c:flow", "end": "c:flow", "props": {"width": 3}}
     ],
     "actions": [
-      {"id": "range", "label": "Range", "scope": {"level": "page"}, "to": "/s/eng/dashboard", "form": [{"name": "since", "label": "Since", "type": "date"}]},
-      {"id": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "row@1"}}, "to": "/s/eng/e/{id}"},
-      {"id": "bugs", "label": "Show bugs", "scope": {"level": "markup", "target": "t:bugs"}, "to": "/s/eng/t/bug?status=open"}
+      {"id": "range", "kind": "open", "label": "Range", "scope": {"level": "page"}, "to": "/s/eng/dashboard", "form": [{"name": "since", "label": "Since", "type": "date"}]},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "row@1"}}, "to": "/s/eng/e/{id}"},
+      {"id": "bugs", "kind": "open", "label": "Show bugs", "scope": {"level": "markup", "target": "t:bugs"}, "to": "/s/eng/t/bug?status=open"}
     ]
   }
 }

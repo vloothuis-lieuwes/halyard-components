@@ -20,10 +20,10 @@
       {"id": "d:2026-12-03", "kind": "group@1", "label": "3 December 2026", "start": "c3", "end": "c4", "props": {"count": 2}}
     ],
     "actions": [
-      {"id": "comment", "label": "Comment", "weight": "main", "scope": {"level": "page"}, "key": "c", "submit": true, "form": [{"name": "text", "label": "Comment", "type": "longtext", "required": true}]},
-      {"id": "react", "label": "React", "scope": {"level": "block", "target": {"type": "message@1"}}, "submit": true, "form": [{"name": "label", "label": "Reaction", "type": "choice", "choices": [{"value": "+1", "label": "+1"}, {"value": "eyes", "label": "Eyes"}]}]},
-      {"id": "edit", "label": "Edit", "scope": {"level": "block"}, "submit": true, "form": [{"name": "text", "label": "Comment", "type": "longtext", "required": true}]},
-      {"id": "delete", "label": "Delete", "weight": "decline", "scope": {"level": "block"}, "submit": true}
+      {"id": "comment", "kind": "submit", "label": "Comment", "weight": "main", "scope": {"level": "page"}, "key": "c", "form": [{"name": "text", "label": "Comment", "type": "longtext", "required": true}]},
+      {"id": "react", "kind": "submit", "label": "React", "scope": {"level": "block", "target": {"type": "message@1"}}, "form": [{"name": "label", "label": "Reaction", "type": "choice", "choices": [{"value": "+1", "label": "+1"}, {"value": "eyes", "label": "Eyes"}]}]},
+      {"id": "edit", "kind": "submit", "label": "Edit", "scope": {"level": "block"}, "form": [{"name": "text", "label": "Comment", "type": "longtext", "required": true}]},
+      {"id": "delete", "kind": "submit", "label": "Delete", "weight": "decline", "scope": {"level": "block"}}
     ],
     "classes": {
       "mine": {"actions": ["edit", "delete"]}

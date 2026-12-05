@@ -20,8 +20,8 @@
       {"id": "s:v2", "kind": "section@1", "label": "Version 2, 1 December 2026", "start": "v2", "end": "v2"}
     ],
     "actions": [
-      {"id": "restore", "label": "Restore this version", "scope": {"level": "markup", "target": {"kind": "section@1"}}, "submit": true},
-      {"id": "back", "label": "Document", "scope": {"level": "page"}, "to": "/s/eng/e/DOC-3"}
+      {"id": "restore", "kind": "submit", "label": "Restore this version", "scope": {"level": "markup", "target": {"kind": "section@1"}}},
+      {"id": "back", "kind": "open", "label": "Document", "scope": {"level": "page"}, "to": "/s/eng/e/DOC-3"}
     ]
   }
 }

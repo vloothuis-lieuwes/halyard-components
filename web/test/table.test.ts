@@ -29,6 +29,7 @@ const sortPage = (): Page => {
     ...(p.actions ?? []),
     {
       id: "filter",
+      kind: "open",
       label: "Filter",
       key: "f",
       scope: { level: "page" },
@@ -105,7 +106,7 @@ describe("table@1", () => {
 
   it("draws a one-text-input submit as the + Add row and clears it once stored", async () => {
     const page = fixturePage("table.json");
-    page.actions = [...(page.actions ?? []), { id: "add", label: "Add", scope: { level: "page" }, submit: true, form: [{ name: "title", label: "Title", type: "text", required: true }] } as Action];
+    page.actions = [...(page.actions ?? []), { id: "add", label: "Add", scope: { level: "page" }, kind: "submit", form: [{ name: "title", label: "Title", type: "text", required: true }] } as Action];
     const { app, server } = await show(page);
     expect(app.querySelector(".hy-page-actions [data-action='add'], header [data-action='add']")).toBeNull();
     app.querySelector<HTMLButtonElement>(".hy-quick-add-button")!.click();
@@ -119,18 +120,54 @@ describe("table@1", () => {
     expect(app.querySelector<HTMLInputElement>(".hy-quick-add input")!.value).toBe("");
   });
 
+  it("gives checkboxes to selectable rows only and holds one group key (spec 6.8)", async () => {
+    const page = fixturePage("table.json");
+    page.classes = { a: { actions: ["close"], select: "a" }, b: { actions: ["close"], select: "b" }, n: { actions: [] } };
+    page.blocks[0]!.class = "a";
+    page.blocks[1]!.class = "b";
+    page.blocks[2]!.class = "n";
+    page.blocks.push({ ...structuredClone(page.blocks[0]!), id: "T-4", label: "Fourth" });
+    page.actions = [...(page.actions ?? []), { id: "close", kind: "submit", label: "Close", scope: { level: "block" }, many: true } as Action];
+    const { app } = await show(page);
+    const box = (id: string) => app.querySelector<HTMLInputElement>(`tr[data-hy-block="${id}"] td.hy-col-check input`);
+    expect(box("T-3")).toBeNull();
+    box("T-1")!.click();
+    await settle(app);
+    const other = box("T-2")!;
+    expect(other.getAttribute("aria-disabled")).toBe("true");
+    expect(app.querySelector(`#${other.getAttribute("aria-describedby")}`)!.textContent).toContain("another kind");
+    other.click();
+    await settle(app);
+    expect(app.querySelector('tr[data-hy-block="T-2"]')!.classList).not.toContain("hy-chosen");
+    box("T-1")!.click();
+    await settle(app);
+    box("T-1")!.click();
+    box("T-4")!.dispatchEvent(new MouseEvent("click", { shiftKey: true, bubbles: true, cancelable: true }));
+    await settle(app);
+    expect([...app.querySelectorAll<HTMLElement>("tr.hy-chosen")].map((r) => r.dataset["hyBlock"])).toEqual(["T-1", "T-4"]);
+    const all = app.querySelector<HTMLInputElement>('input[aria-label="Select all"]')!;
+    expect(all.checked).toBe(true);
+    all.click();
+    await settle(app);
+    expect(app.querySelectorAll("tr.hy-chosen")).toHaveLength(0);
+    box("T-2")!.click();
+    await settle(app);
+    // Select-all now means the rows of key b: T-2 alone, so it shows as checked.
+    expect(all.checked).toBe(true);
+    expect(box("T-1")!.getAttribute("aria-disabled")).toBe("true");
+  });
+
   it("offers checkboxes when bulk actions exist, and select all", async () => {
     const page = fixturePage("table.json");
     page.classes = { r: { edit: ["priority"], actions: ["close"] } };
     page.blocks[2]!.class = "r";
-    page.actions = [...(page.actions ?? []), { id: "close", label: "Close", scope: { level: "block" }, submit: true, many: true } as Action];
+    page.actions = [...(page.actions ?? []), { id: "close", label: "Close", scope: { level: "block" }, kind: "submit", many: true } as Action];
     const { app, server } = await show(page);
     const boxes = app.querySelectorAll<HTMLInputElement>("td.hy-col-check input");
     expect(boxes).toHaveLength(3);
     expect(app.querySelector("tr.hy-table-group th")!.getAttribute("colspan")).toBe("6");
     for (const i of [0, 2]) {
-      boxes[i]!.checked = true;
-      boxes[i]!.dispatchEvent(new Event("change"));
+      boxes[i]!.click();
     }
     await settle(app);
     expect(app.querySelectorAll("tr.hy-chosen")).toHaveLength(2);
@@ -154,7 +191,7 @@ describe("table@1", () => {
     const page = fixturePage("table.json");
     page.actions = [
       ...(page.actions ?? []),
-      { id: "order", label: "Order", scope: { level: "gesture", gesture: "drop", target: { kind: "group@1" } }, submit: true, form: [{ name: "before", label: "Before", type: "text" }] } as Action,
+      { id: "order", label: "Order", scope: { level: "gesture", gesture: "drop", target: { kind: "group@1" } }, kind: "submit", form: [{ name: "before", label: "Before", type: "text" }] } as Action,
     ];
     page.classes = { r: { edit: ["priority"], drop: ["g:ready", "g:done"] } };
     const { app, server } = await show(page);

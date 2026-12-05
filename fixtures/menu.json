@@ -29,18 +29,18 @@
       {"id": "s:more", "kind": "section@1", "label": "More", "start": "search", "end": "settings"}
     ],
     "actions": [
-      {"id": "go:inbox", "label": "Open", "scope": {"level": "block", "target": "inbox"}, "to": "/s/eng/inbox"},
-      {"id": "go:next", "label": "Open", "scope": {"level": "block", "target": "next"}, "to": "/s/eng/next"},
-      {"id": "go:bugs", "label": "Open", "scope": {"level": "block", "target": "bugs"}, "to": "/s/eng/t/bug?status=open"},
-      {"id": "go:board", "label": "Open", "scope": {"level": "block", "target": "board"}, "to": "/s/eng/board"},
-      {"id": "go:gantt", "label": "Open", "scope": {"level": "block", "target": "gantt"}, "to": "/s/eng/gantt"},
-      {"id": "go:calendar", "label": "Open", "scope": {"level": "block", "target": "calendar"}, "to": "/s/eng/calendar"},
-      {"id": "go:dashboard", "label": "Open", "scope": {"level": "block", "target": "dashboard"}, "to": "/s/eng/dashboard"},
-      {"id": "go:TKT-12", "label": "Open", "scope": {"level": "block", "target": "open:TKT-12"}, "to": "/s/eng/e/TKT-12"},
-      {"id": "go:DOC-3", "label": "Open", "scope": {"level": "block", "target": "open:DOC-3"}, "to": "/s/eng/e/DOC-3"},
-      {"id": "go:search", "label": "Open", "scope": {"level": "block", "target": "search"}, "key": "/", "to": "/s/eng/search"},
-      {"id": "go:settings", "label": "Open", "scope": {"level": "block", "target": "settings"}, "to": "/settings"},
-      {"id": "new", "label": "New", "weight": "main", "scope": {"level": "page"}, "key": "n", "submit": true, "form": [{"name": "type", "label": "Type", "type": "choice", "value": "ticket", "choices": [{"value": "ticket", "label": "Ticket"}, {"value": "bug", "label": "Bug"}, {"value": "doc", "label": "Document"}]}, {"name": "title", "label": "Title", "type": "text", "required": true}]}
+      {"id": "go:inbox", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "inbox"}, "to": "/s/eng/inbox"},
+      {"id": "go:next", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "next"}, "to": "/s/eng/next"},
+      {"id": "go:bugs", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "bugs"}, "to": "/s/eng/t/bug?status=open"},
+      {"id": "go:board", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "board"}, "to": "/s/eng/board"},
+      {"id": "go:gantt", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "gantt"}, "to": "/s/eng/gantt"},
+      {"id": "go:calendar", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "calendar"}, "to": "/s/eng/calendar"},
+      {"id": "go:dashboard", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "dashboard"}, "to": "/s/eng/dashboard"},
+      {"id": "go:TKT-12", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "open:TKT-12"}, "to": "/s/eng/e/TKT-12"},
+      {"id": "go:DOC-3", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "open:DOC-3"}, "to": "/s/eng/e/DOC-3"},
+      {"id": "go:search", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "search"}, "key": "/", "to": "/s/eng/search"},
+      {"id": "go:settings", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "settings"}, "to": "/settings"},
+      {"id": "new", "kind": "submit", "label": "New", "weight": "main", "scope": {"level": "page"}, "key": "n", "form": [{"name": "type", "label": "Type", "type": "choice", "value": "ticket", "choices": [{"value": "ticket", "label": "Ticket"}, {"value": "bug", "label": "Bug"}, {"value": "doc", "label": "Document"}]}, {"name": "title", "label": "Title", "type": "text", "required": true}]}
     ]
   }
 }

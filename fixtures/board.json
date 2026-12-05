@@ -19,12 +19,12 @@
       {"id": "lane:done", "kind": "lane@1", "label": "Done", "axis": "column", "start": "T-3", "end": "T-3", "props": {"count": 1, "tone": "done"}}
     ],
     "actions": [
-      {"id": "create", "label": "Create ticket", "weight": "main", "scope": {"level": "page"}, "key": "n", "submit": true, "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
-      {"id": "add", "label": "Add card", "scope": {"level": "markup", "target": {"kind": "lane@1"}}, "key": "a", "submit": true, "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
-      {"id": "more", "label": "Show all", "scope": {"level": "markup", "target": {"kind": "lane@1"}}, "to": "/board?limit=1000"},
-      {"id": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "card@1"}}, "key": "o", "to": "/item/{id}"},
-      {"id": "move", "label": "Move", "help": "Move to another lane", "weight": "main", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "lane@1"}}, "touches": ["status"], "optimistic": "move", "submit": true},
-      {"id": "priority", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": {"type": "card@1"}}, "touches": ["priority"], "optimistic": "set", "submit": true, "form": [{"name": "value", "label": "Priority", "type": "choice", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]}
+      {"id": "create", "kind": "submit", "label": "Create ticket", "weight": "main", "scope": {"level": "page"}, "key": "n", "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
+      {"id": "add", "kind": "submit", "label": "Add card", "scope": {"level": "markup", "target": {"kind": "lane@1"}}, "key": "a", "form": [{"name": "title", "label": "Title", "type": "text", "required": true}]},
+      {"id": "more", "kind": "open", "label": "Show all", "scope": {"level": "markup", "target": {"kind": "lane@1"}}, "to": "/board?limit=1000"},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "card@1"}}, "key": "o", "to": "/item/{id}"},
+      {"id": "move", "kind": "submit", "label": "Move", "help": "Move to another lane", "weight": "main", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "lane@1"}}, "touches": ["status"], "optimistic": "move"},
+      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": {"type": "card@1"}}, "touches": ["priority"], "optimistic": "set", "form": [{"name": "value", "label": "Priority", "type": "choice", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}]}]}
     ],
     "classes": {
       "open": {"edit": ["priority"], "drop": ["lane:doing", "lane:done"]},

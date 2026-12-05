@@ -16,11 +16,11 @@
       {"id": "HOL-1", "type": "bar@1", "label": "Office closed", "props": {"tone": "waiting", "fields": [{"label": "Dates", "value": "2026-12-24 to 2027-01-01"}], "span": {"start": "2026-12-24", "end": "2027-01-01"}}}
     ],
     "actions": [
-      {"id": "period", "label": "Period", "scope": {"level": "page"}, "to": "/s/eng/calendar", "form": [{"name": "view", "label": "View", "type": "choice", "value": "month", "choices": [{"value": "month", "label": "Month"}, {"value": "week", "label": "Week"}, {"value": "day", "label": "Day"}]}, {"name": "anchor", "label": "Date", "type": "date", "value": "2026-12-01"}]},
-      {"id": "prev", "label": "Previous", "scope": {"level": "page"}, "key": "[", "to": "/s/eng/calendar?view=month&anchor=2026-11-01"},
-      {"id": "next", "label": "Next", "scope": {"level": "page"}, "key": "]", "to": "/s/eng/calendar?view=month&anchor=2027-01-01"},
-      {"id": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "bar@1"}}, "to": "/s/eng/e/{id}"},
-      {"id": "reschedule", "label": "Reschedule", "scope": {"level": "gesture", "gesture": "drag", "target": {"type": "bar@1"}}, "touches": ["start", "end"], "submit": true, "optimistic": "span", "form": [{"name": "start", "label": "Start", "type": "text", "required": true}, {"name": "end", "label": "End", "type": "text", "required": true}], "props": {"drag": {"axis": "time", "mode": "move"}}}
+      {"id": "period", "kind": "open", "label": "Period", "scope": {"level": "page"}, "to": "/s/eng/calendar", "form": [{"name": "view", "label": "View", "type": "choice", "value": "month", "choices": [{"value": "month", "label": "Month"}, {"value": "week", "label": "Week"}, {"value": "day", "label": "Day"}]}, {"name": "anchor", "label": "Date", "type": "date", "value": "2026-12-01"}]},
+      {"id": "prev", "kind": "open", "label": "Previous", "scope": {"level": "page"}, "key": "[", "to": "/s/eng/calendar?view=month&anchor=2026-11-01"},
+      {"id": "next", "kind": "open", "label": "Next", "scope": {"level": "page"}, "key": "]", "to": "/s/eng/calendar?view=month&anchor=2027-01-01"},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "bar@1"}}, "to": "/s/eng/e/{id}"},
+      {"id": "reschedule", "kind": "submit", "label": "Reschedule", "scope": {"level": "gesture", "gesture": "drag", "target": {"type": "bar@1"}}, "touches": ["start", "end"], "optimistic": "span", "form": [{"name": "start", "label": "Start", "type": "text", "required": true}, {"name": "end", "label": "End", "type": "text", "required": true}], "props": {"drag": {"axis": "time", "mode": "move"}}}
     ],
     "classes": {
       "plan": {"actions": ["reschedule"]}

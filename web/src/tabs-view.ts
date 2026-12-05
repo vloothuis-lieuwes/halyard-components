@@ -48,7 +48,7 @@ export function tabBar(view: ViewContext, tabs: TreeNode[], panel: (node: TreeNo
         el.requestUpdate();
         return;
       }
-      const a = view.resolver.markupActions(id).find((x) => !x.submit && !!x.to && !x.form?.length);
+      const a = view.resolver.markupActions(id).find((x) => x.kind !== "submit" && !!x.to && !x.form?.length);
       const empty = (tabs.find((t) => t.markup!.id === id)?.children.length ?? 0) === 0;
       if (a && empty) el.pending = id;
       else {

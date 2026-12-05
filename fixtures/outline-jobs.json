@@ -17,7 +17,7 @@
       {"id": "s:jobs", "kind": "section@1", "label": "Jobs", "start": "job", "end": "job"}
     ],
     "actions": [
-      {"id": "cancel", "label": "Cancel job", "weight": "decline", "scope": {"level": "block", "target": "job"}, "submit": true}
+      {"id": "cancel", "kind": "submit", "label": "Cancel job", "weight": "decline", "scope": {"level": "block", "target": "job"}}
     ]
   }
 }
