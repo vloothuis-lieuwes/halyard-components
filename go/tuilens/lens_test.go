@@ -290,10 +290,10 @@ func heavy() []halyard.Block {
 		lines = append(lines, fmt.Sprintf("line %d", i))
 	}
 	return []halyard.Block{
-		{ID: "h0", Kind: halyard.KindOpen, Type: vocab.TypeTextV1, Label: "Notes", Props: halyard.Props{"text": "t", "markdown": md}},
-		{ID: "h1", Kind: halyard.KindOpen, Type: vocab.TypeChartV1, Label: "Chart", Props: halyard.Props{"kind": "stacked", "series": series}},
-		{ID: "h2", Kind: halyard.KindOpen, Type: vocab.TypeDiffV1, Label: "Diff", Props: halyard.Props{"hunks": hunks}},
-		{ID: "h3", Kind: halyard.KindOpen, Type: vocab.TypeLogV1, Label: "Log", Props: halyard.Props{"lines": lines}},
+		{ID: "h0", Type: vocab.TypeTextV1, Label: "Notes", Props: halyard.Props{"text": "t", "markdown": md}},
+		{ID: "h1", Type: vocab.TypeChartV1, Label: "Chart", Props: halyard.Props{"kind": "stacked", "series": series}},
+		{ID: "h2", Type: vocab.TypeDiffV1, Label: "Diff", Props: halyard.Props{"hunks": hunks}},
+		{ID: "h3", Type: vocab.TypeLogV1, Label: "Log", Props: halyard.Props{"lines": lines}},
 	}
 }
 
@@ -342,7 +342,7 @@ func TestWorstCase(t *testing.T) {
 func TestWorstCaseBlocks(t *testing.T) {
 	p := page(vocab.TypeItemV1)
 	p.Subject = "hd"
-	p.Blocks = append([]halyard.Block{{ID: "hd", Kind: halyard.KindOpen, Type: vocab.TypeHeaderV1, Label: "H"}}, heavy()...)
+	p.Blocks = append([]halyard.Block{{ID: "hd", Type: vocab.TypeHeaderV1, Label: "H"}}, heavy()...)
 	for i := range 20 {
 		for _, b := range heavy() {
 			b.ID = fmt.Sprintf("%s-%d", b.ID, i)
@@ -402,11 +402,11 @@ func TestEditKeepsSelection(t *testing.T) {
 func TestMenuSwitchAndCurrent(t *testing.T) {
 	p := page(vocab.TypeMenuV1)
 	p.Blocks = []halyard.Block{
-		{ID: "sw", Kind: halyard.KindOpen, Type: vocab.TypeSwitchV1, Label: "Space", Props: halyard.Props{"selected": 0, "options": []any{
+		{ID: "sw", Type: vocab.TypeSwitchV1, Label: "Space", Props: halyard.Props{"selected": 0, "options": []any{
 			map[string]any{"label": "A", "path": "/s/a/dashboard"}, map[string]any{"label": "Evil", "path": "//evil.example"},
 			map[string]any{"label": "B", "path": "/s/b/dashboard"}}}},
-		{ID: "m1", Kind: halyard.KindOpen, Type: vocab.TypeMenuitemV1, Label: "Bugs", Props: halyard.Props{"badge": 5, "icon": "bug"}},
-		{ID: "m2", Kind: halyard.KindOpen, Type: vocab.TypeMenuitemV1, Label: "Board", Props: halyard.Props{"badge": -1, "current": "/s/a/kanban"}},
+		{ID: "m1", Type: vocab.TypeMenuitemV1, Label: "Bugs", Props: halyard.Props{"badge": 5, "icon": "bug"}},
+		{ID: "m2", Type: vocab.TypeMenuitemV1, Label: "Board", Props: halyard.Props{"badge": -1, "current": "/s/a/kanban"}},
 	}
 	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Label: "Work", Start: "m1", End: "m2"}}
 	p.Actions = []halyard.Action{{ID: "go", Kind: halyard.KindOpen, Label: "Go", To: "/s/a/list/bugs", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "m1"}}}}
@@ -442,10 +442,10 @@ func TestItemTabsAndDownloads(t *testing.T) {
 	p := page(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
-		{ID: "h", Kind: halyard.KindOpen, Type: vocab.TypeHeaderV1, Label: "Ticket"},
-		{ID: "a", Kind: halyard.KindOpen, Type: vocab.TypeTextV1, Label: "A", Props: halyard.Props{"text": "alpha", "markdown": "**alpha** [doc](/d) ![img](https://x.example/i.png)"}},
-		{ID: "b", Kind: halyard.KindOpen, Type: vocab.TypeRowV1, Label: "Beta row"},
-		{ID: "f", Kind: halyard.KindOpen, Type: baseline.TypeEntryV1, Label: "file.txt"},
+		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Ticket"},
+		{ID: "a", Type: vocab.TypeTextV1, Label: "A", Props: halyard.Props{"text": "alpha", "markdown": "**alpha** [doc](/d) ![img](https://x.example/i.png)"}},
+		{ID: "b", Type: vocab.TypeRowV1, Label: "Beta row"},
+		{ID: "f", Type: baseline.TypeEntryV1, Label: "file.txt"},
 	}
 	p.Markup = []halyard.Markup{
 		{ID: "t1", Kind: vocab.TypeTabV1, Label: "Text", Start: "a", End: "a"},
@@ -474,9 +474,9 @@ func TestItemTabsAndDownloads(t *testing.T) {
 func TestMenuExternalLevelAndHome(t *testing.T) {
 	p := page(vocab.TypeMenuV1)
 	p.Blocks = []halyard.Block{
-		{ID: "d", Kind: halyard.KindOpen, Type: vocab.TypeMenuitemV1, Label: "Dashboard", Props: halyard.Props{"badge": -1, "current": "/s/a/dashboard"}},
-		{ID: "x", Kind: halyard.KindOpen, Type: vocab.TypeMenuitemV1, Label: "Docs", Props: halyard.Props{"badge": -1, "href": "https://docs.example/x"}},
-		{ID: "y", Kind: halyard.KindOpen, Type: vocab.TypeMenuitemV1, Label: "Child", Props: halyard.Props{"badge": -1, "level": 9}},
+		{ID: "d", Type: vocab.TypeMenuitemV1, Label: "Dashboard", Props: halyard.Props{"badge": -1, "current": "/s/a/dashboard"}},
+		{ID: "x", Type: vocab.TypeMenuitemV1, Label: "Docs", Props: halyard.Props{"badge": -1, "href": "https://docs.example/x"}},
+		{ID: "y", Type: vocab.TypeMenuitemV1, Label: "Child", Props: halyard.Props{"badge": -1, "level": 9}},
 	}
 	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Start: "d", End: "y"}}
 	h := newHarness(t, p)
@@ -499,7 +499,7 @@ func TestMenuExternalLevelAndHome(t *testing.T) {
 
 func TestMarkdownLinks(t *testing.T) {
 	p := page(vocab.TypeThreadV1)
-	p.Blocks = []halyard.Block{{ID: "m", Kind: halyard.KindOpen, Type: vocab.TypeMessageV1, Label: "M", Props: halyard.Props{
+	p.Blocks = []halyard.Block{{ID: "m", Type: vocab.TypeMessageV1, Label: "M", Props: halyard.Props{
 		"author": "A", "text": "x", "markdown": "see [doc](/s/a/document/1), [site](https://example.com) and [bad](javascript:alert(1)) [b2](//evil.example) [b3](/\\evil.example) [b4](data:text/html,x)"}}}
 	h := newHarness(t, p)
 	h.view(80, 20)
@@ -528,7 +528,7 @@ func TestHeaderFooterText(t *testing.T) {
 func TestClosedTabNavigates(t *testing.T) {
 	p := page(vocab.TypeTableV1)
 	p.Props = halyard.Props{"columns": []any{map[string]any{"field": "s", "label": "S"}}}
-	p.Blocks = []halyard.Block{{ID: "r", Kind: halyard.KindOpen, Type: vocab.TypeRowV1, Label: "Row"}}
+	p.Blocks = []halyard.Block{{ID: "r", Type: vocab.TypeRowV1, Label: "Row"}}
 	p.Markup = []halyard.Markup{
 		{ID: "t1", Kind: vocab.TypeTabV1, Label: "Open", Start: "r", End: "r", Props: halyard.Props{"open": true}},
 		{ID: "t2", Kind: vocab.TypeTabV1, Label: "Other", At: "r"},
