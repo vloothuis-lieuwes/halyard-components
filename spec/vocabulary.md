@@ -514,12 +514,12 @@ never over sizes, pixels or order (core 4, core 13). Use them without a
 `label`: unlabelled markup is layout. It prints nothing in the outline,
 is not a group for assistive technology and carries no actions.
 
-- `stack@1` lays its children one after another along its `axis`
-  (default `column`).
+- `stack@1` lays its children one after another along its `axis` prop
+  (default `column`). The core has no `axis`.
 - `grid@1` lays its children in a grid of `cols` columns, filled row by
   row in block order.
 - `split@1` puts its first child, the main area, beside the others, the
-  aside, on a wide screen. On a narrow screen it stacks them in block
+  aside, when its area is `expanded` or `wide`. Below that it stacks them in block
   order.
 
 Each falls back to an unlabelled `section@1`, which the outline also
@@ -534,16 +534,45 @@ Decorations for children of layout markup:
 A client drops `span@1` and `weight@1` on any other item, without a
 placeholder. Without them every child gets an equal share.
 
-**Size classes.** A prop of struct `cols` has one value per size class:
-`{"narrow": 1, "wide": 3}`. The client picks the class from its own
-width: `narrow` when it lacks room, or at a large text size or zoom, and
-`wide` otherwise. A client that cannot tell uses `narrow`. The class is
-never sent to the server. For a fixed value, send both members. A missing
-member reads as 1.
+**Size classes.** A layout prop of struct `cols` or `axes` has one value
+per size class. The class comes from the width of the area the markup is
+drawn in, never from the screen:
+
+| Class | Width (CSS px or dp) | Terminal columns |
+|---|---|---|
+| `slim` | under 360 | under 45 |
+| `compact` | 360-599 | 45-74 |
+| `medium` | 600-839 | 75-104 |
+| `expanded` | 840-1199 | 105-149 |
+| `wide` | 1200 and up | 150 and up |
+
+- Top-level layout markup gets the width of the region the page is drawn
+  in. Each child gets the slot its parent gives it.
+- A parent sets each child's slot from its own width and props (`cols`,
+  `weight@1`, `span@1`), never from the child's content. Classes resolve
+  top-down in one pass.
+- Blocks have no class. A decoration on a block resolves against the
+  layout markup that holds it.
+- `split@1` stacks below `expanded`. A `grid@1` drops to the largest
+  column count whose cells are at least 160 px (20 terminal columns)
+  wide.
+- **Fallback, mobile first.** A class takes the value of the largest
+  class sent at or below it; if none, the smallest sent.
+  `{"compact": 1, "expanded": 3}` gives 1 on `slim` and `medium`, 3 on
+  `wide`. Unknown class names are ignored. A plain value, such as
+  `"cols": 2`, applies to every class.
+- Above `wide` the client caps content width itself.
+- The class is never sent to the server.
+
+The manifest declares the object form, since the manifest format has no
+union types. Clients resolve the raw props with `resolveClass` (web) and
+`ResolveClass` (Go), which also accept a plain value. Strict checking
+reports a plain value as a `type` problem.
 
 **Bounds.** The manifest format has no ranges, so this section sets them.
-Every count and weight is an integer from 1 to 12. A client reads a value
-outside that range as 1. It also clamps a `span@1` to the grid's columns
+Every count and weight is an integer from 1 to 12. A client ignores a
+value outside that range, as if it were not sent. With no value left, a
+count or weight is 1. It also clamps a `span@1` to the grid's columns
 in the current class. A client never sizes anything from an unclamped
 value.
 
@@ -558,6 +587,6 @@ value.
 - A server SHOULD NOT nest layout markup more than 4 deep. A client MAY
   draw deeper layout markup as a plain stack.
 
-The web client draws the layout kinds in their narrow form for now: one
+The web client draws the layout kinds in their `compact` form for now: one
 column, in block order, without a heading. The TUI and Swift clients do
 the same through the core rule for unlabelled markup.

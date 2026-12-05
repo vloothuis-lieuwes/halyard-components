@@ -14,16 +14,16 @@
       {"id": "T-2", "type": "card@1", "label": "Write docs", "props": {"key": "T-2"}, "class": "c1"}
     ],
     "markup": [
-      {"id": "group:high", "kind": "group@1", "label": "High", "axis": "row", "start": "T-1", "end": "T-3", "props": {"count": 2}},
-      {"id": "lane:high:ready", "kind": "lane@1", "label": "Ready", "parent": "group:high", "axis": "column", "start": "T-1", "end": "T-1", "props": {"count": 1}},
-      {"id": "lane:high:doing", "kind": "lane@1", "label": "Doing", "parent": "group:high", "axis": "column", "at": "T-3", "props": {"count": 0}},
-      {"id": "lane:high:done", "kind": "lane@1", "label": "Done", "parent": "group:high", "axis": "column", "start": "T-3", "end": "T-3", "props": {"count": 1}},
-      {"id": "group:low", "kind": "group@1", "label": "Low", "axis": "row", "start": "T-2", "end": "T-2", "props": {"count": 1}},
-      {"id": "lane:low:ready", "kind": "lane@1", "label": "Ready", "parent": "group:low", "axis": "column", "at": "T-2", "props": {"count": 0}},
-      {"id": "lane:low:doing", "kind": "lane@1", "label": "Doing", "parent": "group:low", "axis": "column", "start": "T-2", "end": "T-2", "props": {"count": 1}},
-      {"id": "lane:low:done", "kind": "lane@1", "label": "Done", "parent": "group:low", "axis": "column", "props": {"count": 0}},
-      {"id": "group:none", "kind": "group@1", "label": "None", "axis": "row", "props": {"count": 0}},
-      {"id": "lane:none:ready", "kind": "lane@1", "label": "Ready", "parent": "group:none", "axis": "column", "props": {"count": 0}}
+      {"id": "group:high", "kind": "group@1", "label": "High", "start": "T-1", "end": "T-3", "props": {"count": 2}},
+      {"id": "lane:high:ready", "kind": "lane@1", "label": "Ready", "parent": "group:high", "start": "T-1", "end": "T-1", "props": {"count": 1}},
+      {"id": "lane:high:doing", "kind": "lane@1", "label": "Doing", "parent": "group:high", "at": "T-3", "props": {"count": 0}},
+      {"id": "lane:high:done", "kind": "lane@1", "label": "Done", "parent": "group:high", "start": "T-3", "end": "T-3", "props": {"count": 1}},
+      {"id": "group:low", "kind": "group@1", "label": "Low", "start": "T-2", "end": "T-2", "props": {"count": 1}},
+      {"id": "lane:low:ready", "kind": "lane@1", "label": "Ready", "parent": "group:low", "at": "T-2", "props": {"count": 0}},
+      {"id": "lane:low:doing", "kind": "lane@1", "label": "Doing", "parent": "group:low", "start": "T-2", "end": "T-2", "props": {"count": 1}},
+      {"id": "lane:low:done", "kind": "lane@1", "label": "Done", "parent": "group:low", "props": {"count": 0}},
+      {"id": "group:none", "kind": "group@1", "label": "None", "props": {"count": 0}},
+      {"id": "lane:none:ready", "kind": "lane@1", "label": "Ready", "parent": "group:none", "props": {"count": 0}}
     ],
     "actions": [
       {"id": "flat", "kind": "open", "label": "No swimlanes", "scope": {"level": "page"}, "key": "w", "to": "/board"},

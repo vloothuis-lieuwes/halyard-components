@@ -13,6 +13,61 @@ const manifestJSON = `{
 	"vocabulary": "halyard-components",
 	"doc": "Lenses, block types, markup kinds and link kinds for boards, timelines, item pages and tables.",
 	"structs": {
+		"axes": {
+			"doc": "A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.",
+			"members": {
+				"compact": {
+					"type": "enum",
+					"default": "unset",
+					"values": [
+						"unset",
+						"column",
+						"row"
+					],
+					"doc": "The direction when the area is compact. unset: not sent."
+				},
+				"expanded": {
+					"type": "enum",
+					"default": "unset",
+					"values": [
+						"unset",
+						"column",
+						"row"
+					],
+					"doc": "The direction when the area is expanded. unset: not sent."
+				},
+				"medium": {
+					"type": "enum",
+					"default": "unset",
+					"values": [
+						"unset",
+						"column",
+						"row"
+					],
+					"doc": "The direction when the area is medium. unset: not sent."
+				},
+				"slim": {
+					"type": "enum",
+					"default": "unset",
+					"values": [
+						"unset",
+						"column",
+						"row"
+					],
+					"doc": "The direction when the area is slim. unset: not sent."
+				},
+				"wide": {
+					"type": "enum",
+					"default": "unset",
+					"values": [
+						"unset",
+						"column",
+						"row"
+					],
+					"doc": "The direction when the area is wide. unset: not sent."
+				}
+			}
+		},
 		"category": {
 			"doc": "The value a card has on the axis a board's lanes follow, such as its status.",
 			"members": {
@@ -29,17 +84,32 @@ const manifestJSON = `{
 			}
 		},
 		"cols": {
-			"doc": "A column count per size class. The client picks the class from its own width and never sends it to the server.",
+			"doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
 			"members": {
-				"narrow": {
+				"compact": {
 					"type": "integer",
-					"default": 1,
-					"doc": "Columns on a narrow screen, 1 to 12. Other values read as 1."
+					"default": 0,
+					"doc": "Columns when the area is compact, 1 to 12. 0: not sent."
+				},
+				"expanded": {
+					"type": "integer",
+					"default": 0,
+					"doc": "Columns when the area is expanded, 1 to 12. 0: not sent."
+				},
+				"medium": {
+					"type": "integer",
+					"default": 0,
+					"doc": "Columns when the area is medium, 1 to 12. 0: not sent."
+				},
+				"slim": {
+					"type": "integer",
+					"default": 0,
+					"doc": "Columns when the area is slim, 1 to 12. 0: not sent."
 				},
 				"wide": {
 					"type": "integer",
-					"default": 1,
-					"doc": "Columns on a wide screen, 1 to 12. Other values read as 1."
+					"default": 0,
+					"doc": "Columns when the area is wide, 1 to 12. 0: not sent."
 				}
 			}
 		},
@@ -1148,7 +1218,7 @@ const manifestJSON = `{
 			]
 		},
 		"split@1": {
-			"doc": "Layout: a main area and an aside, side by side on a wide screen, stacked in block order on a narrow one. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
+			"doc": "Layout: a main area and an aside, side by side when the area is expanded or wide, stacked in block order below expanded. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
 			"fallback": [
 				{
 					"to": "section@1",
@@ -1157,7 +1227,13 @@ const manifestJSON = `{
 			]
 		},
 		"stack@1": {
-			"doc": "Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.",
+			"doc": "Layout: children one after another along axis. Use it without a label. Fallback: section@1.",
+			"props": {
+				"axis": {
+					"type": "axes",
+					"doc": "Direction per size class. Absent: column."
+				}
+			},
 			"fallback": [
 				{
 					"to": "section@1",
@@ -1563,6 +1639,63 @@ var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiff
 // client may always ignore a decoration.
 var Decorations = []string{TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1}
 
+// Axes is struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.
+type Axes struct {
+	// The direction when the area is compact. unset: not sent.
+	Compact string `json:"compact"`
+	// The direction when the area is expanded. unset: not sent.
+	Expanded string `json:"expanded"`
+	// The direction when the area is medium. unset: not sent.
+	Medium string `json:"medium"`
+	// The direction when the area is slim. unset: not sent.
+	Slim string `json:"slim"`
+	// The direction when the area is wide. unset: not sent.
+	Wide string `json:"wide"`
+}
+
+// Enum values of Axes.
+const (
+	AxesCompactUnset   = "unset"
+	AxesCompactColumn  = "column"
+	AxesCompactRow     = "row"
+	AxesExpandedUnset  = "unset"
+	AxesExpandedColumn = "column"
+	AxesExpandedRow    = "row"
+	AxesMediumUnset    = "unset"
+	AxesMediumColumn   = "column"
+	AxesMediumRow      = "row"
+	AxesSlimUnset      = "unset"
+	AxesSlimColumn     = "column"
+	AxesSlimRow        = "row"
+	AxesWideUnset      = "unset"
+	AxesWideColumn     = "column"
+	AxesWideRow        = "row"
+)
+
+// AxesFromValue converts a decoded axes.
+func AxesFromValue(v any) Axes {
+	m := manifest.Object(v)
+	return Axes{
+		Compact:  manifest.String(m["compact"]),
+		Expanded: manifest.String(m["expanded"]),
+		Medium:   manifest.String(m["medium"]),
+		Slim:     manifest.String(m["slim"]),
+		Wide:     manifest.String(m["wide"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Axes) Encode() map[string]any {
+	m := map[string]any{
+		"compact":  manifest.EnumOr(v.Compact, "unset"),
+		"expanded": manifest.EnumOr(v.Expanded, "unset"),
+		"medium":   manifest.EnumOr(v.Medium, "unset"),
+		"slim":     manifest.EnumOr(v.Slim, "unset"),
+		"wide":     manifest.EnumOr(v.Wide, "unset"),
+	}
+	return m
+}
+
 // Category is struct category. The value a card has on the axis a board's lanes follow, such as its status.
 type Category struct {
 	// The axis name, such as status.
@@ -1589,11 +1722,17 @@ func (v Category) Encode() map[string]any {
 	return m
 }
 
-// Cols is struct cols. A column count per size class. The client picks the class from its own width and never sends it to the server.
+// Cols is struct cols. A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.
 type Cols struct {
-	// Columns on a narrow screen, 1 to 12. Other values read as 1.
-	Narrow int64 `json:"narrow"`
-	// Columns on a wide screen, 1 to 12. Other values read as 1.
+	// Columns when the area is compact, 1 to 12. 0: not sent.
+	Compact int64 `json:"compact"`
+	// Columns when the area is expanded, 1 to 12. 0: not sent.
+	Expanded int64 `json:"expanded"`
+	// Columns when the area is medium, 1 to 12. 0: not sent.
+	Medium int64 `json:"medium"`
+	// Columns when the area is slim, 1 to 12. 0: not sent.
+	Slim int64 `json:"slim"`
+	// Columns when the area is wide, 1 to 12. 0: not sent.
 	Wide int64 `json:"wide"`
 }
 
@@ -1601,16 +1740,22 @@ type Cols struct {
 func ColsFromValue(v any) Cols {
 	m := manifest.Object(v)
 	return Cols{
-		Narrow: manifest.Int(m["narrow"]),
-		Wide:   manifest.Int(m["wide"]),
+		Compact:  manifest.Int(m["compact"]),
+		Expanded: manifest.Int(m["expanded"]),
+		Medium:   manifest.Int(m["medium"]),
+		Slim:     manifest.Int(m["slim"]),
+		Wide:     manifest.Int(m["wide"]),
 	}
 }
 
 // Encode returns v as JSON values, writing every member.
 func (v Cols) Encode() map[string]any {
 	m := map[string]any{
-		"narrow": v.Narrow,
-		"wide":   v.Wide,
+		"compact":  v.Compact,
+		"expanded": v.Expanded,
+		"medium":   v.Medium,
+		"slim":     v.Slim,
+		"wide":     v.Wide,
 	}
 	return m
 }
@@ -2852,7 +2997,7 @@ func (v PartV1) Encode() map[string]any {
 	return m
 }
 
-// SplitV1 holds the props of markup split@1. Layout: a main area and an aside, side by side on a wide screen, stacked in block order on a narrow one. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.
+// SplitV1 holds the props of markup split@1. Layout: a main area and an aside, side by side when the area is expanded or wide, stacked in block order below expanded. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.
 type SplitV1 struct {
 }
 
@@ -2873,8 +3018,10 @@ func (v SplitV1) Encode() map[string]any {
 	return m
 }
 
-// StackV1 holds the props of markup stack@1. Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.
+// StackV1 holds the props of markup stack@1. Layout: children one after another along axis. Use it without a label. Fallback: section@1.
 type StackV1 struct {
+	// Direction per size class. Absent: column.
+	Axis *Axes `json:"axis,omitempty"`
 }
 
 // DecodeStackV1 decodes the props of markup stack@1. ok is false when a
@@ -2884,13 +3031,19 @@ func DecodeStackV1(props map[string]any) (v StackV1, problems []manifest.Problem
 	return stackV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func stackV1FromValue(_ any) StackV1 {
-	return StackV1{}
+func stackV1FromValue(v any) StackV1 {
+	m := manifest.Object(v)
+	return StackV1{
+		Axis: manifest.Optional(m["axis"], AxesFromValue),
+	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v StackV1) Encode() map[string]any {
 	m := map[string]any{}
+	if v.Axis != nil {
+		m["axis"] = v.Axis.Encode()
+	}
 	return m
 }
 

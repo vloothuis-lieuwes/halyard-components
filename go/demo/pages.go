@@ -145,7 +145,7 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 	for _, g := range groups {
 		parent := root
 		if g != "" {
-			parent = markupNode(halyard.Markup{ID: "group:" + g, Kind: vocab.TypeGroupV1, Label: g, Axis: vocab.AxisRow})
+			parent = markupNode(halyard.Markup{ID: "group:" + g, Kind: vocab.TypeGroupV1, Label: g})
 			root.Children = append(root.Children, parent)
 		}
 		total := 0
@@ -162,7 +162,7 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 				lp.Tone = vocab.ToneAttention
 			}
 			lm := halyard.Markup{ID: laneID(g, st), Kind: vocab.TypeLaneV1, Label: statusName[st],
-				Axis: vocab.AxisColumn, Props: lp.Encode()}
+				Props: lp.Encode()}
 			if st == "blocked" {
 				lm.Decor = surface(vocab.SurfaceV1VariantWell, vocab.SurfaceV1ToneDanger)
 			}

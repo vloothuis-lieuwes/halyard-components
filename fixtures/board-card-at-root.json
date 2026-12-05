@@ -13,7 +13,7 @@
       {"id": "T-1", "type": "card@1", "label": "Fix login"}
     ],
     "markup": [
-      {"id": "lane:ready", "kind": "lane@1", "label": "Ready", "axis": "column", "start": "T-1", "end": "T-1"}
+      {"id": "lane:ready", "kind": "lane@1", "label": "Ready", "start": "T-1", "end": "T-1"}
     ]
   }
 }

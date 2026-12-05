@@ -1,0 +1,55 @@
+{
+  "doc": "A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.",
+  "members": {
+    "slim": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "column",
+        "row"
+      ],
+      "default": "unset",
+      "doc": "The direction when the area is slim. unset: not sent."
+    },
+    "compact": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "column",
+        "row"
+      ],
+      "default": "unset",
+      "doc": "The direction when the area is compact. unset: not sent."
+    },
+    "medium": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "column",
+        "row"
+      ],
+      "default": "unset",
+      "doc": "The direction when the area is medium. unset: not sent."
+    },
+    "expanded": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "column",
+        "row"
+      ],
+      "default": "unset",
+      "doc": "The direction when the area is expanded. unset: not sent."
+    },
+    "wide": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "column",
+        "row"
+      ],
+      "default": "unset",
+      "doc": "The direction when the area is wide. unset: not sent."
+    }
+  }
+}
