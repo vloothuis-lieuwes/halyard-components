@@ -1,7 +1,7 @@
 /*
  * The vocabulary fixtures in the full app, without a server: an in-memory
  * fetch serves each passing fixture page at its path, with the sidebar
- * fixture as the side page of every screen. Submits are refused. For
+ * fixture in the sidebar region of the shell. Submits are refused. For
  * looking at the renderers: `npm run demo` and open /fixtures.html.
  */
 import type { Page, Shell } from "@sourcehaven/halyard";
@@ -18,7 +18,7 @@ const pages = new Map<string, Page>();
 const nav: Shell["nav"] = [];
 for (const f of Object.values(files)) {
   if (f.check !== "ok") continue;
-  const p = { ...f.page, side: "/s/eng/_side" } as Page;
+  const p = structuredClone(f.page);
   // Show coloured field tags: the fixtures send no fieldColors, so the demo adds them by value.
   for (const b of p.blocks) {
     const fields = (b.props as { fields?: { field: string; value: string }[] } | undefined)?.fields ?? [];
@@ -37,7 +37,7 @@ async function fixtures(input: RequestInfo | URL): Promise<Response> {
   const u = new URL(String(input), location.href);
   switch (u.pathname) {
     case "/demo/shell":
-      return json({ halyard: "2.1", title: "Fixtures", home: "/s/eng/dashboard", side: "/s/eng/_side", nav });
+      return json({ halyard: "2.1", title: "Fixtures", home: "/s/eng/dashboard", regions: [{ id: "nav", type: "halyard-components.sidebar@1", path: "/s/eng/_side" }], nav });
     case "/demo/page": {
       const path = u.searchParams.get("path") ?? "";
       const p = pages.get(path) ?? pages.get(path.split("?")[0]!);

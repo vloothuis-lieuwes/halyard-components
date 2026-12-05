@@ -26,7 +26,7 @@ func currentEntry(_ entries: [(id: ID, prefix: String)], path: String) -> ID? {
 
 /// menu@1: the sidebar. The switcher and presence on top, then headed lists
 /// of entries with icons and badges. Selecting an entry runs its first
-/// navigation action, which from the side page replaces the stack.
+/// navigation action, which from the sidebar region replaces the stack.
 struct MenuLens: View {
     let item: LensItem<Components.MenuV1>
     @Environment(\.halyardCurrentPath) private var path
