@@ -179,7 +179,7 @@ function menuItem(view: ViewContext, block: Block, p: MenuitemV1): TemplateResul
       ${icon(glyph(p.icon), 16, "", "hy-nav-icon")}
       <span class="hy-nav-label" title=${nameOf(block)}>${nameOf(block)}</span>
       ${p.badge >= 0
-        ? html`<span class="hy-nav-badge" aria-label=${p.badgeLabel ? `${p.badge} ${p.badgeLabel}` : `${p.badge}`}><span class="hy-nav-badge-dot" aria-hidden="true"></span>${p.badgeLabel ? `${p.badge} ${p.badgeLabel}` : p.badge}</span>`
+        ? html`<span class="hy-nav-badge" aria-label=${p.badgeLabel || `${p.badge}`}><span class="hy-nav-badge-dot" aria-hidden="true"></span>${p.badgeLabel || p.badge}</span>`
         : nothing}
     </a>
     ${others.length

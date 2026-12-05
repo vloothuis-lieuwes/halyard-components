@@ -13,7 +13,7 @@
     },
     "badgeLabel": {
       "type": "string",
-      "doc": "Short text after the badge count, such as \"te laat\". Empty: the count alone.",
+      "doc": "The badge text in place of the count, such as \"2 te laat\". Shown only when badge is 0 or more. Empty: the count.",
       "default": ""
     },
     "tone": {

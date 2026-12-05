@@ -154,7 +154,7 @@ func viewMenuitem(it tui.Item[vocab.MenuitemV1]) string {
 func menuLine(label string, p vocab.MenuitemV1, width int, current bool) string {
 	badge, text := "", fmt.Sprint(p.Badge)
 	if p.BadgeLabel != "" {
-		text += " " + one(p.BadgeLabel)
+		text = one(p.BadgeLabel)
 	}
 	if p.Badge >= 0 {
 		badge = toneColor(p.Tone).Render(text)

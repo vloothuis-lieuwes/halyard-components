@@ -56,9 +56,9 @@ describe("halyard-components.menu@1", () => {
     expect(text(app)).toContain("Inbox");
   });
 
-  it("draws the badge label after the count", async () => {
+  it("draws the badge label in place of the count", async () => {
     const page = fixturePage("menu.json");
-    page.blocks.find((b) => b.id === "bugs")!.props!.badgeLabel = "te laat";
+    page.blocks.find((b) => b.id === "bugs")!.props!.badgeLabel = "5 te laat";
     const { app } = await mount(page, server(), opts());
     const badge = app.querySelector('a[data-hy-block="bugs"] .hy-nav-badge')!;
     expect(text(badge)).toBe("5 te laat");

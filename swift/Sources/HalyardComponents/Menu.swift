@@ -106,7 +106,7 @@ struct MenuRow: View {
                 if let badge = props?.badge, badge >= 0 {
                     HStack(spacing: 4) {
                         if props?.tone != .neutral { ToneDot(tone: props?.tone.rawValue ?? "neutral") }
-                        Text(verbatim: props?.badgeLabel.isEmpty == false ? "\(badge) \(props!.badgeLabel)" : "\(badge)").font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                        Text(verbatim: props?.badgeLabel.isEmpty == false ? props!.badgeLabel : "\(badge)").font(.caption).monospacedDigit().foregroundStyle(.secondary)
                     }
                 }
             }

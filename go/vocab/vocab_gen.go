@@ -865,7 +865,7 @@ const manifestJSON = `{
 				"badgeLabel": {
 					"type": "string",
 					"default": "",
-					"doc": "Short text after the badge count, such as \"te laat\". Empty: the count alone."
+					"doc": "The badge text in place of the count, such as \"2 te laat\". Shown only when badge is 0 or more. Empty: the count."
 				},
 				"current": {
 					"type": "string",
@@ -2593,7 +2593,7 @@ func (v LogV1) Encode() map[string]any {
 type MenuitemV1 struct {
 	// A count shown at the end. -1: none.
 	Badge int64 `json:"badge"`
-	// Short text after the badge count, such as "te laat". Empty: the count alone.
+	// The badge text in place of the count, such as "2 te laat". Shown only when badge is 0 or more. Empty: the count.
 	BadgeLabel string `json:"badgeLabel"`
 	// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
 	Current string `json:"current"`
