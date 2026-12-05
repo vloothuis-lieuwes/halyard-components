@@ -1,15 +1,15 @@
 {
   "name": "item page without a subject",
   "check": "item_shape",
-  "outline": "- ! header@1: Fix login\n",
+  "outline": "- ! halyard-components.header@1: Fix login\n",
   "page": {
     "halyard": "2.0",
     "path": "/item/T-1",
     "title": "T-1",
     "position": "p1",
-    "lens": "item@1",
+    "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "header@1", "label": "Fix login"}
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login"}
     ]
   }
 }

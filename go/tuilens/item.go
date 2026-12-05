@@ -6,7 +6,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -127,7 +126,7 @@ func (v *itemLens) downloads(items []item) []item {
 	first := true
 	for i := range v.page().Links {
 		l := &v.page().Links[i]
-		if !manifest.SameType(l.Kind, vocab.TypeDownloadV1) {
+		if !(l.Kind == vocab.TypeDownloadV1) {
 			continue
 		}
 		raw := v.p.Raw.Links[i]

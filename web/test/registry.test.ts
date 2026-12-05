@@ -17,8 +17,8 @@ describe("registry", () => {
     for (const n of [T.entry]) expect(r.draws("block", n)).toBe(true);
     expect(r.draws("markup", T.section)).toBe(true);
     expect(r.draws("link", T.related)).toBe(true);
-    expect(r.draws("lens", "gantt@1")).toBe(false);
-    expect(r.draws("block", "card@2")).toBe(false);
+    expect(r.draws("lens", "halyard-components.gantt@1")).toBe(false);
+    expect(r.draws("block", "halyard-components.card@2")).toBe(false);
   });
 
   it("builds caps from what it draws, without the baseline", () => {
@@ -32,21 +32,21 @@ describe("registry", () => {
 describe("unsupported types", () => {
   it("draws a block of an unknown type as a placeholder with its label", async () => {
     const page = fixturePage("board.json");
-    page.blocks[1] = { ...page.blocks[1]!, type: "widget@3" };
+    page.blocks[1] = { ...page.blocks[1]!, type: "halyard-components.widget@3" };
     const { app } = await mount(page);
     expect(app.querySelector(".hy-board")).not.toBeNull();
     const text = app.textContent ?? "";
     expect(text).toContain("Write docs");
-    expect(text).toContain("widget@3");
+    expect(text).toContain("halyard-components.widget@3");
   });
 
   it("marks markup and links of an unknown kind in the outline", async () => {
     const page = fixturePage("outline.json");
-    page.markup = [...(page.markup ?? []), { id: "m", kind: "swim@1", label: "Swim", at: page.blocks[0]!.id }];
-    page.links = [...(page.links ?? []), { id: "l9", kind: "blocks@1", label: "Blocks", from: page.blocks[0]!.id, to: page.blocks[1]!.id }];
+    page.markup = [...(page.markup ?? []), { id: "m", kind: "halyard-components.swim@1", label: "Swim", at: page.blocks[0]!.id }];
+    page.links = [...(page.links ?? []), { id: "l9", kind: "halyard-components.blocks@1", label: "Blocks", from: page.blocks[0]!.id, to: page.blocks[1]!.id }];
     const { app } = await mount(page);
-    expect(app.textContent).toContain("swim@1");
-    expect(app.textContent).toContain("blocks@1");
+    expect(app.textContent).toContain("halyard-components.swim@1");
+    expect(app.textContent).toContain("halyard-components.blocks@1");
   });
 
   it.each(["board.json", "timeline.json", "item.json", "table.json"])("%s: draws entry blocks in the lens", async (file) => {

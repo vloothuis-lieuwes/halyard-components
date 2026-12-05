@@ -10,30 +10,30 @@
     "blocks": [
       {
         "id": "a",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "Design"
       },
       {
         "id": "b",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "Build"
       },
       {
         "id": "f",
-        "type": "entry@1",
+        "type": "halyard.entry@1",
         "label": "spec.pdf"
       }
     ],
     "links": [
       {
         "id": "a>b",
-        "kind": "depends@1",
+        "kind": "halyard-components.depends@1",
         "from": "a",
         "to": "b"
       },
       {
         "id": "a>f",
-        "kind": "download@1",
+        "kind": "halyard-components.download@1",
         "from": "a",
         "to": "f",
         "props": {

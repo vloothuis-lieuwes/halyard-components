@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "T-2",
-        "type": "bar@1",
+        "type": "halyard-components.bar@1",
         "label": "Write docs",
         "props": {
           "color": "blue",

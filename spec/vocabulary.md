@@ -17,6 +17,10 @@ compares the two and fails on a change that breaks readers (core manifest
 spec, section 5). On a release, bundle the tree over it:
 `halyard bundle spec/manifest spec/manifest.released.json`.
 
+**Type names.** This document writes types by their short name, such as
+`card@1`. On the wire every type has its full name (core 2.1):
+`halyard-components.card@1`, and `halyard.entry@1` for the baseline.
+
 **Rule of the outline.** Anything a user must see goes in the label and in
 the props the outline draws (`text`, `fields`). Other props add drawing,
 never information. For example, a bar's dates are in its `span` prop *and*

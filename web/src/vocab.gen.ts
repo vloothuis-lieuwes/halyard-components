@@ -398,7 +398,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "fields": {
               "each": "/props/people",
@@ -480,7 +480,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "row@1",
+          "to": "halyard-components.row@1",
           "props": {
             "fieldColors": {
               "from": "/props/fieldColors"
@@ -501,7 +501,7 @@ export const manifest: Manifest = {
           "doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
         },
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "fields": {
               "from": "/props/fields"
@@ -561,7 +561,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "row@1",
+          "to": "halyard-components.row@1",
           "props": {
             "badges": {
               "from": "/props/badges"
@@ -585,7 +585,7 @@ export const manifest: Manifest = {
           "doc": "A plain row with the same key, tone, badges, fields and text. The category is left out."
         },
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "fields": {
               "from": "/props/fields"
@@ -630,7 +630,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "fields": {
               "from": "/props/fields"
@@ -660,7 +660,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "fields": {
               "each": "/props/hunks",
@@ -706,7 +706,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "fields": {
               "from": "/props/fields"
@@ -759,7 +759,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "row@1",
+          "to": "halyard-components.row@1",
           "props": {
             "badges": {
               "from": "/props/badges"
@@ -783,7 +783,7 @@ export const manifest: Manifest = {
           "doc": "A plain row with the same key, tone, badges, fields and text."
         },
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "fields": {
               "from": "/props/fields"
@@ -829,7 +829,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "fields": {
               "each": "/props/lines",
@@ -892,7 +892,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "doc": "The label. Go servers add a Count field when the badge is 0 or more."
         }
       ]
@@ -945,7 +945,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "text": {
               "template": "{/props/author}: {/props/text}"
@@ -988,7 +988,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "text": {
               "template": "{/props/value} {/props/unit}"
@@ -1041,7 +1041,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "fields": {
               "from": "/props/fields"
@@ -1070,7 +1070,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "fields": {
               "each": "/props/options",
@@ -1106,7 +1106,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "entry@1",
+          "to": "halyard.entry@1",
           "props": {
             "text": {
               "from": "/props/text"
@@ -1128,7 +1128,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "section@1",
+          "to": "halyard.section@1",
           "doc": "A section without a label: layout markup, so the children show in block order."
         }
       ]
@@ -1160,7 +1160,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "section@1",
+          "to": "halyard.section@1",
           "doc": "A section with the same label."
         }
       ]
@@ -1198,7 +1198,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "section@1",
+          "to": "halyard.section@1",
           "doc": "A section with the same label."
         }
       ]
@@ -1207,7 +1207,7 @@ export const manifest: Manifest = {
       "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
       "fallback": [
         {
-          "to": "section@1",
+          "to": "halyard.section@1",
           "doc": "A section with the same label."
         }
       ]
@@ -1216,7 +1216,7 @@ export const manifest: Manifest = {
       "doc": "Layout: a main area and an aside, side by side when the area is expanded or wide, stacked in block order below expanded. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
       "fallback": [
         {
-          "to": "section@1",
+          "to": "halyard.section@1",
           "doc": "A section without a label: layout markup, so the children show in block order."
         }
       ]
@@ -1231,7 +1231,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "section@1",
+          "to": "halyard.section@1",
           "doc": "A section without a label: layout markup, so the children show in block order."
         }
       ]
@@ -1252,7 +1252,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "section@1",
+          "to": "halyard.section@1",
           "doc": "A section with the same label."
         }
       ]
@@ -1280,7 +1280,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "section@1",
+          "to": "halyard.section@1",
           "doc": "A section with the same label."
         }
       ]
@@ -1291,7 +1291,7 @@ export const manifest: Manifest = {
       "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.",
       "fallback": [
         {
-          "to": "related@1",
+          "to": "halyard.related@1",
           "label": {
             "value": "depends"
           },
@@ -1315,7 +1315,7 @@ export const manifest: Manifest = {
       },
       "fallback": [
         {
-          "to": "related@1",
+          "to": "halyard.related@1",
           "label": {
             "value": "download"
           },
@@ -1349,11 +1349,11 @@ export const manifest: Manifest = {
         }
       },
       "blocks": [
-        "card@1"
+        "halyard-components.card@1"
       ],
       "markup": [
-        "lane@1",
-        "group@1"
+        "halyard-components.lane@1",
+        "halyard-components.group@1"
       ]
     },
     "calendar@1": {
@@ -1386,7 +1386,7 @@ export const manifest: Manifest = {
         }
       },
       "blocks": [
-        "bar@1"
+        "halyard-components.bar@1"
       ]
     },
     "dashboard@1": {
@@ -1409,41 +1409,41 @@ export const manifest: Manifest = {
         }
       },
       "blocks": [
-        "metric@1",
-        "chart@1",
-        "row@1"
+        "halyard-components.metric@1",
+        "halyard-components.chart@1",
+        "halyard-components.row@1"
       ],
       "markup": [
-        "tile@1"
+        "halyard-components.tile@1"
       ]
     },
     "item@1": {
       "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
       "blocks": [
-        "header@1",
-        "text@1",
-        "row@1",
-        "message@1",
-        "diff@1",
-        "avatars@1"
+        "halyard-components.header@1",
+        "halyard-components.text@1",
+        "halyard-components.row@1",
+        "halyard-components.message@1",
+        "halyard-components.diff@1",
+        "halyard-components.avatars@1"
       ],
       "markup": [
-        "part@1",
-        "tab@1"
+        "halyard-components.part@1",
+        "halyard-components.tab@1"
       ],
       "links": [
-        "download@1"
+        "halyard-components.download@1"
       ]
     },
     "menu@1": {
       "doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
       "blocks": [
-        "menuitem@1",
-        "switch@1",
-        "avatars@1"
+        "halyard-components.menuitem@1",
+        "halyard-components.switch@1",
+        "halyard-components.avatars@1"
       ],
       "markup": [
-        "part@1"
+        "halyard-components.part@1"
       ]
     },
     "table@1": {
@@ -1466,19 +1466,19 @@ export const manifest: Manifest = {
         }
       },
       "blocks": [
-        "row@1"
+        "halyard-components.row@1"
       ],
       "markup": [
-        "group@1"
+        "halyard-components.group@1"
       ]
     },
     "thread@1": {
       "doc": "Messages, oldest first, optionally in group@1 markup (for example per day).",
       "blocks": [
-        "message@1"
+        "halyard-components.message@1"
       ],
       "markup": [
-        "group@1"
+        "halyard-components.group@1"
       ]
     },
     "timeline@1": {
@@ -1496,13 +1496,13 @@ export const manifest: Manifest = {
         }
       },
       "blocks": [
-        "bar@1"
+        "halyard-components.bar@1"
       ],
       "markup": [
-        "group@1"
+        "halyard-components.group@1"
       ],
       "links": [
-        "depends@1"
+        "halyard-components.depends@1"
       ]
     }
   },
@@ -1585,10 +1585,10 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["avatars@1", "bar@1", "card@1", "chart@1", "diff@1", "flow@1", "header@1", "log@1", "menuitem@1", "message@1", "metric@1", "row@1", "switch@1", "text@1", "grid@1", "group@1", "lane@1", "part@1", "split@1", "stack@1", "tab@1", "tile@1", "depends@1", "download@1", "board@1", "calendar@1", "dashboard@1", "item@1", "menu@1", "table@1", "thread@1", "timeline@1", "shade@1", "span@1", "surface@1", "weight@1"] as const;
+export const names = ["halyard-components.avatars@1", "halyard-components.bar@1", "halyard-components.card@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.header@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.row@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.lane@1", "halyard-components.part@1", "halyard-components.split@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.tile@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
-export const decorations = ["shade@1", "span@1", "surface@1", "weight@1"] as const;
+export const decorations = ["halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1"] as const;
 
 /** Struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class. */
 export interface Axes {

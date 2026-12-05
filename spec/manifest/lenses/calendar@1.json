@@ -28,6 +28,6 @@
     }
   },
   "blocks": [
-    "bar@1"
+    "halyard-components.bar@1"
   ]
 }

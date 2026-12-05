@@ -3,7 +3,7 @@ import HalyardUI
 import SwiftUI
 
 /// Whether a markup entry is of kind name (canonical).
-func isKind(_ m: Markup?, _ name: String) -> Bool { m.map { TypeName.canonical($0.kind) == name } ?? false }
+func isKind(_ m: Markup?, _ name: String) -> Bool { m.map { $0.kind == name } ?? false }
 
 /// The open tab of sibling tab@1 nodes (section 11.5): the user's choice
 /// while that tab is on the page, else the first with `open`, else the first.
@@ -61,7 +61,7 @@ struct ItemLens: View {
             VStack(alignment: .leading, spacing: 18) {
                 Notices(problems: item.problems, warnings: item.warnings)
                 ItemNodes(item: item, nodes: item.root.children, depth: 0)
-                let files = (item.page.links ?? []).filter { TypeName.canonical($0.kind) == "download@1" }
+                let files = (item.page.links ?? []).filter { $0.kind == "halyard-components.download@1" }
                 if !files.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Files").font(.headline)
@@ -84,13 +84,13 @@ struct ItemNodes: View {
     @State private var chosen: ID?
 
     var body: some View {
-        let tabs = nodes.filter { isKind($0.markup, "tab@1") }
-        let firstTab = nodes.firstIndex { isKind($0.markup, "tab@1") }
+        let tabs = nodes.filter { isKind($0.markup, "halyard-components.tab@1") }
+        let firstTab = nodes.firstIndex { isKind($0.markup, "halyard-components.tab@1") }
         ForEach(Array(nodes.enumerated()), id: \.offset) { i, n in
             if let b = n.block {
                 ItemBlock(item: item, block: b)
             } else if let m = n.markup {
-                if isKind(m, "tab@1") {
+                if isKind(m, "halyard-components.tab@1") {
                     if i == firstTab {
                         VStack(alignment: .leading, spacing: 10) {
                             TabBar(tabs: tabs, chosen: $chosen, navigate: { tabNavigation(item, $0) })
@@ -133,8 +133,8 @@ struct ItemBlock: View {
 
     var body: some View {
         let actions = item.blockActions(block.id)
-        switch TypeName.canonical(block.type) {
-        case "header@1":
+        switch block.type {
+        case "halyard-components.header@1":
             VStack(alignment: .leading, spacing: 10) {
                 item.content(for: block)
                 if !actions.isEmpty {
@@ -150,7 +150,7 @@ struct ItemBlock: View {
                 }
             }
             .padding(.bottom, 4)
-        case "row@1", "entry@1":
+        case "halyard-components.row@1", "halyard.entry@1":
             item.view(for: block)
                 .padding(.vertical, 6)
                 .padding(.horizontal, 10)
@@ -170,7 +170,7 @@ struct Tabbed<P, Content: View>: View {
 
     var body: some View {
         let kids = item.root.children
-        if !kids.isEmpty, kids.allSatisfy({ isKind($0.markup, "tab@1") }) {
+        if !kids.isEmpty, kids.allSatisfy({ isKind($0.markup, "halyard-components.tab@1") }) {
             VStack(spacing: 0) {
                 TabBar(tabs: kids, chosen: $chosen, navigate: { tabNavigation(item, $0) }).padding(.horizontal)
                 if let open = openTab(kids, chosen: chosen) {

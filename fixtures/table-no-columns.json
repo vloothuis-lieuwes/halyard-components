@@ -1,15 +1,15 @@
 {
   "name": "table without columns",
   "check": "table_shape",
-  "outline": "- ! row@1: Fix login\n",
+  "outline": "- ! halyard-components.row@1: Fix login\n",
   "page": {
     "halyard": "2.0",
     "path": "/table",
     "title": "Tickets",
     "position": "p1",
-    "lens": "table@1",
+    "lens": "halyard-components.table@1",
     "blocks": [
-      {"id": "T-1", "type": "row@1", "label": "Fix login", "props": {"fields": [{"field": "status", "label": "Status", "value": "ready"}]}}
+      {"id": "T-1", "type": "halyard-components.row@1", "label": "Fix login", "props": {"fields": [{"field": "status", "label": "Status", "value": "ready"}]}}
     ]
   }
 }

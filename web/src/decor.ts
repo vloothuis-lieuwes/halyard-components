@@ -1,4 +1,4 @@
-import { canonical, decorFor, type Decorated, type Decoration } from "@sourcehaven/halyard";
+import { decorFor, type Decorated, type Decoration } from "@sourcehaven/halyard";
 import { CATALOG, decodeShadeV1, decodeSurfaceV1, T } from "./vocab";
 
 /** The decorations this client draws. */
@@ -10,7 +10,7 @@ export const DECORATIONS: readonly string[] = [T.surface, T.shade];
  * apply, and one with bad props. Nothing takes its place.
  */
 export function decorations(k: "block" | "markup", typ: string, decor: readonly Decoration[] | undefined): Decorated[] {
-  return decorFor(CATALOG, (n) => DECORATIONS.includes(canonical(n)), k, typ, decor);
+  return decorFor(CATALOG, (n) => DECORATIONS.includes(n), k, typ, decor);
 }
 
 /** Returns the CSS classes that draw decoration d. style.css holds them. */

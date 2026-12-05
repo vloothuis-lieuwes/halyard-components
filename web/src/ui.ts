@@ -1,4 +1,4 @@
-import { canonical, linkName, nameOf, validPath, type Action, type Block, type Decorated, type Link, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
+import { linkName, nameOf, validPath, type Action, type Block, type Decorated, type Link, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
 import { html, nothing, svg, type TemplateResult } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { decorClass } from "./decor";
@@ -326,14 +326,14 @@ export function downloadFailed(view: ViewContext, linkId: string): boolean {
 
 /**
  * Lists the page's links whose ends are both on the page; with subject,
- * only links that touch it. A `download@1` link is a download control
+ * only links that touch it. A `halyard-components.download@1` link is a download control
  * named after its `to` block: the client fetches `props.path` with the
  * user's credentials and saves it, never navigating (vocabulary 4). A
  * download with a bad path is left out.
  */
 export function linkList(view: ViewContext, subject = "", title = "Links"): TemplateResult {
   const idx = view.index;
-  const isDownload = (l: Link): boolean => canonical(l.kind) === T.download;
+  const isDownload = (l: Link): boolean => l.kind === T.download;
   const links = (view.page.links ?? []).filter((l) => {
     if (!idx.blocks.has(l.from) || !idx.blocks.has(l.to)) return false;
     if (isDownload(l) && !validPath(decodeDownloadV1(l.props).value.path)) return false;
@@ -368,7 +368,7 @@ export function linkList(view: ViewContext, subject = "", title = "Links"): Temp
     : nothing}`;
 }
 
-/** Downloads the file of a `download@1` link. */
+/** Downloads the file of a `halyard-components.download@1` link. */
 export async function download(view: ViewContext, l: Link): Promise<void> {
   const d = decodeDownloadV1(l.props).value;
   failedDownloads.delete(downloadKey(view, l.id));

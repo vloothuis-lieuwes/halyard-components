@@ -1,12 +1,12 @@
-import { canonical, type TreeNode } from "@sourcehaven/halyard";
+import { type TreeNode } from "@sourcehaven/halyard";
 import { T } from "./vocab";
 
-/** A run of tree nodes to draw: one node, or the tab bar of all `tab@1` siblings, drawn where the first tab is (vocabulary 11.5). */
+/** A run of tree nodes to draw: one node, or the tab bar of all `halyard-components.tab@1` siblings, drawn where the first tab is (vocabulary 11.5). */
 export type Segment = { kind: "node"; node: TreeNode } | { kind: "tabs"; tabs: TreeNode[] };
 
-/** Reports whether n is a `tab@1` markup node. */
+/** Reports whether n is a `halyard-components.tab@1` markup node. */
 export function isTab(n: TreeNode): boolean {
-  return !!n.markup && canonical(n.markup.kind) === T.tab;
+  return !!n.markup && n.markup.kind === T.tab;
 }
 
 /** Splits sibling nodes into segments, gathering every tab into one bar at the place of the first tab. */

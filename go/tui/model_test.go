@@ -132,7 +132,7 @@ func TestFrames(t *testing.T) {
 	if n := len(f.fetched); n != 2 || m.title("T-2") != "Write docs" {
 		t.Fatalf("reload: %d fetches, title %s", n, m.title("T-2"))
 	}
-	ghost := halyard.Block{ID: "nope", Type: "card@1"}
+	ghost := halyard.Block{ID: "nope", Type: "halyard-components.card@1"}
 	drain(m, func() tea.Msg {
 		return frameMsg{m.gen, &halyard.Frame{Position: "p10", Base: m.confirmed.Position, Patch: &halyard.Patch{Blocks: []halyard.Block{ghost}}}}
 	})
@@ -404,7 +404,7 @@ func TestCloseStopsStreams(t *testing.T) {
 }
 
 func TestSanitizeStripsControlCharacters(t *testing.T) {
-	p := &halyard.Page{Title: "a\x1b[2Jb\x07c\u009bd", Blocks: []halyard.Block{{ID: "x", Type: "entry@1", Label: "t\x1b]0;pwn\x07", Props: halyard.Props{"fields": []any{map[string]any{"label": "l\x1b", "value": "v\nw"}}}}}}
+	p := &halyard.Page{Title: "a\x1b[2Jb\x07c\u009bd", Blocks: []halyard.Block{{ID: "x", Type: "halyard.entry@1", Label: "t\x1b]0;pwn\x07", Props: halyard.Props{"fields": []any{map[string]any{"label": "l\x1b", "value": "v\nw"}}}}}}
 	sanitize(p)
 	if p.Title != "a[2Jbcd" || p.Blocks[0].Label != "t]0;pwn" {
 		t.Fatalf("not sanitized: %q %q", p.Title, p.Blocks[0].Label)
@@ -533,15 +533,15 @@ func TestPendingSubmitsStackInOrder(t *testing.T) {
 
 func TestCapsListTheRegistry(t *testing.T) {
 	c := Caps()
-	for _, name := range []string{"board@1", "card@1", "entry@1", "section@1", "depends@1"} {
+	for _, name := range []string{"halyard-components.board@1", "halyard-components.card@1", "halyard.entry@1", "halyard.section@1", "halyard-components.depends@1"} {
 		if !c.Has(name) {
 			t.Errorf("caps lack %s", name)
 		}
 	}
-	if !c.Has("surface@1") {
+	if !c.Has("halyard-components.surface@1") {
 		t.Error("caps lack surface@1")
 	}
-	if c.Has("shade@1") {
+	if c.Has("halyard-components.shade@1") {
 		t.Error("caps claim shade@1, which the TUI does not draw")
 	}
 }

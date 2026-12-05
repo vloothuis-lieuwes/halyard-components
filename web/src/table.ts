@@ -51,7 +51,7 @@ function linesOf(root: TreeNode): Line[] {
 }
 
 /**
- * The `table@1` lens: rows (row@1 or entry@1) under the page's `columns`
+ * The `halyard-components.table@1` lens: rows (row@1 or entry@1) under the page's `columns`
  * prop, with optional group headings. The title is a real link to the
  * row's first navigation action. With bulk actions on the page, rows have
  * checkboxes. When a drop action with a `before` input applies, rows have
@@ -277,7 +277,7 @@ function table(view: ViewContext, root: TreeNode, el: TableElement): TemplateRes
   </div>`;
 }
 
-/** Registers the `table@1` lens. */
+/** Registers the `halyard-components.table@1` lens. */
 export function registerTable(r: Renderers): void {
   r.lens(
     T.table,

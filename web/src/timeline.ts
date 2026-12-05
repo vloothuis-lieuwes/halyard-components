@@ -1,4 +1,4 @@
-import { nameOf, sameType, type Action, type Block, type Markup, type TreeNode } from "@sourcehaven/halyard";
+import { nameOf, type Action, type Block, type Markup, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, svg, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -35,7 +35,7 @@ function rowsOf(root: TreeNode): Row[] {
         out.push({ kind: "group", markup: c.markup, span: markupPeriod(c.markup), depth });
         walk(c, depth + 1);
       } else if (c.block) {
-        const span = sameType(c.block.type, T.bar) ? blockPeriod(c.block) : null;
+        const span = c.block.type === T.bar ? blockPeriod(c.block) : null;
         out.push(span ? { kind: "bar", block: c.block, span, depth } : { kind: "entry", block: c.block, depth });
       }
     }
@@ -170,7 +170,7 @@ export class HycTimeline extends LitElement {
     });
     const rowIndex = new Map(rows.flatMap((r, i) => (r.kind === "bar" ? [[r.block.id, i] as const] : [])));
     const arrows = (view.page.links ?? []).flatMap((l) => {
-      if (!sameType(l.kind, T.depends)) return [];
+      if (l.kind !== T.depends) return [];
       const fi = rowIndex.get(l.from);
       const ti = rowIndex.get(l.to);
       if (fi === undefined || ti === undefined) return [];
@@ -285,9 +285,9 @@ export class HycTimeline extends LitElement {
 if (!customElements.get("hyc-timeline")) customElements.define("hyc-timeline", HycTimeline);
 
 /**
- * Registers the `timeline@1` lens: bars on a time axis, group summary bars
- * and `depends@1` arrows. Bars with a drag action move and resize by day;
- * the drop submits `start` and `end`. An `entry@1` gets a row with its
+ * Registers the `halyard-components.timeline@1` lens: bars on a time axis, group summary bars
+ * and `halyard-components.depends@1` arrows. Bars with a drag action move and resize by day;
+ * the drop submits `start` and `end`. An `halyard.entry@1` gets a row with its
  * label and no bar.
  */
 export function registerTimeline(r: Renderers): void {

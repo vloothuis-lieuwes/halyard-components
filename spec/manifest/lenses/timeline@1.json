@@ -1,13 +1,13 @@
 {
   "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
   "blocks": [
-    "bar@1"
+    "halyard-components.bar@1"
   ],
   "markup": [
-    "group@1"
+    "halyard-components.group@1"
   ],
   "links": [
-    "depends@1"
+    "halyard-components.depends@1"
   ],
   "props": {
     "header": {

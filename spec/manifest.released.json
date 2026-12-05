@@ -112,27 +112,27 @@
   "lenses": {
     "board@1": {
       "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
-      "blocks": ["card@1"],
-      "markup": ["lane@1", "group@1"]
+      "blocks": ["halyard-components.card@1"],
+      "markup": ["halyard-components.lane@1", "halyard-components.group@1"]
     },
     "timeline@1": {
       "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
-      "blocks": ["bar@1"],
-      "markup": ["group@1"],
-      "links": ["depends@1"]
+      "blocks": ["halyard-components.bar@1"],
+      "markup": ["halyard-components.group@1"],
+      "links": ["halyard-components.depends@1"]
     },
     "item@1": {
       "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
-      "blocks": ["header@1", "text@1", "row@1"],
-      "markup": ["part@1"]
+      "blocks": ["halyard-components.header@1", "halyard-components.text@1", "halyard-components.row@1"],
+      "markup": ["halyard-components.part@1"]
     },
     "table@1": {
       "doc": "A table of rows, optionally in groups. Every block is a row@1 or an entry@1.",
       "props": {
         "columns": {"type": "list<column>", "default": [], "doc": "The columns. A table needs at least one."}
       },
-      "blocks": ["row@1"],
-      "markup": ["group@1"]
+      "blocks": ["halyard-components.row@1"],
+      "markup": ["halyard-components.group@1"]
     }
   },
   "decorations": {

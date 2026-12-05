@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "job",
-        "type": "log@1",
+        "type": "halyard-components.log@1",
         "label": "Build",
         "props": {
           "done": false,

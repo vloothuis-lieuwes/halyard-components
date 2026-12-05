@@ -22,7 +22,7 @@ function withBlock(type: string, props: Record<string, unknown>, id = "x"): Page
   return page;
 }
 
-describe("metric@1", () => {
+describe("halyard-components.metric@1", () => {
   it("draws value, unit, delta and tone as the server formatted them", async () => {
     const app = await show(fixturePage("dashboard.json"));
     const cycle = app.querySelector('[data-hy-block="m:cycle"]')!;
@@ -40,7 +40,7 @@ describe("metric@1", () => {
   });
 });
 
-describe("chart@1", () => {
+describe("halyard-components.chart@1", () => {
   it("draws stacked and line charts without computing across x", async () => {
     const app = await show(fixturePage("dashboard.json"));
     expect(app.querySelectorAll('[data-hy-block="c:status"] rect.hy-chart-bar')).toHaveLength(6);
@@ -65,7 +65,7 @@ describe("chart@1", () => {
   });
 
   it("draws a pie of the first series, leaving out slices of 0 or less", async () => {
-    const page = withBlock("chart@1", {
+    const page = withBlock("halyard-components.chart@1", {
       kind: "pie",
       series: [{ label: "S", tone: "neutral", points: [{ x: "a", y: 3 }, { x: "b", y: 0 }, { x: "c", y: 1 }] }],
     });
@@ -76,14 +76,14 @@ describe("chart@1", () => {
   });
 
   it("draws at most 32 series and 1000 points per series", async () => {
-    const many = withBlock("chart@1", {
+    const many = withBlock("halyard-components.chart@1", {
       kind: "bar",
       series: Array.from({ length: 40 }, (_, i) => ({ label: `s${i}`, tone: "neutral", points: [{ x: "a", y: i + 1 }] })),
     });
     const app = await show(many);
     expect(app.querySelectorAll('[data-hy-block="x"] rect.hy-chart-bar')).toHaveLength(32);
     document.body.innerHTML = "";
-    const long = withBlock("chart@1", {
+    const long = withBlock("halyard-components.chart@1", {
       kind: "line",
       series: [{ label: "s", tone: "neutral", points: Array.from({ length: 1200 }, (_, i) => ({ x: `x${i}`, y: i })) }],
     });
@@ -92,12 +92,12 @@ describe("chart@1", () => {
   });
 
   it("keeps the fields as text for screen readers", async () => {
-    const app = await show(withBlock("chart@1", { kind: "bar", series: [], fields: [{ label: "Total", value: "12" }] }));
+    const app = await show(withBlock("halyard-components.chart@1", { kind: "bar", series: [], fields: [{ label: "Total", value: "12" }] }));
     expect(text(app.querySelector('[data-hy-block="x"] dl.hy-visually-hidden'))).toBe("Total12");
   });
 });
 
-describe("diff@1", () => {
+describe("halyard-components.diff@1", () => {
   it("marks inserts and deletes without colour alone", async () => {
     const app = await show(fixturePage("history.json"));
     expect(app.querySelector("ins.hy-diff-ins")).not.toBeNull();
@@ -105,7 +105,7 @@ describe("diff@1", () => {
   });
 
   it("uses the first 2000 hunks and says it is incomplete", async () => {
-    const page = withBlock("diff@1", { hunks: Array.from({ length: 2500 }, (_, i) => ({ op: i % 2 ? "insert" : "equal", text: `h${i} ` })) }, "d");
+    const page = withBlock("halyard-components.diff@1", { hunks: Array.from({ length: 2500 }, (_, i) => ({ op: i % 2 ? "insert" : "equal", text: `h${i} ` })) }, "d");
     const app = await show(page);
     const d = app.querySelector('[data-hy-block="d"]')!;
     expect(text(d.querySelector(".hy-diff-body"))).toContain("h1999");
@@ -113,7 +113,7 @@ describe("diff@1", () => {
     expect(d.querySelector(".hy-diff-cut")).not.toBeNull();
   });
 
-  const md = (hunks: { op: string; text: string }[]) => show(withBlock("diff@1", { format: "markdown", hunks }, "d"));
+  const md = (hunks: { op: string; text: string }[]) => show(withBlock("halyard-components.diff@1", { format: "markdown", hunks }, "d"));
   const body = (app: Element) => app.querySelector('[data-hy-block="d"] .hy-diff-body')!;
 
   it("marks an inserted Markdown block and leaves the others plain", async () => {
@@ -163,7 +163,7 @@ describe("diff@1", () => {
   });
 
   it("draws a word diff for text", async () => {
-    const app = await show(withBlock("diff@1", { hunks: [{ op: "equal", text: "a b" }, { op: "insert", text: "c d" }, { op: "equal", text: " e" }] }, "d"));
+    const app = await show(withBlock("halyard-components.diff@1", { hunks: [{ op: "equal", text: "a b" }, { op: "insert", text: "c d" }, { op: "equal", text: " e" }] }, "d"));
     const b = body(app);
     expect(text(b.querySelector("ins"))).toBe("bc d");
     expect(text(b.querySelector("del"))).toBe("b");
@@ -191,26 +191,26 @@ describe("diff@1", () => {
     expect(body(app).querySelector("ins, del")).not.toBeNull();
     const big = Array.from({ length: 2000 }, (_, i) => ({ op: i % 2 ? "insert" : "delete", text: `${i}x${"y".repeat(60)} `.repeat(1) }));
     const t1 = performance.now();
-    await show(withBlock("diff@1", { hunks: big }, "d"));
+    await show(withBlock("halyard-components.diff@1", { hunks: big }, "d"));
     expect(performance.now() - t1).toBeLessThan(3000);
   });
 });
 
-describe("log@1", () => {
+describe("halyard-components.log@1", () => {
   it("shows dropped lines, the running mark and strips control characters", async () => {
     const app = await show(fixturePage("outline-jobs.json"));
     expect(text(app.querySelector(".hy-log-dropped"))).toMatch(/earlier lines not shown/);
     expect(app.querySelector(".hy-log-running")).not.toBeNull();
     expect(cleanLine("\u001b[31mred\u001b[0m\u0007 ok‮")).toBe("red ok");
     document.body.innerHTML = "";
-    const app2 = await show(withBlock("log@1", { done: true, lines: ["\u001b[31mred\u001b[0m\u0007 ok", "two"] }, "l"));
+    const app2 = await show(withBlock("halyard-components.log@1", { done: true, lines: ["\u001b[31mred\u001b[0m\u0007 ok", "two"] }, "l"));
     const pre = app2.querySelector('[data-hy-block="l"] pre.hy-log-body')!;
     expect(pre.textContent).toBe("red ok\ntwo\n");
     expect(text(app2.querySelector('[data-hy-block="l"] .hy-log-done'))).toBe("Finished");
   });
 
   it("draws the first 1000 lines", async () => {
-    const app = await show(withBlock("log@1", { lines: Array.from({ length: 1500 }, (_, i) => `line ${i}`) }, "l"));
+    const app = await show(withBlock("halyard-components.log@1", { lines: Array.from({ length: 1500 }, (_, i) => `line ${i}`) }, "l"));
     const t = app.querySelector('[data-hy-block="l"]')!.textContent!;
     expect(t).toContain("line 999\n");
     expect(t).not.toContain("line 1000");
@@ -219,7 +219,7 @@ describe("log@1", () => {
   it("follows the end only when the user was there", async () => {
     vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(500);
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
-    const app = await show(withBlock("log@1", { lines: ["a", "b"] }, "l"));
+    const app = await show(withBlock("halyard-components.log@1", { lines: ["a", "b"] }, "l"));
     const pre = app.querySelector<HTMLElement>('[data-hy-block="l"] .hy-log-body')!;
     expect(pre.scrollTop).toBe(500);
     pre.scrollTop = 0;
@@ -235,12 +235,12 @@ describe("log@1", () => {
   });
 });
 
-describe("flow@1", () => {
+describe("halyard-components.flow@1", () => {
   it("selects the block with a flow node's id", async () => {
     const page = fixturePage("outline-jobs.json");
-    const flow = page.blocks.find((b) => b.type === "flow@1")!;
+    const flow = page.blocks.find((b) => b.type === "halyard-components.flow@1")!;
     const nodeId = (flow.props as { nodes: { id: string }[] }).nodes[0]!.id;
-    page.blocks.push({ id: nodeId, type: "entry@1", label: "Node block" });
+    page.blocks.push({ id: nodeId, type: "halyard.entry@1", label: "Node block" });
     const app = await show(page);
     const node = app.querySelector(`[data-node="${nodeId}"]`)!;
     expect(node.classList).toContain("hy-flow-node--link");
@@ -273,10 +273,10 @@ describe("flow@1", () => {
   });
 });
 
-describe("avatars@1", () => {
+describe("halyard-components.avatars@1", () => {
   it("shows six people and a count of the rest, at most 50", async () => {
     const people = Array.from({ length: 60 }, (_, i) => ({ name: `Person ${i}` }));
-    const app = await show(withBlock("avatars@1", { people }, "a"));
+    const app = await show(withBlock("halyard-components.avatars@1", { people }, "a"));
     const av = [...app.querySelectorAll('[data-hy-block="a"] .hy-avatar')];
     expect(av).toHaveLength(7);
     expect(text(av[6])).toBe("+44");

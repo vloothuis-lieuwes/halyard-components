@@ -18,11 +18,11 @@
     }
   },
   "blocks": [
-    "metric@1",
-    "chart@1",
-    "row@1"
+    "halyard-components.metric@1",
+    "halyard-components.chart@1",
+    "halyard-components.row@1"
   ],
   "markup": [
-    "tile@1"
+    "halyard-components.tile@1"
   ]
 }

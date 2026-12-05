@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "lead",
-        "type": "metric@1",
+        "type": "halyard-components.metric@1",
         "label": "Lead time",
         "props": {
           "delta": "-0.6",

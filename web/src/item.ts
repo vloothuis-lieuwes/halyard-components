@@ -30,7 +30,7 @@ function itemNodes(r: Renderers, view: ViewContext, nodes: TreeNode[], depth: nu
   });
 }
 
-/** The `item@1` lens over one tree: a header (header@1 or entry@1), then sections of fields and text, then related items. */
+/** The `halyard-components.item@1` lens over one tree: a header (header@1 or entry@1), then sections of fields and text, then related items. */
 function item(r: Renderers, view: ViewContext, root: TreeNode): TemplateResult {
   const header = PageIndex.blocksIn(root)[0]!;
   const hp = blockProps(header);
@@ -68,7 +68,7 @@ function item(r: Renderers, view: ViewContext, root: TreeNode): TemplateResult {
   </div>`;
 }
 
-/** Registers the `item@1` lens. */
+/** Registers the `halyard-components.item@1` lens. */
 export function registerItem(r: Renderers): void {
   r.lens(
     T.item,

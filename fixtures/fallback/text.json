@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "d",
-        "type": "text@1",
+        "type": "halyard-components.text@1",
         "label": "Description",
         "props": {
           "markdown": "*Plain* words.",

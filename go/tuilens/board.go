@@ -6,7 +6,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -346,7 +345,7 @@ func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	var key, tone, text string
 	var badges []string
 	var fields string
-	if manifest.SameType(c.Type, vocab.TypeCardV1) {
+	if c.Type == vocab.TypeCardV1 {
 		p, _, _ := vocab.DecodeCardV1(c.Props)
 		key, tone, badges, text = p.Key, p.Tone, p.Badges, p.Text
 		fields = fieldsLine(p.Fields, false, p.FieldColors...)

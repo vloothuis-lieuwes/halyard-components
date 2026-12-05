@@ -10,7 +10,7 @@
     "blocks": [
       {
         "id": "df",
-        "type": "diff@1",
+        "type": "halyard-components.diff@1",
         "label": "Title",
         "props": {
           "hunks": [

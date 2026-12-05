@@ -124,7 +124,7 @@ import Testing
     let f = try #require(fixtures().first { $0.file == "item-tabs.json" })
     let root = try tree(f.page)
     func tabs(_ n: TreeNode) -> [TreeNode] {
-        let here = n.children.filter { isKind($0.markup, "tab@1") }
+        let here = n.children.filter { isKind($0.markup, "halyard-components.tab@1") }
         return here.isEmpty ? n.children.flatMap(tabs) : here
     }
     let list = tabs(root)

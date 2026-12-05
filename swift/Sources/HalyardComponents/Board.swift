@@ -12,7 +12,7 @@ struct BoardLens: View {
     @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
-        let groups = item.root.children.filter { $0.markup.map { TypeName.canonical($0.kind) == "group@1" } ?? false }
+        let groups = item.root.children.filter { $0.markup.map { $0.kind == "halyard-components.group@1" } ?? false }
         Group {
             if !groups.isEmpty {
                 ScrollView(.vertical) {
@@ -45,7 +45,7 @@ struct BoardLens: View {
     }
 
     private func lanes(_ node: TreeNode) -> [TreeNode] {
-        node.children.filter { $0.markup.map { TypeName.canonical($0.kind) == "lane@1" } ?? false }
+        node.children.filter { $0.markup.map { $0.kind == "halyard-components.lane@1" } ?? false }
     }
 
     private func binding(_ lane: TreeNode) -> Binding<Bool> {

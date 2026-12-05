@@ -41,7 +41,7 @@
   },
   "fallback": [
     {
-      "to": "entry@1",
+      "to": "halyard.entry@1",
       "props": {},
       "doc": "The label. Go servers add a Count field when the badge is 0 or more."
     }

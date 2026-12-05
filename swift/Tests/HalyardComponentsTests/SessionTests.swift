@@ -43,7 +43,7 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
 @MainActor @Test func aCardDropOnALaneSubmitsTheMove() async throws {
     let (item, client) = try await lensItem("board.json", Components.BoardV1.self)
     let card = try #require(item.page.blocks.first)
-    let lanes = (item.page.markup ?? []).filter { TypeName.canonical($0.kind) == "lane@1" }
+    let lanes = (item.page.markup ?? []).filter { $0.kind == "halyard-components.lane@1" }
     let target = try #require(lanes.first { item.canDrop(card.id, on: $0.id) && $0.start != card.id })
     #expect(item.drop(card.id, on: target.id, before: ""))
     try await settle(client, count: 1)
@@ -88,7 +88,7 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
 
 @MainActor @Test func aClosedTabWithoutNavigationOnlyOpens() async throws {
     let (item, client) = try await lensItem("item-tabs.json", Components.ItemV1.self)
-    let tab = try #require(item.page.markup?.first { TypeName.canonical($0.kind) == "tab@1" })
+    let tab = try #require(item.page.markup?.first { $0.kind == "halyard-components.tab@1" })
     let navigates = item.markupActions(tab.id).contains { $0.submit != true && !($0.to ?? "").isEmpty }
     #expect(tabNavigation(item, tab.id) == navigates)
     #expect(await client.submits.isEmpty)

@@ -39,7 +39,7 @@ function click(el: Element, init: MouseEventInit = {}): MouseEvent {
 
 const text = (el: Element | null | undefined): string => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
 
-describe("menu@1", () => {
+describe("halyard-components.menu@1", () => {
   it("draws the lens with every outline title and claims the page actions", async () => {
     const { app } = await mount(fixturePage("menu.json"), server(), opts());
     expect(app.querySelector(".hy-lens--menu nav.hy-menu-lens")).not.toBeNull();
@@ -201,7 +201,7 @@ describe("menu@1", () => {
 
   it("draws external entries as browser links and indents by level", async () => {
     const page = fixturePage("menu.json");
-    const items = page.blocks.filter((b) => b.type === "menuitem@1");
+    const items = page.blocks.filter((b) => b.type === "halyard-components.menuitem@1");
     items[0]!.props = { ...(items[0]!.props as object), href: "https://docs.other.example/x", level: 0 };
     items[1]!.props = { ...(items[1]!.props as object), href: "/help?x=1#top", level: 2 };
     items[2]!.props = { ...(items[2]!.props as object), href: "javascript:alert(1)", level: 9 };

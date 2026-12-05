@@ -9,7 +9,7 @@ afterEach(() => {
 
 const setup: MountOptions = { setup: (app) => registerDashboard(app.renderers) };
 
-describe("dashboard@1", () => {
+describe("halyard-components.dashboard@1", () => {
   it("fills tiles row by row and spans widths", async () => {
     const { app } = await mount(fixturePage("dashboard.json"), undefined, setup);
     const grid = app.querySelector(".hy-lens--dashboard .hy-dashboard") as HTMLElement;
@@ -23,7 +23,7 @@ describe("dashboard@1", () => {
 
   it("wraps a tile in its decoration", async () => {
     const { app } = await mount(fixturePage("dashboard.json"), undefined, setup);
-    const box = app.querySelector('.hy-decor-box[data-hy-decor="surface@1"]')!;
+    const box = app.querySelector('.hy-decor-box[data-hy-decor="halyard-components.surface@1"]')!;
     expect(box.classList).toContain("hy-surface--card");
     expect(box.querySelector('[data-hy-markup="t:overdue"]')).not.toBeNull();
   });

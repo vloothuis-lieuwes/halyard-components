@@ -1,22 +1,4 @@
-import {
-  baseline,
-  Catalog,
-  canonical,
-  parseTypeName,
-  clone,
-  sameType,
-  tree,
-  flatten,
-  InvalidPage,
-  type Action,
-  type Block,
-  type Field,
-  type Markup,
-  type OptimisticKinds,
-  type Page,
-  type Submit,
-  type TreeNode,
-} from "@sourcehaven/halyard";
+import { baseline, Catalog, parseTypeName, clone, tree, flatten, InvalidPage, type Action, type Block, type Field, type Markup, type OptimisticKinds, type Page, type Submit, type TreeNode } from "@sourcehaven/halyard";
 import {
   decodeBarV1,
   decodeCalendarV1,
@@ -41,7 +23,7 @@ import {
 
 export * from "./vocab.gen";
 
-/** Returns the name part of a type name, for CSS classes: `card` for `card@1`. */
+/** Returns the name part of a type name, for CSS classes: `card` for `halyard-components.card@1`. */
 export function typeClass(name: string): string {
   return parseTypeName(name)?.name ?? "unknown";
 }
@@ -54,45 +36,45 @@ export const CATALOG = new Catalog([manifest]);
 
 /** Type names of this vocabulary and the baseline. */
 export const T = {
-  board: "board@1",
-  timeline: "timeline@1",
-  item: "item@1",
-  table: "table@1",
-  menu: "menu@1",
-  calendar: "calendar@1",
-  dashboard: "dashboard@1",
-  thread: "thread@1",
-  card: "card@1",
-  bar: "bar@1",
-  row: "row@1",
-  header: "header@1",
-  text: "text@1",
-  menuitem: "menuitem@1",
-  switch: "switch@1",
-  metric: "metric@1",
-  chart: "chart@1",
-  message: "message@1",
-  diff: "diff@1",
-  log: "log@1",
-  flow: "flow@1",
-  avatars: "avatars@1",
-  lane: "lane@1",
-  group: "group@1",
-  part: "part@1",
-  tab: "tab@1",
-  tile: "tile@1",
-  stack: "stack@1",
-  grid: "grid@1",
-  split: "split@1",
-  surface: "surface@1",
-  shade: "shade@1",
-  span: "span@1",
-  weight: "weight@1",
-  depends: "depends@1",
-  download: "download@1",
-  entry: "entry@1",
-  section: "section@1",
-  related: "related@1",
+  board: "halyard-components.board@1",
+  timeline: "halyard-components.timeline@1",
+  item: "halyard-components.item@1",
+  table: "halyard-components.table@1",
+  menu: "halyard-components.menu@1",
+  calendar: "halyard-components.calendar@1",
+  dashboard: "halyard-components.dashboard@1",
+  thread: "halyard-components.thread@1",
+  card: "halyard-components.card@1",
+  bar: "halyard-components.bar@1",
+  row: "halyard-components.row@1",
+  header: "halyard-components.header@1",
+  text: "halyard-components.text@1",
+  menuitem: "halyard-components.menuitem@1",
+  switch: "halyard-components.switch@1",
+  metric: "halyard-components.metric@1",
+  chart: "halyard-components.chart@1",
+  message: "halyard-components.message@1",
+  diff: "halyard-components.diff@1",
+  log: "halyard-components.log@1",
+  flow: "halyard-components.flow@1",
+  avatars: "halyard-components.avatars@1",
+  lane: "halyard-components.lane@1",
+  group: "halyard-components.group@1",
+  part: "halyard-components.part@1",
+  tab: "halyard-components.tab@1",
+  tile: "halyard-components.tile@1",
+  stack: "halyard-components.stack@1",
+  grid: "halyard-components.grid@1",
+  split: "halyard-components.split@1",
+  surface: "halyard-components.surface@1",
+  shade: "halyard-components.shade@1",
+  span: "halyard-components.span@1",
+  weight: "halyard-components.weight@1",
+  depends: "halyard-components.depends@1",
+  download: "halyard-components.download@1",
+  entry: "halyard.entry@1",
+  section: "halyard.section@1",
+  related: "halyard.related@1",
 } as const satisfies Record<string, (typeof names)[number] | (typeof baseline.names)[number]>;
 
 /** The lenses this vocabulary defines. */
@@ -135,7 +117,7 @@ export interface BlockProps {
   category: Category | null;
   /** Field key to its named palette colour (`fieldColors`); a coloured field draws as a tag. */
   colors: Record<string, FieldColorName>;
-  /** `bar@1` `color`: a palette colour for the whole bar, or null when the server sent none. */
+  /** `halyard-components.bar@1` `color`: a palette colour for the whole bar, or null when the server sent none. */
   color: FieldColorName | null;
 }
 
@@ -164,7 +146,7 @@ function colorMap(list: readonly Fieldcolor[] | undefined): Record<string, Field
 /** Decodes the props of b against its type. */
 export function blockProps(b: Block): BlockProps {
   const out: BlockProps = {
-    type: canonical(b.type),
+    type: b.type,
     known: false,
     key: "",
     tone: "neutral",
@@ -224,7 +206,7 @@ export interface MarkupProps {
 
 /** Decodes the props of m against its kind. */
 export function markupProps(m: Markup): MarkupProps {
-  const out: MarkupProps = { type: canonical(m.kind), known: false, tone: "neutral", count: -1, span: null, summary: "", collapsed: false };
+  const out: MarkupProps = { type: m.kind, known: false, tone: "neutral", count: -1, span: null, summary: "", collapsed: false };
   switch (out.type) {
     case T.section:
       return { ...out, known: baseline.decodeSectionV1(m.props).ok };
@@ -343,7 +325,7 @@ export function knownLens(name: string | undefined): boolean {
   return !!name && CATALOG.kind(name) === "lens";
 }
 
-const isKind = (n: TreeNode, kind: string): boolean => !!n.markup && sameType(n.markup.kind, kind);
+const isKind = (n: TreeNode, kind: string): boolean => !!n.markup && n.markup.kind === kind;
 const laneOK = (n: TreeNode): boolean => n.children.every((c) => !c.markup);
 
 function checkBoard(root: TreeNode): ShapeCode | null {
@@ -360,21 +342,21 @@ function checkBoard(root: TreeNode): ShapeCode | null {
 }
 
 function checkTimeline(page: Page): ShapeCode | null {
-  const ok = page.blocks.every((b) => sameType(b.type, T.entry) || (sameType(b.type, T.bar) && blockPeriod(b)));
+  const ok = page.blocks.every((b) => b.type === T.entry || (b.type === T.bar && blockPeriod(b)));
   return ok ? null : "timeline_shape";
 }
 
 function checkItem(page: Page): ShapeCode | null {
   const t = page.blocks[0]?.type ?? "";
-  return page.subject && (sameType(t, T.header) || sameType(t, T.entry)) ? null : "item_shape";
+  return page.subject && (t === T.header || t === T.entry) ? null : "item_shape";
 }
 
 function checkTable(page: Page): ShapeCode | null {
-  const ok = columns(page) && page.blocks.every((b) => sameType(b.type, T.row) || sameType(b.type, T.entry));
+  const ok = columns(page) && page.blocks.every((b) => b.type === T.row || b.type === T.entry);
   return ok ? null : "table_shape";
 }
 
-const isBlock = (n: TreeNode, ...types: string[]): boolean => !!n.block && types.some((t) => sameType(n.block!.type, t));
+const isBlock = (n: TreeNode, ...types: string[]): boolean => !!n.block && types.some((t) => n.block!.type === t);
 const holds = (n: TreeNode, ...types: string[]): boolean => n.children.every((c) => isBlock(c, ...types));
 
 function checkMenu(root: TreeNode): ShapeCode | null {
@@ -424,7 +406,7 @@ export function checkLens(page: Page): string {
     if (e instanceof InvalidPage) return e.code;
     throw e;
   }
-  const lens = canonical(page.lens ?? "");
+  const lens = page.lens ?? "";
   const tabs = root.children.length > 0 && root.children.every((c) => isKind(c, T.tab));
   if (tabs && LENSES.has(lens)) {
     // Section 1, tabbed pages: each open or closed tab is checked as a whole page.
@@ -450,7 +432,7 @@ function checkShape(page: Page, root: TreeNode): string {
     [T.dashboard]: () => checkDashboard(root),
     [T.thread]: () => checkThread(root),
   };
-  return problems[canonical(page.lens ?? "")]?.() ?? CHECK_OK;
+  return problems[page.lens ?? ""]?.() ?? CHECK_OK;
 }
 
 /** The lens a client draws ("" for the outline) and, when it fell back, the shape problem. */
@@ -465,7 +447,7 @@ export interface EffectiveLens {
  * {@link checkLens}. Otherwise "" for the outline.
  */
 export function effectiveLens(page: Page, renders: (name: string) => boolean = () => true): EffectiveLens {
-  const lens = canonical(page.lens ?? "");
+  const lens = page.lens ?? "";
   if (!page.lens || !knownLens(lens) || !renders(lens)) return { lens: "", problem: "" };
   const code = checkLens(page);
   return code === CHECK_OK ? { lens, problem: "" } : { lens: "", problem: code };
