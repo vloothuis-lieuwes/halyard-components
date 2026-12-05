@@ -79,7 +79,7 @@
 .hy-progress { position: absolute; top: 0; left: 0; right: 0; height: 2px; z-index: 500; background: var(--rl-color-accent); transform-origin: left; animation: hy-progress 1.4s ease-in-out infinite; }
 @keyframes hy-progress { 0% { transform: scaleX(.05); opacity: 1; } 60% { transform: scaleX(.8); } 100% { transform: scaleX(1); opacity: .2; } }
 
-.hy-sidebar { width: var(--rl-sidebar-width); flex: none; display: flex; flex-direction: column; height: 100%; background: var(--rl-color-sidebar-bg); border-right: 1px solid var(--rl-color-border); }
+.hy-sidebar { width: var(--hy-sidebar, var(--rl-sidebar-width)); flex: none; display: flex; flex-direction: column; height: 100%; background: var(--rl-color-sidebar-bg); border-right: 1px solid var(--rl-color-border); }
 .hy-sidebar .hy-page { min-height: 0; }
 .hy-stream { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-subtle); padding: 2px var(--rl-space-2); min-height: 16px; }
 .hy-stream[data-state="live"] { display: none; }
@@ -571,6 +571,7 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
   .hy-app { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
   .hy-sidebar { width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--rl-color-border); }
   .hy-main-area { overflow: visible; }
+  .hy-sidebar-resize { display: none; }
 }
 
 /* Card menu in the top right corner, so it does not push the fields down. */

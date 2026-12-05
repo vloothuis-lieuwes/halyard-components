@@ -19,6 +19,10 @@ halyard-app .hy-nav-group ul { list-style: none; margin: 0; padding: 0; display:
 halyard-app .hy-nav-heading { margin: var(--rl-space-3) 0 var(--rl-space-1); padding: 0 var(--rl-space-2); font-size: var(--rl-font-size-sm); color: var(--rl-color-text-subtle); }
 halyard-app .hy-nav-item[aria-current="page"] { background: var(--rl-color-sidebar-active); }
 halyard-app .hy-side { flex: 1 0 auto; display: flex; flex-direction: column; }
+/* The drag handle on the sidebar's edge (role=separator; arrow keys resize, double-click resets). */
+halyard-app .hy-sidebar-resize { flex: none; width: 7px; margin: 0 -4px 0 -3px; position: relative; z-index: 2; cursor: col-resize; touch-action: none; }
+halyard-app .hy-sidebar-resize:hover, halyard-app .hy-sidebar-resize:focus-visible, halyard-app .hy-resizing .hy-sidebar-resize { background: var(--rl-color-accent); outline: none; }
+halyard-app.hy-resizing { cursor: col-resize; user-select: none; }
 halyard-app .hy-sidebar-footer { margin-top: auto; padding: var(--rl-space-2) var(--rl-space-3) var(--rl-space-3); border-top: 1px solid var(--rl-color-border); }
 
 /* ---- Main column and page header ---- */
