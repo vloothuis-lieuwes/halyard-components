@@ -1,9 +1,5 @@
 import type { Input } from "@sourcehaven/halyard";
 
-
-
-
-
 /** The initial value of an input, as a form starts with it. */
 export function initialValue(i: Input): unknown {
   if (i.type === "boolean") return i.value === true || i.value === "true";
@@ -22,4 +18,18 @@ export function upperHalf(e: DragEvent, el: HTMLElement): boolean {
 /** Reports whether an action has a `before` input: a drop that orders by hand. */
 export function ordered(a: { form?: Input[] }): boolean {
   return (a.form ?? []).some((i) => i.name === "before");
+}
+
+/**
+ * Starts a drag of item id with el as the drag preview, so the user sees the
+ * whole card or row move, whatever part of it (handle, title link) the drag
+ * began on. The pointer keeps its place on the preview.
+ */
+export function startDrag(e: DragEvent, id: string, el: Element): void {
+  const dt = e.dataTransfer;
+  if (!dt) return;
+  dt.setData("text/plain", id);
+  dt.effectAllowed = "move";
+  const r = el.getBoundingClientRect();
+  dt.setDragImage?.(el, Math.max(0, e.clientX - r.left), Math.max(0, e.clientY - r.top));
 }

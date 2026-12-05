@@ -165,3 +165,34 @@ describe("board@1", () => {
     expect(server.submits[0]).toMatchObject({ action: "close", subjects: ["T-1"] });
   });
 });
+
+describe("card drag", () => {
+  /** A dragstart with a recording DataTransfer. */
+  function dragFrom(el: Element): { image: Element | null; data: string } {
+    const rec = { image: null as Element | null, data: "" };
+    const dt = {
+      effectAllowed: "",
+      setData: (_t: string, v: string) => void (rec.data = v),
+      setDragImage: (img: Element) => void (rec.image = img),
+    };
+    el.dispatchEvent(Object.assign(new Event("dragstart", { bubbles: true, cancelable: true }), { dataTransfer: dt, clientX: 0, clientY: 0 }));
+    return rec;
+  }
+
+  it("gives every movable card a handle, and none to a fixed one", async () => {
+    const { app } = await show(fixturePage("board.json"));
+    for (const slot of app.querySelectorAll(".hy-card-slot")) {
+      const movable = slot.getAttribute("draggable") === "true";
+      expect(!!slot.querySelector(":scope > .hy-card-grip")).toBe(movable);
+    }
+  });
+
+  it("shows the whole card as the drag preview, also when the drag starts on its title link", async () => {
+    const { app } = await show(fixturePage("board.json"));
+    const slot = lane(app, "lane:ready").querySelector(".hy-card-slot")!;
+    const inner = slot.querySelector("a") ?? slot.querySelector("[data-hy-block]")!;
+    const rec = dragFrom(inner);
+    expect(rec.image).toBe(slot);
+    expect(rec.data).toBe("T-1");
+  });
+});

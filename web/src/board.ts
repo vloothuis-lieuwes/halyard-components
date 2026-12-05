@@ -5,9 +5,9 @@ import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
 import { decorations } from "./decor";
 import { defineOnce, drawBlock, StateElement } from "./draw";
-import { ordered, upperHalf } from "./lensparts";
+import { ordered, startDrag, upperHalf } from "./lensparts";
 import { tabbedBody } from "./tabs-view";
-import { decorBox, lensFrame, markupHead } from "./ui";
+import { decorBox, icon, lensFrame, markupHead } from "./ui";
 import { gestureOf, PageIndex, viewOf, type ViewContext } from "./view";
 import { CHECK_OK, checkLens, decodeBoardV1, markupProps, T } from "./vocab";
 
@@ -90,10 +90,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
   const start = (e: DragEvent, id: string): void => {
     el.dragId = id;
     view.select(id);
-    if (e.dataTransfer) {
-      e.dataTransfer.setData("text/plain", id);
-      e.dataTransfer.effectAllowed = "move";
-    }
+    startDrag(e, id, e.currentTarget as HTMLElement);
     el.requestUpdate();
   };
   const enter = (e: DragEvent, lane: string): void => {
@@ -188,8 +185,10 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
             el.over && el.over === id && el.dropBefore === b.id && el.dragId !== b.id ? "hy-drop-before" : "",
             chosen ? "hy-chosen" : "",
           ];
-          return html`<div class=${slot.filter(Boolean).join(" ")} draggable=${draggable(b.id) ? "true" : "false"}
+          const movable = draggable(b.id);
+          return html`<div class=${slot.filter(Boolean).join(" ")} draggable=${movable ? "true" : "false"}
             @dragstart=${(e: DragEvent) => start(e, b.id)} @dragover=${(e: DragEvent) => overCard(e, l, b.id)} @dragend=${() => el.endDrag()}>
+            ${movable ? html`<span class="hy-drag-handle hy-card-grip" aria-hidden="true">${icon("grip-vertical", 14)}</span>` : nothing}
             ${selecting
               ? html`<label class="hy-choose"><input type="checkbox" .checked=${chosen} aria-label=${`Select ${nameOf(b)}`}
                   @change=${(e: Event) => view.choose(b.id, (e.target as HTMLInputElement).checked)} /></label>`
