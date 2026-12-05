@@ -39,6 +39,29 @@ describe("halyard-components.calendar@1", () => {
     expect(server2.fetched).toContain("/s/eng/calendar?view=month&anchor=2027-01-01");
   });
 
+  it("draws a multichoice query form as source chips, toggled in place", async () => {
+    const page = fixturePage("calendar.json");
+    page.actions = [
+      ...(page.actions ?? []),
+      {
+        id: "sources",
+        kind: "open",
+        label: "Sources",
+        scope: { level: "page" },
+        to: "/s/eng/calendar",
+        form: [{ name: "hide", label: "Hide sources", type: "multichoice", value: ["b"], choices: [{ value: "a", label: "Audit" }, { value: "b", label: "Cert" }] }],
+      },
+    ];
+    const { app, server } = await mount(page, undefined, setup);
+    expect(app.querySelector(".hy-filters")).toBeNull();
+    const chips = [...app.querySelectorAll<HTMLButtonElement>(".hy-cal-source")];
+    expect(chips.map((c) => [c.textContent!.trim(), c.getAttribute("aria-pressed")])).toEqual([["Audit", "true"], ["Cert", "false"]]);
+    expect(chips[0]!.className).toMatch(/hy-color--/);
+    chips[0]!.click();
+    await settle(app);
+    expect(server.fetched.at(-1)).toBe("/s/eng/calendar?hide=a&hide=b");
+  });
+
   it("reschedules by dragging an event to another day", async () => {
     const { app, server } = await mount(fixturePage("calendar.json"), undefined, setup);
     const ev = app.querySelector('[data-day="2026-12-10"] [data-hy-block="REL-4"]')!;

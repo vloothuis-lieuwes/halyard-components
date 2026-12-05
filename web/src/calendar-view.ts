@@ -2,13 +2,15 @@ import { nameOf, type Action, type Block } from "@sourcehaven/halyard";
 import { plainClick, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
+import { live } from "lit/directives/live.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { addDays, anchorOf, covers, dayOf, daysBetween, parseDay, periodLabel, shiftIso, stepAnchor, timeLabel, toEvent, viewDays, type CalEvent, type Day } from "./calendar";
-import { claimedActions, isPeriodForm, isSamePageNav } from "./claims";
+import { claimedActions, isPeriodForm, isSamePageNav, isSourceForm } from "./claims";
 import { colorClass } from "./format";
+import { initialValue } from "./lensparts";
 import { fieldValue, icon, lensFrame } from "./ui";
 import { firstNavigation, gestureOf, viewOf, type ViewContext } from "./view";
-import { actionDrag, blockProps, CHECK_OK, checkLens, decodeCalendarV1, T } from "./vocab";
+import { actionDrag, blockProps, CHECK_OK, checkLens, decodeCalendarV1, FIELD_COLORS, T } from "./vocab";
 
 /** Height in pixels of one hour in week and day view. */
 const HOUR = 44;
@@ -58,10 +60,18 @@ export class HycCalendar extends LitElement {
   expanded = new Set<Day>();
   dragging: { id: string; grab: Day; offsetMin: number } | null = null;
   over = "";
+  /** The search text being typed, before the debounce opens it. */
+  typing: string | null = null;
+  private searchTimer: ReturnType<typeof setTimeout> | undefined;
   private scroller: HTMLElement | null = null;
 
   protected override createRenderRoot(): HTMLElement {
     return this;
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    clearTimeout(this.searchTimer);
   }
 
   /** In week and day view, scroll the hours to the morning once per grid. */
@@ -139,6 +149,8 @@ export class HycCalendar extends LitElement {
     const prev = navs.find((a) => anchorOf(a.to!) && anchorOf(a.to!) < anchor) ?? null;
     const next = navs.find((a) => anchorOf(a.to!) > anchor) ?? null;
     const views = period?.form?.find((i) => i.name === "view")?.choices ?? [];
+    const searchInput = period?.form?.find((i) => i.type === "text") ?? null;
+    const sources = actions.find(isSourceForm) ?? null;
     const items = itemsOf(view.page.blocks);
     const selected = view.selected;
 
@@ -147,6 +159,37 @@ export class HycCalendar extends LitElement {
       if (!period) return;
       const q = view.resolver.query(period, "", undefined, { view: viewName, anchor: a });
       if (q.ok) view.open(q.path, "replace");
+    };
+    const search = (e: Event): void => {
+      this.typing = (e.target as HTMLInputElement).value;
+      clearTimeout(this.searchTimer);
+      this.searchTimer = setTimeout(() => {
+        const text = this.typing ?? "";
+        this.typing = null;
+        if (!period || !searchInput) return;
+        const q = view.resolver.query(period, "", undefined, { [searchInput.name]: text });
+        if (q.ok) view.open(q.path, "replace");
+      }, 300);
+    };
+    // Source toggles: one chip per choice. An input named "hide" lists the hidden sources, so a chip is on when its source is not in it.
+    const sourceChips = (): TemplateResult | typeof nothing => {
+      const input = sources?.form?.[0];
+      if (!sources || !input) return nothing;
+      const hides = input.name === "hide";
+      const set = new Set(initialValue(input) as string[]);
+      const palette = FIELD_COLORS.filter((c) => c !== "gray");
+      const toggle = (v: string): void => {
+        const next = (input.choices ?? []).map((c) => c.value).filter((x) => (x === v ? !set.has(x) : set.has(x)));
+        const q = view.resolver.query(sources, "", undefined, { [input.name]: next });
+        if (q.ok) view.open(q.path, "replace");
+      };
+      return html`<div class="hy-cal-sources" role="group" aria-label=${sources.label}>
+        ${(input.choices ?? []).map((c, i) => {
+          const on = hides ? !set.has(c.value) : set.has(c.value);
+          return html`<button type="button" class="hy-cal-source ${colorClass(palette[i % palette.length])}" aria-pressed=${on ? "true" : "false"}
+            @click=${() => toggle(c.value)}><span class="hy-cal-source-dot" aria-hidden="true"></span>${c.label}</button>`;
+        })}
+      </div>`;
     };
     const step = (dir: number): void => {
       const a = dir < 0 ? prev : next;
@@ -269,7 +312,12 @@ export class HycCalendar extends LitElement {
               )}
             </div>`
           : nothing}
+        ${searchInput
+          ? html`<label class="hyc-search">${icon("search", 14)}<input type="search" .value=${live(this.typing ?? String(initialValue(searchInput)))}
+              placeholder=${searchInput.label} aria-label=${searchInput.label} @input=${search} /></label>`
+          : nothing}
       </div>
+      ${sourceChips()}
       ${mode === "month" ? month() : week()}
     </div>`;
   }
@@ -298,7 +346,10 @@ if (!customElements.get("hyc-calendar")) customElements.define("hyc-calendar", H
  * grid of the page's bars. The period controls are the server's page
  * actions: the query form with `view` and `anchor` drives Today and the
  * view switch, and the navigation actions to this page with another
- * anchor are Previous and Next. A bar with a `drag` action moves by
+ * anchor are Previous and Next. A text input of the period form is the
+ * search box. A query form with one multichoice input is the sources,
+ * drawn as coloured toggle chips; when the input is named `hide`, its
+ * value lists the hidden sources. A bar with a `drag` action moves by
  * dragging it to another day, or in week and day view to another time;
  * the drop fills `start` and `end`.
  */
