@@ -25,6 +25,21 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "cols": {
+              "doc": "A column count per size class. The client picks the class from its own width and never sends it to the server.",
+              "members": {
+                "narrow": {
+                  "type": "integer",
+                  "default": 1,
+                  "doc": "Columns on a narrow screen, 1 to 12. Other values read as 1."
+                },
+                "wide": {
+                  "type": "integer",
+                  "default": 1,
+                  "doc": "Columns on a wide screen, 1 to 12. Other values read as 1."
+                }
+              }
+            },
             "column": {
               "doc": "One table column.",
               "members": {
@@ -1035,6 +1050,21 @@ public enum Components: Vocabulary {
             }
           },
           "markup": {
+            "grid@1": {
+              "doc": "Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.",
+              "props": {
+                "cols": {
+                  "type": "cols",
+                  "doc": "Columns per size class. Absent: one column."
+                }
+              },
+              "fallback": [
+                {
+                  "to": "section@1",
+                  "doc": "A section without a label: layout markup, so the children show in block order."
+                }
+              ]
+            },
             "group@1": {
               "doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
               "props": {
@@ -1111,6 +1141,24 @@ public enum Components: Vocabulary {
                 {
                   "to": "section@1",
                   "doc": "A section with the same label."
+                }
+              ]
+            },
+            "split@1": {
+              "doc": "Layout: a main area and an aside, side by side on a wide screen, stacked in block order on a narrow one. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
+              "fallback": [
+                {
+                  "to": "section@1",
+                  "doc": "A section without a label: layout markup, so the children show in block order."
+                }
+              ]
+            },
+            "stack@1": {
+              "doc": "Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.",
+              "fallback": [
+                {
+                  "to": "section@1",
+                  "doc": "A section without a label: layout markup, so the children show in block order."
                 }
               ]
             },
@@ -1402,6 +1450,15 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "span@1": {
+              "doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
+              "props": {
+                "cols": {
+                  "type": "cols",
+                  "doc": "Columns per size class, 1 to 12, at most the grid's columns. Absent: one column."
+                }
+              }
+            },
             "surface@1": {
               "doc": "A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.",
               "props": {
@@ -1439,6 +1496,16 @@ public enum Components: Vocabulary {
                   "doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
                 }
               }
+            },
+            "weight@1": {
+              "doc": "The share of the main axis a child of a stack@1 or split@1 takes, relative to its siblings. Applies only to a direct child of stack@1 or split@1 layout markup; elsewhere a client drops it.",
+              "props": {
+                "grow": {
+                  "type": "integer",
+                  "default": 1,
+                  "doc": "The share, 1 to 12. Other values read as 1."
+                }
+              }
             }
           }
         }
@@ -1455,6 +1522,20 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.axis = values["axis"].string
             self.value = values["value"].string
+        }
+    }
+
+    /// Struct cols. A column count per size class. The client picks the class from its own width and never sends it to the server.
+    public struct Cols: Equatable, Sendable {
+        /// Columns on a narrow screen, 1 to 12. Other values read as 1.
+        public var narrow: Int
+        /// Columns on a wide screen, 1 to 12. Other values read as 1.
+        public var wide: Int
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.narrow = values["narrow"].int
+            self.wide = values["wide"].int
         }
     }
 
@@ -2110,6 +2191,19 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// The props of markup grid@1. Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.
+    public struct GridV1: MarkupProps, Equatable {
+        public static let typeName = "grid@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// Columns per size class. Absent: one column.
+        public var cols: Components.Cols?
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.cols = values["cols"].map { Components.Cols(Optional($0).object) }
+        }
+    }
+
     /// The props of markup group@1. A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.
     public struct GroupV1: MarkupProps, Equatable {
         public static let typeName = "group@1"
@@ -2168,6 +2262,26 @@ public enum Components: Vocabulary {
     /// The props of markup part@1. A sub-heading inside a section of an item page. Fallback: section@1.
     public struct PartV1: MarkupProps, Equatable {
         public static let typeName = "part@1"
+        public static var vocabulary: Manifest { Components.manifest }
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+        }
+    }
+
+    /// The props of markup split@1. Layout: a main area and an aside, side by side on a wide screen, stacked in block order on a narrow one. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.
+    public struct SplitV1: MarkupProps, Equatable {
+        public static let typeName = "split@1"
+        public static var vocabulary: Manifest { Components.manifest }
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+        }
+    }
+
+    /// The props of markup stack@1. Layout: children one after another, along axis (core 4; default column). Use it without a label. Fallback: section@1.
+    public struct StackV1: MarkupProps, Equatable {
+        public static let typeName = "stack@1"
         public static var vocabulary: Manifest { Components.manifest }
 
         /// Takes decoded values, as `decodeProps` returns them.
@@ -2394,6 +2508,19 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// The props of decoration span@1. The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.
+    public struct SpanV1: DecorationProps, Equatable {
+        public static let typeName = "span@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// Columns per size class, 1 to 12, at most the grid's columns. Absent: one column.
+        public var cols: Components.Cols?
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.cols = values["cols"].map { Components.Cols(Optional($0).object) }
+        }
+    }
+
     /// The props of decoration surface@1. A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.
     public struct SurfaceV1: DecorationProps, Equatable {
         public static let typeName = "surface@1"
@@ -2428,6 +2555,19 @@ public enum Components: Vocabulary {
             self.inset = InsetValue(rawValue: values["inset"].string) ?? .md
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
             self.variant = VariantValue(rawValue: values["variant"].string) ?? .plain
+        }
+    }
+
+    /// The props of decoration weight@1. The share of the main axis a child of a stack@1 or split@1 takes, relative to its siblings. Applies only to a direct child of stack@1 or split@1 layout markup; elsewhere a client drops it.
+    public struct WeightV1: DecorationProps, Equatable {
+        public static let typeName = "weight@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// The share, 1 to 12. Other values read as 1.
+        public var grow: Int
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.grow = values["grow"].int
         }
     }
 }

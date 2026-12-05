@@ -1,0 +1,15 @@
+{
+  "doc": "A column count per size class. The client picks the class from its own width and never sends it to the server.",
+  "members": {
+    "narrow": {
+      "type": "integer",
+      "default": 1,
+      "doc": "Columns on a narrow screen, 1 to 12. Other values read as 1."
+    },
+    "wide": {
+      "type": "integer",
+      "default": 1,
+      "doc": "Columns on a wide screen, 1 to 12. Other values read as 1."
+    }
+  }
+}

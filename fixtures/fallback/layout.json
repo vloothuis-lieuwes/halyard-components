@@ -1,0 +1,70 @@
+{
+  "name": "layout markup without labels",
+  "outline": "- A\n- B\n- C\n- D\n",
+  "declared": "- A\n- B\n- C\n- D\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/layout",
+    "title": "markup",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "a",
+        "type": "entry@1",
+        "label": "A"
+      },
+      {
+        "id": "b",
+        "type": "entry@1",
+        "label": "B"
+      },
+      {
+        "id": "c",
+        "type": "entry@1",
+        "label": "C"
+      },
+      {
+        "id": "d",
+        "type": "entry@1",
+        "label": "D"
+      }
+    ],
+    "markup": [
+      {
+        "id": "split",
+        "kind": "split@1",
+        "start": "a",
+        "end": "d"
+      },
+      {
+        "id": "main",
+        "kind": "stack@1",
+        "parent": "split",
+        "start": "a",
+        "end": "b",
+        "axis": "column",
+        "decor": [
+          {
+            "name": "weight@1",
+            "props": {
+              "grow": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "grid",
+        "kind": "grid@1",
+        "parent": "split",
+        "start": "c",
+        "end": "d",
+        "props": {
+          "cols": {
+            "narrow": 1,
+            "wide": 2
+          }
+        }
+      }
+    ]
+  }
+}
