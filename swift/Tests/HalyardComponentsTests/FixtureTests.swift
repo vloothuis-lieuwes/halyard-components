@@ -10,7 +10,7 @@ let fixtureDir = URL(filePath: #filePath).appending(path: "../../../../fixtures"
 struct Fixture: Sendable, CustomTestStringConvertible {
     let file: String
     let check: String
-    let page: Page
+    var page: Page
     var testDescription: String { file }
 }
 

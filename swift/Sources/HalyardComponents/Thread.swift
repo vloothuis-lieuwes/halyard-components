@@ -5,7 +5,7 @@ import SwiftUI
 /// A page action the thread draws as a composer: `main`, a submit, one longtext input.
 func composerAction(_ actions: [Action]) -> Action? {
     actions.first { a in
-        a.weight == "main" && a.submit == true && (a.form ?? []).count == 1 && a.form?.first?.type == "longtext"
+        a.weight == "main" && a.kind == "submit" && (a.form ?? []).count == 1 && a.form?.first?.type == "longtext"
     }
 }
 

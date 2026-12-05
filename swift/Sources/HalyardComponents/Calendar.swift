@@ -68,7 +68,7 @@ struct CalendarLens: View {
     }
 
     private func header(_ anchor: Date) -> some View {
-        let nav = item.pageActions.filter { $0.submit != true && ($0.form ?? []).isEmpty && !($0.to ?? "").isEmpty }
+        let nav = item.pageActions.filter { $0.kind != "submit" && ($0.form ?? []).isEmpty && !($0.to ?? "").isEmpty }
         return HStack {
             Text(anchor, format: item.props.view == .month ? .dateTime.month(.wide).year() : .dateTime.day().month(.wide).year())
                 .font(.title3.weight(.semibold))

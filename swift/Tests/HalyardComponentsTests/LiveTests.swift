@@ -12,7 +12,7 @@ import Testing
 func livePagesDecode() async throws {
     let env = ProcessInfo.processInfo.environment
     let url = try #require(URL(string: env["HALYARD_LIVE_URL"] ?? ""))
-    let client = try HalyardClient(base: url, caps: Renderers.components().caps + [editCap, navCap, sideCap, manyCap, uploadCap])
+    let client = try HalyardClient(base: url, caps: Renderers.components().caps + [editCap, navCap, manyCap, uploadCap])
     for path in (env["HALYARD_LIVE_PATHS"] ?? "/").split(separator: " ").map(String.init) {
         do {
             let page = try await client.page(path)
