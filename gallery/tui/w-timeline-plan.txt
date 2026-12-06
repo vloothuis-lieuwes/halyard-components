@@ -1,23 +1,23 @@
-Planned window and markers (mi│ Planned window and markers
+Planned window and markers    │ Planned window and markers
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Not in Halyard yet.
- WORK                         │   ▌   Components: on bar@1, a plan span (the baseline window, drawn faint behind the
-  ▣ Inbox                    3│   ▌   bar; the part of the bar outside it drawn as overrun) and markers, a list of
-  ★ Next action               │   ▌   {at, label, tone} drawn as flags on the bar's row. Presentation only: the dates
-  # Bugs                     5│   ▌   also go in fields.
-  ▥ Board                     │     In the Vue app
-  ═ Gantt                     │       Component: frontend/src/views/GanttView.vue (planned window, overrun, breach,
-  ▦ Calendar                  │     commit flag, past-commit hatch)
-  ◫ Dashboard                 │       Interactions: Hover explains each mark.
-                              │       A faint planned window behind the bar, overrun segments past it, a breach mark,
- OPEN WORK                    │       and a commit flag at a date.
+ (AD) Ann de Vries · (BK) Bas…│ 1d/cell · +/- · [ ]          Dec 2026                       Jan 2027
+                              │                                    |      |      |      |      |      |      |      |
+ WORK                         │ ▸ Login revamp               ━━━━━━━━━━━━━━━━━
+  ▣ Inbox                    3│   TKT-30 Design              ███┊
+  ★ Next action               │   TKT-31 Build                  ██▓▓▓▼▒
+  # Bugs                     5│   TKT-32 Test                   ┊    ▒▒▓▓▓▓░▼
+  ▥ Board                     │   TKT-33 Release                ┊          ▓▓▼
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
   ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │   Sample data
-                              │     Build
- MORE                         │       Planned: Dec 4 to Dec 8
-  ⌕ Search                    │       Actual: Dec 4 to Dec 10
-  ⚙ Settings                  │       Commit: Dec 9
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
                               │
                               │
                               │

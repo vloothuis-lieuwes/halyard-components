@@ -13,7 +13,7 @@ import { decorations, decorClasses } from "./decor";
 import { colorClass, fieldText } from "./format";
 import { icon, lensFrame, markupHead } from "./ui";
 import { gestureOf, viewOf, type ViewContext } from "./view";
-import { actionDrag, blockPeriod, blockProps, CHECK_OK, checkLens, decodeTimelineV1, markupPeriod, markupProps, parseTime, T, type DragMode, type Period } from "./vocab";
+import { actionDrag, barMarkers, barPlan, blockPeriod, blockProps, CHECK_OK, checkLens, decodeTimelineV1, markupPeriod, markupProps, parseTime, T, type DragMode, type Period, type PlacedMarker } from "./vocab";
 import { intlLocale, t } from "./i18n";
 import { msg } from "@sourcehaven/halyard/lit";
 
@@ -28,7 +28,7 @@ function rowKey(r: Row): string {
 
 type Row =
   | { kind: "group"; markup: Markup; span: Period | null; depth: number }
-  | { kind: "bar"; block: Block; span: Period; depth: number }
+  | { kind: "bar"; block: Block; span: Period; plan: Period | null; markers: PlacedMarker[]; depth: number }
   | { kind: "entry"; block: Block; depth: number };
 type BarRow = Extract<Row, { kind: "bar" }>;
 
@@ -42,7 +42,7 @@ function rowsOf(root: TreeNode): Row[] {
         walk(c, depth + 1);
       } else if (c.block) {
         const span = c.block.type === T.bar ? blockPeriod(c.block) : null;
-        out.push(span ? { kind: "bar", block: c.block, span, depth } : { kind: "entry", block: c.block, depth });
+        out.push(span ? { kind: "bar", block: c.block, span, plan: barPlan(c.block), markers: barMarkers(c.block), depth } : { kind: "entry", block: c.block, depth });
       }
     }
   };
@@ -77,6 +77,11 @@ function dragActions(view: ViewContext, id: string): Map<DragMode, Action> {
     if (f && !out.has(f.mode)) out.set(f.mode, a);
   }
   return out;
+}
+
+/** A marker's text for hover and assistive technology: its label and date. */
+function markerText(m: PlacedMarker): string {
+  return `${m.label || t("marker")}: ${m.at}`;
 }
 
 /**
@@ -150,11 +155,13 @@ export class HycTimeline extends LitElement {
     if (!view) return nothing;
     const rows = rowsOf(this.root);
     const dayW = this.dayW;
-    const spans = rows.flatMap((r) => (r.kind !== "entry" && r.span ? [r.span] : []));
+    /* The axis covers the spans, the plans and the markers (vocabulary 2). */
+    const spans = rows.flatMap((r) => (r.kind === "entry" || !r.span ? [] : r.kind === "bar" && r.plan ? [r.span, r.plan] : [r.span]));
+    const marks = rows.flatMap((r) => (r.kind === "bar" ? r.markers.map((m) => m.ms) : []));
     const range = spans.length
       ? (() => {
-          const lo = floorDay(Math.min(...spans.map((s) => ms(s.start)))) - DAY;
-          const hi = floorDay(Math.max(...spans.map(endMs))) + 2 * DAY;
+          const lo = floorDay(Math.min(...spans.map((s) => ms(s.start)), ...marks)) - DAY;
+          const hi = floorDay(Math.max(...spans.map(endMs), ...marks)) + 2 * DAY;
           return { lo, days: Math.max(1, Math.round((hi - lo) / DAY)) };
         })()
       : { lo: floorDay(Date.now()), days: 14 };
@@ -245,7 +252,27 @@ export class HycTimeline extends LitElement {
       const acts = dragActions(view, b.id);
       const s = this.shown(r);
       const left = x(ms(s.start));
-      const tip = [nameOf(b), `${s.start} – ${s.end}`, ...p.fields.filter((f) => f.value).map((f) => `${f.label}: ${fieldText(f)}`)].join("\n");
+      const width = Math.max(6, x(endMs(s)) - left);
+      /* The plan stays put during a drag; the overrun follows the shown span. */
+      const plan = r.plan;
+      const before = plan ? Math.round((ms(plan.start) - ms(s.start)) / DAY) : 0;
+      const after = plan ? Math.round((endMs(s) - endMs(plan)) / DAY) : 0;
+      const overrun: { side: string; left: number; width: number }[] = [];
+      if (plan) {
+        const pl = Math.min(Math.max(x(ms(plan.start)) - left, 0), width);
+        const pr = Math.min(Math.max(x(endMs(plan)) - left, 0), width);
+        if (pl > 0) overrun.push({ side: "start", left: 0, width: pl });
+        if (pr < width) overrun.push({ side: "end", left: pr, width: width - pr });
+      }
+      const tip = [
+        nameOf(b),
+        `${s.start} – ${s.end}`,
+        ...(plan ? [t("planned", plan.start, plan.end)] : []),
+        ...(before > 0 ? [t("startsBeforePlan", String(before))] : []),
+        ...(after > 0 ? [t("endsAfterPlan", String(after))] : []),
+        ...r.markers.map(markerText),
+        ...p.fields.filter((f) => f.value).map((f) => `${f.label}: ${fieldText(f)}`),
+      ].join("\n");
       const cls = [
         "hy-tl-bar",
         `hy-tone--${p.tone}`,
@@ -264,17 +291,31 @@ export class HycTimeline extends LitElement {
           : nothing;
       return html`<div class=${cls.filter(Boolean).join(" ")} tabindex="0" role="button" data-hy-block=${b.id} data-hy-bar=${b.id}
         aria-label=${t("barSpan", nameOf(b), s.start, s.end)} title=${tip}
-        style=${styleMap({ top: `${i * ROW + 6}px`, left: `${left}px`, width: `${Math.max(6, x(endMs(s)) - left)}px` })}
+        style=${styleMap({ top: `${i * ROW + 6}px`, left: `${left}px`, width: `${width}px` })}
         @focus=${() => view.select(b.id)}
         @pointerdown=${(e: PointerEvent) => this.down(e, b, "move")}
         @pointerup=${() => this.up(r)}
         @pointercancel=${() => this.cancel()}
         @lostpointercapture=${() => queueMicrotask(() => this.cancel())}>
         <div class="hy-tl-fill" style=${styleMap({ width: `${(r.span.progress ?? 0) * 100}%` })}></div>
+        ${overrun.map((o) => html`<div class="hy-tl-overrun hy-tl-overrun--${o.side}" style=${styleMap({ left: `${o.left}px`, width: `${o.width}px` })}></div>`)}
         <span class="hy-tl-bar-label">${nameOf(b)}</span>
         ${grip("start")}${grip("end")}
       </div>`;
     };
+
+    /* The plan sits behind the bar, the markers over the row (vocabulary 2). */
+    const planned = (r: BarRow, i: number): TemplateResult | typeof nothing => {
+      if (!r.plan) return nothing;
+      const left = x(ms(r.plan.start));
+      return html`<div class="hy-tl-plan" data-hy-plan=${r.block.id} aria-hidden="true"
+        style=${styleMap({ top: `${i * ROW + 3}px`, left: `${left}px`, width: `${Math.max(2, x(endMs(r.plan)) - left)}px` })}></div>`;
+    };
+    const markers = (r: BarRow, i: number): TemplateResult[] =>
+      r.markers.map(
+        (m) => html`<div class="hy-tl-marker hy-tone--${m.tone}" data-hy-marker=${r.block.id} role="img" aria-label=${markerText(m)} title=${markerText(m)}
+          style=${styleMap({ top: `${i * ROW + 1}px`, left: `${x(m.ms)}px` })}><span class="hy-tl-flag"></span></div>`,
+      );
 
     const summary = (m: Markup, span: Period, i: number): TemplateResult => {
       const left = x(ms(span.start));
@@ -308,7 +349,9 @@ export class HycTimeline extends LitElement {
               ${arrows.map((a) => svg`<path d=${a.d} marker-end="url(#hy-arrowhead)" data-link=${a.id} />`)}
             </svg>
             ${showToday ? html`<div class="hy-tl-today" style=${styleMap({ left: `${todayX}px` })} aria-hidden="true"></div>` : nothing}
+            ${repeat(rows, rowKey, (r, i) => (r.kind === "bar" ? planned(r, i) : nothing))}
             ${repeat(rows, rowKey, (r, i) => (r.kind === "group" && r.span ? summary(r.markup, r.span, i) : r.kind === "bar" ? bar(r, i) : nothing))}
+            ${rows.flatMap((r, i) => (r.kind === "bar" ? markers(r, i) : []))}
           </div>
         </div>
       </div>

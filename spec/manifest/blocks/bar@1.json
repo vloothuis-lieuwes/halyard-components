@@ -66,6 +66,15 @@
       "type": "list<fieldtag>",
       "default": [],
       "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
+    },
+    "plan": {
+      "type": "span",
+      "doc": "The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields."
+    },
+    "markers": {
+      "type": "list<marker>",
+      "default": [],
+      "doc": "Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields."
     }
   },
   "fallback": [
@@ -94,7 +103,7 @@
           "from": "/props/fieldTags"
         }
       },
-      "doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
+      "doc": "A plain row with the same key, tone, badges, fields and text. The span, plan, markers and colour are left out; the dates are in a field."
     },
     {
       "to": "halyard.entry@1",

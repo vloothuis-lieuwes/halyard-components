@@ -273,6 +273,33 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "marker": {
+              "doc": "A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.",
+              "members": {
+                "at": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "An ISO 8601 date or date-time, in the same form as span. A client draws no marker for any other value."
+                },
+                "label": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "What the marker means, such as Commit. Shown on hover and to assistive technology."
+                },
+                "tone": {
+                  "type": "enum",
+                  "default": "neutral",
+                  "values": [
+                    "neutral",
+                    "attention",
+                    "active",
+                    "waiting",
+                    "done"
+                  ],
+                  "doc": "A colour or symbol hint."
+                }
+              }
+            },
             "node": {
               "doc": "A node of a flow@1.",
               "members": {
@@ -542,6 +569,15 @@ public enum Components: Vocabulary {
                   "default": "",
                   "doc": "A short identifier shown next to the label."
                 },
+                "markers": {
+                  "type": "list<marker>",
+                  "default": [],
+                  "doc": "Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields."
+                },
+                "plan": {
+                  "type": "span",
+                  "doc": "The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields."
+                },
                 "span": {
                   "type": "span",
                   "role": "core",
@@ -591,7 +627,7 @@ public enum Components: Vocabulary {
                       "from": "/props/tone"
                     }
                   },
-                  "doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
+                  "doc": "A plain row with the same key, tone, badges, fields and text. The span, plan, markers and colour are left out; the dates are in a field."
                 },
                 {
                   "to": "halyard.entry@1",
@@ -2027,6 +2063,30 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// Struct marker. A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.
+    public struct Marker: Equatable, Sendable {
+        public enum ToneValue: String, Sendable, CaseIterable {
+            case neutral
+            case attention
+            case active
+            case waiting
+            case done
+        }
+        /// An ISO 8601 date or date-time, in the same form as span. A client draws no marker for any other value.
+        public var at: String
+        /// What the marker means, such as Commit. Shown on hover and to assistive technology.
+        public var label: String
+        /// A colour or symbol hint.
+        public var tone: ToneValue
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.at = values["at"].string
+            self.label = values["label"].string
+            self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
+        }
+    }
+
     /// Struct node. A node of a flow@1.
     public struct Node: Equatable, Sendable {
         public enum ColorValue: String, Sendable, CaseIterable {
@@ -2244,6 +2304,10 @@ public enum Components: Vocabulary {
         public var fields: [Baseline.Field]
         /// A short identifier shown next to the label.
         public var key: String
+        /// Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields.
+        public var markers: [Components.Marker]
+        /// The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields.
+        public var plan: Components.Span?
         /// When the work happens.
         public var span: Components.Span
         /// Plain text.
@@ -2259,6 +2323,8 @@ public enum Components: Vocabulary {
             self.fieldTags = values["fieldTags"].list.map { Components.Fieldtag(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
+            self.markers = values["markers"].list.map { Components.Marker(Optional($0).object) }
+            self.plan = values["plan"].map { Components.Span(Optional($0).object) }
             self.span = Components.Span(values["span"].object)
             self.text = values["text"].string
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral

@@ -5,7 +5,7 @@ import HalyardUI
 enum CMsg: CaseIterable, Sendable {
     case edited, agent, finished, running, files, name, zoomIn, zoomOut, downloadFailed, otherKind
     case sort, filter, previous, next, today, scale, mailPrompt, mailOpen
-    case stepDone, stepCurrent, stepNext
+    case stepDone, stepCurrent, stepNext, marker
 }
 
 let componentTables: [String: [CMsg: String]] = [
@@ -15,7 +15,7 @@ let componentTables: [String: [CMsg: String]] = [
         .otherKind: "Not available with the current selection: it holds another kind of item.",
         .sort: "Sort", .filter: "Filter", .previous: "Previous", .next: "Next", .today: "Today", .scale: "Scale",
         .mailPrompt: "Open this address in the mail app?", .mailOpen: "Open",
-        .stepDone: "done", .stepCurrent: "current step", .stepNext: "next",
+        .stepDone: "done", .stepCurrent: "current step", .stepNext: "next", .marker: "Marker",
     ],
     "nl": [
         .edited: "bewerkt", .agent: " (agent)", .finished: "Klaar", .running: "Bezig", .files: "Bestanden", .name: "Naam",
@@ -23,7 +23,7 @@ let componentTables: [String: [CMsg: String]] = [
         .otherKind: "Niet beschikbaar met deze keuze: daarin zit een ander soort item.",
         .sort: "Sorteren", .filter: "Filter", .previous: "Vorige", .next: "Volgende", .today: "Vandaag", .scale: "Schaal",
         .mailPrompt: "Dit adres in de mail-app openen?", .mailOpen: "Openen",
-        .stepDone: "klaar", .stepCurrent: "huidige stap", .stepNext: "volgende",
+        .stepDone: "klaar", .stepCurrent: "huidige stap", .stepNext: "volgende", .marker: "Markering",
     ],
 ]
 
@@ -50,6 +50,15 @@ extension UIStrings {
 
     /// "Open Backlog".
     func open(_ name: String) -> String { nl ? "\(name) openen" : "Open \(name)" }
+
+    /// "Planned: 2026-12-04 to 2026-12-08".
+    func planned(_ a: String, _ b: String) -> String { nl ? "Gepland: \(a) tot \(b)" : "Planned: \(a) to \(b)" }
+
+    /// "Starts 2 days before the plan".
+    func startsBeforePlan(_ n: Int) -> String { nl ? "Begint \(n) dagen voor het plan" : "Starts \(n) days before the plan" }
+
+    /// "Ends 2 days after the plan".
+    func endsAfterPlan(_ n: Int) -> String { nl ? "Eindigt \(n) dagen na het plan" : "Ends \(n) days after the plan" }
 
     /// "Collapse Backlog".
     func collapse(_ name: String) -> String { nl ? "\(name) inklappen" : "Collapse \(name)" }

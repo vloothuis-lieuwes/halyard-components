@@ -30,7 +30,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Board | 8 | 6 | 2 | 0 | 0 |
 | Table | 6 | 5 | 0 | 1 | 0 |
 | Calendar | 3 | 3 | 0 | 0 | 0 |
-| Timeline | 2 | 1 | 0 | 1 | 0 |
+| Timeline | 2 | 1 | 1 | 0 | 0 |
 | Dashboard | 8 | 7 | 0 | 1 | 0 |
 | Thread | 6 | 4 | 1 | 0 | 1 |
 | History | 4 | 4 | 0 | 0 | 0 |
@@ -39,7 +39,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **116** | **94** | **9** | **7** | **6** |
+| **All** | **116** | **94** | **10** | **6** | **6** |
 
 ## Rows
 
@@ -134,7 +134,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
 |---|---|---|---|---|---|---|---|
 | Gantt | `src/views/GanttView.vue`<br>`src/composables/useGanttDrag.ts` | A tree gutter with names next to a time axis with ticks, a today line, bars with progress and roll-up bars for parents. | Drag or arrow-key the start and end; drill into a bar; zoom; earlier, now, later; tooltip. | Components: `timeline@1` with `bar@1`, `group@1` summary spans, `drag` gestures, `depends@1`. | Covered | yes | `w-timeline-gantt` |
-| Planned window and markers | `src/views/GanttView.vue (planned window`<br>overrun<br>breach<br>commit flag<br>past-commit hatch) | A faint planned window behind the bar, overrun segments past it, a breach mark, and a commit flag at a date. | Hover explains each mark. | None. A bar has one span. | Missing | no | `w-timeline-plan` |
+| Planned window and markers | `src/views/GanttView.vue (planned window`<br>overrun<br>breach<br>commit flag<br>past-commit hatch) | A faint planned window behind the bar, overrun segments past it, a breach mark, and a commit flag at a date. | Hover explains each mark. | Components: `plan` and `markers` on `bar@1` (vocabulary 2). | Built | no | `w-timeline-plan` |
 
 ### Dashboard
 
@@ -265,7 +265,9 @@ Built: the `steps@1` block (vocabulary 11.7), and `steps@1` before the messages 
 
 ### Timeline plan and markers
 
-- **Planned window and markers** (`w-timeline-plan`, missing): Components: on `bar@1`, a `plan` span (the baseline window, drawn faint behind the bar; the part of the bar outside it drawn as overrun) and `markers`, a list of `{at, label, tone}` drawn as flags on the bar's row. Presentation only: the dates also go in fields.
+Built: `plan` and `markers` on `bar@1` (vocabulary 2, 3 and 13).
+
+- **Planned window and markers** (`w-timeline-plan`, built): `plan`, a span of the same kind as `span` (dates or date-times; its progress is ignored), and `markers`, a list of `{at, label, tone}` with `at` a date or date-time, at most 20 per bar. Web and Swift draw the plan faint behind the bar with accent edges, the part of the bar outside it as amber dots (overrun), and each marker as a flag in its tone with a line through the row, at the end of its day. Hover shows the planned dates, the overrun in days and each marker's label and date. The terminal draws the plan as `░`, overrun as `▒` and a marker as `▼`, and puts the same text under the chart for the selected bar. A plan or marker with a bad date is not drawn. A drag moves the span only. The calendar ignores both. Not built: the past-commit hatch under the bar; hover says how far the bar ends after the plan.
 
 ### Collapsible parts
 
@@ -313,7 +315,7 @@ For the other rows, rela would need to start sending:
 - **Quick add in a column** (`w-board-quick-add`): on a board page with quick add on, one page form per lane (and per swimlane cell): a `halyard.form@1` root markup labelled such as 'Add a card to Ready', holding one `halyard.input@1` with `input: text` (name such as `title`, label 'Add a card…'), and a `submit` action of weight `main` scoped to that form with `props.lane` set to the lane's markup id. The submit creates the item in that lane and answers with a frame that holds the new card.
 - **Add column** (`w-board-add-column`): for a user who may configure the board, one page form labelled 'Name of the new column' with one `text` input (label 'Column name…') and a `submit` action of weight `main` labelled 'Add column' with `props.lane` set to the empty string. The submit adds the value to the board's field and answers with a frame or `reload`; a name that exists or has no letter is refused with a `/values/<name>` problem.
 - **Spreadsheet grid** (`w-table-grid`): the props of the inline cell edit family, once built.
-- **Planned window and markers** (`w-timeline-plan`): the props of the timeline plan and markers family, once built.
+- **Planned window and markers** (`w-timeline-plan`): on each gantt `bar@1` of an item with a baseline, `plan` with the planned start and end (dates as `YYYY-MM-DD`, the same kind as `span`); on a bar with a committed date, `markers` with `{at: "<date>", label: "Commit", tone: "attention"}`. The same dates also go in fields, such as `Planned` and `Commit`, so every client and the outline show them.
 - **Matrix card** (`w-dashboard-matrix`): the props of the dashboard cell actions family, once built.
 - **Session stepper** (`w-thread-session`): on the channel page, a `thread@1` page whose first block is a `steps@1` labelled such as 'Session: {name}', with one step per declared state in order: `state` `current` for the session's state, `next` for the states a transition out of it leads to, `todo` for the others (`done` only for states the session has passed, never by position). A paused, final or stranded session keeps its notice in a message or the header.
 - **Tick a task in Markdown** (`w-item-task-ticks`): the props of the markdown task ticks family, once built.

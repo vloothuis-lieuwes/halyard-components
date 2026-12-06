@@ -126,3 +126,18 @@ func TestDisplay(t *testing.T) {
 		})
 	}
 }
+
+func TestOptimisticSpanKeepsPlanAndMarkers(t *testing.T) {
+	in := spanPage()
+	in.Blocks[0].Props["plan"] = map[string]any{"start": "2026-12-01", "end": "2026-12-03"}
+	in.Blocks[0].Props["markers"] = []any{map[string]any{"at": "2026-12-03", "label": "Commit"}}
+	out, ok := vocab.Optimistic(in, &halyard.Submit{Action: "drag", Subject: "A", Values: map[string]any{"start": "2026-12-05", "end": "2026-12-08"}})
+	if !ok {
+		t.Fatal("not applied")
+	}
+	got, _ := json.Marshal([]any{out.Blocks[0].Props["plan"], out.Blocks[0].Props["markers"]})
+	want := `[{"end":"2026-12-03","start":"2026-12-01"},[{"at":"2026-12-03","label":"Commit"}]]`
+	if string(got) != want {
+		t.Errorf("plan and markers = %s, want %s", got, want)
+	}
+}

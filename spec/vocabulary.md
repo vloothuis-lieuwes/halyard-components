@@ -141,6 +141,34 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
   group, `span` is the server's summary of the group. Clients MUST NOT
   compute it from the bars on the page, because the page may not hold
   every item the summary covers.
+- `plan` (`bar@1`): the planned window of the bar, such as the
+  baseline the work was planned in. It is a span with the same rules as
+  `span`; its `progress` is ignored. Presentation only: the planned
+  dates are also in fields.
+  - A timeline draws the plan faint behind the bar, on the bar's row.
+    The part of the bar before the plan's start or after its end is
+    overrun. The client marks overrun with a texture, such as dots, and
+    not with colour alone.
+  - Hover or focus shows the planned dates and the overrun in days, such
+    as "Ends 2 days after the plan".
+  - The client ignores a plan that is not a valid span. It also ignores
+    a plan of dates on a bar of date-times, and the other way round.
+  - A calendar may ignore the plan. A drag changes `span` only: the plan
+    stays where it is, also during the drag (section 3).
+- `markers` (`bar@1`): marks at moments on the bar's row, such as a
+  commit date. Each has `at`, `label` and `tone`. Presentation only: the
+  dates are also in fields.
+  - `at` is an ISO 8601 date or date-time, in the same form as `span`.
+    A marker at a date stands at the end of that day, where work on that
+    date is due. A marker at a date-time stands at that moment. The
+    client draws no marker for any other value.
+  - A timeline draws each marker as a flag or tick on the row, such as a
+    flag with a line through the bar. `tone` colours it. `label` says
+    what it marks, with the date, on hover, on focus and to assistive
+    technology. It is plain text.
+  - Markers may sit outside the bar. The client widens its axis to show
+    them, as it does for the plan.
+  - A calendar may ignore markers. A drag does not move them.
 - `columns` (`table@1` page props): each row's `fields` entry with the
   matching `field` fills the cell.
 - `count` (`lane@1`, `group@1`, `tab@1`): the items in the markup that the
@@ -182,8 +210,8 @@ to `values.start` and `end` to `values.end` when each is a string, and
 keeps `progress`. The change does not apply, and the client waits for the
 outcome, when the subject block is missing, it has no `span`, `values` has
 neither `start` nor `end` as a string, or the result is not a valid span.
-Only `span` changes: the `Dates` field keeps its value until the outcome
-arrives.
+Only `span` changes: the `Dates` field, `plan` and `markers` keep their
+values until the outcome arrives.
 
 **Manual order.** A `drop` gesture action with `props.order` `manual`
 lets the user order blocks by hand, on a board or in a table. When the
@@ -653,6 +681,7 @@ that the list was cut.
 | `fieldLinks` | 50 links per block |
 | `fieldTags` | 200 tags per block |
 | `thumb` | 2048 characters |
+| `bar@1` `markers` | 20 markers per bar |
 
 An edge whose node was cut is not drawn. A cut diff shows that the change
 is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to

@@ -271,6 +271,33 @@ export const manifest: Manifest = {
         }
       }
     },
+    "marker": {
+      "doc": "A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.",
+      "members": {
+        "at": {
+          "type": "string",
+          "role": "core",
+          "doc": "An ISO 8601 date or date-time, in the same form as span. A client draws no marker for any other value."
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "doc": "What the marker means, such as Commit. Shown on hover and to assistive technology."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "attention",
+            "active",
+            "waiting",
+            "done"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      }
+    },
     "node": {
       "doc": "A node of a flow@1.",
       "members": {
@@ -540,6 +567,15 @@ export const manifest: Manifest = {
           "default": "",
           "doc": "A short identifier shown next to the label."
         },
+        "markers": {
+          "type": "list<marker>",
+          "default": [],
+          "doc": "Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields."
+        },
+        "plan": {
+          "type": "span",
+          "doc": "The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields."
+        },
         "span": {
           "type": "span",
           "role": "core",
@@ -589,7 +625,7 @@ export const manifest: Manifest = {
               "from": "/props/tone"
             }
           },
-          "doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
+          "doc": "A plain row with the same key, tone, badges, fields and text. The span, plan, markers and colour are left out; the dates are in a field."
         },
         {
           "to": "halyard.entry@1",
@@ -1893,6 +1929,16 @@ export interface Hunk {
   text: string;
 }
 
+/** Struct marker. A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields. */
+export interface Marker {
+  /** An ISO 8601 date or date-time, in the same form as span. A client draws no marker for any other value. */
+  at: string;
+  /** What the marker means, such as Commit. Shown on hover and to assistive technology. */
+  label: string;
+  /** A colour or symbol hint. */
+  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+}
+
 /** Struct node. A node of a flow@1. */
 export interface Node {
   /** A named palette colour for the whole item. Presentation only. */
@@ -2001,6 +2047,10 @@ export interface BarV1 {
   fields: Field[];
   /** A short identifier shown next to the label. */
   key: string;
+  /** Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields. */
+  markers: Marker[];
+  /** The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields. */
+  plan?: Span;
   /** When the work happens. */
   span: Span;
   /** Plain text. */

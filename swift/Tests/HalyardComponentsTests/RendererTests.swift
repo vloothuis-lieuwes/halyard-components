@@ -250,3 +250,47 @@ import Testing
     let many = try #require(Components.StepsV1.decode(["steps": .array((0..<60).map { step("S\($0)") })]))
     #expect(stepRows(many).count == 50)
 }
+
+private func bar(_ props: [String: Any]) throws -> Components.BarV1 {
+    var all: [String: Any] = ["span": ["start": "2026-12-04", "end": "2026-12-10"]]
+    all.merge(props) { _, b in b }
+    let data = try JSONSerialization.data(withJSONObject: all)
+    return try #require(Components.BarV1.decode(try JSONDecoder().decode(Props.self, from: data)))
+}
+
+@Test func barPlanNeedsAValidSpanOfTheSameKind() throws {
+    #expect(barPlan(try bar(["plan": ["start": "2026-12-04", "end": "2026-12-08", "progress": 9]])) != nil)
+    #expect(barPlan(try bar([:])) == nil)
+    #expect(barPlan(try bar(["plan": ["start": "2026-12-08", "end": "2026-12-04"]])) == nil)
+    #expect(barPlan(try bar(["plan": ["start": "2026-02-30", "end": "2026-03-04"]])) == nil)
+    #expect(barPlan(try bar(["plan": ["start": "2026-12-04T09:00:00Z", "end": "2026-12-04T17:00:00Z"]])) == nil)
+}
+
+@Test func barMarkersDropBadDatesAndKeepTwenty() throws {
+    let cal = Calendar(identifier: .gregorian)
+    let ms = barMarkers(try bar(["markers": [
+        ["at": "2026-12-09", "label": "Commit", "tone": "attention"],
+        ["at": "javascript:alert(1)", "label": "Bad"],
+        ["at": "2026-13-01", "label": "Bad month"],
+        ["at": "2026-12-09T15:30:00Z", "label": "Demo"],
+    ]]), calendar: cal)
+    #expect(ms.map(\.label) == ["Commit", "Demo"])
+    #expect(ms[0].at == cal.date(from: DateComponents(year: 2026, month: 12, day: 10)))
+    #expect(ms[0].text("Marker") == "Commit: 2026-12-09")
+    let many = (0..<30).map { ["at": String(format: "2026-12-%02d", $0 % 28 + 1)] }
+    #expect(barMarkers(try bar(["markers": many])).count == maxMarkers)
+}
+
+@Test func timelineBoundsCoverPlansAndMarkers() throws {
+    let f = try #require(fixtures().first { $0.file == "timeline.json" })
+    let rows = timelineRows(try tree(f.page))
+    var wide = rows
+    let b = try bar(["plan": ["start": "2026-12-04", "end": "2027-01-20"], "markers": [["at": "2027-02-10"]]])
+    wide[2].plan = barPlan(b)
+    wide[2].markers = barMarkers(b)
+    let before = timelineBounds(rows)
+    let after = timelineBounds(wide)
+    #expect(after.days > before.days)
+    let last = Calendar.current.date(byAdding: .day, value: after.days, to: after.start)!
+    #expect(last > wide[2].markers[0].at)
+}

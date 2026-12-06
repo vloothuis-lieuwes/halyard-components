@@ -2,6 +2,7 @@ package tuilens
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -22,6 +23,7 @@ type timeline struct {
 	perCell  int       // days per cell
 	deps     map[string][]string
 	names    map[string]string
+	notes    map[string]string // plan and marker text per bar, for the footer
 	axisKey  string
 }
 
@@ -59,6 +61,7 @@ func (t *timeline) rows() []item {
 	t.from, t.to = time.Time{}, time.Time{}
 	t.deps = map[string][]string{}
 	t.names = map[string]string{}
+	t.notes = map[string]string{}
 	for i := range t.page().Blocks {
 		t.names[t.page().Blocks[i].ID] = t.page().Blocks[i].Name()
 	}
@@ -93,13 +96,27 @@ func (t *timeline) rows() []item {
 				continue
 			}
 			blk := c.Block
-			var span *vocab.Span
+			var span, plan *vocab.Span
+			var marks []vocab.PlacedMarker
 			tone, key, color := "", "", ""
 			if blk.Type == vocab.TypeBarV1 {
 				p, _, _ := vocab.DecodeBarV1(blk.Props)
 				span, tone, key, color = &p.Span, p.Tone, p.Key, p.Color
 				if f, to, ok := spanDays(span); ok {
 					grow(f, to)
+					if _, ok := vocab.BarPlan(p); ok {
+						plan = p.Plan
+						if f, to, ok := spanDays(plan); ok {
+							grow(f, to)
+						}
+					}
+					marks = vocab.BarMarkers(p)
+					for _, m := range marks {
+						if d, ok := parseDay(m.Marker.At); ok {
+							grow(d, d)
+						}
+					}
+					t.notes[blk.ID] = planNote(span, plan, marks)
 				}
 			}
 			items = append(items, item{id: blk.ID, selectable: true, draw: func(w int, sel, marked bool) []string {
@@ -110,7 +127,7 @@ func (t *timeline) rows() []item {
 				if key != "" {
 					label += stKey.Render(one(key)) + " "
 				}
-				return []string{t.line(label+blk.Name(), span, tone, color, false, w, sel)}
+				return []string{t.barLine(label+blk.Name(), span, plan, marks, tone, color, w, sel)}
 			}})
 		}
 	}
@@ -125,23 +142,51 @@ func (t *timeline) cells(width int) int { return max(10, width-labelW-3) }
 
 // line draws a row: its label, then its span on the axis.
 func (t *timeline) line(label string, span *vocab.Span, tone, color string, group bool, width int, sel bool) string {
+	return t.barLine0(label, span, nil, nil, tone, color, group, width, sel)
+}
+
+// barLine draws a bar's row: the plan as ░ around the bar, the part of
+// the bar outside the plan as ▒ (overrun), and each marker as ▼ in its
+// tone's colour (vocabulary 2).
+func (t *timeline) barLine(label string, span, plan *vocab.Span, marks []vocab.PlacedMarker, tone, color string, width int, sel bool) string {
+	return t.barLine0(label, span, plan, marks, tone, color, false, width, sel)
+}
+
+// cell is the axis cell of day d, which may be off screen.
+func (t *timeline) cell(d time.Time) int {
+	return int(math.Floor(d.Sub(t.start).Hours()/24)) / t.perCell
+}
+
+func (t *timeline) barLine0(label string, span, plan *vocab.Span, marks []vocab.PlacedMarker, tone, color string, group bool, width int, sel bool) string {
 	n := t.cells(width)
 	axis := []rune(strings.Repeat(" ", n))
+	// Each cell's style: 0 the bar's colour, 1 dim, 2+i marker i's tone.
+	kind := make([]int, n)
 	today := int(Now().UTC().Truncate(24*time.Hour).Sub(t.start).Hours()/24) / t.perCell
 	if today >= 0 && today < n {
 		axis[today] = '┊'
 	}
+	pa, pb, hasPlan := 0, 0, false
+	if f, to, ok := spanDays(plan); ok {
+		pa, pb, hasPlan = t.cell(f), t.cell(to), true
+		for i := max(pa, 0); i <= pb && i < n; i++ {
+			axis[i], kind[i] = '░', 1
+		}
+	}
 	if f, to, ok := spanDays(span); ok {
-		a := int(f.Sub(t.start).Hours()/24) / t.perCell
-		b := int(to.Sub(t.start).Hours()/24) / t.perCell
+		a := t.cell(f)
+		b := t.cell(to)
 		done := -1
 		if span.Progress >= 0 {
 			done = a + int(float64(b-a+1)*span.Progress) - 1
 		}
 		for i := max(a, 0); i <= b && i < n; i++ {
+			kind[i] = 0
 			switch {
 			case group:
 				axis[i] = '━'
+			case hasPlan && (i < pa || i > pb):
+				axis[i] = '▒'
 			case i <= done:
 				axis[i] = '█'
 			default:
@@ -155,8 +200,55 @@ func (t *timeline) line(label string, span *vocab.Span, tone, color string, grou
 			axis[n-1] = '▸'
 		}
 	}
-	s := fit(label, labelW) + " " + colorStyle(color, tone).Render(string(axis))
+	for j, m := range marks {
+		d, ok := parseDay(m.Marker.At)
+		if i := t.cell(d); ok && i >= 0 && i < n {
+			axis[i], kind[i] = '▼', 2+j
+		}
+	}
+	var b strings.Builder
+	for i := 0; i < n; {
+		k := i
+		for k < n && kind[k] == kind[i] {
+			k++
+		}
+		st := colorStyle(color, tone)
+		switch {
+		case kind[i] == 1:
+			st = stDim
+		case kind[i] >= 2:
+			st = toneColor(marks[kind[i]-2].Tone).Bold(true)
+		}
+		b.WriteString(st.Render(string(axis[i:k])))
+		i = k
+	}
+	s := fit(label, labelW) + " " + b.String()
 	return highlight(s, sel, width)
+}
+
+// planNote is the footer text of a bar: its plan, the overrun in days,
+// and its markers with their dates.
+func planNote(span, plan *vocab.Span, marks []vocab.PlacedMarker) string {
+	var parts []string
+	f, to, _ := spanDays(span)
+	if pf, pt, ok := spanDays(plan); ok {
+		s := "plan " + plan.Start + " – " + plan.End
+		if d := int(pf.Sub(f).Hours() / 24); d > 0 {
+			s += fmt.Sprintf(", starts %d days before", d)
+		}
+		if d := int(to.Sub(pt).Hours() / 24); d > 0 {
+			s += fmt.Sprintf(", ends %d days after", d)
+		}
+		parts = append(parts, s)
+	}
+	for _, m := range marks {
+		l := one(m.Label)
+		if l == "" {
+			l = "marker"
+		}
+		parts = append(parts, "▼ "+l+" "+one(m.Marker.At))
+	}
+	return strings.Join(parts, " · ")
 }
 
 // axis draws the month and day ruler over the chart.
@@ -209,7 +301,10 @@ func (t *timeline) Key(k string) (bool, tea.Cmd) {
 
 func (t *timeline) View(width, height int, st tui.LensState) string {
 	out := t.listLens.View(width, height-1, st)
-	foot := ""
+	var foot []string
+	if note := t.notes[t.l.selected()]; note != "" {
+		foot = append(foot, stDim.Render(note))
+	}
 	if from := t.deps[t.l.selected()]; len(from) > 0 {
 		var names []string
 		for _, id := range from {
@@ -217,7 +312,7 @@ func (t *timeline) View(width, height int, st tui.LensState) string {
 				names = append(names, n)
 			}
 		}
-		foot = stDim.Render("depends on: ") + cut(strings.Join(names, ", "), width-12)
+		foot = append(foot, stDim.Render("depends on: ")+strings.Join(names, ", "))
 	}
-	return out + "\n" + foot
+	return out + "\n" + cut(strings.Join(foot, stDim.Render(" · ")), width)
 }

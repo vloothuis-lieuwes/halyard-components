@@ -823,3 +823,9 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
 .hy-lane-add--column { margin-top: 0; }
 .hy-lane-add--column input { width: 16rem; }
 .hy-lane-add--column > .hy-act--small { align-self: flex-start; }
+/* Timeline plan and markers (vocabulary 2): the plan faint behind the bar, overrun as amber dots, a marker as a flag with a line through the row. */
+.hy-tl-plan { position: absolute; height: calc(var(--hy-tl-row) - 6px); border-radius: 4px; background: color-mix(in srgb, var(--rl-color-accent) 14%, transparent); border-left: 2px solid var(--rl-color-accent); border-right: 2px solid var(--rl-color-accent); pointer-events: none; }
+.hy-tl-overrun { position: absolute; top: 0; bottom: 0; pointer-events: none; background-color: rgba(217, 119, 6, 0.14); background-image: radial-gradient(rgba(180, 83, 9, 0.9) 1.3px, transparent 1.4px); background-size: 5px 5px; }
+.hy-tl-marker { position: absolute; width: 0; height: calc(var(--hy-tl-row) - 2px); border-left: 1.5px solid var(--hy-tone, var(--rl-color-danger)); z-index: 1; pointer-events: none; }
+.hy-tl-marker.hy-tone--neutral { --hy-tone: var(--rl-color-text-muted); }
+.hy-tl-flag { position: absolute; top: 0; left: 0; width: 9px; height: 7px; background: var(--hy-tone, var(--rl-color-danger)); clip-path: polygon(0 0, 100% 50%, 0 100%); pointer-events: auto; }
