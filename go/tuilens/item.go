@@ -16,9 +16,15 @@ import (
 // 11.5), and download links as rows that save the file.
 type itemLens struct {
 	listLens
-	open map[string]string // tab bar parent id → open tab id, the user's choice
-	bars []tabBar
+	open  map[string]string // tab bar parent id → open tab id, the user's choice
+	bars  []tabBar
+	folds map[string]fold // part id → the user's choice to open or close it
 }
+
+// fold is the user's choice for a part with a twisty, and the part's
+// `collapsed` prop when the user made it. A frame that changes the prop
+// drops the choice (vocabulary 2).
+type fold struct{ prop, closed bool }
 
 type tabBar struct {
 	parent string
@@ -27,7 +33,7 @@ type tabBar struct {
 }
 
 func newItem(env tui.LensEnv) tui.LensView {
-	v := &itemLens{open: map[string]string{}}
+	v := &itemLens{open: map[string]string{}, folds: map[string]fold{}}
 	v.env = env
 	v.build = v.rows
 	return v
@@ -48,7 +54,8 @@ func (v *itemLens) walk(n *halyard.Node, parent string, depth int, items []item)
 		}
 	}
 	barDone := false
-	for _, c := range n.Children {
+	folds := vocab.PartFolds(n.Children)
+	for i, c := range n.Children {
 		switch {
 		case isKind(c, vocab.TypeTabV1):
 			if barDone {
@@ -76,11 +83,97 @@ func (v *itemLens) walk(n *halyard.Node, parent string, depth int, items []item)
 			if depth == 0 && len(items) > 0 {
 				items = append(items, blank())
 			}
-			items = append(items, v.markupItem(c.Markup, depth, ind))
-			items = v.walk(c, c.Markup.ID, depth+1, items)
+			prop := folds[i].Collapsed
+			if !folds[i].Foldable {
+				// A part without a twisty keeps no choice.
+				delete(v.folds, c.Markup.ID)
+				items = append(items, v.markupItem(c.Markup, depth, ind))
+				items = v.walk(c, c.Markup.ID, depth+1, items)
+				if isKind(c, vocab.TypePartV1) {
+					items = v.more(c, ind, items)
+				}
+				continue
+			}
+			closed := v.closed(c.Markup.ID, prop)
+			items = append(items, v.partItem(c.Markup, depth, ind, prop, closed))
+			if !closed {
+				items = v.walk(c, c.Markup.ID, depth+1, items)
+				items = v.more(c, ind, items)
+			}
 		}
 	}
 	return items
+}
+
+// closed reports whether the part with id and `collapsed` prop is drawn
+// closed: the user's choice while the prop is unchanged, else the prop.
+// The rows are built on every page, so a frame that changes the prop
+// drops the choice.
+func (v *itemLens) closed(id string, prop bool) bool {
+	f, ok := v.folds[id]
+	if !ok {
+		return prop
+	}
+	if f.prop != prop {
+		delete(v.folds, id)
+		return prop
+	}
+	return f.closed
+}
+
+// partItem is the heading of a part with a twisty. Enter opens or closes it.
+func (v *itemLens) partItem(m *halyard.Markup, depth int, ind string, prop, closed bool) item {
+	r := v.env.Renderers
+	twisty := "▾ "
+	if closed {
+		twisty = "▸ "
+	}
+	id := m.ID
+	return item{id: id, selectable: true,
+		act: func() tea.Cmd {
+			v.setFold(id, prop, !closed)
+			return nil
+		},
+		draw: func(w int, sel, _ bool) []string {
+			tw := w - 4 - len(ind)
+			s := strings.ReplaceAll(r.DrawMarkup(m, tw, depth), "\n", " ")
+			g := "  "
+			if sel {
+				g = tui.Styles.Marker.Render("▌ ")
+			}
+			return []string{g + ind + stDim.Render(twisty) + cut(s, tw)}
+		}}
+}
+
+// setFold records the user's choice and redraws the rows.
+func (v *itemLens) setFold(id string, prop, closed bool) {
+	v.folds[id] = fold{prop: prop, closed: closed}
+	v.l.set(v.rows())
+}
+
+// more adds a dim row "+N more" under the children of a part whose count
+// is larger than the blocks it holds on the page.
+func (v *itemLens) more(n *halyard.Node, ind string, items []item) []item {
+	p, _, _ := vocab.DecodePartV1(n.Markup.Props)
+	shown := int64(countBlocks(n))
+	if p.Count <= shown {
+		return items
+	}
+	text := fmt.Sprintf("+%d more", p.Count-shown)
+	return append(items, item{draw: func(w int, _, _ bool) []string {
+		return []string{"  " + ind + "  " + stDim.Render(cut(text, w-4-len(ind)))}
+	}})
+}
+
+func countBlocks(n *halyard.Node) int {
+	c := 0
+	if n.Block != nil {
+		c++
+	}
+	for _, k := range n.Children {
+		c += countBlocks(k)
+	}
+	return c
 }
 
 // openTab is the open tab of a bar: the user's choice while that tab is on
@@ -158,8 +251,18 @@ func (v *itemLens) downloads(items []item) []item {
 	return items
 }
 
-// Key switches tabs with left and right, on the bar above the cursor.
+// Key opens the part under the cursor with right and closes it with left.
+// Elsewhere left and right switch tabs, on the bar above the cursor.
 func (v *itemLens) Key(k string) (bool, tea.Cmd) {
+	if k == "left" || k == "right" || k == "h" || k == "l" {
+		if n, prop, ok := v.foldAt(v.l.selected()); ok {
+			closed := k == "left" || k == "h"
+			if v.closed(n.Markup.ID, prop) != closed {
+				v.setFold(n.Markup.ID, prop, closed)
+			}
+			return true, nil
+		}
+	}
 	if (k == "left" || k == "right" || k == "h" || k == "l") && len(v.bars) > 0 {
 		bar := v.bars[0]
 		for _, b := range v.bars {
@@ -195,4 +298,26 @@ func (v *itemLens) Key(k string) (bool, tea.Cmd) {
 		return true, nil
 	}
 	return v.listLens.Key(k)
+}
+
+// foldAt finds the part with a twisty whose heading has id: its node and
+// its `collapsed` prop.
+func (v *itemLens) foldAt(id string) (*halyard.Node, bool, bool) {
+	if id == "" {
+		return nil, false, false
+	}
+	var find func(n *halyard.Node) (*halyard.Node, bool, bool)
+	find = func(n *halyard.Node) (*halyard.Node, bool, bool) {
+		for i, c := range n.Children {
+			if c.Markup != nil && c.Markup.ID == id {
+				f := vocab.PartFolds(n.Children)[i]
+				return c, f.Collapsed, f.Foldable
+			}
+			if r, prop, ok := find(c); r != nil {
+				return r, prop, ok
+			}
+		}
+		return nil, false, false
+	}
+	return find(v.root())
 }

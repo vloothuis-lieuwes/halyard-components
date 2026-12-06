@@ -294,3 +294,42 @@ private func bar(_ props: [String: Any]) throws -> Components.BarV1 {
     let last = Calendar.current.date(byAdding: .day, value: after.days, to: after.start)!
     #expect(last > wide[2].markers[0].at)
 }
+
+@Test func partsFoldUnlessTheyHoldAnInput() throws {
+    let f = try #require(fixtures().first { $0.file == "widgets/item-nested-tree.json" })
+    func find(_ n: TreeNode, _ id: String) -> TreeNode? {
+        if n.markup?.id == ID(id) { return n }
+        for c in n.children { if let r = find(c, id) { return r } }
+        return nil
+    }
+    func folds(_ page: Page, _ parent: String) throws -> [String] {
+        partFolds(try #require(find(try tree(page), parent)).children).map { $0.foldable ? ($0.collapsed ? "closed" : "open") : "-" }
+    }
+    let root = try tree(f.page)
+    #expect(try folds(f.page, "s:tree") == ["closed", "open", "closed"])
+    let build = try #require(find(root, "n:build"))
+    #expect(blockCount(build) == 5)
+    #expect(Components.PartV1.decode(build.markup?.props)?.count == 7)
+    #expect(partFolds(root.children).allSatisfy { !$0.foldable })
+
+    // A closed part that holds an input draws open with no twisty (core 6.5).
+    var page = f.page
+    page.blocks.append(Block(id: "in", type: "halyard.input@1", label: "Note", props: ["name": .string("note")]))
+    var m = Markup(id: "p:in", kind: "halyard-components.part@1", label: "Note")
+    m.start = "in"
+    m.end = "in"
+    m.props = ["collapsed": .bool(true)]
+    var w = Markup(id: "p:wrap", kind: "halyard.section@1", label: "Wrap")
+    w.start = "in"
+    w.end = "in"
+    m.parent = "p:wrap"
+    let markup = page.markup ?? []
+    page.markup = markup + [w, m]
+    #expect(try folds(page, "p:wrap") == ["-"])
+    // Without the input it folds; without a label it is layout.
+    page.blocks[page.blocks.count - 1] = Block(id: "in", type: "halyard-components.row@1", label: "Note")
+    #expect(try folds(page, "p:wrap") == ["closed"])
+    m.label = nil
+    page.markup = markup + [w, m]
+    #expect(try folds(page, "p:wrap") == ["-"])
+}

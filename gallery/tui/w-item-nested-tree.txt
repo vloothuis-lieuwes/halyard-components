@@ -1,21 +1,21 @@
-Nested tree (missing)         │ Nested tree
+Nested tree                   │ Nested tree
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Not in Halyard yet.
- WORK                         │   ▌   Components: a collapsed prop on part@1 (as on lane@1): the item lens draws the
-  ▣ Inbox                    3│   ▌   part's heading with a twisty and hides its children until the user opens it. The
-  ★ Next action               │   ▌   user's choice holds for the life of the screen. A TUI toggles it with Enter on
-  # Bugs                     5│   ▌   the heading.
-  ▥ Board                     │     In the Vue app
-  ═ Gantt                     │       Component: frontend/src/components/entity/EntityDetail.vue (display: nested)
-  ▦ Calendar                  │       Interactions: Expand and collapse nodes; open a node.
-  ◫ Dashboard                 │       A containment tree with twisties, values per node and a truncation note.
-                              │
- OPEN WORK                    │   Sample data
-  ▢ TKT-12 Fix login          │     Login revamp
-  ▢ DOC-3 Release notes       │       Children: Design, Build, Release
-                              │
- MORE                         │
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● EPIC-4 Login revamp
+                              │ ▌   Status:  In progress  · Owner: Ann de Vries · Due: Mar 31, 2027
+ WORK                         │
+  ▣ Inbox                    3│   Work breakdown
+  ★ Next action               │     ▸ Design (1)
+  # Bugs                     5│     ▾ Build (7)
+  ▥ Board                     │       ◆ LR-3 Build
+  ═ Gantt                     │         Status: In progress · Owner: Bas Kok
+  ▦ Calendar                  │       ▾ Backend (2)
+  ◫ Dashboard                 │         ◆ LR-5 Backend
+                              │           Status: In progress · Owner: Bas Kok
+ OPEN WORK                    │         ✓ LR-7 Token refresh endpoint
+  ▢ TKT-12 Fix login          │           Status: Done
+  ▢ DOC-3 Release notes       │       ▸ Frontend (2)
+                              │       +2 more
+ MORE                         │     ▸ Release (1)
   ⌕ Search                    │
   ⚙ Settings                  │
                               │

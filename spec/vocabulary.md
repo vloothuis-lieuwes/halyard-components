@@ -171,7 +171,7 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
   - A calendar may ignore markers. A drag does not move them.
 - `columns` (`table@1` page props): each row's `fields` entry with the
   matching `field` fills the cell.
-- `count` (`lane@1`, `group@1`, `tab@1`): the items in the markup that the
+- `count` (`lane@1`, `group@1`, `tab@1`, `part@1`): the items in the markup that the
   user may see (core 15), or -1 when unknown. When it is larger than the
   number of blocks in the markup, the client shows how many are not on
   the page ("+12 more"). A `more` markup action, if present, loads them.
@@ -182,6 +182,29 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
   its label, count and summary until the user opens it. The user's choice
   holds for the life of the screen. An edit frame changes it only when it
   changes the prop.
+- `collapsed` (`part@1`): the item lens draws the part closed: its
+  heading with a twisty (a disclosure triangle) and its count, without its
+  children, until the user opens it.
+  - Sibling parts fold together, as an accordion or one level of a tree.
+    When one of them has `collapsed` set, each of them has a twisty, open
+    or closed. When none of them has it set, they draw with no twisty.
+    Nested parts are a tree: each level folds on its own.
+  - The heading is a button that opens and closes the part. It tells
+    assistive technology whether the part is open, such as with
+    `aria-expanded`. Its count and markup actions stay next to it.
+  - The user's choice holds for the life of the screen. An edit frame
+    changes it only when it changes the prop.
+  - A client ignores `collapsed` on a part whose subtree holds an input
+    block (`halyard.input@1`). That part draws open with no twisty, and
+    does not give its siblings one. Core 6.5 does not let a prop hide an
+    input whose value is sent. A server SHOULD NOT send `collapsed` on
+    such a part.
+  - A part without a label is layout (core 4.6) and has no twisty.
+  - Other lenses, such as `menu@1`, ignore it. The outline and the
+    fallback `section@1` show the children.
+  - A terminal marks a closed part with `▸` and an open one with `▾`.
+    Enter on the heading opens or closes it; right opens it and left
+    closes it.
 - `layout` (`board@1` page props): `columns` draws the lanes side by side.
   `wall` wraps the lanes as a grid of panels, each with its cards in a
   list. Lane order is the same in both. A client that has no room for a

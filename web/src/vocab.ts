@@ -1,4 +1,4 @@
-import { baseline, BASELINE_FORM, Catalog, parseTypeName, clone, tree, flatten, InvalidPage, type Action, type Block, type Field, type Markup, type OptimisticKinds, type Page, type Submit, type TreeNode, validPath } from "@sourcehaven/halyard";
+import { baseline, BASELINE_FORM, BASELINE_INPUT, Catalog, parseTypeName, clone, tree, flatten, InvalidPage, type Action, type Block, type Field, type Markup, type OptimisticKinds, type Page, type Submit, type TreeNode, validPath } from "@sourcehaven/halyard";
 import {
   decodeBarV1,
   decodeCalendarV1,
@@ -343,7 +343,7 @@ export interface MarkupProps {
   span: Span | null;
   /** Lane: the server's formatted summary, or "". */
   summary: string;
-  /** Lane: drawn collapsed until the user opens it. */
+  /** Lane and part: drawn collapsed until the user opens it. For a part, see partFold. */
   collapsed: boolean;
 }
 
@@ -369,8 +369,10 @@ export function markupProps(m: Markup): MarkupProps {
       const r = decodeGroupV1(m.props);
       return { ...out, known: r.ok, tone: r.value.tone, count: r.value.count, span: r.value.span ?? null };
     }
-    case T.part:
-      return { ...out, known: decodePartV1(m.props).ok };
+    case T.part: {
+      const r = decodePartV1(m.props);
+      return { ...out, known: r.ok, count: r.value.count, collapsed: r.value.collapsed };
+    }
   }
   return out;
 }
@@ -580,6 +582,33 @@ function checkThread(root: TreeNode): ShapeCode | null {
  * first problem code. A page without a lens, or with a lens this vocabulary
  * does not define, passes. An invalid page returns the core validation code.
  */
+/** How the item lens draws a part (vocabulary 2, `collapsed`). */
+export interface Fold {
+  /** The part has a twisty. */
+  foldable: boolean;
+  /** Its `collapsed` prop: closed until the user opens it. */
+  collapsed: boolean;
+}
+
+/**
+ * Returns the fold of each of nodes, the children of one node. A labelled
+ * `halyard-components.part@1` whose subtree holds no input block can fold. It has a
+ * twisty when it, or another part among nodes that can fold, has
+ * `collapsed` set. A part that holds an input never folds and its
+ * `collapsed` is ignored, because core 6.5 lets no prop hide an input whose
+ * value is sent. A part without a label is layout (core 4.6).
+ */
+export function partFolds(nodes: TreeNode[]): Fold[] {
+  const out = nodes.map((n): Fold & { can: boolean } => {
+    if (!n.markup || n.markup.kind !== T.part || !n.markup.label || holdsInput(n)) return { can: false, foldable: false, collapsed: false };
+    return { can: true, foldable: false, collapsed: decodePartV1(n.markup.props).value.collapsed };
+  });
+  const someClosed = out.some((f) => f.can && f.collapsed);
+  return out.map((f) => ({ foldable: f.can && someClosed, collapsed: f.collapsed }));
+}
+
+const holdsInput = (n: TreeNode): boolean => n.block?.type === BASELINE_INPUT || n.children.some(holdsInput);
+
 /** Reports whether n is form markup (`halyard.form@1`). As a root child it is a page form (section 1). */
 export function isPageForm(n: TreeNode): boolean {
   return n.markup?.kind === BASELINE_FORM;

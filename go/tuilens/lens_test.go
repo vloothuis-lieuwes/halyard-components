@@ -781,3 +781,75 @@ func TestTimelineIgnoresBadPlan(t *testing.T) {
 		t.Fatalf("a plan of date-times on a bar of dates is drawn:\n%s", out)
 	}
 }
+
+func TestItemCollapsedParts(t *testing.T) {
+	p := page(vocab.TypeItemV1)
+	p.Subject = "h"
+	p.Blocks = []halyard.Block{
+		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Epic"},
+		{ID: "d", Type: vocab.TypeRowV1, Label: "Design row"},
+		{ID: "be", Type: vocab.TypeRowV1, Label: "Backend row"},
+		{ID: "fe", Type: vocab.TypeRowV1, Label: "Frontend row"},
+	}
+	p.Markup = []halyard.Markup{
+		{ID: "s", Kind: vocab.TypeSection, Label: "Work", Start: "d", End: "fe"},
+		{ID: "pd", Kind: vocab.TypePartV1, Label: "Design", Parent: "s", Start: "d", End: "d"},
+		{ID: "pb", Kind: vocab.TypePartV1, Label: "Build", Parent: "s", Start: "be", End: "fe", Props: halyard.Props{"collapsed": true, "count": 5}},
+		{ID: "pbe", Kind: vocab.TypePartV1, Label: "Backend", Parent: "pb", Start: "be", End: "be", Props: halyard.Props{"collapsed": true}},
+	}
+	h := newHarness(t, p)
+	out := ansi.Strip(h.view(100, 30))
+	if !strings.Contains(out, "▾ Design") || !strings.Contains(out, "Design row") || !strings.Contains(out, "▸ Build (5)") || strings.Contains(out, "Frontend row") {
+		t.Fatalf("initial: %s", out)
+	}
+	// Enter opens Build; its closed child Backend keeps its own state.
+	h.v.Select("pb")
+	if ok, _ := h.v.(tui.LensActivator).Activate(); !ok {
+		t.Fatal("enter not handled")
+	}
+	out = ansi.Strip(h.view(100, 30))
+	if !strings.Contains(out, "▾ Build") || !strings.Contains(out, "Frontend row") || !strings.Contains(out, "▸ Backend") || strings.Contains(out, "Backend row") || !strings.Contains(out, "+3 more") {
+		t.Fatalf("opened: %s", out)
+	}
+	// Right opens Backend, left closes it again.
+	h.v.Select("pbe")
+	h.v.Key("right")
+	if out = ansi.Strip(h.view(100, 30)); !strings.Contains(out, "Backend row") {
+		t.Fatalf("right: %s", out)
+	}
+	h.v.Key("left")
+	if out = ansi.Strip(h.view(100, 30)); strings.Contains(out, "Backend row") {
+		t.Fatalf("left: %s", out)
+	}
+	// A frame that keeps the prop keeps the user's choice.
+	h.set(p)
+	if out = ansi.Strip(h.view(100, 30)); !strings.Contains(out, "Frontend row") {
+		t.Fatalf("same prop: %s", out)
+	}
+	// A frame that changes the prop drops it.
+	p.Markup[2].Props = halyard.Props{"collapsed": false}
+	h.set(p)
+	p.Markup[2].Props = halyard.Props{"collapsed": true}
+	h.set(p)
+	if out = ansi.Strip(h.view(100, 30)); strings.Contains(out, "Frontend row") {
+		t.Fatalf("changed prop: %s", out)
+	}
+}
+
+func TestItemCollapsedPartWithInput(t *testing.T) {
+	p := page(vocab.TypeItemV1)
+	p.Subject = "h"
+	p.Blocks = []halyard.Block{
+		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Epic"},
+		{ID: "in", Type: baseline.TypeInputV1, Label: "Title input", Props: halyard.Props{"name": "title"}},
+	}
+	p.Markup = []halyard.Markup{
+		{ID: "pf", Kind: vocab.TypePartV1, Label: "Edit", Start: "in", End: "in", Props: halyard.Props{"collapsed": true}},
+		{ID: "f", Kind: "halyard.form@1", Label: "Edit form", Parent: "pf", Start: "in", End: "in"},
+	}
+	h := newHarness(t, p)
+	out := ansi.Strip(h.view(100, 30))
+	if strings.Contains(out, "▸") || strings.Contains(out, "▾") || !strings.Contains(out, "Title input") {
+		t.Fatalf("a part with an input must draw open without a twisty: %s", out)
+	}
+}

@@ -348,6 +348,13 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-item-section > .hy-mhead { border-bottom: 1px solid var(--rl-color-border); padding-bottom: var(--rl-space-3); margin-bottom: var(--rl-space-3); }
 .hy-item-section > .hy-mhead .hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-item-part { margin: var(--rl-space-3) 0 0; }
+/* A part with a twisty (vocabulary 2, collapsed): the heading is the button; nested parts indent under it. */
+.hy-fold { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: start; }
+.hy-fold:hover { text-decoration: underline; }
+.hy-fold:focus-visible { outline: none; box-shadow: var(--hy-focus); border-radius: 2px; }
+.hy-twisty { display: inline-flex; color: var(--rl-color-text-muted); transition: transform 0.15s ease; }
+.hy-mhead--open .hy-twisty { transform: rotate(90deg); }
+.hy-item-part:has(> .hy-mhead--open) > :not(.hy-mhead) { margin-inline-start: 20px; }
 .hy-item-section .hy-block:not(.hy-block--card):not(.hy-block--row) { border: 0; padding: 2px 0; }
 .hy-item-section .hy-block:hover { box-shadow: none; }
 .hy-item-section .hy-block--row, .hy-tab-panel .hy-block--row { border-radius: 0; border-width: 0 0 1px; padding: var(--rl-space-2) 0; }

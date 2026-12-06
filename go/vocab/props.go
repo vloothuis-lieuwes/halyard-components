@@ -94,7 +94,8 @@ func DecodeMarkup(m *halyard.Markup) MarkupProps {
 		v, ps, ok := DecodeGroupV1(props)
 		out.Tone, out.Count, out.Span, out.Problems, out.Known = v.Tone, v.Count, v.Span, ps, ok
 	case TypePartV1:
-		_, out.Problems, out.Known = DecodePartV1(props)
+		v, ps, ok := DecodePartV1(props)
+		out.Count, out.Problems, out.Known = v.Count, ps, ok
 	}
 	return out
 }

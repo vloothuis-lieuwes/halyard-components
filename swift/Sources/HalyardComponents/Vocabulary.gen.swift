@@ -1430,6 +1430,18 @@ public enum Components: Vocabulary {
             },
             "part@1": {
               "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
+              "props": {
+                "collapsed": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "Items in the part the user may see, also those not on the page. -1: unknown."
+                }
+              },
               "fallback": [
                 {
                   "to": "halyard.section@1",
@@ -2784,9 +2796,15 @@ public enum Components: Vocabulary {
     public struct PartV1: MarkupProps, Equatable {
         public static let typeName = "halyard-components.part@1"
         public static var vocabulary: Manifest { Components.manifest }
+        /// Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block.
+        public var collapsed: Bool
+        /// Items in the part the user may see, also those not on the page. -1: unknown.
+        public var count: Int
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
+            self.collapsed = values["collapsed"].bool
+            self.count = values["count"].int
         }
     }
 

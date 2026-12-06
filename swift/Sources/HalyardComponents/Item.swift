@@ -56,12 +56,13 @@ struct TabBar: View {
 struct ItemLens: View {
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.ItemV1>
+    @State private var folds: [ID: Fold] = [:]
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Notices(problems: item.problems, warnings: item.warnings)
-                ItemNodes(item: item, nodes: item.root.children, depth: 0)
+                ItemNodes(item: item, nodes: item.root.children, depth: 0, folds: $folds)
                 let files = (item.page.links ?? []).filter { $0.kind == "halyard-components.download@1" }
                 if !files.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
@@ -83,6 +84,8 @@ struct ItemNodes: View {
     let item: LensItem<Components.ItemV1>
     let nodes: [TreeNode]
     let depth: Int
+    /// The user's choices for parts with a twisty, kept by ItemLens.
+    @Binding var folds: [ID: Fold]
     /// The label of the enclosing section, if any.
     var section: String? = nil
     @State private var chosen: ID?
@@ -90,6 +93,7 @@ struct ItemNodes: View {
     var body: some View {
         let tabs = nodes.filter { isKind($0.markup, "halyard-components.tab@1") }
         let firstTab = nodes.firstIndex { isKind($0.markup, "halyard-components.tab@1") }
+        let parts = partFolds(nodes)
         ForEach(Array(nodes.enumerated()), id: \.offset) { i, n in
             if let b = n.block {
                 ItemBlock(item: item, block: b)
@@ -104,7 +108,7 @@ struct ItemNodes: View {
                                     HStack { ForEach(actions) { a in Button { item.perform(a, subject: om.id) } label: { Text(verbatim: a.label) } } }
                                         .buttonStyle(.bordered)
                                 }
-                                ItemNodes(item: item, nodes: open.children, depth: depth + 1)
+                                ItemNodes(item: item, nodes: open.children, depth: depth + 1, folds: $folds)
                             }
                         }
                     }
@@ -123,30 +127,92 @@ struct ItemNodes: View {
                         } else {
                             item.header(for: m)
                         }
-                        ItemNodes(item: item, nodes: n.children, depth: depth + 1)
+                        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds)
                         FormButtons(item: item, form: m.id)
                     }
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel(Text(verbatim: m.name))
+                } else if case let pf = parts[i], pf.foldable {
+                    // A part with a twisty (vocabulary 2, `collapsed`).
+                    DisclosureGroup(isExpanded: expanded(m.id, prop: pf.collapsed)) {
+                        VStack(alignment: .leading, spacing: 8) { children(n, m) }
+                            .padding(.top, 4)
+                    } label: {
+                        heading(n, m)
+                    }
+                    .onChange(of: pf.collapsed) { folds[m.id] = nil }
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text(verbatim: m.name)
-                                .font(depth == 0 ? .headline : .subheadline.weight(.semibold))
-                                .foregroundStyle(depth == 0 ? .primary : .secondary)
-                            Spacer()
-                            let actions = item.markupActions(m.id)
-                            if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
-                        }
-                        if n.children.isEmpty {
-                            Text(verbatim: strings(.none)).font(.callout).foregroundStyle(.tertiary)
-                        }
-                        ItemNodes(item: item, nodes: n.children, depth: depth + 1, section: m.label)
+                        heading(n, m)
+                        children(n, m)
                     }
+                    // A part without a twisty keeps no choice.
+                    .onAppear { if folds[m.id] != nil { folds[m.id] = nil } }
                 }
             }
         }
     }
+}
+
+extension ItemNodes {
+    /// A part's open state: the user's choice, else the prop. A frame that
+    /// changes the prop drops the choice (onChange in body).
+    func expanded(_ id: ID, prop: Bool) -> Binding<Bool> {
+        Binding(get: { !(folds[id]?.closed ?? prop) }, set: { folds[id] = Fold(closed: !$0) })
+    }
+
+    /// A section or part heading: its label, count, what is not on the page, and its actions.
+    @ViewBuilder func heading(_ n: TreeNode, _ m: Markup) -> some View {
+        HStack {
+            Text(verbatim: m.name)
+                .font(depth == 0 ? .headline : .subheadline.weight(.semibold))
+                .foregroundStyle(depth == 0 ? .primary : .secondary)
+            if isKind(m, "halyard-components.part@1"), let c = Components.PartV1.decode(m.props)?.count, c >= 0 {
+                Text(verbatim: "\(c)").font(.caption).foregroundStyle(.secondary)
+                let shown = blockCount(n)
+                if c > shown { Text(verbatim: strings.more(Int(c) - shown)).font(.caption).foregroundStyle(.secondary) }
+            }
+            Spacer()
+            let actions = item.markupActions(m.id)
+            if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
+        }
+    }
+
+    @ViewBuilder func children(_ n: TreeNode, _ m: Markup) -> some View {
+        if n.children.isEmpty {
+            Text(verbatim: strings(.none)).font(.callout).foregroundStyle(.tertiary)
+        }
+        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, section: m.label)
+    }
+}
+
+/// The user's choice to open or close a part with a twisty.
+struct Fold: Equatable {
+    var closed: Bool
+}
+
+/// Returns the fold of each of nodes, the children of one node (vocabulary
+/// 2, `collapsed`). A labelled part@1 whose subtree holds no input block can
+/// fold. It has a twisty when it, or another part among nodes that can fold,
+/// has `collapsed` set. A part that holds an input never folds and its
+/// `collapsed` is ignored, because core 6.5 lets no prop hide an input whose
+/// value is sent. A part without a label is layout (core 4.6).
+func partFolds(_ nodes: [TreeNode]) -> [(foldable: Bool, collapsed: Bool)] {
+    let can = nodes.map { n -> Bool? in
+        guard let m = n.markup, m.kind == "halyard-components.part@1", !(m.label ?? "").isEmpty, !holdsInput(n) else { return nil }
+        return Components.PartV1.decode(m.props)?.collapsed ?? false
+    }
+    let someClosed = can.contains { $0 == true }
+    return can.map { ($0 != nil && someClosed, $0 ?? false) }
+}
+
+private func holdsInput(_ n: TreeNode) -> Bool {
+    n.block?.type == "halyard.input@1" || n.children.contains(where: holdsInput)
+}
+
+/// The blocks in n's subtree.
+func blockCount(_ n: TreeNode) -> Int {
+    (n.block == nil ? 0 : 1) + n.children.reduce(0) { $0 + blockCount($1) }
 }
 
 /// Whether form markup m has the same label as its enclosing section

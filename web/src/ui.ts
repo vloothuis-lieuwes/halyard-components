@@ -350,7 +350,13 @@ export function unsupportedBlock(view: ViewContext, block: Block): TemplateResul
  * markup actions. supported is false for a kind this client does not draw.
  * Layout markup (no label) has no heading.
  */
-export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number; level?: number; supported?: boolean } = {}): TemplateResult {
+/** A heading that opens and closes its markup: whether it is open, and what a click does. */
+export interface Fold {
+  open: boolean;
+  toggle: () => void;
+}
+
+export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number; level?: number; supported?: boolean; fold?: Fold } = {}): TemplateResult {
   // Markup without a label is layout (core 4): no heading, no group, no actions.
   if (!m.label) return html``;
   const mp = markupProps(m);
@@ -359,16 +365,21 @@ export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number;
   const more = total !== null && shown >= 0 && total > shown ? total - shown : 0;
   const problems = problemsAbout(view.problems, m.id);
   const level = Math.min(6, Math.max(2, opts.level ?? 3));
-  const title = nameOf(m);
+  const name = nameOf(m);
+  // A fold is a button inside the heading (vocabulary 2, `collapsed`): the twisty turns when it opens.
+  const fold = opts.fold;
+  const title = fold
+    ? html`<button type="button" class="hy-fold" aria-expanded=${fold.open ? "true" : "false"} @click=${fold.toggle}><span class="hy-twisty" aria-hidden="true">${icon("chevron-right")}</span>${name}</button>`
+    : name;
   const head =
     level === 2 ? html`<h2 class="hy-mtitle">${title}</h2>` : level === 3 ? html`<h3 class="hy-mtitle">${title}</h3>` : level === 4 ? html`<h4 class="hy-mtitle">${title}</h4>` : html`<h5 class="hy-mtitle">${title}</h5>`;
-  return html`<div class="hy-mhead hy-mhead--${typeClass(m.kind)} hy-tone--${mp.tone}" data-hy-markup=${m.id}>
+  return html`<div class="hy-mhead hy-mhead--${typeClass(m.kind)} hy-tone--${mp.tone} ${fold ? (fold.open ? "hy-mhead--open" : "hy-mhead--closed") : ""}" data-hy-markup=${m.id}>
     ${head}
     ${opts.supported === false || !mp.known ? html`<span class="hy-unsupported-type">unsupported ${m.kind}</span>` : nothing}
     ${total !== null ? html`<span class="hy-count" aria-label=${t("items", total)}>${total}</span>` : nothing}
     ${more ? html`<span class="hy-more">${t("moreCount", more)}</span>` : nothing}
     ${mp.summary ? html`<span class="hy-lane-summary">${mp.summary}</span>` : nothing}
-    ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, title)}
+    ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, name)}
     ${problems.map((p) => html`<span class="hy-block-problem" role="alert">${p.detail || p.code}</span>`)}
   </div>`;
 }

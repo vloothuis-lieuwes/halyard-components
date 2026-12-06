@@ -5,12 +5,12 @@ import { claimedActions } from "./claims";
 import { splitForms } from "./forms";
 import { decorations } from "./decor";
 import { markdown } from "./markdown";
-import { drawBlock } from "./draw";
+import { defineOnce, drawBlock, StateElement } from "./draw";
 import { segments } from "./tabs";
 import { tabBar, tabbedBody } from "./tabs-view";
 import { actionBar, decorBox, fieldControls, lensFrame, linkList, markupHead } from "./ui";
 import { PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
-import { blockProps, CHECK_OK, checkLens, decodeItemV1, lookOf, isPageForm, markupProps, T } from "./vocab";
+import { blockProps, CHECK_OK, checkLens, decodeItemV1, lookOf, isPageForm, markupProps, partFolds, T } from "./vocab";
 import { fieldText } from "./format";
 import { t } from "./i18n";
 
@@ -25,10 +25,42 @@ export function repeatsSectionLabel(m: Markup, section: string | undefined): boo
   return label !== "" && label === (section ?? "").trim();
 }
 
+/**
+ * The state of an item lens: per part with a twisty, the user's choice and
+ * the `collapsed` prop it was made against (vocabulary 2).
+ */
+export class ItemElement extends StateElement {
+  folds: Record<string, { prop: boolean; closed: boolean }> = {};
+
+  /** Whether the part is drawn closed: the user's choice while the prop is unchanged, else the prop. */
+  closed(id: string, prop: boolean): boolean {
+    const f = this.folds[id];
+    if (!f) return prop;
+    if (f.prop !== prop) {
+      // An edit frame that changes the prop drops the user's choice.
+      delete this.folds[id];
+      return prop;
+    }
+    return f.closed;
+  }
+
+  /** Drops the choice for a part that has no twisty now. */
+  forget(id: string): void {
+    delete this.folds[id];
+  }
+
+  setClosed(id: string, prop: boolean, closed: boolean): void {
+    this.folds = { ...this.folds, [id]: { prop, closed } };
+    this.requestUpdate();
+  }
+}
+defineOnce("hyc-item", ItemElement);
+
 /** Draws the sections and parts of an item page; sibling tabs are one tab bar (vocabulary 11.5). */
-function itemNodes(r: Renderers, view: ViewContext, nodes: TreeNode[], depth: number, section?: string): View[] {
+function itemNodes(r: Renderers, view: ViewContext, el: ItemElement, nodes: TreeNode[], depth: number, section?: string): View[] {
+  const folds = new Map(partFolds(nodes).map((f, i) => [nodes[i]!, f]));
   return segments(nodes).map((seg) => {
-    if (seg.kind === "tabs") return tabBar(view, seg.tabs, (n) => html`${itemNodes(r, view, n.children, depth + 1)}`);
+    if (seg.kind === "tabs") return tabBar(view, seg.tabs, (n) => html`${itemNodes(r, view, el, n.children, depth + 1)}`);
     const n = seg.node;
     // Form markup is drawn by the core client, so a form inside a section
     // gets the core's inputs, buttons and autosave (core 6.5, 6.5.4). The
@@ -40,11 +72,16 @@ function itemNodes(r: Renderers, view: ViewContext, nodes: TreeNode[], depth: nu
     }
     if (n.markup) {
       const m = n.markup;
+      // A part with a twisty draws its children only while it is open (vocabulary 2, `collapsed`).
+      const pf = folds.get(n) ?? { foldable: false, collapsed: false };
+      if (!pf.foldable) el.forget(m.id);
+      const closed = pf.foldable && el.closed(m.id, pf.collapsed);
+      const fold = pf.foldable ? { open: !closed, toggle: () => el.setClosed(m.id, pf.collapsed, !closed) } : undefined;
       return decorBox(
         decorations("markup", m.kind, m.decor),
-        html`<section class="${depth === 0 ? "hy-item-section" : "hy-item-part"} hy-tone--${markupProps(m).tone}" data-hy-section=${m.id}>
-          ${markupHead(view, m, { shown: PageIndex.blocksIn(n).length, level: depth + 2 })}
-          ${itemNodes(r, view, n.children, depth + 1, m.label)}
+        html`<section class="${depth === 0 ? "hy-item-section" : "hy-item-part"} hy-tone--${markupProps(m).tone} ${closed ? "hy-closed" : ""}" data-hy-section=${m.id}>
+          ${markupHead(view, m, { shown: PageIndex.blocksIn(n).length, level: depth + 2, fold })}
+          ${closed ? nothing : itemNodes(r, view, el, n.children, depth + 1, m.label)}
         </section>`,
       );
     }
@@ -53,7 +90,7 @@ function itemNodes(r: Renderers, view: ViewContext, nodes: TreeNode[], depth: nu
 }
 
 /** The `halyard-components.item@1` lens over one tree: a header (header@1 or entry@1), then sections of fields and text, then related items. */
-function item(r: Renderers, view: ViewContext, root: TreeNode): TemplateResult {
+function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement): TemplateResult {
   const header = PageIndex.blocksIn(root)[0]!;
   const hp = blockProps(header);
   const rest = root.children.filter((n) => n.block?.id !== header.id);
@@ -85,7 +122,7 @@ function item(r: Renderers, view: ViewContext, root: TreeNode): TemplateResult {
         ${actionBar(view, view.resolver.blockActions(header.id), { subject: header.id })}
       </header>`,
     )}
-    ${itemNodes(r, view, rest, 0)}
+    ${itemNodes(r, view, el, rest, 0)}
     ${linkList(view, header.id, t("related"))}
   </div>`;
 }
@@ -98,7 +135,8 @@ export function registerItem(r: Renderers): void {
     (it) => {
       const view = viewOf(it.host);
       const { root, forms } = splitForms(view, it.root, () => false);
-      return lensFrame(view, T.item, html`${forms}${tabbedBody(view, root, (node) => item(r, view, node))}`);
+      const draw = (el: ItemElement) => tabbedBody(view, root, (node) => item(r, view, node, el));
+      return lensFrame(view, T.item, html`${forms}<hyc-item .draw=${draw}></hyc-item>`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.item, page) },
   );

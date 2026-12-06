@@ -476,7 +476,14 @@ func viewGroup(it tui.MarkupItem) string {
 	return markupTitle(it, p.Count, p.Tone)
 }
 
-func viewPart(it tui.MarkupItem) string { return stBold.Render(it.Markup.Name()) }
+func viewPart(it tui.MarkupItem) string {
+	p, _, _ := vocab.DecodePartV1(it.Markup.Props)
+	s := stBold.Render(it.Markup.Name())
+	if p.Count >= 0 {
+		s += stDim.Render(fmt.Sprintf(" (%d)", p.Count))
+	}
+	return s
+}
 
 func viewTab(it tui.MarkupItem) string {
 	p, _, _ := vocab.DecodeTabV1(it.Markup.Props)
