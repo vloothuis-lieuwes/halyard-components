@@ -17,18 +17,24 @@ extension Renderers {
     /// check fails fall back to the outline, as the vocabulary requires.
     public mutating func addComponents() {
         lens(Components.BoardV1.self) { item in
-            checked(item, "halyard-components.board@1") { item in
-                ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { BoardLens(item: $0) } }
+            checked(item, "halyard-components.board@1", keep: listKeep(item)) { item in
+                ListToolbarFrame(item: item) { item in
+                    ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { BoardLens(item: $0) } }
+                }
             }
         }
         lens(Components.TableV1.self) { item in
-            checked(item, "halyard-components.table@1") { item in
-                ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TableLens(item: $0) } }
+            checked(item, "halyard-components.table@1", keep: listKeep(item)) { item in
+                ListToolbarFrame(item: item, sortFields: tableSortFields(item)) { item in
+                    ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TableLens(item: $0) } }
+                }
             }
         }
         lens(Components.TimelineV1.self) { item in
-            checked(item, "halyard-components.timeline@1") { item in
-                ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TimelineLens(item: $0) } }
+            checked(item, "halyard-components.timeline@1", keep: listKeep(item, period: true)) { item in
+                ListToolbarFrame(item: item, period: true) { item in
+                    ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TimelineLens(item: $0) } }
+                }
             }
         }
         lens(Components.ItemV1.self) { item in checked(item, "halyard-components.item@1") { item in ItemLens(item: item) } }
