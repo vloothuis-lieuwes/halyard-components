@@ -1,0 +1,88 @@
+import Foundation
+import Testing
+
+@testable import Halyard
+@testable import HalyardComponents
+@testable import HalyardUI
+
+private struct TaskVectors: Decodable {
+    struct Case: Decodable {
+        struct Item: Decodable {
+            let line: Int
+            let done: Bool
+            let text: String
+        }
+        let name: String
+        let source: String
+        let tasks: [Item]
+    }
+    let cases: [Case]
+}
+
+private func taskVectors() throws -> [TaskVectors.Case] {
+    let data = try Data(contentsOf: fixtureDir.appending(path: "tasks/tasks.json"))
+    return try JSONDecoder().decode(TaskVectors.self, from: data).cases
+}
+
+@Test func taskItemsFollowTheVectors() throws {
+    let cases = try taskVectors()
+    #expect(cases.count > 5)
+    for c in cases {
+        let want = c.tasks.map { MarkdownTask(line: $0.line, done: $0.done, text: $0.text) }
+        #expect(markdownTasks(c.source) == want, "\(c.name)")
+    }
+}
+
+@Test func taskItemsStayLinearOnHostileInput() {
+    let src = String(repeating: ">", count: 100_000) + String(repeating: "- [", count: 50_000) + "\r\r\n\n"
+        + String(repeating: "- [x] a\n", count: 20_000)
+    #expect(markdownTasks(src).count == 20_000)
+    for s in ["-", "- ", "- [", "- [ ", "1", "1.", "1. [x", "\r", ">"] { #expect(markdownTasks(s).isEmpty) }
+}
+
+@Test func tickActionNeedsATrueTickWithoutConfirm() {
+    var a = Action(id: "t", kind: "submit", label: "Tick", scope: Scope(level: "block"))
+    a.props = ["tick": .bool(true)]
+    #expect(tickAction([a])?.id == "t")
+    var s = a
+    s.props = ["tick": .string("true")]
+    var c = a
+    c.confirm = "Sure?"
+    var o = a
+    o.kind = "open"
+    var f = a
+    f.scope = Scope(level: "field", field: "x")
+    for bad in [s, c, o, f] { #expect(tickAction([bad]) == nil) }
+}
+
+@Test func tickPartsKeepIndexesPastCommentsQuotesAndFences() {
+    let src = "Intro\r\n<!--\n- [ ] hidden\n-->\n> - [x] quoted\n```\n- [ ] code\n```\n- [ ] a\n    - [x] b"
+    let parts = tickParts(src)
+    let tasks = parts.compactMap { p -> (Int, String, Int, Bool)? in
+        if case .task(let i, let t, let depth, let quoted) = p { return (i, t.text, depth, quoted) }
+        return nil
+    }
+    #expect(tasks.map(\.0) == [1, 2, 3])
+    #expect(tasks.map(\.1) == ["quoted", "a", "b"])
+    #expect(tasks.map(\.2) == [0, 0, 2])
+    #expect(tasks.map(\.3) == [true, false, false])
+    #expect(parts.first == .markdown("Intro"))
+    #expect(parts.contains(.markdown("```\n- [ ] code\n```")))
+    #expect(!parts.contains { if case .markdown(let m) = $0 { m.contains("hidden") } else { false } })
+}
+
+@MainActor @Test func theItemPageSendsATickWithValues() async throws {
+    let (item, client) = try await lensItem("widgets/item-task-ticks.json", Components.ItemV1.self)
+    let tick = try #require(tickAction(item.blockActions("body")))
+    // No class on the criteria: fail closed (core 6.3).
+    #expect(tickAction(item.blockActions("criteria")) == nil)
+    let body = try #require(item.page.blocks.first { $0.id == "body" })
+    let text = try #require(item.blockItem(body, as: Components.TextV1.self))
+    let t = markdownTasks(text.props.markdown)
+    #expect(t.count == 5 && t.count { $0.done } == 2)
+    item.perform(tick, subject: "body", values: ["task": .string("3"), "done": .string("true"), "text": .string(t[3].text)])
+    try await settle(client, count: 1)
+    let s = try #require(await client.submits.first)
+    #expect(s.action == "tick" && s.subject == "body")
+    #expect(s.values?["task"] == .string("3") && s.values?["done"] == .string("true") && s.values?["text"] == .string("Refresh before expiry"))
+}

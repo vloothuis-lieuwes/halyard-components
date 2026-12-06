@@ -1356,7 +1356,7 @@ export const manifest: Manifest = {
         "markdown": {
           "type": "string",
           "default": "",
-          "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML."
+          "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML. A block action with props.tick makes its task items checkboxes (vocabulary 5.3)."
         },
         "text": {
           "type": "string",
@@ -2426,7 +2426,7 @@ export function encodeSwitchV1(v: SwitchV1): Record<string, unknown> {
 
 /** The props of block text@1. A piece of text. Fallback: entry@1 with text. */
 export interface TextV1 {
-  /** Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML. */
+  /** Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML. A block action with props.tick makes its task items checkboxes (vocabulary 5.3). */
   markdown: string;
   /** Plain text. Servers always send it. */
   text: string;

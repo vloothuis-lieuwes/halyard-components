@@ -1,0 +1,284 @@
+{
+  "doc": "Test vectors for task items (vocabulary 12.1) and ticks (vocabulary 5.3). Each case lists the task items of source in order: index i is item i. Each tick sets task to done; result null means the server refuses it.",
+  "cases": [
+    {
+      "name": "list",
+      "source": "- [ ] Keep the refresh token\n- [x] Reproduce",
+      "tasks": [
+        {
+          "line": 0,
+          "done": false,
+          "text": "Keep the refresh token"
+        },
+        {
+          "line": 1,
+          "done": true,
+          "text": "Reproduce"
+        }
+      ]
+    },
+    {
+      "name": "markers",
+      "source": "* [X] star\n+ [ ] plus\n1. [ ] dot\n22) [x] paren\n123456789. [ ] nine digits\n1234567890. [ ] ten digits",
+      "tasks": [
+        {
+          "line": 0,
+          "done": true,
+          "text": "star"
+        },
+        {
+          "line": 1,
+          "done": false,
+          "text": "plus"
+        },
+        {
+          "line": 2,
+          "done": false,
+          "text": "dot"
+        },
+        {
+          "line": 3,
+          "done": true,
+          "text": "paren"
+        },
+        {
+          "line": 4,
+          "done": false,
+          "text": "nine digits"
+        }
+      ]
+    },
+    {
+      "name": "nested",
+      "source": "- [ ] a\n  - [x] b\n    1. [ ] c\n- plain\n  - [x] d",
+      "tasks": [
+        {
+          "line": 0,
+          "done": false,
+          "text": "a"
+        },
+        {
+          "line": 1,
+          "done": true,
+          "text": "b"
+        },
+        {
+          "line": 2,
+          "done": false,
+          "text": "c"
+        },
+        {
+          "line": 4,
+          "done": true,
+          "text": "d"
+        }
+      ]
+    },
+    {
+      "name": "block quotes",
+      "source": "> - [ ] q\n>> * [x] r\n > > - [ ] s\n> text",
+      "tasks": [
+        {
+          "line": 0,
+          "done": false,
+          "text": "q"
+        },
+        {
+          "line": 1,
+          "done": true,
+          "text": "r"
+        },
+        {
+          "line": 2,
+          "done": false,
+          "text": "s"
+        }
+      ]
+    },
+    {
+      "name": "fenced code",
+      "source": "```\n- [ ] no\n```\n~~~md\n- [x] no\n~~~\n> ```\n> - [ ] no\n> ```\n- [ ] yes",
+      "tasks": [
+        {
+          "line": 9,
+          "done": false,
+          "text": "yes"
+        }
+      ]
+    },
+    {
+      "name": "unclosed fence",
+      "source": "- [ ] before\n```\n- [ ] inside",
+      "tasks": [
+        {
+          "line": 0,
+          "done": false,
+          "text": "before"
+        }
+      ]
+    },
+    {
+      "name": "not task items",
+      "source": "- [ ]no space\n-[ ] no space\n- [ ]\n- [y] other\n- [  ] wide\n[ ] no marker\n- x [ ] late\n#. [ ] hash\n\\- [ ] escaped\n- [x]",
+      "tasks": []
+    },
+    {
+      "name": "spaces and tabs",
+      "source": "\t- [x]\tdone\n-   [ ]   spaced  \t\n    - [ ] indented\n- [ ] ",
+      "tasks": [
+        {
+          "line": 0,
+          "done": true,
+          "text": "done"
+        },
+        {
+          "line": 1,
+          "done": false,
+          "text": "spaced"
+        },
+        {
+          "line": 2,
+          "done": false,
+          "text": "indented"
+        },
+        {
+          "line": 3,
+          "done": false,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "line ends",
+      "source": "- [ ] a\r\n- [x] b\r- [ ] c\n\n- [x] e",
+      "tasks": [
+        {
+          "line": 0,
+          "done": false,
+          "text": "a"
+        },
+        {
+          "line": 1,
+          "done": true,
+          "text": "b"
+        },
+        {
+          "line": 2,
+          "done": false,
+          "text": "c"
+        },
+        {
+          "line": 4,
+          "done": true,
+          "text": "e"
+        }
+      ]
+    },
+    {
+      "name": "html comments count",
+      "source": "<!--\n- [ ] hidden\n-->\n- [ ] shown",
+      "tasks": [
+        {
+          "line": 1,
+          "done": false,
+          "text": "hidden"
+        },
+        {
+          "line": 3,
+          "done": false,
+          "text": "shown"
+        }
+      ]
+    },
+    {
+      "name": "markdown in text",
+      "source": "- [ ] **bold** [link](/w/x) `code`",
+      "tasks": [
+        {
+          "line": 0,
+          "done": false,
+          "text": "**bold** [link](/w/x) `code`"
+        }
+      ]
+    },
+    {
+      "name": "unicode",
+      "source": "- [x] café ✓\n- [ ] 日本",
+      "tasks": [
+        {
+          "line": 0,
+          "done": true,
+          "text": "café ✓"
+        },
+        {
+          "line": 1,
+          "done": false,
+          "text": "日本"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "source": "",
+      "tasks": []
+    }
+  ],
+  "ticks": [
+    {
+      "name": "tick",
+      "source": "- [ ] a\n- [x] b",
+      "task": 0,
+      "done": true,
+      "result": "- [x] a\n- [x] b"
+    },
+    {
+      "name": "untick",
+      "source": "- [ ] a\n- [x] b",
+      "task": 1,
+      "done": false,
+      "result": "- [ ] a\n- [ ] b"
+    },
+    {
+      "name": "keep X",
+      "source": "- [X] a",
+      "task": 0,
+      "done": true,
+      "result": "- [X] a"
+    },
+    {
+      "name": "untick X",
+      "source": "- [X] a",
+      "task": 0,
+      "done": false,
+      "result": "- [ ] a"
+    },
+    {
+      "name": "same state",
+      "source": "- [ ] a",
+      "task": 0,
+      "done": false,
+      "result": "- [ ] a"
+    },
+    {
+      "name": "after a fence",
+      "source": "```\n- [ ] no\n```\r\n> 1. [ ] yes",
+      "task": 0,
+      "done": true,
+      "result": "```\n- [ ] no\n```\r\n> 1. [x] yes"
+    },
+    {
+      "name": "out of range",
+      "source": "- [ ] a",
+      "task": 1,
+      "done": true,
+      "result": null
+    },
+    {
+      "name": "negative",
+      "source": "- [ ] a",
+      "task": -1,
+      "done": true,
+      "result": null
+    }
+  ]
+}

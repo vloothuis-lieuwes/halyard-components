@@ -7,6 +7,8 @@ import (
 	"charm.land/lipgloss/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
+
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
 // maxMarkdown is the most bytes of Markdown drawn.
@@ -122,16 +124,14 @@ func stripComments(s string) string {
 	return sb.String()
 }
 
-// bullet recognises a list item and returns its marker.
+// bullet recognises a list item and returns its marker. A task item
+// (vocabulary 12.1) gets a box; a terminal cannot tick it (vocabulary 5.3).
 func bullet(s string) (marker, rest string, ok bool) {
-	for _, p := range []string{"- [ ] ", "- [x] ", "* [ ] ", "* [x] "} {
-		if strings.HasPrefix(s, p) {
-			box := "☐ "
-			if p[3] == 'x' {
-				box = "☑ "
-			}
-			return box, s[len(p):], true
+	if done, text, ok := vocab.TaskLine(s); ok && !strings.HasPrefix(s, ">") {
+		if done {
+			return "☑ ", text, true
 		}
+		return "☐ ", text, true
 	}
 	if len(s) > 2 && (s[0] == '-' || s[0] == '*' || s[0] == '+') && s[1] == ' ' {
 		return "• ", s[2:], true

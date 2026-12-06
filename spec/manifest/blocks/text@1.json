@@ -9,7 +9,7 @@
     "markdown": {
       "type": "string",
       "default": "",
-      "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML."
+      "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML. A block action with props.tick makes its task items checkboxes (vocabulary 5.3)."
     }
   },
   "fallback": [

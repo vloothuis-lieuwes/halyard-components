@@ -917,3 +917,12 @@ func TestTableInlineEdits(t *testing.T) {
 		t.Fatal("the totals row has no inline edit")
 	}
 }
+
+func TestMarkdownTaskBoxes(t *testing.T) {
+	out := ansi.Strip(strings.Join(markdown("+ [X] a\n1. [ ] b\n  - [x]\tc\n- [ ]no\n```\n- [ ] code\n```", 80), "\n"))
+	for _, want := range []string{"☑ a", "☐ b", "  ☑ c", "• [ ]no", "- [ ] code"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("%q missing:\n%s", want, out)
+		}
+	}
+}
