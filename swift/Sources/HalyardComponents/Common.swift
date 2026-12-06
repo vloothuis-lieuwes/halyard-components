@@ -239,11 +239,11 @@ struct RichText: View {
 }
 
 /// Parses an ISO 8601 date (`YYYY-MM-DD`) or date-time.
-func parseInstant(_ s: String) -> (date: Date, allDay: Bool)? {
+func parseInstant(_ s: String, calendar cal: Calendar = .current) -> (date: Date, allDay: Bool)? {
     if s.count == 10 {
         let parts = s.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3,
-            let d = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+            let d = cal.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
         else { return nil }
         return (d, true)
     }
@@ -254,15 +254,15 @@ func parseInstant(_ s: String) -> (date: Date, allDay: Bool)? {
 }
 
 /// A day as `YYYY-MM-DD` in the user's calendar.
-func isoDay(_ d: Date) -> String {
-    let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+func isoDay(_ d: Date, calendar cal: Calendar = .current) -> String {
+    let c = cal.dateComponents([.year, .month, .day], from: d)
     return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
 }
 
-/// A date-time as ISO 8601 with the user's offset.
-func isoDateTime(_ d: Date) -> String {
+/// A date-time as ISO 8601 with the offset of zone, the user's by default.
+func isoDateTime(_ d: Date, timeZone: TimeZone = .current) -> String {
     let f = ISO8601DateFormatter()
-    f.timeZone = .current
+    f.timeZone = timeZone
     f.formatOptions = [.withInternetDateTime]
     return f.string(from: d)
 }
@@ -274,16 +274,23 @@ struct SpanRange: Equatable {
     let allDay: Bool
 
     init?(_ span: Components.Span) {
-        guard let s = parseInstant(span.start), let e = parseInstant(span.end), s.allDay == e.allDay else { return nil }
+        self.init(span, calendar: .current)
+    }
+
+    /// The span with dates as days of cal, whose time zone puts an all-day
+    /// span's days on the timeline.
+    init?(_ span: Components.Span, calendar cal: Calendar) {
+        guard let s = parseInstant(span.start, calendar: cal), let e = parseInstant(span.end, calendar: cal), s.allDay == e.allDay
+        else { return nil }
         start = s.date
         allDay = s.allDay
-        end = s.allDay ? Calendar.current.date(byAdding: .day, value: 1, to: e.date) ?? e.date : e.date
+        end = s.allDay ? cal.date(byAdding: .day, value: 1, to: e.date) ?? e.date : e.date
         if end < start { return nil }
     }
 
-    /// The span moved by delta seconds, or with one end moved, as ISO strings.
-    func moved(by delta: TimeInterval, mode: String) -> (start: String, end: String) {
-        let cal = Calendar.current
+    /// The span moved by delta seconds, or with one end moved, as ISO
+    /// strings: days of cal, or instants with the offset of its zone.
+    func moved(by delta: TimeInterval, mode: String, calendar cal: Calendar = .current) -> (start: String, end: String) {
         if allDay {
             let days = Int((delta / 86400).rounded())
             let lastDay = cal.date(byAdding: .day, value: -1, to: end) ?? end
@@ -291,14 +298,14 @@ struct SpanRange: Equatable {
             if mode != "end" { s = cal.date(byAdding: .day, value: days, to: start) ?? start }
             if mode != "start" { e = cal.date(byAdding: .day, value: days, to: lastDay) ?? lastDay }
             if e < s { (s, e) = mode == "start" ? (e, e) : (s, s) }
-            return (isoDay(s), isoDay(e))
+            return (isoDay(s, calendar: cal), isoDay(e, calendar: cal))
         }
         let step = (delta / 900).rounded() * 900  // Quarter hours.
         var s = start, e = end
         if mode != "end" { s = start.addingTimeInterval(step) }
         if mode != "start" { e = end.addingTimeInterval(step) }
         if e < s { e = s }
-        return (isoDateTime(s), isoDateTime(e))
+        return (isoDateTime(s, timeZone: cal.timeZone), isoDateTime(e, timeZone: cal.timeZone))
     }
 }
 

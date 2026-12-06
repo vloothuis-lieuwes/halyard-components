@@ -31,35 +31,51 @@ type event struct {
 	key   string
 	tone  string
 	color string
-	from  time.Time // local day of the start
-	to    time.Time // local day of the end, inclusive
+	from  time.Time // day of the start in the app's time zone
+	to    time.Time // day of the end, inclusive
 	timed bool
 	clock string // start time for timed events
 }
 
 func newCalendar(env tui.LensEnv) tui.LensView { return &calendar{base: base{env: env}} }
 
+// day answers the calendar day of t in t's location, as midnight UTC, so
+// days compare and step without DST gaps.
 func day(t time.Time) time.Time {
 	y, m, d := t.Date()
 	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
 }
 
+// zone answers the app's time zone: the shell's timeZone, else the
+// device's. Tests replace it.
+var zone = tui.Zone
+
+// parseWhen reads a span end: a date, or an instant in the app's time
+// zone.
 func parseWhen(s string) (time.Time, bool, bool) {
 	if d, err := time.Parse(time.DateOnly, s); err == nil {
 		return d, false, true
 	}
 	if d, err := time.Parse(time.RFC3339, s); err == nil {
-		return d.Local(), true, true
+		return d.In(zone()), true, true
 	}
 	return time.Time{}, false, false
 }
+
+// midnight reports whether t is the start of its day on its wall clock.
+func midnight(t time.Time) bool {
+	return t.Hour() == 0 && t.Minute() == 0 && t.Second() == 0 && t.Nanosecond() == 0
+}
+
+// today answers the current day in the app's time zone.
+func today() time.Time { return day(Now().In(zone())) }
 
 func (c *calendar) SetPage(p *tui.LensPage) {
 	c.setPage(p)
 	prev := c.Selected()
 	cp, _, _ := vocab.DecodeCalendarV1(p.Page.Props)
 	c.view = cp.View
-	c.anchor = day(Now())
+	c.anchor = today()
 	if a, err := time.Parse(time.DateOnly, cp.Anchor); err == nil {
 		c.anchor = a
 	}
@@ -78,7 +94,8 @@ func (c *calendar) SetPage(p *tui.LensPage) {
 		e := event{id: b.ID, label: b.Name(), key: one(bp.Key), tone: bp.Tone, color: bp.Color, from: day(f), to: day(t), timed: timed}
 		if timed {
 			e.clock = f.Format("15:04")
-			if !t.After(f) || (day(t) != day(f) && t.Equal(day(t))) {
+			// An end at midnight does not reach into that day.
+			if !t.After(f) || (day(t) != day(f) && midnight(t)) {
 				e.to = day(t.Add(-time.Nanosecond))
 			}
 			e.to = maxTime(e.to, e.from)
@@ -204,14 +221,14 @@ func (c *calendar) grid(width, height, weeks int, st tui.LensState) []string {
 	}
 	out = append(out, stDim.Render(strings.Join(names, " ")))
 	cellH := max(2, (height-1)/weeks)
-	today := day(Now())
+	now := today()
 	for w := range weeks {
 		cols := make([][]string, 7)
 		for d := range 7 {
 			dd := from.AddDate(0, 0, w*7+d)
 			num := fmt.Sprintf("%2d", dd.Day())
 			switch {
-			case dd.Equal(today):
+			case dd.Equal(now):
 				num = stCurrent.Render(num + " today")
 			case dd.Month() != c.anchor.Month() && weeks > 1:
 				num = stDim.Render(num)

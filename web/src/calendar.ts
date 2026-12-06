@@ -1,5 +1,5 @@
 import { parseQuery } from "@sourcehaven/halyard";
-import { intlLocale } from "./i18n";
+import { intlLocale, intlTimeZone } from "./i18n";
 
 /** A local calendar day as `YYYY-MM-DD`. */
 export type Day = string;
@@ -70,11 +70,74 @@ export function periodLabel(view: string, anchor: Day): string {
   return `${a.toLocaleDateString(intlLocale(), { day: "numeric", month: "short" })} – ${b.toLocaleDateString(intlLocale(), { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
-/** An event as the calendar draws it, in the user's time zone. */
+/**
+ * The calendar puts instants on days and hours in the app's time zone: the
+ * shell's `timeZone`, or the device's when it has none. A zone of
+ * undefined is the device's.
+ */
+type Zone = string | undefined;
+
+const wallFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** The wall clock of an instant in zone: year, month, day, hour, minute, second. */
+function wall(ms: number, tz: Zone): number[] {
+  // The device's zone is not cached: it can change while the page is open.
+  let f = tz === undefined ? undefined : wallFormats.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+    });
+    if (tz !== undefined) wallFormats.set(tz, f);
+  }
+  const parts: Record<string, number> = {};
+  for (const p of f.formatToParts(ms)) if (p.type !== "literal") parts[p.type] = Number(p.value);
+  return [parts.year!, parts.month!, parts.day!, parts.hour! % 24, parts.minute!, parts.second!];
+}
+
+/** The zone's offset from UTC at an instant, in ms. */
+function offsetAt(ms: number, tz: Zone): number {
+  const [y, mo, d, h, mi, se] = wall(ms, tz);
+  return Date.UTC(y!, mo! - 1, d!, h!, mi!, se!) - Math.floor(ms / 1000) * 1000;
+}
+
+/** Returns the day an instant falls on in zone. */
+export function dayAt(ms: number, tz: Zone = intlTimeZone()): Day {
+  const [y, m, d] = wall(ms, tz);
+  return `${pad(y!, 4)}-${pad(m!)}-${pad(d!)}`;
+}
+
+/** Returns the minutes past midnight of an instant on the zone's wall clock. */
+export function minutesAt(ms: number, tz: Zone = intlTimeZone()): number {
+  const [, , , h, m] = wall(ms, tz);
+  return h! * 60 + m!;
+}
+
+/**
+ * Returns the instant of a wall-clock time in zone: minutes past midnight
+ * of day. A time the zone skips (spring forward) gives the instant one
+ * offset later; a time it repeats (fall back) gives the first.
+ */
+export function instantAt(day: Day, minutes: number, tz: Zone = intlTimeZone()): number {
+  const [y, m, d] = day.split("-").map(Number);
+  const asUtc = Date.UTC(y!, m! - 1, d!, 0, minutes);
+  const half = 43_200_000;
+  // The offsets half a day either side cover any one transition.
+  const tries = [asUtc - offsetAt(asUtc - half, tz), asUtc - offsetAt(asUtc + half, tz)].sort((p, q) => p - q);
+  return tries.find((t) => asUtc - offsetAt(t, tz) === t) ?? tries[1]!;
+}
+
+/** An event as the calendar draws it, in the app's time zone. */
 export interface CalEvent {
   id: string;
   allDay: boolean;
-  /** First and last local day it covers, both included. */
+  /** First and last day it covers in the app's time zone, both included. */
   first: Day;
   last: Day;
   /** For timed events: epoch milliseconds. */
@@ -85,7 +148,7 @@ export interface CalEvent {
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Reads a span as an event, or null when it does not parse. */
-export function toEvent(id: string, start: string, end: string): CalEvent | null {
+export function toEvent(id: string, start: string, end: string, tz: Zone = intlTimeZone()): CalEvent | null {
   if (DATE.test(start) && DATE.test(end)) {
     if (!parseDay(start) || !parseDay(end) || end < start) return null;
     return { id, allDay: true, first: start, last: end, start: 0, end: 0 };
@@ -94,7 +157,7 @@ export function toEvent(id: string, start: string, end: string): CalEvent | null
   const b = Date.parse(end);
   if (Number.isNaN(a) || Number.isNaN(b) || b < a) return null;
   const lastMoment = b > a ? b - 1 : b;
-  return { id, allDay: false, first: dayOf(new Date(a)), last: dayOf(new Date(lastMoment)), start: a, end: b };
+  return { id, allDay: false, first: dayAt(a, tz), last: dayAt(lastMoment, tz), start: a, end: b };
 }
 
 /** Reports whether an event covers day. */
@@ -102,9 +165,9 @@ export function covers(e: CalEvent, day: Day): boolean {
   return e.first <= day && day <= e.last;
 }
 
-/** Formats a time of day for an event start. */
-export function timeLabel(ms: number): string {
-  return new Date(ms).toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit" });
+/** Formats a time of day for an event start, in zone. */
+export function timeLabel(ms: number, tz: Zone = intlTimeZone()): string {
+  return new Date(ms).toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit", timeZone: tz });
 }
 
 /**
