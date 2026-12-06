@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { registerDashboard } from "../src/dashboard";
 import { fixturePage } from "./fixtures";
 import { mount, settle, type MountOptions } from "./harness";
@@ -70,5 +70,78 @@ describe("halyard-components.dashboard@1", () => {
     page.props = { ...(page.props ?? {}), header: "Overview of **everything**." };
     const { app } = await mount(page, undefined, setup);
     expect(app.querySelector(".hy-view-text--header strong")!.textContent).toBe("everything");
+  });
+});
+
+describe("halyard-components.dashboard@1 tile table cells", () => {
+  const matrix = (): ReturnType<typeof fixturePage> => fixturePage("widgets/dashboard-matrix.json");
+  const cell = (app: Element, row: string, field: string): Element => app.querySelector(`[data-hy-block="${row}"] td[data-field="${field}"]`)!;
+  // Hash routing starts from the location an earlier test left.
+  beforeEach(() => history.replaceState(null, "", "/"));
+
+  it("draws a cell's field action as the value and runs it with the filled path", async () => {
+    const { app, server } = await mount(matrix(), undefined, setup);
+    const heads = [...app.querySelectorAll('[data-hy-markup="t:matrix"] .hy-tile-table thead th')].map((t) => t.textContent);
+    expect(heads).toEqual(["Title", "Ready", "Doing", "Review", "Done"]);
+    const btn = cell(app, "medium", "done").querySelector(".hy-tile-cell-link") as HTMLElement;
+    expect(btn.getAttribute("data-action")).toBe("cell:done");
+    expect(btn.getAttribute("aria-label")).toBe("Medium, Done: 8");
+    expect(btn.querySelector(".hy-tag")!.getAttribute("data-color")).toBe("indigo");
+    btn.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+    await settle(app);
+    expect(server.fetched).toContain("/w/table-grouped?priority=medium&status=done");
+  });
+
+  it("is a real link when routing has URLs", async () => {
+    const { app } = await mount(matrix(), undefined, {
+      setup: (a) => {
+        a.routing = "hash";
+        registerDashboard(a.renderers);
+      },
+    });
+    const a = cell(app, "low", "ready").querySelector("a.hy-tile-cell-link")!;
+    expect(a.getAttribute("href")).toContain("/w/table-grouped?priority=low&status=ready");
+  });
+
+  it("fails closed: a field the class does not list in edit is plain, muted text", async () => {
+    const { app } = await mount(matrix(), undefined, setup);
+    const empty = cell(app, "high", "review");
+    expect(empty.querySelector(".hy-tile-cell-link, button, a")).toBeNull();
+    expect(empty.querySelector(".hy-tag")!.getAttribute("data-color")).toBe("gray");
+    const page = matrix();
+    delete page.classes;
+    const bare = await mount(page, undefined, setup);
+    expect(bare.app.querySelector(".hy-tile-cell-link")).toBeNull();
+  });
+
+  it("offers no cell action whose path breaks the path rules", async () => {
+    const page = matrix();
+    for (const a of page.actions ?? []) {
+      if (a.id === "cell:ready") a.to = "//evil.example/{id}";
+      if (a.id === "cell:doing") a.to = "javascript:alert(1)";
+    }
+    const { app, server } = await mount(page, undefined, {
+      setup: (a) => {
+        a.routing = "hash";
+        registerDashboard(a.renderers);
+      },
+    });
+    for (const f of ["ready", "doing"]) {
+      const c = cell(app, "medium", f);
+      expect(c.querySelector("a, button")).toBeNull();
+    }
+    expect([...app.querySelectorAll("a")].some((a) => (a.getAttribute("href") ?? "").includes("evil") || (a.getAttribute("href") ?? "").startsWith("javascript"))).toBe(false);
+    expect(server.fetched.some((p) => p.includes("evil"))).toBe(false);
+  });
+
+  it("draws a cell's other field kinds as the field controls", async () => {
+    const page = matrix();
+    page.actions = [
+      ...(page.actions ?? []).filter((a) => !a.id.startsWith("cell:")),
+      { id: "recount", kind: "submit", label: "Recount", scope: { level: "field", field: "ready", target: { type: "halyard-components.row@1" } } },
+    ];
+    const { app } = await mount(page, undefined, setup);
+    expect(cell(app, "high", "ready").querySelector('.hy-field-edit[data-action="recount"]')).not.toBeNull();
+    expect(cell(app, "high", "doing").querySelector(".hy-field-edit")).toBeNull();
   });
 });

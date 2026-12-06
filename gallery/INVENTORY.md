@@ -31,7 +31,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Table | 6 | 5 | 1 | 0 | 0 |
 | Calendar | 3 | 3 | 0 | 0 | 0 |
 | Timeline | 2 | 1 | 1 | 0 | 0 |
-| Dashboard | 8 | 7 | 0 | 1 | 0 |
+| Dashboard | 8 | 7 | 1 | 0 | 0 |
 | Thread | 6 | 4 | 1 | 0 | 1 |
 | History | 4 | 4 | 0 | 0 | 0 |
 | Item | 14 | 10 | 4 | 0 | 0 |
@@ -39,7 +39,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **116** | **94** | **15** | **1** | **6** |
+| **All** | **116** | **94** | **16** | **0** | **6** |
 
 ## Rows
 
@@ -142,8 +142,8 @@ The "rela sends" column says whether rela's Halyard mapping
 |---|---|---|---|---|---|---|---|
 | Count card | `src/views/DashboardView.vue (display: count`<br>sum<br>avg<br>min<br>max) | One big number with the card title and a link to the list. | The card link opens the list. | Components: `metric@1` in a `tile@1`, a markup action for the link. | Covered | yes | `w-dashboard-count` |
 | Breakdown card | `src/views/DashboardView.vue (display: breakdown)` | A row per group: label or enum badge, a horizontal bar, and the count. | None. | Components: `chart@1` `kind: bar` with the counts in `fields`. | Covered | yes | `w-dashboard-breakdown` |
-| Table card | `src/views/DashboardView.vue (display: table)` | A small table with link cells; label and value pairs on a phone. | Cell links. | Components: `row@1` blocks in a `tile@1` (a compact table). | Covered | yes | `w-dashboard-table` |
-| Matrix card | `src/components/dashboard/DashboardMatrix.vue` | Rows by columns of counts, cells coloured by tone or shaded by count. | Each non-empty cell opens the list filtered on both values. | Partly: `row@1` in a tile gives the grid and `fieldColors` the shade; vocabulary 5 does not place field actions in a dashboard, so cells cannot link. | Missing | no | `w-dashboard-matrix` |
+| Table card | `src/views/DashboardView.vue (display: table)` | A small table with link cells; label and value pairs on a phone. | Cell links. | Components: `row@1` blocks in a `tile@1` (a tile table, vocabulary 11.3); field actions make cells links. | Covered | yes | `w-dashboard-table` |
+| Matrix card | `src/components/dashboard/DashboardMatrix.vue` | Rows by columns of counts, cells coloured by tone or shaded by count. | Each non-empty cell opens the list filtered on both values. | Components: `row@1` blocks in a `tile@1` (a tile table, vocabulary 11.3) with the counts as fields and `fieldColors` as the shade; an `open` field action per cell, gated by the row class's `edit` (vocabulary 5). | Built | no | `w-dashboard-matrix` |
 | Ratio card | `src/components/dashboard/DashboardRatio.vue` | 'matched / total (pct)' overall and per group. | None. | Components: `metric@1` and `row@1` in a `tile@1`. | Covered | yes | `w-dashboard-ratio` |
 | Line chart | `src/components/dashboard/DashboardRecordsChart.vue` | An SVG line per owner over time buckets, a legend and a fallback table. | None. | Components: `chart@1` `kind: line`. | Covered | yes | `w-dashboard-line` |
 | Validation card | `src/views/DashboardView.vue (showValidation)` | Error and warning counts as badges, or a success message, with a link to the analysis. | Link to /analyze. | Components: `metric@1` with `tone` and a markup action. | Covered | yes | `w-dashboard-validation` |
@@ -231,8 +231,10 @@ The "rela sends" column says whether rela's Halyard mapping
 
 ## Missing, by family
 
-Each family is one pull request: the types or props in `spec/manifest/` and
+Each family was one pull request: the types or props in `spec/manifest/` and
 `spec/vocabulary.md`, the web, Swift and TUI clients, tests, and the stories.
+Every family is built, so no row is missing. What some clients still lack
+is under "Needs core".
 
 ### Field links and tags
 
@@ -291,7 +293,9 @@ Built: task ticks on `text@1` (vocabulary 5.3) and one rule for task items (voca
 
 ### Dashboard cell actions
 
-- **Matrix card** (`w-dashboard-matrix`, missing): Components: in `dashboard@1`, place a field action in the tile table cell of that field (vocabulary 5, scope field: 'cell'), drawn as the cell value as in a table. The server sends one `open` field action per cell with the filtered path.
+Built: field actions in the cells of a tile table (vocabulary 5, 11.3 and 13). No manifest type changes; the `tile@1` doc names the tile table.
+
+- **Matrix card** (`w-dashboard-matrix`, built): a tile whose blocks are all `row@1` is a tile table: a title column, then one column per field key in first-seen order (at most 50). A field action applies to the cell of its field where the row's class lists the field in `edit` (fail closed), and its first one is drawn as the cell value, as in `table@1`. The server sends one `open` field action per column whose `to` fills the row's value with `{id}` (or one per cell targeting the row id), lists only the non-empty cells in each class's `edit`, and shades the cells with `fieldColors` (`gray` for an empty cell). Web: the cell value is a link (a button under memory routing) named such as 'High, Ready: 3'; a path that breaks the core path rules is not offered. Swift: a `Grid` whose cells are `FieldValue` buttons, falling back to row lines when it does not fit. Terminal: the tile table is drawn as lines; left and right move a cell cursor between the cells with an action, and Enter runs it. Not built: the axis titles over the columns and beside the rows (the tile label names both), the count-proportional accent shade (named palette colours stand in), and the unplaced and truncated notes (a `text@1` in the tile can say them).
 
 ## Needs core
 
@@ -324,7 +328,7 @@ For the other rows, rela would need to start sending:
 - **Add column** (`w-board-add-column`): for a user who may configure the board, one page form labelled 'Name of the new column' with one `text` input (label 'Column name…') and a `submit` action of weight `main` labelled 'Add column' with `props.lane` set to the empty string. The submit adds the value to the board's field and answers with a frame or `reload`; a name that exists or has no letter is refused with a `/values/<name>` problem.
 - **Spreadsheet grid** (`w-table-grid`): a `table@1` page per week with one `row@1` per owner, one column per day and a read-only Total column; a `number` inline edit per day (field action with `props.edit` `{input: number, min, max, step}` from the value field, `optimistic: set`, `touches` the day), listed in the class `edit` only for cells with at most one record and an open week; a totals row without that class; page actions Previous week, This week and Next week that open the page with another `week` query. A save that meets a newer revision is refused with `stale`.
 - **Planned window and markers** (`w-timeline-plan`): on each gantt `bar@1` of an item with a baseline, `plan` with the planned start and end (dates as `YYYY-MM-DD`, the same kind as `span`); on a bar with a committed date, `markers` with `{at: "<date>", label: "Commit", tone: "attention"}`. The same dates also go in fields, such as `Planned` and `Commit`, so every client and the outline show them.
-- **Matrix card** (`w-dashboard-matrix`): the props of the dashboard cell actions family, once built.
+- **Matrix card** (`w-dashboard-matrix`): for a card with `display: matrix`, a `tile@1` labelled with the card title holding one `row@1` per row value (id the value's key, label its label) with one field per column value (`field` the column value's key, `label` its label, `value` the count, `kind: number`, `raw` the count), and `fieldColors` per field: the colour the server resolved from `tone_by`, else a shade by count (`gray` for 0). Per column, an `open` field action targeting the tile's rows (selector `{type: row@1}` or `{class: …}`) with `to` the card's list path filtered on the column value and on the row value through `{id}` (core 6.6), plus `world` when the card was counted in another world; when a row value cannot be a block id, one action per cell targeting the row id instead; and per row a class whose `edit` lists the fields of non-empty cells. On an entity dashboard (`unlinked`), send no field actions. The card's own link stays a markup action on the tile.
 - **Session stepper** (`w-thread-session`): on the channel page, a `thread@1` page whose first block is a `steps@1` labelled such as 'Session: {name}', with one step per declared state in order: `state` `current` for the session's state, `next` for the states a transition out of it leads to, `todo` for the others (`done` only for states the session has passed, never by position). A paused, final or stranded session keeps its notice in a message or the header.
 - **Tick a task in Markdown** (`w-item-task-ticks`): on the `text@1` of an item's body, a `class` whose `actions` lists a block action of kind `submit` with `props: {tick: true}` (label such as 'Tick a task', scope the body block), when the user may edit the body. The submit reads `values.task` and `values.done` with `vocab.TickValues`, refuses with `stale` when `values.text` differs from the item's text in the current body, sets the box with `vocab.TickTask` (the same lines as vocabulary 12.1, not the Vue toggle's own parser), saves the body and answers with a frame that holds the new `markdown` and `text`. A submit without values answers `needs_input`.
 - **Nested tree** (`w-item-nested-tree`): for a section with `display: nested`, one `part@1` per node, labelled with the node's title, holding first the node's `row@1` (key, values as fields, and an `open` block action) and then a nested part per child that has children, or the child's `row@1` for a leaf. `collapsed: true` on nodes the user should open first, and `count` with the number of the node's items the user may see when the server cut its children (`hasMoreChildren`).

@@ -1,20 +1,20 @@
-Matrix card (missing)         │ Matrix card
+Matrix card                   │ Matrix card
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Not in Halyard yet.
- WORK                         │   ▌   Components: in dashboard@1, place a field action in the tile table cell of that
-  ▣ Inbox                    3│   ▌   field (vocabulary 5, scope field: 'cell'), drawn as the cell value as in a
-  ★ Next action               │   ▌   table. The server sends one open field action per cell with the filtered path.
-  # Bugs                     5│     In the Vue app
-  ▥ Board                     │       Component: frontend/src/components/dashboard/DashboardMatrix.vue
-  ═ Gantt                     │       Interactions: Each non-empty cell opens the list filtered on both values.
-  ▦ Calendar                  │       Rows by columns of counts, cells coloured by tone or shaded by count.
+ (AD) Ann de Vries · (BK) Bas…│ ▌ Priority by status ──────────────────────────────────────────────────────────────────
+                              │       Title    Ready  Doing  Review  Done
+ WORK                         │     ● High      3      1      0       5
+  ▣ Inbox                    3│     ● Medium    4      2      1       8
+  ★ Next action               │     ● Low       6      0      0       2
+  # Bugs                     5│
+  ▥ Board                     │   Open bugs ───────────────────────────────────────────────────────────────────────────
+  ═ Gantt                     │     Open bugs
+  ▦ Calendar                  │     17  +3
   ◫ Dashboard                 │
-                              │   Sample data
- OPEN WORK                    │     ● High
-  ▢ TKT-12 Fix login          │       Ready: 3 · Doing: 1
-  ▢ DOC-3 Release notes       │     ● Low
-                              │       Ready: 6 · Doing: 0
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
  MORE                         │
   ⌕ Search                    │
   ⚙ Settings                  │

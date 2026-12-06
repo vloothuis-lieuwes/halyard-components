@@ -1,24 +1,45 @@
 {
   "name": "Matrix card",
   "group": "dashboard",
-  "status": "missing",
-  "covers": "Partly: row@1 in a tile gives the grid and fieldColors the shade; vocabulary 5 does not place field actions in a dashboard, so cells cannot link.",
+  "status": "built",
+  "covers": "Components: row@1 blocks in a tile@1 (a tile table) with counts as fields and fieldColors as the shade; an open field action per column with the filtered path, applied where the row class lists the field in edit, drawn as the cell value (vocabulary 5, 11.3).",
   "check": "ok",
-  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: in dashboard@1, place a field action in the tile table cell of that field (vocabulary 5, scope field: 'cell'), drawn as the cell value as in a table. The server sends one open field action per cell with the filtered path.\n  - In the Vue app\n    Component: frontend/src/components/dashboard/DashboardMatrix.vue\n    Interactions: Each non-empty cell opens the list filtered on both values.\n    > Rows by columns of counts, cells coloured by tone or shaded by count.\n# Sample data\n  - ! halyard-components.row@1: High\n  - ! halyard-components.row@1: Low\n",
+  "outline": "# ! halyard-components.tile@1: Priority by status\n  - ! halyard-components.row@1: High\n  - ! halyard-components.row@1: Medium\n  - ! halyard-components.row@1: Low\n# ! halyard-components.tile@1: Open bugs\n  - ! halyard-components.metric@1: Open bugs\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/dashboard-matrix",
     "title": "Matrix card",
     "position": "p1",
+    "lens": "halyard-components.dashboard@1",
+    "props": {"columns": 3},
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: in dashboard@1, place a field action in the tile table cell of that field (vocabulary 5, scope field: 'cell'), drawn as the cell value as in a table. The server sends one open field action per cell with the filtered path."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "Rows by columns of counts, cells coloured by tone or shaded by count.", "fields": [{"label": "Component", "value": "frontend/src/components/dashboard/DashboardMatrix.vue"}, {"label": "Interactions", "value": "Each non-empty cell opens the list filtered on both values."}]}},
-      {"id": "high", "type": "halyard-components.row@1", "label": "High", "props": {"fields": [{"label": "Ready", "value": "3"}, {"label": "Doing", "value": "1"}]}},
-      {"id": "low", "type": "halyard-components.row@1", "label": "Low", "props": {"fields": [{"label": "Ready", "value": "6"}, {"label": "Doing", "value": "0"}]}}
+      {"id": "high", "type": "halyard-components.row@1", "label": "High", "class": "high", "props": {
+        "fields": [{"field": "ready", "label": "Ready", "value": "3", "kind": "number", "raw": "3"}, {"field": "doing", "label": "Doing", "value": "1", "kind": "number", "raw": "1"}, {"field": "review", "label": "Review", "value": "0", "kind": "number", "raw": "0"}, {"field": "done", "label": "Done", "value": "5", "kind": "number", "raw": "5"}],
+        "fieldColors": [{"field": "ready", "color": "blue"}, {"field": "doing", "color": "teal"}, {"field": "review", "color": "gray"}, {"field": "done", "color": "blue"}]}},
+      {"id": "medium", "type": "halyard-components.row@1", "label": "Medium", "class": "medium", "props": {
+        "fields": [{"field": "ready", "label": "Ready", "value": "4", "kind": "number", "raw": "4"}, {"field": "doing", "label": "Doing", "value": "2", "kind": "number", "raw": "2"}, {"field": "review", "label": "Review", "value": "1", "kind": "number", "raw": "1"}, {"field": "done", "label": "Done", "value": "8", "kind": "number", "raw": "8"}],
+        "fieldColors": [{"field": "ready", "color": "blue"}, {"field": "doing", "color": "teal"}, {"field": "review", "color": "teal"}, {"field": "done", "color": "indigo"}]}},
+      {"id": "low", "type": "halyard-components.row@1", "label": "Low", "class": "low", "props": {
+        "fields": [{"field": "ready", "label": "Ready", "value": "6", "kind": "number", "raw": "6"}, {"field": "doing", "label": "Doing", "value": "0", "kind": "number", "raw": "0"}, {"field": "review", "label": "Review", "value": "0", "kind": "number", "raw": "0"}, {"field": "done", "label": "Done", "value": "2", "kind": "number", "raw": "2"}],
+        "fieldColors": [{"field": "ready", "color": "indigo"}, {"field": "doing", "color": "gray"}, {"field": "review", "color": "gray"}, {"field": "done", "color": "teal"}]}},
+      {"id": "m:open", "type": "halyard-components.metric@1", "label": "Open bugs", "props": {"value": "17", "delta": "+3", "tone": "attention"}}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "high", "end": "low"}
-    ]
+      {"id": "t:matrix", "kind": "halyard-components.tile@1", "label": "Priority by status", "start": "high", "end": "low", "props": {"width": 2}},
+      {"id": "t:open", "kind": "halyard-components.tile@1", "label": "Open bugs", "start": "m:open", "end": "m:open"}
+    ],
+    "actions": [
+      {"id": "list", "kind": "open", "label": "Open list", "scope": {"level": "markup", "target": "t:matrix"}, "to": "/w/table-grouped"},
+      {"id": "cell:ready", "kind": "open", "label": "Open list", "scope": {"level": "field", "field": "ready", "target": {"type": "halyard-components.row@1"}}, "to": "/w/table-grouped?priority={id}&status=ready"},
+      {"id": "cell:doing", "kind": "open", "label": "Open list", "scope": {"level": "field", "field": "doing", "target": {"type": "halyard-components.row@1"}}, "to": "/w/table-grouped?priority={id}&status=doing"},
+      {"id": "cell:review", "kind": "open", "label": "Open list", "scope": {"level": "field", "field": "review", "target": {"type": "halyard-components.row@1"}}, "to": "/w/table-grouped?priority={id}&status=review"},
+      {"id": "cell:done", "kind": "open", "label": "Open list", "scope": {"level": "field", "field": "done", "target": {"type": "halyard-components.row@1"}}, "to": "/w/table-grouped?priority={id}&status=done"},
+      {"id": "bugs", "kind": "open", "label": "Open list", "scope": {"level": "markup", "target": "t:open"}, "to": "/w/table-grouped"}
+    ],
+    "classes": {
+      "high": {"edit": ["ready", "doing", "done"]},
+      "medium": {"edit": ["ready", "doing", "review", "done"]},
+      "low": {"edit": ["ready", "done"]}
+    }
   }
 }

@@ -926,3 +926,63 @@ func TestMarkdownTaskBoxes(t *testing.T) {
 		}
 	}
 }
+
+// TestDashboardTileCells moves a cell cursor between the cells of a tile
+// table row that have a field action (vocabulary 11.3), and Enter runs
+// the cell's first field action.
+func TestDashboardTileCells(t *testing.T) {
+	p := fixtureNamed(t, "widgets/dashboard-matrix.json")
+	h := newHarness(t, &p)
+	act := h.v.(tui.LensActivator)
+	out := ansi.Strip(h.view(100, 20))
+	for _, want := range []string{"Title", "Ready", "Review", "High", "Medium"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("%q missing:\n%s", want, out)
+		}
+	}
+	h.v.Select("high")
+	if ok, _ := act.Activate(); ok {
+		t.Fatal("Enter on a row without a cell cursor is the app's")
+	}
+	h.v.Key("right")
+	if out := ansi.Strip(h.view(100, 20)); !strings.Contains(out, "[") {
+		t.Fatalf("the cursor cell has brackets:\n%s", out)
+	}
+	h.v.Key("right")
+	// High has no action on Review (count 0, fail closed): right skips it.
+	h.v.Key("right")
+	if ok, _ := act.Activate(); !ok || len(h.performed) != 1 || h.performed[0] != "cell:done high" {
+		t.Fatalf("performed %v", h.performed)
+	}
+	if ok, _ := h.v.Key("right"); ok {
+		t.Fatal("right past the last cell action is not the dashboard's")
+	}
+	// The cursor keeps its column on the next row of the same tile.
+	h.v.Key("down")
+	act.Activate()
+	if h.performed[1] != "cell:done medium" {
+		t.Fatalf("performed %v", h.performed)
+	}
+	// Low has no action on Doing: Enter there is the app's.
+	h.v.Key("left")
+	h.v.Key("left")
+	h.v.Key("down")
+	if ok, _ := act.Activate(); ok {
+		t.Fatalf("Low's Doing cell has no action; performed %v", h.performed)
+	}
+	// Another tile drops the cursor.
+	h.v.Select("medium")
+	h.v.Key("right")
+	h.v.Key("down")
+	h.v.Key("down")
+	if ok, _ := act.Activate(); ok {
+		t.Fatalf("the cursor left the tile table; performed %v", h.performed)
+	}
+	// Without classes no cell has an action.
+	p.Classes = nil
+	h.set(&p)
+	h.v.Select("high")
+	if ok, _ := h.v.Key("right"); ok {
+		t.Fatal("a row without a class has no cell action")
+	}
+}

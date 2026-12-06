@@ -6,7 +6,7 @@ enum CMsg: CaseIterable, Sendable {
     case edited, agent, finished, running, files, name, zoomIn, zoomOut, downloadFailed, otherKind
     case sort, filter, previous, next, today, scale, mailPrompt, mailOpen
     case stepDone, stepCurrent, stepNext, marker
-    case enterNumber
+    case enterNumber, title
 }
 
 let componentTables: [String: [CMsg: String]] = [
@@ -17,7 +17,7 @@ let componentTables: [String: [CMsg: String]] = [
         .sort: "Sort", .filter: "Filter", .previous: "Previous", .next: "Next", .today: "Today", .scale: "Scale",
         .mailPrompt: "Open this address in the mail app?", .mailOpen: "Open",
         .stepDone: "done", .stepCurrent: "current step", .stepNext: "next", .marker: "Marker",
-        .enterNumber: "Enter a number.",
+        .enterNumber: "Enter a number.", .title: "Title",
     ],
     "nl": [
         .edited: "bewerkt", .agent: " (agent)", .finished: "Klaar", .running: "Bezig", .files: "Bestanden", .name: "Naam",
@@ -26,7 +26,7 @@ let componentTables: [String: [CMsg: String]] = [
         .sort: "Sorteren", .filter: "Filter", .previous: "Vorige", .next: "Volgende", .today: "Vandaag", .scale: "Schaal",
         .mailPrompt: "Dit adres in de mail-app openen?", .mailOpen: "Openen",
         .stepDone: "klaar", .stepCurrent: "huidige stap", .stepNext: "volgende", .marker: "Markering",
-        .enterNumber: "Vul een getal in.",
+        .enterNumber: "Vul een getal in.", .title: "Titel",
     ],
 ]
 

@@ -282,7 +282,7 @@ and checks access on every fetch.
 | page | menu next to the switcher | toolbar, with the period controls | toolbar | toolbar |
 | markup | section heading | not used | tile header | group heading |
 | block | entry: selecting it opens the first navigation action; other actions in its context menu | event menu, Enter opens the first navigation action | next to the block in its tile | message menu |
-| field | not used | tooltip | not used | not used |
+| field | not used | tooltip | cell of the tile table (section 11.3) | not used |
 | gesture `drop` | not used | not used | not used | not used |
 | gesture `drag` | not used | move or resize an event | not used | not used |
 
@@ -678,6 +678,37 @@ row starts a new row. On a narrow screen a client MAY use fewer columns
 and keeps the order. A terminal draws one column. A tile draws its label
 as a header, its `tone` on the header, and its blocks in order.
 
+**Tile tables.** A tile whose blocks are all `row@1` is a **tile table**:
+a compact table with a title column of row labels, then one column per
+field key in the order the keys first appear, headed by that field's
+label (else its key), at most 50 (section 13). A field without a key, or
+whose value equals the row label, is not a column.
+
+- A field action applies to the cell of its field, as in `table@1`
+  (section 5), and only where the row's class lists the field in `edit`
+  (core 6.3, fail closed). The first one is drawn as the cell value:
+  activating the value runs it. An `open` action with a URL is a link.
+  Other field actions stay buttons. A tile table has no inline edits
+  (section 5.2): it draws such an action as a plain field action.
+- A cell without an applicable field action draws its value as text.
+  `fieldColors` colour the value, as in a table.
+- The accessible name of a cell's link holds the row label, the column
+  label and the value, such as "High, Ready: 3".
+- A terminal draws a tile table as lines under the tile header. Left and
+  right move a cell cursor between the cells of the selected row that
+  have a field action, and mark that cell, such as between brackets.
+  Enter runs the cell's first field action.
+
+A **matrix** is a tile table of counts, such as items by priority and
+status: one `row@1` per value of one property, and one field per value of
+the other, with the count as the value. The server sends one `open` field
+action per column whose `to` holds the filtered list's path, with `{id}`
+or `{props.<name>}` for the row's value (core 6.6), or one action per
+cell targeting the row's id. It lists in each row class's `edit` only the
+fields of non-empty cells, so an empty cell is plain text. It MAY shade
+the cells with `fieldColors`, such as `gray` for an empty cell and a
+deeper colour for a larger count; the count stays in the value.
+
 `metric@1` is one value: `value` large, `unit` after it, `delta` smaller
 next to it. `tone` colours the value and the delta. The server formats
 all three. The client never parses or computes them.
@@ -863,6 +894,7 @@ that the list was cut.
 | `thumb` | 2048 characters |
 | `bar@1` `markers` | 20 markers per bar |
 | `edit` `choices` | 200 choices per action |
+| Tile table columns (section 11.3) | 50 columns per tile |
 
 An edge whose node was cut is not drawn. A cut diff shows that the change
 is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to
