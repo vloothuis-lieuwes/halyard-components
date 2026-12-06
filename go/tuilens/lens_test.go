@@ -740,3 +740,44 @@ func TestThreadDrawsLeadingSteps(t *testing.T) {
 		t.Fatalf("thread:\n%s", out)
 	}
 }
+
+func TestTimelinePlanAndMarkers(t *testing.T) {
+	now := Now
+	Now = func() time.Time { return time.Date(2027, 6, 1, 0, 0, 0, 0, time.UTC) }
+	t.Cleanup(func() { Now = now })
+	p := page(vocab.TypeTimelineV1)
+	p.Blocks = []halyard.Block{{ID: "b", Type: vocab.TypeBarV1, Label: "Build", Props: halyard.Props{
+		"span": map[string]any{"start": "2026-12-04", "end": "2026-12-10"},
+		"plan": map[string]any{"start": "2026-12-02", "end": "2026-12-08"},
+		"markers": []any{
+			map[string]any{"at": "2026-12-12", "label": "Commit\x1b[2J", "tone": "attention"},
+			map[string]any{"at": "javascript:alert(1)", "label": "Bad"},
+		},
+	}}}
+	h := newHarness(t, p)
+	h.v.Select("b")
+	raw := h.view(120, 10)
+	out := ansi.Strip(raw)
+	// Dec 2-3 plan only, Dec 4-8 bar in plan, Dec 9-10 overrun, Dec 11 empty, Dec 12 marker.
+	if !strings.Contains(out, "░░▓▓▓▓▓▒▒ ▼") {
+		t.Fatalf("row:\n%s", out)
+	}
+	if !strings.Contains(out, "plan 2026-12-02 – 2026-12-08, ends 2 days after · ▼ Commit") {
+		t.Fatalf("footer:\n%s", out)
+	}
+	if strings.Contains(raw, "\x1b[2J") || strings.Contains(out, "Bad") {
+		t.Fatalf("hostile text drawn:\n%q", out)
+	}
+}
+
+func TestTimelineIgnoresBadPlan(t *testing.T) {
+	p := page(vocab.TypeTimelineV1)
+	p.Blocks = []halyard.Block{{ID: "b", Type: vocab.TypeBarV1, Label: "Build", Props: halyard.Props{
+		"span": map[string]any{"start": "2026-12-04", "end": "2026-12-06"},
+		"plan": map[string]any{"start": "2026-12-08T09:00:00Z", "end": "2026-12-09T09:00:00Z"},
+	}}}
+	out := ansi.Strip(newHarness(t, p).view(120, 10))
+	if strings.ContainsAny(out, "░▒") || !strings.Contains(out, "▓▓▓") {
+		t.Fatalf("a plan of date-times on a bar of dates is drawn:\n%s", out)
+	}
+}

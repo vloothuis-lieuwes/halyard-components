@@ -1,23 +1,32 @@
 {
   "name": "Planned window and markers",
   "group": "timeline",
-  "status": "missing",
-  "covers": "None. A bar has one span.",
+  "status": "built",
+  "covers": "Components: plan and markers on bar@1 (vocabulary 2), in a timeline@1.",
   "check": "ok",
-  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: on bar@1, a plan span (the baseline window, drawn faint behind the bar; the part of the bar outside it drawn as overrun) and markers, a list of {at, label, tone} drawn as flags on the bar's row. Presentation only: the dates also go in fields.\n  - In the Vue app\n    Component: frontend/src/views/GanttView.vue (planned window, overrun, breach, commit flag, past-commit hatch)\n    Interactions: Hover explains each mark.\n    > A faint planned window behind the bar, overrun segments past it, a breach mark, and a commit flag at a date.\n# Sample data\n  - Build\n    Planned: Dec 4 to Dec 8\n    Actual: Dec 4 to Dec 10\n    Commit: Dec 9\n",
+  "outline": "# ! halyard-components.group@1: Login revamp\n  - ! halyard-components.bar@1: Design\n  - ! halyard-components.bar@1: Build\n  - ! halyard-components.bar@1: Test\n  - ! halyard-components.bar@1: Release\nlink ! halyard-components.depends@1: Design -> Build\nlink ! halyard-components.depends@1: Build -> Release\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/timeline-plan",
     "title": "Planned window and markers",
     "position": "p1",
+    "lens": "halyard-components.timeline@1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: on bar@1, a plan span (the baseline window, drawn faint behind the bar; the part of the bar outside it drawn as overrun) and markers, a list of {at, label, tone} drawn as flags on the bar's row. Presentation only: the dates also go in fields."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "A faint planned window behind the bar, overrun segments past it, a breach mark, and a commit flag at a date.", "fields": [{"label": "Component", "value": "frontend/src/views/GanttView.vue (planned window, overrun, breach, commit flag, past-commit hatch)"}, {"label": "Interactions", "value": "Hover explains each mark."}]}},
-      {"id": "s1", "type": "halyard.entry@1", "label": "Build", "props": {"fields": [{"label": "Planned", "value": "Dec 4 to Dec 8"}, {"label": "Actual", "value": "Dec 4 to Dec 10"}, {"label": "Commit", "value": "Dec 9"}]}}
+      {"id": "B-1", "type": "halyard-components.bar@1", "label": "Design", "props": {"key": "TKT-30", "tone": "done", "fields": [{"label": "Dates", "value": "Dec 1 to Dec 3"}, {"label": "Planned", "value": "Dec 1 to Dec 3"}], "span": {"start": "2026-12-01", "end": "2026-12-03", "progress": 1}, "plan": {"start": "2026-12-01", "end": "2026-12-03"}}, "class": "plan"},
+      {"id": "B-2", "type": "halyard-components.bar@1", "label": "Build", "props": {"key": "TKT-31", "tone": "active", "fields": [{"label": "Dates", "value": "Dec 4 to Dec 10"}, {"label": "Planned", "value": "Dec 4 to Dec 8"}, {"label": "Commit", "value": "Dec 9"}], "span": {"start": "2026-12-04", "end": "2026-12-10", "progress": 0.4}, "plan": {"start": "2026-12-04", "end": "2026-12-08"}, "markers": [{"at": "2026-12-09", "label": "Commit", "tone": "attention"}]}, "class": "plan"},
+      {"id": "B-3", "type": "halyard-components.bar@1", "label": "Test", "props": {"key": "TKT-32", "tone": "waiting", "fields": [{"label": "Dates", "value": "Dec 9 to Dec 14"}, {"label": "Planned", "value": "Dec 11 to Dec 15"}, {"label": "Commit", "value": "Dec 16"}], "span": {"start": "2026-12-09", "end": "2026-12-14", "progress": 0}, "plan": {"start": "2026-12-11", "end": "2026-12-15"}, "markers": [{"at": "2026-12-16", "label": "Commit", "tone": "attention"}]}, "class": "plan"},
+      {"id": "B-4", "type": "halyard-components.bar@1", "label": "Release", "props": {"key": "TKT-33", "tone": "neutral", "fields": [{"label": "Dates", "value": "Dec 15 to Dec 17"}, {"label": "Go-live", "value": "Dec 17"}], "span": {"start": "2026-12-15", "end": "2026-12-17", "progress": -1}, "markers": [{"at": "2026-12-17", "label": "Go-live", "tone": "active"}]}, "class": "plan"}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
-    ]
+      {"id": "g:core", "kind": "halyard-components.group@1", "label": "Login revamp", "start": "B-1", "end": "B-4", "props": {"count": 4, "span": {"start": "2026-12-01", "end": "2026-12-17", "progress": 0.4}}}
+    ],
+    "links": [
+      {"id": "d1", "kind": "halyard-components.depends@1", "from": "B-1", "to": "B-2"},
+      {"id": "d2", "kind": "halyard-components.depends@1", "from": "B-2", "to": "B-4"}
+    ],
+    "actions": [
+      {"id": "drag", "kind": "submit", "label": "Reschedule", "scope": {"level": "gesture", "target": {"type": "halyard-components.bar@1"}, "gesture": "drag"}, "touches": ["start", "end"], "optimistic": "span", "props": {"drag": {"mode": "move"}}}
+    ],
+    "classes": {"plan": {"actions": ["drag"]}}
   }
 }

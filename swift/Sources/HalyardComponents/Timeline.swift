@@ -12,6 +12,51 @@ struct TimelineRow: Identifiable {
     let progress: Double
     let depth: Int
     let block: Block?
+    /// The plan of a bar, when valid and of the same kind as its span (vocabulary 2).
+    var plan: SpanRange? = nil
+    var markers: [TimelineMarker] = []
+}
+
+/// A marker of a bar, read for drawing.
+struct TimelineMarker: Equatable {
+    /// Where it stands: the end of the day for a date, else the moment.
+    let at: Date
+    /// The marker's at as sent.
+    let raw: String
+    let label: String
+    let tone: String
+
+    /// The text for hover and assistive technology: the label and the date.
+    func text(_ fallback: String) -> String { "\(label.isEmpty ? fallback : label): \(raw)" }
+}
+
+/// The number of markers a client draws per bar (vocabulary 13).
+let maxMarkers = 20
+
+/// parseInstant, refusing a date that does not exist, such as 2026-02-30.
+func strictInstant(_ s: String, calendar cal: Calendar = .current) -> (date: Date, allDay: Bool)? {
+    guard let i = parseInstant(s, calendar: cal) else { return nil }
+    return i.allDay && isoDay(i.date, calendar: cal) != s ? nil : i
+}
+
+/// The plan of a bar (vocabulary 2): nil without a valid span, when the
+/// plan is not a valid span, or when one has dates and the other
+/// date-times. The plan's progress is ignored.
+func barPlan(_ p: Components.BarV1, calendar cal: Calendar = .current) -> SpanRange? {
+    guard let span = SpanRange(p.span, calendar: cal), let plan = p.plan,
+        strictInstant(plan.start, calendar: cal) != nil, strictInstant(plan.end, calendar: cal) != nil,
+        let r = SpanRange(plan, calendar: cal), r.allDay == span.allDay
+    else { return nil }
+    return r
+}
+
+/// The markers a client draws: of the first 20, those whose at is a date or date-time.
+func barMarkers(_ p: Components.BarV1, calendar cal: Calendar = .current) -> [TimelineMarker] {
+    p.markers.prefix(maxMarkers).compactMap { m in
+        guard let i = strictInstant(m.at, calendar: cal) else { return nil }
+        let at = i.allDay ? cal.date(byAdding: .day, value: 1, to: i.date) ?? i.date : i.date
+        return TimelineMarker(at: at, raw: m.at, label: m.label, tone: m.tone.rawValue)
+    }
 }
 
 /// The rows of a timeline page: groups with their summary span, then their bars.
@@ -22,7 +67,8 @@ func timelineRows(_ root: TreeNode) -> [TimelineRow] {
             if let b = c.block {
                 let p = Components.BarV1.decode(b.props)
                 out.append(TimelineRow(id: b.id, label: b.name, key: p?.key ?? "", tone: p?.tone.rawValue ?? "neutral",
-                    span: p.flatMap { SpanRange($0.span) }, progress: p?.span.progress ?? -1, depth: depth, block: b))
+                    span: p.flatMap { SpanRange($0.span) }, progress: p?.span.progress ?? -1, depth: depth, block: b,
+                    plan: p.flatMap { barPlan($0) }, markers: p.map { barMarkers($0) } ?? []))
             } else if let m = c.markup {
                 let g = Components.GroupV1.decode(m.props)
                 out.append(TimelineRow(id: m.id, label: m.name, key: "", tone: g?.tone.rawValue ?? "neutral",
@@ -35,12 +81,14 @@ func timelineRows(_ root: TreeNode) -> [TimelineRow] {
     return out
 }
 
-/// The days a timeline shows: from two days before the first span to two days after the last.
+/// The days a timeline shows: from two days before the first span, plan
+/// or marker to two days after the last.
 func timelineBounds(_ rows: [TimelineRow], today: Date = ComponentsClock.now()) -> (start: Date, days: Int) {
     let cal = Calendar.current
-    let spans = rows.compactMap(\.span)
-    let first = cal.startOfDay(for: spans.map(\.start).min() ?? today)
-    let last = spans.map(\.end).max() ?? today
+    let spans = rows.compactMap(\.span) + rows.compactMap(\.plan)
+    let marks = rows.flatMap { $0.markers.map(\.at) }
+    let first = cal.startOfDay(for: (spans.map(\.start) + marks).min() ?? today)
+    let last = (spans.map(\.end) + marks).max() ?? today
     let start = cal.date(byAdding: .day, value: -2, to: first) ?? first
     let days = (cal.dateComponents([.day], from: start, to: last).day ?? 0) + 4
     return (start, min(max(days, 14), 3660))
@@ -193,10 +241,52 @@ struct BarTrack: View {
     let row: TimelineRow
     let origin: Date
     let dayWidth: CGFloat
+    @Environment(\.halyardStrings) private var strings
     @State private var offset: CGFloat = 0
     @State private var mode = "move"
 
     var body: some View {
+        ZStack(alignment: .leading) {
+            if let plan = row.plan {
+                // The plan sits faint behind the bar and stays put during a drag.
+                let x = xPosition(plan.start, origin: origin, dayWidth: dayWidth)
+                Rectangle().fill(Color.accentColor.opacity(0.14))
+                    .overlay(alignment: .leading) { Rectangle().fill(Color.accentColor).frame(width: 2) }
+                    .overlay(alignment: .trailing) { Rectangle().fill(Color.accentColor).frame(width: 2) }
+                    .frame(width: max(2, xPosition(plan.end, origin: origin, dayWidth: dayWidth) - x), height: 28)
+                    .offset(x: x)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            bar
+            ForEach(Array(row.markers.enumerated()), id: \.offset) { _, m in
+                MarkerFlag(tone: m.tone)
+                    .frame(width: 10, height: 30)
+                    .offset(x: xPosition(m.at, origin: origin, dayWidth: dayWidth))
+                    .help(Text(verbatim: m.text(strings(.marker))))
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: m.text(strings(.marker))))
+            }
+        }
+    }
+
+    /// The hover text of the bar: its label, the plan with the overrun in days, and the markers.
+    private func tip(_ shownX: CGFloat, _ shownW: CGFloat) -> String {
+        var lines = [row.label]
+        if let plan = row.plan {
+            let raw = (row.block.flatMap { Components.BarV1.decode($0.props)?.plan }).map { ($0.start, $0.end) } ?? ("", "")
+            lines.append(strings.planned(raw.0, raw.1))
+            let before = Int(((xPosition(plan.start, origin: origin, dayWidth: dayWidth) - shownX) / dayWidth).rounded())
+            let after = Int(((shownX + shownW - xPosition(plan.end, origin: origin, dayWidth: dayWidth)) / dayWidth).rounded())
+            if before > 0 { lines.append(strings.startsBeforePlan(before)) }
+            if after > 0 { lines.append(strings.endsAfterPlan(after)) }
+        }
+        lines += row.markers.map { $0.text(strings(.marker)) }
+        return lines.joined(separator: "\n")
+    }
+
+    @ViewBuilder
+    private var bar: some View {
         if let span = row.span {
             let x = xPosition(span.start, origin: origin, dayWidth: dayWidth)
             let w = max(6, xPosition(span.end, origin: origin, dayWidth: dayWidth) - x)
@@ -211,17 +301,26 @@ struct BarTrack: View {
                     RoundedRectangle(cornerRadius: group ? 2 : 5).fill(toneColor(tone).opacity(0.8))
                         .frame(width: shownW * min(1, row.progress))
                 }
+                if let plan = row.plan {
+                    // Overrun: the part of the bar outside the plan, as dots.
+                    let pl = min(max(xPosition(plan.start, origin: origin, dayWidth: dayWidth) - shownX, 0), shownW)
+                    let pr = min(max(xPosition(plan.end, origin: origin, dayWidth: dayWidth) - shownX, 0), shownW)
+                    if pl > 0 { OverrunDots().frame(width: pl).offset(x: 0) }
+                    if pr < shownW { OverrunDots().frame(width: shownW - pr).offset(x: pr) }
+                }
                 if !group, shownW > 40 {
                     Text(verbatim: row.label).font(.caption2).lineLimit(1).padding(.horizontal, 6)
                 }
             }
             .frame(width: shownW, height: group ? 10 : 22)
+            .clipShape(RoundedRectangle(cornerRadius: group ? 2 : 5))
             .overlay(alignment: .leading) { handle("start", drags) }
             .overlay(alignment: .trailing) { handle("end", drags) }
             .offset(x: shownX)
             .gesture(drags["move"] == nil ? nil : drag("move", drags))
-            .help(Text(verbatim: row.label))
+            .help(Text(verbatim: tip(shownX, shownW)))
             .accessibilityLabel(Text(verbatim: row.label))
+            .accessibilityHint(Text(verbatim: tip(shownX, shownW).split(separator: "\n").dropFirst().joined(separator: ", ")))
         }
     }
 
@@ -291,6 +390,40 @@ struct Arrows: View {
                 head.closeSubpath()
                 ctx.fill(head, with: .color(.secondary))
             }
+        }
+    }
+}
+
+/// Overrun: amber dots, so it does not rely on colour alone (vocabulary 2).
+struct OverrunDots: View {
+    var body: some View {
+        Canvas { ctx, size in
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(red: 0.85, green: 0.47, blue: 0.02).opacity(0.14)))
+            for x in stride(from: CGFloat(2.5), to: size.width, by: 5) {
+                for y in stride(from: CGFloat(2.5), to: size.height, by: 5) {
+                    ctx.fill(Path(ellipseIn: CGRect(x: x - 1.3, y: y - 1.3, width: 2.6, height: 2.6)),
+                        with: .color(Color(red: 0.71, green: 0.33, blue: 0.04).opacity(0.9)))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// A marker: a small flag with its pole through the row.
+struct MarkerFlag: View {
+    let tone: String
+
+    var body: some View {
+        Canvas { ctx, size in
+            let c = toneColor(tone)
+            ctx.fill(Path(CGRect(x: 0, y: 0, width: 1.5, height: size.height)), with: .color(c))
+            var flag = Path()
+            flag.move(to: .zero)
+            flag.addLine(to: CGPoint(x: 9, y: 3.5))
+            flag.addLine(to: CGPoint(x: 0, y: 7))
+            flag.closeSubpath()
+            ctx.fill(flag, with: .color(c))
         }
     }
 }

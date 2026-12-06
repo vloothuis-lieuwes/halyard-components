@@ -136,6 +136,18 @@ describe("optimistic span", () => {
     expect(page).toEqual(fixturePage("timeline.json"));
   });
 
+  it("changes the span only, never the plan or markers", () => {
+    const page = fixturePage("timeline.json");
+    const b = page.blocks.find((x) => x.id === "B-2")!;
+    const plan = { start: "2026-12-04", end: "2026-12-08" };
+    const markers = [{ at: "2026-12-09", label: "Commit" }];
+    b.props = { ...(b.props as object), plan, markers };
+    const out = optimisticSpan(page, sub({ start: "2026-12-06", end: "2026-12-12" }))!;
+    const props = out.blocks.find((x) => x.id === "B-2")!.props!;
+    expect(props["plan"]).toEqual(plan);
+    expect(props["markers"]).toEqual(markers);
+  });
+
   it("does not apply to a missing block or a block without a span", () => {
     const page = fixturePage("timeline.json");
     expect(optimisticSpan(page, sub({ start: "2026-12-05" }, "nope"))).toBeNull();

@@ -276,6 +276,33 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"marker": {
+			"doc": "A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.",
+			"members": {
+				"at": {
+					"type": "string",
+					"role": "core",
+					"doc": "An ISO 8601 date or date-time, in the same form as span. A client draws no marker for any other value."
+				},
+				"label": {
+					"type": "string",
+					"default": "",
+					"doc": "What the marker means, such as Commit. Shown on hover and to assistive technology."
+				},
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"attention",
+						"active",
+						"waiting",
+						"done"
+					],
+					"doc": "A colour or symbol hint."
+				}
+			}
+		},
 		"node": {
 			"doc": "A node of a flow@1.",
 			"members": {
@@ -545,6 +572,15 @@ const manifestJSON = `{
 					"default": "",
 					"doc": "A short identifier shown next to the label."
 				},
+				"markers": {
+					"type": "list<marker>",
+					"default": [],
+					"doc": "Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields."
+				},
+				"plan": {
+					"type": "span",
+					"doc": "The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields."
+				},
 				"span": {
 					"type": "span",
 					"role": "core",
@@ -594,7 +630,7 @@ const manifestJSON = `{
 							"from": "/props/tone"
 						}
 					},
-					"doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."
+					"doc": "A plain row with the same key, tone, badges, fields and text. The span, plan, markers and colour are left out; the dates are in a field."
 				},
 				{
 					"to": "halyard.entry@1",
@@ -2216,6 +2252,45 @@ func (v Hunk) Encode() map[string]any {
 	return m
 }
 
+// Marker is struct marker. A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.
+type Marker struct {
+	// An ISO 8601 date or date-time, in the same form as span. A client draws no marker for any other value.
+	At string `json:"at"`
+	// What the marker means, such as Commit. Shown on hover and to assistive technology.
+	Label string `json:"label"`
+	// A colour or symbol hint.
+	Tone string `json:"tone"`
+}
+
+// Enum values of Marker.
+const (
+	MarkerToneNeutral   = "neutral"
+	MarkerToneAttention = "attention"
+	MarkerToneActive    = "active"
+	MarkerToneWaiting   = "waiting"
+	MarkerToneDone      = "done"
+)
+
+// MarkerFromValue converts a decoded marker.
+func MarkerFromValue(v any) Marker {
+	m := manifest.Object(v)
+	return Marker{
+		At:    manifest.String(m["at"]),
+		Label: manifest.String(m["label"]),
+		Tone:  manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Marker) Encode() map[string]any {
+	m := map[string]any{
+		"at":    v.At,
+		"label": v.Label,
+		"tone":  manifest.EnumOr(v.Tone, "neutral"),
+	}
+	return m
+}
+
 // Node is struct node. A node of a flow@1.
 type Node struct {
 	// A named palette colour for the whole item. Presentation only.
@@ -2532,6 +2607,10 @@ type BarV1 struct {
 	Fields []baseline.Field `json:"fields"`
 	// A short identifier shown next to the label.
 	Key string `json:"key"`
+	// Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields.
+	Markers []Marker `json:"markers"`
+	// The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields.
+	Plan *Span `json:"plan,omitempty"`
 	// When the work happens.
 	Span Span `json:"span"`
 	// Plain text.
@@ -2577,6 +2656,8 @@ func barV1FromValue(v any) BarV1 {
 		FieldTags:   manifest.List(m["fieldTags"], FieldtagFromValue),
 		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
 		Key:         manifest.String(m["key"]),
+		Markers:     manifest.List(m["markers"], MarkerFromValue),
+		Plan:        manifest.Optional(m["plan"], SpanFromValue),
 		Span:        SpanFromValue(m["span"]),
 		Text:        manifest.String(m["text"]),
 		Tone:        manifest.String(m["tone"]),
@@ -2592,9 +2673,13 @@ func (v BarV1) Encode() map[string]any {
 		"fieldTags":   manifest.ListValue(v.FieldTags, Fieldtag.Encode),
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
+		"markers":     manifest.ListValue(v.Markers, Marker.Encode),
 		"span":        v.Span.Encode(),
 		"text":        v.Text,
 		"tone":        manifest.EnumOr(v.Tone, "neutral"),
+	}
+	if v.Plan != nil {
+		m["plan"] = v.Plan.Encode()
 	}
 	return m
 }

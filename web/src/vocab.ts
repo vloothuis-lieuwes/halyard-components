@@ -20,6 +20,7 @@ import {
   type Fieldcolor,
   type Fieldlink,
   type Fieldtag,
+  type Marker,
   type Span,
 } from "./vocab.gen";
 
@@ -412,6 +413,42 @@ export function period(s: Span | null | undefined): Period | null {
 /** Returns the period of a bar, or null. */
 export function blockPeriod(b: Block): Period | null {
   return period(blockProps(b).span);
+}
+
+/** The number of markers a client draws per bar (vocabulary 13). */
+export const MAX_MARKERS = 20;
+
+/**
+ * Returns the plan of a bar (vocabulary 2), or null when the bar has no
+ * valid span, the plan is not a valid span, or one has dates and the other
+ * date-times. The plan's progress is ignored.
+ */
+export function barPlan(b: Block): Period | null {
+  if (b.type !== T.bar) return null;
+  const r = decodeBarV1(b.props);
+  const span = r.ok ? period(r.value.span) : null;
+  const plan = span && r.value.plan ? period({ ...r.value.plan, progress: -1 }) : null;
+  return plan && span && plan.dateOnly === span.dateOnly ? plan : null;
+}
+
+/** A marker read for drawing. */
+export interface PlacedMarker extends Marker {
+  /** Epoch milliseconds of where it stands: the end of the day for a date, else the moment. */
+  ms: number;
+}
+
+/** Returns the markers of a bar a client draws: of the first MAX_MARKERS, those whose `at` is an ISO date or date-time (vocabulary 2). */
+export function barMarkers(b: Block): PlacedMarker[] {
+  if (b.type !== T.bar) return [];
+  const r = decodeBarV1(b.props);
+  if (!r.ok) return [];
+  const out: PlacedMarker[] = [];
+  for (const m of r.value.markers.slice(0, MAX_MARKERS)) {
+    const t = typeof m.at === "string" ? parseTime(m.at) : null;
+    if (t === null) continue;
+    out.push({ ...m, ms: DATE.test(m.at) ? t + 864e5 : t });
+  }
+  return out;
 }
 
 /** Returns the summary period of a group, or null. */
