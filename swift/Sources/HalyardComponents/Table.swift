@@ -132,14 +132,17 @@ struct WideTable: View {
     item.isSelecting && !item.canSelect(id) && !item.selection.wrappedValue.contains(id)
 }
 
-/// One cell: the row's field for the column, with its field actions.
+/// One cell: an inline edit (vocabulary section 5.2), or the row's field
+/// for the column with its field actions.
 struct Cell: View {
     let item: LensItem<Components.TableV1>
     let row: TableRowModel
     let column: Components.Column
 
     var body: some View {
-        if let f = row.cell(column.field) {
+        if let a = item.fieldActions(row.id, column.field).first, let e = actionEdit(a) {
+            InlineEditCell(item: item, row: row, column: column, action: a, edit: e)
+        } else if let f = row.cell(column.field) {
             if let b = item.blockItem(row.block, as: Components.RowV1.self) {
                 FieldValue(item: b, field: f, chip: false, look: fieldLook(colors: row.props?.fieldColors ?? [], links: row.props?.fieldLinks ?? [], tags: row.props?.fieldTags ?? [], field: f.field))
             } else {

@@ -1,24 +1,35 @@
 {
   "name": "Rows editor",
   "group": "inputs",
-  "status": "missing",
-  "covers": "Partly: manual order, a quick add form and field actions exist, but a table cell cannot be an input.",
+  "status": "built",
+  "covers": "Components: table@1 with field actions whose props.edit draws Qty and Price as number inputs and Unit as a choice; manual order, a Remove row action and the table quick add form.",
   "check": "ok",
-  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a field action of kind submit with props.edit, a struct {input, choices, min, max, step} (input types of core 6.5). The table draws that cell as an inline input; a keep (core 6.5.4 rules) sends the action with values.value, and optimistic: set applies it. Like drag, the vocabulary defines how the gesture maps to values (core 6.1).\n  - In the Vue app\n    Component: frontend/src/widgets/RowsWidget.vue, frontend/src/components/entity/EditableRowCells.vue\n    Interactions: Edit cells in place; move, remove, add.\n    > A table with an input per cell, ↑ ↓ ✕ per row, '+ Add row', '{n} of {max} rows'.\n# Sample data\n  - ! halyard-components.row@1: Hosting\n  - ! halyard-components.row@1: Backups\n",
+  "outline": "# ! halyard-components.group@1: Invoice lines\n  - ! halyard-components.row@1: Hosting\n  - ! halyard-components.row@1: Backups\n  - ! halyard-components.row@1: Setup\n# Add an invoice line\n  - Add row…\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/input-rows",
     "title": "Rows editor",
     "position": "p1",
+    "lens": "halyard-components.table@1",
+    "props": {"columns": [{"field": "qty", "label": "Qty", "align": "end"}, {"field": "unit", "label": "Unit"}, {"field": "price", "label": "Price", "align": "end"}, {"field": "amount", "label": "Amount", "align": "end"}], "footer": "3 of 10 rows"},
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a field action of kind submit with props.edit, a struct {input, choices, min, max, step} (input types of core 6.5). The table draws that cell as an inline input; a keep (core 6.5.4 rules) sends the action with values.value, and optimistic: set applies it. Like drag, the vocabulary defines how the gesture maps to values (core 6.1)."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "A table with an input per cell, ↑ ↓ ✕ per row, '+ Add row', '{n} of {max} rows'.", "fields": [{"label": "Component", "value": "frontend/src/widgets/RowsWidget.vue, frontend/src/components/entity/EditableRowCells.vue"}, {"label": "Interactions", "value": "Edit cells in place; move, remove, add."}]}},
-      {"id": "l1", "type": "halyard-components.row@1", "label": "Hosting", "props": {"fields": [{"label": "Qty", "value": "1"}, {"label": "Price", "value": "€ 1,500.00"}]}},
-      {"id": "l2", "type": "halyard-components.row@1", "label": "Backups", "props": {"fields": [{"label": "Qty", "value": "3"}, {"label": "Price", "value": "€ 120.00"}]}}
+      {"id": "l1", "type": "halyard-components.row@1", "label": "Hosting", "class": "l", "props": {"fields": [{"field": "qty", "label": "Qty", "value": "1", "kind": "number", "raw": "1"}, {"field": "unit", "label": "Unit", "value": "month"}, {"field": "price", "label": "Price", "value": "€ 1,500.00", "kind": "money", "raw": "1500.00", "currency": "EUR"}, {"field": "amount", "label": "Amount", "value": "€ 1,500.00", "kind": "money", "raw": "1500.00", "currency": "EUR"}]}},
+      {"id": "l2", "type": "halyard-components.row@1", "label": "Backups", "class": "l", "props": {"fields": [{"field": "qty", "label": "Qty", "value": "3", "kind": "number", "raw": "3"}, {"field": "unit", "label": "Unit", "value": "month"}, {"field": "price", "label": "Price", "value": "€ 120.00", "kind": "money", "raw": "120.00", "currency": "EUR"}, {"field": "amount", "label": "Amount", "value": "€ 360.00", "kind": "money", "raw": "360.00", "currency": "EUR"}]}},
+      {"id": "l3", "type": "halyard-components.row@1", "label": "Setup", "class": "l", "props": {"fields": [{"field": "qty", "label": "Qty", "value": "6", "kind": "number", "raw": "6"}, {"field": "unit", "label": "Unit", "value": "hour"}, {"field": "price", "label": "Price", "value": "€ 95.00", "kind": "money", "raw": "95.00", "currency": "EUR"}, {"field": "amount", "label": "Amount", "value": "€ 570.00", "kind": "money", "raw": "570.00", "currency": "EUR"}]}},
+      {"id": "in:add", "type": "halyard.input@1", "label": "Add row…", "props": {"name": "description", "input": "text", "required": true}}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "l1", "end": "l2"}
-    ]
+      {"id": "g:lines", "kind": "halyard-components.group@1", "label": "Invoice lines", "start": "l1", "end": "l3", "props": {"count": 3}},
+      {"id": "form:add", "kind": "halyard.form@1", "label": "Add an invoice line", "start": "in:add", "end": "in:add"}
+    ],
+    "actions": [
+      {"id": "set-qty", "kind": "submit", "label": "Set quantity", "scope": {"level": "field", "target": {"type": "halyard-components.row@1"}, "field": "qty"}, "optimistic": "set", "props": {"edit": {"input": "number", "min": "0", "step": "1"}}},
+      {"id": "set-unit", "kind": "submit", "label": "Set unit", "scope": {"level": "field", "target": {"type": "halyard-components.row@1"}, "field": "unit"}, "optimistic": "set", "props": {"edit": {"input": "choice", "choices": [{"value": "h", "label": "hour"}, {"value": "d", "label": "day"}, {"value": "mo", "label": "month"}, {"value": "pc", "label": "piece"}]}}},
+      {"id": "set-price", "kind": "submit", "label": "Set price", "scope": {"level": "field", "target": {"type": "halyard-components.row@1"}, "field": "price"}, "optimistic": "set", "props": {"edit": {"input": "number", "min": "0", "step": "0.01"}}},
+      {"id": "reorder", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"kind": "halyard-components.group@1"}, "gesture": "drop"}, "optimistic": "move", "props": {"order": "manual"}},
+      {"id": "remove", "kind": "submit", "label": "Remove", "weight": "danger", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}},
+      {"id": "add", "kind": "submit", "label": "Add row", "weight": "main", "scope": {"level": "markup", "target": "form:add"}}
+    ],
+    "classes": {"l": {"actions": ["reorder", "remove"], "edit": ["qty", "unit", "price"], "drop": ["g:lines"]}}
   }
 }

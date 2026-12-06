@@ -853,3 +853,67 @@ func TestItemCollapsedPartWithInput(t *testing.T) {
 		t.Fatalf("a part with an input must draw open without a twisty: %s", out)
 	}
 }
+
+func fixtureNamed(t *testing.T, name string) halyard.Page {
+	t.Helper()
+	for _, fx := range fixtures(t) {
+		if fx.Name == name {
+			return fx.Page
+		}
+	}
+	t.Fatalf("no fixture %s", name)
+	return halyard.Page{}
+}
+
+// TestTableInlineEdits moves a cell cursor between the inline edits of
+// the selected row (vocabulary 5.2), and Enter runs the cell's field
+// action without values.
+func TestTableInlineEdits(t *testing.T) {
+	p := fixtureNamed(t, "widgets/table-grid.json")
+	h := newHarness(t, &p)
+	act := h.v.(tui.LensActivator)
+	h.v.Select("ann")
+	if ok, _ := act.Activate(); ok {
+		t.Fatal("Enter on a row without a cell cursor is the app's")
+	}
+	if ok, _ := h.v.Key("right"); !ok {
+		t.Fatal("right moves to the first inline edit")
+	}
+	out := ansi.Strip(h.view(120, 20))
+	if !strings.Contains(out, "[") || !strings.Contains(out, "]") {
+		t.Fatalf("the cursor cell has brackets:\n%s", out)
+	}
+	h.v.Key("right")
+	if ok, _ := act.Activate(); !ok || len(h.performed) != 1 || h.performed[0] != "set-tue ann" {
+		t.Fatalf("performed %v", h.performed)
+	}
+	// Five day cells: right stops at Friday; Total is no inline edit.
+	for range 6 {
+		h.v.Key("right")
+	}
+	act.Activate()
+	if h.performed[1] != "set-fri ann" {
+		t.Fatalf("performed %v", h.performed)
+	}
+	// The cursor keeps its column on the next row.
+	h.v.Key("down")
+	act.Activate()
+	if h.performed[2] != "set-fri bas" {
+		t.Fatalf("performed %v", h.performed)
+	}
+	// Left past the first inline edit leaves the cells.
+	for range 5 {
+		h.v.Key("left")
+	}
+	if ok, _ := h.v.Key("left"); ok {
+		t.Fatal("left with no cell cursor is not the table's")
+	}
+	if ok, _ := act.Activate(); ok {
+		t.Fatal("no cell cursor")
+	}
+	// The totals row has no class, so no inline edit (fail closed).
+	h.v.Key("G")
+	if ok, _ := h.v.Key("right"); ok {
+		t.Fatal("the totals row has no inline edit")
+	}
+}

@@ -1,24 +1,37 @@
 {
   "name": "Spreadsheet grid",
   "group": "table",
-  "status": "missing",
-  "covers": "Partly: table@1 shows the grid and totals; cells cannot be edited in place.",
+  "status": "built",
+  "covers": "Components: table@1 whose day cells have field actions with props.edit, a number input with min, max and step; a Day totals row without the edit class; previous and next week page actions.",
   "check": "ok",
-  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: props.edit on field actions (see Rows editor) so each day cell is an inline number input. Arrow keys move between editable cells; a keep sends one cell.\n  - In the Vue app\n    Component: frontend/src/views/GridView.vue\n    Interactions: Edit cells in place; arrow keys; paste a block; save on leave; previous and next week.\n    > Rows per owner, one column per weekday, row and day totals, an add-row form.\n# Sample data\n  - ! halyard-components.row@1: Ann de Vries\n  - ! halyard-components.row@1: Bas Kok\n",
+  "outline": "# ! halyard-components.group@1: People\n  - ! halyard-components.row@1: Ann de Vries\n  - ! halyard-components.row@1: Bas Kok\n  - ! halyard-components.row@1: Chris Lim\n# ! halyard-components.group@1: Day totals\n  - ! halyard-components.row@1: Total\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/table-grid",
-    "title": "Spreadsheet grid",
+    "title": "Timesheet",
     "position": "p1",
+    "lens": "halyard-components.table@1",
+    "props": {"columns": [{"field": "mon", "label": "Mon 30 Nov", "align": "end"}, {"field": "tue", "label": "Tue 1 Dec", "align": "end"}, {"field": "wed", "label": "Wed 2 Dec", "align": "end"}, {"field": "thu", "label": "Thu 3 Dec", "align": "end"}, {"field": "fri", "label": "Fri 4 Dec", "align": "end"}, {"field": "total", "label": "Total", "align": "end"}], "header": "Week 49: Mon 30 Nov to Fri 4 Dec 2026"},
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: props.edit on field actions (see Rows editor) so each day cell is an inline number input. Arrow keys move between editable cells; a keep sends one cell."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "Rows per owner, one column per weekday, row and day totals, an add-row form.", "fields": [{"label": "Component", "value": "frontend/src/views/GridView.vue"}, {"label": "Interactions", "value": "Edit cells in place; arrow keys; paste a block; save on leave; previous and next week."}]}},
-      {"id": "ann", "type": "halyard-components.row@1", "label": "Ann de Vries", "props": {"fields": [{"label": "Mon", "value": "8"}, {"label": "Tue", "value": "6"}, {"label": "Total", "value": "14"}]}},
-      {"id": "bas", "type": "halyard-components.row@1", "label": "Bas Kok", "props": {"fields": [{"label": "Mon", "value": "4"}, {"label": "Tue", "value": "8"}, {"label": "Total", "value": "12"}]}}
+      {"id": "ann", "type": "halyard-components.row@1", "label": "Ann de Vries", "class": "p", "props": {"fields": [{"field": "mon", "label": "Mon 30 Nov", "value": "8", "kind": "number", "raw": "8"}, {"field": "tue", "label": "Tue 1 Dec", "value": "6", "kind": "number", "raw": "6"}, {"field": "wed", "label": "Wed 2 Dec", "value": "8", "kind": "number", "raw": "8"}, {"field": "thu", "label": "Thu 3 Dec", "value": "4", "kind": "number", "raw": "4"}, {"field": "fri", "label": "Fri 4 Dec", "value": "0", "kind": "number", "raw": "0"}, {"field": "total", "label": "Total", "value": "26", "kind": "number", "raw": "26"}]}},
+      {"id": "bas", "type": "halyard-components.row@1", "label": "Bas Kok", "class": "p", "props": {"fields": [{"field": "mon", "label": "Mon 30 Nov", "value": "4", "kind": "number", "raw": "4"}, {"field": "tue", "label": "Tue 1 Dec", "value": "8", "kind": "number", "raw": "8"}, {"field": "wed", "label": "Wed 2 Dec", "value": "8", "kind": "number", "raw": "8"}, {"field": "thu", "label": "Thu 3 Dec", "value": "8", "kind": "number", "raw": "8"}, {"field": "fri", "label": "Fri 4 Dec", "value": "6", "kind": "number", "raw": "6"}, {"field": "total", "label": "Total", "value": "34", "kind": "number", "raw": "34"}]}},
+      {"id": "chris", "type": "halyard-components.row@1", "label": "Chris Lim", "class": "p", "props": {"fields": [{"field": "mon", "label": "Mon 30 Nov", "value": "0", "kind": "number", "raw": "0"}, {"field": "tue", "label": "Tue 1 Dec", "value": "0", "kind": "number", "raw": "0"}, {"field": "wed", "label": "Wed 2 Dec", "value": "4", "kind": "number", "raw": "4"}, {"field": "thu", "label": "Thu 3 Dec", "value": "4", "kind": "number", "raw": "4"}, {"field": "fri", "label": "Fri 4 Dec", "value": "8", "kind": "number", "raw": "8"}, {"field": "total", "label": "Total", "value": "16", "kind": "number", "raw": "16"}]}},
+      {"id": "day-total", "type": "halyard-components.row@1", "label": "Total", "props": {"fields": [{"field": "mon", "label": "Mon 30 Nov", "value": "12", "kind": "number", "raw": "12"}, {"field": "tue", "label": "Tue 1 Dec", "value": "14", "kind": "number", "raw": "14"}, {"field": "wed", "label": "Wed 2 Dec", "value": "20", "kind": "number", "raw": "20"}, {"field": "thu", "label": "Thu 3 Dec", "value": "16", "kind": "number", "raw": "16"}, {"field": "fri", "label": "Fri 4 Dec", "value": "14", "kind": "number", "raw": "14"}, {"field": "total", "label": "Total", "value": "76", "kind": "number", "raw": "76"}]}}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "ann", "end": "bas"}
-    ]
+      {"id": "g:people", "kind": "halyard-components.group@1", "label": "People", "start": "ann", "end": "chris", "props": {"count": 3}},
+      {"id": "g:total", "kind": "halyard-components.group@1", "label": "Day totals", "start": "day-total", "end": "day-total"}
+    ],
+    "actions": [
+      {"id": "set-mon", "kind": "submit", "label": "Set hours on Mon 30 Nov", "scope": {"level": "field", "target": {"type": "halyard-components.row@1"}, "field": "mon"}, "optimistic": "set", "props": {"edit": {"input": "number", "min": "0", "max": "24", "step": "0.25"}}, "touches": ["mon"]},
+      {"id": "set-tue", "kind": "submit", "label": "Set hours on Tue 1 Dec", "scope": {"level": "field", "target": {"type": "halyard-components.row@1"}, "field": "tue"}, "optimistic": "set", "props": {"edit": {"input": "number", "min": "0", "max": "24", "step": "0.25"}}, "touches": ["tue"]},
+      {"id": "set-wed", "kind": "submit", "label": "Set hours on Wed 2 Dec", "scope": {"level": "field", "target": {"type": "halyard-components.row@1"}, "field": "wed"}, "optimistic": "set", "props": {"edit": {"input": "number", "min": "0", "max": "24", "step": "0.25"}}, "touches": ["wed"]},
+      {"id": "set-thu", "kind": "submit", "label": "Set hours on Thu 3 Dec", "scope": {"level": "field", "target": {"type": "halyard-components.row@1"}, "field": "thu"}, "optimistic": "set", "props": {"edit": {"input": "number", "min": "0", "max": "24", "step": "0.25"}}, "touches": ["thu"]},
+      {"id": "set-fri", "kind": "submit", "label": "Set hours on Fri 4 Dec", "scope": {"level": "field", "target": {"type": "halyard-components.row@1"}, "field": "fri"}, "optimistic": "set", "props": {"edit": {"input": "number", "min": "0", "max": "24", "step": "0.25"}}, "touches": ["fri"]},
+      {"id": "prev", "kind": "open", "label": "Previous week", "scope": {"level": "page"}, "to": "/w/table-grid?week=2026-W48", "intent": "replace"},
+      {"id": "this", "kind": "open", "label": "This week", "scope": {"level": "page"}, "to": "/w/table-grid", "intent": "replace"},
+      {"id": "next", "kind": "open", "label": "Next week", "scope": {"level": "page"}, "to": "/w/table-grid?week=2026-W50", "intent": "replace"}
+    ],
+    "classes": {"p": {"edit": ["mon", "tue", "wed", "thu", "fri"]}}
   }
 }

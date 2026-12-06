@@ -178,6 +178,43 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"edit": {
+			"doc": "Action props key edit: the inline input a table draws for a field action of kind submit (vocabulary 5.2). A keep sends the action with values.value. Actions are not negotiated, so no type uses this struct; clients decode it from Action.props.edit.",
+			"members": {
+				"choices": {
+					"type": "list<halyard.choice>",
+					"default": [],
+					"doc": "For choice and boolean: the values and their labels, as core 6.5."
+				},
+				"input": {
+					"type": "enum",
+					"default": "text",
+					"values": [
+						"text",
+						"number",
+						"date",
+						"choice",
+						"boolean"
+					],
+					"doc": "The input type, as core 6.5. A client draws no inline input for an unknown type."
+				},
+				"max": {
+					"type": "string",
+					"default": "",
+					"doc": "For number: the largest value, a hint as core 6.5.3."
+				},
+				"min": {
+					"type": "string",
+					"default": "",
+					"doc": "For number: the smallest value, a hint as core 6.5.3."
+				},
+				"step": {
+					"type": "string",
+					"default": "",
+					"doc": "For number: values are min (or 0) plus a whole multiple of step, a hint as core 6.5.3."
+				}
+			}
+		},
 		"fieldcolor": {
 			"doc": "A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.",
 			"members": {
@@ -2113,6 +2150,53 @@ func (v Edge) Encode() map[string]any {
 		"from":  v.From,
 		"to":    v.To,
 		"value": v.Value,
+	}
+	return m
+}
+
+// Edit is struct edit. Action props key edit: the inline input a table draws for a field action of kind submit (vocabulary 5.2). A keep sends the action with values.value. Actions are not negotiated, so no type uses this struct; clients decode it from Action.props.edit.
+type Edit struct {
+	// For choice and boolean: the values and their labels, as core 6.5.
+	Choices []baseline.Choice `json:"choices"`
+	// The input type, as core 6.5. A client draws no inline input for an unknown type.
+	Input string `json:"input"`
+	// For number: the largest value, a hint as core 6.5.3.
+	Max string `json:"max"`
+	// For number: the smallest value, a hint as core 6.5.3.
+	Min string `json:"min"`
+	// For number: values are min (or 0) plus a whole multiple of step, a hint as core 6.5.3.
+	Step string `json:"step"`
+}
+
+// Enum values of Edit.
+const (
+	EditInputText    = "text"
+	EditInputNumber  = "number"
+	EditInputDate    = "date"
+	EditInputChoice  = "choice"
+	EditInputBoolean = "boolean"
+)
+
+// EditFromValue converts a decoded edit.
+func EditFromValue(v any) Edit {
+	m := manifest.Object(v)
+	return Edit{
+		Choices: manifest.List(m["choices"], baseline.ChoiceFromValue),
+		Input:   manifest.String(m["input"]),
+		Max:     manifest.String(m["max"]),
+		Min:     manifest.String(m["min"]),
+		Step:    manifest.String(m["step"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Edit) Encode() map[string]any {
+	m := map[string]any{
+		"choices": manifest.ListValue(v.Choices, baseline.Choice.Encode),
+		"input":   manifest.EnumOr(v.Input, "text"),
+		"max":     v.Max,
+		"min":     v.Min,
+		"step":    v.Step,
 	}
 	return m
 }

@@ -6,6 +6,7 @@ enum CMsg: CaseIterable, Sendable {
     case edited, agent, finished, running, files, name, zoomIn, zoomOut, downloadFailed, otherKind
     case sort, filter, previous, next, today, scale, mailPrompt, mailOpen
     case stepDone, stepCurrent, stepNext, marker
+    case enterNumber
 }
 
 let componentTables: [String: [CMsg: String]] = [
@@ -16,6 +17,7 @@ let componentTables: [String: [CMsg: String]] = [
         .sort: "Sort", .filter: "Filter", .previous: "Previous", .next: "Next", .today: "Today", .scale: "Scale",
         .mailPrompt: "Open this address in the mail app?", .mailOpen: "Open",
         .stepDone: "done", .stepCurrent: "current step", .stepNext: "next", .marker: "Marker",
+        .enterNumber: "Enter a number.",
     ],
     "nl": [
         .edited: "bewerkt", .agent: " (agent)", .finished: "Klaar", .running: "Bezig", .files: "Bestanden", .name: "Naam",
@@ -24,6 +26,7 @@ let componentTables: [String: [CMsg: String]] = [
         .sort: "Sorteren", .filter: "Filter", .previous: "Vorige", .next: "Volgende", .today: "Vandaag", .scale: "Schaal",
         .mailPrompt: "Dit adres in de mail-app openen?", .mailOpen: "Openen",
         .stepDone: "klaar", .stepCurrent: "huidige stap", .stepNext: "volgende", .marker: "Markering",
+        .enterNumber: "Vul een getal in.",
     ],
 ]
 
@@ -62,4 +65,13 @@ extension UIStrings {
 
     /// "Collapse Backlog".
     func collapse(_ name: String) -> String { nl ? "\(name) inklappen" : "Collapse \(name)" }
+
+    /// "At least 0." (core 6.5.3).
+    func atLeast(_ v: String) -> String { nl ? "Minstens \(v)." : "At least \(v)." }
+
+    /// "At most 24." (core 6.5.3).
+    func atMost(_ v: String) -> String { nl ? "Hoogstens \(v)." : "At most \(v)." }
+
+    /// "Use steps of 0.25." (core 6.5.3).
+    func steps(_ v: String) -> String { nl ? "Gebruik stappen van \(v)." : "Use steps of \(v)." }
 }

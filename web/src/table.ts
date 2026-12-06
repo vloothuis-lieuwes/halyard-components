@@ -11,9 +11,10 @@ import { defineOnce, StateElement } from "./draw";
 import { initialValue, ordered, startDrag, upperHalf } from "./lensparts";
 import { toolbarForms } from "./filters";
 import { tabbedBody } from "./tabs-view";
-import { actionBar, chooseBox, fieldControls, icon, lensFrame, markupHead, thumbnail } from "./ui";
+import { actionBar, chooseBox, fieldControls, fieldOpenLink, icon, lensFrame, markupHead, thumbnail } from "./ui";
+import "./celledit";
 import { firstNavigation, gestureOf, PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
-import { blockProps, CHECK_OK, checkLens, columns, decodeTableV1, lookOf, T, type Column } from "./vocab";
+import { actionEdit, blockProps, CHECK_OK, checkLens, columns, decodeTableV1, editStart, lookOf, T, type Column } from "./vocab";
 import { textOf } from "./format";
 import { t } from "./i18n";
 import { msg } from "@sourcehaven/halyard/lit";
@@ -236,7 +237,27 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
     </tr>`;
   };
 
-  const rowLine = (b: Block, group: string): TemplateResult => {
+  // A cell: an inline edit's input (vocabulary 5.2), or the value with its field actions.
+  const cell = (b: Block, p: ReturnType<typeof blockProps>, c: Column, row: number, col: number): TemplateResult => {
+    const f = p.fields.find((x) => x.field === c.field);
+    const actions = resolver.fieldActions(b.id, c.field);
+    const edit = actions[0] ? actionEdit(actions[0]) : null;
+    const problems = problemsAbout(view.problems, b.id, c.field).map((x) => html`<span class="hy-field-problem" role="alert">${x.detail || x.code}</span>`);
+    if (!edit) {
+      return html`${fieldControls(view, textOf(f), lookOf(p, c.field), actions, { subject: b.id, field: c.field }, c.label)}${problems}`;
+    }
+    const look = lookOf(p, c.field);
+    return html`<hyc-cell-edit data-row=${row} data-col=${col} .view=${view} .action=${actions[0]} .edit=${edit} .subject=${b.id} .field=${c.field}
+        .start=${editStart(edit, f)} .label=${`${nameOf(b)} ${c.label || c.field}`}></hyc-cell-edit>${fieldOpenLink(look, textOf(f))}${actionBar(view, actions.slice(1), { subject: b.id, field: c.field }, true, c.label)}${problems}`;
+  };
+
+  // A row with an inline edit shows a problem at /values/value at the cell that sent it.
+  const editable = (b: Block): boolean => cols.some((c) => {
+    const a = resolver.fieldActions(b.id, c.field)[0];
+    return !!a && actionEdit(a) !== null;
+  });
+
+  const rowLine = (b: Block, group: string, row: number): TemplateResult => {
     const p = blockProps(b);
     const chosen = view.chosen.includes(b.id);
     const url = href(b);
@@ -265,18 +286,17 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
         ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
         ${url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${nameOf(b)}</a>` : html`<span>${nameOf(b)}</span>`}
         ${p.badges.map((x) => html`<span class="hy-badge">${x}</span>`)}
-        ${problemsAbout(view.problems, b.id).map((x) => html`<span class="hy-block-problem" role="alert">${x.detail || x.code}</span>`)}
+        ${problemsAbout(view.problems, b.id).filter((x) => !(x.path === "/values/value" && editable(b))).map((x) => html`<span class="hy-block-problem" role="alert">${x.detail || x.code}</span>`)}
       </th>
-      ${cols.map(
-        (c) => html`<td class="hy-align--${c.align}" data-field=${c.field}>
-          ${fieldControls(view, textOf(p.fields.find((f) => f.field === c.field)), lookOf(p, c.field), resolver.fieldActions(b.id, c.field), { subject: b.id, field: c.field }, c.label)}
-          ${problemsAbout(view.problems, b.id, c.field).map((x) => html`<span class="hy-field-problem" role="alert">${x.detail || x.code}</span>`)}
-        </td>`,
-      )}
+      ${cols.map((c, i) => html`<td class="hy-align--${c.align}" data-field=${c.field}>${cell(b, p, c, row, i)}</td>`)}
       <td class="hy-row-actions">${actionBar(view, resolver.blockActions(b.id).filter((a) => a !== navAction), { subject: b.id }, true)}</td>
     </tr>`;
   };
 
+  // The visible lines, and each visible row's place, for moving between inline edits.
+  const shown = lines.filter((l) => !l.within.some((g) => el.collapsed.has(g)));
+  const rowAt = new Map<string, number>();
+  for (const l of shown) if (l.kind === "row") rowAt.set(l.block.id, rowAt.size);
   const addLabel = quickAdd ? quickAdd.fields[0]!.label || quickAdd.submit!.label : "";
   return html`<div class="hy-table-wrap">
     <table class="hy-table">
@@ -292,7 +312,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
         </tr>
       </thead>
       <tbody @drop=${drop} @dragend=${() => el.endDrag()}>
-        ${repeat(lines.filter((l) => !l.within.some((g) => el.collapsed.has(g))), (l) => (l.kind === "group" ? `g:${l.node.markup!.id}` : `r:${l.block.id}`), (l) => (l.kind === "group" ? groupLine(l) : rowLine(l.block, l.group)))}
+        ${repeat(shown, (l) => (l.kind === "group" ? `g:${l.node.markup!.id}` : `r:${l.block.id}`), (l) => (l.kind === "group" ? groupLine(l) : rowLine(l.block, l.group, rowAt.get(l.block.id) ?? 0)))}
       </tbody>
     </table>
     ${quickAdd

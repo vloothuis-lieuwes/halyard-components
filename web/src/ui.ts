@@ -203,8 +203,17 @@ export function fieldControls(view: ViewContext, value: string, look: FieldLook 
         aria-keyshortcuts=${edit.key ?? nothing} ?disabled=${view.running(edit.id)}
         @click=${(e: Event) => (e.stopPropagation(), view.run(edit, perf))}>
         ${fieldValue(value || "—", value ? lk : undefined, true)}${icon("edit", 13)}
-      </button>${lk.link && value && !lk.tags?.length ? fieldLink(lk.link, icon("external", 13, lk.link.href), "hy-field-link hy-field-link--open") : nothing}`
+      </button>${fieldOpenLink(lk, value)}`
     : fieldValue(value, lk)}${actionBar(view, rest, perf, true, label)}`;
+}
+
+/**
+ * The separate open control of a field link, after a value that is itself
+ * an edit control (vocabulary 2), or nothing.
+ */
+export function fieldOpenLink(look: FieldLook | FieldColorName | undefined, value: string): TemplateResult | typeof nothing {
+  const lk = asLook(look);
+  return lk.link && value && !lk.tags?.length ? fieldLink(lk.link, icon("external", 13, lk.link.href), "hy-field-link hy-field-link--open") : nothing;
 }
 
 /** Lists problems (core section 8) as refusals or warnings. */

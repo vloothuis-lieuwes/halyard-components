@@ -836,3 +836,17 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
 .hy-tl-marker { position: absolute; width: 0; height: calc(var(--hy-tl-row) - 2px); border-left: 1.5px solid var(--hy-tone, var(--rl-color-danger)); z-index: 1; pointer-events: none; }
 .hy-tl-marker.hy-tone--neutral { --hy-tone: var(--rl-color-text-muted); }
 .hy-tl-flag { position: absolute; top: 0; left: 0; width: 9px; height: 7px; background: var(--hy-tone, var(--rl-color-danger)); clip-path: polygon(0 0, 100% 50%, 0 100%); pointer-events: auto; }
+
+/* Inline edits (vocabulary 5.2): a bare input in the cell until hover or focus, as the SPA's grid and rows editor. */
+.hy-cell-edit { display: inline-flex; align-items: center; gap: 4px; width: 100%; }
+.hy-cell-input { box-sizing: border-box; flex: 1 1 auto; min-width: 4em; width: 100%; height: var(--rl-control-height-sm, 28px); margin: -4px 0; padding: 0 var(--rl-space-2); border: 1px solid transparent; border-radius: var(--rl-radius-sm); background: transparent; font: inherit; color: inherit; text-align: inherit; }
+.hy-cell-edit--boolean .hy-cell-input { flex: 0 0 auto; width: auto; min-width: 0; height: auto; margin: 0; }
+.hy-cell-input:hover, .hy-cell-input:focus { border-color: var(--rl-color-border-strong); background: var(--rl-color-bg); }
+.hy-cell-input:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
+.hy-cell-input[aria-invalid="true"] { border-color: var(--hy-problem-fg); }
+.hy-cell-edit[data-draft] .hy-cell-input { border-color: var(--rl-color-border-strong); }
+.hy-cell-status { display: inline-flex; flex: 0 0 auto; color: var(--rl-color-text-muted); }
+.hy-cell-status[data-status="saved"] { color: var(--rl-color-success-fg); }
+.hy-cell-status[data-status="failed"] { color: var(--hy-problem-fg); }
+.hy-cell-status[data-status="saving"] .hy-icon { animation: hy-spin 1s linear infinite; }
+.hy-align--end .hy-cell-input { text-align: right; }

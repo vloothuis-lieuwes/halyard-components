@@ -273,7 +273,7 @@ and checks access on every fetch.
 | page | toolbar | toolbar | toolbar | toolbar | toolbar |
 | markup | lane or group header | group row | section heading; a tab's actions above its panel while it is open | group heading | heading |
 | block | card menu, Enter opens the first navigation action | bar menu | header | row menu | item |
-| field | inline on the card field | tooltip | inline next to the field | cell | inline |
+| field | inline on the card field | tooltip | inline next to the field | cell; with `props.edit`, an input in the cell (section 5.2) | inline |
 | gesture `drop` | drag a card to a lane | not used | not used | drag a row within or between groups (section 3) | not used |
 | gesture `drag` | not used | drag or resize a bar | not used | not used | not used |
 
@@ -341,6 +341,82 @@ exact string and never uses it as a path or a selector.
 - The form is still a page form: the outline, and a client that does not
   draw lane forms, show it as a form. A terminal client whose core draws
   a page with input blocks as the outline shows it there.
+
+### 5.2 Inline edit
+
+A field action of kind `submit` whose `props.edit` is an object is an
+**inline edit**. The table draws the field's cell as an input, and the
+user edits the value in place. `props.edit` is an `edit` struct:
+
+```json
+{"input": "number", "min": "0", "max": "24", "step": "0.5"}
+```
+
+Core 6.1 leaves the props of core kinds free-form. As for `drag`
+(section 3), this section defines how the input maps to values.
+`manifest/structs/edit.json` declares the struct for documentation and
+decoders; no type uses it.
+
+- `input` is `text`, `number`, `date`, `choice` or `boolean`, as core
+  6.5. A missing `input` reads as `text`. `choices` holds the values and
+  labels of a `choice`, as core 6.5. `min`, `max` and `step` are number
+  hints as core 6.5.3.
+- Only the field's first field action counts (section 5), and only where
+  it applies: the block's class lists the field in `edit` (core 6.3, fail
+  closed). A cell without an applicable inline edit is drawn as before.
+- The client draws the plain field action instead, as section 5 says,
+  when `props.edit` does not decode, `input` is unknown, a `choice` has no
+  choices, or the action has a `confirm`. So does a client that does not
+  know `props.edit`. Its submit sends no values, and the server answers
+  `needs_input` with a page that asks for the value (core 7.2).
+- **Value.** The input starts from the field: its `raw` when it has one,
+  else its `value`. For `choice` and `boolean`, the value is that of the
+  first choice whose value equals `raw`, else whose label equals the field
+  `value`, else whose value equals the field `value`. A `boolean` is
+  checked when that value is `true`. A `choice` whose value matches no
+  choice shows no pick.
+- **Keep.** The user keeps the input as core 6.5.4 says: `text`, `number`
+  and `date` on Enter or on leaving the cell, `choice` on a pick and
+  `boolean` on each toggle. Typing alone never sends. Escape drops the
+  draft. Enter during an input method composition keeps nothing. A frame,
+  patch or outcome never sends.
+- A keep sends the action when the value differs from the cell's
+  effective value: the value of its last pending change, else its value on
+  the confirmed page. The submit has the block as `subject`, the action's
+  field as `field`, and `values` `{"value": v}`. `v` is a string shaped as
+  in core 6.5.1: `true` or `false` for `boolean`, a choice value, a `date`
+  as `YYYY-MM-DD`, and text or a number as entered. The empty string
+  clears the value.
+- **Hints.** Before it sends a `number`, the client checks it as it
+  checks a `number` input: empty, or a number within `min` and `max` and
+  on a `step` (core 6.5.3). A value that fails is not sent: the cell shows
+  the problem and keeps the draft.
+- **Optimism.** The server SHOULD give the action `"optimistic": "set"`.
+  Core 6.7 then sets the field's `value` to `values.value` until the
+  outcome arrives. With `touches`, the submit carries the block's tokens
+  as for any field action.
+- **Outcome.** `stored` clears the draft when it still equals the value
+  sent. `refused` keeps the draft and shows the problems at the cell: a
+  problem about the block at `/fields/<field>` or `/values/value`. A
+  `stale` problem drops the draft, as core 6.5.4 says. `needs_input` opens
+  its page (core 7.2).
+- **Drawing.** The client shows per cell whether a change is being saved,
+  is saved or failed, not by colour alone. The input's accessible name is
+  the row label and the column label. A cell may look like text until the
+  pointer is over it or it has focus (core 6.5.4).
+- **Keys.** In a table drawn as a grid, up and down move to the inline
+  edit of the same column in the row above or below. Left and right move
+  to the previous or next inline edit of the row when the caret is at the
+  start or the end of the text. Enter keeps the input and moves down.
+  Moving keeps the input that loses focus.
+- A terminal moves a cell cursor between the inline edits of the selected
+  row with left and right, and marks that cell, such as between brackets.
+  Enter runs the cell's field action as section 5 says, until the core
+  terminal lets a lens send values (see the gallery's "Needs core").
+- **Server.** The server reads `values.value` only. It checks it as any
+  input value (core 7.1) and refuses a bad one with `invalid` at
+  `/values/value`. It answers a submit without `values.value` with
+  `needs_input`, or applies its own default.
 
 ## 6. Lens shape check
 
@@ -705,6 +781,7 @@ that the list was cut.
 | `fieldTags` | 200 tags per block |
 | `thumb` | 2048 characters |
 | `bar@1` `markers` | 20 markers per bar |
+| `edit` `choices` | 200 choices per action |
 
 An edge whose node was cut is not drawn. A cut diff shows that the change
 is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to
