@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { loadFixtures, type Fixture } from "./fixtures";
-import { mount } from "./harness";
+import { mount, settle } from "./harness";
 
 const fixtures = loadFixtures();
 
@@ -36,6 +36,13 @@ const LENS_CLASS: Record<string, string> = {
 describe("fixtures", () => {
   it.each(fixtures.map((f) => [f.file, f] as const))("%s: draws every outline title, in the lens when its shape allows", async (_file, f: Fixture) => {
     const { app } = await mount(structuredClone(f.page));
+    // A closed part hides its children until the user opens it (vocabulary 2): open them all.
+    for (let i = 0; i < 20; i++) {
+      const closed = [...app.querySelectorAll<HTMLButtonElement>('button.hy-fold[aria-expanded="false"]')];
+      if (closed.length === 0) break;
+      closed.forEach((b) => b.click());
+      await settle(app);
+    }
     const page = app.querySelector(".hy-page")!;
     const text = (page.textContent ?? "").replace(/\s+/g, " ");
     // An input's outline title is its label and value (core 13); the value is in the control, not the text.

@@ -34,12 +34,12 @@ The "rela sends" column says whether rela's Halyard mapping
 | Dashboard | 8 | 7 | 0 | 1 | 0 |
 | Thread | 6 | 4 | 1 | 0 | 1 |
 | History | 4 | 4 | 0 | 0 | 0 |
-| Item | 14 | 10 | 1 | 3 | 0 |
+| Item | 14 | 10 | 3 | 1 | 0 |
 | Navigation | 9 | 7 | 1 | 0 | 1 |
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **116** | **94** | **10** | **6** | **6** |
+| **All** | **116** | **94** | **12** | **4** | **6** |
 
 ## Rows
 
@@ -179,8 +179,8 @@ The "rela sends" column says whether rela's Halyard mapping
 | Tick a task in Markdown | `src/components/entity/EntityBody.vue (task checkboxes)` | Task list boxes in the rendered body. | Click a box to tick it; the body is saved. | None. A rendered Markdown task box sends nothing. | Missing | no | `w-item-task-ticks` |
 | Cards section | `src/components/entity/EntityDetail.vue (display: cards)` | A grid of related cards with fields. | Click opens the item. | Components: `card@1` in a `part@1` on an item page. | Covered | yes | `w-item-cards` |
 | Related list | `src/components/entity/RelatedSectionRows.vue`<br>`pkg/data/RlRelatedRow.vue`<br>`src/components/entity/MentionedByPanel.vue` | One line per related item: a glyph, the title and trailing values; '+ New' in the section header. | Open; create a related item. | Components: `row@1` in `part@1`, `related@1` links, a markup action. | Covered | yes | `w-item-related` |
-| Nested tree | `src/components/entity/EntityDetail.vue (display: nested)` | A containment tree with twisties, values per node and a truncation note. | Expand and collapse nodes; open a node. | Partly: nested `part@1` markup gives the tree; there is no way to start a node folded. | Missing | partial | `w-item-nested-tree` |
-| Accordion and disclosure | `pkg/data/RlAccordion.vue`<br>`pkg/common/RlDisclosure.vue`<br>`src/components/forms/SidePanel.vue` | Headed panels that open and close (+ and −), such as the side panel of a form or a folded comments panel. | Click a header to open or close it. | None: sections always show their content. | Missing | no | `w-item-accordion` |
+| Nested tree | `src/components/entity/EntityDetail.vue (display: nested)` | A containment tree with twisties, values per node and a truncation note. | Expand and collapse nodes; open a node. | Components: nested `part@1` with `collapsed` and `count` (vocabulary 2), a `row@1` per node. | Built | partial | `w-item-nested-tree` |
+| Accordion and disclosure | `pkg/data/RlAccordion.vue`<br>`pkg/common/RlDisclosure.vue`<br>`src/components/forms/SidePanel.vue` | Headed panels that open and close (+ and −), such as the side panel of a form or a folded comments panel. | Click a header to open or close it. | Components: `part@1` with `collapsed` (vocabulary 2). | Built | no | `w-item-accordion` |
 | Detail side panel | `src/components/entity/EntityDetailPanel.vue`<br>`pkg/task/RlDetailPanel.vue`<br>`pkg/overlay/RlDrawer.vue` | The item beside the list (?selected=), with expand and close. | Expand to the full page; close. | Components: the `inspector@1` region (vocabulary 17). | Covered | yes | `w-item-inspector` |
 | Flow run | `src/components/flows/FlowRunCard.vue`<br>`src/views/FlowRunView.vue`<br>`src/components/flows/FlowWaiting.vue`<br>`FlowStepForm.vue` | State pill, wait reason (roles, timers), the step form, events newest first, lifecycle buttons. | Cancel, retry; fill and complete the step. | Components: `item@1` with `header@1`, `log@1` for events, a core form for the step. | Covered | yes | `w-item-flow-run` |
 | Flow state diagram | `src/components/flows/FlowDiagram.vue` | A Mermaid state diagram of the flow, the current state marked. | None. | Components: `steps@1` with the states in order, the current one marked (vocabulary 11.7); loops and branches as a header field. | Built | no | `w-item-flow-diagram` |
@@ -271,8 +271,10 @@ Built: `plan` and `markers` on `bar@1` (vocabulary 2, 3 and 13).
 
 ### Collapsible parts
 
-- **Nested tree** (`w-item-nested-tree`, missing): Components: a `collapsed` prop on `part@1` (as on `lane@1`): the item lens draws the part's heading with a twisty and hides its children until the user opens it. The user's choice holds for the life of the screen. A TUI toggles it with Enter on the heading.
-- **Accordion and disclosure** (`w-item-accordion`, missing): Components: `collapsed` on `part@1` (see Nested tree).
+Built: `collapsed` and `count` on `part@1` (vocabulary 2).
+
+- **Nested tree** (`w-item-nested-tree`, built): nested `part@1` markup is the tree, one part per node with the node's `row@1` (its values) first and its children after it. `collapsed` draws a part closed: the item lens shows its heading with a twisty and its count, and hides its children until the user opens it. When one part of a level has `collapsed`, every part of that level has a twisty. The user's choice holds for the life of the screen; a frame changes it only when it changes the prop. `count` larger than the blocks in the part shows '+N more' (the truncation note). Web: the heading is a button with `aria-expanded`. Swift: a `DisclosureGroup`. Terminal: `▸` and `▾`; Enter toggles, right opens, left closes. A part that holds an input block never folds (core 6.5). Not built: the section-wide note that the tree hit its size limit.
+- **Accordion and disclosure** (`w-item-accordion`, built): sibling parts with `collapsed`, the first open and the others closed. Each opens on its own; there is no "one open at a time" mode.
 
 ### Inline cell edit
 
@@ -319,8 +321,8 @@ For the other rows, rela would need to start sending:
 - **Matrix card** (`w-dashboard-matrix`): the props of the dashboard cell actions family, once built.
 - **Session stepper** (`w-thread-session`): on the channel page, a `thread@1` page whose first block is a `steps@1` labelled such as 'Session: {name}', with one step per declared state in order: `state` `current` for the session's state, `next` for the states a transition out of it leads to, `todo` for the others (`done` only for states the session has passed, never by position). A paused, final or stranded session keeps its notice in a message or the header.
 - **Tick a task in Markdown** (`w-item-task-ticks`): the props of the markdown task ticks family, once built.
-- **Nested tree** (`w-item-nested-tree`): the props of the collapsible parts family, once built.
-- **Accordion and disclosure** (`w-item-accordion`): the props of the collapsible parts family, once built.
+- **Nested tree** (`w-item-nested-tree`): for a section with `display: nested`, one `part@1` per node, labelled with the node's title, holding first the node's `row@1` (key, values as fields, and an `open` block action) and then a nested part per child that has children, or the child's `row@1` for a leaf. `collapsed: true` on nodes the user should open first, and `count` with the number of the node's items the user may see when the server cut its children (`hasMoreChildren`).
+- **Accordion and disclosure** (`w-item-accordion`): each panel of a side panel or folded list as a `part@1` in a `halyard.section@1`, with `collapsed: true` on the panels that start closed. A panel that holds form inputs stays open: send no `collapsed` there.
 - **Flow state diagram** (`w-item-flow-diagram`): on the flow's item page, a `steps@1` block labelled 'States' with one step per state in declaration order and `state` `current` on the run's state; and a `Transitions` field on the `header@1` that lists each transition as 'From to To', so loops and branches show in every client.
 - **Step bar** (`w-nav-page-steps`): on a page with `mode: steps`, a `steps@1` block with `numbered: true` and one step per page step: `label`, `state` `current` for the open step, `done` for a step whose `done_when` holds, and `path` the step's page path; page actions Back and Next (`open`, Next with `weight: main`) to the previous and next step, left out at the ends; the step's prompt as a `text@1`; for walk mode, a 'n of N' field on the header.
 

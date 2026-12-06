@@ -1,19 +1,19 @@
-Accordion and disclosure (miss│ Accordion and disclosure
+Accordion and disclosure      │ Accordion and disclosure
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Not in Halyard yet.
- WORK                         │   ▌   Components: collapsed on part@1 (see Nested tree).
-  ▣ Inbox                    3│     In the Vue app
-  ★ Next action               │       Component: frontend/packages/rela-components/src/components/data/RlAccordion.vue,
-  # Bugs                     5│     frontend/packages/rela-components/src/components/common/RlDisclosure.vue,
-  ▥ Board                     │     frontend/src/components/forms/SidePanel.vue
-  ═ Gantt                     │       Interactions: Click a header to open or close it.
-  ▦ Calendar                  │       Headed panels that open and close (+ and −), such as the side panel of a form or
-  ◫ Dashboard                 │       a folded comments panel.
-                              │
- OPEN WORK                    │   Sample data
-  ▢ TKT-12 Fix login          │     Context
-  ▢ DOC-3 Release notes       │       Panels: Customer, Contract, History
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● REN-12 Renewal Acme Corp 2027
+                              │ ▌   Stage:  Negotiation  · Owner: Bas Kok
+ WORK                         │
+  ▣ Inbox                    3│   Context
+  ★ Next action               │     ▾ Customer
+  # Bugs                     5│       Acme Corp
+  ▥ Board                     │         Segment: Enterprise
+  ═ Gantt                     │         Account manager: Bas Kok
+  ▦ Calendar                  │         Since: Mar 1, 2021
+  ◫ Dashboard                 │     ▸ Contract
+                              │     ▸ History (3)
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
                               │
  MORE                         │
   ⌕ Search                    │

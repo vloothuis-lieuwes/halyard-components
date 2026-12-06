@@ -1433,6 +1433,18 @@ const manifestJSON = `{
 		},
 		"part@1": {
 			"doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
+			"props": {
+				"collapsed": {
+					"type": "boolean",
+					"default": false,
+					"doc": "Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block."
+				},
+				"count": {
+					"type": "integer",
+					"default": -1,
+					"doc": "Items in the part the user may see, also those not on the page. -1: unknown."
+				}
+			},
 			"fallback": [
 				{
 					"to": "halyard.section@1",
@@ -3458,6 +3470,10 @@ func (v LaneV1) Encode() map[string]any {
 
 // PartV1 holds the props of markup part@1. A sub-heading inside a section of an item page. Fallback: section@1.
 type PartV1 struct {
+	// Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block.
+	Collapsed bool `json:"collapsed"`
+	// Items in the part the user may see, also those not on the page. -1: unknown.
+	Count int64 `json:"count"`
 }
 
 // DecodePartV1 decodes the props of markup part@1. ok is false when a
@@ -3467,13 +3483,20 @@ func DecodePartV1(props map[string]any) (v PartV1, problems []manifest.Problem, 
 	return partV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func partV1FromValue(_ any) PartV1 {
-	return PartV1{}
+func partV1FromValue(v any) PartV1 {
+	m := manifest.Object(v)
+	return PartV1{
+		Collapsed: manifest.Bool(m["collapsed"]),
+		Count:     manifest.Int(m["count"]),
+	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v PartV1) Encode() map[string]any {
-	m := map[string]any{}
+	m := map[string]any{
+		"collapsed": v.Collapsed,
+		"count":     v.Count,
+	}
 	return m
 }
 

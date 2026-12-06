@@ -1,23 +1,30 @@
 {
   "name": "Accordion and disclosure",
   "group": "item",
-  "status": "missing",
-  "covers": "None: sections always show their content.",
+  "status": "built",
+  "covers": "Components: part@1 with collapsed (vocabulary 2) in an item@1.",
   "check": "ok",
-  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: collapsed on part@1 (see Nested tree).\n  - In the Vue app\n    Component: frontend/packages/rela-components/src/components/data/RlAccordion.vue, frontend/packages/rela-components/src/components/common/RlDisclosure.vue, frontend/src/components/forms/SidePanel.vue\n    Interactions: Click a header to open or close it.\n    > Headed panels that open and close (+ and −), such as the side panel of a form or a folded comments panel.\n# Sample data\n  - Context\n    Panels: Customer, Contract, History\n",
+  "outline": "- ! halyard-components.header@1: Renewal Acme Corp 2027\n# Context\n  # ! halyard-components.part@1: Customer\n    - Acme Corp\n      Segment: Enterprise\n      Account manager: Bas Kok\n      Since: Mar 1, 2021\n  # ! halyard-components.part@1: Contract\n    - Contract C-2024-118\n      Plan: Business, 250 seats\n      Value: € 48.000,00\n      Ends: Feb 28, 2027\n  # ! halyard-components.part@1: History\n    - ! halyard-components.row@1: Renewed for one year\n    - ! halyard-components.row@1: Upgraded to Business\n    - ! halyard-components.row@1: First contract signed\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-accordion",
     "title": "Accordion and disclosure",
     "position": "p1",
+    "subject": "REN-12",
+    "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: collapsed on part@1 (see Nested tree)."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "Headed panels that open and close (+ and −), such as the side panel of a form or a folded comments panel.", "fields": [{"label": "Component", "value": "frontend/packages/rela-components/src/components/data/RlAccordion.vue, frontend/packages/rela-components/src/components/common/RlDisclosure.vue, frontend/src/components/forms/SidePanel.vue"}, {"label": "Interactions", "value": "Click a header to open or close it."}]}},
-      {"id": "s1", "type": "halyard.entry@1", "label": "Context", "props": {"fields": [{"label": "Panels", "value": "Customer, Contract, History"}]}}
+      {"id": "header", "type": "halyard-components.header@1", "label": "Renewal Acme Corp 2027", "props": {"key": "REN-12", "fieldColors": [{"field": "stage", "color": "amber"}], "fields": [{"field": "stage", "label": "Stage", "value": "Negotiation"}, {"field": "owner", "label": "Owner", "value": "Bas Kok"}]}},
+      {"id": "customer", "type": "halyard.entry@1", "label": "Acme Corp", "props": {"fields": [{"label": "Segment", "value": "Enterprise"}, {"label": "Account manager", "value": "Bas Kok"}, {"label": "Since", "value": "Mar 1, 2021", "kind": "date", "raw": "2021-03-01"}]}},
+      {"id": "contract", "type": "halyard.entry@1", "label": "Contract C-2024-118", "props": {"fields": [{"label": "Plan", "value": "Business, 250 seats"}, {"label": "Value", "value": "€ 48.000,00", "kind": "money", "raw": "48000", "currency": "EUR"}, {"label": "Ends", "value": "Feb 28, 2027", "kind": "date", "raw": "2027-02-28"}]}},
+      {"id": "h1", "type": "halyard-components.row@1", "label": "Renewed for one year", "props": {"fields": [{"label": "Date", "value": "Mar 1, 2026", "kind": "date", "raw": "2026-03-01"}]}},
+      {"id": "h2", "type": "halyard-components.row@1", "label": "Upgraded to Business", "props": {"fields": [{"label": "Date", "value": "Sep 12, 2024", "kind": "date", "raw": "2024-09-12"}]}},
+      {"id": "h3", "type": "halyard-components.row@1", "label": "First contract signed", "props": {"fields": [{"label": "Date", "value": "Mar 1, 2021", "kind": "date", "raw": "2021-03-01"}]}}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+      {"id": "s:ctx", "kind": "halyard.section@1", "label": "Context", "start": "customer", "end": "h3"},
+      {"id": "p:customer", "kind": "halyard-components.part@1", "label": "Customer", "parent": "s:ctx", "start": "customer", "end": "customer"},
+      {"id": "p:contract", "kind": "halyard-components.part@1", "label": "Contract", "parent": "s:ctx", "start": "contract", "end": "contract", "props": {"collapsed": true}},
+      {"id": "p:history", "kind": "halyard-components.part@1", "label": "History", "parent": "s:ctx", "start": "h1", "end": "h3", "props": {"collapsed": true, "count": 3}}
     ]
   }
 }

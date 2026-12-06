@@ -1428,6 +1428,18 @@ export const manifest: Manifest = {
     },
     "part@1": {
       "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
+      "props": {
+        "collapsed": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block."
+        },
+        "count": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Items in the part the user may see, also those not on the page. -1: unknown."
+        }
+      },
       "fallback": [
         {
           "to": "halyard.section@1",
@@ -2439,6 +2451,10 @@ export function encodeLaneV1(v: LaneV1): Record<string, unknown> {
 
 /** The props of markup part@1. A sub-heading inside a section of an item page. Fallback: section@1. */
 export interface PartV1 {
+  /** Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block. */
+  collapsed: boolean;
+  /** Items in the part the user may see, also those not on the page. -1: unknown. */
+  count: number;
 }
 
 /** Decodes the props of markup part@1. */
