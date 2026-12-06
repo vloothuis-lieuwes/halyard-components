@@ -25,7 +25,7 @@ The "rela sends" column says whether rela's Halyard mapping
 
 | Category | Rows | Covered | Built | Missing | Needs core |
 |---|---|---|---|---|---|
-| Values | 24 | 20 | 0 | 4 | 0 |
+| Values | 24 | 20 | 3 | 1 | 0 |
 | Inputs | 20 | 15 | 0 | 1 | 4 |
 | Board | 8 | 6 | 0 | 2 | 0 |
 | Table | 6 | 5 | 0 | 1 | 0 |
@@ -39,7 +39,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **116** | **94** | **0** | **16** | **6** |
+| **All** | **116** | **94** | **3** | **13** | **6** |
 
 ## Rows
 
@@ -56,15 +56,15 @@ The "rela sends" column says whether rela's Halyard mapping
 | Date and time | `src/widgets/DatetimeWidget.vue` | A medium date and short time in the user's time zone. | None. | Core: `halyard.field` with `kind: instant`. | Covered | yes | `w-value-datetime` |
 | Boolean | `src/widgets/CheckboxWidget.vue`<br>`src/widgets/viewRouting.ts` | A dimmed ticked or empty box on a detail page; Yes or No in table cells. | None (read only). | Core: `halyard.field` value Yes or No. | Covered | yes | `w-value-boolean` |
 | Enum tag | `src/widgets/SelectWidget.vue`<br>`src/components/ui/Badge.vue`<br>`src/utils/styleColors.ts` | A rounded coloured pill per value; colour from the schema styles, grey by default. | None. | Components: `fieldColors` on `row@1`, `card@1`, `header@1`, `bar@1`. | Covered | yes | `w-value-enum` |
-| Multi-select tags | `src/widgets/MultiSelectWidget.vue`<br>`src/components/ui/Badge.vue` | One coloured pill per value, each in its own colour; a dash when empty; more than five values as a comma list. | None. | None. `fieldColors` gives one colour per field, not per value. | Missing | no | `w-value-tags` |
+| Multi-select tags | `src/widgets/MultiSelectWidget.vue`<br>`src/components/ui/Badge.vue` | One coloured pill per value, each in its own colour; a dash when empty; more than five values as a comma list. | None. | Components: `fieldTags` on `header@1`, `row@1`, `card@1`, `bar@1` (vocabulary 2). | Built | no | `w-value-tags` |
 | Status with moves | `src/components/forms/StatusControl.vue` | A large coloured status pill with a caret. | Click opens a menu of the allowed moves only, named by the move label. | Components: `fieldColors` on `header@1`, field actions grouped by `props.menu` (vocabulary 15). | Covered | yes | `w-value-status` |
 | Recurrence | `src/widgets/RruleWidget.vue` | The rule as words, such as every week on Monday. | None. | Core: `halyard.field` value (the server writes the words). | Covered | yes | `w-value-rrule` |
 | Rows (sub-table) | `src/widgets/RowsWidget.vue` | A small table with one column per row field, issue lines under rows in error, '{n} rows' in dense cells. | None. | Components: `row@1` blocks in a `part@1` on an item page. | Covered | yes | `w-value-rows` |
 | File attachments | `src/widgets/FileWidget.vue`<br>`pkg/task/RlAttachmentList.vue`<br>`pkg/task/RlAttachmentCard.vue`<br>`src/widgets/FileCellWidget.vue` | A card per file: kind icon, name, 'kind · Download'; 'No file attached' when empty. | Download; drop or pick a file to add (see File upload). | Components: `download@1` links to an `entry@1` describing the file. | Covered | yes | `w-value-file` |
 | Image | `src/widgets/FileWidget.vue (display.image)` | A large image preview; 'No image' when empty. | Remove; replace by upload. | Components: `text@1` `markdown` with an image from a server path (vocabulary 12). | Covered | yes | `w-value-image` |
 | Image thumbnail | `src/widgets/ImageCellWidget.vue` | A 32 by 32 thumbnail in a table cell or card, lazily loaded; the file name when it fails. | None. | None. Rows and cards have no image. | Missing | no | `w-value-thumbnail` |
-| URL and email link | `src/widgets/UrlWidget.vue` | An accent link: the link text or the URL cut at 40 characters, full URL on hover; mailto for email. | Opens in a new tab (mailto in the mail app). | None. Field values are plain text. | Missing | partial: sends the URL as text | `w-value-url` |
-| External reference | `src/widgets/ExternalRefWidget.vue` | The id of a record in another system, linked when an address is known; '-' when empty. | Opens the other system in a new tab; read only with 'Set by the {system} sync' in forms. | Partly: a `readonly` input carries the note. The link needs `fieldLinks`. | Missing | partial | `w-value-external-ref` |
+| URL and email link | `src/widgets/UrlWidget.vue` | An accent link: the link text or the URL cut at 40 characters, full URL on hover; mailto for email. | Opens in a new tab (mailto in the mail app). | Components: `fieldLinks` on `header@1`, `row@1`, `card@1`, `bar@1` (vocabulary 2). | Built | partial: sends the URL as text | `w-value-url` |
+| External reference | `src/widgets/ExternalRefWidget.vue` | The id of a record in another system, linked when an address is known; '-' when empty. | Opens the other system in a new tab; read only with 'Set by the {system} sync' in forms. | Components: `fieldLinks` on the field that holds the id (vocabulary 2). Core: a `readonly` input with `help` in forms (6.5). | Built | partial | `w-value-external-ref` |
 | Relation | `src/components/forms/InlineRelationValue.vue` | Target titles as links, or coloured badges; a dash when empty. | Links open the target; when writable a menu of candidates re-points or toggles the edge. | Components: a field action of kind `open` drawn as the value (vocabulary 5), related rows in a `part@1`. | Covered | yes | `w-value-relation` |
 | Inaccessible value | `src/components/common/InaccessibleField.vue` | '🔒 inaccessible' in muted italics; a tooltip gives the reason. | Hover shows the reason. | Core: the server sends the text as the field value. The reason goes in the value text or a `text@1`. | Covered | yes | `w-value-inaccessible` |
 | Lease badge | `src/components/common/LeaseBadge.vue` | A small blue box 'Claimed by {user} ({tool})'. | Hover shows the full text. | Components: `badges` on `card@1`, `row@1` and `header@1`. | Covered | yes | `w-value-lease` |
@@ -236,9 +236,11 @@ Each family is one pull request: the types or props in `spec/manifest/` and
 
 ### Field links and tags
 
-- **Multi-select tags** (`w-value-tags`, missing): Components: a `fieldTags` prop on `row@1`, `card@1`, `header@1` and `bar@1`: a list of `{field, label, color}`. When a field has tags, the client draws them in order as coloured pills in place of the field value. Presentation only: the field value still holds the comma-joined labels for the outline.
-- **URL and email link** (`w-value-url`, missing): Components: a `fieldLinks` prop on `row@1`, `card@1`, `header@1` and `bar@1`: a list of `{field, href}`. The client draws that field's value as a link to `href`. Allowed: `http`, `https` and `mailto` URLs. The client shows the full address and asks before it opens it (vocabulary 12 rules for external links).
-- **External reference** (`w-value-external-ref`, missing): Components: `fieldLinks` (see URL and email link) on the field that holds the id. In forms: a core `readonly` input with `help` 'Set by the Jira sync'.
+Built: `fieldLinks` and `fieldTags` on `row@1`, `card@1`, `header@1` and `bar@1` (vocabulary 2 and 13).
+
+- **Multi-select tags** (`w-value-tags`, built): `fieldTags`, a list of `{field, label, color}`. The client draws a field's tags in order as coloured pills in place of the value; more than five draw as the value text. The field value still holds the comma-joined labels for the outline.
+- **URL and email link** (`w-value-url`, built): `fieldLinks`, a list of `{field, href}`. Only `http`, `https` and `mailto` are allowed. The client shows the full address and asks before it opens it (vocabulary 2, as section 12).
+- **External reference** (`w-value-external-ref`, built): `fieldLinks` on the field that holds the id. In forms: a core `readonly` input with `help` 'Set by the Jira sync'.
 
 ### Thumbnails
 
@@ -295,10 +297,10 @@ smallest core addition.
 rela already sends every type of this vocabulary that the covered rows use.
 For the other rows, rela would need to start sending:
 
-- **Multi-select tags** (`w-value-tags`): the props of the field links and tags family, once built.
+- **Multi-select tags** (`w-value-tags`): on the `row@1`, `card@1`, `header@1` or `bar@1` that shows a multi-select field, `fieldTags` with one `{field, label, color}` per value, in order, with the option's palette colour; the field `value` stays the labels joined by `, `.
 - **Image thumbnail** (`w-value-thumbnail`): the props of the thumbnails family, once built.
-- **URL and email link** (`w-value-url`): the props of the field links and tags family, once built.
-- **External reference** (`w-value-external-ref`): the props of the field links and tags family, once built.
+- **URL and email link** (`w-value-url`): on the block that shows a URL or email field, `fieldLinks` with `{field, href}`: the URL as `href` when it is `http` or `https`, and `mailto:` plus the address for an email. The field `value` stays the link text (the property's link text, or the URL).
+- **External reference** (`w-value-external-ref`): `fieldLinks` with `{field, href}` on the block that shows the external id, when the other system's address is known; in forms, the input with `readonly: true` and `help` 'Set by the {system} sync'.
 - **Rows editor** (`w-input-rows`): the props of the inline cell edit family, once built.
 - **Quick add in a column** (`w-board-quick-add`): the props of the board quick add family, once built.
 - **Add column** (`w-board-add-column`): the props of the board quick add family, once built.

@@ -56,6 +56,16 @@
       ],
       "default": "gray",
       "doc": "A named palette colour for the whole item. Presentation only."
+    },
+    "fieldLinks": {
+      "type": "list<fieldlink>",
+      "default": [],
+      "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+    },
+    "fieldTags": {
+      "type": "list<fieldtag>",
+      "default": [],
+      "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
     }
   },
   "fallback": [
@@ -76,6 +86,12 @@
         },
         "fieldColors": {
           "from": "/props/fieldColors"
+        },
+        "fieldLinks": {
+          "from": "/props/fieldLinks"
+        },
+        "fieldTags": {
+          "from": "/props/fieldTags"
         }
       },
       "doc": "A plain row with the same key, tone, badges, fields and text. The span and colour are left out; the dates are in a field."

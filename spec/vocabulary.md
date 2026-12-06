@@ -74,6 +74,40 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
   palette colour per field key. A client draws that field's value as a
   coloured tag. Presentation only: the value is in `fields`, and a client
   may ignore the colour. Unknown names read as `gray`.
+- `fieldLinks` (`card@1`, `row@1`, `header@1`, `bar@1`): a link per
+  field key, such as a website, an email address or a record in another
+  system. A client draws that field's value as a link to `href`. The
+  first entry for a field counts. Presentation only: the value is in
+  `fields`.
+  - Only an `http` or `https` URL with a host, and a `mailto:` URL, are
+    allowed. A client ignores any other `href`, such as `javascript:`,
+    `data:`, `file:`, `//host` or a path. It also ignores an `href` longer
+    than 2048 characters or with control or format characters. It then
+    draws the value as text.
+  - A field link comes from the data of a record, not from the server's
+    own menu. So it follows the rule for Markdown links (section 12), not
+    the rule for external entries (section 15): the client shows the full
+    address and opens it only after the user confirms. The web client
+    opens an `http` or `https` link in a new tab with no opener and no
+    referrer, and a `mailto:` link in the mail app. A link element has no
+    `href`, so a middle click or a drag cannot skip the question.
+  - A field with no value draws no link.
+  - When the field has an edit action (section 5), the value stays the
+    edit control. The client draws the link as a separate open control
+    after it.
+  - A terminal shows the value followed by the address, or a mark in a
+    table cell. It offers to open an `http` or `https` link, after
+    asking, with the links of the block's Markdown. A client that cannot
+    open a `mailto:` link shows the address only.
+- `fieldTags` (`card@1`, `row@1`, `header@1`, `bar@1`): coloured tags in
+  the value of a field, such as the values of a multi-select. When a
+  field has tags, the client draws them in order as coloured pills in
+  place of the value text. Presentation only: the field value still holds
+  the labels, joined by `, `, for the outline.
+  - A field with more than five tags is drawn as its value text.
+  - A tag with an empty label is ignored. Unknown colours read as `gray`.
+  - Tags take the place of a field colour and of a field link on the
+    same field.
 - `color` (`bar@1`, flow `node`): a named palette colour for the whole
   bar or node, such as a status colour. Presentation only; `tone` and the
   fields carry the meaning.
@@ -525,6 +559,8 @@ that the list was cut.
 | `log@1` `lines` | 1000 lines |
 | `avatars@1` `people` | 50 people |
 | `switch@1` `options` | 50 options |
+| `fieldLinks` | 50 links per block |
+| `fieldTags` | 200 tags per block |
 
 An edge whose node was cut is not drawn. A cut diff shows that the change
 is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to

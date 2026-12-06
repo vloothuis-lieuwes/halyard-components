@@ -1,21 +1,21 @@
-Multi-select tags (missing)   │ Multi-select tags
+Multi-select tags             │ Multi-select tags
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Not in Halyard yet.
- WORK                         │   ▌   Components: a fieldTags prop on row@1, card@1, header@1 and bar@1: a list of
-  ▣ Inbox                    3│   ▌   {field, label, color}. When a field has tags, the client draws them in order as
-  ★ Next action               │   ▌   coloured pills in place of the field value. Presentation only: the field value
-  # Bugs                     5│   ▌   still holds the comma-joined labels for the outline.
-  ▥ Board                     │     In the Vue app
-  ═ Gantt                     │       Component: frontend/src/widgets/MultiSelectWidget.vue,
-  ▦ Calendar                  │     frontend/src/components/ui/Badge.vue
-  ◫ Dashboard                 │       Interactions: None.
-                              │       One coloured pill per value, each in its own colour; a dash when empty; more
- OPEN WORK                    │       than five values as a comma list.
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login
+                              │ ▌   Labels:  auth   regression   customer
+ WORK                         │
+  ▣ Inbox                    3│   Related
+  ★ Next action               │     Blocks
+  # Bugs                     5│       ● TKT-9 Session store
+  ▥ Board                     │         Labels:  backend   infra
+  ═ Gantt                     │       ● TKT-20 Release 4.2
+  ▦ Calendar                  │         Labels: auth, backend, frontend, infra, docs, release
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
   ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │   Sample data
-                              │     TKT-12 Fix login
- MORE                         │       Labels: auth, regression, customer
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
   ⌕ Search                    │
   ⚙ Settings                  │
                               │

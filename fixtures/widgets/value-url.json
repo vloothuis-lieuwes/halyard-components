@@ -1,23 +1,25 @@
 {
   "name": "URL and email link",
   "group": "values",
-  "status": "missing",
-  "covers": "None. Field values are plain text.",
+  "status": "built",
+  "covers": "Components: fieldLinks on header@1 and row@1 (vocabulary 2).",
   "check": "ok",
-  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a fieldLinks prop on row@1, card@1, header@1 and bar@1: a list of {field, href}. The client draws that field's value as a link to href. Allowed: http, https and mailto URLs. The client shows the full address and asks before it opens it (vocabulary 12 rules for external links).\n  - In the Vue app\n    Component: frontend/src/widgets/UrlWidget.vue\n    Interactions: Opens in a new tab (mailto in the mail app).\n    > An accent link: the link text or the URL cut at 40 characters, full URL on hover; mailto for email.\n# Sample data\n  - Acme B.V.\n    Website: acme.example\n    Email: info@acme.example\n",
+  "outline": "- ! halyard-components.header@1: Acme B.V.\n# People\n  # ! halyard-components.part@1: Contacts\n    - ! halyard-components.row@1: Anna de Vries\n    - ! halyard-components.row@1: Bas Kok\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-url",
     "title": "URL and email link",
     "position": "p1",
+    "subject": "ORG-4",
+    "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a fieldLinks prop on row@1, card@1, header@1 and bar@1: a list of {field, href}. The client draws that field's value as a link to href. Allowed: http, https and mailto URLs. The client shows the full address and asks before it opens it (vocabulary 12 rules for external links)."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "An accent link: the link text or the URL cut at 40 characters, full URL on hover; mailto for email.", "fields": [{"label": "Component", "value": "frontend/src/widgets/UrlWidget.vue"}, {"label": "Interactions", "value": "Opens in a new tab (mailto in the mail app)."}]}},
-      {"id": "s1", "type": "halyard.entry@1", "label": "Acme B.V.", "props": {"fields": [{"field": "site", "label": "Website", "value": "acme.example"}, {"field": "email", "label": "Email", "value": "info@acme.example"}]}}
+      {"id": "header", "type": "halyard-components.header@1", "label": "Acme B.V.", "props": {"key": "ORG-4", "fields": [{"field": "site", "label": "Website", "value": "acme.example"}, {"field": "email", "label": "Email", "value": "info@acme.example"}, {"field": "docs", "label": "Handbook", "value": "https://docs.acme.example/handbook/onboarding/first-week-checklist"}, {"field": "legacy", "label": "Old site", "value": "javascript:alert(1)"}], "fieldLinks": [{"field": "site", "href": "https://acme.example"}, {"field": "email", "href": "mailto:info@acme.example"}, {"field": "docs", "href": "https://docs.acme.example/handbook/onboarding/first-week-checklist"}, {"field": "legacy", "href": "javascript:alert(1)"}]}},
+      {"id": "c1", "type": "halyard-components.row@1", "label": "Anna de Vries", "props": {"fields": [{"field": "email", "label": "Email", "value": "anna@acme.example"}], "fieldLinks": [{"field": "email", "href": "mailto:anna@acme.example"}]}},
+      {"id": "c2", "type": "halyard-components.row@1", "label": "Bas Kok", "props": {"fields": [{"field": "email", "label": "Email", "value": "bas@acme.example"}], "fieldLinks": [{"field": "email", "href": "mailto:bas@acme.example"}]}}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+      {"id": "s:people", "kind": "halyard.section@1", "label": "People", "start": "c1", "end": "c2"},
+      {"id": "p:contacts", "kind": "halyard-components.part@1", "label": "Contacts", "parent": "s:people", "start": "c1", "end": "c2"}
     ]
   }
 }

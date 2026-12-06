@@ -1,23 +1,25 @@
 {
   "name": "Multi-select tags",
   "group": "values",
-  "status": "missing",
-  "covers": "None. fieldColors gives one colour per field, not per value.",
+  "status": "built",
+  "covers": "Components: fieldTags on header@1 and row@1 (vocabulary 2).",
   "check": "ok",
-  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a fieldTags prop on row@1, card@1, header@1 and bar@1: a list of {field, label, color}. When a field has tags, the client draws them in order as coloured pills in place of the field value. Presentation only: the field value still holds the comma-joined labels for the outline.\n  - In the Vue app\n    Component: frontend/src/widgets/MultiSelectWidget.vue, frontend/src/components/ui/Badge.vue\n    Interactions: None.\n    > One coloured pill per value, each in its own colour; a dash when empty; more than five values as a comma list.\n# Sample data\n  - TKT-12 Fix login\n    Labels: auth, regression, customer\n",
+  "outline": "- ! halyard-components.header@1: Fix login\n# Related\n  # ! halyard-components.part@1: Blocks\n    - ! halyard-components.row@1: Session store\n    - ! halyard-components.row@1: Release 4.2\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-tags",
     "title": "Multi-select tags",
     "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a fieldTags prop on row@1, card@1, header@1 and bar@1: a list of {field, label, color}. When a field has tags, the client draws them in order as coloured pills in place of the field value. Presentation only: the field value still holds the comma-joined labels for the outline."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "One coloured pill per value, each in its own colour; a dash when empty; more than five values as a comma list.", "fields": [{"label": "Component", "value": "frontend/src/widgets/MultiSelectWidget.vue, frontend/src/components/ui/Badge.vue"}, {"label": "Interactions", "value": "None."}]}},
-      {"id": "s1", "type": "halyard.entry@1", "label": "TKT-12 Fix login", "props": {"fields": [{"field": "labels", "label": "Labels", "value": "auth, regression, customer"}]}}
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "labels", "label": "Labels", "value": "auth, regression, customer"}], "fieldTags": [{"field": "labels", "label": "auth", "color": "blue"}, {"field": "labels", "label": "regression", "color": "red"}, {"field": "labels", "label": "customer", "color": "green"}]}},
+      {"id": "TKT-9", "type": "halyard-components.row@1", "label": "Session store", "props": {"key": "TKT-9", "fields": [{"field": "labels", "label": "Labels", "value": "backend, infra"}], "fieldTags": [{"field": "labels", "label": "backend", "color": "purple"}, {"field": "labels", "label": "infra", "color": "gray"}]}},
+      {"id": "TKT-20", "type": "halyard-components.row@1", "label": "Release 4.2", "props": {"key": "TKT-20", "fields": [{"field": "labels", "label": "Labels", "value": "auth, backend, frontend, infra, docs, release"}], "fieldTags": [{"field": "labels", "label": "auth", "color": "blue"}, {"field": "labels", "label": "backend", "color": "purple"}, {"field": "labels", "label": "frontend", "color": "teal"}, {"field": "labels", "label": "infra", "color": "gray"}, {"field": "labels", "label": "docs", "color": "yellow"}, {"field": "labels", "label": "release", "color": "orange"}]}}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+      {"id": "s:rel", "kind": "halyard.section@1", "label": "Related", "start": "TKT-9", "end": "TKT-20"},
+      {"id": "p:blocks", "kind": "halyard-components.part@1", "label": "Blocks", "parent": "s:rel", "start": "TKT-9", "end": "TKT-20"}
     ]
   }
 }

@@ -1,0 +1,34 @@
+{
+  "doc": "One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.",
+  "members": {
+    "field": {
+      "type": "string",
+      "role": "core",
+      "doc": "The key of the field (halyard.field field) the tag belongs to."
+    },
+    "label": {
+      "type": "string",
+      "role": "core",
+      "doc": "The text of the tag."
+    },
+    "color": {
+      "type": "enum",
+      "values": [
+        "gray",
+        "red",
+        "orange",
+        "amber",
+        "yellow",
+        "green",
+        "teal",
+        "blue",
+        "indigo",
+        "violet",
+        "purple",
+        "pink"
+      ],
+      "default": "gray",
+      "doc": "A named palette colour, as in fieldcolor."
+    }
+  }
+}

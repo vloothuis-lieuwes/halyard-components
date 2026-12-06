@@ -37,6 +37,16 @@
       "type": "list<fieldcolor>",
       "default": [],
       "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+    },
+    "fieldLinks": {
+      "type": "list<fieldlink>",
+      "default": [],
+      "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+    },
+    "fieldTags": {
+      "type": "list<fieldtag>",
+      "default": [],
+      "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
     }
   },
   "fallback": [

@@ -625,6 +625,15 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-tag--blue { background: var(--rl-tag-blue-bg); color: var(--rl-tag-blue-fg); }
 .hy-tag--purple { background: var(--rl-tag-purple-bg); color: var(--rl-tag-purple-fg); }
 
+/* Field tags: one pill per value (vocabulary 2), as the SPA's multi-select badges. */
+.hy-field-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+/* Field links: the accent link of the SPA's URL widget; a URL shown as itself is cut at 40 characters, the title shows it whole. */
+.hy-field-link { color: var(--rl-color-accent); text-decoration: none; cursor: pointer; }
+.hy-field-link:hover { color: var(--rl-color-accent-hover); text-decoration: underline; }
+.hy-field-link:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 1px; border-radius: var(--rl-radius-sm); }
+.hy-field-link > .hy-field-value:not(.hy-tag) { display: inline-block; max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.hy-field-link--open { display: inline-flex; align-items: center; margin-left: 4px; color: var(--rl-color-text-muted, inherit); }
+
 /* Filter placement as in the SPA: the search box at the right of the header, the other filters left-aligned at the top of the body. */
 .hy-filter-bar--search { justify-content: flex-end; margin-top: var(--rl-space-3); }
 .hy-filter-bar--filters { justify-content: flex-start; margin: var(--rl-space-4) 0 var(--rl-space-6) var(--rl-space-4); }

@@ -10,7 +10,7 @@ import { segments } from "./tabs";
 import { tabBar, tabbedBody } from "./tabs-view";
 import { actionBar, decorBox, fieldControls, lensFrame, linkList, markupHead } from "./ui";
 import { PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
-import { blockProps, CHECK_OK, checkLens, decodeItemV1, isPageForm, markupProps, T } from "./vocab";
+import { blockProps, CHECK_OK, checkLens, decodeItemV1, lookOf, isPageForm, markupProps, T } from "./vocab";
 import { fieldText } from "./format";
 import { t } from "./i18n";
 
@@ -74,7 +74,7 @@ function item(r: Renderers, view: ViewContext, root: TreeNode): TemplateResult {
                 (f) => html`<div class="hy-field" data-field=${f.field || nothing}>
                   <dt>${f.label}</dt>
                   <dd>
-                    ${fieldControls(view, fieldText(f), f.field ? hp.colors[f.field] : undefined, f.field ? view.resolver.fieldActions(header.id, f.field) : [], { subject: header.id, field: f.field }, f.label)}
+                    ${fieldControls(view, fieldText(f), lookOf(hp, f.field), f.field ? view.resolver.fieldActions(header.id, f.field) : [], { subject: header.id, field: f.field }, f.label)}
                     ${(f.field ? problemsAbout(view.problems, header.id, f.field) : []).map((p) => html`<span class="hy-field-problem" role="alert">${p.detail || p.code}</span>`)}
                   </dd>
                 </div>`,

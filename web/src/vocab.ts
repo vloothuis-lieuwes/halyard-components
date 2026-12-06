@@ -18,6 +18,8 @@ import {
   type Column,
   type Drag,
   type Fieldcolor,
+  type Fieldlink,
+  type Fieldtag,
   type Span,
 } from "./vocab.gen";
 
@@ -122,6 +124,88 @@ export interface BlockProps {
   colors: Record<string, FieldColorName>;
   /** `halyard-components.bar@1` `color`: a palette colour for the whole bar, or null when the server sent none. */
   color: FieldColorName | null;
+  /** Field key to its allowed link (`fieldLinks`, vocabulary 2). */
+  links: Record<string, FieldLink>;
+  /** Field key to the tags drawn in place of its value (`fieldTags`, vocabulary 2). */
+  tags: Record<string, FieldTag[]>;
+}
+
+/** An allowed field link: an http(s) URL with a host, or a mailto URL. */
+export interface FieldLink {
+  href: string;
+  kind: "web" | "mail";
+}
+
+/** One tag of a field. */
+export interface FieldTag {
+  label: string;
+  color: FieldColorName;
+}
+
+/** How a client draws one field value: a colour, a link or tags (vocabulary 2). */
+export interface FieldLook {
+  color?: FieldColorName;
+  link?: FieldLink;
+  tags?: FieldTag[];
+}
+
+/** Limits of field links and tags (vocabulary 2 and 13). */
+export const MAX_FIELD_LINKS = 50;
+export const MAX_FIELD_TAGS = 200;
+export const MAX_HREF = 2048;
+/** A field with more tags is drawn as its value text. */
+export const MAX_SHOWN_TAGS = 5;
+
+/**
+ * How href may be a field link (vocabulary 2): "web" for an http(s) URL
+ * with a host, "mail" for a mailto URL, null for anything else. White
+ * space, control and format characters refuse it, so the address the user
+ * sees is the one that opens.
+ */
+export function fieldLinkKind(href: string): "web" | "mail" | null {
+  if (!href || href.length > MAX_HREF) return null;
+  if (/[\s\p{Cc}\p{Cf}\uFFFD]/u.test(href)) return null;
+  const lower = href.toLowerCase();
+  if (lower.startsWith("http://") || lower.startsWith("https://")) {
+    try {
+      const u = new URL(href);
+      return (u.protocol === "http:" || u.protocol === "https:") && u.hostname !== "" && /^https?:\/\/[^/?#]/i.test(href) ? "web" : null;
+    } catch {
+      return null;
+    }
+  }
+  if (lower.startsWith("mailto:")) return href.length > 7 ? "mail" : null;
+  return null;
+}
+
+function linkMap(list: readonly Fieldlink[] | undefined): Record<string, FieldLink> {
+  const out: Record<string, FieldLink> = Object.create(null) as Record<string, FieldLink>;
+  const seen = new Set<string>();
+  for (const l of (list ?? []).slice(0, MAX_FIELD_LINKS)) {
+    if (!l.field || seen.has(l.field)) continue;
+    seen.add(l.field);
+    const kind = fieldLinkKind(l.href);
+    if (kind) out[l.field] = { href: l.href, kind };
+  }
+  return out;
+}
+
+function tagMap(list: readonly Fieldtag[] | undefined): Record<string, FieldTag[]> {
+  const all: Record<string, FieldTag[]> = Object.create(null) as Record<string, FieldTag[]>;
+  for (const t of (list ?? []).slice(0, MAX_FIELD_TAGS)) {
+    if (!t.field || !t.label) continue;
+    (all[t.field] ??= []).push({ label: t.label, color: paletteColor(t.color) });
+  }
+  for (const k of Object.keys(all)) if (all[k]!.length > MAX_SHOWN_TAGS) delete all[k];
+  return all;
+}
+
+/** The look of field key of a block: its tags, or its colour and link. */
+export function lookOf(p: BlockProps, field: string | undefined): FieldLook {
+  if (!field) return {};
+  const own = (m: object): boolean => Object.prototype.hasOwnProperty.call(m, field);
+  if (own(p.tags)) return { tags: p.tags[field] };
+  return { color: own(p.colors) ? p.colors[field] : undefined, link: own(p.links) ? p.links[field] : undefined };
 }
 
 /** A named palette colour of `fieldColors`. */
@@ -191,6 +275,8 @@ export function blockProps(b: Block): BlockProps {
     category: null,
     colors: {},
     color: null,
+    links: {},
+    tags: {},
   };
   switch (out.type) {
     case T.entry: {
@@ -200,18 +286,18 @@ export function blockProps(b: Block): BlockProps {
     case T.card: {
       const r = decodeCardV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null, colors: colorMap(v.fieldColors) };
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null, colors: colorMap(v.fieldColors), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
     }
     case T.bar: {
       const r = decodeBarV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, fields: v.fields, text: v.text, span: r.ok ? v.span : null, colors: colorMap(v.fieldColors), color: sentColor(b.props) };
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, fields: v.fields, text: v.text, span: r.ok ? v.span : null, colors: colorMap(v.fieldColors), color: sentColor(b.props), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
     }
     case T.row:
     case T.header: {
       const r = out.type === T.row ? decodeRowV1(b.props) : decodeHeaderV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, colors: colorMap(v.fieldColors) };
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, colors: colorMap(v.fieldColors), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
     }
     case T.text: {
       const r = decodeTextV1(b.props);

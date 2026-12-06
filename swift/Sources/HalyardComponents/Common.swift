@@ -91,46 +91,168 @@ struct ToneDot: View {
     }
 }
 
+/// An allowed field link (vocabulary 2): an http(s) URL with a host, or a
+/// mailto URL.
+struct FieldLink: Equatable {
+    let href: String
+    let url: URL
+    let mail: Bool
+}
+
+/// The limits of field links and tags (vocabulary 2 and 13).
+let maxFieldLinks = 50, maxFieldTags = 200, maxHref = 2048, maxShownTags = 5
+
+/// The field link href may be, or nil (vocabulary 2). White space,
+/// control and format characters refuse it, so the address the user sees
+/// is the one that opens.
+func fieldLink(_ href: String) -> FieldLink? {
+    guard !href.isEmpty, href.utf8.count <= maxHref else { return nil }
+    for u in href.unicodeScalars {
+        if u.properties.isWhitespace || u.properties.generalCategory == .control
+            || u.properties.generalCategory == .format || u.properties.generalCategory == .lineSeparator
+            || u.properties.generalCategory == .paragraphSeparator || u.value == 0xFFFD {
+            return nil
+        }
+    }
+    let lower = href.lowercased()
+    if lower.hasPrefix("http://") || lower.hasPrefix("https://") {
+        guard let url = URL(string: href), let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+            url.host?.isEmpty == false
+        else { return nil }
+        let rest = href.dropFirst(scheme.count + 3)
+        guard let first = rest.first, !"/?#".contains(first) else { return nil }
+        return FieldLink(href: href, url: url, mail: false)
+    }
+    if lower.hasPrefix("mailto:"), href.count > 7, let url = URL(string: href) {
+        return FieldLink(href: href, url: url, mail: true)
+    }
+    return nil
+}
+
+/// How one field value is drawn: its tags, or its colour and link.
+struct FieldLook {
+    var color: String? = nil
+    var link: FieldLink? = nil
+    var tags: [Components.Fieldtag] = []
+}
+
+/// The look of field key from a block's fieldColors, fieldLinks and
+/// fieldTags (vocabulary 2). The first link of a field counts; a field
+/// with more than five tags is drawn as its value text.
+func fieldLook(colors: [Components.Fieldcolor], links: [Components.Fieldlink], tags: [Components.Fieldtag], field: String) -> FieldLook {
+    guard !field.isEmpty else { return FieldLook() }
+    let ts = tags.prefix(maxFieldTags).filter { $0.field == field && !$0.label.isEmpty }
+    if !ts.isEmpty, ts.count <= maxShownTags { return FieldLook(tags: Array(ts)) }
+    let link = links.prefix(maxFieldLinks).first { $0.field == field }.flatMap { fieldLink($0.href) }
+    return FieldLook(color: fieldColor(colors, field), link: link)
+}
+
+/// Opens a field link after the user has seen the address and agreed
+/// (vocabulary 2): http(s) through the core client, which asks; mailto
+/// after its own question, in the mail app.
+struct FieldLinkOpener: ViewModifier {
+    @Environment(\.halyardStrings) private var strings
+    @Environment(\.openURL) private var openURL
+    @Binding var mail: FieldLink?
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(Text(verbatim: strings(.mailPrompt)),
+            isPresented: Binding(get: { mail != nil }, set: { if !$0 { mail = nil } }),
+            presenting: mail) { link in
+            Button { openURL(link.url) } label: { Text(verbatim: strings(.mailOpen)) }
+        } message: { link in
+            Text(verbatim: link.href)
+        }
+    }
+}
+
 /// The value of a field with its field actions: the first field action is
 /// the value itself, and tapping the value runs it (vocabulary section 5).
-/// Other field actions are in a menu that a long press opens.
+/// Other field actions are in a menu that a long press opens. A field link
+/// makes the value a link; with field actions it is a separate button.
 struct FieldValue<P>: View {
     let item: BlockItem<P>
     let field: Baseline.Field
     var chip = true
-    var color: String? = nil
+    var look = FieldLook()
+    @State private var mail: FieldLink?
+
+    init(item: BlockItem<P>, field: Baseline.Field, chip: Bool = true, color: String? = nil) {
+        self.item = item
+        self.field = field
+        self.chip = chip
+        self.look = FieldLook(color: color)
+    }
+
+    init(item: BlockItem<P>, field: Baseline.Field, chip: Bool = true, look: FieldLook) {
+        self.item = item
+        self.field = field
+        self.chip = chip
+        self.look = look
+    }
 
     var body: some View {
         let actions = field.field.isEmpty ? [] : item.fieldActions(field.field)
-        if let first = actions.first {
-            Group {
-                if actions.count == 1 {
-                    Button { item.perform(first, field: ID(field.field)) } label: { label }
-                } else {
-                    Menu {
-                        ForEach(actions) { a in
-                            Button { item.perform(a, field: ID(field.field)) } label: { Text(verbatim: a.label) }
+        let link = field.value.isEmpty || !look.tags.isEmpty ? nil : look.link
+        Group {
+            if let first = actions.first {
+                HStack(spacing: 4) {
+                    Group {
+                        if actions.count == 1 {
+                            Button { item.perform(first, field: ID(field.field)) } label: { label }
+                        } else {
+                            Menu {
+                                ForEach(actions) { a in
+                                    Button { item.perform(a, field: ID(field.field)) } label: { Text(verbatim: a.label) }
+                                }
+                            } label: {
+                                label
+                            } primaryAction: {
+                                item.perform(first, field: ID(field.field))
+                            }
+                            .menuStyle(.button)
                         }
-                    } label: {
-                        label
-                    } primaryAction: {
-                        item.perform(first, field: ID(field.field))
                     }
-                    .menuStyle(.button)
+                    .buttonStyle(.plain)
+                    .fixedSize()
+                    .accessibilityLabel(Text(verbatim: "\(field.label): \(field.value)"))
+                    .accessibilityHint(Text(verbatim: first.label))
+                    if let link {
+                        Button { open(link) } label: {
+                            Image(systemName: "arrow.up.right.square").font(.caption).foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .help(Text(verbatim: link.href))
+                        .accessibilityLabel(Text(verbatim: link.href))
+                    }
                 }
+            } else if let link {
+                Button { open(link) } label: {
+                    Text(verbatim: field.value).foregroundStyle(Color.accentColor).lineLimit(1).truncationMode(.tail)
+                        .frame(maxWidth: 320, alignment: .leading).fixedSize(horizontal: true, vertical: false)
+                }
+                .buttonStyle(.plain)
+                .help(Text(verbatim: link.href))
+                .accessibilityAddTraits(.isLink)
+                .accessibilityHint(Text(verbatim: link.href))
+            } else {
+                label
             }
-            .buttonStyle(.plain)
-            .fixedSize()
-            .accessibilityLabel(Text(verbatim: "\(field.label): \(field.value)"))
-            .accessibilityHint(Text(verbatim: first.label))
-        } else {
-            label
         }
+        .modifier(FieldLinkOpener(mail: $mail))
+    }
+
+    private func open(_ link: FieldLink) {
+        if link.mail { mail = link } else { item.openExternal(link.href) }
     }
 
     @ViewBuilder private var label: some View {
-        if chip || color != nil {
-            Chip(text: field.value.isEmpty ? "–" : field.value, color: color)
+        if !look.tags.isEmpty {
+            HStack(spacing: 4) {
+                ForEach(Array(look.tags.enumerated()), id: \.offset) { _, t in Chip(text: t.label, color: t.color.rawValue) }
+            }
+        } else if chip || look.color != nil {
+            Chip(text: field.value.isEmpty ? "–" : field.value, color: look.color)
         } else {
             Text(verbatim: field.value.isEmpty ? "–" : field.value)
         }
@@ -142,6 +264,8 @@ struct FieldLines<P>: View {
     let item: BlockItem<P>
     let fields: [Baseline.Field]
     var colors: [Components.Fieldcolor] = []
+    var links: [Components.Fieldlink] = []
+    var tags: [Components.Fieldtag] = []
 
     var body: some View {
         if !fields.isEmpty {
@@ -149,7 +273,7 @@ struct FieldLines<P>: View {
                 ForEach(Array(fields.enumerated()), id: \.offset) { _, f in
                     HStack(spacing: 4) {
                         Text(verbatim: "\(f.label):").font(.caption).foregroundStyle(.secondary)
-                        FieldValue(item: item, field: f, color: fieldColor(colors, f.field))
+                        FieldValue(item: item, field: f, look: fieldLook(colors: colors, links: links, tags: tags, field: f.field))
                     }
                 }
             }

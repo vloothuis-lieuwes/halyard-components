@@ -207,6 +207,55 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"fieldlink": {
+			"doc": "A link on the value of one field, such as a website, an email address or a record in another system. Presentation only.",
+			"members": {
+				"field": {
+					"type": "string",
+					"role": "core",
+					"doc": "The key of the field (halyard.field field) whose value is the link text."
+				},
+				"href": {
+					"type": "string",
+					"role": "core",
+					"doc": "An http, https or mailto URL. A client ignores any other address and draws the value as text (vocabulary 2)."
+				}
+			}
+		},
+		"fieldtag": {
+			"doc": "One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.",
+			"members": {
+				"color": {
+					"type": "enum",
+					"default": "gray",
+					"values": [
+						"gray",
+						"red",
+						"orange",
+						"amber",
+						"yellow",
+						"green",
+						"teal",
+						"blue",
+						"indigo",
+						"violet",
+						"purple",
+						"pink"
+					],
+					"doc": "A named palette colour, as in fieldcolor."
+				},
+				"field": {
+					"type": "string",
+					"role": "core",
+					"doc": "The key of the field (halyard.field field) the tag belongs to."
+				},
+				"label": {
+					"type": "string",
+					"role": "core",
+					"doc": "The text of the tag."
+				}
+			}
+		},
 		"hunk": {
 			"doc": "One piece of a diff, computed by the server.",
 			"members": {
@@ -450,6 +499,16 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
 				},
+				"fieldLinks": {
+					"type": "list<fieldlink>",
+					"default": [],
+					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+				},
+				"fieldTags": {
+					"type": "list<fieldtag>",
+					"default": [],
+					"doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
+				},
 				"fields": {
 					"type": "list<halyard.field>",
 					"default": [],
@@ -489,6 +548,12 @@ const manifestJSON = `{
 					"props": {
 						"fieldColors": {
 							"from": "/props/fieldColors"
+						},
+						"fieldLinks": {
+							"from": "/props/fieldLinks"
+						},
+						"fieldTags": {
+							"from": "/props/fieldTags"
 						},
 						"fields": {
 							"from": "/props/fields"
@@ -536,6 +601,16 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
 				},
+				"fieldLinks": {
+					"type": "list<fieldlink>",
+					"default": [],
+					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+				},
+				"fieldTags": {
+					"type": "list<fieldtag>",
+					"default": [],
+					"doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
+				},
 				"fields": {
 					"type": "list<halyard.field>",
 					"default": [],
@@ -573,6 +648,12 @@ const manifestJSON = `{
 						},
 						"fieldColors": {
 							"from": "/props/fieldColors"
+						},
+						"fieldLinks": {
+							"from": "/props/fieldLinks"
+						},
+						"fieldTags": {
+							"from": "/props/fieldTags"
 						},
 						"fields": {
 							"from": "/props/fields"
@@ -734,6 +815,16 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
 				},
+				"fieldLinks": {
+					"type": "list<fieldlink>",
+					"default": [],
+					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+				},
+				"fieldTags": {
+					"type": "list<fieldtag>",
+					"default": [],
+					"doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
+				},
 				"fields": {
 					"type": "list<halyard.field>",
 					"default": [],
@@ -771,6 +862,12 @@ const manifestJSON = `{
 						},
 						"fieldColors": {
 							"from": "/props/fieldColors"
+						},
+						"fieldLinks": {
+							"from": "/props/fieldLinks"
+						},
+						"fieldTags": {
+							"from": "/props/fieldTags"
 						},
 						"fields": {
 							"from": "/props/fields"
@@ -1020,6 +1117,16 @@ const manifestJSON = `{
 					"type": "list<fieldcolor>",
 					"default": [],
 					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+				},
+				"fieldLinks": {
+					"type": "list<fieldlink>",
+					"default": [],
+					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+				},
+				"fieldTags": {
+					"type": "list<fieldtag>",
+					"default": [],
+					"doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
 				},
 				"fields": {
 					"type": "list<halyard.field>",
@@ -1928,6 +2035,78 @@ func (v Fieldcolor) Encode() map[string]any {
 	return m
 }
 
+// Fieldlink is struct fieldlink. A link on the value of one field, such as a website, an email address or a record in another system. Presentation only.
+type Fieldlink struct {
+	// The key of the field (halyard.field field) whose value is the link text.
+	Field string `json:"field"`
+	// An http, https or mailto URL. A client ignores any other address and draws the value as text (vocabulary 2).
+	Href string `json:"href"`
+}
+
+// FieldlinkFromValue converts a decoded fieldlink.
+func FieldlinkFromValue(v any) Fieldlink {
+	m := manifest.Object(v)
+	return Fieldlink{
+		Field: manifest.String(m["field"]),
+		Href:  manifest.String(m["href"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Fieldlink) Encode() map[string]any {
+	m := map[string]any{
+		"field": v.Field,
+		"href":  v.Href,
+	}
+	return m
+}
+
+// Fieldtag is struct fieldtag. One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.
+type Fieldtag struct {
+	// A named palette colour, as in fieldcolor.
+	Color string `json:"color"`
+	// The key of the field (halyard.field field) the tag belongs to.
+	Field string `json:"field"`
+	// The text of the tag.
+	Label string `json:"label"`
+}
+
+// Enum values of Fieldtag.
+const (
+	FieldtagColorGray   = "gray"
+	FieldtagColorRed    = "red"
+	FieldtagColorOrange = "orange"
+	FieldtagColorAmber  = "amber"
+	FieldtagColorYellow = "yellow"
+	FieldtagColorGreen  = "green"
+	FieldtagColorTeal   = "teal"
+	FieldtagColorBlue   = "blue"
+	FieldtagColorIndigo = "indigo"
+	FieldtagColorViolet = "violet"
+	FieldtagColorPurple = "purple"
+	FieldtagColorPink   = "pink"
+)
+
+// FieldtagFromValue converts a decoded fieldtag.
+func FieldtagFromValue(v any) Fieldtag {
+	m := manifest.Object(v)
+	return Fieldtag{
+		Color: manifest.String(m["color"]),
+		Field: manifest.String(m["field"]),
+		Label: manifest.String(m["label"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Fieldtag) Encode() map[string]any {
+	m := map[string]any{
+		"color": manifest.EnumOr(v.Color, "gray"),
+		"field": v.Field,
+		"label": v.Label,
+	}
+	return m
+}
+
 // Hunk is struct hunk. One piece of a diff, computed by the server.
 type Hunk struct {
 	// equal: unchanged text, insert: new text, delete: removed text.
@@ -2231,6 +2410,10 @@ type BarV1 struct {
 	Color string `json:"color"`
 	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
 	FieldColors []Fieldcolor `json:"fieldColors"`
+	// Links on field values. At most one per field. Presentation only: the value is still in fields.
+	FieldLinks []Fieldlink `json:"fieldLinks"`
+	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
+	FieldTags []Fieldtag `json:"fieldTags"`
 	// Labelled values. Servers repeat the dates here.
 	Fields []baseline.Field `json:"fields"`
 	// A short identifier shown next to the label.
@@ -2276,6 +2459,8 @@ func barV1FromValue(v any) BarV1 {
 	return BarV1{
 		Color:       manifest.String(m["color"]),
 		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
+		FieldLinks:  manifest.List(m["fieldLinks"], FieldlinkFromValue),
+		FieldTags:   manifest.List(m["fieldTags"], FieldtagFromValue),
 		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
 		Key:         manifest.String(m["key"]),
 		Span:        SpanFromValue(m["span"]),
@@ -2289,6 +2474,8 @@ func (v BarV1) Encode() map[string]any {
 	m := map[string]any{
 		"color":       manifest.EnumOr(v.Color, "gray"),
 		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
+		"fieldLinks":  manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
+		"fieldTags":   manifest.ListValue(v.FieldTags, Fieldtag.Encode),
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
 		"span":        v.Span.Encode(),
@@ -2306,6 +2493,10 @@ type CardV1 struct {
 	Category *Category `json:"category,omitempty"`
 	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
 	FieldColors []Fieldcolor `json:"fieldColors"`
+	// Links on field values. At most one per field. Presentation only: the value is still in fields.
+	FieldLinks []Fieldlink `json:"fieldLinks"`
+	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
+	FieldTags []Fieldtag `json:"fieldTags"`
 	// Labelled values, in display order.
 	Fields []baseline.Field `json:"fields"`
 	// A short identifier shown next to the label, such as TKT-12.
@@ -2338,6 +2529,8 @@ func cardV1FromValue(v any) CardV1 {
 		Badges:      manifest.List(m["badges"], manifest.String),
 		Category:    manifest.Optional(m["category"], CategoryFromValue),
 		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
+		FieldLinks:  manifest.List(m["fieldLinks"], FieldlinkFromValue),
+		FieldTags:   manifest.List(m["fieldTags"], FieldtagFromValue),
 		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
 		Key:         manifest.String(m["key"]),
 		Text:        manifest.String(m["text"]),
@@ -2350,6 +2543,8 @@ func (v CardV1) Encode() map[string]any {
 	m := map[string]any{
 		"badges":      manifest.ListValue(v.Badges, manifest.Self[string]),
 		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
+		"fieldLinks":  manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
+		"fieldTags":   manifest.ListValue(v.FieldTags, Fieldtag.Encode),
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
 		"text":        v.Text,
@@ -2489,6 +2684,10 @@ type HeaderV1 struct {
 	Badges []string `json:"badges"`
 	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
 	FieldColors []Fieldcolor `json:"fieldColors"`
+	// Links on field values. At most one per field. Presentation only: the value is still in fields.
+	FieldLinks []Fieldlink `json:"fieldLinks"`
+	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
+	FieldTags []Fieldtag `json:"fieldTags"`
 	// Labelled values, in display order.
 	Fields []baseline.Field `json:"fields"`
 	// A short identifier shown next to the label.
@@ -2520,6 +2719,8 @@ func headerV1FromValue(v any) HeaderV1 {
 	return HeaderV1{
 		Badges:      manifest.List(m["badges"], manifest.String),
 		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
+		FieldLinks:  manifest.List(m["fieldLinks"], FieldlinkFromValue),
+		FieldTags:   manifest.List(m["fieldTags"], FieldtagFromValue),
 		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
 		Key:         manifest.String(m["key"]),
 		Text:        manifest.String(m["text"]),
@@ -2532,6 +2733,8 @@ func (v HeaderV1) Encode() map[string]any {
 	m := map[string]any{
 		"badges":      manifest.ListValue(v.Badges, manifest.Self[string]),
 		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
+		"fieldLinks":  manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
+		"fieldTags":   manifest.ListValue(v.FieldTags, Fieldtag.Encode),
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
 		"text":        v.Text,
@@ -2766,6 +2969,10 @@ type RowV1 struct {
 	Badges []string `json:"badges"`
 	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
 	FieldColors []Fieldcolor `json:"fieldColors"`
+	// Links on field values. At most one per field. Presentation only: the value is still in fields.
+	FieldLinks []Fieldlink `json:"fieldLinks"`
+	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
+	FieldTags []Fieldtag `json:"fieldTags"`
 	// Labelled values. A table fills its cells from them.
 	Fields []baseline.Field `json:"fields"`
 	// A short identifier shown next to the label.
@@ -2797,6 +3004,8 @@ func rowV1FromValue(v any) RowV1 {
 	return RowV1{
 		Badges:      manifest.List(m["badges"], manifest.String),
 		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
+		FieldLinks:  manifest.List(m["fieldLinks"], FieldlinkFromValue),
+		FieldTags:   manifest.List(m["fieldTags"], FieldtagFromValue),
 		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
 		Key:         manifest.String(m["key"]),
 		Text:        manifest.String(m["text"]),
@@ -2809,6 +3018,8 @@ func (v RowV1) Encode() map[string]any {
 	m := map[string]any{
 		"badges":      manifest.ListValue(v.Badges, manifest.Self[string]),
 		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
+		"fieldLinks":  manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
+		"fieldTags":   manifest.ListValue(v.FieldTags, Fieldtag.Encode),
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
 		"text":        v.Text,
