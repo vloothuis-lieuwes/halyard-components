@@ -1,4 +1,4 @@
-import { baseline, BASELINE_FORM, Catalog, parseTypeName, clone, tree, flatten, InvalidPage, type Action, type Block, type Field, type Markup, type OptimisticKinds, type Page, type Submit, type TreeNode } from "@sourcehaven/halyard";
+import { baseline, BASELINE_FORM, Catalog, parseTypeName, clone, tree, flatten, InvalidPage, type Action, type Block, type Field, type Markup, type OptimisticKinds, type Page, type Submit, type TreeNode, validPath } from "@sourcehaven/halyard";
 import {
   decodeBarV1,
   decodeCalendarV1,
@@ -128,6 +128,8 @@ export interface BlockProps {
   links: Record<string, FieldLink>;
   /** Field key to the tags drawn in place of its value (`fieldTags`, vocabulary 2). */
   tags: Record<string, FieldTag[]>;
+  /** `thumb` of a card or row when it is an allowed server path, else "" (vocabulary 2). */
+  thumb: string;
 }
 
 /** An allowed field link: an http(s) URL with a host, or a mailto URL. */
@@ -155,6 +157,21 @@ export const MAX_FIELD_TAGS = 200;
 export const MAX_HREF = 2048;
 /** A field with more tags is drawn as its value text. */
 export const MAX_SHOWN_TAGS = 5;
+/** The longest `thumb` path a client loads (vocabulary 13). */
+export const MAX_THUMB = 2048;
+
+/**
+ * thumb when a client may load it as the thumbnail of a card or row
+ * (vocabulary 2), else "". Only a server path that passes the core 10.1
+ * path rules is allowed, at most MAX_THUMB long, without white space,
+ * control or format characters. So an http URL, `//host`, `data:` or
+ * `javascript:` is refused.
+ */
+export function thumbPath(thumb: unknown): string {
+  if (typeof thumb !== "string" || !thumb || thumb.length > MAX_THUMB) return "";
+  if (/[\s\p{Cc}\p{Cf}\uFFFD]/u.test(thumb)) return "";
+  return validPath(thumb) ? thumb : "";
+}
 
 /**
  * How href may be a field link (vocabulary 2): "web" for an http(s) URL
@@ -277,6 +294,7 @@ export function blockProps(b: Block): BlockProps {
     color: null,
     links: {},
     tags: {},
+    thumb: "",
   };
   switch (out.type) {
     case T.entry: {
@@ -286,16 +304,20 @@ export function blockProps(b: Block): BlockProps {
     case T.card: {
       const r = decodeCardV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null, colors: colorMap(v.fieldColors), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null, colors: colorMap(v.fieldColors), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags), thumb: thumbPath(v.thumb) };
     }
     case T.bar: {
       const r = decodeBarV1(b.props);
       const v = r.value;
       return { ...out, known: r.ok, key: v.key, tone: v.tone, fields: v.fields, text: v.text, span: r.ok ? v.span : null, colors: colorMap(v.fieldColors), color: sentColor(b.props), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
     }
-    case T.row:
+    case T.row: {
+      const r = decodeRowV1(b.props);
+      const v = r.value;
+      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, colors: colorMap(v.fieldColors), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags), thumb: thumbPath(v.thumb) };
+    }
     case T.header: {
-      const r = out.type === T.row ? decodeRowV1(b.props) : decodeHeaderV1(b.props);
+      const r = decodeHeaderV1(b.props);
       const v = r.value;
       return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, colors: colorMap(v.fieldColors), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
     }

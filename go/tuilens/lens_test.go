@@ -642,3 +642,31 @@ func TestMarkdownCommentsWorstCase(t *testing.T) {
 		}
 	}
 }
+
+// TestThumbNotDrawn checks that a terminal draws no thumbnail and nothing
+// of its path, hostile or not (vocabulary 2).
+func TestThumbNotDrawn(t *testing.T) {
+	thumbs := []string{"/files/T-1/floor.png", "javascript:alert(1)", "/a\x1b[2J.png"}
+	for _, lens := range []string{vocab.TypeTableV1, vocab.TypeBoardV1, vocab.TypeItemV1} {
+		p := worst(lens, 40)
+		if lens == vocab.TypeItemV1 {
+			p = page(lens)
+			p.Subject = "h"
+			p.Blocks = []halyard.Block{
+				{ID: "h", Type: vocab.TypeHeaderV1, Label: "Head"},
+				{ID: "r", Type: vocab.TypeRowV1, Label: "Item 0", Props: halyard.Props{"thumb": thumbs[0]}},
+			}
+		} else {
+			for i := range p.Blocks {
+				p.Blocks[i].Props["thumb"] = thumbs[i%len(thumbs)]
+			}
+		}
+		out := newHarness(t, p).view(200, 30)
+		if !strings.Contains(out, "Item 0") {
+			t.Fatalf("%s: rows missing:\n%s", lens, out)
+		}
+		if strings.Contains(out, "floor.png") || strings.Contains(out, "javascript:") || strings.Contains(out, "\x1b[2J") {
+			t.Fatalf("%s: thumb drawn:\n%q", lens, out)
+		}
+	}
+}

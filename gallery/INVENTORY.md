@@ -25,7 +25,7 @@ The "rela sends" column says whether rela's Halyard mapping
 
 | Category | Rows | Covered | Built | Missing | Needs core |
 |---|---|---|---|---|---|
-| Values | 24 | 20 | 3 | 1 | 0 |
+| Values | 24 | 20 | 4 | 0 | 0 |
 | Inputs | 20 | 15 | 0 | 1 | 4 |
 | Board | 8 | 6 | 0 | 2 | 0 |
 | Table | 6 | 5 | 0 | 1 | 0 |
@@ -39,7 +39,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **116** | **94** | **3** | **13** | **6** |
+| **All** | **116** | **94** | **4** | **12** | **6** |
 
 ## Rows
 
@@ -62,7 +62,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Rows (sub-table) | `src/widgets/RowsWidget.vue` | A small table with one column per row field, issue lines under rows in error, '{n} rows' in dense cells. | None. | Components: `row@1` blocks in a `part@1` on an item page. | Covered | yes | `w-value-rows` |
 | File attachments | `src/widgets/FileWidget.vue`<br>`pkg/task/RlAttachmentList.vue`<br>`pkg/task/RlAttachmentCard.vue`<br>`src/widgets/FileCellWidget.vue` | A card per file: kind icon, name, 'kind · Download'; 'No file attached' when empty. | Download; drop or pick a file to add (see File upload). | Components: `download@1` links to an `entry@1` describing the file. | Covered | yes | `w-value-file` |
 | Image | `src/widgets/FileWidget.vue (display.image)` | A large image preview; 'No image' when empty. | Remove; replace by upload. | Components: `text@1` `markdown` with an image from a server path (vocabulary 12). | Covered | yes | `w-value-image` |
-| Image thumbnail | `src/widgets/ImageCellWidget.vue` | A 32 by 32 thumbnail in a table cell or card, lazily loaded; the file name when it fails. | None. | None. Rows and cards have no image. | Missing | no | `w-value-thumbnail` |
+| Image thumbnail | `src/widgets/ImageCellWidget.vue` | A 32 by 32 thumbnail in a table cell or card, lazily loaded; the file name when it fails. | None. | Components: `thumb` on `row@1` and `card@1` (vocabulary 2). | Built | no | `w-value-thumbnail` |
 | URL and email link | `src/widgets/UrlWidget.vue` | An accent link: the link text or the URL cut at 40 characters, full URL on hover; mailto for email. | Opens in a new tab (mailto in the mail app). | Components: `fieldLinks` on `header@1`, `row@1`, `card@1`, `bar@1` (vocabulary 2). | Built | partial: sends the URL as text | `w-value-url` |
 | External reference | `src/widgets/ExternalRefWidget.vue` | The id of a record in another system, linked when an address is known; '-' when empty. | Opens the other system in a new tab; read only with 'Set by the {system} sync' in forms. | Components: `fieldLinks` on the field that holds the id (vocabulary 2). Core: a `readonly` input with `help` in forms (6.5). | Built | partial | `w-value-external-ref` |
 | Relation | `src/components/forms/InlineRelationValue.vue` | Target titles as links, or coloured badges; a dash when empty. | Links open the target; when writable a menu of candidates re-points or toggles the edge. | Components: a field action of kind `open` drawn as the value (vocabulary 5), related rows in a `part@1`. | Covered | yes | `w-value-relation` |
@@ -244,7 +244,9 @@ Built: `fieldLinks` and `fieldTags` on `row@1`, `card@1`, `header@1` and `bar@1`
 
 ### Thumbnails
 
-- **Image thumbnail** (`w-value-thumbnail`, missing): Components: a `thumb` prop on `row@1` and `card@1`: a server path (core 10.1 rules) of an image. The client loads it with the page credentials, as a Markdown image (vocabulary 12), and draws it small before the label. Presentation only.
+Built: `thumb` on `row@1` and `card@1` (vocabulary 2 and 13).
+
+- **Image thumbnail** (`w-value-thumbnail`, built): `thumb`, a server path (core 10.1 rules) of an image. The web client loads it through the app's image URL, as a Markdown image (vocabulary 12), and draws it 32 by 32 before the label in table rows and on cards. It ignores any other value and hides the image when it fails to load. The terminal draws no thumbnail. Swift draws none either: HalyardUI gives a block no fetch with the user's credentials, and its Markdown loads no images. A card that falls back to a row keeps `thumb`; `entry@1` drops it.
 
 ### Board quick add
 
@@ -298,7 +300,7 @@ rela already sends every type of this vocabulary that the covered rows use.
 For the other rows, rela would need to start sending:
 
 - **Multi-select tags** (`w-value-tags`): on the `row@1`, `card@1`, `header@1` or `bar@1` that shows a multi-select field, `fieldTags` with one `{field, label, color}` per value, in order, with the option's palette colour; the field `value` stays the labels joined by `, `.
-- **Image thumbnail** (`w-value-thumbnail`): the props of the thumbnails family, once built.
+- **Image thumbnail** (`w-value-thumbnail`): on the `row@1` or `card@1` of an item with an image property, `thumb` with the server path of the image's download route (one leading `/`), such as `/files/DOC-8/floor.png`. The label and the file field stay as they are; the web app must set `asset` on `halyard-app` so the path loads with the page's credentials.
 - **URL and email link** (`w-value-url`): on the block that shows a URL or email field, `fieldLinks` with `{field, href}`: the URL as `href` when it is `http` or `https`, and `mailto:` plus the address for an email. The field `value` stays the link text (the property's link text, or the URL).
 - **External reference** (`w-value-external-ref`): `fieldLinks` with `{field, href}` on the block that shows the external id, when the other system's address is known; in forms, the input with `readonly: true` and `help` 'Set by the {system} sync'.
 - **Rows editor** (`w-input-rows`): the props of the inline cell edit family, once built.

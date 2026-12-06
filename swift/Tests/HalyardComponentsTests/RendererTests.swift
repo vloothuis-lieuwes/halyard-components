@@ -217,3 +217,10 @@ import Testing
     #expect(fieldLook(colors: colors, links: links, tags: tags, field: "ok").link?.href == "https://acme.example")
     #expect(fieldLook(colors: colors, links: links, tags: tags, field: "").link == nil)
 }
+
+@Test func thumbDecodes() {
+    let row = Components.RowV1.decode(["thumb": .string("https://evil.example/a.png")])
+    #expect(row?.thumb == "https://evil.example/a.png")
+    let card = Components.CardV1.decode([:])
+    #expect(card?.thumb == "")
+}

@@ -621,6 +621,11 @@ export const manifest: Manifest = {
           "default": "",
           "doc": "Plain text under the label."
         },
+        "thumb": {
+          "type": "string",
+          "default": "",
+          "doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
+        },
         "tone": {
           "type": "enum",
           "default": "neutral",
@@ -659,11 +664,14 @@ export const manifest: Manifest = {
             "text": {
               "from": "/props/text"
             },
+            "thumb": {
+              "from": "/props/thumb"
+            },
             "tone": {
               "from": "/props/tone"
             }
           },
-          "doc": "A plain row with the same key, tone, badges, fields and text. The category is left out."
+          "doc": "A plain row with the same key, tone, badges, fields, text and thumbnail. The category is left out."
         },
         {
           "to": "halyard.entry@1",
@@ -1137,6 +1145,11 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Plain text."
+        },
+        "thumb": {
+          "type": "string",
+          "default": "",
+          "doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
         },
         "tone": {
           "type": "enum",
@@ -1952,6 +1965,8 @@ export interface CardV1 {
   key: string;
   /** Plain text under the label. */
   text: string;
+  /** A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only. */
+  thumb: string;
   /** A colour or symbol hint. */
   tone: "neutral" | "attention" | "active" | "waiting" | "done";
 }
@@ -2172,6 +2187,8 @@ export interface RowV1 {
   key: string;
   /** Plain text. */
   text: string;
+  /** A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only. */
+  thumb: string;
   /** A colour or symbol hint. */
   tone: "neutral" | "attention" | "active" | "waiting" | "done";
 }

@@ -95,3 +95,23 @@ func TestFieldTags(t *testing.T) {
 		t.Errorf("empty key matched")
 	}
 }
+
+func TestThumbPath(t *testing.T) {
+	ok := []string{"/files/DOC-8/floor.png", "/f?x=1", "/a\\b"}
+	for _, p := range ok {
+		if got := ThumbPath(p); got != p {
+			t.Errorf("ThumbPath(%q) = %q", p, got)
+		}
+	}
+	bad := []string{
+		"", "files/a.png", "//evil.example/a.png", "/\\evil.example/a.png",
+		"http://evil.example/a.png", "https://evil.example/a.png", "data:image/png;base64,AAAA",
+		"javascript:alert(1)", "/\t/evil.example", "/a\nb", "/a b", "/a‮gnp.exe", "/a\u0085",
+		"/" + strings.Repeat("a", MaxThumb),
+	}
+	for _, p := range bad {
+		if got := ThumbPath(p); got != "" {
+			t.Errorf("ThumbPath(%q) = %q, want refused", p, got)
+		}
+	}
+}

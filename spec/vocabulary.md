@@ -108,6 +108,24 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
   - A tag with an empty label is ignored. Unknown colours read as `gray`.
   - Tags take the place of a field colour and of a field link on the
     same field.
+- `thumb` (`card@1`, `row@1`): a small image before the label, such as
+  a picture of an attached file. The value is a server path that starts
+  with one `/` and passes the core 10.1 path rules. Presentation only:
+  the label still names the item.
+  - The client loads it as a Markdown image from a server path
+    (section 12): from the server with the user's credentials. It MUST
+    NOT load an image from any other source. It ignores any other value,
+    such as an `http` URL, `//host`, `data:` or `javascript:`. It also
+    ignores a value longer than 2048 characters or with white space,
+    control or format characters.
+  - The client draws it small, such as 32 by 32 points, scaled to fit and
+    not cropped. It is not a link: a click on the row or card does what
+    it did before.
+  - When the image fails to load, the client draws nothing in its place.
+  - A client that does not load Markdown images, such as a terminal,
+    draws no thumbnail.
+  - A card that falls back to a row keeps its thumbnail. The fallback to
+    `entry@1` drops it.
 - `color` (`bar@1`, flow `node`): a named palette colour for the whole
   bar or node, such as a status colour. Presentation only; `tone` and the
   fields carry the meaning.
@@ -561,6 +579,7 @@ that the list was cut.
 | `switch@1` `options` | 50 options |
 | `fieldLinks` | 50 links per block |
 | `fieldTags` | 200 tags per block |
+| `thumb` | 2048 characters |
 
 An edge whose node was cut is not drawn. A cut diff shows that the change
 is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to

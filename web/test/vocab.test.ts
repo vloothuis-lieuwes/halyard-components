@@ -51,7 +51,7 @@ describe("props", () => {
       id: "c",
       type: "halyard-components.card@1",
       label: "C",
-      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldColors: [{ field: "f", color: "teal" }], fieldLinks: [], fieldTags: [] }),
+      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldColors: [{ field: "f", color: "teal" }], fieldLinks: [], fieldTags: [], thumb: "" }),
     };
     const p = blockProps(card);
     expect(p).toMatchObject({ type: T.card, known: true, key: "T-1", tone: "done", badges: ["a"] });

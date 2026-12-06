@@ -47,6 +47,11 @@
       "type": "list<fieldtag>",
       "default": [],
       "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
+    },
+    "thumb": {
+      "type": "string",
+      "default": "",
+      "doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
     }
   },
   "fallback": [

@@ -29,6 +29,7 @@
           ],
           "key": "T-1",
           "text": "Login fails on Safari.",
+          "thumb": "/files/T-1/screenshot.png",
           "tone": "waiting"
         },
         "class": "open",

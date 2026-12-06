@@ -3,6 +3,10 @@ import HalyardUI
 import SwiftUI
 
 /// A board card: key, label, text, fields as `label: value` and badges.
+///
+/// Cards and rows do not draw `thumb` (vocabulary 2). HalyardUI gives a
+/// block no fetch with the user's credentials, and its Markdown loads no
+/// images, so there is no image path to reuse.
 struct CardView: View {
     let item: BlockItem<Components.CardV1>
 

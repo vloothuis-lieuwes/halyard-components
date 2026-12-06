@@ -236,6 +236,20 @@ function selectable(view: ViewContext, id: string): { focus: () => void; click: 
   return { focus: () => view.select(id), click: (e: Event) => (e.currentTarget as HTMLElement).focus() };
 }
 
+/**
+ * The thumbnail of a card or row (`thumb`, vocabulary 2): a server path
+ * loaded through the page's asset URL, as a Markdown image. Nothing when
+ * the app loads no images. It is decorative (the label is next to it) and
+ * not a link. It hides when it fails to load, so no broken image shows.
+ */
+export function thumbnail(view: ViewContext, path: string): TemplateResult | typeof nothing {
+  const url = path ? view.asset(path) : null;
+  if (!url) return nothing;
+  return html`<img class="hy-thumb" src=${url} alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="same-origin" draggable="false"
+    @load=${(e: Event) => ((e.currentTarget as HTMLElement).hidden = false)}
+    @error=${(e: Event) => ((e.currentTarget as HTMLElement).hidden = true)} />`;
+}
+
 /** Options of {@link blockCard}. */
 export interface CardOptions {
   /** Put block actions behind a menu button. */
@@ -285,6 +299,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
     <header class="hy-block-head">
       <span class="hy-tone-dot" aria-hidden="true"></span>
       ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
+      ${thumbnail(view, p.thumb)}
       ${url ? html`<a class="hy-title hy-title-link" href=${url} @click=${follow}>${label}</a>` : html`<span class="hy-title">${label}</span>`}
       ${p.badges.map((b) => html`<span class="hy-badge">${b}</span>`)}
       ${opts.menu && actions.length

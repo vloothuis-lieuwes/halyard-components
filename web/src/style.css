@@ -193,6 +193,9 @@
 .hy-title { font-weight: var(--rl-font-weight-medium); }
 .hy-title-link { color: var(--rl-color-accent); text-decoration: none; font-weight: var(--rl-font-weight-medium); }
 .hy-title-link:hover { text-decoration: underline; }
+.hy-thumb { display: inline-block; flex: none; width: 32px; height: 32px; object-fit: contain; border-radius: 4px; vertical-align: middle; }
+.hy-thumb[hidden] { display: none; }
+.hy-row th[scope="row"] .hy-thumb { margin-right: 8px; }
 .hy-key { font: 10px var(--hy-mono); color: var(--rl-color-text-muted); letter-spacing: .02em; }
 .hy-badge { display: inline-flex; align-items: center; padding: 1px var(--rl-space-2); border-radius: var(--rl-radius-sm); font-size: var(--rl-font-size-xs); font-weight: var(--rl-font-weight-medium); line-height: 18px; background: var(--rl-tag-grey-bg); color: var(--rl-tag-grey-fg); }
 .hy-tone-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--hy-tone, var(--hy-tone-neutral)); }

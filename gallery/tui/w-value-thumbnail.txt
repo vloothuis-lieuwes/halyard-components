@@ -1,19 +1,19 @@
-Image thumbnail (missing)     │ Image thumbnail
+Image thumbnail               │ Image thumbnail
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Not in Halyard yet.
- WORK                         │   ▌   Components: a thumb prop on row@1 and card@1: a server path (core 10.1 rules) of
-  ▣ Inbox                    3│   ▌   an image. The client loads it with the page credentials, as a Markdown image
-  ★ Next action               │   ▌   (vocabulary 12), and draws it small before the label. Presentation only.
-  # Bugs                     5│     In the Vue app
-  ▥ Board                     │       Component: frontend/src/widgets/ImageCellWidget.vue
-  ═ Gantt                     │       Interactions: None.
-  ▦ Calendar                  │       A 32 by 32 thumbnail in a table cell or card, lazily loaded; the file name when
-  ◫ Dashboard                 │       it fails.
+ (AD) Ann de Vries · (BK) Bas…│     Title                 File          Kind
+                              │ ────────────────────────────────────────────────────────────────────────────────────────
+ WORK                         │ ▌ Documents (4)
+  ▣ Inbox                    3│   ● DOC-8 Floor plan      floor.png     Drawing
+  ★ Next action               │   ● DOC-9 Site photo      site.jpg      Photo
+  # Bugs                     5│   ● DOC-10 Supplier logo  logo.png      Image
+  ▥ Board                     │   ● DOC-11 Contract       contract.pdf  Document
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
                               │
- OPEN WORK                    │   Sample data
-  ▢ TKT-12 Fix login          │     Floor plan
-  ▢ DOC-3 Release notes       │       File: floor.png
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
                               │
  MORE                         │
   ⌕ Search                    │
