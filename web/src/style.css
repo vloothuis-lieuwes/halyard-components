@@ -519,6 +519,27 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-input .hy-help { font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); }
 .hy-input .hy-error { font-size: var(--rl-font-size-sm); color: var(--rl-color-danger); }
 .hyc-page-forms { margin-bottom: var(--rl-space-3, 12px); }
+.hy-input.hy-invalid input:not([type="checkbox"]):not([type="file"]), .hy-input.hy-invalid select, .hy-input.hy-invalid textarea { border-color: var(--rl-color-danger); }
+/* Autosave (core 6.5.4): where there is hover, inputs read as text until
+   hovered or focused. The negative inline margin puts the text of a bare
+   input in line with its label and with display values. */
+@media (hover: hover) {
+  .hy-input.hy-autosave input[type="text"], .hy-input.hy-autosave input[type="date"], .hy-input.hy-autosave select, .hy-input.hy-autosave textarea { --hyc-bare-inset: calc(var(--rl-space-3) + 1px); width: calc(100% + 2 * var(--hyc-bare-inset)); margin-inline: calc(-1 * var(--hyc-bare-inset)); }
+  .hy-input.hy-autosave:not(.hy-invalid) input[type="text"], .hy-input.hy-autosave:not(.hy-invalid) input[type="date"], .hy-input.hy-autosave:not(.hy-invalid) select, .hy-input.hy-autosave:not(.hy-invalid) textarea { border-color: transparent; background-color: transparent; }
+  .hy-input.hy-autosave select { appearance: none; padding-right: calc(var(--rl-space-3) + 14px); background-image: none; }
+  .hy-input.hy-autosave input:hover, .hy-input.hy-autosave select:hover, .hy-input.hy-autosave textarea:hover, .hy-input.hy-autosave input:focus, .hy-input.hy-autosave select:focus, .hy-input.hy-autosave textarea:focus { border-color: var(--rl-color-border-strong); background-color: var(--rl-color-bg); }
+  .hy-input.hy-autosave.hy-invalid input:hover, .hy-input.hy-autosave.hy-invalid select:hover, .hy-input.hy-autosave.hy-invalid textarea:hover { border-color: var(--rl-color-danger); }
+  /* A bare select shows a small chevron once hovered or focused. */
+  .hy-input.hy-autosave select:hover, .hy-input.hy-autosave select:focus, .hy-input.hy-autosave.hy-invalid select { background-image: linear-gradient(45deg, transparent 50%, var(--rl-color-text-muted) 50%), linear-gradient(135deg, var(--rl-color-text-muted) 50%, transparent 50%); background-position: right calc(var(--rl-space-3) + 5px) center, right var(--rl-space-3) center; background-size: 5px 5px; background-repeat: no-repeat; }
+}
+.hy-input .hy-save-state { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); min-height: 1lh; }
+.hy-input .hy-save-state:empty { display: none; }
+.hy-input .hy-save-state.hy-state-error { color: var(--rl-color-danger); }
+/* A form whose label repeats its section's label (item lens): no visible
+   label; the form element keeps it as its accessible name. */
+.hyc-form-repeats-section { display: contents; }
+.hyc-form-repeats-section > .hy-markup > .hy-form > .hy-markup-header > .hy-content { display: none; }
+.hyc-form-repeats-section > .hy-markup > .hy-form > .hy-markup-header:not(:has(> :not(.hy-content))) { display: none; }
 .hy-relation { position: relative; }
 .hy-relation-list { position: absolute; z-index: var(--rl-z-menu); left: 0; right: 0; top: 100%; max-height: 240px; overflow-y: auto; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-raised); border-radius: var(--rl-radius-md); box-shadow: var(--rl-shadow-lg); }
 .hy-relation-list li { padding: 6px 8px; border-radius: var(--rl-radius-sm); cursor: pointer; }
