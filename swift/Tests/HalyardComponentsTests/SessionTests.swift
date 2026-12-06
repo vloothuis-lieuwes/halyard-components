@@ -145,6 +145,23 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
     #expect(sent.values?["text"] == .string("Looks good"))
 }
 
+@MainActor @Test func aLaneQuickAddSendsItsFormWithEnterAndClearsOnceStored() async throws {
+    let (item, client) = try await lensItem("widgets/board-add-column.json", Components.BoardV1.self)
+    let lf = item.laneFormList()
+    let q = try #require(lf.byLane["l:doing"])
+    #expect(q.form == "form:add:doing")
+    #expect(lf.addColumn?.action.id == "add-column")
+    item.context.setTyped(q.input.id, .string("New card"))
+    item.context.enter(q.input.id, form: q.form)
+    try await settle(client, count: 1)
+    let sent = try #require(await client.submits.first)
+    #expect(sent.action == "add:doing")
+    #expect(sent.subject == "form:add:doing")
+    #expect(sent.values?["title"] == .string("New card"))
+    for _ in 0..<200 where item.context.typed[q.input.id] != nil { try await Task.sleep(for: .milliseconds(5)) }
+    #expect(item.context.typed[q.input.id] == nil)
+}
+
 @MainActor @Test func pageFormsAreDrawnAboveTheLens() async throws {
     let (item, _) = try await lensItem("calendar.json", Components.CalendarV1.self)
     #expect(item.pageForms().compactMap(\.markup?.id) == ["form:period"])

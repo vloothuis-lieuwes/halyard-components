@@ -17,9 +17,10 @@ extension Renderers {
     /// check fails fall back to the outline, as the vocabulary requires.
     public mutating func addComponents() {
         lens(Components.BoardV1.self) { item in
-            checked(item, "halyard-components.board@1", keep: listKeep(item)) { item in
+            checked(item, "halyard-components.board@1", keep: listKeep(item).union(item.laneFormList().ids)) { item in
+                let forms = item.laneFormList()
                 ListToolbarFrame(item: item) { item in
-                    ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { BoardLens(item: $0) } }
+                    ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { BoardLens(item: $0, forms: forms) } }
                 }
             }
         }

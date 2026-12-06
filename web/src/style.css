@@ -795,3 +795,14 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-cal-source[aria-pressed="true"] { background: var(--hy-tone-bg); color: var(--hy-tone-fg); border-color: transparent; }
 .hy-cal-source[aria-pressed="true"] .hy-cal-source-dot { background: var(--hy-tone); }
 .hy-cal-source:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 1px; }
+
+/* Board lane forms (vocabulary 5.1): the quick add at a lane foot and "Add column" after the last lane, as the SPA's kanban. */
+.hy-lane-add { display: flex; flex-direction: column; gap: var(--rl-space-1); margin-top: var(--rl-space-2); }
+.hy-lane-add input { box-sizing: border-box; width: 100%; height: var(--rl-control-height-sm, 30px); padding: 0 var(--rl-space-2); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); font: inherit; font-size: var(--rl-font-size-sm); color: var(--rl-color-text); }
+.hy-lane-add input:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
+.hy-lane-add input[readonly] { opacity: 0.6; cursor: progress; }
+.hy-lane-add input[aria-invalid="true"] { border-color: var(--hy-problem-fg); }
+hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
+.hy-lane-add--column { margin-top: 0; }
+.hy-lane-add--column input { width: 16rem; }
+.hy-lane-add--column > .hy-act--small { align-self: flex-start; }

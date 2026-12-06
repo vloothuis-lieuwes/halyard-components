@@ -27,7 +27,7 @@ The "rela sends" column says whether rela's Halyard mapping
 |---|---|---|---|---|---|
 | Values | 24 | 20 | 4 | 0 | 0 |
 | Inputs | 20 | 15 | 0 | 1 | 4 |
-| Board | 8 | 6 | 0 | 2 | 0 |
+| Board | 8 | 6 | 2 | 0 | 0 |
 | Table | 6 | 5 | 0 | 1 | 0 |
 | Calendar | 3 | 3 | 0 | 0 | 0 |
 | Timeline | 2 | 1 | 0 | 1 | 0 |
@@ -39,7 +39,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **116** | **94** | **4** | **12** | **6** |
+| **All** | **116** | **94** | **6** | **10** | **6** |
 
 ## Rows
 
@@ -106,8 +106,8 @@ The "rela sends" column says whether rela's Halyard mapping
 | Swimlanes | `pkg/board/RlSwimlaneBoard.vue`<br>`pkg/board/RlSwimlane.vue`<br>`pkg/board/RlSwimlaneColumn.vue` | Horizontal lanes (such as assignee) by column, column headings once on top. | Drag across cells and lanes; fold a lane. | Components: `group@1` rows holding `lane@1`. | Covered | yes | `w-board-swimlanes` |
 | Wall | `src/views/KanbanView.vue (wall`<br>grouping wall) | Lanes wrapped as a grid of panels, each with a list of cards and a count; group names editable in place. | Rename a group; drag between panels. | Components: `board@1` `layout: wall`; a markup action renames. | Covered | yes | `w-board-wall` |
 | Board card | `pkg/board/RlBoardCard.vue`<br>`src/components/common/CardFieldList.vue`<br>`src/components/ui/WorldBadge.vue` | Id, title, stand-in world badge, claim badge and field lines 'Label: value'; note cards tinted. | Open (new tab with cmd); keyboard grab and place. | Components: `card@1` (`key`, `badges`, `fields`, `fieldColors`, `tone`); `shade@1` for note tint. | Covered | yes | `w-board-card` |
-| Quick add in a column | `src/components/kanban/KanbanQuickAdd.vue` | An input at the foot of a column or swimlane cell. | Enter creates the card in that column, clears, keeps focus; busy and error states. | None. A board draws no lane-scoped form. | Missing | no | `w-board-quick-add` |
-| Add column | `src/components/kanban/KanbanAddColumn.vue` | 'Add column' after the last column. | Type a name and press Enter; it adds a value to the field. | Partly: a page action can open a task. The inline control needs a rule. | Missing | no | `w-board-add-column` |
+| Quick add in a column | `src/components/kanban/KanbanQuickAdd.vue` | An input at the foot of a column or swimlane cell. | Enter creates the card in that column, clears, keeps focus; busy and error states. | Components: `board@1` lane form: a page form with one `text` input and a `submit` form action whose `props.lane` is the lane id (vocabulary 5.1). | Built | no | `w-board-quick-add` |
+| Add column | `src/components/kanban/KanbanAddColumn.vue` | 'Add column' after the last column. | Type a name and press Enter; it adds a value to the field. | Components: `board@1` add-column form: a page form with one `text` input and a `submit` form action whose `props.lane` is the empty string (vocabulary 5.1). | Built | no | `w-board-add-column` |
 | Truncated column and view text | `src/views/KanbanView.vue (kanban.truncated`<br>header and footer) | '+12 more' under a column, a truncation banner, header and footer Markdown. | Load more. | Components: `lane@1` `count` with a `more` markup action; `header` and `footer` page props. | Covered | yes | `w-board-more` |
 
 ### Table
@@ -250,8 +250,10 @@ Built: `thumb` on `row@1` and `card@1` (vocabulary 2 and 13).
 
 ### Board quick add
 
-- **Quick add in a column** (`w-board-quick-add`, missing): Components: a page form (core 6.5) with one `text` input and a `submit` form action whose `props.lane` names a lane id is that lane's quick add (vocabulary 5.1). The board draws it at the lane foot; Enter sends it and keeps focus in the input.
-- **Add column** (`w-board-add-column`, missing): Components: a page form with one `text` input and a `submit` form action with `props.lane` set to the empty string is the board's add-column control, drawn after the last lane.
+Built: lane forms and the add-column form on `board@1` (vocabulary 5.1). No manifest change: `props.lane` is a prop of a core `submit` action, which core 6.1 leaves free-form.
+
+- **Quick add in a column** (`w-board-quick-add`, built): a page form (core 6.5) with one `text` input and a `submit` form action whose `props.lane` is a lane id is that lane's quick add. The web and Swift boards draw its input at the lane foot, also in swimlane cells. Enter sends it; a stored outcome clears it and the input keeps focus; a refusal keeps the text and shows the problem under the input; the web input is read-only while the submit waits. The first form per lane counts; any other is drawn above the lanes. The terminal draws the page as the outline, with the forms in it (see "Needs core").
+- **Add column** (`w-board-add-column`, built): the same form with `props.lane` set to the empty string is the add-column control: a button with the action label after the last lane (after the first row with swimlanes) that opens the input, with Cancel.
 
 ### Steps
 
@@ -283,15 +285,17 @@ Built: `thumb` on `row@1` and `card@1` (vocabulary 2 and 13).
 
 ## Needs core
 
-These rows need a change in the Halyard core (`spec/core.md`). This
-repository does not change the core; each entry gives the reason and the
-smallest core addition.
+These rows, and parts of some built rows, need a change in the Halyard
+core (`spec/core.md`). This repository does not change the core; each
+entry gives the reason and the smallest core addition.
 
 - **@-mention menu** (`w-input-mention`): Core 6.5.2 lets only a `relation` input fetch suggestions from `source`. A Markdown `longtext` cannot ask the server for mention candidates. Smallest addition: allow `source` on a `longtext` with `format: markdown`; the client fetches it with `q` after @ and inserts the chosen block as a Markdown link to its first `open` action path.
 - **Date and time field** (`w-input-datetime`): Core 6.5 input types are text, longtext, choice, multichoice, date, number, boolean, relation and file. There is no date-time input, so a client cannot offer a time picker or convert the user's zone. Smallest addition: `input: instant` whose value is a core 17 `instant` string; the client shows it in the shell time zone and sends UTC or an offset.
 - **Create from a relation picker** (`w-input-relation-create`): A `relation` input (core 6.5.2) can only pick from `source`. A task opened from a form cannot hand its stored id back as the input's value. Smallest addition: a `create` path on a `relation` input; the client opens it as a task, and a `stored` outcome with `focus` (the new block id) sets the input value.
 - **Colour field** (`w-input-colour`): Core 6.5 has no colour input type; `text` would accept any string and shows no swatch. Smallest addition: `input: color` whose value is `#rrggbb`; a client that does not know it uses `text`, as for any unknown type.
 - **Comments on a text selection or a picture** (`w-thread-anchored-comment`): A client can send only values from inputs, drags and drops (core 6.4, 6.5); it has no way to send a text range or a point on a block. Smallest addition: a `select` gesture on blocks with text, whose submit carries `values.quote`, `values.start` and `values.end` (code point offsets in `text`), and anchor markup kinds the server can send back to draw highlights.
+- **Image thumbnail in Swift** (`w-value-thumbnail`, built in the web client; a terminal draws none by vocabulary 2): HalyardUI, the core Swift library, has no API for a vocabulary block to load an image from the server with the user's credentials, so the Swift client draws no thumbnail. Smallest addition: an image-loading API in HalyardUI's lens host, as its Markdown links have, that fetches a server path (core 10.1 rules) with the session's credentials.
+- **Board lane forms in the terminal** (`w-board-quick-add`, `w-board-add-column`, built in the web and Swift clients): the core terminal client draws every page with input blocks as the outline, because a lens could hide an input (core 6.5). So the board lens never sees a page with lane forms, and the terminal shows the forms in the outline. Smallest addition: let a lens view claim the page forms it draws (for example a method that returns their ids) and give `LensEnv` a way to edit and send one form input, such as a one-line prompt; the core keeps the outline for pages with unclaimed forms.
 - **Custom app** (`w-nav-app-host`): Halyard pages carry data, not code, and core 15 forbids loading remote content into the client. A frame runs another origin's code inside the client. Smallest addition: a region or block type that names an `https` origin the shell allows, drawn in a sandboxed frame with no access to the client's credentials; the core must define the sandbox and the allow list.
 
 ## What rela would need to send
@@ -304,8 +308,8 @@ For the other rows, rela would need to start sending:
 - **URL and email link** (`w-value-url`): on the block that shows a URL or email field, `fieldLinks` with `{field, href}`: the URL as `href` when it is `http` or `https`, and `mailto:` plus the address for an email. The field `value` stays the link text (the property's link text, or the URL).
 - **External reference** (`w-value-external-ref`): `fieldLinks` with `{field, href}` on the block that shows the external id, when the other system's address is known; in forms, the input with `readonly: true` and `help` 'Set by the {system} sync'.
 - **Rows editor** (`w-input-rows`): the props of the inline cell edit family, once built.
-- **Quick add in a column** (`w-board-quick-add`): the props of the board quick add family, once built.
-- **Add column** (`w-board-add-column`): the props of the board quick add family, once built.
+- **Quick add in a column** (`w-board-quick-add`): on a board page with quick add on, one page form per lane (and per swimlane cell): a `halyard.form@1` root markup labelled such as 'Add a card to Ready', holding one `halyard.input@1` with `input: text` (name such as `title`, label 'Add a card…'), and a `submit` action of weight `main` scoped to that form with `props.lane` set to the lane's markup id. The submit creates the item in that lane and answers with a frame that holds the new card.
+- **Add column** (`w-board-add-column`): for a user who may configure the board, one page form labelled 'Name of the new column' with one `text` input (label 'Column name…') and a `submit` action of weight `main` labelled 'Add column' with `props.lane` set to the empty string. The submit adds the value to the board's field and answers with a frame or `reload`; a name that exists or has no letter is refused with a `/values/<name>` problem.
 - **Spreadsheet grid** (`w-table-grid`): the props of the inline cell edit family, once built.
 - **Planned window and markers** (`w-timeline-plan`): the props of the timeline plan and markers family, once built.
 - **Matrix card** (`w-dashboard-matrix`): the props of the dashboard cell actions family, once built.

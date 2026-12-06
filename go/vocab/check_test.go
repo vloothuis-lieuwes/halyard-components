@@ -102,3 +102,50 @@ func TestCheckLensTabbedPages(t *testing.T) {
 		t.Fatalf("tab without lanes = %v %s", good, code)
 	}
 }
+
+// Lane forms (section 5.1) are page forms: the board shape check leaves
+// them out, also on a board with swimlanes, while a form inside a lane is
+// markup in a lane.
+func TestCheckLensBoardLaneForms(t *testing.T) {
+	in := func(id string) halyard.Block {
+		return blk(id, "halyard.input@1", map[string]any{"name": "title", "input": "text"})
+	}
+	form := func(id, input string) halyard.Markup {
+		return halyard.Markup{ID: id, Kind: "halyard.form@1", Label: "Add a card", Start: input, End: input}
+	}
+	add := func(id, form, lane string) halyard.Action {
+		return halyard.Action{ID: id, Kind: halyard.KindSubmit, Label: "Add card", Weight: "main",
+			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: form}}, Props: map[string]any{"lane": lane}}
+	}
+	card := blk("c", "halyard-components.card@1", nil)
+	cases := []struct {
+		name string
+		page halyard.Page
+		want string
+	}{
+		{"lanes", halyard.Page{Lens: "halyard-components.board@1",
+			Blocks:  []halyard.Block{card, in("i1"), in("i2")},
+			Markup:  []halyard.Markup{mk("l", "halyard-components.lane@1", "c", "c"), form("f1", "i1"), form("f2", "i2")},
+			Actions: []halyard.Action{add("a1", "f1", "l"), add("a2", "f2", "")}}, vocab.CheckOK},
+		{"swimlanes", halyard.Page{Lens: "halyard-components.board@1",
+			Blocks: []halyard.Block{card, in("i1")},
+			Markup: []halyard.Markup{mk("g", "halyard-components.group@1", "c", "c"), {ID: "l", Kind: "halyard-components.lane@1", Parent: "g", Start: "c", End: "c"},
+				form("f1", "i1")},
+			Actions: []halyard.Action{add("a1", "f1", "l")}}, vocab.CheckOK},
+		{"form in a lane", halyard.Page{Lens: "halyard-components.board@1",
+			Blocks:  []halyard.Block{card, in("i1")},
+			Markup:  []halyard.Markup{mk("l", "halyard-components.lane@1", "c", "i1"), {ID: "f1", Kind: "halyard.form@1", Label: "Add", Parent: "l", Start: "i1", End: "i1"}},
+			Actions: []halyard.Action{add("a1", "f1", "l")}}, vocab.BoardShape},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := halyard.Validate(&tc.page); err != nil {
+				t.Fatalf("core validate: %v", err)
+			}
+			ok, code := vocab.CheckLens(&tc.page)
+			if code != tc.want || ok != (tc.want == vocab.CheckOK) {
+				t.Errorf("got %v %q, want %q", ok, code, tc.want)
+			}
+		})
+	}
+}

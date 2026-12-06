@@ -259,11 +259,37 @@ action.
 | `calendar@1`, `timeline@1` | A query form with inputs named `view` and `anchor`: the period controls. | The calendar or timeline header (section 11.2). |
 | `calendar@1` | A query form with one `multichoice` input. | Source toggles as chips. |
 | `thread@1` | A submit form with one `longtext` input and a `main` form action. | A composer under the messages. |
+| `board@1` | A **lane form**: a submit form with one `text` input whose first `submit` form action has `props.lane` set to the id of a `lane@1` on the page. | The lane's quick add: an input at the foot of that lane, also in a swimlane cell. |
+| `board@1` | A submit form with one `text` input whose first `submit` form action has `props.lane` set to the empty string: the **add-column form**. | A button with the form action's label after the last lane (with swimlanes, after the last lane of the first row). It opens the input. |
 
 Each change of a query form control opens the form's query at once (text
 after the user stops typing), as core 6.5.1 allows. A submit form sends
 the values of its own inputs. A lens draws a form action's outcome as the
 core client does, including `needs_input` (core 7.2).
+
+**Lane forms.** `props.lane` is a string on a core `submit` action. Core
+6.1 leaves the props of core kinds free-form, so this section defines it
+and no manifest declares it. The client compares it with lane ids as an
+exact string and never uses it as a path or a selector.
+
+- Only the first lane form of a lane counts, and only the first
+  add-column form. A client draws every other such form, and a form whose
+  `props.lane` names no `lane@1` on the page, as the core client draws a
+  form, above the lanes.
+- The input's label is its placeholder. The form label is its accessible
+  name, such as "Add a card to Ready".
+- The server SHOULD give the form action `weight: main`, so Enter runs it
+  in every client (core 6.5).
+- Enter sends the form, unless the text is blank. A stored outcome clears
+  the input and it keeps focus, so the user can type the next one. A
+  refusal keeps the text and shows the problems under the input. While the
+  submit waits, the input shows that it is busy and does not send again.
+  A client MAY let Escape clear the quick add and close the add-column
+  input.
+- A collapsed lane draws no quick add until the user opens it.
+- The form is still a page form: the outline, and a client that does not
+  draw lane forms, show it as a form. A terminal client whose core draws
+  a page with input blocks as the outline shows it there.
 
 ## 6. Lens shape check
 
