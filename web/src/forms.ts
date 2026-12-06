@@ -54,7 +54,7 @@ export function pageForms(r: Resolver, root: TreeNode): PageForm[] {
   return out;
 }
 
-/** The input types the table toolbar draws. A query form with any other input is drawn by the core client. */
+/** The input types the toolbar draws. A query form with any other input is drawn by the core client. */
 const TOOLBAR_INPUTS: ReadonlySet<string> = new Set(["text", "choice", "multichoice", "date", "number", "boolean"]);
 
 /** Reports whether f is the period control of a calendar or timeline: a query form with `view` and `anchor` inputs. */
@@ -63,7 +63,7 @@ export function isPeriodForm(f: PageForm): boolean {
   return !!f.query && names.has("view") && names.has("anchor");
 }
 
-/** Reports whether f is a query form the table toolbar draws: not a period form, and only inputs it knows. */
+/** Reports whether f is a query form the toolbar draws (table, board, timeline): not a period form, and only inputs it knows. */
 export function isToolbarForm(f: PageForm): boolean {
   return !!f.query && !isPeriodForm(f) && f.fields.every((i) => TOOLBAR_INPUTS.has(i.type));
 }

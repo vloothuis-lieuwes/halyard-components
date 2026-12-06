@@ -5,8 +5,8 @@ import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { anchorOf, dayOf } from "./calendar";
 import { claimedActions, isPeriodStep } from "./claims";
-import { applyQuery, formCaption, isPeriodForm, pageForms, splitForms } from "./forms";
-
+import { applyQuery, formCaption, isPeriodForm, pageForms } from "./forms";
+import { toolbarForms } from "./filters";
 import { tabbedBody } from "./tabs-view";
 import { drawBlock } from "./draw";
 import { decorations, decorClasses } from "./decor";
@@ -325,7 +325,8 @@ if (!customElements.get("hyc-timeline")) customElements.define("hyc-timeline", H
  * Registers the `halyard-components.timeline@1` lens: bars on a time axis, group summary bars
  * and `halyard-components.depends@1` arrows. Bars with a drag action move and resize by day;
  * the drop submits `start` and `end`. An `halyard.entry@1` gets a row with its
- * label and no bar.
+ * label and no bar. The period form is the period controls; other query
+ * forms are the table's toolbar above the timeline.
  */
 export function registerTimeline(r: Renderers): void {
   r.lens(
@@ -333,8 +334,8 @@ export function registerTimeline(r: Renderers): void {
     decodeTimelineV1,
     (it) => {
       const view = viewOf(it.host);
-      const { root, forms } = splitForms(view, it.root, isPeriodForm);
-      return lensFrame(view, T.timeline, html`${forms}${tabbedBody(view, root, (node) => html`<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
+      const { root, head } = toolbarForms(view, it.root, isPeriodForm);
+      return lensFrame(view, T.timeline, html`${head}${tabbedBody(view, root, (node) => html`<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.timeline, page) },
   );

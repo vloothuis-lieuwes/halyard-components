@@ -1,7 +1,8 @@
+import type { TreeNode } from "@sourcehaven/halyard";
 import { html, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
-import type { SortInput } from "./claims";
-import { applyQuery, isToolbarForm, type FormField, type PageForm } from "./forms";
+import { sortInput, type SortInput } from "./claims";
+import { applyQuery, isToolbarForm, pageForms, splitForms, type FormField, type PageForm } from "./forms";
 import { defineOnce, StateElement } from "./draw";
 import { initialValue } from "./lensparts";
 import { icon } from "./ui";
@@ -167,9 +168,35 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
   </div>`;
 }
 
-/** The table's toolbar for the page's query forms (vocabulary 5.1); it keeps its open popover across redraws. */
+/** The toolbar for the page's query forms (vocabulary 5.1); it keeps its open popover across redraws. */
 export function filterToolbar(view: ViewContext, forms: readonly PageForm[], sorter: SortInput | null): TemplateResult {
   return html`<hyc-filters .draw=${(el: FiltersElement) => toolbar(view, forms, sorter, el)}></hyc-filters>`;
+}
+
+/** What {@link toolbarForms} gives a lens. */
+export interface ToolbarForms {
+  /** The tree without its page forms. */
+  root: TreeNode;
+  /** The page forms with form actions, for the lens's own controls. */
+  forms: PageForm[];
+  /** The sort input of the toolbar forms, if any. */
+  sorter: SortInput | null;
+  /** The page forms the lens leaves to the core client, then the toolbar: what the lens draws above its content. */
+  head: TemplateResult;
+}
+
+/**
+ * Splits root for a list lens (table, board, timeline): the lens claims
+ * every toolbar form (vocabulary 5.1) and draws it as the compact toolbar,
+ * and also claims the page forms claims picks for its other controls.
+ * sortFields are the fields the lens can sort by, if it knows them (see
+ * {@link sortInput}).
+ */
+export function toolbarForms(view: ViewContext, root: TreeNode, claims: (f: PageForm) => boolean = () => false, sortFields?: readonly string[]): ToolbarForms {
+  const forms = pageForms(view.resolver, root);
+  const sorter = sortInput(forms, sortFields);
+  const split = splitForms(view, root, (f) => isToolbarForm(f) || claims(f));
+  return { root: split.root, forms, sorter, head: html`${split.forms}${filterToolbar(view, forms, sorter)}` };
 }
 
 declare global {

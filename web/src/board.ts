@@ -3,10 +3,10 @@ import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
-import { splitForms } from "./forms";
 import { decorations } from "./decor";
 import { defineOnce, drawBlock, StateElement } from "./draw";
 import { ordered, startCardDrag, upperHalf } from "./lensparts";
+import { toolbarForms } from "./filters";
 import { tabbedBody } from "./tabs-view";
 import { chooseBox, decorBox, icon, lensFrame, markupHead } from "./ui";
 import { gestureOf, PageIndex, viewOf, type ViewContext } from "./view";
@@ -67,7 +67,8 @@ const cards = (n: TreeNode): Block[] => PageIndex.blocksIn(n);
  * card highlights only the lanes it may drop on. When the drop action has
  * a `before` input, the card lands where it is dropped (manual order). A
  * `collapsed` lane is a narrow strip until the user opens it. With bulk
- * actions on the page, each card has a checkbox.
+ * actions on the page, each card has a checkbox. The page's query forms are
+ * the table's toolbar above the lanes.
  */
 /** "n of m" when only some of the cards apply, else "n" (spec 6.8). */
 function countLabel(n: number, m: number): string {
@@ -262,11 +263,11 @@ export function registerBoard(r: Renderers): void {
     decodeBoardV1,
     (it) => {
       const view = viewOf(it.host);
-      const { root, forms } = splitForms(view, it.root, () => false);
+      const { root, head } = toolbarForms(view, it.root);
       return lensFrame(
         view,
         T.board,
-        html`${forms}${tabbedBody(view, root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el)}></hyc-board>`)}`,
+        html`${head}${tabbedBody(view, root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el)}></hyc-board>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.board, page) },
