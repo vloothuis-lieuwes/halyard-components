@@ -555,3 +555,34 @@ func TestRegionTypesAreClaimed(t *testing.T) {
 		}
 	}
 }
+
+func TestMarkdownDropsComments(t *testing.T) {
+	src := "## Checklist\n\n<!-- Voeg stappen toe -->\n\n- [ ] Stap\n\n<!--\nWat is er [gedaan](/p/x)?\n-->\n\nNotitie <!-- kort --> hier\n\n```\n<!-- code -->\n```\n\n<b>x</b> <!-- open"
+	out := strings.Join(markdown(src, 80), "\n")
+	for _, gone := range []string{"Voeg", "gedaan", "kort"} {
+		if strings.Contains(out, gone) {
+			t.Fatalf("comment text %q drawn:\n%s", gone, out)
+		}
+	}
+	for _, kept := range []string{"Checklist", "Stap", "Notitie", "hier", "<!-- code -->", "<b>x</b>", "<!-- open"} {
+		if !strings.Contains(out, kept) {
+			t.Fatalf("%q missing:\n%s", kept, out)
+		}
+	}
+	if strings.Contains(out, "\n\n\n") {
+		t.Fatalf("blank lines left by comments:\n%s", out)
+	}
+	if links := linksOf(src); len(links) != 0 {
+		t.Fatalf("links in comments: %v", links)
+	}
+}
+
+func TestMarkdownCommentsWorstCase(t *testing.T) {
+	for _, src := range []string{strings.Repeat("<!--", maxMarkdown/4), strings.Repeat("<!--x-->\n", maxMarkdown/9), "<!--" + strings.Repeat("-", maxMarkdown)} {
+		start := time.Now()
+		_ = markdown(src, 80)
+		if d := time.Since(start); d > time.Second {
+			t.Fatalf("%d bytes took %v", len(src), d)
+		}
+	}
+}

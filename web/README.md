@@ -37,7 +37,8 @@ textarea with `format: markdown` and the thread composer. Other
 textareas stay plain. It loads on first use. The hidden
 textarea keeps the Markdown the form sends, and stays as the plain input
 when the editor cannot load. Raw HTML, images and links show as text in
-the editor.
+the editor. An HTML comment shows as a faint hint with its inner text; it
+cannot be edited, only deleted, and is saved back unchanged.
 
 Load this package's stylesheet instead of the client's own `style.css`.
 Both use the same class names; this one also styles the client's shell in

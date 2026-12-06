@@ -15,16 +15,17 @@ const maxMarkdown = 16 << 10
 // markdown draws Markdown as styled text, wrapped to width (vocabulary
 // section 12): headings bold, emphasis, code in colour, lists with
 // bullets, and each link or image as its text followed by its target.
-// Raw HTML stays text. Images are never loaded. The source must come from
+// HTML comments are dropped, as on the web; other raw HTML stays text.
+// Images are never loaded. The source must come from
 // the cleaned page; it is cleaned again here.
 func markdown(src string, width int) []string {
-	src = tui.Clean(tui.Clip(src, maxMarkdown))
+	src = dropComments(tui.Clean(tui.Clip(src, maxMarkdown)))
 	width = max(10, width)
 	var out []string
 	fence := false
 	for _, ln := range strings.Split(src, "\n") {
 		trim := strings.TrimSpace(ln)
-		if strings.HasPrefix(trim, "```") || strings.HasPrefix(trim, "~~~") {
+		if isFence(trim) {
 			fence = !fence
 			continue
 		}
@@ -34,7 +35,9 @@ func markdown(src string, width int) []string {
 		}
 		switch {
 		case trim == "":
-			out = append(out, "")
+			if len(out) > 0 && out[len(out)-1] != "" {
+				out = append(out, "")
+			}
 			continue
 		case strings.HasPrefix(trim, "#"):
 			h := strings.TrimLeft(trim, "#")
@@ -62,6 +65,61 @@ func markdown(src string, width int) []string {
 		out = out[:len(out)-1]
 	}
 	return out
+}
+
+// isFence reports whether a trimmed line opens or closes fenced code.
+func isFence(trim string) bool {
+	return strings.HasPrefix(trim, "```") || strings.HasPrefix(trim, "~~~")
+}
+
+// dropComments removes closed HTML comments outside fenced code; they
+// are writing hints of templates, not text. An unclosed "<!--" stays.
+// Linear: each comment is scanned once.
+func dropComments(src string) string {
+	if !strings.Contains(src, "<!--") {
+		return src
+	}
+	var out, run []string
+	flush := func() {
+		if len(run) > 0 {
+			out = append(out, strings.Split(stripComments(strings.Join(run, "\n")), "\n")...)
+			run = run[:0]
+		}
+	}
+	fence := false
+	for _, ln := range strings.Split(src, "\n") {
+		switch {
+		case isFence(strings.TrimSpace(ln)):
+			flush()
+			fence = !fence
+			out = append(out, ln)
+		case fence:
+			out = append(out, ln)
+		default:
+			run = append(run, ln)
+		}
+	}
+	flush()
+	return strings.Join(out, "\n")
+}
+
+// stripComments removes closed HTML comments from s.
+func stripComments(s string) string {
+	var sb strings.Builder
+	for {
+		open := strings.Index(s, "<!--")
+		if open < 0 {
+			break
+		}
+		end := strings.Index(s[open+4:], "-->")
+		if end < 0 {
+			break
+		}
+		sb.WriteString(s[:open])
+		s = s[open+4+end+3:]
+	}
+	sb.WriteString(s)
+	return sb.String()
 }
 
 // bullet recognises a list item and returns its marker.
@@ -183,7 +241,7 @@ type mdLink struct{ text, target string }
 
 // linksOf returns the links and images of src, at most 50.
 func linksOf(src string) []mdLink {
-	src = tui.Clip(src, maxMarkdown)
+	src = dropComments(tui.Clip(src, maxMarkdown))
 	var out []mdLink
 	for i := 0; i < len(src) && len(out) < 50; i++ {
 		if src[i] != '[' {

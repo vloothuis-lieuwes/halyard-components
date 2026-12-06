@@ -168,3 +168,17 @@ import Testing
     // Every text has a Dutch entry.
     for lang in ["en", "nl"] { #expect(componentTables[lang]?.count == CMsg.allCases.count) }
 }
+
+@Test func markdownDropsCommentsOutsideCode() {
+    let src = "## Log\n\n<!--\nWat is er gedaan?\n-->\n\nNotitie <!-- kort --> hier\n\n```\n<!-- code -->\n```\n<b>x</b> <!-- open"
+    #expect(withoutComments(src) == "## Log\n\n\n\nNotitie  hier\n\n```\n<!-- code -->\n```\n<b>x</b> <!-- open")
+    #expect(withoutComments("plain") == "plain")
+}
+
+@Test func markdownCommentsWorstCaseIsFast() {
+    let clock = ContinuousClock()
+    for src in [String(repeating: "<!--", count: 20_000), String(repeating: "<!--x-->\n", count: 20_000)] {
+        let took = clock.measure { _ = withoutComments(src) }
+        #expect(took < .seconds(1))
+    }
+}

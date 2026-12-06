@@ -96,3 +96,74 @@ describe("Milkdown", () => {
     h.destroy();
   });
 });
+
+describe("Milkdown HTML comments", () => {
+  const TEMPLATE = [
+    "## Checklist",
+    "",
+    "<!-- Voeg zoveel stappen toe als nodig; vink af wat klaar is -->",
+    "",
+    "* [ ] Stap 1",
+    "",
+    "## Log",
+    "",
+    "<!--",
+    "Wat is er gedaan?",
+    "-->",
+    "",
+    "## Evaluatie en bijsturing (C & A)",
+    "",
+    "Notitie <!-- kort --> hier",
+    "",
+  ].join("\n");
+
+  async function mount(src: string): Promise<{ mount: HTMLElement; changes: string[]; h: import("../src/mdeditor").EditorHandle }> {
+    const { milkdownEditor } = await import("../src/milkdown");
+    const el = document.createElement("div");
+    document.body.append(el);
+    const changes: string[] = [];
+    const h = await milkdownEditor(el, src, (md) => changes.push(md), "Body");
+    return { mount: el, changes, h };
+  }
+
+  it("draws each comment as a faint, non-editable hint with its inner text", async () => {
+    const { mount: el, changes, h } = await mount(TEMPLATE);
+    await new Promise((r) => setTimeout(r, 300));
+    // No edit, no change: the textarea keeps the source as it was.
+    expect(changes).toEqual([]);
+    const hints = [...el.querySelectorAll<HTMLElement>(".hyc-md-comment")];
+    expect(hints.map((x) => x.textContent)).toEqual(["Voeg zoveel stappen toe als nodig; vink af wat klaar is", "Wat is er gedaan?", "kort"]);
+    expect(hints.every((x) => x.contentEditable === "false")).toBe(true);
+    expect(hints[1]!.classList.contains("hyc-md-comment--block")).toBe(true);
+    expect(el.textContent).not.toContain("<!--");
+    h.destroy();
+  });
+
+  it("draws a comment body as text and keeps a comment joined to markup as raw text", async () => {
+    const { mount: el, h } = await mount("<!-- <img src=x onerror=alert(1)> -->\n\n<!-- a --><div>\n");
+    // ProseMirror's own separator image is the only image.
+    expect(el.querySelector("img:not(.ProseMirror-separator)")).toBeNull();
+    expect(el.querySelector("[onerror]")).toBeNull();
+    expect(el.querySelector(".hyc-md-comment")!.textContent).toBe("<img src=x onerror=alert(1)>");
+    expect(el.querySelectorAll(".hyc-md-comment")).toHaveLength(1);
+    expect(el.textContent).toContain("<!-- a --><div>");
+    h.destroy();
+  });
+
+  it("writes comments back byte for byte", async () => {
+    // An edit elsewhere (removing the last paragraph) makes the editor serialize the whole document.
+    const { mount: el, changes, h } = await mount(`${TEMPLATE}\nWeg\n`);
+    [...el.querySelectorAll(".hyc-md-content > p")].at(-1)!.remove();
+    await new Promise((r) => setTimeout(r, 300));
+    expect(changes.at(-1)).toBe(TEMPLATE);
+    h.destroy();
+  });
+
+  it("removes the comment from the Markdown when the hint is deleted", async () => {
+    const { mount: el, changes, h } = await mount("Notitie <!-- kort --> hier\n");
+    el.querySelector(".hyc-md-comment")!.remove();
+    await new Promise((r) => setTimeout(r, 300));
+    expect(changes.at(-1)).toBe("Notitie  hier\n");
+    h.destroy();
+  });
+});
