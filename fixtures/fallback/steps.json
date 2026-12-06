@@ -1,0 +1,38 @@
+{
+  "name": "steps",
+  "outline": "- Session\n  Proposed: done\n  Discussing: current\n  Decided: next\n  Archived: todo\n",
+  "declared": "- Session\n  Proposed: done\n  Discussing: current\n  Decided: next\n  Archived: todo\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/steps",
+    "title": "steps",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "s",
+        "type": "halyard-components.steps@1",
+        "label": "Session",
+        "props": {
+          "steps": [
+            {
+              "label": "Proposed",
+              "path": "/s/proposed",
+              "state": "done"
+            },
+            {
+              "label": "Discussing",
+              "state": "current"
+            },
+            {
+              "label": "Decided",
+              "state": "next"
+            },
+            {
+              "label": "Archived"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -22,6 +22,7 @@ const (
 	maxPeople  = 50
 	maxOptions = 50
 	maxFields  = 50
+	maxSteps   = 50
 )
 
 // icons maps the icon names of vocabulary section 10 to symbols.

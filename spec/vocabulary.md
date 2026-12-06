@@ -37,7 +37,7 @@ in a `Dates` field.
 | `menu@1` | Root children are `part@1` or `section@1` markup holding `menuitem@1` blocks. `switch@1` and `avatars@1` blocks may come first, at the root, before the first section. | A sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
 | `calendar@1` | `bar@1` blocks with a valid `span`. No markup. `Page.props.anchor`, when set, is a date. | A month, week or day grid of events (section 11.2). |
 | `dashboard@1` | Root children are `tile@1` markup. Tiles hold `metric@1`, `chart@1` and `row@1` blocks. | A grid of cards (section 11.3). |
-| `thread@1` | `message@1` blocks, oldest first, optionally inside `group@1` markup, such as one group per day. Groups hold blocks only. | A conversation, oldest message at the top (section 11.4). |
+| `thread@1` | `message@1` blocks, oldest first, optionally inside `group@1` markup, such as one group per day. Groups hold blocks only. `steps@1` blocks may come first, at the root, before the first message or group. | A conversation, oldest message at the top, under its steps (section 11.4). |
 
 **Tabbed pages.** In every lens of this vocabulary, a page whose root
 children, page forms aside, are all `tab@1` markup is a tabbed page. The client draws a tab
@@ -304,7 +304,7 @@ exact string and never uses it as a path or a selector.
 | `menu@1` | `menu_shape` | A root child is neither a `part@1` or `section@1` that holds only `menuitem@1` and `entry@1` blocks, nor a `switch@1` or `avatars@1` block before the first such markup. |
 | `calendar@1` | `calendar_shape` | The page has markup other than page forms, `anchor` is set and is not a date, or a block is neither `entry@1` nor a `bar@1` with a valid `span`. |
 | `dashboard@1` | `dashboard_shape` | A root child is not a `tile@1`, or a tile holds markup or a block other than `metric@1`, `chart@1`, `row@1` and `entry@1`. |
-| `thread@1` | `thread_shape` | A root child is neither a `message@1` or `entry@1` block nor a `group@1` or `section@1` that holds only such blocks. |
+| `thread@1` | `thread_shape` | A root child is neither a `message@1` or `entry@1` block nor a `group@1` or `section@1` that holds only such blocks, and is not a `steps@1` block before the first such child. |
 
 The check leaves out page forms and the blocks in them (section 1). It
 does not look at the order of messages or at prop ranges. A
@@ -349,6 +349,7 @@ returns `vocab.Labels` for the request's context.
 | `avatars@1` | `entry@1` whose text lists the names, separated by commas, with `(agent)` after an agent. |
 | `message@1` | `entry@1` with an `Author` field, an `At` field when `at` is set, a `Reactions` field such as `+1 2, eyes 1` when there are reactions, and the text. An edited message adds `(edited)` to the text. |
 | `diff@1` | `entry@1` whose text shows the change: equal hunks as they are, deleted text as `[-text-]`, inserted text as `{+text+}`. |
+| `steps@1` | `entry@1` with one field per step: the step's label and its state, `done`, `current`, `next` or `todo`. The manifest declares this fallback in full. |
 | `log@1` | `entry@1` whose text holds the lines, one per line, after a line `(N earlier lines)` when `dropped` is more than 0. A `Status` field says `running` or `done`. |
 | `lane@1`, `group@1`, `part@1`, `tab@1`, `tile@1` | `section@1` with the same label. |
 | `depends@1` | `related@1` with the label `depends`. |
@@ -526,6 +527,10 @@ does not sort by `at`. On the first draw it shows the end of the thread.
 When an edit frame adds messages, the client follows them only when the
 user was at the end.
 
+`steps@1` blocks at the start of a thread, such as the states of the
+session the thread decides, are drawn above the conversation and do not
+scroll with it. A terminal draws them as the first rows.
+
 ### 11.5 Tabs
 
 The `tab@1` children of one parent form one tab bar, in page order, drawn
@@ -562,6 +567,47 @@ columns by their longest path from a node without incoming edges. Each
 edge is a band whose width follows its `value`. An edge whose end is not a
 node, whose value is 0 or less, or that closes a cycle, is not drawn.
 `fields` hold the same data as text.
+
+### 11.7 Steps
+
+`steps@1` shows steps in order, such as the states of a session, the
+pages of a wizard or the states of a flow. Each step has a `state`:
+
+- `done`: the step is behind. The client marks it with a tick.
+- `current`: the step the item is at. The client emphasises it and
+  marks it as the current step for assistive technology, such as
+  `aria-current="step"` on the web.
+- `next`: a step the current step can lead to. The client hints it, such
+  as with a dashed marker.
+- `todo`: any other step. This is the default.
+
+The server decides every state. The client keeps the order of the steps
+and never marks a step as done because it comes before the current one.
+With `numbered`, the marker of each step that is not done holds its
+number, as in a wizard. Marks do not rely on colour alone. The client
+draws the steps as a bar and wraps or stacks them when the bar does not
+fit. A terminal draws one line, such as `✓ Proposed → ● Discussing → ○
+Decided`, and wraps between steps.
+
+**Step links.** A block action applies to the whole block, so it cannot
+open one step. A step that is a link has a `path` instead.
+
+- The client opens the path as Halyard navigation, as it opens a Markdown
+  link to a server path (section 12) or an action `to`. The server checks
+  access when it answers the page, as for any page.
+- The path must start with one `/` and pass the core 10.1 path rules. The
+  client draws a step with any other path as text, such as a
+  `javascript:` URL, `//host`, `/\host` or an `https` URL. It never opens
+  a step path outside the client.
+- A terminal offers the step links with the other links of the block.
+- The fallback to `entry@1` drops the paths. A page that must let every
+  client move between steps also sends page actions, such as Back and
+  Next.
+
+**Loops and branches.** A flow with loops or branches still draws as one
+line of steps, in the order the server sends. The server also lists the
+transitions in a field of another block, such as the item's header, so
+the outline shows them.
 
 ## 12. Markdown
 
@@ -603,6 +649,7 @@ that the list was cut.
 | `log@1` `lines` | 1000 lines |
 | `avatars@1` `people` | 50 people |
 | `switch@1` `options` | 50 options |
+| `steps@1` `steps` | 50 steps |
 | `fieldLinks` | 50 links per block |
 | `fieldTags` | 200 tags per block |
 | `thumb` | 2048 characters |

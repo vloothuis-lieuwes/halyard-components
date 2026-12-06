@@ -57,6 +57,8 @@ const en = {
   actionsFor: "Actions for {0}",
   items: "{0} items",
   select: "Select {0}",
+  stepDone: "(done)",
+  stepNext: "(next)",
 };
 
 export type TextId = keyof typeof en;
@@ -112,6 +114,8 @@ const nl: Record<TextId, string> = {
   actionsFor: "Acties voor {0}",
   items: "{0} items",
   select: "{0} kiezen",
+  stepDone: "(klaar)",
+  stepNext: "(volgende)",
 };
 
 const tables: Record<string, Record<TextId, string>> = { en, nl };

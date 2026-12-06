@@ -204,6 +204,9 @@ describe("shape check of the rela lenses", () => {
     ["dashboard section", page(T.dashboard, [metric], [m("s", T.section, "m", "m")]), "dashboard_shape"],
     ["dashboard message in tile", page(T.dashboard, [msg("x")], [m("t", T.tile, "x", "x")]), "dashboard_shape"],
     ["thread", page(T.thread, [msg("a"), msg("b"), b("c", T.entry)], [m("d", T.group, "b", "c")]), "ok"],
+    ["thread steps first", page(T.thread, [b("s", T.steps), b("t", T.steps), msg("a"), msg("b")], [m("d", T.group, "b", "b")]), "ok"],
+    ["thread steps after a message", page(T.thread, [msg("a"), b("s", T.steps)]), "thread_shape"],
+    ["thread steps in a group", page(T.thread, [b("s", T.steps), msg("a")], [m("d", T.group, "s", "a")]), "thread_shape"],
     ["thread row", page(T.thread, [b("a", T.row)]), "thread_shape"],
     ["thread nested group", page(T.thread, [msg("a")], [m("d", T.group, "a", "a"), m("e", T.group, "a", "a", "d")]), "thread_shape"],
   ];

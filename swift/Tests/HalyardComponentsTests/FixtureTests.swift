@@ -60,7 +60,7 @@ func everyTypeDecodes(_ f: Fixture) throws {
     let caps = Set(Renderers.components().caps)
     for name in ["halyard-components.board@1", "halyard-components.table@1", "halyard-components.timeline@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.thread@1",
         "halyard-components.card@1", "halyard-components.row@1", "halyard-components.header@1", "halyard-components.text@1", "halyard-components.bar@1", "halyard-components.metric@1", "halyard-components.chart@1", "halyard-components.message@1", "halyard-components.diff@1", "halyard-components.log@1",
-        "halyard-components.flow@1", "halyard-components.avatars@1", "halyard-components.switch@1", "halyard-components.menuitem@1", "halyard-components.lane@1", "halyard-components.group@1", "halyard-components.part@1", "halyard-components.tab@1", "halyard-components.tile@1",
+        "halyard-components.flow@1", "halyard-components.avatars@1", "halyard-components.steps@1", "halyard-components.switch@1", "halyard-components.menuitem@1", "halyard-components.lane@1", "halyard-components.group@1", "halyard-components.part@1", "halyard-components.tab@1", "halyard-components.tile@1",
         "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.surface@1", "halyard-components.shade@1"]
     {
         #expect(caps.contains(name), "caps lack \(name)")

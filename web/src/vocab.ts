@@ -60,6 +60,7 @@ export const T = {
   log: "halyard-components.log@1",
   flow: "halyard-components.flow@1",
   avatars: "halyard-components.avatars@1",
+  steps: "halyard-components.steps@1",
   lane: "halyard-components.lane@1",
   group: "halyard-components.group@1",
   part: "halyard-components.part@1",
@@ -528,7 +529,10 @@ function checkDashboard(root: TreeNode): ShapeCode | null {
 }
 
 function checkThread(root: TreeNode): ShapeCode | null {
-  const ok = root.children.every(
+  // steps@1 blocks may come first, at the root, before the first message or group.
+  const lead = root.children.findIndex((c) => !isBlock(c, T.steps));
+  const rest = lead < 0 ? [] : root.children.slice(lead);
+  const ok = rest.every(
     (c) => isBlock(c, T.message, T.entry) || ((isKind(c, T.group) || isKind(c, T.section)) && holds(c, T.message, T.entry)),
   );
   return ok ? null : "thread_shape";

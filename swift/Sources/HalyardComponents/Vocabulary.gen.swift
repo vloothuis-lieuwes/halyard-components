@@ -435,6 +435,32 @@ public enum Components: Vocabulary {
                   "doc": "The first day or moment."
                 }
               }
+            },
+            "step": {
+              "doc": "One step of a steps@1.",
+              "members": {
+                "label": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "What the user sees."
+                },
+                "path": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "A page the step opens, as Halyard navigation. Must pass core 10.1 path rules. Empty: the step is not a link."
+                },
+                "state": {
+                  "type": "enum",
+                  "default": "todo",
+                  "values": [
+                    "done",
+                    "current",
+                    "next",
+                    "todo"
+                  ],
+                  "doc": "Where the step stands: done, the current step, a step the current one can lead to next, or a later step."
+                }
+              }
             }
           },
           "blocks": {
@@ -1178,6 +1204,42 @@ public enum Components: Vocabulary {
                     }
                   },
                   "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+                }
+              ]
+            },
+            "steps@1": {
+              "doc": "Steps in order, such as the states of a session or the pages of a wizard, the current one marked. Fallback: entry@1 with a field per step.",
+              "props": {
+                "numbered": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
+                },
+                "steps": {
+                  "type": "list<step>",
+                  "default": [],
+                  "doc": "The steps, in order. At most 50."
+                }
+              },
+              "fallback": [
+                {
+                  "to": "halyard.entry@1",
+                  "props": {
+                    "fields": {
+                      "each": "/props/steps",
+                      "to": {
+                        "object": {
+                          "label": {
+                            "from": "/label"
+                          },
+                          "value": {
+                            "from": "/state"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "doc": "One field per step: its label and its state."
                 }
               ]
             },
@@ -2109,6 +2171,29 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// Struct step. One step of a steps@1.
+    public struct Step: Equatable, Sendable {
+        public enum StateValue: String, Sendable, CaseIterable {
+            case done
+            case current
+            case next
+            case todo
+        }
+        /// What the user sees.
+        public var label: String
+        /// A page the step opens, as Halyard navigation. Must pass core 10.1 path rules. Empty: the step is not a link.
+        public var path: String
+        /// Where the step stands: done, the current step, a step the current one can lead to next, or a later step.
+        public var state: StateValue
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.label = values["label"].string
+            self.path = values["path"].string
+            self.state = StateValue(rawValue: values["state"].string) ?? .todo
+        }
+    }
+
     /// The props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text.
     public struct AvatarsV1: BlockProps, Equatable {
         public static let typeName = "halyard-components.avatars@1"
@@ -2510,6 +2595,22 @@ public enum Components: Vocabulary {
             self.text = values["text"].string
             self.thumb = values["thumb"].string
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
+        }
+    }
+
+    /// The props of block steps@1. Steps in order, such as the states of a session or the pages of a wizard, the current one marked. Fallback: entry@1 with a field per step.
+    public struct StepsV1: BlockProps, Equatable {
+        public static let typeName = "halyard-components.steps@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// Draw each step's number in its marker, as a wizard does. Presentation only.
+        public var numbered: Bool
+        /// The steps, in order. At most 50.
+        public var steps: [Components.Step]
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.numbered = values["numbered"].bool
+            self.steps = values["steps"].list.map { Components.Step(Optional($0).object) }
         }
     }
 

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
@@ -668,5 +669,74 @@ func TestThumbNotDrawn(t *testing.T) {
 		if strings.Contains(out, "floor.png") || strings.Contains(out, "javascript:") || strings.Contains(out, "\x1b[2J") {
 			t.Fatalf("%s: thumb drawn:\n%q", lens, out)
 		}
+	}
+}
+
+func TestStepsLineAndLinks(t *testing.T) {
+	steps := []any{
+		map[string]any{"label": "Account", "state": "done", "path": "/onboarding/account"},
+		map[string]any{"label": "Team", "state": "current", "path": "/onboarding/team"},
+		map[string]any{"label": "Invite\x1b[2J", "path": "javascript:alert(1)"},
+		map[string]any{"label": "Bad", "state": "bogus", "path": "//evil.example/x"},
+		map[string]any{"label": "Bad2", "path": "/\\evil"},
+	}
+	p := page(vocab.TypeItemV1)
+	p.Subject = "h"
+	p.Blocks = []halyard.Block{
+		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Onboarding"},
+		{ID: "st", Type: vocab.TypeStepsV1, Label: "Steps", Props: halyard.Props{"numbered": true, "steps": steps}},
+	}
+	h := newHarness(t, p)
+	out := ansi.Strip(h.view(200, 20))
+	if !strings.Contains(out, "Steps  ✓ 1. Account → ● 2. Team → · 3. Invite") {
+		t.Fatalf("steps line:\n%s", out)
+	}
+	if strings.Contains(out, "\x1b[2J") || strings.Contains(out, "javascript") {
+		t.Fatalf("hostile text drawn:\n%q", out)
+	}
+	h.v.Select("st")
+	if ok, _ := h.v.Key("o"); !ok || len(h.choices) != 2 {
+		t.Fatalf("choices %d", len(h.choices))
+	}
+	h.choices[1].Run()
+	if len(h.opened) != 1 || h.opened[0] != "/onboarding/team" {
+		t.Fatalf("opened %v", h.opened)
+	}
+}
+
+func TestStepsWrapAndLimit(t *testing.T) {
+	var steps []vocab.Step
+	for i := range 60 {
+		steps = append(steps, vocab.Step{Label: fmt.Sprintf("Step %d", i), State: vocab.StepStateTodo})
+	}
+	lines := stepsLines("Flow", vocab.StepsV1{Steps: steps}, 40)
+	for _, l := range lines {
+		if w := ansi.StringWidth(l); w > 40 {
+			t.Fatalf("line wider than 40: %d %q", w, l)
+		}
+	}
+	all := ansi.Strip(strings.Join(lines, "\n"))
+	if !strings.Contains(all, "Step 49") || strings.Contains(all, "Step 50") {
+		t.Fatalf("limit:\n%s", all)
+	}
+	if one := stepsLines("S", vocab.StepsV1{Steps: steps[:2]}, 0); len(one) != 1 {
+		t.Fatalf("unbounded width wraps: %q", one)
+	}
+}
+
+func TestThreadDrawsLeadingSteps(t *testing.T) {
+	p := page(vocab.TypeThreadV1)
+	p.Blocks = []halyard.Block{
+		{ID: "st", Type: vocab.TypeStepsV1, Label: "Session", Props: halyard.Props{"steps": []any{
+			map[string]any{"label": "Proposed", "state": "done"}, map[string]any{"label": "Discussing", "state": "current"}}}},
+		{ID: "m", Type: vocab.TypeMessageV1, Label: "Ann", Props: halyard.Props{"author": "Ann", "text": "Hi"}},
+	}
+	if !check(p.Lens)(p) {
+		t.Fatal("steps first does not fit the thread")
+	}
+	h := newHarness(t, p)
+	out := ansi.Strip(h.view(80, 20))
+	if !strings.Contains(out, "Session  ✓ Proposed → ● Discussing") || strings.Index(out, "Session") > strings.Index(out, "Hi") {
+		t.Fatalf("thread:\n%s", out)
 	}
 }
