@@ -1,23 +1,99 @@
 {
   "name": "Tick a task in Markdown",
   "group": "item",
-  "status": "missing",
-  "covers": "None. A rendered Markdown task box sends nothing.",
+  "status": "built",
+  "covers": "Components: text@1 markdown with a block action of kind submit and props.tick (vocabulary 5.3); task items as vocabulary 12.1 counts them.",
   "check": "ok",
-  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a block action on text@1 with props.tick: true. The client draws task boxes as controls; a click sends the action with values.task (the 0-based index of the task item in the Markdown) and values.done (true or false). Like drag, the vocabulary defines the values (core 6.1).\n  - In the Vue app\n    Component: frontend/src/components/entity/EntityBody.vue (task checkboxes)\n    Interactions: Click a box to tick it; the body is saved.\n    > Task list boxes in the rendered body.\n# Sample data\n  - ! halyard-components.text@1: Checklist\n",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Description\n  - ! halyard-components.text@1: Description\n# Acceptance criteria\n  - ! halyard-components.text@1: Acceptance criteria\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-task-ticks",
     "title": "Tick a task in Markdown",
     "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a block action on text@1 with props.tick: true. The client draws task boxes as controls; a click sends the action with values.task (the 0-based index of the task item in the Markdown) and values.done (true or false). Like drag, the vocabulary defines the values (core 6.1)."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "Task list boxes in the rendered body.", "fields": [{"label": "Component", "value": "frontend/src/components/entity/EntityBody.vue (task checkboxes)"}, {"label": "Interactions", "value": "Click a box to tick it; the body is saved."}]}},
-      {"id": "s1", "type": "halyard-components.text@1", "label": "Checklist", "props": {"text": "Keep the refresh token. Reproduce.", "markdown": "- [ ] Keep the refresh token\n- [x] Reproduce"}}
+      {
+        "id": "header",
+        "type": "halyard-components.header@1",
+        "label": "Fix login after session expiry",
+        "props": {
+          "key": "TKT-12",
+          "badges": [
+            "In progress"
+          ]
+        }
+      },
+      {
+        "id": "body",
+        "type": "halyard-components.text@1",
+        "label": "Description",
+        "class": "body",
+        "props": {
+          "text": "Users are logged out when the access token expires. Done: Reproduce on staging; Store it in the keychain. To do: Keep the refresh token; Refresh before expiry; Add a test for an expired session.",
+          "markdown": "Users are logged out when the access token expires.\n\n- [x] Reproduce on staging\n- [ ] Keep the refresh token\n  - [x] Store it in the keychain\n  - [ ] Refresh before expiry\n- [ ] Add a test for an expired session"
+        }
+      },
+      {
+        "id": "criteria",
+        "type": "halyard-components.text@1",
+        "label": "Acceptance criteria",
+        "props": {
+          "text": "Done: A session survives a token refresh. To do: An expired refresh token opens the login page.",
+          "markdown": "- [x] A session survives a token refresh\n- [ ] An expired refresh token opens the login page"
+        }
+      }
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+      {
+        "id": "s:body",
+        "kind": "halyard.section@1",
+        "label": "Description",
+        "start": "body",
+        "end": "body"
+      },
+      {
+        "id": "s:criteria",
+        "kind": "halyard.section@1",
+        "label": "Acceptance criteria",
+        "start": "criteria",
+        "end": "criteria"
+      }
+    ],
+    "classes": {
+      "body": {
+        "actions": [
+          "tick"
+        ]
+      }
+    },
+    "actions": [
+      {
+        "id": "tick",
+        "kind": "submit",
+        "label": "Tick a task",
+        "help": "Tick or untick a task in the description",
+        "scope": {
+          "level": "block",
+          "target": {
+            "type": "halyard-components.text@1"
+          }
+        },
+        "props": {
+          "tick": true
+        }
+      },
+      {
+        "id": "edit",
+        "kind": "open",
+        "label": "Edit description",
+        "scope": {
+          "level": "block",
+          "target": "body"
+        },
+        "to": "/w/input-markdown",
+        "intent": "task"
+      }
     ]
   }
 }

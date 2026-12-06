@@ -1358,7 +1358,7 @@ public enum Components: Vocabulary {
                 "markdown": {
                   "type": "string",
                   "default": "",
-                  "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML."
+                  "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML. A block action with props.tick makes its task items checkboxes (vocabulary 5.3)."
                 },
                 "text": {
                   "type": "string",
@@ -2779,7 +2779,7 @@ public enum Components: Vocabulary {
     public struct TextV1: BlockProps, Equatable {
         public static let typeName = "halyard-components.text@1"
         public static var vocabulary: Manifest { Components.manifest }
-        /// Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML.
+        /// Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML. A block action with props.tick makes its task items checkboxes (vocabulary 5.3).
         public var markdown: String
         /// Plain text. Servers always send it.
         public var text: String

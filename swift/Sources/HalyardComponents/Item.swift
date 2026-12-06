@@ -247,6 +247,29 @@ struct ItemBlock: View {
                 }
             }
             .padding(.bottom, 4)
+        case "halyard-components.text@1":
+            // A tick is drawn as the task boxes, not in the menu (vocabulary 5.3).
+            if let tick = tickAction(actions), let text = item.blockItem(block, as: Components.TextV1.self), !text.props.markdown.isEmpty {
+                let rest = actions.filter { $0.id != tick.id }
+                VStack(alignment: .leading, spacing: 8) {
+                    TickText(source: text.props.markdown) { index, done, label in
+                        item.perform(tick, subject: block.id, values: [
+                            "task": .string(String(index)), "done": .string(done ? "true" : "false"), "text": .string(label),
+                        ])
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if !rest.isEmpty {
+                        HStack {
+                            ForEach(rest) { a in
+                                Button { item.perform(a, subject: block.id) } label: { Text(verbatim: a.label) }
+                                    .buttonStyle(.bordered)
+                            }
+                        }
+                    }
+                }
+            } else {
+                item.view(for: block)
+            }
         case "halyard-components.row@1", "halyard.entry@1":
             item.view(for: block)
                 .padding(.vertical, 6)

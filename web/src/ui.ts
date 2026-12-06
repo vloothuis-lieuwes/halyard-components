@@ -5,6 +5,7 @@ import { decorClass } from "./decor";
 import { fieldText, tagOf } from "./format";
 import { icons } from "./icons";
 import { confirmExternal, markdown } from "./markdown";
+import { tickOf } from "./tasks";
 import { firstNavigation, problemsAbout, type ViewContext } from "./view";
 import { blockProps, decodeDownloadV1, lookOf, markupProps, T, typeClass, type FieldColorName, type FieldLink, type FieldLook } from "./vocab";
 import { t } from "./i18n";
@@ -280,7 +281,9 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
   const nav = firstNavigation(all.filter((a) => a.scope.level === "block"));
   const to = nav ? view.resolver.fill(nav, block.id) : null;
   const url = to ? view.href(to) : null;
-  const actions = all.filter((a) => a !== nav || !url);
+  // A tick is drawn as the task boxes of the text, not as a button (vocabulary 5.3).
+  const tick = block.type === T.text && p.markdown ? tickOf(all) : null;
+  const actions = all.filter((a) => (a !== nav || !url) && a !== tick);
   const shown = new Set(fields.map((f) => f.field).filter(Boolean));
   const problems = view.problems.filter((pr) => {
     if (pr.subject !== block.id) return false;
@@ -334,7 +337,15 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
           })}
         </dl>`
       : nothing}
-    ${opts.showText === false ? nothing : p.markdown ? markdown(view, p.markdown) : p.text ? html`<p class="hy-text">${p.text}</p>` : nothing}
+    ${opts.showText === false
+      ? nothing
+      : tick
+        ? html`<hyc-tick-text .view=${view} .action=${tick} .subject=${block.id} .source=${p.markdown}></hyc-tick-text>`
+        : p.markdown
+          ? markdown(view, p.markdown)
+          : p.text
+            ? html`<p class="hy-text">${p.text}</p>`
+            : nothing}
     ${downloadsTo(view, block.id).map((l) => html`<p class="hy-block-download">${downloadButton(view, l)}</p>`)}
     ${problems.map((x) => html`<p class="hy-block-problem" role="alert">${x.detail || x.code}</p>`)}
     ${opts.menu ? nothing : actionBar(view, actions, perf, true)}

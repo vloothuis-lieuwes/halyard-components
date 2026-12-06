@@ -1,6 +1,7 @@
 import { validPath } from "@sourcehaven/halyard";
 import { html, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
+import { live } from "lit/directives/live.js";
 import { t } from "./i18n";
 
 /** An inline Markdown node. */
@@ -16,7 +17,7 @@ export type Inline =
 export type MdBlock =
   | { t: "p"; children: Inline[] }
   | { t: "h"; level: number; children: Inline[] }
-  | { t: "ul" | "ol"; items: Inline[][]; tasks?: (boolean | null)[] }
+  | { t: "ul" | "ol"; items: Inline[][]; tasks?: (boolean | null)[]; lines?: number[] }
   | { t: "pre"; text: string }
   | { t: "quote"; children: Inline[] }
   | { t: "hr" }
@@ -93,7 +94,11 @@ function cells(line: string): string[] {
   return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 }
 
-/** Removes closed HTML comments from text. An unclosed `<!--` stays text. Linear: each comment is scanned once. */
+/**
+ * Removes closed HTML comments from text, keeping their line ends so line
+ * numbers stay those of the source (vocabulary 12.1). An unclosed `<!--`
+ * stays text. Linear: each comment is scanned once.
+ */
 function stripComments(text: string): string {
   let out = "";
   let at = 0;
@@ -102,13 +107,13 @@ function stripComments(text: string): string {
     if (open < 0) break;
     const close = text.indexOf("-->", open + 4);
     if (close < 0) break;
-    out += text.slice(at, open);
+    out += text.slice(at, open) + "\n".repeat(text.slice(open, close).split("\n").length - 1);
     at = close + 3;
   }
   return out + text.slice(at);
 }
 
-/** Drops HTML comments outside fenced code, as rela's SPA does. Other raw HTML is kept, to be shown as text. */
+/** Drops HTML comments outside fenced code, as rela's SPA does, keeping the number of lines. Other raw HTML is kept, to be shown as text. */
 export function dropComments(lines: string[]): string[] {
   const out: string[] = [];
   let run: string[] = [];
@@ -174,15 +179,17 @@ export function parseMarkdown(source: string): MdBlock[] {
       const kind = /\d/.test(item[1]!) ? "ol" : "ul";
       const items: Inline[][] = [];
       const tasks: (boolean | null)[] = [];
+      const at: number[] = [];
       for (; i < lines.length; i++) {
         const it = LIST_ITEM.exec(lines[i] ?? "");
         if (!it || (/\d/.test(it[1]!) ? "ol" : "ul") !== kind) break;
         const task = TASK.exec(it[2]!);
         tasks.push(task ? task[1] !== " " : null);
         items.push(parseInline(task ? task[2]! : it[2]!));
+        at.push(i);
       }
       i--;
-      out.push(tasks.some((x) => x !== null) ? { t: kind, items, tasks } : { t: kind, items });
+      out.push(tasks.some((x) => x !== null) ? { t: kind, items, tasks, lines: at } : { t: kind, items });
       continue;
     }
     if (/^\s*>/.test(line)) {
@@ -282,24 +289,42 @@ export function renderInline(app: MarkdownHost, nodes: Inline[]): TemplateResult
   })}`;
 }
 
-/** A list item, with a read-only checkbox when it is a task. */
-export function listItem(app: MarkdownHost, it: Inline[], task: boolean | null | undefined, op?: string, content?: TemplateResult): TemplateResult {
+/**
+ * Ticks for the task boxes of one Markdown source (vocabulary 5.3). box
+ * returns the box drawn on a source line as a control: the task item's
+ * index, its text and the state to show; or null for a read-only box.
+ */
+export interface Ticks {
+  box(line: number): { index: number; text: string; done: boolean } | null;
+  /** Sends the tick of task item index with its new state. */
+  tick(index: number, done: boolean, text: string): void;
+}
+
+/** A list item, with a checkbox when it is a task: a control when ticks give it one, else read-only. */
+export function listItem(app: MarkdownHost, it: Inline[], task: boolean | null | undefined, op?: string, content?: TemplateResult, line?: number, ticks?: Ticks): TemplateResult {
   const body = content ?? renderInline(app, it);
   if (task === null || task === undefined) return html`<li data-op=${ifDefined(op)}>${body}</li>`;
+  const box = ticks && line !== undefined ? ticks.box(line) : null;
+  if (box)
+    return html`<li class="hy-md-task hy-md-task--tick" data-op=${ifDefined(op)} data-task=${box.index}><input type="checkbox" .checked=${live(box.done)}
+      aria-label=${box.text || (box.done ? t("done") : t("notDone"))}
+      @change=${(e: Event) => ticks!.tick(box.index, (e.currentTarget as HTMLInputElement).checked, box.text)} />${body}</li>`;
   return html`<li class="hy-md-task" data-op=${ifDefined(op)}><input type="checkbox" disabled .checked=${task} aria-label=${task ? t("done") : t("notDone")} />${body}</li>`;
 }
 
-/** How many task list items of the parsed source are done, out of how many. */
-export function taskCount(blocks: readonly MdBlock[]): { done: number; total: number } {
+/** How many task list items of the parsed source are done, out of how many; with ticks, by the state each box shows. */
+export function taskCount(blocks: readonly MdBlock[], ticks?: Ticks): { done: number; total: number } {
   let done = 0;
   let total = 0;
   for (const b of blocks)
     if ((b.t === "ul" || b.t === "ol") && b.tasks)
-      for (const t of b.tasks) {
-        if (t === null) continue;
+      b.tasks.forEach((t, k) => {
+        if (t === null) return;
+        const line = b.lines?.[k];
+        const box = ticks && line !== undefined ? ticks.box(line) : null;
         total++;
-        if (t) done++;
-      }
+        if (box ? box.done : t) done++;
+      });
   return { done, total };
 }
 
@@ -317,16 +342,16 @@ function heading(level: number, content: TemplateResult): TemplateResult {
   }
 }
 
-export function renderBlock(app: MarkdownHost, b: MdBlock): TemplateResult {
+export function renderBlock(app: MarkdownHost, b: MdBlock, ticks?: Ticks): TemplateResult {
   switch (b.t) {
     case "p":
       return html`<p>${renderInline(app, b.children)}</p>`;
     case "h":
       return heading(b.level, renderInline(app, b.children));
     case "ul":
-      return html`<ul class=${ifDefined(b.tasks ? "hy-md-tasks" : undefined)}>${b.items.map((it, k) => listItem(app, it, b.tasks?.[k]))}</ul>`;
+      return html`<ul class=${ifDefined(b.tasks ? "hy-md-tasks" : undefined)}>${b.items.map((it, k) => listItem(app, it, b.tasks?.[k], undefined, undefined, b.lines?.[k], ticks))}</ul>`;
     case "ol":
-      return html`<ol class=${ifDefined(b.tasks ? "hy-md-tasks" : undefined)}>${b.items.map((it, k) => listItem(app, it, b.tasks?.[k]))}</ol>`;
+      return html`<ol class=${ifDefined(b.tasks ? "hy-md-tasks" : undefined)}>${b.items.map((it, k) => listItem(app, it, b.tasks?.[k], undefined, undefined, b.lines?.[k], ticks))}</ol>`;
     case "pre":
       return html`<pre><code>${b.text}</code></pre>`;
     case "quote":
@@ -346,13 +371,16 @@ export function renderBlock(app: MarkdownHost, b: MdBlock): TemplateResult {
  * is interpreted: every value is a text binding. Server paths navigate in
  * the app; http(s) links open only after the user confirms the URL;
  * images load only from server paths, others show as a link with the alt
- * text.
+ * text. With ticks, task boxes on lines that ticks give are controls
+ * (vocabulary 5.3).
  */
-export function markdown(app: MarkdownHost, source: string): TemplateResult {
+export function markdown(app: MarkdownHost, source: string, ticks?: Ticks): TemplateResult {
   const blocks = parseMarkdown(source);
-  const { done, total } = taskCount(blocks);
+  // A cut source draws every box read-only (vocabulary 5.3).
+  const on = source.length > MAX_SOURCE ? undefined : ticks;
+  const { done, total } = taskCount(blocks, on);
   return html`<div class="hy-markdown">
     ${total ? html`<p class="hy-md-progress" role="note" aria-label=${t("tasksDone", done, total)}>${done}/${total}</p>` : ""}
-    ${blocks.map((b) => renderBlock(app, b))}
+    ${blocks.map((b) => renderBlock(app, b, on))}
   </div>`;
 }

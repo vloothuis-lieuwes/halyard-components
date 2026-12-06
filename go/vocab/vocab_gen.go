@@ -1361,7 +1361,7 @@ const manifestJSON = `{
 				"markdown": {
 					"type": "string",
 					"default": "",
-					"doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML."
+					"doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML. A block action with props.tick makes its task items checkboxes (vocabulary 5.3)."
 				},
 				"text": {
 					"type": "string",
@@ -3397,7 +3397,7 @@ func (v SwitchV1) Encode() map[string]any {
 
 // TextV1 holds the props of block text@1. A piece of text. Fallback: entry@1 with text.
 type TextV1 struct {
-	// Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML.
+	// Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML. A block action with props.tick makes its task items checkboxes (vocabulary 5.3).
 	Markdown string `json:"markdown"`
 	// Plain text. Servers always send it.
 	Text string `json:"text"`

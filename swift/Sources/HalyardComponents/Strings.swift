@@ -74,4 +74,7 @@ extension UIStrings {
 
     /// "Use steps of 0.25." (core 6.5.3).
     func steps(_ v: String) -> String { nl ? "Gebruik stappen van \(v)." : "Use steps of \(v)." }
+
+    /// "2 of 5 tasks done" (vocabulary 5.3).
+    func tasksDone(_ n: Int, _ m: Int) -> String { nl ? "\(n) van \(m) taken klaar" : "\(n) of \(m) tasks done" }
 }

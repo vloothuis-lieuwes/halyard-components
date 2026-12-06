@@ -350,15 +350,17 @@ func allBlocks(_ node: TreeNode) -> [Block] {
 
 /// Markdown without its closed HTML comments outside fenced code, as the
 /// web display draws it: templates use comments as writing hints, not text.
-/// An unclosed `<!--` stays. Linear: each comment is scanned once.
-func withoutComments(_ source: String) -> String {
+/// An unclosed `<!--` stays. Linear: each comment is scanned once. With
+/// keepLines, a comment leaves its line ends, so the lines stay those of
+/// the source (vocabulary 12.1).
+func withoutComments(_ source: String, keepLines: Bool = false) -> String {
     guard source.contains("<!--") else { return source }
     var out: [Substring] = []
     var run: [Substring] = []
     var fenced = false
     func flush() {
         guard !run.isEmpty else { return }
-        out.append(contentsOf: stripComments(run.joined(separator: "\n")).split(separator: "\n", omittingEmptySubsequences: false))
+        out.append(contentsOf: stripComments(run.joined(separator: "\n"), keepLines: keepLines).split(separator: "\n", omittingEmptySubsequences: false))
         run = []
     }
     for line in source.split(separator: "\n", omittingEmptySubsequences: false) {
@@ -377,11 +379,12 @@ func withoutComments(_ source: String) -> String {
     return out.joined(separator: "\n")
 }
 
-private func stripComments(_ text: String) -> String {
+private func stripComments(_ text: String, keepLines: Bool) -> String {
     var out = ""
     var rest = text[...]
     while let open = rest.range(of: "<!--"), let close = rest[open.upperBound...].range(of: "-->") {
         out += rest[..<open.lowerBound]
+        if keepLines { out += String(repeating: "\n", count: rest[open.lowerBound..<close.lowerBound].count { $0 == "\n" }) }
         rest = rest[close.upperBound...]
     }
     return out + rest

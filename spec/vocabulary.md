@@ -418,6 +418,62 @@ decoders; no type uses it.
   `/values/value`. It answers a submit without `values.value` with
   `needs_input`, or applies its own default.
 
+### 5.3 Task ticks
+
+A block action of kind `submit` on a `text@1` block whose `props.tick` is
+`true` is a **tick**. The client draws the task items of the block's
+`markdown` (section 12.1) as checkboxes, and a click on a box sends the
+tick. Without a tick, the boxes are read-only.
+
+```json
+{"id": "tick", "kind": "submit", "label": "Tick a task",
+ "scope": {"level": "block", "target": {"type": "halyard-components.text@1"}},
+ "props": {"tick": true}}
+```
+
+Core 6.1 leaves the props of core kinds free-form. As for `drag`
+(section 3), this section defines the values.
+
+- Only the block's first tick counts, and only where it applies: the
+  block's class lists the action id in `actions` (core 6.3, fail closed).
+  The client leaves the tick out of the block's menu and buttons, since
+  the boxes are its control.
+- A tick with a `confirm` is not a tick: the client draws it as a plain
+  block action. So does a client that does not know `props.tick`. Its
+  submit sends no values, and the server answers `needs_input` with a
+  page that asks which task to tick (core 7.2).
+- **Values.** A click sends the tick with the block as `subject` and
+  three values: `task`, the index of the task item in decimal (`0` is the
+  first); `done`, `true` when the box is now ticked, else `false`; and
+  `text`, the item's text as section 12.1 gives it.
+- The client draws a box as a control only for a line that section 12.1
+  counts as a task item, and sends that item's index. A box it draws on
+  another line, such as in fenced code its own parser does not see, stays
+  read-only. A client that cuts the source (section 13 or its own limit)
+  draws every box read-only.
+- **Optimism.** The client MAY show the new state at once. It keeps it
+  until the outcome. On `stored` it keeps it until the block's Markdown
+  changes; on any other outcome, or a failure, it shows the source's state
+  again. No core optimistic kind is needed.
+- **Outcome.** `refused` shows the problems at the block, as for any block
+  action. `needs_input` opens its page (core 7.2).
+- **Count.** A client MAY show how many task items are done, such as
+  `2/5`, with the new states it shows. The accessible name of a box is the
+  item's text.
+- A terminal that cannot send values from a lens draws the boxes
+  read-only; its block menu keeps the plain tick (see the gallery's
+  "Needs core").
+- **Server.** The server reads `values.task` and `values.done`. It finds
+  the task item by section 12.1 and sets its box: `x` when `done` is
+  `true` (an `X` stays), a space when it is `false`. It refuses an index
+  that is not a decimal or has no task item with `invalid` at
+  `/values/task`, and a `done` that is neither `true` nor `false` with
+  `invalid` at `/values/done`. It SHOULD refuse with `stale` when the
+  item's text differs from `values.text`: the source changed since the
+  client drew it. A box already in the asked state is stored unchanged.
+  The Go package has `Tasks`, `TickTask`, `TickValues` and `TickAction`
+  for servers.
+
 ## 6. Lens shape check
 
 `CheckLens(page)` returns `ok` or the first problem:
@@ -759,6 +815,31 @@ These rules apply to every Markdown prop, such as `text@1` and
 
 A terminal shows Markdown as text with simple emphasis, and a link as its
 text followed by its target.
+
+### 12.1 Task items
+
+A task item is a line of a Markdown source with a box. A client and a
+server find the task items the same way, line by line, so the index a
+client sends names the item the server changes. The rule follows GFM
+task lists for usual lists, nested lists and lists in block quotes. It
+does not parse HTML or indented code, so a task line in an HTML comment
+counts too.
+
+1. Lines end at `\r\n`, `\r` or `\n`.
+2. The **rest** of a line is the line without its prefix: leading spaces
+   and tabs, then any number of `>`, each followed by any spaces and tabs.
+3. A line whose rest starts with three backticks or three tildes is a
+   fence line. Fence lines open and close fenced code in turn. A fence
+   line, and a line in fenced code, is never a task item.
+4. Any other line is a task item when its rest is: a list marker (`-`,
+   `*`, `+`, or 1 to 9 digits followed by `.` or `)`); one or more spaces
+   or tabs; `[`; a space, `x` or `X`; `]`; then a space or a tab. The item
+   is done when the box holds `x` or `X`. Its **text** is the rest after
+   the box, without leading and trailing spaces and tabs.
+5. Task items are numbered from 0 in line order.
+
+`fixtures/tasks/tasks.json` holds test vectors that every client library
+and the Go package run.
 
 ## 13. Limits
 
