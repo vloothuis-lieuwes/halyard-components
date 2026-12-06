@@ -1,0 +1,36 @@
+Search view                   │ Search
+ ◂ Engineering ▸              │ / Search  (none)
+ (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
+                              │ ▌ Search: login  enter to edit
+ WORK                         │   [ Search ]
+  ▣ Inbox                    3│   ● TKT-12 Fix login
+  ★ Next action               │     Type: Ticket · Owner: Platform
+  # Bugs                     5│   ● EPC-2 Login revamp
+  ▥ Board                     │     Type: Epic · Owner: Platform
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · space select · / filter · esc back · tab pane · ? help · q quit

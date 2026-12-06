@@ -1,0 +1,23 @@
+{
+  "name": "Multi-select tags",
+  "group": "values",
+  "status": "missing",
+  "covers": "None. fieldColors gives one colour per field, not per value.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a fieldTags prop on row@1, card@1, header@1 and bar@1: a list of {field, label, color}. When a field has tags, the client draws them in order as coloured pills in place of the field value. Presentation only: the field value still holds the comma-joined labels for the outline.\n  - In the Vue app\n    Component: frontend/src/widgets/MultiSelectWidget.vue, frontend/src/components/ui/Badge.vue\n    Interactions: None.\n    > One coloured pill per value, each in its own colour; a dash when empty; more than five values as a comma list.\n# Sample data\n  - TKT-12 Fix login\n    Labels: auth, regression, customer\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-tags",
+    "title": "Multi-select tags",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a fieldTags prop on row@1, card@1, header@1 and bar@1: a list of {field, label, color}. When a field has tags, the client draws them in order as coloured pills in place of the field value. Presentation only: the field value still holds the comma-joined labels for the outline."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "One coloured pill per value, each in its own colour; a dash when empty; more than five values as a comma list.", "fields": [{"label": "Component", "value": "frontend/src/widgets/MultiSelectWidget.vue, frontend/src/components/ui/Badge.vue"}, {"label": "Interactions", "value": "None."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "TKT-12 Fix login", "props": {"fields": [{"field": "labels", "label": "Labels", "value": "auth, regression, customer"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

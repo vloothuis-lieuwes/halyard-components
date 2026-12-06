@@ -1,0 +1,23 @@
+{
+  "name": "Add column",
+  "group": "board",
+  "status": "missing",
+  "covers": "Partly: a page action can open a task. The inline control needs a rule.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a page form with one text input and a submit form action with props.lane set to the empty string is the board's add-column control, drawn after the last lane.\n  - In the Vue app\n    Component: frontend/src/components/kanban/KanbanAddColumn.vue\n    Interactions: Type a name and press Enter; it adds a value to the field.\n    > 'Add column' after the last column.\n# Sample data\n  - Columns\n    Lanes: Ready, Doing, Done\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/board-add-column",
+    "title": "Add column",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a page form with one text input and a submit form action with props.lane set to the empty string is the board's add-column control, drawn after the last lane."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "'Add column' after the last column.", "fields": [{"label": "Component", "value": "frontend/src/components/kanban/KanbanAddColumn.vue"}, {"label": "Interactions", "value": "Type a name and press Enter; it adds a value to the field."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "Columns", "props": {"fields": [{"label": "Lanes", "value": "Ready, Doing, Done"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Nested tree",
+  "group": "item",
+  "status": "missing",
+  "covers": "Partly: nested part@1 markup gives the tree; there is no way to start a node folded.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a collapsed prop on part@1 (as on lane@1): the item lens draws the part's heading with a twisty and hides its children until the user opens it. The user's choice holds for the life of the screen. A TUI toggles it with Enter on the heading.\n  - In the Vue app\n    Component: frontend/src/components/entity/EntityDetail.vue (display: nested)\n    Interactions: Expand and collapse nodes; open a node.\n    > A containment tree with twisties, values per node and a truncation note.\n# Sample data\n  - Login revamp\n    Children: Design, Build, Release\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/item-nested-tree",
+    "title": "Nested tree",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a collapsed prop on part@1 (as on lane@1): the item lens draws the part's heading with a twisty and hides its children until the user opens it. The user's choice holds for the life of the screen. A TUI toggles it with Enter on the heading."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "A containment tree with twisties, values per node and a truncation note.", "fields": [{"label": "Component", "value": "frontend/src/components/entity/EntityDetail.vue (display: nested)"}, {"label": "Interactions", "value": "Expand and collapse nodes; open a node."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "Login revamp", "props": {"fields": [{"label": "Children", "value": "Design, Build, Release"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

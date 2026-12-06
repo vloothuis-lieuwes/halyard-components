@@ -1,0 +1,26 @@
+{
+  "name": "Validation card",
+  "group": "dashboard",
+  "status": "covered",
+  "covers": "Components: metric@1 with tone and a markup action.",
+  "check": "ok",
+  "outline": "# ! halyard-components.tile@1: Data checks\n  - ! halyard-components.metric@1: Errors\n  - ! halyard-components.metric@1: Warnings\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/dashboard-validation",
+    "title": "Validation card",
+    "position": "p1",
+    "lens": "halyard-components.dashboard@1",
+    "props": {"columns": 2},
+    "blocks": [
+      {"id": "m:err", "type": "halyard-components.metric@1", "label": "Errors", "props": {"value": "2", "tone": "attention"}},
+      {"id": "m:warn", "type": "halyard-components.metric@1", "label": "Warnings", "props": {"value": "5", "tone": "waiting"}}
+    ],
+    "markup": [
+      {"id": "t:v", "kind": "halyard-components.tile@1", "label": "Data checks", "start": "m:err", "end": "m:warn", "props": {"tone": "attention"}}
+    ],
+    "actions": [
+      {"id": "an", "kind": "open", "label": "Open analysis", "scope": {"level": "markup", "target": "t:v"}, "to": "/w/table-grouped"}
+    ]
+  }
+}

@@ -39,13 +39,26 @@ describe("fixtures", () => {
     const page = app.querySelector(".hy-page")!;
     const text = (page.textContent ?? "").replace(/\s+/g, " ");
     // An input's outline title is its label and value (core 13); the value is in the control, not the text.
-    const inputs = new Map<string, string>();
-    for (const b of f.page.blocks) {
-      if (b.type !== "halyard.input@1") continue;
-      const value = (b.props as { value?: unknown } | undefined)?.value;
-      inputs.set(value === undefined || value === "" ? b.label! : `${b.label}: ${String(value)}`, b.label!);
+    const labels = f.page.blocks.filter((b) => b.type === "halyard.input@1").map((b) => b.label!);
+    const asInput = (t: string): string => labels.find((l) => t === l || t.startsWith(`${l}: `)) ?? t;
+    // A lens draws a page form as its own controls (vocabulary 5.1), and a form may leave out a label that equals the page title (core 6.5).
+    const forms = (f.page.markup ?? []).filter((m) => m.kind === "halyard.form@1" && !m.parent);
+    const pageForms = new Set(forms.map((m) => m.label));
+    // In a lens, the inputs of such a form are toolbar controls, named by their accessible names.
+    const inLens = new Set<string>();
+    if (f.page.lens && f.page.lens !== "halyard-components.item@1")
+      for (const m of forms) {
+        let on = false;
+        for (const b of f.page.blocks) {
+          if (b.id === m.start) on = true;
+          if (on && b.type === "halyard.input@1") inLens.add(b.label!);
+          if (b.id === m.end) break;
+        }
+      }
+    for (const t of outlineContent(f.outline).titles) {
+      if (pageForms.has(t) || t === f.page.title || inLens.has(asInput(t))) continue;
+      expect(text, t).toContain(asInput(t));
     }
-    for (const t of outlineContent(f.outline).titles) expect(text, t).toContain(inputs.get(t) ?? t);
     const lens = f.page.lens ? LENS_CLASS[f.page.lens] : undefined;
     if (lens && f.check === "ok") expect(page.querySelector(lens), lens).not.toBeNull();
     // A lens that cannot draw the page's shape falls back to the list.

@@ -1,0 +1,23 @@
+{
+  "name": "Text",
+  "group": "values",
+  "status": "covered",
+  "covers": "Core: halyard.field value.",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Fields\n  - Details\n    Title: Fix login after session expiry\n    Component: auth-service\n    Reporter: Ann de Vries\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-text",
+    "title": "Text",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "team", "label": "Owner team", "value": "Platform"}]}},
+      {"id": "f", "type": "halyard.entry@1", "label": "Details", "props": {"fields": [{"field": "title", "label": "Title", "value": "Fix login after session expiry"}, {"field": "component", "label": "Component", "value": "auth-service"}, {"field": "reporter", "label": "Reporter", "value": "Ann de Vries"}, {"field": "env", "label": "Environment", "value": ""}]}}
+    ],
+    "markup": [
+      {"id": "s:fields", "kind": "halyard.section@1", "label": "Fields", "start": "f", "end": "f"}
+    ]
+  }
+}

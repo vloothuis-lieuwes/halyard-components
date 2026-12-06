@@ -1,0 +1,36 @@
+Fields section                │ Fields section
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+                              │
+ WORK                         │   Properties
+  ▣ Inbox                    3│     Priority: High
+  ★ Next action               │     Due: 2026-12-10
+  # Bugs                     5│     Estimate: 5
+  ▥ Board                     │
+  ═ Gantt                     │   System
+  ▦ Calendar                  │     System
+  ◫ Dashboard                 │       Created: 2026-12-02 10:14
+                              │       Id: TKT-12
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

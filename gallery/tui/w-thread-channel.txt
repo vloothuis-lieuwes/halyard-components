@@ -1,0 +1,36 @@
+Channel messages              │ Channel messages
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Planner agent  2026-12-03T09:00:00Z
+                              │     Proposal: split TKT-12 in two tickets.
+ WORK                         │
+  ▣ Inbox                    3│     | Effort | Risk |
+  ★ Next action               │     |---|---|
+  # Bugs                     5│     | 5 h | low |
+  ▥ Board                     │
+  ═ Gantt                     │ ▌ Ann de Vries  2026-12-03T09:20:00Z
+  ▦ Calendar                  │ ▌   Approved.
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

@@ -1,0 +1,36 @@
+Inbox                         │ Inbox
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│     Title                               Channel          Since
+                              │ ────────────────────────────────────────────────────────────────────────────────────────
+ WORK                         │ ▌ Waiting for you (1)
+  ▣ Inbox                    3│   ▲ Planner agent asks: split TKT-12?   TKT-12 planning  Dec 3, 2026
+  ★ Next action               │   Mentions (1)
+  # Bugs                     5│   ● Bas Kok mentioned you               TKT-14           Dec 2, 2026
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · space select · esc back · tab pane · ? help · q quit

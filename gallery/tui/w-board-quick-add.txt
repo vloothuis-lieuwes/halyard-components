@@ -1,0 +1,36 @@
+Quick add in a column (missing│ Quick add in a column
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: a page form (core 6.5) with one text input and a submit form action
+  ▣ Inbox                    3│   ▌   whose props.lane names a lane id is that lane's quick add (vocabulary 5.1). The
+  ★ Next action               │   ▌   board draws it at the lane foot; Enter sends it and keeps focus in the input.
+  # Bugs                     5│     In the Vue app
+  ▥ Board                     │       Component: frontend/src/components/kanban/KanbanQuickAdd.vue
+  ═ Gantt                     │       Interactions: Enter creates the card in that column, clears, keeps focus; busy and
+  ▦ Calendar                  │     error states.
+  ◫ Dashboard                 │       An input at the foot of a column or swimlane cell.
+                              │
+ OPEN WORK                    │   Sample data
+  ▢ TKT-12 Fix login          │     Ready
+  ▢ DOC-3 Release notes       │       Cards: 2
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

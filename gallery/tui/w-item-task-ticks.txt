@@ -1,0 +1,36 @@
+Tick a task in Markdown (missi│ Tick a task in Markdown
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: a block action on text@1 with props.tick: true. The client draws
+  ▣ Inbox                    3│   ▌   task boxes as controls; a click sends the action with values.task (the 0-based
+  ★ Next action               │   ▌   index of the task item in the Markdown) and values.done (true or false). Like
+  # Bugs                     5│   ▌   drag, the vocabulary defines the values (core 6.1).
+  ▥ Board                     │     In the Vue app
+  ═ Gantt                     │       Component: frontend/src/components/entity/EntityBody.vue (task checkboxes)
+  ▦ Calendar                  │       Interactions: Click a box to tick it; the body is saved.
+  ◫ Dashboard                 │       Task list boxes in the rendered body.
+                              │
+ OPEN WORK                    │   Sample data
+  ▢ TKT-12 Fix login          │     ☐ Keep the refresh token
+  ▢ DOC-3 Release notes       │     ☑ Reproduce
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

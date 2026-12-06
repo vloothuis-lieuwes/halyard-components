@@ -18,8 +18,8 @@ import (
 const demoSeed = 7
 
 // newHandler serves the demo at /demo, the passing fixtures together at
-// /fixtures, every story at /story/<name> and the story list at
-// /stories.json.
+// /fixtures, the gallery app at /widgets, every story at /story/<name>
+// and the story list at /stories.json.
 func newHandler(stories []Story) (http.Handler, error) {
 	mux := http.NewServeMux()
 
@@ -35,9 +35,23 @@ func newHandler(stories []Story) (http.Handler, error) {
 
 	side := sidePage(stories)
 	all := &pages{title: "Fixtures", pages: map[string]*halyard.Page{}}
+	app := &pages{title: "Rela widget gallery", home: widgetIndex, pages: map[string]*halyard.Page{}}
 	for _, s := range stories {
 		if s.page == nil {
 			continue
+		}
+		if s.Status != "" {
+			// The gallery app: every screen together, without the
+			// fixtures' side page; the shell nav lists them.
+			app.add(s.page, nil)
+			label := s.Title
+			if s.Group == groupWidgets {
+				label = "Index"
+			}
+			app.nav = append(app.nav, halyard.NavItem{Label: label, Path: s.page.Path, Group: s.Group})
+			if !strings.HasPrefix(s.Base, "/story/") {
+				continue
+			}
 		}
 		one := &pages{title: s.Title, home: s.Path, pages: map[string]*halyard.Page{}}
 		one.nav = []halyard.NavItem{{Label: shortTitle(s.Title), Path: s.Path, Group: s.Group}}
@@ -51,7 +65,7 @@ func newHandler(stories []Story) (http.Handler, error) {
 		}
 		mux.Handle(s.Base+"/", http.StripPrefix(s.Base, h))
 
-		if s.Check == "ok" {
+		if s.Check == "ok" && s.Status == "" {
 			if _, dup := all.pages[s.page.Path]; !dup {
 				all.add(s.page, side)
 				if s.page.Path != sidePath {
@@ -60,6 +74,12 @@ func newHandler(stories []Story) (http.Handler, error) {
 			}
 		}
 	}
+	ah, err := server.Handler(app, server.Options{Catalog: vocab.Catalog})
+	if err != nil {
+		return nil, err
+	}
+	mux.Handle(widgetBase+"/", http.StripPrefix(widgetBase, ah))
+
 	all.home = "/s/eng/dashboard"
 	h, err := server.Handler(all, server.Options{Catalog: vocab.Catalog})
 	if err != nil {

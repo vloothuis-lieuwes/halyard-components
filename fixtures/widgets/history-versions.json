@@ -1,0 +1,30 @@
+{
+  "name": "Version history",
+  "group": "history",
+  "status": "covered",
+  "covers": "Components: diff@1 per change in sections per version, a query form for the compare pair, a restore action.",
+  "check": "ok",
+  "outline": "# Compare\n  - From: 2\n  - To: 3\n# v3 · Ann de Vries · Dec 3, 2026\n  - ! halyard-components.diff@1: Status\n  - ! halyard-components.diff@1: Description\n# v2 · Bas Kok · Dec 2, 2026\n  - ! halyard-components.diff@1: Priority\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/history-versions",
+    "title": "Version history",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:a", "type": "halyard.input@1", "label": "From", "props": {"name": "from", "input": "choice", "value": "2", "choices": [{"value": "1", "label": "v1"}, {"value": "2", "label": "v2"}]}},
+      {"id": "in:b", "type": "halyard.input@1", "label": "To", "props": {"name": "to", "input": "choice", "value": "3", "choices": [{"value": "2", "label": "v2"}, {"value": "3", "label": "v3"}]}},
+      {"id": "v3:status", "type": "halyard-components.diff@1", "label": "Status", "props": {"hunks": [{"op": "delete", "text": "Ready"}, {"op": "insert", "text": "In progress"}]}},
+      {"id": "v3:body", "type": "halyard-components.diff@1", "label": "Description", "props": {"format": "markdown", "hunks": [{"op": "equal", "text": "Users are logged out "}, {"op": "delete", "text": "sometimes"}, {"op": "insert", "text": "when the session expires"}, {"op": "equal", "text": ".\n"}]}},
+      {"id": "v2:prio", "type": "halyard-components.diff@1", "label": "Priority", "props": {"hunks": [{"op": "delete", "text": "Medium"}, {"op": "insert", "text": "High"}]}}
+    ],
+    "markup": [
+      {"id": "form:cmp", "kind": "halyard.form@1", "label": "Compare", "start": "in:a", "end": "in:b"},
+      {"id": "s:v3", "kind": "halyard.section@1", "label": "v3 · Ann de Vries · Dec 3, 2026", "start": "v3:status", "end": "v3:body"},
+      {"id": "s:v2", "kind": "halyard.section@1", "label": "v2 · Bas Kok · Dec 2, 2026", "start": "v2:prio", "end": "v2:prio"}
+    ],
+    "actions": [
+      {"id": "cmp", "kind": "open", "label": "Compare", "scope": {"level": "markup", "target": "form:cmp"}, "to": "/w/history-versions"},
+      {"id": "restore", "kind": "submit", "label": "Restore this version", "scope": {"level": "markup", "target": {"kind": "halyard.section@1"}}, "confirm": "Restore this version?"}
+    ]
+  }
+}

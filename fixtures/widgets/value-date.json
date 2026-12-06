@@ -1,0 +1,23 @@
+{
+  "name": "Date",
+  "group": "values",
+  "status": "covered",
+  "covers": "Core: halyard.field with kind: date.",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Dates\n  - Dates\n    Start: Dec 1, 2026\n    Due: Dec 10, 2026\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-date",
+    "title": "Date",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}},
+      {"id": "d", "type": "halyard.entry@1", "label": "Dates", "props": {"fields": [{"field": "start", "label": "Start", "value": "Dec 1, 2026", "kind": "date", "raw": "2026-12-01"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}, {"field": "closed", "label": "Closed", "value": ""}]}}
+    ],
+    "markup": [
+      {"id": "s:dates", "kind": "halyard.section@1", "label": "Dates", "start": "d", "end": "d"}
+    ]
+  }
+}

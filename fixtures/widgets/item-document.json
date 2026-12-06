@@ -1,0 +1,30 @@
+{
+  "name": "Document view",
+  "group": "item",
+  "status": "covered",
+  "covers": "Components: text@1 markdown, a query form with a choice, download@1.",
+  "check": "ok",
+  "outline": "# Document\n  - Document: spec\n# Specification\n  - spec.pdf\n    Cached: Dec 3, 2026, 9:00 AM\n  - ! halyard-components.text@1: Specification\nlink ! halyard-components.download@1: Specification -> spec.pdf\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/item-document",
+    "title": "Document view",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:doc", "type": "halyard.input@1", "label": "Document", "props": {"name": "doc", "input": "choice", "value": "spec", "choices": [{"value": "spec", "label": "Specification"}, {"value": "quote", "label": "Quote"}]}},
+      {"id": "f:pdf", "type": "halyard.entry@1", "label": "spec.pdf", "props": {"fields": [{"label": "Cached", "value": "Dec 3, 2026, 9:00 AM", "kind": "instant", "raw": "2026-12-03T09:00:00Z"}]}},
+      {"id": "d", "type": "halyard-components.text@1", "label": "Specification", "props": {"text": "Login revamp. Scope: sessions and tokens.", "markdown": "# Login revamp\n\n**Scope**: sessions and tokens."}}
+    ],
+    "markup": [
+      {"id": "form:doc", "kind": "halyard.form@1", "label": "Document", "start": "in:doc", "end": "in:doc"},
+      {"id": "s:d", "kind": "halyard.section@1", "label": "Specification", "start": "f:pdf", "end": "d"}
+    ],
+    "links": [
+      {"id": "dl", "kind": "halyard-components.download@1", "from": "d", "to": "f:pdf", "props": {"path": "/files/EPC-2/spec.pdf", "name": "spec.pdf"}}
+    ],
+    "actions": [
+      {"id": "doc", "kind": "open", "label": "Show", "scope": {"level": "markup", "target": "form:doc"}, "to": "/w/item-document"},
+      {"id": "refresh", "kind": "submit", "label": "Refresh", "scope": {"level": "page"}}
+    ]
+  }
+}

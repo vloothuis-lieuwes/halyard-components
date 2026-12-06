@@ -1,0 +1,36 @@
+Accordion and disclosure (miss│ Accordion and disclosure
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: collapsed on part@1 (see Nested tree).
+  ▣ Inbox                    3│     In the Vue app
+  ★ Next action               │       Component: frontend/packages/rela-components/src/components/data/RlAccordion.vue,
+  # Bugs                     5│     frontend/packages/rela-components/src/components/common/RlDisclosure.vue,
+  ▥ Board                     │     frontend/src/components/forms/SidePanel.vue
+  ═ Gantt                     │       Interactions: Click a header to open or close it.
+  ▦ Calendar                  │       Headed panels that open and close (+ and −), such as the side panel of a form or
+  ◫ Dashboard                 │       a folded comments panel.
+                              │
+ OPEN WORK                    │   Sample data
+  ▢ TKT-12 Fix login          │     Context
+  ▢ DOC-3 Release notes       │       Panels: Customer, Contract, History
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

@@ -1,0 +1,30 @@
+{
+  "name": "Section table with totals",
+  "group": "table",
+  "status": "covered",
+  "covers": "Components: row@1 in a group@1 with manual order and an entry@1 of totals.",
+  "check": "ok",
+  "outline": "# ! halyard-components.group@1: Lines\n  - ! halyard-components.row@1: Hosting\n  - ! halyard-components.row@1: Backups\n# ! halyard-components.group@1: Totals\n  - ! halyard-components.row@1: Total\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/table-section",
+    "title": "Section table",
+    "position": "p1",
+    "lens": "halyard-components.table@1",
+    "props": {"columns": [{"field": "qty", "label": "Qty", "align": "end"}, {"field": "price", "label": "Price", "align": "end"}]},
+    "blocks": [
+      {"id": "l1", "type": "halyard-components.row@1", "label": "Hosting", "props": {"fields": [{"field": "qty", "label": "Qty", "value": "1"}, {"field": "price", "label": "Price", "value": "€ 1,500.00", "kind": "money", "raw": "1500.00", "currency": "EUR"}]}, "class": "l"},
+      {"id": "l2", "type": "halyard-components.row@1", "label": "Backups", "props": {"fields": [{"field": "qty", "label": "Qty", "value": "3"}, {"field": "price", "label": "Price", "value": "€ 360.00", "kind": "money", "raw": "360.00", "currency": "EUR"}]}, "class": "l"},
+      {"id": "tot", "type": "halyard-components.row@1", "label": "Total", "props": {"fields": [{"field": "qty", "label": "Qty", "value": ""}, {"field": "price", "label": "Price", "value": "€ 1,860.00", "kind": "money", "raw": "1860.00", "currency": "EUR"}]}, "class": "auto"}
+    ],
+    "markup": [
+      {"id": "g:lines", "kind": "halyard-components.group@1", "label": "Lines", "start": "l1", "end": "l2", "props": {"count": 2}},
+      {"id": "g:tot", "kind": "halyard-components.group@1", "label": "Totals", "start": "tot", "end": "tot"}
+    ],
+    "actions": [
+      {"id": "reorder", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"kind": "halyard-components.group@1"}, "gesture": "drop"}, "optimistic": "move", "props": {"order": "manual"}},
+      {"id": "remove", "kind": "submit", "label": "Remove", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "weight": "danger"}
+    ],
+    "classes": {"l": {"actions": ["reorder", "remove"], "drop": ["*"]}, "auto": {"actions": ["reorder", "remove"], "drop": ["*"]}}
+  }
+}

@@ -1,0 +1,36 @@
+Number                        │ Number
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│     Title                Estimate (h)  Points
+                              │ ────────────────────────────────────────────────────────────────────────────────────────
+ WORK                         │   ● TKT-12 Fix login                5       3
+  ▣ Inbox                    3│   ● TKT-14 Rate limiter          12.5       8
+  ★ Next action               │   ● TKT-15 Audit log                        1
+  # Bugs                     5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

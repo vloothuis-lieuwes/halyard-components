@@ -1,0 +1,36 @@
+Section table with totals     │ Section table
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│     Title     Qty  Price
+                              │ ────────────────────────────────────────────────────────────────────────────────────────
+ WORK                         │ ▌ Lines (2)
+  ▣ Inbox                    3│   ● Hosting     1  € 1,500.00
+  ★ Next action               │   ● Backups     3    € 360.00
+  # Bugs                     5│   Totals
+  ▥ Board                     │   ● Total          € 1,860.00
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

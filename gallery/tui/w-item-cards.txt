@@ -1,0 +1,36 @@
+Cards section                 │ Cards section
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● EPC-2 Login revamp
+                              │
+ WORK                         │   Tickets
+  ▣ Inbox                    3│     Tickets
+  ★ Next action               │       ● TKT-12 Fix login
+  # Bugs                     5│         Status:  In progress
+  ▥ Board                     │       ● TKT-9 Session store
+  ═ Gantt                     │         Status:  Done
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

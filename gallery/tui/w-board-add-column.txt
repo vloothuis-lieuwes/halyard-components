@@ -1,0 +1,36 @@
+Add column (missing)          │ Add column
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: a page form with one text input and a submit form action with
+  ▣ Inbox                    3│   ▌   props.lane set to the empty string is the board's add-column control, drawn
+  ★ Next action               │   ▌   after the last lane.
+  # Bugs                     5│     In the Vue app
+  ▥ Board                     │       Component: frontend/src/components/kanban/KanbanAddColumn.vue
+  ═ Gantt                     │       Interactions: Type a name and press Enter; it adds a value to the field.
+  ▦ Calendar                  │       'Add column' after the last column.
+  ◫ Dashboard                 │
+                              │   Sample data
+ OPEN WORK                    │     Columns
+  ▢ TKT-12 Fix login          │       Lanes: Ready, Doing, Done
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

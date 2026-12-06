@@ -1,0 +1,36 @@
+Text field                    │ Text field
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Details
+                              │   ▌ Title *: Fix login after session expiry  enter to edit
+ WORK                         │   ▌   One line.
+  ▣ Inbox                    3│     Customer code: —
+  ★ Next action               │     [ Save ]
+  # Bugs                     5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

@@ -1,0 +1,36 @@
+Comments on a text selection o│ Comments on a text selection or a picture
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Needs a core change.
+ WORK                         │   ▌   A client can send only values from inputs, drags and drops (core 6.4, 6.5); it
+  ▣ Inbox                    3│   ▌   has no way to send a text range or a point on a block. Smallest addition: a
+  ★ Next action               │   ▌   select gesture on blocks with text, whose submit carries values.quote,
+  # Bugs                     5│   ▌   values.start and values.end (code point offsets in text), and anchor markup
+  ▥ Board                     │   ▌   kinds the server can send back to draw highlights.
+  ═ Gantt                     │     In the Vue app
+  ▦ Calendar                  │       Component: frontend/src/components/entity/TextSelectionComment.vue,
+  ◫ Dashboard                 │     TextCommentPopover.vue, BlockCommentOverlay.vue
+                              │       Interactions: Select text and comment; click a highlight or badge.
+ OPEN WORK                    │       A floating 'Comment' button over selected text, highlights that open their
+  ▢ TKT-12 Fix login          │       thread, badges over images and diagrams.
+  ▢ DOC-3 Release notes       │
+                              │   Sample data
+ MORE                         │     Users are logged out when the session expires.
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

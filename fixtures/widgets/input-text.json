@@ -1,0 +1,24 @@
+{
+  "name": "Text field",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: halyard.input@1 input: text with hints (6.5.3).",
+  "check": "ok",
+  "outline": "# Details\n  - Title: Fix login after session expiry\n  - Customer code\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-text",
+    "title": "Text field",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:title", "type": "halyard.input@1", "label": "Title", "props": {"name": "title", "required": true, "value": "Fix login after session expiry", "help": "One line."}},
+      {"id": "in:code", "type": "halyard.input@1", "label": "Customer code", "props": {"name": "code", "pattern": "[A-Z]{3}[0-9]*", "maxLength": 8}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:title", "end": "in:code"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+    ]
+  }
+}

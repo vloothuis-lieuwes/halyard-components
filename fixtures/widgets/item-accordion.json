@@ -1,0 +1,23 @@
+{
+  "name": "Accordion and disclosure",
+  "group": "item",
+  "status": "missing",
+  "covers": "None: sections always show their content.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: collapsed on part@1 (see Nested tree).\n  - In the Vue app\n    Component: frontend/packages/rela-components/src/components/data/RlAccordion.vue, frontend/packages/rela-components/src/components/common/RlDisclosure.vue, frontend/src/components/forms/SidePanel.vue\n    Interactions: Click a header to open or close it.\n    > Headed panels that open and close (+ and −), such as the side panel of a form or a folded comments panel.\n# Sample data\n  - Context\n    Panels: Customer, Contract, History\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/item-accordion",
+    "title": "Accordion and disclosure",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: collapsed on part@1 (see Nested tree)."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "Headed panels that open and close (+ and −), such as the side panel of a form or a folded comments panel.", "fields": [{"label": "Component", "value": "frontend/packages/rela-components/src/components/data/RlAccordion.vue, frontend/packages/rela-components/src/components/common/RlDisclosure.vue, frontend/src/components/forms/SidePanel.vue"}, {"label": "Interactions", "value": "Click a header to open or close it."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "Context", "props": {"fields": [{"label": "Panels", "value": "Customer, Contract, History"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

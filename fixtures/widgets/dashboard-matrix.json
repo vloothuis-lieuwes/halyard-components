@@ -1,0 +1,24 @@
+{
+  "name": "Matrix card",
+  "group": "dashboard",
+  "status": "missing",
+  "covers": "Partly: row@1 in a tile gives the grid and fieldColors the shade; vocabulary 5 does not place field actions in a dashboard, so cells cannot link.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: in dashboard@1, place a field action in the tile table cell of that field (vocabulary 5, scope field: 'cell'), drawn as the cell value as in a table. The server sends one open field action per cell with the filtered path.\n  - In the Vue app\n    Component: frontend/src/components/dashboard/DashboardMatrix.vue\n    Interactions: Each non-empty cell opens the list filtered on both values.\n    > Rows by columns of counts, cells coloured by tone or shaded by count.\n# Sample data\n  - ! halyard-components.row@1: High\n  - ! halyard-components.row@1: Low\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/dashboard-matrix",
+    "title": "Matrix card",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: in dashboard@1, place a field action in the tile table cell of that field (vocabulary 5, scope field: 'cell'), drawn as the cell value as in a table. The server sends one open field action per cell with the filtered path."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "Rows by columns of counts, cells coloured by tone or shaded by count.", "fields": [{"label": "Component", "value": "frontend/src/components/dashboard/DashboardMatrix.vue"}, {"label": "Interactions", "value": "Each non-empty cell opens the list filtered on both values."}]}},
+      {"id": "high", "type": "halyard-components.row@1", "label": "High", "props": {"fields": [{"label": "Ready", "value": "3"}, {"label": "Doing", "value": "1"}]}},
+      {"id": "low", "type": "halyard-components.row@1", "label": "Low", "props": {"fields": [{"label": "Ready", "value": "6"}, {"label": "Doing", "value": "0"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "high", "end": "low"}
+    ]
+  }
+}

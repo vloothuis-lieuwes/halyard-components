@@ -1,0 +1,24 @@
+{
+  "name": "Next action suggestion",
+  "group": "feedback",
+  "status": "covered",
+  "covers": "Components: text@1 with surface@1 and block actions grouped by props.menu.",
+  "check": "ok",
+  "outline": "- ! halyard-components.text@1: Review TKT-14\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/feedback-next-action",
+    "title": "Next action",
+    "position": "p1",
+    "blocks": [
+      {"id": "na", "type": "halyard-components.text@1", "label": "Review TKT-14", "props": {"text": "TKT-14 waits for your review since yesterday."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "info"}}], "class": "auto"}
+    ],
+    "actions": [
+      {"id": "go", "kind": "open", "label": "Review now", "scope": {"level": "block", "target": "na"}, "to": "/w/item-header", "weight": "main"},
+      {"id": "s1", "kind": "submit", "label": "Snooze 1 hour", "scope": {"level": "block", "target": "na"}, "props": {"menu": "Later"}},
+      {"id": "s2", "kind": "submit", "label": "Snooze until tomorrow", "scope": {"level": "block", "target": "na"}, "props": {"menu": "Later"}},
+      {"id": "dis", "kind": "submit", "label": "Dismiss", "scope": {"level": "block", "target": "na"}, "weight": "decline"}
+    ],
+    "classes": {"auto": {"actions": ["s1", "s2", "dis"]}}
+  }
+}

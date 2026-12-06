@@ -1,0 +1,36 @@
+Related list                  │ Related list
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+                              │
+ WORK                         │   Related
+  ▣ Inbox                    3│     Subtasks
+  ★ Next action               │       ✓ TKT-13 Write test
+  # Bugs                     5│         Status: Done
+  ▥ Board                     │       ● TKT-16 Update docs
+  ═ Gantt                     │         Status: Ready
+  ▦ Calendar                  │     Mentioned by
+  ◫ Dashboard                 │       ● DOC-3 Release notes
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

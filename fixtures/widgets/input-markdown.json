@@ -1,0 +1,23 @@
+{
+  "name": "Markdown editor",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: input: longtext with format: markdown (6.5.2).",
+  "check": "ok",
+  "outline": "# Details\n  - Description: Users are **logged out** when the session expires. See [TKT-9](/w/value-relation).\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-markdown",
+    "title": "Markdown editor",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:body", "type": "halyard.input@1", "label": "Description", "props": {"name": "body", "input": "longtext", "format": "markdown", "value": "Users are **logged out** when the session expires. See [TKT-9](/w/value-relation)."}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:body", "end": "in:body"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save description", "scope": {"level": "markup", "target": "form:f"}, "weight": "main", "commit": "change"}
+    ]
+  }
+}

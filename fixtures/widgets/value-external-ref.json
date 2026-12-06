@@ -1,0 +1,23 @@
+{
+  "name": "External reference",
+  "group": "values",
+  "status": "missing",
+  "covers": "Partly: a readonly input carries the note. The link needs fieldLinks.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: fieldLinks (see URL and email link) on the field that holds the id. In forms: a core readonly input with help 'Set by the Jira sync'.\n  - In the Vue app\n    Component: frontend/src/widgets/ExternalRefWidget.vue\n    Interactions: Opens the other system in a new tab; read only with 'Set by the {system} sync' in forms.\n    > The id of a record in another system, linked when an address is known; '-' when empty.\n# Sample data\n  - TKT-12 Fix login\n    Jira: PLAT-881\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-external-ref",
+    "title": "External reference",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: fieldLinks (see URL and email link) on the field that holds the id. In forms: a core readonly input with help 'Set by the Jira sync'."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "The id of a record in another system, linked when an address is known; '-' when empty.", "fields": [{"label": "Component", "value": "frontend/src/widgets/ExternalRefWidget.vue"}, {"label": "Interactions", "value": "Opens the other system in a new tab; read only with 'Set by the {system} sync' in forms."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "TKT-12 Fix login", "props": {"fields": [{"field": "jira", "label": "Jira", "value": "PLAT-881"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

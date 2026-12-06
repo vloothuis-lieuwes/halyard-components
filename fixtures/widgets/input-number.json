@@ -1,0 +1,24 @@
+{
+  "name": "Number field",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: input: number with min, max, step (6.5.3).",
+  "check": "ok",
+  "outline": "# Details\n  - Estimate (hours): 5\n  - Amount (EUR): 3500.00\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-number",
+    "title": "Number field",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:est", "type": "halyard.input@1", "label": "Estimate (hours)", "props": {"name": "estimate", "input": "number", "value": "5", "min": "0", "max": "200", "step": "0.5"}},
+      {"id": "in:amount", "type": "halyard.input@1", "label": "Amount (EUR)", "props": {"name": "amount", "input": "number", "value": "3500.00", "step": "0.01"}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:est", "end": "in:amount"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+    ]
+  }
+}

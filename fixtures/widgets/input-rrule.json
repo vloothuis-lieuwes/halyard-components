@@ -1,0 +1,27 @@
+{
+  "name": "Recurrence builder",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: an autosave form of number, choice, multichoice and date inputs; the server writes the preview.",
+  "check": "ok",
+  "outline": "- ↻ Every week on Monday\n# Repeat\n  - Every: 1\n  - Unit: weekly\n  - On: MO\n  - Starting from: 2026-12-07\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-rrule",
+    "title": "Recurrence builder",
+    "position": "p1",
+    "blocks": [
+      {"id": "preview", "type": "halyard.entry@1", "label": "↻ Every week on Monday"},
+      {"id": "in:n", "type": "halyard.input@1", "label": "Every", "props": {"name": "interval", "input": "number", "value": "1", "min": "1"}},
+      {"id": "in:freq", "type": "halyard.input@1", "label": "Unit", "props": {"name": "freq", "input": "choice", "value": "weekly", "choices": [{"value": "daily", "label": "days"}, {"value": "weekly", "label": "weeks"}, {"value": "monthly", "label": "months"}]}},
+      {"id": "in:days", "type": "halyard.input@1", "label": "On", "props": {"name": "days", "input": "multichoice", "values": ["MO"], "choices": [{"value": "MO", "label": "Mon"}, {"value": "TU", "label": "Tue"}, {"value": "WE", "label": "Wed"}, {"value": "TH", "label": "Thu"}, {"value": "FR", "label": "Fri"}]}},
+      {"id": "in:start", "type": "halyard.input@1", "label": "Starting from", "props": {"name": "start", "input": "date", "value": "2026-12-07"}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Repeat", "start": "in:n", "end": "in:start"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main", "commit": "change"}
+    ]
+  }
+}

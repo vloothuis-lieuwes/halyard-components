@@ -1,0 +1,29 @@
+{
+  "name": "Status with moves",
+  "group": "values",
+  "status": "covered",
+  "covers": "Components: fieldColors on header@1, field actions grouped by props.menu (vocabulary 15).",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: About\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-status",
+    "title": "Status with moves",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fieldColors": [{"field": "status", "color": "blue"}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}]}, "class": "h"},
+      {"id": "about", "type": "halyard-components.text@1", "label": "About", "props": {"text": "Moves depend on the current state."}, "class": "auto"}
+    ],
+    "markup": [
+      {"id": "s:about", "kind": "halyard.section@1", "label": "About", "start": "about", "end": "about"}
+    ],
+    "actions": [
+      {"id": "mv:review", "kind": "submit", "label": "Send to review", "scope": {"level": "field", "target": "header", "field": "status"}, "touches": ["status"], "props": {"menu": "Move"}},
+      {"id": "mv:block", "kind": "submit", "label": "Block", "scope": {"level": "field", "target": "header", "field": "status"}, "touches": ["status"], "props": {"menu": "Move"}},
+      {"id": "mv:done", "kind": "submit", "label": "Done", "scope": {"level": "field", "target": "header", "field": "status"}, "touches": ["status"], "props": {"menu": "Move"}}
+    ],
+    "classes": {"auto": {"edit": ["status"]}, "h": {"edit": ["status"]}}
+  }
+}

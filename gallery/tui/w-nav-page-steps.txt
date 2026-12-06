@@ -1,0 +1,36 @@
+Step bar (missing)            │ Step bar
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: steps@1 (see Session stepper); a step with an open action is a link.
+  ▣ Inbox                    3│     In the Vue app
+  ★ Next action               │       Component: frontend/src/components/pages/PageSteps.vue, PageWalk.vue
+  # Bugs                     5│       Interactions: Step links; back; next.
+  ▥ Board                     │       A numbered step bar with Back and Next and a prompt; walk mode steps through
+  ═ Gantt                     │       rows 'n of N'.
+  ▦ Calendar                  │
+  ◫ Dashboard                 │   Sample data
+                              │     Onboarding
+ OPEN WORK                    │       1: Account (done)
+  ▢ TKT-12 Fix login          │       2: Team (current)
+  ▢ DOC-3 Release notes       │       3: Invite
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

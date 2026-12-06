@@ -1,0 +1,36 @@
+Truncated column and view text│ Truncated column
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ Showing open work of the platform team.
+                              │ Ready (14)
+ WORK                         │ ────────────────────────────────────────────────────────────────────────────────────────
+  ▣ Inbox                    3│ ● TKT-12
+  ★ Next action               │  Fix login
+  # Bugs                     5│
+  ▥ Board                     │ ● TKT-14
+  ═ Gantt                     │  Rate limiter
+  ▦ Calendar                  │
+  ◫ Dashboard                 │   +12 more
+                              │ Cards over 90 days old are hidden.
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

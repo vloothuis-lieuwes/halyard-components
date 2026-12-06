@@ -1,7 +1,8 @@
 # Gallery
 
 The gallery shows every halyard-components story in every client: web,
-macOS, iOS and the terminal. A story is a fixture page from `fixtures/` or a
+macOS, iOS and the terminal. A story is a fixture page from `fixtures/`, a
+screen of the gallery app in `fixtures/widgets/`, or a
 page of the demo ticket tracker. The published gallery of `main` is at
 https://vloothuis-lieuwes.github.io/halyard-components/.
 
@@ -22,6 +23,7 @@ It listens on http://127.0.0.1:7747 and serves:
 | ----------- | ----------------------------------------------------- |
 | `/demo`     | The demo ticket tracker, the example app.             |
 | `/fixtures` | Every fixture that passes its lens check, with a menu. |
+| `/widgets`  | The gallery app: a screen for every kind of widget of the Vue app of rela, with an index at `/w`. |
 | `/story/<name>` | One story, as the shots use it.                   |
 
 Point any client at a base:
@@ -115,3 +117,19 @@ have no baseline.
 
 Add a fixture to `fixtures/` (its file name is the story name), or add a demo
 page to `demoStories` in `stories.go`. Then update the TUI screens.
+
+## The gallery app
+
+`fixtures/widgets/` holds one page per row of `INVENTORY.md`: every kind of
+block or widget of the Vue app of rela. Each file is a fixture with three
+more members: `group` (the inventory category), `status` (`covered`,
+`built`, `missing` or `needs-core`) and `covers` (the Halyard types that
+draw it). Its page path is `/w/<file name>`. The story is `w-<file name>`,
+in the group "Gallery app: <category>". The gallery builds the index
+story `w-index` from these files, and serves all of them together at
+`/widgets`.
+
+A "missing" or "needs-core" page describes the intended shape. When a
+pull request builds the widget, it replaces the page with the real types,
+sets `status` to `built`, and updates the row in `INVENTORY.md`. A test
+checks that every story has a row there and every row a story.

@@ -1,0 +1,23 @@
+{
+  "name": "Select",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: input: choice.",
+  "check": "ok",
+  "outline": "# Details\n  - Priority: high\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-choice",
+    "title": "Select",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:prio", "type": "halyard.input@1", "label": "Priority", "props": {"name": "priority", "input": "choice", "value": "high", "choices": [{"value": "low", "label": "Low"}, {"value": "medium", "label": "Medium"}, {"value": "high", "label": "High"}]}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:prio", "end": "in:prio"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+    ]
+  }
+}

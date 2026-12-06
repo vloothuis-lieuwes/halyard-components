@@ -1,0 +1,28 @@
+{
+  "name": "Page header and back bar",
+  "group": "navigation",
+  "status": "covered",
+  "covers": "Core: page title and navigation (10.1); page actions with key.",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: About\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/nav-page-header",
+    "title": "Page header",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"label": "Position", "value": "3 of 12"}]}},
+      {"id": "t", "type": "halyard-components.text@1", "label": "About", "props": {"text": "Steps through the list it was opened from."}}
+    ],
+    "markup": [
+      {"id": "s:a", "kind": "halyard.section@1", "label": "About", "start": "t", "end": "t"}
+    ],
+    "actions": [
+      {"id": "prev", "kind": "open", "label": "Previous", "scope": {"level": "page"}, "to": "/w/item-header", "key": "p"},
+      {"id": "next", "kind": "open", "label": "Next", "scope": {"level": "page"}, "to": "/w/item-fields", "key": "n"},
+      {"id": "list", "kind": "open", "label": "Back to list", "scope": {"level": "page"}, "to": "/w/table-grouped", "intent": "replace"}
+    ]
+  }
+}

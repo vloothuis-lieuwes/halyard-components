@@ -1,0 +1,36 @@
+Rows editor (missing)         │ Rows editor
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: a field action of kind submit with props.edit, a struct {input,
+  ▣ Inbox                    3│   ▌   choices, min, max, step} (input types of core 6.5). The table draws that cell as
+  ★ Next action               │   ▌   an inline input; a keep (core 6.5.4 rules) sends the action with values.value,
+  # Bugs                     5│   ▌   and optimistic: set applies it. Like drag, the vocabulary defines how the
+  ▥ Board                     │   ▌   gesture maps to values (core 6.1).
+  ═ Gantt                     │     In the Vue app
+  ▦ Calendar                  │       Component: frontend/src/widgets/RowsWidget.vue,
+  ◫ Dashboard                 │     frontend/src/components/entity/EditableRowCells.vue
+                              │       Interactions: Edit cells in place; move, remove, add.
+ OPEN WORK                    │       A table with an input per cell, ↑ ↓ ✕ per row, '+ Add row', '{n} of {max} rows'.
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │   Sample data
+                              │     ● Hosting
+ MORE                         │       Qty: 1 · Price: € 1,500.00
+  ⌕ Search                    │     ● Backups
+  ⚙ Settings                  │       Qty: 3 · Price: € 120.00
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

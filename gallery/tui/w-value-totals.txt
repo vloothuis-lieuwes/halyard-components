@@ -1,0 +1,36 @@
+Totals                        │ Totals
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● INV-204 Invoice INV-204
+                              │
+ WORK                         │   Lines
+  ▣ Inbox                    3│     ● Hosting
+  ★ Next action               │       Price: € 1,500.00
+  # Bugs                     5│     ● Backups
+  ▥ Board                     │       Price: € 360.00
+  ═ Gantt                     │     Totals
+  ▦ Calendar                  │       Subtotal: € 1,860.00
+  ◫ Dashboard                 │       VAT 21%: € 390.60
+                              │       Total: € 2,250.60
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

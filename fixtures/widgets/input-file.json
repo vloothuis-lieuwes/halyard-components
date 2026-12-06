@@ -1,0 +1,23 @@
+{
+  "name": "File upload",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: input: file with upload@1 (6.5.2, 11.1).",
+  "check": "ok",
+  "outline": "# Details\n  - Attachment\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-file",
+    "title": "File upload",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:file", "type": "halyard.input@1", "label": "Attachment", "props": {"name": "file", "input": "file", "help": "PDF or image, up to 10 MB."}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:file", "end": "in:file"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Upload", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+    ]
+  }
+}

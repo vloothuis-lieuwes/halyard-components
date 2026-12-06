@@ -1,0 +1,36 @@
+Recurrence builder            │ Recurrence builder
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ↻ Every week on Monday
+                              │
+ WORK                         │   Repeat
+  ▣ Inbox                    3│     Every: 1
+  ★ Next action               │     Unit: weeks
+  # Bugs                     5│     On: Mon
+  ▥ Board                     │     Starting from: 2026-12-07
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

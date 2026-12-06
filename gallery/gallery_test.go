@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -152,5 +153,36 @@ func TestBaselineGuards(t *testing.T) {
 		if shotKey.MatchString(key) {
 			t.Errorf("key %q accepted", key)
 		}
+	}
+}
+
+// Every gallery app story has a row in INVENTORY.md, and every row there
+// has a story.
+func TestInventoryListsEveryWidgetStory(t *testing.T) {
+	b, err := os.ReadFile("INVENTORY.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := map[string]bool{}
+	for _, m := range regexp.MustCompile("(?m)^\\| .* \\| `(w-[a-z0-9-]+)` \\|$").FindAllStringSubmatch(string(b), -1) {
+		rows[m[1]] = true
+	}
+	stories := map[string]bool{}
+	for _, s := range testStories(t) {
+		if s.Status == "" || s.Name == "w-index" {
+			continue
+		}
+		stories[s.Name] = true
+		if !rows[s.Name] {
+			t.Errorf("%s: no row in INVENTORY.md", s.Name)
+		}
+	}
+	for n := range rows {
+		if !stories[n] {
+			t.Errorf("INVENTORY.md: row %s has no fixture", n)
+		}
+	}
+	if len(stories) == 0 {
+		t.Error("no gallery app stories")
 	}
 }

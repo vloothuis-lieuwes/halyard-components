@@ -13,7 +13,7 @@ import "../src/theme";
 const q = new URLSearchParams(location.search);
 const base = q.get("base") ?? "/fixtures";
 // Only the gallery's own bases; the app checks the page path itself.
-if (!/^\/(demo|fixtures|story\/[a-z0-9-]+)$/.test(base)) throw new Error(`gallery: bad base ${base}`);
+if (!/^\/(demo|fixtures|widgets|story\/[a-z0-9-]+)$/.test(base)) throw new Error(`gallery: bad base ${base}`);
 // Hash routing opens the page named by the URL fragment.
 const path = q.get("path");
 if (path && !location.hash) history.replaceState(null, "", `#${encodeURI(path)}`);

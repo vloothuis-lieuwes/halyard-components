@@ -1,0 +1,26 @@
+{
+  "name": "Event preview",
+  "group": "calendar",
+  "status": "covered",
+  "covers": "Components: the inspector@1 region (vocabulary 17), or intent: task.",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Release 4.2\n# About\n  - ! halyard-components.text@1: About\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/calendar-preview",
+    "title": "Event preview",
+    "position": "p1",
+    "subject": "REL-4",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Release 4.2", "props": {"key": "REL-4", "fields": [{"field": "date", "label": "Date", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}},
+      {"id": "t", "type": "halyard-components.text@1", "label": "About", "props": {"text": "Freeze starts two days before."}}
+    ],
+    "markup": [
+      {"id": "s:a", "kind": "halyard.section@1", "label": "About", "start": "t", "end": "t"}
+    ],
+    "actions": [
+      {"id": "full", "kind": "open", "label": "Open in full", "scope": {"level": "page"}, "to": "/w/item-header"}
+    ]
+  }
+}

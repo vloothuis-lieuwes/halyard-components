@@ -25,6 +25,9 @@ type Story struct {
 	// Check is the fixture's expected lens check result, "ok" when the
 	// lens applies.
 	Check string `json:"check"`
+	// Status is set on gallery app stories: "covered", "built",
+	// "missing" or "needs-core" (INVENTORY.md).
+	Status string `json:"status,omitempty"`
 
 	page *halyard.Page
 }
@@ -36,7 +39,13 @@ const (
 	groupShape   = "Shape check fails: outline"
 )
 
-var groupOrder = []string{groupApp, groupFixture, groupShape}
+var groupOrder = func() []string {
+	g := []string{groupApp, groupWidgets}
+	for _, c := range widgetCategories {
+		g = append(g, widgetGroup(c.id))
+	}
+	return append(g, groupFixture, groupShape)
+}()
 
 var storyName = regexp.MustCompile(`^[a-z0-9-]+$`)
 
@@ -57,6 +66,10 @@ type fixtureFile struct {
 	Name  string       `json:"name"`
 	Check string       `json:"check"`
 	Page  halyard.Page `json:"page"`
+	// Gallery app fixtures only.
+	Group  string `json:"group"`
+	Status string `json:"status"`
+	Covers string `json:"covers"`
 }
 
 // loadStories reads the top-level fixtures in dir and adds the demo pages.
@@ -97,13 +110,18 @@ func loadStories(dir string) ([]Story, error) {
 		out = append(out, Story{Name: name, Title: fx.Name, Group: group, Base: "/story/" + name,
 			Path: p.Path, Check: fx.Check, page: &p})
 	}
+	widgets, err := loadWidgets(dir)
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, widgets...)
 	sort.SliceStable(out, func(i, j int) bool {
 		gi, gj := groupIndex(out[i].Group), groupIndex(out[j].Group)
 		if gi != gj {
 			return gi < gj
 		}
-		if out[i].Group == groupApp {
-			return false // keep the demo order
+		if out[i].Group == groupApp || out[i].Status != "" {
+			return false // keep the demo and inventory order
 		}
 		return out[i].Name < out[j].Name
 	})

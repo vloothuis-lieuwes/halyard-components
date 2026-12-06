@@ -1,0 +1,36 @@
+Session stepper (missing)     │ Session stepper
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: a steps@1 block: steps, a list of {label, state} with state done,
+  ▣ Inbox                    3│   ▌   current, next or todo, drawn as a step bar; the outline lists the steps with
+  ★ Next action               │   ▌   their state in fields.
+  # Bugs                     5│     In the Vue app
+  ▥ Board                     │       Component: frontend/packages/rela-
+  ═ Gantt                     │     components/src/components/channel/RlChannelSession.vue
+  ▦ Calendar                  │       Interactions: None.
+  ◫ Dashboard                 │       The session's states in order, the current one marked, the next ones hinted.
+                              │
+ OPEN WORK                    │   Sample data
+  ▢ TKT-12 Fix login          │     Session
+  ▢ DOC-3 Release notes       │       Proposed: done
+                              │       Discussing: current
+ MORE                         │       Decided: next
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

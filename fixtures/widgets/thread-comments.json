@@ -1,0 +1,33 @@
+{
+  "name": "Comments panel",
+  "group": "thread",
+  "status": "covered",
+  "covers": "Components: thread@1 with message@1, a composer form (vocabulary 5.1) and message actions.",
+  "check": "ok",
+  "outline": "# ! halyard-components.group@1: Dec 2, 2026\n  - ! halyard-components.message@1: Ann de Vries\n  - ! halyard-components.message@1: Bas Kok\n# ! halyard-components.group@1: Dec 3, 2026\n  - ! halyard-components.message@1: Triage bot\n# Comment\n  - Comment\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/thread-comments",
+    "title": "Comments",
+    "position": "p1",
+    "lens": "halyard-components.thread@1",
+    "blocks": [
+      {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "at": "2026-12-02T10:14:00Z", "text": "On 'Steps to reproduce': can you add the browser?", "reactions": [{"label": "+1", "count": 1}]}, "class": "auto"},
+      {"id": "c2", "type": "halyard-components.message@1", "label": "Bas Kok", "props": {"author": "Bas Kok", "at": "2026-12-02T11:02:00Z", "text": "Firefox 140 and Safari 19.", "edited": true}, "class": "auto"},
+      {"id": "c3", "type": "halyard-components.message@1", "label": "Triage bot", "props": {"author": "Triage bot", "at": "2026-12-03T08:00:00Z", "text": "Resolved by Ann de Vries.", "tone": "done"}, "class": "auto"},
+      {"id": "in:c", "type": "halyard.input@1", "label": "Comment", "props": {"name": "text", "input": "longtext", "format": "markdown"}}
+    ],
+    "markup": [
+      {"id": "d:1", "kind": "halyard-components.group@1", "label": "Dec 2, 2026", "start": "c1", "end": "c2"},
+      {"id": "d:2", "kind": "halyard-components.group@1", "label": "Dec 3, 2026", "start": "c3", "end": "c3"},
+      {"id": "form:c", "kind": "halyard.form@1", "label": "Comment", "start": "in:c", "end": "in:c"}
+    ],
+    "actions": [
+      {"id": "post", "kind": "submit", "label": "Comment", "scope": {"level": "markup", "target": "form:c"}, "weight": "main"},
+      {"id": "resolve", "kind": "submit", "label": "Resolve", "scope": {"level": "block", "target": {"type": "halyard-components.message@1"}}},
+      {"id": "edit", "kind": "submit", "label": "Edit", "scope": {"level": "block", "target": {"type": "halyard-components.message@1"}}},
+      {"id": "delete", "kind": "submit", "label": "Delete", "scope": {"level": "block", "target": {"type": "halyard-components.message@1"}}, "weight": "danger", "confirm": "Delete this comment?"}
+    ],
+    "classes": {"auto": {"actions": ["resolve", "edit", "delete"]}}
+  }
+}

@@ -1,0 +1,36 @@
+Custom app (needs core)       │ Custom app
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Needs a core change.
+ WORK                         │   ▌   Halyard pages carry data, not code, and core 15 forbids loading remote content
+  ▣ Inbox                    3│   ▌   into the client. A frame runs another origin's code inside the client. Smallest
+  ★ Next action               │   ▌   addition: a region or block type that names an https origin the shell allows,
+  # Bugs                     5│   ▌   drawn in a sandboxed frame with no access to the client's credentials; the core
+  ▥ Board                     │   ▌   must define the sandbox and the allow list.
+  ═ Gantt                     │     In the Vue app
+  ▦ Calendar                  │       Component: frontend/src/views/AppHostView.vue
+  ◫ Dashboard                 │       Interactions: Whatever the app does.
+                              │       A custom web app of the workspace in a frame inside the shell.
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │   Sample data
+  ▢ DOC-3 Release notes       │     Apps
+                              │       Planner: /apps/planner
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

@@ -1,0 +1,23 @@
+{
+  "name": "Image thumbnail",
+  "group": "values",
+  "status": "missing",
+  "covers": "None. Rows and cards have no image.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a thumb prop on row@1 and card@1: a server path (core 10.1 rules) of an image. The client loads it with the page credentials, as a Markdown image (vocabulary 12), and draws it small before the label. Presentation only.\n  - In the Vue app\n    Component: frontend/src/widgets/ImageCellWidget.vue\n    Interactions: None.\n    > A 32 by 32 thumbnail in a table cell or card, lazily loaded; the file name when it fails.\n# Sample data\n  - Floor plan\n    File: floor.png\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-thumbnail",
+    "title": "Image thumbnail",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a thumb prop on row@1 and card@1: a server path (core 10.1 rules) of an image. The client loads it with the page credentials, as a Markdown image (vocabulary 12), and draws it small before the label. Presentation only."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "A 32 by 32 thumbnail in a table cell or card, lazily loaded; the file name when it fails.", "fields": [{"label": "Component", "value": "frontend/src/widgets/ImageCellWidget.vue"}, {"label": "Interactions", "value": "None."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "Floor plan", "props": {"fields": [{"label": "File", "value": "floor.png"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

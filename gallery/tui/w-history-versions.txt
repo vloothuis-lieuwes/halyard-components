@@ -1,0 +1,36 @@
+Version history               │ Version history
+ ◂ Engineering ▸              │ / Compare  (none)
+ (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
+                              │   Compare
+ WORK                         │   ▌ From: v2  enter to edit
+  ▣ Inbox                    3│     To: v3
+  ★ Next action               │     [ Compare ]
+  # Bugs                     5│
+  ▥ Board                     │   v3 · Ann de Vries · Dec 3, 2026
+  ═ Gantt                     │     - Ready
+  ▦ Calendar                  │     + In progress
+  ◫ Dashboard                 │       Users are logged out
+                              │     - sometimes
+ OPEN WORK                    │     + when the session expires
+  ▢ TKT-12 Fix login          │       .
+  ▢ DOC-3 Release notes       │
+                              │   v2 · Bas Kok · Dec 2, 2026
+ MORE                         │     - Medium
+  ⌕ Search                    │     + High
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit

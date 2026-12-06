@@ -1,0 +1,36 @@
+Recurrence                    │ Recurrence
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● CHK-3 Weekly backup check
+                              │ ▌   Repeats: Every week on Monday
+ WORK                         │
+  ▣ Inbox                    3│   Plan
+  ★ Next action               │     Plan
+  # Bugs                     5│       Repeats: Every week on Monday
+  ▥ Board                     │       Starts: Dec 7, 2026
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

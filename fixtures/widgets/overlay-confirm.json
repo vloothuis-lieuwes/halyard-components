@@ -1,0 +1,26 @@
+{
+  "name": "Confirm dialog",
+  "group": "overlay",
+  "status": "covered",
+  "covers": "Core: action confirm (6.1.5).",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: About\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/overlay-confirm",
+    "title": "Confirm dialog",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "t", "type": "halyard-components.text@1", "label": "About", "props": {"text": "Delete asks first."}}
+    ],
+    "markup": [
+      {"id": "s:a", "kind": "halyard.section@1", "label": "About", "start": "t", "end": "t"}
+    ],
+    "actions": [
+      {"id": "del", "kind": "submit", "label": "Delete", "scope": {"level": "page"}, "weight": "danger", "confirm": "Delete TKT-12? This cannot be undone."}
+    ]
+  }
+}

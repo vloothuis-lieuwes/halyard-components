@@ -1,0 +1,36 @@
+Sankey                        │ Sankey
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Status flow
+                              │   ▌ New → Ready    ██████████████████████████████████████████████████████████ 40
+ WORK                         │   ▌ New → Won't do ████████▋                                                  6
+  ▣ Inbox                    3│   ▌ Ready → Doing  █████████████████████████████████████████████████▎         34
+  ★ Next action               │   ▌ Doing → Done   ███████████████████████████████████████████▌               30
+  # Bugs                     5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

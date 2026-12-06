@@ -1,0 +1,28 @@
+{
+  "name": "Inline option picker",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: autosave form (6.5.4) with a choice input.",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Fields\n  # Fields\n    - Priority: high\n    - Type: bug\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-inline-choice",
+    "title": "Inline option picker",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "in:prio", "type": "halyard.input@1", "label": "Priority", "props": {"name": "priority", "input": "choice", "value": "high", "choices": [{"value": "", "label": "Empty"}, {"value": "low", "label": "Low"}, {"value": "high", "label": "High"}]}},
+      {"id": "in:type", "type": "halyard.input@1", "label": "Type", "props": {"name": "type", "input": "choice", "value": "bug", "choices": [{"value": "bug", "label": "Bug"}, {"value": "feature", "label": "Feature"}]}}
+    ],
+    "markup": [
+      {"id": "s:f", "kind": "halyard.section@1", "label": "Fields", "start": "in:prio", "end": "in:type"},
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Fields", "parent": "s:f", "start": "in:prio", "end": "in:type", "v": {"priority": "a1", "type": "a1"}}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "commit": "change", "touches": ["priority", "type"]}
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+Filter bar, chips and sort    │ Filter bar
+ ◂ Engineering ▸              │ / Filter  (none)
+ (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
+                              │   Filter
+ WORK                         │   ▌ Search: login  enter to edit
+  ▣ Inbox                    3│     Status: Ready
+  ★ Next action               │     Mine: [ ]
+  # Bugs                     5│     Sort: Due
+  ▥ Board                     │     [ Filter ]
+  ═ Gantt                     │   ● TKT-12 Fix login
+  ▦ Calendar                  │     Status:  Ready  · Assignee: Bas Kok · Due: Dec 10, 2026
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit

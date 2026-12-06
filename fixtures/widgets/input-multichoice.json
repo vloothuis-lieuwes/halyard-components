@@ -1,0 +1,23 @@
+{
+  "name": "Multi-select",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: input: multichoice.",
+  "check": "ok",
+  "outline": "# Details\n  - Labels: auth, regression\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-multichoice",
+    "title": "Multi-select",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:labels", "type": "halyard.input@1", "label": "Labels", "props": {"name": "labels", "input": "multichoice", "values": ["auth", "regression"], "choices": [{"value": "auth", "label": "auth"}, {"value": "regression", "label": "regression"}, {"value": "customer", "label": "customer"}, {"value": "ui", "label": "ui"}]}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:labels", "end": "in:labels"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+    ]
+  }
+}
