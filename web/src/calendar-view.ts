@@ -4,7 +4,7 @@ import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { live } from "lit/directives/live.js";
 import { styleMap } from "lit/directives/style-map.js";
-import { addDays, anchorOf, covers, dayOf, daysBetween, parseDay, periodLabel, shiftIso, stepAnchor, timeLabel, toEvent, viewDays, type CalEvent, type Day } from "./calendar";
+import { addDays, anchorOf, covers, dayAt, daysBetween, instantAt, minutesAt, parseDay, periodLabel, shiftIso, stepAnchor, timeLabel, toEvent, viewDays, type CalEvent, type Day } from "./calendar";
 import { claimedActions, isSamePageNav } from "./claims";
 import { applyQuery, formCaption, isPeriodForm, isSourceForm, pageForms, splitForms } from "./forms";
 import { colorClass, fieldText } from "./format";
@@ -126,15 +126,17 @@ export class HycCalendar extends LitElement {
     const s = x && blockProps(x.block).span;
     if (!x || !a || !s) return;
     const dd = daysBetween(g.grab, d);
-    let ms = 0;
-    if (minutes !== undefined && Number.isFinite(minutes) && !x.ev.allDay) {
-      const startLocal = new Date(x.ev.start);
-      const was = startLocal.getHours() * 60 + startLocal.getMinutes();
-      const target = Math.round((minutes - g.offsetMin) / 15) * 15;
-      ms = (target - was) * 60_000;
+    if (x.ev.allDay) {
+      if (dd === 0) return;
+      this.view.run(a, { subject: x.block.id, values: { start: shiftIso(s.start, dd), end: shiftIso(s.end, dd) } });
+      return;
     }
-    if (dd === 0 && ms === 0) return;
-    this.view.run(a, { subject: x.block.id, values: { start: shiftIso(s.start, dd, ms), end: shiftIso(s.end, dd, ms) } });
+    // A timed event keeps its wall-clock time in the app's time zone, also across a DST change.
+    let target = minutesAt(x.ev.start);
+    if (minutes !== undefined && Number.isFinite(minutes)) target = Math.round((minutes - g.offsetMin) / 15) * 15;
+    const ms = instantAt(addDays(dayAt(x.ev.start), dd), target) - (x.ev.start - (x.ev.start % 60_000));
+    if (ms === 0) return;
+    this.view.run(a, { subject: x.block.id, values: { start: shiftIso(s.start, 0, ms), end: shiftIso(s.end, 0, ms) } });
   }
 
   protected override render(): TemplateResult | typeof nothing {
@@ -142,7 +144,7 @@ export class HycCalendar extends LitElement {
     if (!view) return nothing;
     const props = decodeCalendarV1(view.page.props ?? {}).value;
     const mode = props.view || "month";
-    const today = dayOf(new Date());
+    const today = dayAt(Date.now());
     const anchor: Day = parseDay(props.anchor) ? props.anchor : today;
     const days = viewDays(mode, anchor);
     const label = periodLabel(mode, anchor);
@@ -283,7 +285,7 @@ export class HycCalendar extends LitElement {
         ${days.map(
           (d) => html`<div class="hy-cal-daycol ${d === today ? "hy-cal-today" : ""} ${this.over === `t${d}` ? "hy-drop-over" : ""}"
             style=${styleMap({ height: `${24 * HOUR}px` })} data-day=${d}
-            @dragover=${(e: DragEvent) => this.dragOver(e, `t${d}`)} @drop=${(e: DragEvent) => this.dropOn(e, d, minutesAt(e))}>
+            @dragover=${(e: DragEvent) => this.dragOver(e, `t${d}`)} @drop=${(e: DragEvent) => this.dropOn(e, d, pointerMinutes(e))}>
             ${onDay(d, false).map(
               (x) => html`<a href=${ifDefined(href(x.block))} class=${evClass(x, ["hy-cal-event--block"])} style=${styleMap(timedStyle(x, d))}
                 data-hy-block=${x.block.id} draggable=${draggable(x.block)}
@@ -324,18 +326,30 @@ export class HycCalendar extends LitElement {
   }
 }
 
-/** The top and height of a timed event in the time grid of day d. */
+/**
+ * The top and height of a timed event in the time grid of day d, by the
+ * wall clock of the app's time zone, cut at the day's edges. On a DST day
+ * the grid still has 24 hours: an hour the zone repeats shares its row, and
+ * an hour it skips stays empty.
+ */
+export function timedPlace(ev: CalEvent, d: Day): { top: number; height: number } {
+  const dayStart = instantAt(d, 0);
+  const dayEnd = instantAt(addDays(d, 1), 0);
+  const a = Math.max(ev.start, dayStart);
+  const b = Math.min(ev.end, dayEnd);
+  const from = a === dayStart ? 0 : minutesAt(a);
+  let to = b === dayEnd ? 1440 : minutesAt(b);
+  if (to < from) to = Math.min(1440, from + (b - a) / 60_000);
+  return { top: (from / 60) * HOUR, height: Math.max(18, ((to - from) / 60) * HOUR) };
+}
+
 function timedStyle(x: Item, d: Day): Record<string, string> {
-  const dayStart = parseDay(d)!.getTime();
-  const a = Math.max(x.ev.start, dayStart);
-  const b = Math.min(x.ev.end, dayStart + 86_400_000);
-  const top = ((a - dayStart) / 3_600_000) * HOUR;
-  const h = Math.max(18, ((b - a) / 3_600_000) * HOUR);
-  return { top: `${top}px`, height: `${h}px` };
+  const p = timedPlace(x.ev, d);
+  return { top: `${p.top}px`, height: `${p.height}px` };
 }
 
 /** Minutes past midnight at the pointer in a day column. */
-function minutesAt(e: DragEvent): number {
+function pointerMinutes(e: DragEvent): number {
   const el = e.currentTarget as HTMLElement;
   return ((e.clientY - el.getBoundingClientRect().top) / HOUR) * 60;
 }

@@ -384,10 +384,13 @@ client shows the first people and a count of the rest.
 
 A calendar draws its `bar@1` blocks as events. A span of two dates is an
 all-day event across its days, both ends included. A span of two
-date-times is a timed event, drawn in the user's time zone; when it
-crosses midnight it covers each day it touches. Bars use the same tones
-and fields as on a timeline. In month view a timed event is a line with
-its start time.
+date-times is a timed event; when it crosses midnight it covers each day
+it touches. The client takes days, hours and today in the time zone it
+formats instants in (core 10: the shell's `timeZone`, else the starting
+zone, else the device's). A timed event dragged to another day keeps its
+time on that zone's clock, also across a DST change. Bars use the same
+tones and fields as on a timeline. In month view a timed event is a line
+with its start time.
 
 The page query holds `view` (`month`, `week` or `day`) and `anchor` (an
 ISO date inside the period). The server reads them, builds the page for
