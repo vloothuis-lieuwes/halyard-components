@@ -38,7 +38,14 @@ describe("fixtures", () => {
     const { app } = await mount(structuredClone(f.page));
     const page = app.querySelector(".hy-page")!;
     const text = (page.textContent ?? "").replace(/\s+/g, " ");
-    for (const t of outlineContent(f.outline).titles) expect(text, t).toContain(t);
+    // An input's outline title is its label and value (core 13); the value is in the control, not the text.
+    const inputs = new Map<string, string>();
+    for (const b of f.page.blocks) {
+      if (b.type !== "halyard.input@1") continue;
+      const value = (b.props as { value?: unknown } | undefined)?.value;
+      inputs.set(value === undefined || value === "" ? b.label! : `${b.label}: ${String(value)}`, b.label!);
+    }
+    for (const t of outlineContent(f.outline).titles) expect(text, t).toContain(inputs.get(t) ?? t);
     const lens = f.page.lens ? LENS_CLASS[f.page.lens] : undefined;
     if (lens && f.check === "ok") expect(page.querySelector(lens), lens).not.toBeNull();
     // A lens that cannot draw the page's shape falls back to the list.

@@ -152,6 +152,14 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
     #expect(item.formActions("form:period").map(\.id) == ["period"])
 }
 
+@MainActor @Test func anAutosaveFormInASectionHasNoButton() async throws {
+    let (item, _) = try await lensItem("item-form.json", Components.ItemV1.self)
+    #expect(item.autosaveAction("form:task")?.id == "save:task")
+    #expect(item.buttonActions("form:task").isEmpty)
+    #expect(item.autosaveAction("form:note") == nil)
+    #expect(item.buttonActions("form:note").map(\.id) == ["note:add"])
+}
+
 @MainActor @Test func onlyAManualOrderDropSendsBefore() async throws {
     let (wall, wallClient) = try await lensItem("board-wall.json", Components.BoardV1.self)
     let card = try #require(wall.page.blocks.first)

@@ -10,7 +10,7 @@ import { segments } from "./tabs";
 import { tabBar, tabbedBody } from "./tabs-view";
 import { actionBar, decorBox, fieldControls, lensFrame, linkList, markupHead } from "./ui";
 import { PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
-import { blockProps, CHECK_OK, checkLens, decodeItemV1, markupProps, T } from "./vocab";
+import { blockProps, CHECK_OK, checkLens, decodeItemV1, isPageForm, markupProps, T } from "./vocab";
 import { fieldText } from "./format";
 import { t } from "./i18n";
 
@@ -19,6 +19,9 @@ function itemNodes(r: Renderers, view: ViewContext, nodes: TreeNode[], depth: nu
   return segments(nodes).map((seg) => {
     if (seg.kind === "tabs") return tabBar(view, seg.tabs, (n) => html`${itemNodes(r, view, n.children, depth + 1)}`);
     const n = seg.node;
+    // Form markup is drawn by the core client, so a form inside a section
+    // gets the core's inputs, buttons and autosave (core 6.5, 6.5.4).
+    if (isPageForm(n)) return view.tree([n]);
     if (n.markup) {
       const m = n.markup;
       return decorBox(

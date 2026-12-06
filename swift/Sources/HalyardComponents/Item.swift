@@ -106,6 +106,15 @@ struct ItemNodes: View {
                             }
                         }
                     }
+                } else if isKind(m, "halyard.form@1") {
+                    // A form as the core client draws one: its header without
+                    // form actions, its blocks (core inputs, with autosave),
+                    // then its buttons (spec 6.5, 6.5.4).
+                    VStack(alignment: .leading, spacing: 8) {
+                        item.header(for: m)
+                        ItemNodes(item: item, nodes: n.children, depth: depth + 1)
+                        FormButtons(item: item, form: m.id)
+                    }
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {

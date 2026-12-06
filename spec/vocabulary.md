@@ -61,7 +61,9 @@ headings, so `section@1` does not stand in for them.
 form, not part of the lens shape. The lens draws some page forms its own
 way (section 5.1). It draws every other page form as the core client
 draws a form, above its own content, in page order. A form deeper in the
-tree is part of the shape like any other markup.
+tree is part of the shape like any other markup. A lens that draws such a
+form where it stands draws it as the core client draws a form, with its
+inputs, its buttons and autosave (core 6.5, 6.5.4).
 
 ## 2. Props
 
