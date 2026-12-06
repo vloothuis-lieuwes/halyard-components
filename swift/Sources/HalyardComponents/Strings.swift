@@ -4,6 +4,7 @@ import HalyardUI
 /// Texts the core client also writes, such as "None", come from its table.
 enum CMsg: CaseIterable, Sendable {
     case edited, agent, finished, running, files, name, zoomIn, zoomOut, downloadFailed, otherKind
+    case sort, filter, previous, next, today, scale
 }
 
 let componentTables: [String: [CMsg: String]] = [
@@ -11,11 +12,13 @@ let componentTables: [String: [CMsg: String]] = [
         .edited: "edited", .agent: " (agent)", .finished: "Done", .running: "Running", .files: "Files", .name: "Name",
         .zoomIn: "Zoom in", .zoomOut: "Zoom out", .downloadFailed: "The download failed.",
         .otherKind: "Not available with the current selection: it holds another kind of item.",
+        .sort: "Sort", .filter: "Filter", .previous: "Previous", .next: "Next", .today: "Today", .scale: "Scale",
     ],
     "nl": [
         .edited: "bewerkt", .agent: " (agent)", .finished: "Klaar", .running: "Bezig", .files: "Bestanden", .name: "Naam",
         .zoomIn: "Inzoomen", .zoomOut: "Uitzoomen", .downloadFailed: "Downloaden mislukt.",
         .otherKind: "Niet beschikbaar met deze keuze: daarin zit een ander soort item.",
+        .sort: "Sorteren", .filter: "Filter", .previous: "Vorige", .next: "Volgende", .today: "Vandaag", .scale: "Schaal",
     ],
 ]
 
