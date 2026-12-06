@@ -204,12 +204,12 @@ struct ViewText<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             if !header.isEmpty {
-                MarkdownView(header).padding(.horizontal).padding(.vertical, 8)
+                MarkdownView(withoutComments(header)).padding(.horizontal).padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             content()
             if !footer.isEmpty {
-                MarkdownView(footer).padding(.horizontal).padding(.vertical, 8)
+                MarkdownView(withoutComments(footer)).padding(.horizontal).padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -224,6 +224,45 @@ func allBlocks(_ node: TreeNode) -> [Block] {
     node.children.flatMap { c in c.block.map { [$0] } ?? allBlocks(c) }
 }
 
+/// Markdown without its closed HTML comments outside fenced code, as the
+/// web display draws it: templates use comments as writing hints, not text.
+/// An unclosed `<!--` stays. Linear: each comment is scanned once.
+func withoutComments(_ source: String) -> String {
+    guard source.contains("<!--") else { return source }
+    var out: [Substring] = []
+    var run: [Substring] = []
+    var fenced = false
+    func flush() {
+        guard !run.isEmpty else { return }
+        out.append(contentsOf: stripComments(run.joined(separator: "\n")).split(separator: "\n", omittingEmptySubsequences: false))
+        run = []
+    }
+    for line in source.split(separator: "\n", omittingEmptySubsequences: false) {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
+            flush()
+            fenced.toggle()
+            out.append(line)
+        } else if fenced {
+            out.append(line)
+        } else {
+            run.append(line)
+        }
+    }
+    flush()
+    return out.joined(separator: "\n")
+}
+
+private func stripComments(_ text: String) -> String {
+    var out = ""
+    var rest = text[...]
+    while let open = rest.range(of: "<!--"), let close = rest[open.upperBound...].range(of: "-->") {
+        out += rest[..<open.lowerBound]
+        rest = rest[close.upperBound...]
+    }
+    return out + rest
+}
+
 /// A Markdown prop when set, else plain text.
 struct RichText: View {
     let text: String
@@ -231,7 +270,7 @@ struct RichText: View {
 
     var body: some View {
         if !markdown.isEmpty {
-            MarkdownView(markdown)
+            MarkdownView(withoutComments(markdown))
         } else if !text.isEmpty {
             Text(verbatim: text)
         }
