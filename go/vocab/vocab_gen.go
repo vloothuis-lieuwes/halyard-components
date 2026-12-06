@@ -1535,7 +1535,7 @@ const manifestJSON = `{
 			]
 		},
 		"tile@1": {
-			"doc": "A dashboard card. Fallback: section@1.",
+			"doc": "A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.",
 			"props": {
 				"tone": {
 					"type": "enum",
@@ -3666,7 +3666,7 @@ func (v TabV1) Encode() map[string]any {
 	return m
 }
 
-// TileV1 holds the props of markup tile@1. A dashboard card. Fallback: section@1.
+// TileV1 holds the props of markup tile@1. A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.
 type TileV1 struct {
 	// A colour or symbol hint.
 	Tone string `json:"tone"`

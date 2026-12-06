@@ -1532,7 +1532,7 @@ public enum Components: Vocabulary {
               ]
             },
             "tile@1": {
-              "doc": "A dashboard card. Fallback: section@1.",
+              "doc": "A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.",
               "props": {
                 "tone": {
                   "type": "enum",
@@ -2914,7 +2914,7 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// The props of markup tile@1. A dashboard card. Fallback: section@1.
+    /// The props of markup tile@1. A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.
     public struct TileV1: MarkupProps, Equatable {
         public static let typeName = "halyard-components.tile@1"
         public static var vocabulary: Manifest { Components.manifest }

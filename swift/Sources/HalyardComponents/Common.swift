@@ -175,6 +175,7 @@ struct FieldValue<P>: View {
     let field: Baseline.Field
     var chip = true
     var look = FieldLook()
+    var name = ""
     @State private var mail: FieldLink?
 
     init(item: BlockItem<P>, field: Baseline.Field, chip: Bool = true, color: String? = nil) {
@@ -184,11 +185,14 @@ struct FieldValue<P>: View {
         self.look = FieldLook(color: color)
     }
 
-    init(item: BlockItem<P>, field: Baseline.Field, chip: Bool = true, look: FieldLook) {
+    /// name is the accessible name of the value's control, such as the row
+    /// and column of a tile table cell; empty: the field label and value.
+    init(item: BlockItem<P>, field: Baseline.Field, chip: Bool = true, look: FieldLook, name: String = "") {
         self.item = item
         self.field = field
         self.chip = chip
         self.look = look
+        self.name = name
     }
 
     var body: some View {
@@ -215,7 +219,7 @@ struct FieldValue<P>: View {
                     }
                     .buttonStyle(.plain)
                     .fixedSize()
-                    .accessibilityLabel(Text(verbatim: "\(field.label): \(field.value)"))
+                    .accessibilityLabel(Text(verbatim: name.isEmpty ? "\(field.label): \(field.value)" : name))
                     .accessibilityHint(Text(verbatim: first.label))
                     if let link {
                         Button { open(link) } label: {

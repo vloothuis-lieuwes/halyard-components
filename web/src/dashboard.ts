@@ -1,4 +1,4 @@
-import { nameOf, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { nameOf, validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
 import { plainClick, type Host, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
@@ -6,8 +6,8 @@ import { claimedActions } from "./claims";
 import { splitForms } from "./forms";
 import { decorations } from "./decor";
 import { drawBlock } from "./draw";
-import { actionBar, decorBox, fieldValue, icon, lensFrame } from "./ui";
-import { firstNavigation, PageIndex, viewOf, type ViewContext } from "./view";
+import { actionBar, decorBox, fieldControls, fieldOpenLink, fieldValue, icon, lensFrame } from "./ui";
+import { firstNavigation, isNavigation, PageIndex, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, decodeDashboardV1, lookOf, decodeTileV1, T } from "./vocab";
 import { textOf } from "./format";
 import { t } from "./i18n";
@@ -46,16 +46,52 @@ function blockNav(view: ViewContext, b: Block): { action: ReturnType<typeof firs
 }
 
 /**
+ * One cell of a tile table: its field actions, as in a table (vocabulary 5,
+ * 11.3). They apply only where the row's class lists the field in `edit`.
+ * A first navigation action with a URL is a link on the value, such as a
+ * matrix count that opens the filtered list; other first actions are the
+ * value as a button. A cell without one, or whose navigation path breaks
+ * the core path rules, is its value.
+ */
+function tileCell(view: ViewContext, b: Block, value: string, look: ReturnType<typeof lookOf>, c: { field: string; label: string }): TemplateResult {
+  const actions = view.resolver.fieldActions(b.id, c.field);
+  const first = actions[0];
+  const perf = { subject: b.id, field: c.field };
+  const name = `${nameOf(b)}, ${c.label}: ${value || "—"}`;
+  const to = first && isNavigation(first) ? view.resolver.fill(first, b.id) : null;
+  // A navigation whose path breaks the core path rules (10.1) is not offered.
+  if (!first || (isNavigation(first) && !(to && validPath(to)))) return fieldValue(value, look);
+  const url = to ? view.href(to) : null;
+  const follow = (e: MouseEvent): void => {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    view.run(first, perf);
+  };
+  const rest = actionBar(view, actions.slice(1), perf, true, c.label);
+  if (url) {
+    return html`<a class="hy-tile-cell-link" href=${url} title=${first.label} aria-label=${name} data-action=${first.id} @click=${follow}
+      >${fieldValue(value || "—", value ? look : undefined, true)}</a>${fieldOpenLink(look, value)}${rest}`;
+  }
+  if (isNavigation(first)) {
+    return html`<button type="button" class="hy-tile-cell-link" title=${first.label} aria-label=${name} data-action=${first.id} @click=${follow}
+      >${fieldValue(value || "—", value ? look : undefined, true)}</button>${fieldOpenLink(look, value)}${rest}`;
+  }
+  return fieldControls(view, value, look, actions, perf, c.label);
+}
+
+/**
  * The blocks of one tile. Rows only are a compact table, as the SPA's table
  * cards: the title column links to the row's navigation action (a button
- * when there is no URL), then one column per field. Other blocks draw with their own views.
+ * when there is no URL), then one column per field with its field actions
+ * (vocabulary 11.3). Other blocks draw with their own views.
  */
 function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
   const rows = blocks.length > 0 && blocks.every((b) => b.type === T.row);
   if (!rows) return html`${blocks.map((b) => drawBlock(view, b))}`;
   const seen = new Map<string, string>();
   for (const b of blocks) for (const f of blockProps(b).fields) if (f.field && !seen.has(f.field) && f.value !== nameOf(b)) seen.set(f.field, f.label || f.field);
-  const columns = [...seen].map(([field, label]) => ({ field, label }));
+  // At most 50 columns (vocabulary 13).
+  const columns = [...seen].slice(0, 50).map(([field, label]) => ({ field, label }));
   return html`<table class="hy-tile-table">
     <thead>
       <tr>
@@ -78,7 +114,7 @@ function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
             : action
               ? html`<button type="button" class="hy-tile-link" @click=${follow}>${nameOf(b)}</button>`
               : html`<span>${nameOf(b)}</span>`}</th>
-          ${columns.map((c) => html`<td>${fieldValue(textOf(p.fields.find((f) => f.field === c.field)), lookOf(p, c.field))}</td>`)}
+          ${columns.map((c) => html`<td data-field=${c.field}>${tileCell(view, b, textOf(p.fields.find((f) => f.field === c.field)), lookOf(p, c.field), c)}</td>`)}
         </tr>`;
       })}
     </tbody>

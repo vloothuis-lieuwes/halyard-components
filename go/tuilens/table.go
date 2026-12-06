@@ -20,14 +20,13 @@ import (
 // Enter runs the cell's field action.
 type table struct {
 	listLens
-	cols   []vocab.Column
-	widths []int // natural widths, measured per change; 0 is the title
-	// col is the column of the cell cursor, or -1 for the whole row.
-	col int
+	grid
+	cells cellCursor
 }
 
 func newTable(env tui.LensEnv) tui.LensView {
-	t := &table{col: -1}
+	t := &table{}
+	t.cells = cellCursor{col: -1, cols: func(string) []vocab.Column { return t.cols }, at: t.cellEdit}
 	t.env = env
 	t.build = t.rows
 	t.head = t.heading
@@ -35,12 +34,8 @@ func newTable(env tui.LensEnv) tui.LensView {
 }
 
 func (t *table) rows() []item {
-	t.cols, _ = vocab.PageColumns(t.page())
-	t.widths = make([]int, len(t.cols)+1)
-	t.widths[0] = 5
-	for i, c := range t.cols {
-		t.widths[i+1] = lipgloss.Width(one(c.Label))
-	}
+	cols, _ := vocab.PageColumns(t.page())
+	t.grid = newGrid(cols)
 	var items []item
 	measured := 0
 	var walk func(n *halyard.Node, depth int)
@@ -55,17 +50,10 @@ func (t *table) rows() []item {
 			// Widths come from the first rows; other rows decode when drawn.
 			if measured < 300 {
 				measured++
-				fs := rowFields(blk)
-				key, _ := rowKey(blk)
-				t.widths[0] = max(t.widths[0], min(60, lipgloss.Width(key)+1+lipgloss.Width(blk.Name())))
-				for i, col := range t.cols {
-					if v := fieldValue(fs, col.Field); v != "" {
-						t.widths[i+1] = max(t.widths[i+1], min(40, lipgloss.Width(one(v))))
-					}
-				}
+				t.measure(blk)
 			}
 			items = append(items, item{id: blk.ID, selectable: true, draw: func(w int, sel, marked bool) []string {
-				return []string{t.line(blk, rowFields(blk), w, sel, marked)}
+				return []string{t.line(blk, w, marked, t.p.Problems[blk.ID], sel, t.cells.on(blk.ID))}
 			}})
 		}
 	}
@@ -101,12 +89,40 @@ func fieldValue(fs []baseline.Field, key string) string {
 	return ""
 }
 
+// grid lays out rows as a Title column and field columns, one line per
+// row: table@1 and the tile tables of dashboard@1 (vocabulary 11.3).
+type grid struct {
+	cols   []vocab.Column
+	widths []int // natural widths, measured per change; 0 is the title
+}
+
+func newGrid(cols []vocab.Column) grid {
+	g := grid{cols: cols, widths: make([]int, len(cols)+1)}
+	g.widths[0] = 5
+	for i, c := range cols {
+		g.widths[i+1] = lipgloss.Width(one(c.Label))
+	}
+	return g
+}
+
+// measure widens the columns to fit row blk.
+func (g *grid) measure(blk *halyard.Block) {
+	fs := rowFields(blk)
+	key, _ := rowKey(blk)
+	g.widths[0] = max(g.widths[0], min(60, lipgloss.Width(key)+1+lipgloss.Width(blk.Name())))
+	for i, col := range g.cols {
+		if v := fieldValue(fs, col.Field); v != "" {
+			g.widths[i+1] = max(g.widths[i+1], min(40, lipgloss.Width(one(v))))
+		}
+	}
+}
+
 // layout fits the title and the columns into width. The title shrinks
 // first, to no less than 16 cells.
-func (t *table) layout(width int) []int {
-	ws := make([]int, len(t.widths))
+func (g *grid) layout(width int) []int {
+	ws := make([]int, len(g.widths))
 	total := 0
-	for i, w := range t.widths {
+	for i, w := range g.widths {
 		ws[i] = max(3, w)
 		total += ws[i] + 2
 	}
@@ -130,17 +146,25 @@ func (t *table) layout(width int) []int {
 	return ws
 }
 
-func (t *table) heading(width int) []string {
-	ws := t.layout(width)
+// headings returns the column headings, joined, in width.
+func (g *grid) headings(width int) string {
+	ws := g.layout(width)
 	parts := []string{fit("Title", ws[0])}
-	for i, c := range t.cols {
+	for i, c := range g.cols {
 		parts = append(parts, fit(one(c.Label), ws[i+1]))
 	}
-	return []string{"    " + stBold.Render(strings.Join(parts, "  ")), stDim.Render(strings.Repeat("─", width))}
+	return stBold.Render(strings.Join(parts, "  "))
 }
 
-func (t *table) line(b *halyard.Block, fs []baseline.Field, width int, sel, marked bool) string {
-	ws := t.layout(width)
+func (t *table) heading(width int) []string {
+	return []string{"    " + t.headings(width), stDim.Render(strings.Repeat("─", width))}
+}
+
+// line draws row b in width. cursor is the column of the cell cursor,
+// drawn between brackets, or -1.
+func (g *grid) line(b *halyard.Block, width int, marked, problem, sel bool, cursor int) string {
+	ws := g.layout(width)
+	fs := rowFields(b)
 	tone := ""
 	var lk look
 	if b.Type == vocab.TypeRowV1 {
@@ -153,21 +177,21 @@ func (t *table) line(b *halyard.Block, fs []baseline.Field, width int, sel, mark
 		title = stKey.Render(key) + " " + title
 	}
 	parts := []string{fit(title, ws[0])}
-	for i, c := range t.cols {
+	for i, c := range g.cols {
 		w := ws[i+1]
 		parts = append(parts, fit(lk.cell(fs, c.Field, w, c.Align == "end" || c.Align == "right"), w))
 	}
-	g := "  "
+	lead := "  "
 	if marked {
-		g = stMarked.Render("◆ ")
+		lead = stMarked.Render("◆ ")
 	}
-	if t.p.Problems[b.ID] {
-		g = tui.Styles.Problem.Render("⚠ ")
+	if problem {
+		lead = tui.Styles.Problem.Render("⚠ ")
 	}
-	lead := g + toneDot(tone) + " "
-	if sel && t.col >= 0 && t.col < len(t.cols) && t.cellEdit(b.ID, t.cols[t.col].Field) != nil {
+	lead += toneDot(tone) + " "
+	if sel && cursor >= 0 && cursor < len(g.cols) {
 		// The cursor cell stands between brackets in the column gaps, not reversed.
-		k := t.col + 1
+		k := cursor + 1
 		left := lead + strings.Join(parts[:k], "  ") + " ["
 		mid := parts[k]
 		right := "] " + strings.Join(parts[k+1:], "  ")
@@ -191,50 +215,12 @@ func (t *table) cellEdit(id, field string) *halyard.Action {
 	return as[0]
 }
 
-// moveCell moves the cell cursor to the next inline edit of the selected
-// row in direction d. Left from the first one leaves the cells.
-func (t *table) moveCell(d int) bool {
-	id := t.l.selected()
-	if id == "" {
-		return false
-	}
-	from := t.col
-	if from < 0 && d < 0 {
-		return false
-	}
-	for i := from + d; i >= 0 && i < len(t.cols); i += d {
-		if t.cellEdit(id, t.cols[i].Field) != nil {
-			t.setCol(i)
-			return true
-		}
-	}
-	if d < 0 && t.col >= 0 {
-		t.setCol(-1)
-		return true
-	}
-	return false
-}
-
-func (t *table) setCol(c int) {
-	t.col = c
-	t.l.cache = map[cacheKey][]string{}
-}
-
 func (t *table) Key(k string) (bool, tea.Cmd) {
-	switch k {
-	case "right":
-		if t.moveCell(1) {
-			return true, nil
-		}
-		return false, nil
-	case "left":
-		if t.moveCell(-1) {
-			return true, nil
-		}
-		return false, nil
+	if k == "right" || k == "left" {
+		return t.cells.key(&t.l, k), nil
 	}
 	ok, cmd := t.listLens.Key(k)
-	if ok && t.col >= 0 {
+	if ok && t.cells.col >= 0 {
 		// The cursor keeps its column on another row.
 		t.l.cache = map[cacheKey][]string{}
 	}
@@ -245,8 +231,8 @@ func (t *table) Key(k string) (bool, tea.Cmd) {
 // terminal gives a lens no way to send values, so it sends none and the
 // server asks for the value (vocabulary 5.2).
 func (t *table) Activate() (bool, tea.Cmd) {
-	if id := t.l.selected(); id != "" && t.col >= 0 && t.col < len(t.cols) {
-		if a := t.cellEdit(id, t.cols[t.col].Field); a != nil {
+	if id := t.l.selected(); id != "" {
+		if a := t.cells.action(id); a != nil {
 			return true, t.env.Perform(a, id)
 		}
 	}

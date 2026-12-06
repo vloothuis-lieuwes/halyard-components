@@ -83,11 +83,20 @@ struct TileView: View {
                 let actions = item.markupActions(m.id)
                 if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
             }
-            ForEach(blocks(node)) { b in
-                if b.type == "halyard-components.row@1" || b.type == "halyard.entry@1" {
-                    item.view(for: b)
-                } else {
-                    item.content(for: b)
+            let bs = blocks(node)
+            if let columns = tileColumns(bs) {
+                // A tile table (section 11.3); the rows as lines when the grid does not fit.
+                ViewThatFits(in: .horizontal) {
+                    TileTable(item: item, rows: bs, columns: columns)
+                    VStack(alignment: .leading, spacing: 6) { ForEach(bs) { b in item.view(for: b) } }
+                }
+            } else {
+                ForEach(bs) { b in
+                    if b.type == "halyard-components.row@1" || b.type == "halyard.entry@1" {
+                        item.view(for: b)
+                    } else {
+                        item.content(for: b)
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -96,6 +105,81 @@ struct TileView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(.background, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.2)))
+    }
+}
+
+/// A column of a tile table: a field key and its heading.
+struct TileColumn: Equatable {
+    let field: String
+    let label: String
+}
+
+/// The columns of a tile table (section 11.3): when every block is a
+/// row@1, one per field key in the order the keys first appear, headed by
+/// that field's label (else its key), at most 50 (section 13). A field
+/// without a key, or whose value equals the row label, is not a column.
+/// Nil when there are no blocks or one is not a row@1.
+func tileColumns(_ blocks: [Block]) -> [TileColumn]? {
+    guard !blocks.isEmpty else { return nil }
+    var out: [TileColumn] = []
+    var seen = Set<String>()
+    for b in blocks {
+        guard b.type == "halyard-components.row@1" else { return nil }
+        for f in Components.RowV1.decode(b.props)?.fields ?? [] where !f.field.isEmpty && f.value != b.name && out.count < 50 {
+            if seen.insert(f.field).inserted { out.append(TileColumn(field: f.field, label: f.label.isEmpty ? f.field : f.label)) }
+        }
+    }
+    return out
+}
+
+/// A tile table (section 11.3): a title column, then a column per field.
+/// A row's title runs its first navigation action. A cell's first field
+/// action is the value as a button, as in a table; it applies only where
+/// the row's class lists the field in `edit`, so other cells are text.
+struct TileTable: View {
+    @Environment(\.halyardStrings) private var strings
+    let item: LensItem<Components.DashboardV1>
+    let rows: [Block]
+    let columns: [TileColumn]
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
+            GridRow {
+                Text(verbatim: strings(.title))
+                ForEach(columns, id: \.field) { c in Text(verbatim: c.label) }
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            Divider()
+            ForEach(rows) { b in
+                GridRow {
+                    title(b)
+                    ForEach(columns, id: \.field) { c in cell(b, c) }
+                }
+                .font(.callout)
+            }
+        }
+    }
+
+    @ViewBuilder private func title(_ b: Block) -> some View {
+        if let a = item.primaryAction(b.id) {
+            Button { item.perform(a, subject: b.id) } label: {
+                Text(verbatim: b.name).foregroundStyle(Color.accentColor).lineLimit(1)
+            }
+            .buttonStyle(.plain)
+        } else {
+            Text(verbatim: b.name).lineLimit(1)
+        }
+    }
+
+    @ViewBuilder private func cell(_ b: Block, _ c: TileColumn) -> some View {
+        let p = Components.RowV1.decode(b.props)
+        if let row = item.blockItem(b, as: Components.RowV1.self), let p, let f = p.fields.first(where: { $0.field == c.field }) {
+            FieldValue(item: row, field: f, chip: false, look: fieldLook(colors: p.fieldColors, links: p.fieldLinks, tags: p.fieldTags, field: f.field),
+                name: "\(b.name), \(c.label): \(f.value)")
+        } else {
+            Text(verbatim: "")
+        }
     }
 }
 

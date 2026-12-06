@@ -1530,7 +1530,7 @@ export const manifest: Manifest = {
       ]
     },
     "tile@1": {
-      "doc": "A dashboard card. Fallback: section@1.",
+      "doc": "A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.",
       "props": {
         "tone": {
           "type": "enum",
@@ -2566,7 +2566,7 @@ export function encodeTabV1(v: TabV1): Record<string, unknown> {
   return encodeProps(manifest, "markup", "tab@1", v);
 }
 
-/** The props of markup tile@1. A dashboard card. Fallback: section@1. */
+/** The props of markup tile@1. A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1. */
 export interface TileV1 {
   /** A colour or symbol hint. */
   tone: "neutral" | "attention" | "active" | "waiting" | "done";

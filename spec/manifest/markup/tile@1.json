@@ -1,5 +1,5 @@
 {
-  "doc": "A dashboard card. Fallback: section@1.",
+  "doc": "A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.",
   "props": {
     "width": {
       "type": "integer",

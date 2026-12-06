@@ -3,6 +3,7 @@ package tuilens
 import (
 	"strings"
 
+	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
@@ -62,31 +63,122 @@ func (b *base) messageItem(blk *halyard.Block) item {
 	}}
 }
 
-// newDashboard draws dashboard@1 in one column, as the vocabulary says a
-// terminal does: each tile a header, then its blocks.
+// dashboard draws dashboard@1 in one column, as the vocabulary says a
+// terminal does: each tile a header, then its blocks. A tile of rows only
+// is a tile table: headings, then a line per row. Left and right move a
+// cell cursor between the cells of the selected row that have a field
+// action; Enter runs it (vocabulary 11.3).
+type dashboard struct {
+	listLens
+	// grids holds the tile table of each row in one, by row id.
+	grids map[string]*grid
+	cells cellCursor
+}
+
 func newDashboard(env tui.LensEnv) tui.LensView {
-	d := &listLens{}
+	d := &dashboard{}
 	d.env = env
-	d.build = func() []item {
-		var items []item
-		for i, c := range d.root().Children {
-			if c.Markup == nil {
-				items = append(items, d.blockItem(c.Block, ""))
-				continue
-			}
-			if i > 0 {
-				items = append(items, blank())
-			}
-			items = append(items, d.tileItem(c.Markup))
-			for _, b := range c.Children {
-				if b.Block != nil {
-					items = append(items, d.blockItem(b.Block, "  "))
-				}
+	d.cells = cellCursor{col: -1, cols: d.colsOf, at: d.cellAction}
+	d.build = d.items
+	return d
+}
+
+func (d *dashboard) items() []item {
+	d.grids = map[string]*grid{}
+	var items []item
+	for i, c := range d.root().Children {
+		if c.Markup == nil {
+			items = append(items, d.blockItem(c.Block, ""))
+			continue
+		}
+		if i > 0 {
+			items = append(items, blank())
+		}
+		items = append(items, d.tileItem(c.Markup))
+		var blocks []*halyard.Block
+		for _, b := range c.Children {
+			if b.Block != nil {
+				blocks = append(blocks, b.Block)
 			}
 		}
-		return items
+		if cols, ok := vocab.TileColumns(blocks); ok {
+			items = append(items, d.tileTable(cols, blocks)...)
+			continue
+		}
+		for _, b := range blocks {
+			items = append(items, d.blockItem(b, "  "))
+		}
 	}
-	return d
+	return items
+}
+
+// tileTable returns the heading and the row lines of a tile table,
+// indented under the tile header.
+func (d *dashboard) tileTable(cols []vocab.Column, blocks []*halyard.Block) []item {
+	g := newGrid(cols)
+	for i, b := range blocks {
+		if i < 300 {
+			g.measure(b)
+		}
+		d.grids[b.ID] = &g
+	}
+	items := []item{{draw: func(w int, _, _ bool) []string {
+		return []string{"      " + g.headings(w-2)}
+	}}}
+	for _, b := range blocks {
+		items = append(items, item{id: b.ID, selectable: true, draw: func(w int, sel, marked bool) []string {
+			// The selection marker stays in the gutter; the row is indented under the tile.
+			line := g.line(b, w-2, marked, d.p.Problems[b.ID], sel, d.cells.on(b.ID))
+			if sel {
+				return []string{tui.Styles.Marker.Render("▌ ") + line}
+			}
+			return []string{"  " + line}
+		}})
+	}
+	return items
+}
+
+// colsOf returns the columns of row id's tile table, or none.
+func (d *dashboard) colsOf(id string) []vocab.Column {
+	if g := d.grids[id]; g != nil {
+		return g.cols
+	}
+	return nil
+}
+
+// cellAction returns the first field action of row id's field, offered
+// where the row's class lists the field (vocabulary 11.3).
+func (d *dashboard) cellAction(id, field string) *halyard.Action {
+	if as := d.p.Res.FieldActions(id, field); len(as) > 0 {
+		return as[0]
+	}
+	return nil
+}
+
+func (d *dashboard) Key(k string) (bool, tea.Cmd) {
+	if k == "right" || k == "left" {
+		return d.cells.key(&d.l, k), nil
+	}
+	prev := d.grids[d.l.selected()]
+	ok, cmd := d.listLens.Key(k)
+	if ok && d.cells.col >= 0 {
+		// The cursor keeps its column within a tile table and leaves it on another tile.
+		if d.grids[d.l.selected()] != prev {
+			d.cells.col = -1
+		}
+		d.l.cache = map[cacheKey][]string{}
+	}
+	return ok, cmd
+}
+
+// Activate runs the field action of the cell under the cursor.
+func (d *dashboard) Activate() (bool, tea.Cmd) {
+	if id := d.l.selected(); id != "" {
+		if a := d.cells.action(id); a != nil {
+			return true, d.env.Perform(a, id)
+		}
+	}
+	return d.listLens.Activate()
 }
 
 func (b *base) tileItem(m *halyard.Markup) item {
