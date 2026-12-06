@@ -25,6 +25,15 @@ extension LensItem {
     func formActions(_ id: ID) -> [Action] {
         markupActions(id).filter { $0.scope.level == "markup" && ($0.kind == "submit" || $0.kind == "open") }
     }
+
+    /// The autosave action of form id (spec 6.5.4), as the core client finds it, or nil.
+    func autosaveAction(_ id: ID) -> Action? { (try? Resolver(page))?.autosaveAction(id) }
+
+    /// The form actions of form id drawn as buttons: all but its autosave action (spec 6.5.4).
+    func buttonActions(_ id: ID) -> [Action] {
+        let auto = autosaveAction(id)?.id
+        return formActions(id).filter { $0.id != auto }
+    }
 }
 
 /// The input blocks of a form node, with their decoded props, in block order.
@@ -58,12 +67,13 @@ struct PageForms<P>: View {
 }
 
 /// The actions of a form, after its last block, in action order (spec 6.5).
+/// An autosave action has no button (spec 6.5.4).
 struct FormButtons<P>: View {
     let item: LensItem<P>
     let form: ID
 
     var body: some View {
-        let actions = item.formActions(form)
+        let actions = item.buttonActions(form)
         if !actions.isEmpty {
             HStack {
                 ForEach(actions) { a in

@@ -88,6 +88,46 @@ describe("halyard-components.item@1", () => {
     expect(app.querySelector(".hy-view-text")).toBeNull();
   });
 
+  it("draws a form inside a section as the core client does: autosave inputs, no button for the autosave action", async () => {
+    const { app } = await show(fixturePage("item-form.json"));
+    expect(app.querySelector(".hy-item")).not.toBeNull();
+    expect(app.querySelector(".hy-unsupported-type")).toBeNull();
+    const form = app.querySelector<HTMLFormElement>('[data-hy-section="sec:task"] form.hy-form[data-hy-form="form:task"]')!;
+    expect(form).not.toBeNull();
+    expect(form.classList).toContain("hy-autosave-form");
+    expect(form.querySelectorAll(".hy-input.hy-autosave")).toHaveLength(2);
+    expect(form.querySelector('[data-action="save:task"]')).toBeNull();
+    expect([...form.querySelectorAll("button")].map((b) => text(b))).not.toContain("Save");
+  });
+
+  it("sends one autosave change with only that input when the user keeps it", async () => {
+    const { app, server } = await show(fixturePage("item-form.json"));
+    const status = app.querySelector<HTMLSelectElement>('[data-hy-input="in:status"]')!;
+    status.value = "done";
+    status.dispatchEvent(new Event("input", { bubbles: true }));
+    status.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle(app);
+    expect(server.submits).toHaveLength(1);
+    expect(server.submits[0]).toMatchObject({ action: "save:task", subject: "form:task", values: { status: "done" } });
+    expect(Object.keys(server.submits[0]!.values ?? {})).toEqual(["status"]);
+  });
+
+  it("draws a plain form inside a section with its button after the last input", async () => {
+    const { app, server } = await show(fixturePage("item-form.json"));
+    const form = app.querySelector<HTMLFormElement>('[data-hy-section="sec:notes"] form.hy-form[data-hy-form="form:note"]')!;
+    expect(form.classList).not.toContain("hy-autosave-form");
+    const button = [...form.querySelectorAll<HTMLButtonElement>("button")].find((b) => text(b) === "Add note")!;
+    expect(button).toBeDefined();
+    const note = form.querySelector('[data-hy-input="in:note"]')!;
+    expect(note.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const area = note as HTMLTextAreaElement;
+    area.value = "Called the vendor";
+    area.dispatchEvent(new Event("input", { bubbles: true }));
+    button.click();
+    await settle(app);
+    expect(server.submits.at(-1)).toMatchObject({ action: "note:add", subject: "form:note", values: { note: "Called the vendor" } });
+  });
+
   it("falls back to the list without a subject", async () => {
     const { app } = await show(fixturePage("item-no-subject.json"));
     expect(app.querySelector(".hy-item")).toBeNull();

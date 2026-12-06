@@ -431,7 +431,7 @@ function checkThread(root: TreeNode): ShapeCode | null {
  * first problem code. A page without a lens, or with a lens this vocabulary
  * does not define, passes. An invalid page returns the core validation code.
  */
-/** Reports whether root child n is a page form: markup of kind `halyard.form@1` (section 1). */
+/** Reports whether n is form markup (`halyard.form@1`). As a root child it is a page form (section 1). */
 export function isPageForm(n: TreeNode): boolean {
   return n.markup?.kind === BASELINE_FORM;
 }
