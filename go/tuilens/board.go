@@ -121,6 +121,12 @@ func (b *board) pos() (r, c, i int) {
 }
 
 func (b *board) Key(k string) (bool, tea.Cmd) {
+	if k == "o" {
+		if cs := b.links(b.focus); len(cs) > 0 {
+			return true, b.env.Choose("Links", cs)
+		}
+		return false, nil
+	}
 	if len(b.rows) == 0 {
 		return false, nil
 	}
@@ -348,9 +354,9 @@ func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	if c.Type == vocab.TypeCardV1 {
 		p, _, _ := vocab.DecodeCardV1(c.Props)
 		key, tone, badges, text = p.Key, p.Tone, p.Badges, p.Text
-		fields = fieldsLine(p.Fields, false, p.FieldColors...)
+		fields = fieldsLine(p.Fields, false, look{p.FieldColors, p.FieldLinks, p.FieldTags})
 	} else {
-		fields = fieldsLine(rowFields(c), false)
+		fields = fieldsLine(rowFields(c), false, look{})
 	}
 	l1 := toneDot(tone)
 	if k.marked {

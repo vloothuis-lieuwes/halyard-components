@@ -1,0 +1,15 @@
+{
+  "doc": "A link on the value of one field, such as a website, an email address or a record in another system. Presentation only.",
+  "members": {
+    "field": {
+      "type": "string",
+      "role": "core",
+      "doc": "The key of the field (halyard.field field) whose value is the link text."
+    },
+    "href": {
+      "type": "string",
+      "role": "core",
+      "doc": "An http, https or mailto URL. A client ignores any other address and draws the value as text (vocabulary 2)."
+    }
+  }
+}

@@ -141,7 +141,7 @@ struct Cell: View {
     var body: some View {
         if let f = row.cell(column.field) {
             if let b = item.blockItem(row.block, as: Components.RowV1.self) {
-                FieldValue(item: b, field: f, chip: false, color: fieldColor(row.props?.fieldColors ?? [], f.field))
+                FieldValue(item: b, field: f, chip: false, look: fieldLook(colors: row.props?.fieldColors ?? [], links: row.props?.fieldLinks ?? [], tags: row.props?.fieldTags ?? [], field: f.field))
             } else {
                 Text(verbatim: f.value)
             }

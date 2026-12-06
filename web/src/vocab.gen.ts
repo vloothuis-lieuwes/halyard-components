@@ -202,6 +202,55 @@ export const manifest: Manifest = {
         }
       }
     },
+    "fieldlink": {
+      "doc": "A link on the value of one field, such as a website, an email address or a record in another system. Presentation only.",
+      "members": {
+        "field": {
+          "type": "string",
+          "role": "core",
+          "doc": "The key of the field (halyard.field field) whose value is the link text."
+        },
+        "href": {
+          "type": "string",
+          "role": "core",
+          "doc": "An http, https or mailto URL. A client ignores any other address and draws the value as text (vocabulary 2)."
+        }
+      }
+    },
+    "fieldtag": {
+      "doc": "One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.",
+      "members": {
+        "color": {
+          "type": "enum",
+          "default": "gray",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "doc": "A named palette colour, as in fieldcolor."
+        },
+        "field": {
+          "type": "string",
+          "role": "core",
+          "doc": "The key of the field (halyard.field field) the tag belongs to."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The text of the tag."
+        }
+      }
+    },
     "hunk": {
       "doc": "One piece of a diff, computed by the server.",
       "members": {
@@ -445,6 +494,16 @@ export const manifest: Manifest = {
           "default": [],
           "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         },
+        "fieldLinks": {
+          "type": "list<fieldlink>",
+          "default": [],
+          "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+        },
+        "fieldTags": {
+          "type": "list<fieldtag>",
+          "default": [],
+          "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
+        },
         "fields": {
           "type": "list<halyard.field>",
           "default": [],
@@ -484,6 +543,12 @@ export const manifest: Manifest = {
           "props": {
             "fieldColors": {
               "from": "/props/fieldColors"
+            },
+            "fieldLinks": {
+              "from": "/props/fieldLinks"
+            },
+            "fieldTags": {
+              "from": "/props/fieldTags"
             },
             "fields": {
               "from": "/props/fields"
@@ -531,6 +596,16 @@ export const manifest: Manifest = {
           "default": [],
           "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         },
+        "fieldLinks": {
+          "type": "list<fieldlink>",
+          "default": [],
+          "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+        },
+        "fieldTags": {
+          "type": "list<fieldtag>",
+          "default": [],
+          "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
+        },
         "fields": {
           "type": "list<halyard.field>",
           "default": [],
@@ -568,6 +643,12 @@ export const manifest: Manifest = {
             },
             "fieldColors": {
               "from": "/props/fieldColors"
+            },
+            "fieldLinks": {
+              "from": "/props/fieldLinks"
+            },
+            "fieldTags": {
+              "from": "/props/fieldTags"
             },
             "fields": {
               "from": "/props/fields"
@@ -729,6 +810,16 @@ export const manifest: Manifest = {
           "default": [],
           "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
         },
+        "fieldLinks": {
+          "type": "list<fieldlink>",
+          "default": [],
+          "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+        },
+        "fieldTags": {
+          "type": "list<fieldtag>",
+          "default": [],
+          "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
+        },
         "fields": {
           "type": "list<halyard.field>",
           "default": [],
@@ -766,6 +857,12 @@ export const manifest: Manifest = {
             },
             "fieldColors": {
               "from": "/props/fieldColors"
+            },
+            "fieldLinks": {
+              "from": "/props/fieldLinks"
+            },
+            "fieldTags": {
+              "from": "/props/fieldTags"
             },
             "fields": {
               "from": "/props/fields"
@@ -1015,6 +1112,16 @@ export const manifest: Manifest = {
           "type": "list<fieldcolor>",
           "default": [],
           "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+        },
+        "fieldLinks": {
+          "type": "list<fieldlink>",
+          "default": [],
+          "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+        },
+        "fieldTags": {
+          "type": "list<fieldtag>",
+          "default": [],
+          "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
         },
         "fields": {
           "type": "list<halyard.field>",
@@ -1685,6 +1792,24 @@ export interface Fieldcolor {
   field: string;
 }
 
+/** Struct fieldlink. A link on the value of one field, such as a website, an email address or a record in another system. Presentation only. */
+export interface Fieldlink {
+  /** The key of the field (halyard.field field) whose value is the link text. */
+  field: string;
+  /** An http, https or mailto URL. A client ignores any other address and draws the value as text (vocabulary 2). */
+  href: string;
+}
+
+/** Struct fieldtag. One coloured tag in the value of a field, such as one value of a multi-select. Presentation only. */
+export interface Fieldtag {
+  /** A named palette colour, as in fieldcolor. */
+  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
+  /** The key of the field (halyard.field field) the tag belongs to. */
+  field: string;
+  /** The text of the tag. */
+  label: string;
+}
+
 /** Struct hunk. One piece of a diff, computed by the server. */
 export interface Hunk {
   /** equal: unchanged text, insert: new text, delete: removed text. */
@@ -1783,6 +1908,10 @@ export interface BarV1 {
   color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
   /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
   fieldColors: Fieldcolor[];
+  /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
+  fieldLinks: Fieldlink[];
+  /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
+  fieldTags: Fieldtag[];
   /** Labelled values. Servers repeat the dates here. */
   fields: Field[];
   /** A short identifier shown next to the label. */
@@ -1813,6 +1942,10 @@ export interface CardV1 {
   category?: Category;
   /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
   fieldColors: Fieldcolor[];
+  /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
+  fieldLinks: Fieldlink[];
+  /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
+  fieldTags: Fieldtag[];
   /** Labelled values, in display order. */
   fields: Field[];
   /** A short identifier shown next to the label, such as TKT-12. */
@@ -1899,6 +2032,10 @@ export interface HeaderV1 {
   badges: string[];
   /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
   fieldColors: Fieldcolor[];
+  /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
+  fieldLinks: Fieldlink[];
+  /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
+  fieldTags: Fieldtag[];
   /** Labelled values, in display order. */
   fields: Field[];
   /** A short identifier shown next to the label. */
@@ -2025,6 +2162,10 @@ export interface RowV1 {
   badges: string[];
   /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
   fieldColors: Fieldcolor[];
+  /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
+  fieldLinks: Fieldlink[];
+  /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
+  fieldTags: Fieldtag[];
   /** Labelled values. A table fills its cells from them. */
   fields: Field[];
   /** A short identifier shown next to the label. */

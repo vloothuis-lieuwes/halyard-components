@@ -6,7 +6,10 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
+
+	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
 // base holds what every lens keeps of its page.
@@ -177,18 +180,62 @@ func (v *listLens) Key(k string) (bool, tea.Cmd) {
 	return v.l.key(k, v.height-2), nil
 }
 
-// links returns the link choices of the Markdown props of block id, read
-// from the raw page; the labels are cleaned.
+// links returns the link choices of block id, read from the raw page:
+// its field links, then the links of its Markdown. The labels are
+// cleaned.
 func (b *base) links(id string) []tui.Choice {
 	rb := b.rawBlock(id)
 	if rb == nil {
 		return nil
 	}
-	md, _ := rb.Props["markdown"].(string)
-	if md == "" {
+	out := fieldLinkChoices(b.env, rb)
+	if md, _ := rb.Props["markdown"].(string); md != "" {
+		out = append(out, linkChoices(b.env, linksOf(md))...)
+	}
+	return out
+}
+
+// fieldLinkChoices returns a choice per field link of raw block rb whose
+// field has a value (vocabulary 2). Only http and https links open, in
+// the browser after asking; OpenURL cannot open a mailto link, so the
+// block shows its address only. Fields with tags have no link.
+func fieldLinkChoices(env tui.LensEnv, rb *halyard.Block) []tui.Choice {
+	var fs []baseline.Field
+	var links []vocab.Fieldlink
+	var tags []vocab.Fieldtag
+	props := map[string]any(rb.Props)
+	switch rb.Type {
+	case vocab.TypeRowV1:
+		p, _, _ := vocab.DecodeRowV1(props)
+		fs, links, tags = p.Fields, p.FieldLinks, p.FieldTags
+	case vocab.TypeCardV1:
+		p, _, _ := vocab.DecodeCardV1(props)
+		fs, links, tags = p.Fields, p.FieldLinks, p.FieldTags
+	case vocab.TypeHeaderV1:
+		p, _, _ := vocab.DecodeHeaderV1(props)
+		fs, links, tags = p.Fields, p.FieldLinks, p.FieldTags
+	case vocab.TypeBarV1:
+		p, _, _ := vocab.DecodeBarV1(props)
+		fs, links, tags = p.Fields, p.FieldLinks, p.FieldTags
+	default:
 		return nil
 	}
-	return linkChoices(b.env, linksOf(md))
+	var out []tui.Choice
+	for i, f := range fs {
+		if i == maxFields {
+			break
+		}
+		if f.Value == "" || len(vocab.FieldTags(tags, f.Field)) > 0 {
+			continue
+		}
+		href, kind := vocab.FieldLink(links, f.Field)
+		if kind != vocab.LinkWeb {
+			continue
+		}
+		label := one(f.Label) + ": " + one(f.Value) + "  " + one(href) + " ↗"
+		out = append(out, tui.Choice{Label: label, Run: func() tea.Cmd { return env.OpenURL(href) }})
+	}
+	return out
 }
 
 func (v *listLens) Selected() string { return v.l.selected() }

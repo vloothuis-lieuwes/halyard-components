@@ -1,19 +1,19 @@
-External reference (missing)  │ External reference
+External reference            │ External reference
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Not in Halyard yet.
- WORK                         │   ▌   Components: fieldLinks (see URL and email link) on the field that holds the id.
-  ▣ Inbox                    3│   ▌   In forms: a core readonly input with help 'Set by the Jira sync'.
-  ★ Next action               │     In the Vue app
-  # Bugs                     5│       Component: frontend/src/widgets/ExternalRefWidget.vue
-  ▥ Board                     │       Interactions: Opens the other system in a new tab; read only with 'Set by the
-  ═ Gantt                     │     {system} sync' in forms.
-  ▦ Calendar                  │       The id of a record in another system, linked when an address is known; '-' when
-  ◫ Dashboard                 │       empty.
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login
+                              │ ▌   Jira: PLAT-881 <https://jira.example/browse/PLAT-881> · Zendesk: -
+ WORK                         │
+  ▣ Inbox                    3│   Edit
+  ★ Next action               │     Title *: Fix login
+  # Bugs                     5│     Jira: PLAT-881 (read-only)
+  ▥ Board                     │       Set by the Jira sync
+  ═ Gantt                     │     [ Save ]
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
                               │
- OPEN WORK                    │   Sample data
-  ▢ TKT-12 Fix login          │     TKT-12 Fix login
-  ▢ DOC-3 Release notes       │       Jira: PLAT-881
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
                               │
  MORE                         │
   ⌕ Search                    │

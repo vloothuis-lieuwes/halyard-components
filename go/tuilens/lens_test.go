@@ -515,6 +515,60 @@ func TestMarkdownLinks(t *testing.T) {
 	}
 }
 
+func TestFieldLinksAndTags(t *testing.T) {
+	fields := []any{
+		map[string]any{"field": "site", "label": "Website", "value": "acme.example"},
+		map[string]any{"field": "email", "label": "Email", "value": "info@acme.example"},
+		map[string]any{"field": "bad", "label": "Bad", "value": "click me"},
+		map[string]any{"field": "bidi", "label": "Bidi", "value": "spoof"},
+		map[string]any{"field": "labels", "label": "Labels", "value": "auth, regression"},
+	}
+	links := []any{
+		map[string]any{"field": "site", "href": "https://acme.example"},
+		map[string]any{"field": "email", "href": "mailto:info@acme.example"},
+		map[string]any{"field": "bad", "href": "javascript:alert(1)"},
+		map[string]any{"field": "bidi", "href": "https://acme.example/\u202egnp.exe"},
+		map[string]any{"field": "labels", "href": "https://tags.example"},
+	}
+	tags := []any{
+		map[string]any{"field": "labels", "label": "auth", "color": "blue"},
+		map[string]any{"field": "labels", "label": "regression\x1b[2J", "color": "red"},
+	}
+	for _, lens := range []string{vocab.TypeItemV1, vocab.TypeBoardV1} {
+		var p *halyard.Page
+		if lens == vocab.TypeItemV1 {
+			p = page(vocab.TypeItemV1)
+			p.Subject = "h"
+			p.Blocks = []halyard.Block{{ID: "h", Type: vocab.TypeHeaderV1, Label: "Acme B.V.", Props: halyard.Props{"fields": fields, "fieldLinks": links, "fieldTags": tags}}}
+		} else {
+			p = page(vocab.TypeBoardV1)
+			p.Blocks = []halyard.Block{{ID: "h", Type: vocab.TypeCardV1, Label: "Acme B.V.", Props: halyard.Props{"fields": fields, "fieldLinks": links, "fieldTags": tags}}}
+			p.Markup = []halyard.Markup{{ID: "l", Kind: vocab.TypeLaneV1, Label: "Todo", Start: "h", End: "h", Props: halyard.Props{"axis": "column"}}}
+		}
+		h := newHarness(t, p)
+		out := h.view(200, 20)
+		if lens == vocab.TypeItemV1 {
+			if !strings.Contains(out, "<https://acme.example>") || !strings.Contains(out, "<mailto:info@acme.example>") {
+				t.Fatalf("%s: link addresses missing:\n%s", lens, out)
+			}
+		}
+		if strings.Contains(out, "javascript:") || strings.Contains(out, "tags.example") || strings.Contains(out, "\x1b[2J") || strings.Contains(out, "\u202e") {
+			t.Fatalf("%s: refused link or hostile text drawn:\n%q", lens, out)
+		}
+		if !strings.Contains(out, "auth") || strings.Contains(out, "auth, regression") {
+			t.Fatalf("%s: tags not drawn in place of the value:\n%s", lens, out)
+		}
+		h.v.Select("h")
+		if ok, _ := h.v.Key("o"); !ok || len(h.choices) != 1 {
+			t.Fatalf("%s: choices %d", lens, len(h.choices))
+		}
+		h.choices[0].Run()
+		if len(h.urls) != 1 || h.urls[0] != "https://acme.example" {
+			t.Fatalf("%s: urls %v", lens, h.urls)
+		}
+	}
+}
+
 func TestHeaderFooterText(t *testing.T) {
 	p := worst(vocab.TypeTableV1, 3)
 	p.Props["header"] = "**Top** note"

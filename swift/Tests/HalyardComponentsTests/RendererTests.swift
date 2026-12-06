@@ -182,3 +182,38 @@ import Testing
         #expect(took < .seconds(1))
     }
 }
+
+@Test func fieldLinksAllowOnlyWebAndMail() {
+    #expect(fieldLink("https://acme.example")?.mail == false)
+    #expect(fieldLink("HTTP://acme.example/a?b#c")?.mail == false)
+    #expect(fieldLink("mailto:info@acme.example")?.mail == true)
+    for bad in [
+        "", "mailto:", "javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,<script>", "vbscript:x",
+        "file:///etc/passwd", "//evil.example", "/w/value-url", "acme.example", "https:acme.example", "https://",
+        "https:///path", " https://acme.example", "https://acme.example/a b", "https://acme.example/\u{202E}gnp.exe",
+        "https://acme.example/\u{0}", "https://acme.example/\u{2028}", "https://acme.example/\u{200B}",
+        "mailto:a@b.example\nBcc:x@y", "https://" + String(repeating: "a", count: 2048),
+    ] {
+        #expect(fieldLink(bad) == nil, "\(bad.debugDescription)")
+    }
+}
+
+@Test func fieldLooksPickTagsThenColourAndLink() {
+    func tag(_ f: String, _ l: String, _ c: String = "red") -> Components.Fieldtag {
+        Components.Fieldtag(["field": .string(f), "label": .string(l), "color": .string(c)])
+    }
+    func link(_ f: String, _ h: String) -> Components.Fieldlink {
+        Components.Fieldlink(["field": .string(f), "href": .string(h)])
+    }
+    let colors = [Components.Fieldcolor(["field": .string("l"), "color": .string("green")])]
+    let links = [link("site", "javascript:alert(1)"), link("site", "https://acme.example"), link("l", "https://acme.example"), link("ok", "https://acme.example")]
+    let tags = [tag("l", "auth", "blue"), tag("l", ""), tag("l", "x", "chartreuse")] + (0...5).map { tag("many", "t\($0)") }
+    let l = fieldLook(colors: colors, links: links, tags: tags, field: "l")
+    #expect(l.tags.map(\.label) == ["auth", "x"])
+    #expect(l.tags.map(\.color.rawValue) == ["blue", "gray"])
+    #expect(l.link == nil && l.color == nil)
+    #expect(fieldLook(colors: colors, links: links, tags: tags, field: "many").tags.isEmpty)
+    #expect(fieldLook(colors: colors, links: links, tags: tags, field: "site").link == nil)
+    #expect(fieldLook(colors: colors, links: links, tags: tags, field: "ok").link?.href == "https://acme.example")
+    #expect(fieldLook(colors: colors, links: links, tags: tags, field: "").link == nil)
+}

@@ -4,9 +4,9 @@ import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { decorClass } from "./decor";
 import { fieldText, tagOf } from "./format";
 import { icons } from "./icons";
-import { markdown } from "./markdown";
+import { confirmExternal, markdown } from "./markdown";
 import { firstNavigation, problemsAbout, type ViewContext } from "./view";
-import { blockProps, decodeDownloadV1, markupProps, T, typeClass, type FieldColorName } from "./vocab";
+import { blockProps, decodeDownloadV1, lookOf, markupProps, T, typeClass, type FieldColorName, type FieldLink, type FieldLook } from "./vocab";
 import { t } from "./i18n";
 import { msg } from "@sourcehaven/halyard/lit";
 
@@ -139,28 +139,72 @@ export function actionBar(view: ViewContext, actions: Action[], perf: Performanc
   </div>`;
 }
 
-/** A field value: plain text, or with a field colour a coloured tag. */
-export function fieldValue(value: string, color?: FieldColorName): TemplateResult {
-  return color && value
-    ? html`<span class="hy-field-value hy-tag hy-tag--${tagOf(color)}" data-color=${color}>${value}</span>`
+/**
+ * Opens a field link after the user has seen the full address and agreed
+ * (vocabulary 2, as for Markdown links in section 12): http(s) in a new
+ * tab with no opener and no referrer, mailto in the mail app.
+ */
+export function openFieldLink(link: FieldLink): void {
+  if (!confirmExternal(link.href)) return;
+  if (link.kind === "web") window.open(link.href, "_blank", "noopener,noreferrer");
+  else window.location.assign(link.href);
+}
+
+/**
+ * A field link. It has no href, so a middle click, the context menu or a
+ * drag cannot open it without the question. The title shows the address.
+ */
+function fieldLink(link: FieldLink, content: TemplateResult | string, cls = "hy-field-link"): TemplateResult {
+  const go = (e: Event): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    openFieldLink(link);
+  };
+  return html`<a role="link" tabindex="0" class=${cls} title=${link.href} data-href=${link.href} data-link-kind=${link.kind}
+    @click=${go}
+    @keydown=${(e: KeyboardEvent) => {
+      if (e.key === "Enter") go(e);
+    }}>${content}</a>`;
+}
+
+/** Normalises the old colour argument of {@link fieldValue} to a look. */
+function asLook(look?: FieldLook | FieldColorName): FieldLook {
+  return typeof look === "string" ? { color: look } : (look ?? {});
+}
+
+/**
+ * A field value: plain text; with a field colour a coloured tag; with
+ * tags one coloured pill per tag; with a link a link to it (vocabulary 2).
+ * noLink leaves the link out, for a value that is itself a control.
+ */
+export function fieldValue(value: string, look?: FieldLook | FieldColorName, noLink = false): TemplateResult {
+  const lk = asLook(look);
+  if (lk.tags?.length) {
+    return html`<span class="hy-field-value hy-field-tags">${lk.tags.map((t) => html`<span class="hy-tag hy-tag--${tagOf(t.color)}" data-color=${t.color}>${t.label}</span>`)}</span>`;
+  }
+  const text = lk.color && value
+    ? html`<span class="hy-field-value hy-tag hy-tag--${tagOf(lk.color)}" data-color=${lk.color}>${value}</span>`
     : html`<span class="hy-field-value">${value}</span>`;
+  return lk.link && value && !noLink ? fieldLink(lk.link, text) : text;
 }
 
 /**
  * A field value and its field actions. The first field action is the
  * value itself: clicking it runs the edit, with a pencil on hover
- * (vocabulary 5). Other field actions stay buttons.
+ * (vocabulary 5). A field link is then a separate open control after it.
+ * Other field actions stay buttons.
  */
-export function fieldControls(view: ViewContext, value: string, color: FieldColorName | undefined, actions: Action[], perf: Performance, label = ""): TemplateResult {
+export function fieldControls(view: ViewContext, value: string, look: FieldLook | FieldColorName | undefined, actions: Action[], perf: Performance, label = ""): TemplateResult {
+  const lk = asLook(look);
   const edit = actions[0];
   const rest = actions.filter((a) => a !== edit);
   return html`${edit
     ? html`<button type="button" class="hy-field-edit" data-action=${edit.id} title=${edit.label} aria-label=${`${edit.label}: ${value || "empty"}`}
         aria-keyshortcuts=${edit.key ?? nothing} ?disabled=${view.running(edit.id)}
         @click=${(e: Event) => (e.stopPropagation(), view.run(edit, perf))}>
-        ${fieldValue(value || "—", value ? color : undefined)}${icon("edit", 13)}
-      </button>`
-    : fieldValue(value, color)}${actionBar(view, rest, perf, true, label)}`;
+        ${fieldValue(value || "—", value ? lk : undefined, true)}${icon("edit", 13)}
+      </button>${lk.link && value && !lk.tags?.length ? fieldLink(lk.link, icon("external", 13, lk.link.href), "hy-field-link hy-field-link--open") : nothing}`
+    : fieldValue(value, lk)}${actionBar(view, rest, perf, true, label)}`;
 }
 
 /** Lists problems (core section 8) as refusals or warnings. */
@@ -259,7 +303,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
             return html`<div class="hy-field ${fp.length ? "hy-has-problem" : ""}" data-field=${f.field ?? nothing}>
               <dt>${f.label}</dt>
               <dd>
-                ${fieldControls(view, fieldText(f), f.field ? p.colors[f.field] : undefined, f.field ? view.resolver.fieldActions(block.id, f.field) : [], { subject: block.id, field: f.field }, f.label)}
+                ${fieldControls(view, fieldText(f), lookOf(p, f.field), f.field ? view.resolver.fieldActions(block.id, f.field) : [], { subject: block.id, field: f.field }, f.label)}
                 ${fp.map((x) => html`<span class="hy-field-problem" role="alert">${x.detail || x.code}</span>`)}
               </dd>
             </div>`;

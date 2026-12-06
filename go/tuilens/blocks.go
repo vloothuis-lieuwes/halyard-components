@@ -83,9 +83,65 @@ func colorOf(cs []vocab.Fieldcolor, key string) string {
 	return ""
 }
 
-// fieldsLine joins the fields that have a value; a field with a colour
-// is drawn as a coloured tag.
-func fieldsLine(fs []baseline.Field, labels bool, colors ...vocab.Fieldcolor) string {
+// look holds the presentation props of field values: colours, links and
+// tags (vocabulary 2).
+type look struct {
+	colors []vocab.Fieldcolor
+	links  []vocab.Fieldlink
+	tags   []vocab.Fieldtag
+}
+
+// value draws the value of field f: its tags, or the value text, coloured
+// when the field has a colour and followed by the address of its link.
+// The props come from the cleaned page, so the address is safe to print;
+// opening checks the raw address again (see base.links).
+func (lk look) value(f baseline.Field) string {
+	if ts := vocab.FieldTags(lk.tags, f.Field); len(ts) > 0 {
+		parts := make([]string, len(ts))
+		for i, t := range ts {
+			parts[i] = tag(one(t.Label), t.Color)
+		}
+		return strings.Join(parts, " ")
+	}
+	v := one(f.Value)
+	if c := colorOf(lk.colors, f.Field); c != "" {
+		v = tag(v, c)
+	}
+	if href, kind := vocab.FieldLink(lk.links, f.Field); kind != vocab.LinkNone && f.Value != "" {
+		v += stDim.Render(" <" + one(href) + ">")
+	}
+	return v
+}
+
+// cell draws the value of field key in a table cell w wide: its tags, or
+// the value text, coloured when the field has a colour. A link adds a ↗
+// mark; its address is in the block's link list (key o).
+func (lk look) cell(fs []baseline.Field, key string, w int, end bool) string {
+	if ts := vocab.FieldTags(lk.tags, key); len(ts) > 0 {
+		parts := make([]string, len(ts))
+		for i, t := range ts {
+			parts[i] = tag(one(t.Label), t.Color)
+		}
+		return strings.Join(parts, " ")
+	}
+	raw := fieldValue(fs, key)
+	v := one(raw)
+	if _, kind := vocab.FieldLink(lk.links, key); kind != vocab.LinkNone && raw != "" {
+		v = cut(v, max(1, w-2)) + " ↗"
+	}
+	if end {
+		v = strings.Repeat(" ", max(0, w-lipgloss.Width(v))) + v
+	}
+	if col := colorOf(lk.colors, key); col != "" && v != "" {
+		short := cut(v, w-2)
+		v = tag(short, col) + strings.Repeat(" ", max(0, w-lipgloss.Width(short)-2))
+	}
+	return v
+}
+
+// fieldsLine joins the fields that have a value, each drawn with its
+// colour, tags or link.
+func fieldsLine(fs []baseline.Field, labels bool, lk look) string {
 	var parts []string
 	for i, f := range fs {
 		if i == maxFields {
@@ -94,10 +150,7 @@ func fieldsLine(fs []baseline.Field, labels bool, colors ...vocab.Fieldcolor) st
 		if f.Value == "" {
 			continue
 		}
-		v := one(f.Value)
-		if c := colorOf(colors, f.Field); c != "" {
-			v = tag(v, c)
-		}
+		v := lk.value(f)
 		if labels {
 			parts = append(parts, stDim.Render(one(f.Label)+": ")+v)
 		} else {
@@ -107,9 +160,9 @@ func fieldsLine(fs []baseline.Field, labels bool, colors ...vocab.Fieldcolor) st
 	return strings.Join(parts, stDim.Render(" · "))
 }
 
-func cardLike(label, key, tone string, badges []string, fs []baseline.Field, text string, width int, colors []vocab.Fieldcolor) string {
+func cardLike(label, key, tone string, badges []string, fs []baseline.Field, text string, width int, lk look) string {
 	lines := []string{headLine(label, key, tone, badges)}
-	if f := fieldsLine(fs, true, colors...); f != "" {
+	if f := fieldsLine(fs, true, lk); f != "" {
 		lines = append(lines, "  "+f)
 	}
 	if text != "" {
@@ -120,22 +173,22 @@ func cardLike(label, key, tone string, badges []string, fs []baseline.Field, tex
 
 func viewCard(it tui.Item[vocab.CardV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, p.FieldColors)
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldColors, p.FieldLinks, p.FieldTags})
 }
 
 func viewRow(it tui.Item[vocab.RowV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, p.FieldColors)
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldColors, p.FieldLinks, p.FieldTags})
 }
 
 func viewHeader(it tui.Item[vocab.HeaderV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, p.FieldColors)
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldColors, p.FieldLinks, p.FieldTags})
 }
 
 func viewBar(it tui.Item[vocab.BarV1]) string {
 	p := it.Props
-	s := cardLike(it.Block.Name(), p.Key, p.Tone, nil, p.Fields, p.Text, it.Width, p.FieldColors)
+	s := cardLike(it.Block.Name(), p.Key, p.Tone, nil, p.Fields, p.Text, it.Width, look{p.FieldColors, p.FieldLinks, p.FieldTags})
 	return s + "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
 }
 

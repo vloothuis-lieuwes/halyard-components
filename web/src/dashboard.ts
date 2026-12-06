@@ -8,7 +8,7 @@ import { decorations } from "./decor";
 import { drawBlock } from "./draw";
 import { actionBar, decorBox, fieldValue, icon, lensFrame } from "./ui";
 import { firstNavigation, PageIndex, viewOf, type ViewContext } from "./view";
-import { blockProps, CHECK_OK, checkLens, decodeDashboardV1, decodeTileV1, T } from "./vocab";
+import { blockProps, CHECK_OK, checkLens, decodeDashboardV1, lookOf, decodeTileV1, T } from "./vocab";
 import { textOf } from "./format";
 import { t } from "./i18n";
 
@@ -78,7 +78,7 @@ function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
             : action
               ? html`<button type="button" class="hy-tile-link" @click=${follow}>${nameOf(b)}</button>`
               : html`<span>${nameOf(b)}</span>`}</th>
-          ${columns.map((c) => html`<td>${fieldValue(textOf(p.fields.find((f) => f.field === c.field)), p.colors[c.field])}</td>`)}
+          ${columns.map((c) => html`<td>${fieldValue(textOf(p.fields.find((f) => f.field === c.field)), lookOf(p, c.field))}</td>`)}
         </tr>`;
       })}
     </tbody>

@@ -136,10 +136,10 @@ func (t *table) heading(width int) []string {
 func (t *table) line(b *halyard.Block, fs []baseline.Field, width int, sel, marked bool) string {
 	ws := t.layout(width)
 	tone := ""
-	var colors []vocab.Fieldcolor
+	var lk look
 	if b.Type == vocab.TypeRowV1 {
 		p, _, _ := vocab.DecodeRowV1(b.Props)
-		tone, colors = p.Tone, p.FieldColors
+		tone, lk = p.Tone, look{p.FieldColors, p.FieldLinks, p.FieldTags}
 	}
 	key, _ := rowKey(b)
 	title := b.Name()
@@ -149,15 +149,7 @@ func (t *table) line(b *halyard.Block, fs []baseline.Field, width int, sel, mark
 	parts := []string{fit(title, ws[0])}
 	for i, c := range t.cols {
 		w := ws[i+1]
-		v := one(fieldValue(fs, c.Field))
-		if c.Align == "end" || c.Align == "right" {
-			v = strings.Repeat(" ", max(0, w-lipgloss.Width(v))) + v
-		}
-		if col := colorOf(colors, c.Field); col != "" && v != "" {
-			short := cut(v, w-2)
-			v = tag(short, col) + strings.Repeat(" ", max(0, w-lipgloss.Width(short)-2))
-		}
-		parts = append(parts, fit(v, w))
+		parts = append(parts, fit(lk.cell(fs, c.Field, w, c.Align == "end" || c.Align == "right"), w))
 	}
 	text := strings.Join(parts, "  ")
 	g := "  "
