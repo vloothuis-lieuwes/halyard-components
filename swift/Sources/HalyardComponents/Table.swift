@@ -33,6 +33,11 @@ func tableGroups(_ root: TreeNode) -> [TableGroup] {
     return out
 }
 
+/// The fields a table sorts by: the title and its columns (vocabulary section 5.1).
+@MainActor func tableSortFields(_ item: LensItem<Components.TableV1>) -> [String] {
+    ["title"] + item.props.columns.map(\.field)
+}
+
 private func rowModel(_ b: Block) -> TableRowModel { TableRowModel(block: b, props: Components.RowV1.decode(b.props)) }
 
 /// table@1: a macOS `Table` with a column per page column; on a narrow
