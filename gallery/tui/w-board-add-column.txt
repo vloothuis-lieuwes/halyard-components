@@ -1,32 +1,32 @@
-Add column (missing)          │ Add column
+Add column                    │ Add column
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Not in Halyard yet.
- WORK                         │   ▌   Components: a page form with one text input and a submit form action with
-  ▣ Inbox                    3│   ▌   props.lane set to the empty string is the board's add-column control, drawn
-  ★ Next action               │   ▌   after the last lane.
-  # Bugs                     5│     In the Vue app
-  ▥ Board                     │       Component: frontend/src/components/kanban/KanbanAddColumn.vue
-  ═ Gantt                     │       Interactions: Type a name and press Enter; it adds a value to the field.
-  ▦ Calendar                  │       'Add column' after the last column.
-  ◫ Dashboard                 │
-                              │   Sample data
- OPEN WORK                    │     Columns
-  ▢ TKT-12 Fix login          │       Lanes: Ready, Doing, Done
-  ▢ DOC-3 Release notes       │
-                              │
+ (AD) Ann de Vries · (BK) Bas…│   Ready (2)
+                              │   ▌ ● TKT-12 Fix login
+ WORK                         │   ▌   Priority:  High
+  ▣ Inbox                    3│     ● TKT-14 Rate limiter
+  ★ Next action               │       Priority:  Medium
+  # Bugs                     5│
+  ▥ Board                     │   ◆ Doing (1)
+  ═ Gantt                     │     ◆ TKT-15 Audit log
+  ▦ Calendar                  │
+  ◫ Dashboard                 │   ✓ Done (1)
+                              │     ✓ TKT-9 Session store
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │   Add a card to Ready
+  ▢ DOC-3 Release notes       │     Add a card… *: —
+                              │     [ Add card ]
  MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
+  ⌕ Search                    │   Add a card to Doing
+  ⚙ Settings                  │     Add a card… *: —
+                              │     [ Add card ]
                               │
+                              │   Add a card to Done
+                              │     Add a card… *: —
+                              │     [ Add card ]
                               │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+                              │   Name of the new column
+                              │     Column name… *: —
+                              │     [ Add column ]
                               │
                               │
                               │

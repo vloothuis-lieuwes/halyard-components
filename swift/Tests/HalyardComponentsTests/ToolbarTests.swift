@@ -168,3 +168,34 @@ private func lens<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Pag
     item.run(p.view("week", now: now))
     #expect(navs().map(\.to) == ["/timeline?view=month&anchor=2026-12-06", "/timeline?view=week&anchor=2026-12-01"])
 }
+
+/// Adds a one-text-input form whose submit action has props.lane.
+private func addLaneForm(_ p: inout Page, _ id: ID, lane: JSONValue) {
+    addForm(&p, id, [input("title-\(id.string)", "text")])
+    var a = Action(id: ID("\(id.string):add"), kind: "submit", label: "Add", scope: Scope(level: "markup", target: .string(id.string)))
+    a.props = ["lane": lane]
+    p.actions = (p.actions ?? []) + [a]
+}
+
+@MainActor @Test func aBoardClaimsTheFirstLaneFormPerLaneAndTheAddColumnForm() async throws {
+    let (board, _) = try await lens("board.json", Components.BoardV1.self) { p in
+        addLaneForm(&p, "ready", lane: .string("lane:ready"))
+        addLaneForm(&p, "ready2", lane: .string("lane:ready"))
+        addLaneForm(&p, "ghost", lane: .string("lane:ghost"))
+        addLaneForm(&p, "self", lane: .string("ready"))
+        addLaneForm(&p, "number", lane: .number(3))
+        addLaneForm(&p, "column", lane: .string(""))
+        addLaneForm(&p, "column2", lane: .string(""))
+        addForm(&p, "two", [input("a", "text"), input("b", "text")])
+        var a = Action(id: "two:add", kind: "submit", label: "Add", scope: Scope(level: "markup", target: .string("two")))
+        a.props = ["lane": .string("lane:done")]
+        p.actions = (p.actions ?? []) + [a]
+    }
+    let lf = board.laneFormList()
+    #expect(lf.byLane.mapValues(\.form) == ["lane:ready": "ready"])
+    #expect(lf.byLane["lane:ready"]?.input.id == "in:title-ready")
+    #expect(lf.addColumn?.form == "column")
+    #expect(lf.ids == ["ready", "column"])
+    let keep = listKeep(board).union(lf.ids)
+    #expect(board.pageForms(skip: keep).compactMap(\.markup?.id) == ["ready2", "ghost", "self", "number", "column2", "two"])
+}

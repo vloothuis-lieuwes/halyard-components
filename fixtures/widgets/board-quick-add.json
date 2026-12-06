@@ -1,23 +1,40 @@
 {
   "name": "Quick add in a column",
   "group": "board",
-  "status": "missing",
-  "covers": "None. A board draws no lane-scoped form.",
+  "status": "built",
+  "covers": "Components: board@1 lane forms (vocabulary 5.1): a page form with one text input and a submit form action with props.lane set to the lane id.",
   "check": "ok",
-  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a page form (core 6.5) with one text input and a submit form action whose props.lane names a lane id is that lane's quick add (vocabulary 5.1). The board draws it at the lane foot; Enter sends it and keeps focus in the input.\n  - In the Vue app\n    Component: frontend/src/components/kanban/KanbanQuickAdd.vue\n    Interactions: Enter creates the card in that column, clears, keeps focus; busy and error states.\n    > An input at the foot of a column or swimlane cell.\n# Sample data\n  - Ready\n    Cards: 2\n",
+  "outline": "# ! halyard-components.lane@1: Ready\n  - ! halyard-components.card@1: Fix login\n  - ! halyard-components.card@1: Rate limiter\n# ! halyard-components.lane@1: Doing\n  - ! halyard-components.card@1: Audit log\n# ! halyard-components.lane@1: Done\n  - ! halyard-components.card@1: Session store\n# Add a card to Ready\n  - Add a card…\n# Add a card to Doing\n  - Add a card…\n# Add a card to Done\n  - Add a card…\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/board-quick-add",
     "title": "Quick add in a column",
     "position": "p1",
+    "lens": "halyard-components.board@1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a page form (core 6.5) with one text input and a submit form action whose props.lane names a lane id is that lane's quick add (vocabulary 5.1). The board draws it at the lane foot; Enter sends it and keeps focus in the input."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "An input at the foot of a column or swimlane cell.", "fields": [{"label": "Component", "value": "frontend/src/components/kanban/KanbanQuickAdd.vue"}, {"label": "Interactions", "value": "Enter creates the card in that column, clears, keeps focus; busy and error states."}]}},
-      {"id": "s1", "type": "halyard.entry@1", "label": "Ready", "props": {"fields": [{"label": "Cards", "value": "2"}]}}
+      {"id": "TKT-12", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "priority", "label": "Priority", "value": "High"}], "fieldColors": [{"field": "priority", "color": "red"}]}, "class": "c"},
+      {"id": "TKT-14", "type": "halyard-components.card@1", "label": "Rate limiter", "props": {"key": "TKT-14", "fields": [{"field": "priority", "label": "Priority", "value": "Medium"}], "fieldColors": [{"field": "priority", "color": "amber"}]}, "class": "c"},
+      {"id": "TKT-15", "type": "halyard-components.card@1", "label": "Audit log", "props": {"key": "TKT-15", "tone": "active"}, "class": "c"},
+      {"id": "TKT-9", "type": "halyard-components.card@1", "label": "Session store", "props": {"key": "TKT-9", "tone": "done"}, "class": "c"},
+      {"id": "in:add:ready", "type": "halyard.input@1", "label": "Add a card…", "props": {"name": "title", "input": "text", "required": true}},
+      {"id": "in:add:doing", "type": "halyard.input@1", "label": "Add a card…", "props": {"name": "title", "input": "text", "required": true}},
+      {"id": "in:add:done", "type": "halyard.input@1", "label": "Add a card…", "props": {"name": "title", "input": "text", "required": true}}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
-    ]
+      {"id": "l:ready", "kind": "halyard-components.lane@1", "label": "Ready", "start": "TKT-12", "end": "TKT-14", "props": {"count": 2}},
+      {"id": "l:doing", "kind": "halyard-components.lane@1", "label": "Doing", "start": "TKT-15", "end": "TKT-15", "props": {"count": 1, "tone": "active"}},
+      {"id": "l:done", "kind": "halyard-components.lane@1", "label": "Done", "start": "TKT-9", "end": "TKT-9", "props": {"count": 1, "tone": "done"}},
+      {"id": "form:add:ready", "kind": "halyard.form@1", "label": "Add a card to Ready", "start": "in:add:ready", "end": "in:add:ready"},
+      {"id": "form:add:doing", "kind": "halyard.form@1", "label": "Add a card to Doing", "start": "in:add:doing", "end": "in:add:doing"},
+      {"id": "form:add:done", "kind": "halyard.form@1", "label": "Add a card to Done", "start": "in:add:done", "end": "in:add:done"}
+    ],
+    "actions": [
+      {"id": "move", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"kind": "halyard-components.lane@1"}, "gesture": "drop"}, "touches": ["status"], "optimistic": "move"},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.card@1"}}, "to": "/w/item-header"},
+      {"id": "add:ready", "kind": "submit", "label": "Add card", "weight": "main", "scope": {"level": "markup", "target": "form:add:ready"}, "props": {"lane": "l:ready"}},
+      {"id": "add:doing", "kind": "submit", "label": "Add card", "weight": "main", "scope": {"level": "markup", "target": "form:add:doing"}, "props": {"lane": "l:doing"}},
+      {"id": "add:done", "kind": "submit", "label": "Add card", "weight": "main", "scope": {"level": "markup", "target": "form:add:done"}, "props": {"lane": "l:done"}}
+    ],
+    "classes": {"c": {"actions": ["move"], "drop": ["*"]}}
   }
 }

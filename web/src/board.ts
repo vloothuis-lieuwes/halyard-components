@@ -7,6 +7,8 @@ import { decorations } from "./decor";
 import { defineOnce, drawBlock, StateElement } from "./draw";
 import { ordered, startCardDrag, upperHalf } from "./lensparts";
 import { toolbarForms } from "./filters";
+import { isLaneForm, laneForms, pageForms, type LaneForms } from "./forms";
+import "./laneadd";
 import { tabbedBody } from "./tabs-view";
 import { chooseBox, decorBox, icon, lensFrame, markupHead } from "./ui";
 import { gestureOf, PageIndex, viewOf, type ViewContext } from "./view";
@@ -68,14 +70,15 @@ const cards = (n: TreeNode): Block[] => PageIndex.blocksIn(n);
  * a `before` input, the card lands where it is dropped (manual order). A
  * `collapsed` lane is a narrow strip until the user opens it. With bulk
  * actions on the page, each card has a checkbox. The page's query forms are
- * the table's toolbar above the lanes.
+ * the table's toolbar above the lanes. A lane's quick add is an input at
+ * its foot, and the add-column form follows the last lane (vocabulary 5.1).
  */
 /** "n of m" when only some of the cards apply, else "n" (spec 6.8). */
 function countLabel(n: number, m: number): string {
   return n === m ? String(n) : t("nOfM", n, m);
 }
 
-function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateResult {
+function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForms): TemplateResult {
   const page = view.page;
   const resolver = view.resolver;
   const wall = decodeBoardV1(page.props ?? {}).value.layout === "wall";
@@ -225,6 +228,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
         })}
         ${el.over && el.over === id && el.dropBefore === "" ? html`<div class="hy-drop-end" aria-hidden="true"></div>` : nothing}
       </div>
+      ${lf.byLane.has(id) ? html`<hyc-lane-add .view=${view} .form=${lf.byLane.get(id)!}></hyc-lane-add>` : nothing}
     </section>`;
   };
 
@@ -242,14 +246,16 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement): TemplateRes
       </div>`
     : nothing;
 
+  // The add-column control follows the last lane of the first row (vocabulary 5.1).
+  const addColumn = lf.addColumn ? html`<hyc-lane-add column .view=${view} .form=${lf.addColumn}></hyc-lane-add>` : nothing;
   const cls = ["hy-board", el.dragId ? "hy-dragging" : "", wall ? "hy-board--wall" : ""];
   return html`${twin}<div class=${cls.filter(Boolean).join(" ")}>
-    ${rowsOf(root).map((row) =>
+    ${rowsOf(root).map((row, i) =>
       decorBox(
         decor(row.group),
         html`<section class="hy-swim" data-hy-group=${row.group?.markup?.id ?? nothing}>
           ${row.group?.markup ? markupHead(view, row.group.markup, { shown: cards(row.group).length, level: 2 }) : nothing}
-          <div class="hy-lanes">${row.lanes.map((l) => decorBox(decor(l), collapsed(l) ? strip(l) : lane(l, !!row.group)))}</div>
+          <div class="hy-lanes">${row.lanes.map((l) => decorBox(decor(l), collapsed(l) ? strip(l) : lane(l, !!row.group)))}${i === 0 ? addColumn : nothing}</div>
         </section>`,
       ),
     )}
@@ -263,11 +269,13 @@ export function registerBoard(r: Renderers): void {
     decodeBoardV1,
     (it) => {
       const view = viewOf(it.host);
-      const { root, head } = toolbarForms(view, it.root);
+      const lanes = new Set((view.page.markup ?? []).filter((m) => m.kind === T.lane).map((m) => m.id));
+      const lf = laneForms(pageForms(view.resolver, it.root), lanes);
+      const { root, head } = toolbarForms(view, it.root, (f) => isLaneForm(lf, f));
       return lensFrame(
         view,
         T.board,
-        html`${head}${tabbedBody(view, root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el)}></hyc-board>`)}`,
+        html`${head}${tabbedBody(view, root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el, lf)}></hyc-board>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.board, page) },

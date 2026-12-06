@@ -83,6 +83,38 @@ export function isQuickAdd(f: PageForm): boolean {
   return !!f.submit && f.fields.length === 1 && f.fields[0]!.type === "text";
 }
 
+/** The page forms a board draws in its own controls (vocabulary 5.1). */
+export interface LaneForms {
+  /** The quick add of each lane, by lane id. */
+  byLane: Map<string, PageForm>;
+  /** The add-column form, or null. */
+  addColumn: PageForm | null;
+}
+
+/**
+ * Returns the lane forms of a board: each quick add (a one-text-input
+ * submit form whose submit action has `props.lane` naming a lane in lanes)
+ * and the add-column form (`props.lane` the empty string). The first form
+ * for a lane, and the first add-column form, count. lane is compared as an
+ * exact id only.
+ */
+export function laneForms(forms: readonly PageForm[], lanes: ReadonlySet<string>): LaneForms {
+  const out: LaneForms = { byLane: new Map(), addColumn: null };
+  for (const f of forms) {
+    if (!isQuickAdd(f)) continue;
+    const lane = f.submit!.props?.["lane"];
+    if (typeof lane !== "string") continue;
+    if (lane === "") out.addColumn ??= f;
+    else if (lanes.has(lane) && !out.byLane.has(lane)) out.byLane.set(lane, f);
+  }
+  return out;
+}
+
+/** Reports whether form f is one of lf's forms. */
+export function isLaneForm(lf: LaneForms, f: PageForm): boolean {
+  return lf.addColumn?.id === f.id || [...lf.byLane.values()].some((x) => x.id === f.id);
+}
+
 /** Opens the query of form f with values, in place of the screen. */
 export function applyQuery(view: ViewContext, f: PageForm, values: Record<string, unknown>): void {
   if (!f.query) return;

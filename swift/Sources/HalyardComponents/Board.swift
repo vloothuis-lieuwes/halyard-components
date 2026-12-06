@@ -7,9 +7,11 @@ import SwiftUI
 /// orders by hand); every drag also has its menu twin in the card menu.
 /// Dragging a selected card drags the selection (spec 6.8): a lane shows
 /// "n of m" for the selected cards that may drop there, and a drop sends
-/// those cards.
+/// those cards. A lane's quick add sits at its foot, and the add-column
+/// form follows the last lane (vocabulary section 5.1).
 struct BoardLens: View {
     let item: LensItem<Components.BoardV1>
+    var forms = LaneForms()
     @State private var userCollapsed: [ID: Bool] = [:]
     @State private var closedGroups: Set<ID> = []
     @Environment(\.horizontalSizeClass) private var size
@@ -20,7 +22,7 @@ struct BoardLens: View {
             if !groups.isEmpty {
                 ScrollView(.vertical) {
                     LazyVStack(alignment: .leading, spacing: 16) {
-                        ForEach(groups, id: \.markup!.id) { g in swimlane(g) }
+                        ForEach(groups, id: \.markup!.id) { g in swimlane(g, first: g.markup?.id == groups.first?.markup?.id) }
                     }
                     .padding()
                 }
@@ -28,8 +30,9 @@ struct BoardLens: View {
                 ScrollView(.vertical) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 16, alignment: .top)], spacing: 16) {
                         ForEach(lanes(item.root), id: \.markup!.id) { lane in
-                            LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: false)
+                            LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: false, quickAdd: quickAdd(lane))
                         }
+                        if let f = forms.addColumn { AddColumn(item: item, form: f) }
                     }
                     .padding()
                 }
@@ -37,8 +40,9 @@ struct BoardLens: View {
                 ScrollView(.horizontal) {
                     HStack(alignment: .top, spacing: 16) {
                         ForEach(lanes(item.root), id: \.markup!.id) { lane in
-                            LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: true)
+                            LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: true, quickAdd: quickAdd(lane))
                         }
+                        if let f = forms.addColumn { AddColumn(item: item, form: f) }
                     }
                     .padding()
                 }
@@ -51,6 +55,10 @@ struct BoardLens: View {
         node.children.filter { $0.markup.map { $0.kind == "halyard-components.lane@1" } ?? false }
     }
 
+    private func quickAdd(_ lane: TreeNode) -> LaneForm? {
+        lane.markup.flatMap { forms.byLane[$0.id] }
+    }
+
     private func binding(_ lane: TreeNode) -> Binding<Bool> {
         let id = lane.markup!.id
         let initial = Components.LaneV1.decode(lane.markup?.props)?.collapsed ?? false
@@ -58,7 +66,7 @@ struct BoardLens: View {
     }
 
     @ViewBuilder
-    private func swimlane(_ g: TreeNode) -> some View {
+    private func swimlane(_ g: TreeNode, first: Bool) -> some View {
         let m = g.markup!
         let props = Components.GroupV1.decode(m.props)
         let open = !closedGroups.contains(m.id)
@@ -82,8 +90,9 @@ struct BoardLens: View {
                 ScrollView(.horizontal) {
                     HStack(alignment: .top, spacing: 16) {
                         ForEach(lanes(g), id: \.markup!.id) { lane in
-                            LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: false)
+                            LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: false, quickAdd: quickAdd(lane))
                         }
+                        if first, let f = forms.addColumn { AddColumn(item: item, form: f) }
                     }
                 }
             }
@@ -91,13 +100,15 @@ struct BoardLens: View {
     }
 }
 
-/// One lane: header with tone, label, count, summary and collapse; cards below.
+/// One lane: header with tone, label, count, summary and collapse; cards
+/// below, then the lane's quick add.
 struct LaneView: View {
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.BoardV1>
     let lane: TreeNode
     @Binding var collapsed: Bool
     let scrolls: Bool
+    var quickAdd: LaneForm? = nil
     @State private var targeted = false
 
     var body: some View {
@@ -126,6 +137,7 @@ struct LaneView: View {
                     } else {
                         list(cards, m, props)
                     }
+                    if let f = quickAdd { QuickAdd(item: item, form: f) }
                 }
                 .frame(width: 300)
                 .containerRelativeFrame(.horizontal) { w, _ in min(300, w * 0.86) }
