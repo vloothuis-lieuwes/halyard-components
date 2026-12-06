@@ -85,7 +85,8 @@ private func checkShape(_ p: Page, _ root: TreeNode, _ lens: String) -> String? 
             return "dashboard_shape"
         }
     case "halyard-components.thread@1":
-        for c in root.children {
+        // steps@1 blocks may come first, at the root, before the first message or group.
+        for c in root.children.drop(while: { isBlock($0, ["halyard-components.steps@1"]) }) {
             if isBlock(c, ["halyard-components.message@1", "halyard.entry@1"]) { continue }
             if (kind(c, "halyard-components.group@1") || kind(c, "halyard.section@1")) && holds(c, ["halyard-components.message@1", "halyard.entry@1"]) { continue }
             return "thread_shape"

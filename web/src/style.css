@@ -123,6 +123,22 @@
 .dark .hy-avatar { color: hsl(var(--hy-avatar-hue) 70% 85%); background: hsl(var(--hy-avatar-hue) 35% 25%); }
 .hy-avatars .hy-avatar + .hy-avatar { margin-left: -6px; }
 .hy-avatar--agent { border-radius: 6px; }
+.hy-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: var(--rl-font-size-sm); }
+.hy-steps-label { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-subtle); }
+.hy-steps-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; margin: 0; padding: 0; list-style: none; }
+.hy-step { display: flex; align-items: center; gap: 6px; color: var(--rl-color-text-muted); }
+.hy-step + .hy-step::before { content: ""; width: 16px; height: 1px; margin-right: 2px; background: var(--rl-color-border-strong); }
+.hy-step-link { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; border-radius: var(--rl-radius-md); }
+.hy-step-link:hover .hy-step-label { text-decoration: underline; }
+.hy-step-link:focus-visible { outline: var(--rl-focus-ring-width) solid var(--rl-color-focus); outline-offset: 2px; }
+.hy-step-mark { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--rl-color-border-strong); font-size: 10px; line-height: 1; font-weight: var(--rl-font-weight-semibold); }
+.hy-steps--numbered .hy-step-mark, .hy-step--done .hy-step-mark { width: 18px; height: 18px; }
+.hy-step--done { color: var(--rl-color-text); }
+.hy-step--done .hy-step-mark { background: var(--rl-color-status-green); border-color: var(--rl-color-status-green); color: var(--rl-color-text-inverse); }
+.hy-step--current { color: var(--rl-color-text); font-weight: var(--rl-font-weight-semibold); }
+.hy-step--current .hy-step-mark { background: var(--rl-color-accent); border-color: var(--rl-color-accent); color: var(--rl-color-text-inverse); }
+.hy-step--next { color: var(--rl-color-text); }
+.hy-step--next .hy-step-mark { border-style: dashed; border-color: var(--rl-color-accent); }
 .hy-avatar--more { background: var(--rl-color-bg-active); color: var(--rl-color-text-muted); }
 
 .hy-segmented { display: flex; gap: 2px; padding: 2px; border-radius: var(--rl-radius-md); background: var(--rl-color-bg-hover); }
@@ -462,6 +478,7 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 
 /* ---- Thread, diff, log ---- */
 .hy-thread { display: flex; flex-direction: column; gap: var(--rl-space-3); max-width: 860px; }
+.hy-thread-lead { display: flex; flex-direction: column; gap: var(--rl-space-2); padding: var(--rl-space-3) var(--rl-space-5); border-bottom: 1px solid var(--rl-color-border); background: var(--rl-color-bg-sunken); }
 .hy-thread-scroll { display: flex; flex-direction: column; gap: var(--rl-space-3); max-height: 70vh; overflow-y: auto; }
 .hy-thread-group > .hy-mhead { justify-content: center; font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); }
 .hy-thread-group > .hy-mhead .hy-mtitle { font-size: var(--rl-font-size-sm); font-weight: var(--rl-font-weight-medium); color: var(--rl-color-text-muted); }

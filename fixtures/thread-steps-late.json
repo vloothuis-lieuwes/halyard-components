@@ -1,0 +1,16 @@
+{
+  "name": "thread with steps after a message",
+  "check": "thread_shape",
+  "outline": "- ! halyard-components.message@1: Ann de Vries\n- ! halyard-components.steps@1: Session\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/s/eng/c/decisions",
+    "title": "Decisions",
+    "position": "p1",
+    "lens": "halyard-components.thread@1",
+    "blocks": [
+      {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "text": "Let us decide."}},
+      {"id": "session", "type": "halyard-components.steps@1", "label": "Session", "props": {"steps": [{"label": "Proposed", "state": "done"}, {"label": "Discussing", "state": "current"}]}}
+    ]
+  }
+}

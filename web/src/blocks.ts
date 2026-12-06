@@ -1,4 +1,4 @@
-import { nameOf, type Block, type Field } from "@sourcehaven/halyard";
+import { nameOf, validPath, type Block, type Field } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from "lit";
 import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } from "./chart";
@@ -14,6 +14,7 @@ import {
   decodeFlowV1,
   decodeLogV1,
   decodeMetricV1,
+  decodeStepsV1,
   sentColor,
   T,
   type AvatarsV1,
@@ -22,16 +23,17 @@ import {
   type FlowV1,
   type LogV1,
   type MetricV1,
+  type StepsV1,
 } from "./vocab";
 import { t } from "./i18n";
 
 /** The limits of vocabulary 13 these blocks keep. */
-export const LIMITS = { hunks: 2000, lines: 1000, people: 50 } as const;
+export const LIMITS = { hunks: 2000, lines: 1000, people: 50, steps: 50 } as const;
 
 /** How many avatars show before a count of the rest. */
 export const AVATARS_SHOWN = 6;
 
-/** Registers the data blocks: metric, chart, diff, log, flow and avatars (vocabulary 11). */
+/** Registers the data blocks: metric, chart, diff, log, flow, avatars and steps (vocabulary 11). */
 export function registerBlocks(r: Renderers): void {
   r.block(T.metric, decodeMetricV1, (it) => metric(viewOf(it.host), it.block, it.props));
   r.block(T.chart, decodeChartV1, (it) => chart(viewOf(it.host), it.block, it.props));
@@ -39,6 +41,7 @@ export function registerBlocks(r: Renderers): void {
   r.block(T.log, decodeLogV1, (it) => log(viewOf(it.host), it.block, it.props));
   r.block(T.flow, decodeFlowV1, (it) => flow(viewOf(it.host), it.block, it.props));
   r.block(T.avatars, decodeAvatarsV1, (it) => avatars(it.block, it.props));
+  r.block(T.steps, decodeStepsV1, (it) => steps(viewOf(it.host), it.block, it.props));
 }
 
 /** The label of the `halyard-components.tile@1` that holds block id, at any depth, or "". A block label that repeats it is left out, as in the SPA. */
@@ -329,5 +332,32 @@ function avatars(block: Block, p: AvatarsV1, max = AVATARS_SHOWN): TemplateResul
         title=${parts.join(" · ")} aria-label=${parts.join(", ")}>${initials(x.name)}</span>`;
     })}
     ${rest > 0 ? html`<span class="hy-avatar hy-avatar--more" aria-label=${t("othersCount", rest)}>+${rest}</span>` : nothing}
+  </div>`;
+}
+
+/**
+ * A `halyard-components.steps@1`: the steps in order as a bar. A done step
+ * has a tick, the current one is emphasised and has `aria-current`, a next
+ * step has a dashed marker. With `numbered`, other markers hold the step's
+ * number. A step with a valid `path` is a real link (a button in memory
+ * routing) that opens it as Halyard navigation; any other path draws the
+ * step as text. At most 50
+ * steps count (vocabulary 11.7, 13).
+ */
+function steps(view: ViewContext, block: Block, p: StepsV1): TemplateResult {
+  const list = p.steps.slice(0, LIMITS.steps);
+  const hidden: Record<string, string> = { done: t("stepDone"), next: t("stepNext") };
+  return html`<div class="hy-steps ${p.numbered ? "hy-steps--numbered" : ""}" role="group" aria-label=${nameOf(block)} data-hy-block=${block.id}>
+    ${block.label ? html`<span class="hy-steps-label" aria-hidden="true">${block.label}</span>` : nothing}
+    <ol class="hy-steps-list">
+      ${list.map((s, i) => {
+        const mark = s.state === "done" ? "✓" : p.numbered ? String(i + 1) : "";
+        const content = html`<span class="hy-step-mark" aria-hidden="true">${mark}</span><span class="hy-step-label">${s.label}</span>${
+          hidden[s.state] ? html`<span class="hy-visually-hidden"> ${hidden[s.state]}</span>` : nothing
+        }`;
+        const link = s.path && validPath(s.path) ? view.link(s.path, content, undefined, "hy-step-link") : null;
+        return html`<li class="hy-step hy-step--${s.state}" aria-current=${s.state === "current" ? "step" : nothing}>${link ?? content}</li>`;
+      })}
+    </ol>
   </div>`;
 }

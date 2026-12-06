@@ -27,6 +27,7 @@ func Register(r *tui.Renderers) {
 	tui.Block(r, vocab.TypeLogV1, vocab.DecodeLogV1, viewLog)
 	tui.Block(r, vocab.TypeFlowV1, vocab.DecodeFlowV1, viewFlow)
 	tui.Block(r, vocab.TypeAvatarsV1, vocab.DecodeAvatarsV1, viewAvatars)
+	tui.Block(r, vocab.TypeStepsV1, vocab.DecodeStepsV1, viewSteps)
 
 	tui.Markup(r, vocab.TypeLaneV1, viewLane)
 	tui.Markup(r, vocab.TypeGroupV1, viewGroup)

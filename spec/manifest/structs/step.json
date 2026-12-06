@@ -1,0 +1,26 @@
+{
+  "doc": "One step of a steps@1.",
+  "members": {
+    "label": {
+      "type": "string",
+      "doc": "What the user sees.",
+      "role": "core"
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "done",
+        "current",
+        "next",
+        "todo"
+      ],
+      "default": "todo",
+      "doc": "Where the step stands: done, the current step, a step the current one can lead to next, or a later step."
+    },
+    "path": {
+      "type": "string",
+      "doc": "A page the step opens, as Halyard navigation. Must pass core 10.1 path rules. Empty: the step is not a link.",
+      "default": ""
+    }
+  }
+}

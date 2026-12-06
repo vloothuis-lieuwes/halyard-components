@@ -29,7 +29,10 @@ export function registerThread(r: Renderers): void {
       const draw = (b: Block): unknown => drawBlock(viewOf(it.host), b);
       const composer = pageForms(view.resolver, it.root).find(isComposer);
       const { root, forms } = splitForms(view, it.root, (f) => f.id === composer?.id);
-      const nodes = root.children;
+      // Leading steps@1 blocks, such as the session's states, stay above the conversation (vocabulary 11.4).
+      const at = root.children.findIndex((n) => n.block?.type !== T.steps);
+      const lead = at < 0 ? root.children : root.children.slice(0, at);
+      const nodes = at < 0 ? [] : root.children.slice(at);
       const content = html`${repeat(
         nodes,
         (n) => n.block?.id ?? n.markup?.id ?? "",
@@ -47,6 +50,7 @@ export function registerThread(r: Renderers): void {
         view,
         T.thread,
         html`${forms}<div class="hy-thread">
+          ${lead.length ? html`<div class="hy-thread-lead">${lead.map((n) => draw(n.block!))}</div>` : nothing}
           <hyc-follow .kind=${"thread"} .content=${content}></hyc-follow>
           ${composer ? html`<hyc-composer .view=${view} .form=${composer}></hyc-composer>` : nothing}
         </div>`,

@@ -40,10 +40,13 @@ struct ThreadLens: View {
 
     var body: some View {
         let all = allBlocks(item.root)
+        // Leading steps@1 blocks, such as the session's states, stay above the conversation (vocabulary 11.4).
+        let lead = Array(item.root.children.prefix { $0.block?.type == Components.StepsV1.typeName })
+        let rest = Array(item.root.children.dropFirst(lead.count))
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
-                    ForEach(Array(item.root.children.enumerated()), id: \.offset) { _, n in
+                    ForEach(Array(rest.enumerated()), id: \.offset) { _, n in
                         if isPageForm(n) {
                             EmptyView()
                         } else if let b = n.block {
@@ -86,6 +89,20 @@ struct ThreadLens: View {
                 .background(.bar)
             }
         }
-        .safeAreaInset(edge: .top) { Notices(problems: item.problems, warnings: item.warnings) }
+        .safeAreaInset(edge: .top) {
+            VStack(alignment: .leading, spacing: 0) {
+                Notices(problems: item.problems, warnings: item.warnings)
+                if !lead.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(lead.compactMap(\.block)) { b in item.view(for: b) }
+                    }
+                    .padding(.horizontal)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.bar)
+                    Divider()
+                }
+            }
+        }
     }
 }

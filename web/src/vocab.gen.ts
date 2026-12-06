@@ -433,6 +433,32 @@ export const manifest: Manifest = {
           "doc": "The first day or moment."
         }
       }
+    },
+    "step": {
+      "doc": "One step of a steps@1.",
+      "members": {
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "What the user sees."
+        },
+        "path": {
+          "type": "string",
+          "default": "",
+          "doc": "A page the step opens, as Halyard navigation. Must pass core 10.1 path rules. Empty: the step is not a link."
+        },
+        "state": {
+          "type": "enum",
+          "default": "todo",
+          "values": [
+            "done",
+            "current",
+            "next",
+            "todo"
+          ],
+          "doc": "Where the step stands: done, the current step, a step the current one can lead to next, or a later step."
+        }
+      }
     }
   },
   "blocks": {
@@ -1179,6 +1205,42 @@ export const manifest: Manifest = {
         }
       ]
     },
+    "steps@1": {
+      "doc": "Steps in order, such as the states of a session or the pages of a wizard, the current one marked. Fallback: entry@1 with a field per step.",
+      "props": {
+        "numbered": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
+        },
+        "steps": {
+          "type": "list<step>",
+          "default": [],
+          "doc": "The steps, in order. At most 50."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/steps",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/label"
+                  },
+                  "value": {
+                    "from": "/state"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per step: its label and its state."
+        }
+      ]
+    },
     "switch@1": {
       "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
       "props": {
@@ -1728,7 +1790,7 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.avatars@1", "halyard-components.bar@1", "halyard-components.card@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.header@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.row@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.lane@1", "halyard-components.part@1", "halyard-components.split@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.tile@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
+export const names = ["halyard-components.avatars@1", "halyard-components.bar@1", "halyard-components.card@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.header@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.row@1", "halyard-components.steps@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.lane@1", "halyard-components.part@1", "halyard-components.split@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.tile@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1"] as const;
@@ -1897,6 +1959,16 @@ export interface Span {
   progress: number;
   /** The first day or moment. */
   start: string;
+}
+
+/** Struct step. One step of a steps@1. */
+export interface Step {
+  /** What the user sees. */
+  label: string;
+  /** A page the step opens, as Halyard navigation. Must pass core 10.1 path rules. Empty: the step is not a link. */
+  path: string;
+  /** Where the step stands: done, the current step, a step the current one can lead to next, or a later step. */
+  state: "done" | "current" | "next" | "todo";
 }
 
 /** The props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text. */
@@ -2201,6 +2273,24 @@ export function decodeRowV1(props: unknown): DecodeResult<RowV1> {
 /** Returns the props of v, writing every member. */
 export function encodeRowV1(v: RowV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "row@1", v);
+}
+
+/** The props of block steps@1. Steps in order, such as the states of a session or the pages of a wizard, the current one marked. Fallback: entry@1 with a field per step. */
+export interface StepsV1 {
+  /** Draw each step's number in its marker, as a wizard does. Presentation only. */
+  numbered: boolean;
+  /** The steps, in order. At most 50. */
+  steps: Step[];
+}
+
+/** Decodes the props of block steps@1. */
+export function decodeStepsV1(props: unknown): DecodeResult<StepsV1> {
+  return decodeProps<StepsV1>(manifest, "block", "steps@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeStepsV1(v: StepsV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "steps@1", v);
 }
 
 /** The props of block switch@1. A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options. */

@@ -1,0 +1,36 @@
+{
+  "doc": "Steps in order, such as the states of a session or the pages of a wizard, the current one marked. Fallback: entry@1 with a field per step.",
+  "props": {
+    "steps": {
+      "type": "list<step>",
+      "doc": "The steps, in order. At most 50.",
+      "default": []
+    },
+    "numbered": {
+      "type": "boolean",
+      "doc": "Draw each step's number in its marker, as a wizard does. Presentation only.",
+      "default": false
+    }
+  },
+  "fallback": [
+    {
+      "to": "halyard.entry@1",
+      "props": {
+        "fields": {
+          "each": "/props/steps",
+          "to": {
+            "object": {
+              "label": {
+                "from": "/label"
+              },
+              "value": {
+                "from": "/state"
+              }
+            }
+          }
+        }
+      },
+      "doc": "One field per step: its label and its state."
+    }
+  ]
+}

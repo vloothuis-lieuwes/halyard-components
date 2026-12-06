@@ -259,8 +259,16 @@ func checkDashboard(root *halyard.Node) string {
 }
 
 func checkThread(root *halyard.Node) string {
+	lead := true
 	for _, c := range root.Children {
+		if !isBlock(c, TypeStepsV1) {
+			lead = false
+		}
 		switch {
+		case isBlock(c, TypeStepsV1):
+			if !lead {
+				return ThreadShape
+			}
 		case isBlock(c, TypeMessageV1, TypeEntry):
 		case isKind(c, TypeGroupV1) || isKind(c, TypeSection):
 			if !holds(c, TypeMessageV1, TypeEntry) {

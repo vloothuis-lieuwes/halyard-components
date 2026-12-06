@@ -64,6 +64,7 @@ extension Renderers {
         block(Components.LogV1.self) { LogView(item: $0) }
         block(Components.FlowV1.self) { FlowView(item: $0) }
         block(Components.AvatarsV1.self) { AvatarsView(item: $0) }
+        block(Components.StepsV1.self) { StepsView(item: $0) }
         block(Components.SwitchV1.self) { item in SwitchView(item: item, reset: item.reset) }
         block(Components.MenuitemV1.self) { item in
             HStack {

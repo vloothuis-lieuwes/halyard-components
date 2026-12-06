@@ -438,6 +438,32 @@ const manifestJSON = `{
 					"doc": "The first day or moment."
 				}
 			}
+		},
+		"step": {
+			"doc": "One step of a steps@1.",
+			"members": {
+				"label": {
+					"type": "string",
+					"role": "core",
+					"doc": "What the user sees."
+				},
+				"path": {
+					"type": "string",
+					"default": "",
+					"doc": "A page the step opens, as Halyard navigation. Must pass core 10.1 path rules. Empty: the step is not a link."
+				},
+				"state": {
+					"type": "enum",
+					"default": "todo",
+					"values": [
+						"done",
+						"current",
+						"next",
+						"todo"
+					],
+					"doc": "Where the step stands: done, the current step, a step the current one can lead to next, or a later step."
+				}
+			}
 		}
 	},
 	"blocks": {
@@ -1184,6 +1210,42 @@ const manifestJSON = `{
 				}
 			]
 		},
+		"steps@1": {
+			"doc": "Steps in order, such as the states of a session or the pages of a wizard, the current one marked. Fallback: entry@1 with a field per step.",
+			"props": {
+				"numbered": {
+					"type": "boolean",
+					"default": false,
+					"doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
+				},
+				"steps": {
+					"type": "list<step>",
+					"default": [],
+					"doc": "The steps, in order. At most 50."
+				}
+			},
+			"fallback": [
+				{
+					"to": "halyard.entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/steps",
+							"to": {
+								"object": {
+									"label": {
+										"from": "/label"
+									},
+									"value": {
+										"from": "/state"
+									}
+								}
+							}
+						}
+					},
+					"doc": "One field per step: its label and its state."
+				}
+			]
+		},
 		"switch@1": {
 			"doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
 			"props": {
@@ -1749,6 +1811,7 @@ const (
 	TypeMessageV1   = "halyard-components.message@1"
 	TypeMetricV1    = "halyard-components.metric@1"
 	TypeRowV1       = "halyard-components.row@1"
+	TypeStepsV1     = "halyard-components.steps@1"
 	TypeSwitchV1    = "halyard-components.switch@1"
 	TypeTextV1      = "halyard-components.text@1"
 	TypeGridV1      = "halyard-components.grid@1"
@@ -1779,7 +1842,7 @@ const (
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeHeaderV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRowV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeSplitV1, TypeStackV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
+var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeHeaderV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRowV1, TypeStepsV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeSplitV1, TypeStackV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
@@ -2385,6 +2448,44 @@ func (v Span) Encode() map[string]any {
 		"end":      v.End,
 		"progress": v.Progress,
 		"start":    v.Start,
+	}
+	return m
+}
+
+// Step is struct step. One step of a steps@1.
+type Step struct {
+	// What the user sees.
+	Label string `json:"label"`
+	// A page the step opens, as Halyard navigation. Must pass core 10.1 path rules. Empty: the step is not a link.
+	Path string `json:"path"`
+	// Where the step stands: done, the current step, a step the current one can lead to next, or a later step.
+	State string `json:"state"`
+}
+
+// Enum values of Step.
+const (
+	StepStateDone    = "done"
+	StepStateCurrent = "current"
+	StepStateNext    = "next"
+	StepStateTodo    = "todo"
+)
+
+// StepFromValue converts a decoded step.
+func StepFromValue(v any) Step {
+	m := manifest.Object(v)
+	return Step{
+		Label: manifest.String(m["label"]),
+		Path:  manifest.String(m["path"]),
+		State: manifest.String(m["state"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Step) Encode() map[string]any {
+	m := map[string]any{
+		"label": v.Label,
+		"path":  v.Path,
+		"state": manifest.EnumOr(v.State, "todo"),
 	}
 	return m
 }
@@ -3045,6 +3146,38 @@ func (v RowV1) Encode() map[string]any {
 		"text":        v.Text,
 		"thumb":       v.Thumb,
 		"tone":        manifest.EnumOr(v.Tone, "neutral"),
+	}
+	return m
+}
+
+// StepsV1 holds the props of block steps@1. Steps in order, such as the states of a session or the pages of a wizard, the current one marked. Fallback: entry@1 with a field per step.
+type StepsV1 struct {
+	// Draw each step's number in its marker, as a wizard does. Presentation only.
+	Numbered bool `json:"numbered"`
+	// The steps, in order. At most 50.
+	Steps []Step `json:"steps"`
+}
+
+// DecodeStepsV1 decodes the props of block steps@1. ok is false when a
+// core prop is missing or bad.
+func DecodeStepsV1(props map[string]any) (v StepsV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeStepsV1, props)
+	return stepsV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func stepsV1FromValue(v any) StepsV1 {
+	m := manifest.Object(v)
+	return StepsV1{
+		Numbered: manifest.Bool(m["numbered"]),
+		Steps:    manifest.List(m["steps"], StepFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v StepsV1) Encode() map[string]any {
+	m := map[string]any{
+		"numbered": v.Numbered,
+		"steps":    manifest.ListValue(v.Steps, Step.Encode),
 	}
 	return m
 }

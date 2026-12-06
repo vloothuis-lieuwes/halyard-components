@@ -1,23 +1,20 @@
 {
   "name": "Flow state diagram",
   "group": "item",
-  "status": "missing",
-  "covers": "None. flow@1 is a weighted flow and drops cycles.",
+  "status": "built",
+  "covers": "Components: item@1 with steps@1 for the flow's states in order, the current one marked. Loops and branches are not drawn; a Transitions field lists them.",
   "check": "ok",
-  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: steps@1 (see Session stepper) with the flow's states in order and the current one marked. Loops and branches are not drawn; the outline lists them.\n  - In the Vue app\n    Component: frontend/src/components/flows/FlowDiagram.vue\n    Interactions: None.\n    > A Mermaid state diagram of the flow, the current state marked.\n# Sample data\n  - Invoice approval\n    States: Draft, Check, Approve, Paid\n    Current: Approve\n",
+  "outline": "- ! halyard-components.header@1: Invoice approval\n- ! halyard-components.steps@1: States\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-flow-diagram",
     "title": "Flow state diagram",
     "position": "p1",
+    "subject": "invoice-approval",
+    "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: steps@1 (see Session stepper) with the flow's states in order and the current one marked. Loops and branches are not drawn; the outline lists them."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "A Mermaid state diagram of the flow, the current state marked.", "fields": [{"label": "Component", "value": "frontend/src/components/flows/FlowDiagram.vue"}, {"label": "Interactions", "value": "None."}]}},
-      {"id": "s1", "type": "halyard.entry@1", "label": "Invoice approval", "props": {"fields": [{"label": "States", "value": "Draft, Check, Approve, Paid"}, {"label": "Current", "value": "Approve"}]}}
-    ],
-    "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+      {"id": "header", "type": "halyard-components.header@1", "label": "Invoice approval", "props": {"key": "FLOW-3", "fields": [{"field": "current", "label": "Current", "value": "Approve"}, {"field": "transitions", "label": "Transitions", "value": "Draft to Check, Check to Approve, Check to Draft, Approve to Paid, Approve to Draft"}]}},
+      {"id": "states", "type": "halyard-components.steps@1", "label": "States", "props": {"steps": [{"label": "Draft", "state": "done"}, {"label": "Check", "state": "done"}, {"label": "Approve", "state": "current"}, {"label": "Paid", "state": "next"}]}}
     ]
   }
 }

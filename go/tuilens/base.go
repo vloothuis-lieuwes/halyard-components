@@ -181,7 +181,7 @@ func (v *listLens) Key(k string) (bool, tea.Cmd) {
 }
 
 // links returns the link choices of block id, read from the raw page:
-// its field links, then the links of its Markdown. The labels are
+// its field links, its step links, then the links of its Markdown. The labels are
 // cleaned.
 func (b *base) links(id string) []tui.Choice {
 	rb := b.rawBlock(id)
@@ -189,6 +189,7 @@ func (b *base) links(id string) []tui.Choice {
 		return nil
 	}
 	out := fieldLinkChoices(b.env, rb)
+	out = append(out, stepChoices(b.env, rb)...)
 	if md, _ := rb.Props["markdown"].(string); md != "" {
 		out = append(out, linkChoices(b.env, linksOf(md))...)
 	}

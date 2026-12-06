@@ -32,14 +32,14 @@ The "rela sends" column says whether rela's Halyard mapping
 | Calendar | 3 | 3 | 0 | 0 | 0 |
 | Timeline | 2 | 1 | 0 | 1 | 0 |
 | Dashboard | 8 | 7 | 0 | 1 | 0 |
-| Thread | 6 | 4 | 0 | 1 | 1 |
+| Thread | 6 | 4 | 1 | 0 | 1 |
 | History | 4 | 4 | 0 | 0 | 0 |
-| Item | 14 | 10 | 0 | 4 | 0 |
-| Navigation | 9 | 7 | 0 | 1 | 1 |
+| Item | 14 | 10 | 1 | 3 | 0 |
+| Navigation | 9 | 7 | 1 | 0 | 1 |
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **116** | **94** | **6** | **10** | **6** |
+| **All** | **116** | **94** | **9** | **7** | **6** |
 
 ## Rows
 
@@ -158,7 +158,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Comments on a text selection or a picture | `src/components/entity/TextSelectionComment.vue`<br>`TextCommentPopover.vue`<br>`BlockCommentOverlay.vue` | A floating 'Comment' button over selected text, highlights that open their thread, badges over images and diagrams. | Select text and comment; click a highlight or badge. | None. | Needs core | no | `w-thread-anchored-comment` |
 | Channel messages | `src/components/entity/channels/OpenChannel.vue`<br>`pkg/channel/RlChannel.vue`<br>`RlChannelMessage.vue`<br>`RlChannelDecisions.vue` | A message log of prose or typed cards with properties, and buttons for pending decisions. | Reply, edit, remove with a reason; decide. | Components: `thread@1` with `message@1`; decisions are message actions. | Covered | yes | `w-thread-channel` |
 | Inbox | `src/views/InboxView.vue`<br>`pkg/channel/RlInbox.vue`<br>`src/components/entity/channels/inbox/InboxWaitingItem.vue` | Sections for waiting sessions, unread mentions and replies, and unread channels; an empty state per section. | Open, mark read, answer inline. | Components: `menuitem@1`-like rows: `row@1` in sections of a `table@1`, with actions. | Covered | yes | `w-thread-inbox` |
-| Session stepper | `pkg/channel/RlChannelSession.vue` | The session's states in order, the current one marked, the next ones hinted. | None. | None. | Missing | no | `w-thread-session` |
+| Session stepper | `pkg/channel/RlChannelSession.vue` | The session's states in order, the current one marked, the next ones hinted. | None. | Components: `thread@1` with `steps@1` first (vocabulary 11.4, 11.7). | Built | no | `w-thread-session` |
 
 ### History
 
@@ -183,7 +183,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Accordion and disclosure | `pkg/data/RlAccordion.vue`<br>`pkg/common/RlDisclosure.vue`<br>`src/components/forms/SidePanel.vue` | Headed panels that open and close (+ and −), such as the side panel of a form or a folded comments panel. | Click a header to open or close it. | None: sections always show their content. | Missing | no | `w-item-accordion` |
 | Detail side panel | `src/components/entity/EntityDetailPanel.vue`<br>`pkg/task/RlDetailPanel.vue`<br>`pkg/overlay/RlDrawer.vue` | The item beside the list (?selected=), with expand and close. | Expand to the full page; close. | Components: the `inspector@1` region (vocabulary 17). | Covered | yes | `w-item-inspector` |
 | Flow run | `src/components/flows/FlowRunCard.vue`<br>`src/views/FlowRunView.vue`<br>`src/components/flows/FlowWaiting.vue`<br>`FlowStepForm.vue` | State pill, wait reason (roles, timers), the step form, events newest first, lifecycle buttons. | Cancel, retry; fill and complete the step. | Components: `item@1` with `header@1`, `log@1` for events, a core form for the step. | Covered | yes | `w-item-flow-run` |
-| Flow state diagram | `src/components/flows/FlowDiagram.vue` | A Mermaid state diagram of the flow, the current state marked. | None. | None. `flow@1` is a weighted flow and drops cycles. | Missing | no | `w-item-flow-diagram` |
+| Flow state diagram | `src/components/flows/FlowDiagram.vue` | A Mermaid state diagram of the flow, the current state marked. | None. | Components: `steps@1` with the states in order, the current one marked (vocabulary 11.7); loops and branches as a header field. | Built | no | `w-item-flow-diagram` |
 | Document view | `src/components/entity/DocumentsPanel.vue`<br>`src/views/DocumentView.vue` | A rendered document, a document picker, a 'cached' badge, an export menu. | Pick a document; refresh; export. | Components: `text@1` `markdown`, a query form with a `choice`, `download@1`. | Covered | yes | `w-item-document` |
 | Proposed changes | `src/components/entity/LLMProposalDialog.vue`<br>`LLMBatchProposalDialog.vue` | Proposed property changes with checkboxes, grouped per item in the batch version, all unticked. | Tick changes or a whole item, then Apply. | Core: a form of `boolean` inputs and a submit. | Covered | yes | `w-item-proposal` |
 | Command output | `src/components/entity/CommandModal.vue`<br>`src/components/common/ScriptErrorPanel.vue` | Streaming output lines, a status, files to download; a script error with message, file:line and stack. | Download; copy; close. | Components: `log@1`, `download@1`, `text@1`. | Covered | yes | `w-item-command-output` |
@@ -197,7 +197,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Sidebar flyout | `src/components/flyout/SidebarFlyout.vue`<br>`FlyoutList.vue`<br>`pkg/layout/RlSlidePanelStack.vue`<br>`RlPanelListRow.vue` | A slide-out list beside the sidebar, and next to it the detail of the opened row. | Open a row into the next panel; expand to the full list; Escape closes. | Components: the `flyout@1` region (vocabulary 17). | Covered | partial | `w-nav-flyout` |
 | View tabs | `pkg/layout/RlViewTabs.vue`<br>`src/views/PageView.vue` | A tab bar of views of one page, with counts. | Click a tab; arrow keys. | Components: `tab@1` (vocabulary 11.5). | Covered | yes | `w-nav-tabs` |
 | Page header and back bar | `pkg/layout/RlPageHeader.vue`<br>`src/components/common/PageLayout.vue`<br>`BackButton.vue`<br>`pkg/layout/RlBackButton.vue` | Title, back to the list, previous and next with P and N, a '3/12' position. | Back; previous; next. | Core: page title and navigation (10.1); page actions with `key`. | Covered | yes | `w-nav-page-header` |
-| Step bar | `src/components/pages/PageSteps.vue`<br>`PageWalk.vue` | A numbered step bar with Back and Next and a prompt; walk mode steps through rows 'n of N'. | Step links; back; next. | Partly: back and next are page actions; the step bar has no type. | Missing | partial | `w-nav-page-steps` |
+| Step bar | `src/components/pages/PageSteps.vue`<br>`PageWalk.vue` | A numbered step bar with Back and Next and a prompt; walk mode steps through rows 'n of N'. | Step links; back; next. | Components: `steps@1` with `numbered` and a `path` per step (vocabulary 11.7); core: Back and Next as page actions, 'n of N' as a header field. | Built | partial | `w-nav-page-steps` |
 | Pile panel | `src/components/piles/PilePanel.vue`<br>`AddToPileMenu.vue`<br>`NewPileDialog.vue` | Pile items grouped by type, with checkboxes and a menu: step through, export, actions, remove. | Tick rows; menu actions; rename. | Components: `table@1` with bulk actions and an action menu (`props.menu`). | Covered | yes | `w-nav-pile` |
 | Sidebar footer | `src/components/sidebar/SidebarFooter.vue`<br>`pkg/layout/RlSidebarFooterLink.vue` | Branch and sync status dot, a next-action chip, settings, remotes and conflicts links. | Click to sync; open links. | Components: `menuitem@1` with `tone` and `badgeLabel`. | Covered | yes | `w-nav-footer` |
 | Custom app | `src/views/AppHostView.vue` | A custom web app of the workspace in a frame inside the shell. | Whatever the app does. | None. | Needs core | no | `w-nav-app-host` |
@@ -257,9 +257,11 @@ Built: lane forms and the add-column form on `board@1` (vocabulary 5.1). No mani
 
 ### Steps
 
-- **Session stepper** (`w-thread-session`, missing): Components: a `steps@1` block: `steps`, a list of `{label, state}` with state `done`, `current`, `next` or `todo`, drawn as a step bar; the outline lists the steps with their state in fields.
-- **Flow state diagram** (`w-item-flow-diagram`, missing): Components: `steps@1` (see Session stepper) with the flow's states in order and the current one marked. Loops and branches are not drawn; the outline lists them.
-- **Step bar** (`w-nav-page-steps`, missing): Components: `steps@1` (see Session stepper); a step with an `open` action is a link.
+Built: the `steps@1` block (vocabulary 11.7), and `steps@1` before the messages of `thread@1` (vocabulary 1, 6, 11.4).
+
+- **Session stepper** (`w-thread-session`, built): `steps@1` with `steps`, a list of `{label, state, path}` with state `done`, `current`, `next` or `todo`. Web and Swift draw a bar: done steps ticked, the current one emphasised, next steps with a dashed marker. The terminal draws one line, `✓ Proposed → ● Discussing → ○ Decided`. In a thread, steps that come first stay above the conversation. The fallback is an `entry@1` with one field per step and its state.
+- **Flow state diagram** (`w-item-flow-diagram`, built): `steps@1` on the item page with the flow's states in order and the current one marked. Loops and branches are not drawn; a `Transitions` header field lists them.
+- **Step bar** (`w-nav-page-steps`, built): `steps@1` with `numbered` set. A step with a `path` is a link that opens it as Halyard navigation (core 10.1 path rules; a terminal offers it with `o`). Back and Next are core page actions. Walk mode's 'n of N' is a header field.
 
 ### Timeline plan and markers
 
@@ -313,12 +315,12 @@ For the other rows, rela would need to start sending:
 - **Spreadsheet grid** (`w-table-grid`): the props of the inline cell edit family, once built.
 - **Planned window and markers** (`w-timeline-plan`): the props of the timeline plan and markers family, once built.
 - **Matrix card** (`w-dashboard-matrix`): the props of the dashboard cell actions family, once built.
-- **Session stepper** (`w-thread-session`): the props of the steps family, once built.
+- **Session stepper** (`w-thread-session`): on the channel page, a `thread@1` page whose first block is a `steps@1` labelled such as 'Session: {name}', with one step per declared state in order: `state` `current` for the session's state, `next` for the states a transition out of it leads to, `todo` for the others (`done` only for states the session has passed, never by position). A paused, final or stranded session keeps its notice in a message or the header.
 - **Tick a task in Markdown** (`w-item-task-ticks`): the props of the markdown task ticks family, once built.
 - **Nested tree** (`w-item-nested-tree`): the props of the collapsible parts family, once built.
 - **Accordion and disclosure** (`w-item-accordion`): the props of the collapsible parts family, once built.
-- **Flow state diagram** (`w-item-flow-diagram`): the props of the steps family, once built.
-- **Step bar** (`w-nav-page-steps`): the props of the steps family, once built.
+- **Flow state diagram** (`w-item-flow-diagram`): on the flow's item page, a `steps@1` block labelled 'States' with one step per state in declaration order and `state` `current` on the run's state; and a `Transitions` field on the `header@1` that lists each transition as 'From to To', so loops and branches show in every client.
+- **Step bar** (`w-nav-page-steps`): on a page with `mode: steps`, a `steps@1` block with `numbered: true` and one step per page step: `label`, `state` `current` for the open step, `done` for a step whose `done_when` holds, and `path` the step's page path; page actions Back and Next (`open`, Next with `weight: main`) to the previous and next step, left out at the ends; the step's prompt as a `text@1`; for walk mode, a 'n of N' field on the header.
 
 ## Client chrome, not page content
 

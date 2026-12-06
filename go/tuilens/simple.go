@@ -29,6 +29,11 @@ func newThread(env tui.LensEnv) tui.LensView {
 				}
 				continue
 			}
+			if c.Block.Type == vocab.TypeStepsV1 {
+				// Steps come first, such as the session's states (vocabulary 11.4).
+				items = append(items, t.blockItem(c.Block, ""), blank())
+				continue
+			}
 			items = append(items, t.messageItem(c.Block))
 		}
 		return items

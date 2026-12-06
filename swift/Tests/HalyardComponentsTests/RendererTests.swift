@@ -224,3 +224,29 @@ import Testing
     let card = Components.CardV1.decode([:])
     #expect(card?.thumb == "")
 }
+
+@Test func stepsMarkStateNumberAndSafePaths() throws {
+    func step(_ label: String, _ state: String = "", _ path: String = "") -> JSONValue {
+        var o: [String: JSONValue] = ["label": .string(label)]
+        if !state.isEmpty { o["state"] = .string(state) }
+        if !path.isEmpty { o["path"] = .string(path) }
+        return .object(o)
+    }
+    let p = try #require(Components.StepsV1.decode(["numbered": .bool(true), "steps": .array([
+        step("Account", "done", "/onboarding/account"), step("Team", "current", "/onboarding/team"), step("Invite"),
+    ])]))
+    let rows = stepRows(p)
+    #expect(rows.map(\.mark) == ["✓", "2", "3"])
+    #expect(rows.map(\.state) == [.done, .current, .todo])
+    #expect(rows.map(\.path) == ["/onboarding/account", "/onboarding/team", nil])
+
+    let dotted = try #require(Components.StepsV1.decode(["steps": .array([step("A", "next"), step("B", "done")])]))
+    #expect(stepRows(dotted).map(\.mark) == ["", "✓"])
+
+    let hostile = ["javascript:alert(1)", "//evil.example/x", "https://evil.example/", "/\\evil", "relative", "/a\u{0}b", "/a\nb"]
+    let bad = try #require(Components.StepsV1.decode(["steps": .array(hostile.map { step("S", "todo", $0) })]))
+    #expect(stepRows(bad).allSatisfy { $0.path == nil })
+
+    let many = try #require(Components.StepsV1.decode(["steps": .array((0..<60).map { step("S\($0)") })]))
+    #expect(stepRows(many).count == 50)
+}

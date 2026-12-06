@@ -1,21 +1,21 @@
-Session stepper (missing)     │ Session stepper
+Session stepper               │ Session stepper
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Not in Halyard yet.
- WORK                         │   ▌   Components: a steps@1 block: steps, a list of {label, state} with state done,
-  ▣ Inbox                    3│   ▌   current, next or todo, drawn as a step bar; the outline lists the steps with
-  ★ Next action               │   ▌   their state in fields.
-  # Bugs                     5│     In the Vue app
-  ▥ Board                     │       Component: frontend/packages/rela-
-  ═ Gantt                     │     components/src/components/channel/RlChannelSession.vue
-  ▦ Calendar                  │       Interactions: None.
-  ◫ Dashboard                 │       The session's states in order, the current one marked, the next ones hinted.
+ (AD) Ann de Vries · (BK) Bas…│   Session: Release decision  ✓ Proposed → ● Discussing → ○ Decided
                               │
- OPEN WORK                    │   Sample data
-  ▢ TKT-12 Fix login          │     Session
-  ▢ DOC-3 Release notes       │       Proposed: done
-                              │       Discussing: current
- MORE                         │       Decided: next
+ WORK                         │   Planner agent  2026-12-03T09:00:00Z
+  ▣ Inbox                    3│     Proposal: ship 2.4 on Thursday.
+  ★ Next action               │
+  # Bugs                     5│ ▌ Ann de Vries  2026-12-03T09:20:00Z
+  ▥ Board                     │ ▌   Agreed, once the migration test passes.
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
   ⌕ Search                    │
   ⚙ Settings                  │
                               │
