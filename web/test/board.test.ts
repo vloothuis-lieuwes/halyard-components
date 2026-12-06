@@ -34,9 +34,9 @@ describe("halyard-components.board@1", () => {
     expect([...t1.querySelectorAll(".hy-badge")].map((b) => b.textContent?.trim())).toEqual(["bug", "m"]);
   });
 
-  it("draws a page form above the lanes as a form and keeps the board (vocabulary 1)", async () => {
+  it("draws a page form the toolbar cannot draw above the lanes as a form and keeps the board (vocabulary 1)", async () => {
     const page = fixturePage("board.json");
-    addForm(page, "find", "Find", { id: "find", kind: "open", label: "Find", to: "/board" }, [{ name: "q", label: "Search" }]);
+    addForm(page, "find", "Find", { id: "find", kind: "open", label: "Find", to: "/board" }, [{ name: "q", label: "Search", input: "longtext" }]);
     const { app, server } = await show(page);
     expect(app.querySelectorAll(".hy-lane")).toHaveLength(3);
     const form = app.querySelector<HTMLFormElement>(".hyc-page-forms form")!;

@@ -69,7 +69,7 @@ export function claimedActions(lens: string, page: Page): Set<string> {
   return new Set();
 }
 
-/** A toolbar input that sorts a table: its choices are column fields, `-` first for descending. */
+/** A toolbar input that sorts a list: its choices are fields, `-` first for descending. */
 export interface SortInput {
   form: PageForm;
   input: FormField;
@@ -78,18 +78,22 @@ export interface SortInput {
 }
 
 /**
- * Returns the sort input of a table page, if a toolbar form has a choice
- * input whose choice values name columns (`field` ascending, `-field`
- * descending). The table draws it as sortable column headers, so the
- * filter bar leaves it out. fields are the table's column fields.
+ * Returns the sort input of the page's toolbar forms: the first `choice`
+ * input of a toolbar form whose choice values name fields (`field`
+ * ascending, `-field` descending). With fields, the table's column fields,
+ * a value names a field when it is one of them; the table draws the input
+ * as sortable column headers. Without fields, for a lens without columns,
+ * every value but the empty one must come with its other direction.
  */
-export function sortInput(forms: readonly PageForm[], fields: readonly string[]): SortInput | null {
-  const want = new Set(fields);
+export function sortInput(forms: readonly PageForm[], fields?: readonly string[]): SortInput | null {
+  const want = fields ? new Set(fields) : null;
   for (const f of forms) {
     if (!isToolbarForm(f)) continue;
     for (const i of f.fields) {
       if (i.type !== "choice") continue;
-      const named = new Set(i.choices.map((c) => c.value.replace(/^-/, "")).filter((v) => want.has(v)));
+      const values = i.choices.map((c) => c.value).filter((v) => v !== "");
+      const named = new Set(values.map((v) => v.replace(/^-/, "")).filter((v) => (want ? want.has(v) : true)));
+      if (!want && !values.every((v) => values.includes(v.startsWith("-") ? v.slice(1) : `-${v}`))) continue;
       if (named.size > 0) return { form: f, input: i, fields: named };
     }
   }

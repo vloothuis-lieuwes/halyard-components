@@ -4,12 +4,12 @@ import { html, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { claimedActions, sortInput } from "./claims";
-import { isQuickAdd, isToolbarForm, pageForms, splitForms, submitForm, applyQuery, type PageForm } from "./forms";
+import { isQuickAdd, submitForm, applyQuery, type PageForm } from "./forms";
 import { decorClasses, decorations } from "./decor";
 import { plainClick } from "@sourcehaven/halyard/lit";
 import { defineOnce, StateElement } from "./draw";
 import { initialValue, ordered, startDrag, upperHalf } from "./lensparts";
-import { filterToolbar } from "./filters";
+import { toolbarForms } from "./filters";
 import { tabbedBody } from "./tabs-view";
 import { actionBar, chooseBox, fieldControls, icon, lensFrame, markupHead } from "./ui";
 import { firstNavigation, gestureOf, PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
@@ -317,12 +317,11 @@ export function registerTable(r: Renderers): void {
     (it) => {
       const view = viewOf(it.host);
       const fields = (columns(view.page) ?? []).map((c) => c.field);
-      const forms = pageForms(view.resolver, it.root);
-      const { root, forms: other } = splitForms(view, it.root, (f) => isToolbarForm(f) || isQuickAdd(f));
+      const { root, forms, head } = toolbarForms(view, it.root, isQuickAdd, ["title", ...fields]);
       return lensFrame(
         view,
         T.table,
-        html`${other}${filterToolbar(view, forms, sortInput(forms, ["title", ...fields]))}${tabbedBody(view, root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
+        html`${head}${tabbedBody(view, root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.table, page) },

@@ -198,8 +198,9 @@ action.
 
 | Lens | Page form | Drawn as |
 |---|---|---|
-| `table@1` | A query form whose inputs are all `text`, `choice`, `multichoice`, `date`, `number` or `boolean`. | A toolbar above the table: a search box per `text` input, and "+ Filter" with a popover per other input. A set filter is a chip. |
-| `table@1` | In such a query form, the first `choice` input whose choice values name columns (`field` ascending, `-field` descending). | Sortable column headers. |
+| `table@1`, `board@1`, `timeline@1` | A **toolbar form**: a query form whose inputs are all `text`, `choice`, `multichoice`, `date`, `number` or `boolean`, and that is not the period controls. | A toolbar above the table, the lanes or the timeline: a search box per `text` input, a sort menu for the sort input, and "+ Filter" with a popover per other input. A set filter is a chip. |
+| `table@1` | In a toolbar form, the first `choice` input whose choice values name columns (`field` ascending, `-field` descending): the sort input. | The toolbar's sort menu, and sortable column headers. |
+| `board@1`, `timeline@1` | In a toolbar form, the first `choice` input whose non-empty choice values all come in pairs `field` and `-field`: the sort input. | The toolbar's sort menu. |
 | `table@1` | A submit form with one `text` input. | The "+ Add" row under the table, labelled with the form action. |
 | `calendar@1`, `timeline@1` | A query form with inputs named `view` and `anchor`: the period controls. | The calendar or timeline header (section 11.2). |
 | `calendar@1` | A query form with one `multichoice` input. | Source toggles as chips. |
