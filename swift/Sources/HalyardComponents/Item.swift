@@ -83,6 +83,8 @@ struct ItemNodes: View {
     let item: LensItem<Components.ItemV1>
     let nodes: [TreeNode]
     let depth: Int
+    /// The label of the enclosing section, if any.
+    var section: String? = nil
     @State private var chosen: ID?
 
     var body: some View {
@@ -110,11 +112,22 @@ struct ItemNodes: View {
                     // A form as the core client draws one: its header without
                     // form actions, its blocks (core inputs, with autosave),
                     // then its buttons (spec 6.5, 6.5.4).
+                    // A form label that repeats the section label is left
+                    // out, as one that repeats the page title (spec 6.5); it
+                    // stays the form's accessibility label.
                     VStack(alignment: .leading, spacing: 8) {
-                        item.header(for: m)
+                        if repeatsSectionLabel(m, section) {
+                            let form = Set(item.formActions(m.id).map(\.id))
+                            let actions = item.markupActions(m.id).filter { !form.contains($0.id) }
+                            if !actions.isEmpty { HStack { Spacer(); ActionMenu(actions: actions, subject: m.id) } }
+                        } else {
+                            item.header(for: m)
+                        }
                         ItemNodes(item: item, nodes: n.children, depth: depth + 1)
                         FormButtons(item: item, form: m.id)
                     }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(Text(verbatim: m.name))
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
@@ -128,12 +141,19 @@ struct ItemNodes: View {
                         if n.children.isEmpty {
                             Text(verbatim: strings(.none)).font(.callout).foregroundStyle(.tertiary)
                         }
-                        ItemNodes(item: item, nodes: n.children, depth: depth + 1)
+                        ItemNodes(item: item, nodes: n.children, depth: depth + 1, section: m.label)
                     }
                 }
             }
         }
     }
+}
+
+/// Whether form markup m has the same label as its enclosing section
+/// (trimmed, exact text).
+func repeatsSectionLabel(_ m: Markup, _ section: String?) -> Bool {
+    let label = (m.label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    return !label.isEmpty && label == (section ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
 /// One block on an item page: the header with its actions as buttons, rows

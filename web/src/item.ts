@@ -1,4 +1,4 @@
-import { nameOf, type TreeNode } from "@sourcehaven/halyard";
+import { nameOf, type Markup, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers, View } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { claimedActions } from "./claims";
@@ -14,21 +14,37 @@ import { blockProps, CHECK_OK, checkLens, decodeItemV1, isPageForm, markupProps,
 import { fieldText } from "./format";
 import { t } from "./i18n";
 
+/**
+ * Whether form markup m has the same label as its enclosing section
+ * (trimmed, exact text). Like a form label that repeats the page title
+ * (core 6.5), the lens then hides the visible label; the form element keeps
+ * it as its accessible name.
+ */
+export function repeatsSectionLabel(m: Markup, section: string | undefined): boolean {
+  const label = m.label?.trim() ?? "";
+  return label !== "" && label === (section ?? "").trim();
+}
+
 /** Draws the sections and parts of an item page; sibling tabs are one tab bar (vocabulary 11.5). */
-function itemNodes(r: Renderers, view: ViewContext, nodes: TreeNode[], depth: number): View[] {
+function itemNodes(r: Renderers, view: ViewContext, nodes: TreeNode[], depth: number, section?: string): View[] {
   return segments(nodes).map((seg) => {
     if (seg.kind === "tabs") return tabBar(view, seg.tabs, (n) => html`${itemNodes(r, view, n.children, depth + 1)}`);
     const n = seg.node;
     // Form markup is drawn by the core client, so a form inside a section
-    // gets the core's inputs, buttons and autosave (core 6.5, 6.5.4).
-    if (isPageForm(n)) return view.tree([n]);
+    // gets the core's inputs, buttons and autosave (core 6.5, 6.5.4). The
+    // core draws the form's label; the stylesheet hides it in a wrapper
+    // with class hyc-form-repeats-section.
+    if (isPageForm(n)) {
+      const form = view.tree([n]);
+      return repeatsSectionLabel(n.markup!, section) ? html`<div class="hyc-form-repeats-section">${form}</div>` : form;
+    }
     if (n.markup) {
       const m = n.markup;
       return decorBox(
         decorations("markup", m.kind, m.decor),
         html`<section class="${depth === 0 ? "hy-item-section" : "hy-item-part"} hy-tone--${markupProps(m).tone}" data-hy-section=${m.id}>
           ${markupHead(view, m, { shown: PageIndex.blocksIn(n).length, level: depth + 2 })}
-          ${itemNodes(r, view, n.children, depth + 1)}
+          ${itemNodes(r, view, n.children, depth + 1, m.label)}
         </section>`,
       );
     }

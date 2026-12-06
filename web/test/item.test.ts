@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { Page } from "@sourcehaven/halyard";
 import type { FileTransport } from "@sourcehaven/halyard/lit";
 import { afterEach, describe, expect, it } from "vitest";
@@ -98,6 +99,28 @@ describe("halyard-components.item@1", () => {
     expect(form.querySelectorAll(".hy-input.hy-autosave")).toHaveLength(2);
     expect(form.querySelector('[data-action="save:task"]')).toBeNull();
     expect([...form.querySelectorAll("button")].map((b) => text(b))).not.toContain("Save");
+  });
+
+  it("hides a form label that repeats its section label but keeps it as the form's name", async () => {
+    const page = fixturePage("item-form.json");
+    page.markup!.find((m) => m.id === "form:task")!.label = " Task ";
+    const { app } = await show(page);
+    const form = app.querySelector<HTMLFormElement>('[data-hy-section="sec:task"] .hyc-form-repeats-section form[data-hy-form="form:task"]')!;
+    expect(form).not.toBeNull();
+    expect(form.getAttribute("aria-label")).toBe(" Task ");
+    // The stylesheet hides this label element; its selector follows the core's markup.
+    expect(app.querySelector(".hyc-form-repeats-section > .hy-markup > .hy-form > .hy-markup-header > .hy-content")?.textContent?.trim()).toBe("Task");
+    expect(form.querySelectorAll(".hy-input.hy-autosave")).toHaveLength(2);
+    expect(app.querySelector('[data-hy-section="sec:notes"] .hyc-form-repeats-section')).toBeNull();
+    const css = readFileSync(`${import.meta.dirname}/../src/style.css`, "utf8");
+    expect(css).toContain(".hyc-form-repeats-section > .hy-markup > .hy-form > .hy-markup-header > .hy-content { display: none; }");
+  });
+
+  it("keeps a form label that differs from its section label", async () => {
+    const { app } = await show(fixturePage("item-form.json"));
+    expect(app.querySelector(".hyc-form-repeats-section")).toBeNull();
+    const head = app.querySelector('form[data-hy-form="form:task"] .hy-markup-header');
+    expect(text(head!)).toContain("Task details");
   });
 
   it("sends one autosave change with only that input when the user keeps it", async () => {

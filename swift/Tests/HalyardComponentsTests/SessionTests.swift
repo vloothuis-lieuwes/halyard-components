@@ -160,6 +160,19 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
     #expect(item.buttonActions("form:note").map(\.id) == ["note:add"])
 }
 
+@MainActor @Test func aFormLabelThatRepeatsItsSectionIsLeftOut() async throws {
+    let (item, _) = try await lensItem("item-form.json", Components.ItemV1.self)
+    let markup = item.page.markup ?? []
+    let form = try #require(markup.first { $0.id == "form:task" })
+    #expect(!repeatsSectionLabel(form, "Task"))
+    var same = form
+    same.label = " Task "
+    #expect(repeatsSectionLabel(same, "Task"))
+    #expect(!repeatsSectionLabel(same, nil))
+    same.label = ""
+    #expect(!repeatsSectionLabel(same, ""))
+}
+
 @MainActor @Test func onlyAManualOrderDropSendsBefore() async throws {
     let (wall, wallClient) = try await lensItem("board-wall.json", Components.BoardV1.self)
     let card = try #require(wall.page.blocks.first)
