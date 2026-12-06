@@ -1,0 +1,132 @@
+{
+  "name": "item-form-section",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Renew certificate\n# Task details\n  # Task details\n    - Due date: 2026-12-10\n    - Status: open\n# Notes\n  # Add a note\n    - Note\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/item/T-7",
+    "title": "T-7",
+    "subject": "T-7",
+    "position": "p3",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {
+        "id": "header",
+        "type": "halyard-components.header@1",
+        "label": "Renew certificate",
+        "props": {
+          "key": "T-7",
+          "tone": "active",
+          "fields": [
+            {
+              "field": "status",
+              "label": "Status",
+              "value": "Open"
+            }
+          ]
+        }
+      },
+      {
+        "id": "in:due",
+        "type": "halyard.input@1",
+        "label": "Due date",
+        "props": {
+          "name": "due",
+          "input": "date",
+          "value": "2026-12-10"
+        }
+      },
+      {
+        "id": "in:status",
+        "type": "halyard.input@1",
+        "label": "Status",
+        "props": {
+          "name": "status",
+          "input": "choice",
+          "value": "open",
+          "choices": [
+            {
+              "value": "open",
+              "label": "Open"
+            },
+            {
+              "value": "done",
+              "label": "Done"
+            }
+          ]
+        }
+      },
+      {
+        "id": "in:note",
+        "type": "halyard.input@1",
+        "label": "Note",
+        "props": {
+          "name": "note",
+          "input": "longtext"
+        }
+      }
+    ],
+    "markup": [
+      {
+        "id": "sec:task",
+        "kind": "halyard.section@1",
+        "label": "Task details",
+        "start": "in:due",
+        "end": "in:status"
+      },
+      {
+        "id": "form:task",
+        "kind": "halyard.form@1",
+        "label": "Task details",
+        "parent": "sec:task",
+        "start": "in:due",
+        "end": "in:status",
+        "v": {
+          "due": "d1",
+          "status": "s1"
+        }
+      },
+      {
+        "id": "sec:notes",
+        "kind": "halyard.section@1",
+        "label": "Notes",
+        "start": "in:note",
+        "end": "in:note"
+      },
+      {
+        "id": "form:note",
+        "kind": "halyard.form@1",
+        "label": "Add a note",
+        "parent": "sec:notes",
+        "start": "in:note",
+        "end": "in:note"
+      }
+    ],
+    "actions": [
+      {
+        "id": "save:task",
+        "kind": "submit",
+        "label": "Save",
+        "scope": {
+          "level": "markup",
+          "target": "form:task"
+        },
+        "touches": [
+          "due",
+          "status"
+        ],
+        "commit": "change"
+      },
+      {
+        "id": "note:add",
+        "kind": "submit",
+        "label": "Add note",
+        "weight": "main",
+        "scope": {
+          "level": "markup",
+          "target": "form:note"
+        }
+      }
+    ]
+  }
+}
