@@ -25,6 +25,16 @@
   "scripts": {
     "prepare": "npm --prefix web ci && npm --prefix web run build"
   },
+  "dependencies": {
+    "@milkdown/core": "7.22.3",
+    "@milkdown/ctx": "7.22.3",
+    "@milkdown/plugin-history": "7.22.3",
+    "@milkdown/plugin-listener": "7.22.3",
+    "@milkdown/preset-commonmark": "7.22.3",
+    "@milkdown/preset-gfm": "7.22.3",
+    "@milkdown/prose": "7.22.3",
+    "@milkdown/utils": "7.22.3"
+  },
   "peerDependencies": {
     "@sourcehaven/halyard": "^0.2.0",
     "lit": "^3.3.3"
