@@ -43,12 +43,12 @@ private let ams = zone("Europe/Amsterdam")
         let p = timedPlace(span(s, e, ams), on: day(d, ams), calendar: ams)
         return [p.top, p.minutes]
     }
-    #expect(place("2026-12-05T22:30:00Z", "2026-12-05T23:45:00Z", "2026-12-05") == [23 * 60 + 30, 30])
+    #expect(place("2026-12-05T22:30:00Z", "2026-12-05T23:45:00Z", "2026-12-05") == [1410.0, 30.0])
     #expect(place("2026-12-05T22:30:00Z", "2026-12-05T23:45:00Z", "2026-12-06") == [0, 45])
     // Last Sunday of October: 03:00 CEST becomes 02:00 CET; the day has 25 hours.
     #expect(place("2026-10-25T01:00:00Z", "2026-10-25T03:00:00Z", "2026-10-25") == [120, 120])
     #expect(place("2026-10-25T00:30:00Z", "2026-10-25T01:15:00Z", "2026-10-25") == [150, 45])
-    #expect(place("2026-10-25T22:00:00Z", "2026-10-25T23:30:00Z", "2026-10-25") == [23 * 60, 60])
+    #expect(place("2026-10-25T22:00:00Z", "2026-10-25T23:30:00Z", "2026-10-25") == [1380.0, 60.0])
     // Last Sunday of March: 02:00 CET becomes 03:00 CEST; the day has 23 hours.
     #expect(place("2027-03-28T00:30:00Z", "2027-03-28T02:00:00Z", "2027-03-28") == [90, 150])
     #expect(place("2027-03-27T23:30:00Z", "2027-03-28T23:00:00Z", "2027-03-28") == [30, 1410])
