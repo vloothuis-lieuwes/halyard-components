@@ -17,6 +17,7 @@ import {
   type Category,
   type Column,
   type Drag,
+  type Edit,
   type Fieldcolor,
   type Fieldlink,
   type Fieldtag,
@@ -499,6 +500,51 @@ export function actionDrag(a: Action): Drag | null {
   const mode = o["mode"] === undefined ? "move" : o["mode"];
   if (mode !== "move" && mode !== "start" && mode !== "end") return null;
   return { axis, mode };
+}
+
+/** The most choices an inline edit keeps (vocabulary 13). */
+export const MAX_EDIT_CHOICES = 200;
+
+const EDIT_INPUTS: ReadonlySet<string> = new Set(["text", "number", "date", "choice", "boolean"]);
+
+/**
+ * Returns the inline edit of field action a, from `Action.props.edit`
+ * (vocabulary 5.2), or null when the client draws the plain field action:
+ * a is not a field action of kind submit, props.edit is not an object, the
+ * input is unknown, a choice has no choices, or a has a confirm question.
+ * A missing input reads as text; choices past the limit are dropped.
+ */
+export function actionEdit(a: Action): Edit | null {
+  if (a.kind !== "submit" || a.scope.level !== "field" || a.confirm) return null;
+  const v = a.props?.["edit"];
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
+  const o = v as Record<string, unknown>;
+  const input = o["input"] === undefined ? "text" : o["input"];
+  if (typeof input !== "string" || !EDIT_INPUTS.has(input)) return null;
+  const str = (k: string): string => (typeof o[k] === "string" ? (o[k] as string) : "");
+  const choices = (Array.isArray(o["choices"]) ? o["choices"] : [])
+    .filter((c): c is Record<string, unknown> => typeof c === "object" && c !== null && !Array.isArray(c))
+    .slice(0, MAX_EDIT_CHOICES)
+    .map((c) => ({ value: typeof c["value"] === "string" ? c["value"] : "", label: typeof c["label"] === "string" ? c["label"] : "" }));
+  if (input === "choice" && choices.length === 0) return null;
+  return { input: input as Edit["input"], choices, min: str("min"), max: str("max"), step: str("step") };
+}
+
+/**
+ * The value an inline edit starts from for field f (vocabulary 5.2): its
+ * raw value, else its display value. For a choice or boolean, the value of
+ * the first choice whose value equals raw, else whose label equals the
+ * field value, else whose value equals it.
+ */
+export function editStart(e: Edit, f: Field | undefined): string {
+  // A raw value counts only with its kind (core 17).
+  const raw = f?.kind ? (f.raw ?? "") : "";
+  const value = f?.value ?? "";
+  const v = raw || value;
+  if (e.input !== "choice" && e.input !== "boolean") return v;
+  const c =
+    (raw ? e.choices.find((c) => c.value === raw) : undefined) ?? e.choices.find((c) => c.label === value) ?? e.choices.find((c) => c.value === value);
+  return c ? c.value : v;
 }
 
 /** Reports whether name is a lens this vocabulary defines. */

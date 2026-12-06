@@ -175,6 +175,43 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "edit": {
+              "doc": "Action props key edit: the inline input a table draws for a field action of kind submit (vocabulary 5.2). A keep sends the action with values.value. Actions are not negotiated, so no type uses this struct; clients decode it from Action.props.edit.",
+              "members": {
+                "choices": {
+                  "type": "list<halyard.choice>",
+                  "default": [],
+                  "doc": "For choice and boolean: the values and their labels, as core 6.5."
+                },
+                "input": {
+                  "type": "enum",
+                  "default": "text",
+                  "values": [
+                    "text",
+                    "number",
+                    "date",
+                    "choice",
+                    "boolean"
+                  ],
+                  "doc": "The input type, as core 6.5. A client draws no inline input for an unknown type."
+                },
+                "max": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "For number: the largest value, a hint as core 6.5.3."
+                },
+                "min": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "For number: the smallest value, a hint as core 6.5.3."
+                },
+                "step": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "For number: values are min (or 0) plus a whole multiple of step, a hint as core 6.5.3."
+                }
+              }
+            },
             "fieldcolor": {
               "doc": "A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.",
               "members": {
@@ -1980,6 +2017,36 @@ public enum Components: Vocabulary {
             self.from = values["from"].string
             self.to = values["to"].string
             self.value = values["value"].double
+        }
+    }
+
+    /// Struct edit. Action props key edit: the inline input a table draws for a field action of kind submit (vocabulary 5.2). A keep sends the action with values.value. Actions are not negotiated, so no type uses this struct; clients decode it from Action.props.edit.
+    public struct Edit: Equatable, Sendable {
+        public enum InputValue: String, Sendable, CaseIterable {
+            case text
+            case number
+            case date
+            case choice
+            case boolean
+        }
+        /// For choice and boolean: the values and their labels, as core 6.5.
+        public var choices: [Baseline.Choice]
+        /// The input type, as core 6.5. A client draws no inline input for an unknown type.
+        public var input: InputValue
+        /// For number: the largest value, a hint as core 6.5.3.
+        public var max: String
+        /// For number: the smallest value, a hint as core 6.5.3.
+        public var min: String
+        /// For number: values are min (or 0) plus a whole multiple of step, a hint as core 6.5.3.
+        public var step: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.choices = values["choices"].list.map { Baseline.Choice(Optional($0).object) }
+            self.input = InputValue(rawValue: values["input"].string) ?? .text
+            self.max = values["max"].string
+            self.min = values["min"].string
+            self.step = values["step"].string
         }
     }
 

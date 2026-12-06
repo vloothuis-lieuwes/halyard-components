@@ -24,6 +24,7 @@ var (
 	stItalic  = lipgloss.NewStyle().Italic(true)
 	stCurrent = lipgloss.NewStyle().Foreground(lipgloss.Color("14")).Bold(true)
 	stMarked  = lipgloss.NewStyle().Foreground(lipgloss.Color("13")).Bold(true)
+	stCell    = lipgloss.NewStyle().Underline(true).Bold(true)
 )
 
 // toneColor maps a vocabulary tone to a colour. An unknown tone is neutral.
