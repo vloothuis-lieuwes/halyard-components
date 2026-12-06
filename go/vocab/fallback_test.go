@@ -209,12 +209,15 @@ func TestFallbackPrefersRow(t *testing.T) {
 	caps, _ := manifest.NewCaps(vocab.TypeRowV1)
 	p := &halyard.Page{Halyard: halyard.Version, Path: "/b", Position: "p", Blocks: []halyard.Block{{
 		ID: "T-1", Type: vocab.TypeCardV1, Label: "Fix",
-		Props: vocab.CardV1{Key: "T-1", Text: "x", Category: &vocab.Category{Axis: "status", Value: "ready"}}.Encode(),
+		Props: vocab.CardV1{Key: "T-1", Text: "x", Thumb: "/files/T-1/a.png", Category: &vocab.Category{Axis: "status", Value: "ready"}}.Encode(),
 	}}}
 	out := fallBack(t, strict(vocab.Fallbacks), caps, p)
 	r := vocab.DecodeBlock(&out.Blocks[0])
 	if out.Blocks[0].Type != vocab.TypeRowV1 || r.Key != "T-1" || r.Text != "x" {
 		t.Errorf("got %s %+v", out.Blocks[0].Type, r)
+	}
+	if row, _, _ := vocab.DecodeRowV1(out.Blocks[0].Props); row.Thumb != "/files/T-1/a.png" {
+		t.Errorf("row thumb = %q, want the card's", row.Thumb)
 	}
 }
 

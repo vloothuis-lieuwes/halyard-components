@@ -4,6 +4,8 @@ import (
 	"net/url"
 	"strings"
 	"unicode"
+
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 )
 
 // Limits of field links and tags (vocabulary sections 2 and 13).
@@ -17,6 +19,8 @@ const (
 	// MaxShownTags is the number of tags a field may have and still be
 	// drawn as tags; a field with more is drawn as its value text.
 	MaxShownTags = 5
+	// MaxThumb is the longest thumb path a client loads.
+	MaxThumb = 2048
 )
 
 // Field link kinds returned by FieldLinkKind.
@@ -104,4 +108,21 @@ func FieldTags(tags []Fieldtag, key string) []Fieldtag {
 		return nil
 	}
 	return out
+}
+
+// ThumbPath returns thumb when a client may load it as the thumbnail of a
+// row@1 or card@1 (vocabulary 2), and "" otherwise. Only a server path
+// that passes the core 10.1 path rules is allowed, at most MaxThumb bytes
+// long and without white space, control or format characters. So an
+// http URL, "//host", "data:" or "javascript:" is refused.
+func ThumbPath(thumb string) string {
+	if thumb == "" || len(thumb) > MaxThumb || !halyard.ValidPath(thumb) {
+		return ""
+	}
+	for _, r := range thumb {
+		if unicode.IsSpace(r) || unicode.IsControl(r) || unicode.In(r, unicode.Cf) || r == unicode.ReplacementChar {
+			return ""
+		}
+	}
+	return thumb
 }

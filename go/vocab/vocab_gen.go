@@ -626,6 +626,11 @@ const manifestJSON = `{
 					"default": "",
 					"doc": "Plain text under the label."
 				},
+				"thumb": {
+					"type": "string",
+					"default": "",
+					"doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
+				},
 				"tone": {
 					"type": "enum",
 					"default": "neutral",
@@ -664,11 +669,14 @@ const manifestJSON = `{
 						"text": {
 							"from": "/props/text"
 						},
+						"thumb": {
+							"from": "/props/thumb"
+						},
 						"tone": {
 							"from": "/props/tone"
 						}
 					},
-					"doc": "A plain row with the same key, tone, badges, fields and text. The category is left out."
+					"doc": "A plain row with the same key, tone, badges, fields, text and thumbnail. The category is left out."
 				},
 				{
 					"to": "halyard.entry@1",
@@ -1142,6 +1150,11 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "Plain text."
+				},
+				"thumb": {
+					"type": "string",
+					"default": "",
+					"doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
 				},
 				"tone": {
 					"type": "enum",
@@ -2503,6 +2516,8 @@ type CardV1 struct {
 	Key string `json:"key"`
 	// Plain text under the label.
 	Text string `json:"text"`
+	// A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only.
+	Thumb string `json:"thumb"`
 	// A colour or symbol hint.
 	Tone string `json:"tone"`
 }
@@ -2534,6 +2549,7 @@ func cardV1FromValue(v any) CardV1 {
 		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
 		Key:         manifest.String(m["key"]),
 		Text:        manifest.String(m["text"]),
+		Thumb:       manifest.String(m["thumb"]),
 		Tone:        manifest.String(m["tone"]),
 	}
 }
@@ -2548,6 +2564,7 @@ func (v CardV1) Encode() map[string]any {
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
 		"text":        v.Text,
+		"thumb":       v.Thumb,
 		"tone":        manifest.EnumOr(v.Tone, "neutral"),
 	}
 	if v.Category != nil {
@@ -2979,6 +2996,8 @@ type RowV1 struct {
 	Key string `json:"key"`
 	// Plain text.
 	Text string `json:"text"`
+	// A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only.
+	Thumb string `json:"thumb"`
 	// A colour or symbol hint.
 	Tone string `json:"tone"`
 }
@@ -3009,6 +3028,7 @@ func rowV1FromValue(v any) RowV1 {
 		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
 		Key:         manifest.String(m["key"]),
 		Text:        manifest.String(m["text"]),
+		Thumb:       manifest.String(m["thumb"]),
 		Tone:        manifest.String(m["tone"]),
 	}
 }
@@ -3023,6 +3043,7 @@ func (v RowV1) Encode() map[string]any {
 		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
 		"key":         v.Key,
 		"text":        v.Text,
+		"thumb":       v.Thumb,
 		"tone":        manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m

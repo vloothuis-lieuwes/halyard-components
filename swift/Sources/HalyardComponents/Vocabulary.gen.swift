@@ -623,6 +623,11 @@ public enum Components: Vocabulary {
                   "default": "",
                   "doc": "Plain text under the label."
                 },
+                "thumb": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
+                },
                 "tone": {
                   "type": "enum",
                   "default": "neutral",
@@ -661,11 +666,14 @@ public enum Components: Vocabulary {
                     "text": {
                       "from": "/props/text"
                     },
+                    "thumb": {
+                      "from": "/props/thumb"
+                    },
                     "tone": {
                       "from": "/props/tone"
                     }
                   },
-                  "doc": "A plain row with the same key, tone, badges, fields and text. The category is left out."
+                  "doc": "A plain row with the same key, tone, badges, fields, text and thumbnail. The category is left out."
                 },
                 {
                   "to": "halyard.entry@1",
@@ -1139,6 +1147,11 @@ public enum Components: Vocabulary {
                   "type": "string",
                   "default": "",
                   "doc": "Plain text."
+                },
+                "thumb": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
                 },
                 "tone": {
                   "type": "enum",
@@ -2194,6 +2207,8 @@ public enum Components: Vocabulary {
         public var key: String
         /// Plain text under the label.
         public var text: String
+        /// A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only.
+        public var thumb: String
         /// A colour or symbol hint.
         public var tone: ToneValue
 
@@ -2207,6 +2222,7 @@ public enum Components: Vocabulary {
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
             self.text = values["text"].string
+            self.thumb = values["thumb"].string
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
         }
     }
@@ -2478,6 +2494,8 @@ public enum Components: Vocabulary {
         public var key: String
         /// Plain text.
         public var text: String
+        /// A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only.
+        public var thumb: String
         /// A colour or symbol hint.
         public var tone: ToneValue
 
@@ -2490,6 +2508,7 @@ public enum Components: Vocabulary {
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
             self.text = values["text"].string
+            self.thumb = values["thumb"].string
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
         }
     }
