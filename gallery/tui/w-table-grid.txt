@@ -1,0 +1,36 @@
+Spreadsheet grid (missing)    │ Spreadsheet grid
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: props.edit on field actions (see Rows editor) so each day cell is an
+  ▣ Inbox                    3│   ▌   inline number input. Arrow keys move between editable cells; a keep sends one
+  ★ Next action               │   ▌   cell.
+  # Bugs                     5│     In the Vue app
+  ▥ Board                     │       Component: frontend/src/views/GridView.vue
+  ═ Gantt                     │       Interactions: Edit cells in place; arrow keys; paste a block; save on leave;
+  ▦ Calendar                  │     previous and next week.
+  ◫ Dashboard                 │       Rows per owner, one column per weekday, row and day totals, an add-row form.
+                              │
+ OPEN WORK                    │   Sample data
+  ▢ TKT-12 Fix login          │     ● Ann de Vries
+  ▢ DOC-3 Release notes       │       Mon: 8 · Tue: 6 · Total: 14
+                              │     ● Bas Kok
+ MORE                         │       Mon: 4 · Tue: 8 · Total: 12
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

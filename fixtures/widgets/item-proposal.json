@@ -1,0 +1,25 @@
+{
+  "name": "Proposed changes",
+  "group": "item",
+  "status": "covered",
+  "covers": "Core: a form of boolean inputs and a submit.",
+  "check": "ok",
+  "outline": "# Proposed by the planner\n  - Priority: Medium → High\n  - Estimate: 3 → 5\n  - Labels: add 'regression'\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/item-proposal",
+    "title": "Proposed changes",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:prio", "type": "halyard.input@1", "label": "Priority: Medium → High", "props": {"name": "priority", "input": "boolean"}},
+      {"id": "in:est", "type": "halyard.input@1", "label": "Estimate: 3 → 5", "props": {"name": "estimate", "input": "boolean"}},
+      {"id": "in:lbl", "type": "halyard.input@1", "label": "Labels: add 'regression'", "props": {"name": "labels", "input": "boolean"}}
+    ],
+    "markup": [
+      {"id": "form:p", "kind": "halyard.form@1", "label": "Proposed by the planner", "start": "in:prio", "end": "in:lbl"}
+    ],
+    "actions": [
+      {"id": "apply", "kind": "submit", "label": "Apply", "scope": {"level": "markup", "target": "form:p"}, "weight": "main"}
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+Ratio card                    │ Ratio card
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ On time ─────────────────────────────────────────────────────────────────────────────
+                              │     On time
+ WORK                         │     18 / 24 (75%)
+  ▣ Inbox                    3│     ● Platform
+  ★ Next action               │       On time: 10 / 12 (83%)
+  # Bugs                     5│     ● Support
+  ▥ Board                     │       On time: 8 / 12 (67%)
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

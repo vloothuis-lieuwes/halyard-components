@@ -1,0 +1,24 @@
+{
+  "name": "Text prompt",
+  "group": "overlay",
+  "status": "covered",
+  "covers": "Core: a submit answered with needs_input (7.2) or a task form.",
+  "check": "ok",
+  "outline": "# Remove message\n  - Reason\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/overlay-text-dialog",
+    "title": "Remove message",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:why", "type": "halyard.input@1", "label": "Reason", "props": {"name": "reason", "input": "longtext", "required": true}}
+    ],
+    "markup": [
+      {"id": "form:r", "kind": "halyard.form@1", "label": "Remove message", "start": "in:why", "end": "in:why"}
+    ],
+    "actions": [
+      {"id": "rm", "kind": "submit", "label": "Remove", "scope": {"level": "markup", "target": "form:r"}, "weight": "danger"},
+      {"id": "cancel", "kind": "submit", "label": "Cancel", "scope": {"level": "markup", "target": "form:r"}, "weight": "decline"}
+    ]
+  }
+}

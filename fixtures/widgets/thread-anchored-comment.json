@@ -1,0 +1,23 @@
+{
+  "name": "Comments on a text selection or a picture",
+  "group": "thread",
+  "status": "needs-core",
+  "covers": "None.",
+  "check": "ok",
+  "outline": "# Gap\n  - Needs a core change.\n    > A client can send only values from inputs, drags and drops (core 6.4, 6.5); it has no way to send a text range or a point on a block. Smallest addition: a select gesture on blocks with text, whose submit carries values.quote, values.start and values.end (code point offsets in text), and anchor markup kinds the server can send back to draw highlights.\n  - In the Vue app\n    Component: frontend/src/components/entity/TextSelectionComment.vue, TextCommentPopover.vue, BlockCommentOverlay.vue\n    Interactions: Select text and comment; click a highlight or badge.\n    > A floating 'Comment' button over selected text, highlights that open their thread, badges over images and diagrams.\n# Sample data\n  - ! halyard-components.text@1: Description\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/thread-anchored-comment",
+    "title": "Comments on a text selection or a picture",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Needs a core change.", "props": {"text": "A client can send only values from inputs, drags and drops (core 6.4, 6.5); it has no way to send a text range or a point on a block. Smallest addition: a select gesture on blocks with text, whose submit carries values.quote, values.start and values.end (code point offsets in text), and anchor markup kinds the server can send back to draw highlights."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "A floating 'Comment' button over selected text, highlights that open their thread, badges over images and diagrams.", "fields": [{"label": "Component", "value": "frontend/src/components/entity/TextSelectionComment.vue, TextCommentPopover.vue, BlockCommentOverlay.vue"}, {"label": "Interactions", "value": "Select text and comment; click a highlight or badge."}]}},
+      {"id": "s1", "type": "halyard-components.text@1", "label": "Description", "props": {"text": "Users are logged out when the session expires."}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Segmented control and radio group",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: input: choice. The look is the client's choice.",
+  "check": "ok",
+  "outline": "# Details\n  - Face: work\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-segmented",
+    "title": "Segmented control",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:face", "type": "halyard.input@1", "label": "Face", "props": {"name": "face", "input": "choice", "value": "work", "choices": [{"value": "work", "label": "Work"}, {"value": "plan", "label": "Plan"}, {"value": "review", "label": "Review"}]}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:face", "end": "in:face"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main", "commit": "change"}
+    ]
+  }
+}

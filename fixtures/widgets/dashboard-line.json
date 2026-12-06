@@ -1,0 +1,22 @@
+{
+  "name": "Line chart",
+  "group": "dashboard",
+  "status": "covered",
+  "covers": "Components: chart@1 kind: line.",
+  "check": "ok",
+  "outline": "# ! halyard-components.tile@1: Closed per week\n  - ! halyard-components.chart@1: Closed per week\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/dashboard-line",
+    "title": "Line chart",
+    "position": "p1",
+    "lens": "halyard-components.dashboard@1",
+    "props": {"columns": 2},
+    "blocks": [
+      {"id": "c:l", "type": "halyard-components.chart@1", "label": "Closed per week", "props": {"kind": "line", "series": [{"label": "Ann", "points": [{"x": "W46", "y": 4}, {"x": "W47", "y": 6}, {"x": "W48", "y": 5}, {"x": "W49", "y": 8}]}, {"label": "Bas", "points": [{"x": "W46", "y": 2}, {"x": "W47", "y": 3}, {"x": "W48", "y": 6}, {"x": "W49", "y": 4}]}], "fields": [{"label": "Ann", "value": "4, 6, 5, 8"}, {"label": "Bas", "value": "2, 3, 6, 4"}]}}
+    ],
+    "markup": [
+      {"id": "t:l", "kind": "halyard-components.tile@1", "label": "Closed per week", "start": "c:l", "end": "c:l", "props": {"width": 2}}
+    ]
+  }
+}

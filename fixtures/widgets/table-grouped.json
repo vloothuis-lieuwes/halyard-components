@@ -1,0 +1,34 @@
+{
+  "name": "Grouped table",
+  "group": "table",
+  "status": "covered",
+  "covers": "Components: table@1 with group@1, toolbar sort form (vocabulary 5.1), count.",
+  "check": "ok",
+  "outline": "# Filter\n  - Search\n  - Sort: due\n# ! halyard-components.group@1: Open\n  - ! halyard-components.row@1: Fix login\n  - ! halyard-components.row@1: Rate limiter\n# ! halyard-components.group@1: Done\n  - ! halyard-components.row@1: Session store\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/table-grouped",
+    "title": "Grouped table",
+    "position": "p1",
+    "lens": "halyard-components.table@1",
+    "props": {"columns": [{"field": "status", "label": "Status"}, {"field": "assignee", "label": "Assignee"}, {"field": "due", "label": "Due"}]},
+    "blocks": [
+      {"id": "in:q", "type": "halyard.input@1", "label": "Search", "props": {"name": "q"}},
+      {"id": "in:sort", "type": "halyard.input@1", "label": "Sort", "props": {"name": "sort", "input": "choice", "value": "due", "choices": [{"value": "due", "label": "Due, earliest"}, {"value": "-due", "label": "Due, latest"}, {"value": "status", "label": "Status"}]}},
+      {"id": "TKT-12", "type": "halyard-components.row@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldColors": [{"field": "status", "color": "blue"}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}, "class": "t"},
+      {"id": "TKT-14", "type": "halyard-components.row@1", "label": "Rate limiter", "props": {"key": "TKT-14", "fieldColors": [{"field": "status", "color": "gray"}], "fields": [{"field": "status", "label": "Status", "value": "Ready"}, {"field": "assignee", "label": "Assignee", "value": "Ann de Vries"}, {"field": "due", "label": "Due", "value": "Dec 14, 2026", "kind": "date", "raw": "2026-12-14"}]}, "class": "t"},
+      {"id": "TKT-9", "type": "halyard-components.row@1", "label": "Session store", "props": {"key": "TKT-9", "fieldColors": [{"field": "status", "color": "green"}], "fields": [{"field": "status", "label": "Status", "value": "Done"}, {"field": "assignee", "label": "Assignee", "value": "Ann de Vries"}, {"field": "due", "label": "Due", "value": "Dec 1, 2026", "kind": "date", "raw": "2026-12-01"}]}, "class": "t"}
+    ],
+    "markup": [
+      {"id": "form:q", "kind": "halyard.form@1", "label": "Filter", "start": "in:q", "end": "in:sort"},
+      {"id": "g:open", "kind": "halyard-components.group@1", "label": "Open", "start": "TKT-12", "end": "TKT-14", "props": {"count": 5}},
+      {"id": "g:done", "kind": "halyard-components.group@1", "label": "Done", "start": "TKT-9", "end": "TKT-9", "props": {"count": 1}}
+    ],
+    "actions": [
+      {"id": "q", "kind": "open", "label": "Filter", "scope": {"level": "markup", "target": "form:q"}, "to": "/w/table-grouped"},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/w/item-header", "key": "o"},
+      {"id": "more", "kind": "open", "label": "Show more", "scope": {"level": "markup", "target": "g:open"}, "to": "/w/table-grouped?open=all", "intent": "replace"}
+    ],
+    "classes": {"t": {}}
+  }
+}

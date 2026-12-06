@@ -14,9 +14,14 @@ struct Fixture: Sendable, CustomTestStringConvertible {
     var testDescription: String { file }
 }
 
+/// Every fixture in `fixtures/` and the gallery app fixtures in `fixtures/widgets/`, named `widgets/<file>`.
 func fixtures() -> [Fixture] {
-    let files = (try? FileManager.default.contentsOfDirectory(atPath: fixtureDir.path)) ?? []
-    return files.filter { $0.hasSuffix(".json") }.sorted().map { f in
+    func files(_ sub: String) -> [String] {
+        let dir = sub.isEmpty ? fixtureDir : fixtureDir.appending(path: sub)
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+        return names.filter { $0.hasSuffix(".json") }.sorted().map { sub.isEmpty ? $0 : "\(sub)/\($0)" }
+    }
+    return (files("") + files("widgets")).map { f in
         let data = try! Data(contentsOf: fixtureDir.appending(path: f))
         let doc = try! JSONDecoder().decode(JSONValue.self, from: data)
         let page = try! JSONDecoder().decode(Page.self, from: JSONEncoder().encode(doc.objectValue?["page"] ?? .null))

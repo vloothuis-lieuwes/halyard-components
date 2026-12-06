@@ -336,6 +336,11 @@ the block and markup types inside another lens or the outline, and pages
 that fail the shape check, each with its expected `outline` and `check`
 result. Every client library in this repo runs them.
 
+`fixtures/widgets/*.json` hold the gallery app: one page per kind of
+block or widget of the Vue app of rela, in the same format, with a `group`,
+a `status` and the types that `covers` it (`gallery/INVENTORY.md`). The
+clients run them as well.
+
 ## 10. Icons
 
 `menuitem@1` `icon` names a symbol from this set:

@@ -1,0 +1,22 @@
+{
+  "name": "Command palette",
+  "group": "overlay",
+  "status": "covered",
+  "covers": "Core: shell search (10.5); the client draws the palette. This story shows the search page it reads.",
+  "check": "ok",
+  "outline": "- EPC-2 Login revamp\n  > Epic\n- TKT-12 Fix login\n  > Ticket\n- TKT-9 Session store\n  > Ticket\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/overlay-palette",
+    "title": "Search results",
+    "position": "p1",
+    "blocks": [
+      {"id": "EPC-2", "type": "halyard.entry@1", "label": "EPC-2 Login revamp", "props": {"text": "Epic"}},
+      {"id": "TKT-12", "type": "halyard.entry@1", "label": "TKT-12 Fix login", "props": {"text": "Ticket"}},
+      {"id": "TKT-9", "type": "halyard.entry@1", "label": "TKT-9 Session store", "props": {"text": "Ticket"}}
+    ],
+    "actions": [
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard.entry@1"}}, "to": "/w/item-header"}
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Recurrence",
+  "group": "values",
+  "status": "covered",
+  "covers": "Core: halyard.field value (the server writes the words).",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Weekly backup check\n# Plan\n  - Plan\n    Repeats: Every week on Monday\n    Starts: Dec 7, 2026\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-rrule",
+    "title": "Recurrence",
+    "position": "p1",
+    "subject": "CHK-3",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Weekly backup check", "props": {"key": "CHK-3", "fields": [{"field": "rrule", "label": "Repeats", "value": "Every week on Monday"}]}},
+      {"id": "e", "type": "halyard.entry@1", "label": "Plan", "props": {"fields": [{"field": "rrule", "label": "Repeats", "value": "Every week on Monday"}, {"field": "start", "label": "Starts", "value": "Dec 7, 2026", "kind": "date", "raw": "2026-12-07"}]}}
+    ],
+    "markup": [
+      {"id": "s:plan", "kind": "halyard.section@1", "label": "Plan", "start": "e", "end": "e"}
+    ]
+  }
+}

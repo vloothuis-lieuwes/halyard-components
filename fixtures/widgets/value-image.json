@@ -1,0 +1,23 @@
+{
+  "name": "Image",
+  "group": "values",
+  "status": "covered",
+  "covers": "Components: text@1 markdown with an image from a server path (vocabulary 12).",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Office floor plan\n# Picture\n  - ! halyard-components.text@1: Floor plan\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-image",
+    "title": "Image",
+    "position": "p1",
+    "subject": "DOC-8",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Office floor plan", "props": {"key": "DOC-8"}},
+      {"id": "img", "type": "halyard-components.text@1", "label": "Floor plan", "props": {"text": "Floor plan (image)", "markdown": "![Floor plan of the second floor](/files/DOC-8/floor.png)"}}
+    ],
+    "markup": [
+      {"id": "s:img", "kind": "halyard.section@1", "label": "Picture", "start": "img", "end": "img"}
+    ]
+  }
+}

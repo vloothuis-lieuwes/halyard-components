@@ -1,0 +1,36 @@
+Conflict resolution           │ Conflict resolution
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Description
+                              │   ▌   Keep the refresh token
+ WORK                         │   ▌ -  for 30 days
+  ▣ Inbox                    3│   ▌ +  for 7 days
+  ★ Next action               │   ▌   .
+  # Bugs                     5│
+  ▥ Board                     │   Resolve
+  ═ Gantt                     │     Status: Ours: In progress
+  ▦ Calendar                  │     Description: Keep the refresh token for 7 days.
+  ◫ Dashboard                 │     [ Apply ]
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

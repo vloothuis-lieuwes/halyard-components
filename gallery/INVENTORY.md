@@ -1,0 +1,346 @@
+# Inventory: the Vue app of rela in Halyard
+
+This file lists every kind of block and widget in the legacy Vue app of rela
+(`frontend/` in the rela repository) and the Halyard types that draw it. Each
+row is a story of the gallery app: the fixture `fixtures/widgets/<name>.json`,
+served at `/w/<name>` under `/widgets` by `gallery serve`, and the story
+`w-<name>` in the gallery. The index story `w-index` links them all.
+
+Paths in the Vue column are relative to `frontend/`; `pkg/` is
+`frontend/packages/rela-components/src/components/`.
+
+A row's status is one of:
+
+- **Covered**: core or this vocabulary already has the types. The story uses
+  them with the same data as the Vue widget.
+- **Built**: this vocabulary gained the types in a later pull request.
+- **Missing**: this vocabulary can add it without a core change. The story
+  describes the intended shape.
+- **Needs core**: it needs a change in the Halyard core. See "Needs core".
+
+The "rela sends" column says whether rela's Halyard mapping
+(`internal/halyardui/pages/`) already sends the types the row needs.
+
+## Summary
+
+| Category | Rows | Covered | Built | Missing | Needs core |
+|---|---|---|---|---|---|
+| Values | 24 | 20 | 0 | 4 | 0 |
+| Inputs | 20 | 15 | 0 | 1 | 4 |
+| Board | 8 | 6 | 0 | 2 | 0 |
+| Table | 6 | 5 | 0 | 1 | 0 |
+| Calendar | 3 | 3 | 0 | 0 | 0 |
+| Timeline | 2 | 1 | 0 | 1 | 0 |
+| Dashboard | 8 | 7 | 0 | 1 | 0 |
+| Thread | 6 | 4 | 0 | 1 | 1 |
+| History | 4 | 4 | 0 | 0 | 0 |
+| Item | 14 | 10 | 0 | 4 | 0 |
+| Navigation | 9 | 7 | 0 | 1 | 1 |
+| Overlays | 6 | 6 | 0 | 0 | 0 |
+| Feedback | 4 | 4 | 0 | 0 | 0 |
+| Toolbar | 2 | 2 | 0 | 0 | 0 |
+| **All** | **116** | **94** | **0** | **16** | **6** |
+
+## Rows
+
+### Values
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Text | `src/widgets/TextWidget.vue` | The value as plain text; an empty value draws nothing. | None. | Core: `halyard.field` value. | Covered | yes | `w-value-text` |
+| Long text | `src/widgets/TextareaWidget.vue`<br>`src/components/common/PropertyDisplay.vue` | Plain text with its line breaks, full width when longer than 60 characters. | None. | Components: `text@1` `text`. | Covered | yes | `w-value-longtext` |
+| Markdown body | `src/components/entity/EntityBody.vue`<br>`src/components/forms/milkdown/entityRefNode.ts` | Rendered Markdown: headings, lists, links, entity references as title links, code. | Links open; the pencil opens the editor (see Markdown editor). | Components: `text@1` `markdown` (vocabulary 12). | Covered | yes | `w-value-markdown` |
+| Number | `src/widgets/NumberWidget.vue` | The number as typed, right-aligned in tables. | None. | Core: `halyard.field` with `kind: number` and `raw`. | Covered | yes | `w-value-number` |
+| Money | `src/widgets/NumberWidget.vue`<br>`src/utils/format.ts` | An amount in its currency, such as € 3.500,00, with the currency's minor digits. | None. | Core: `halyard.field` with `kind: money`, `raw` and `currency`. | Covered | yes | `w-value-money` |
+| Date | `src/widgets/DateWidget.vue` | An absolute medium date, such as Dec 10, 2026, never shifted by a time zone. | None. | Core: `halyard.field` with `kind: date`. | Covered | yes | `w-value-date` |
+| Date and time | `src/widgets/DatetimeWidget.vue` | A medium date and short time in the user's time zone. | None. | Core: `halyard.field` with `kind: instant`. | Covered | yes | `w-value-datetime` |
+| Boolean | `src/widgets/CheckboxWidget.vue`<br>`src/widgets/viewRouting.ts` | A dimmed ticked or empty box on a detail page; Yes or No in table cells. | None (read only). | Core: `halyard.field` value Yes or No. | Covered | yes | `w-value-boolean` |
+| Enum tag | `src/widgets/SelectWidget.vue`<br>`src/components/ui/Badge.vue`<br>`src/utils/styleColors.ts` | A rounded coloured pill per value; colour from the schema styles, grey by default. | None. | Components: `fieldColors` on `row@1`, `card@1`, `header@1`, `bar@1`. | Covered | yes | `w-value-enum` |
+| Multi-select tags | `src/widgets/MultiSelectWidget.vue`<br>`src/components/ui/Badge.vue` | One coloured pill per value, each in its own colour; a dash when empty; more than five values as a comma list. | None. | None. `fieldColors` gives one colour per field, not per value. | Missing | no | `w-value-tags` |
+| Status with moves | `src/components/forms/StatusControl.vue` | A large coloured status pill with a caret. | Click opens a menu of the allowed moves only, named by the move label. | Components: `fieldColors` on `header@1`, field actions grouped by `props.menu` (vocabulary 15). | Covered | yes | `w-value-status` |
+| Recurrence | `src/widgets/RruleWidget.vue` | The rule as words, such as every week on Monday. | None. | Core: `halyard.field` value (the server writes the words). | Covered | yes | `w-value-rrule` |
+| Rows (sub-table) | `src/widgets/RowsWidget.vue` | A small table with one column per row field, issue lines under rows in error, '{n} rows' in dense cells. | None. | Components: `row@1` blocks in a `part@1` on an item page. | Covered | yes | `w-value-rows` |
+| File attachments | `src/widgets/FileWidget.vue`<br>`pkg/task/RlAttachmentList.vue`<br>`pkg/task/RlAttachmentCard.vue`<br>`src/widgets/FileCellWidget.vue` | A card per file: kind icon, name, 'kind · Download'; 'No file attached' when empty. | Download; drop or pick a file to add (see File upload). | Components: `download@1` links to an `entry@1` describing the file. | Covered | yes | `w-value-file` |
+| Image | `src/widgets/FileWidget.vue (display.image)` | A large image preview; 'No image' when empty. | Remove; replace by upload. | Components: `text@1` `markdown` with an image from a server path (vocabulary 12). | Covered | yes | `w-value-image` |
+| Image thumbnail | `src/widgets/ImageCellWidget.vue` | A 32 by 32 thumbnail in a table cell or card, lazily loaded; the file name when it fails. | None. | None. Rows and cards have no image. | Missing | no | `w-value-thumbnail` |
+| URL and email link | `src/widgets/UrlWidget.vue` | An accent link: the link text or the URL cut at 40 characters, full URL on hover; mailto for email. | Opens in a new tab (mailto in the mail app). | None. Field values are plain text. | Missing | partial: sends the URL as text | `w-value-url` |
+| External reference | `src/widgets/ExternalRefWidget.vue` | The id of a record in another system, linked when an address is known; '-' when empty. | Opens the other system in a new tab; read only with 'Set by the {system} sync' in forms. | Partly: a `readonly` input carries the note. The link needs `fieldLinks`. | Missing | partial | `w-value-external-ref` |
+| Relation | `src/components/forms/InlineRelationValue.vue` | Target titles as links, or coloured badges; a dash when empty. | Links open the target; when writable a menu of candidates re-points or toggles the edge. | Components: a field action of kind `open` drawn as the value (vocabulary 5), related rows in a `part@1`. | Covered | yes | `w-value-relation` |
+| Inaccessible value | `src/components/common/InaccessibleField.vue` | '🔒 inaccessible' in muted italics; a tooltip gives the reason. | Hover shows the reason. | Core: the server sends the text as the field value. The reason goes in the value text or a `text@1`. | Covered | yes | `w-value-inaccessible` |
+| Lease badge | `src/components/common/LeaseBadge.vue` | A small blue box 'Claimed by {user} ({tool})'. | Hover shows the full text. | Components: `badges` on `card@1`, `row@1` and `header@1`. | Covered | yes | `w-value-lease` |
+| Busy indicator | `pkg/feedback/RlBusyIndicator.vue` | Three pulsing dots, 'Planning · 3h' and '+N' on a card or row. | None. | Components: `tone: active` and `badges` on the card or row. | Covered | yes | `w-value-busy` |
+| Avatars and presence | `pkg/data/RlAvatar.vue`<br>`src/components/entity/PresenceAvatars.vue` | Initial circles coloured by name, '+N' when there are many; the name on hover. | Hover shows the name. | Components: `avatars@1`. | Covered | yes | `w-value-avatars` |
+| Totals | `pkg/data/RlTotals.vue`<br>`src/components/entity/sectionTotals.ts` | Label and value rows under a table, the last one emphasised; unset values left out. | None. | Core: `halyard.entry@1` fields after the rows. | Covered | yes | `w-value-totals` |
+
+### Inputs
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Text field | `src/widgets/TextWidget.vue`<br>`pkg/form/RlTextField.vue` | A one-line input. | Typing; Enter submits the form. | Core: `halyard.input@1` `input: text` with hints (6.5.3). | Covered | yes | `w-input-text` |
+| Text area | `src/widgets/TextareaWidget.vue`<br>`pkg/form/RlTextarea.vue` | A three-line text area that grows with its content. | Typing; Enter adds a line. | Core: `input: longtext`. | Covered | yes | `w-input-longtext` |
+| Markdown editor | `src/components/forms/milkdown/MilkdownEditor.vue`<br>`EditorToolbar.vue`<br>`LinkDialog.vue`<br>`LinkTooltip.vue` | A WYSIWYG editor with a toolbar: bold, italic, strike, code, link, headings, lists, task list, quote, code block, table, undo. | Toolbar commands; the link dialog checks the scheme; the body is kept on leave. | Core: `input: longtext` with `format: markdown` (6.5.2). | Covered | yes | `w-input-markdown` |
+| @-mention menu | `src/components/forms/milkdown/MentionMenu.vue`<br>`src/composables/useMentionMenu.ts` | A floating list of types and entities while typing @ in the editor, title and id per row. | @ opens it; arrows and Enter pick; Backspace clears the scope chip. | None. | Needs core | no | `w-input-mention` |
+| Number field | `src/widgets/NumberWidget.vue`<br>`pkg/form/RlNumberField.vue` | A number input with min, max and step from the schema scale. | Typing; arrows step. | Core: `input: number` with `min`, `max`, `step` (6.5.3). | Covered | yes | `w-input-number` |
+| Date field | `src/widgets/DateWidget.vue`<br>`src/utils/naturalDate.ts` | A date picker plus a 'Date in words' box (e.g. next friday) with a live preview. | Pick a date or type a phrase; Enter settles it. | Core: `input: date`. Parsing words is client sugar. | Covered | yes | `w-input-date` |
+| Date and time field | `src/widgets/DatetimeWidget.vue` | A date-time input with 'Times shown in Europe/Amsterdam' under it. | Pick; the local time is sent as UTC. | None. | Needs core | no | `w-input-datetime` |
+| Select | `src/widgets/SelectWidget.vue`<br>`pkg/form/RlSelect.vue` | A native select with 'Select...' first. | Pick a value. | Core: `input: choice`. | Covered | yes | `w-input-choice` |
+| Inline option picker | `src/components/forms/InlinePropertyValue.vue`<br>`pkg/form/RlOptionSelect.vue` | The value bare until hover; a list of options drawn as badges; 'Empty' for no value. | Arrows, Home, End, Enter; picking is the edit, saved at once. | Core: autosave form (6.5.4) with a `choice` input. | Covered | yes | `w-input-inline-choice` |
+| Multi-select | `src/widgets/MultiSelectWidget.vue`<br>`src/components/ui/TagSelect.vue`<br>`pkg/form/RlMultiSelect.vue` | Chips with a search box; inline as a checkbox list of badges. | Tick or untick; search; no new values. | Core: `input: multichoice`. | Covered | yes | `w-input-multichoice` |
+| Checkbox and switch | `src/widgets/CheckboxWidget.vue`<br>`pkg/form/RlCheckbox.vue`<br>`pkg/form/RlSwitch.vue` | An 18 px box with a tick, or a switch in settings. | Toggle; saved at once inline. | Core: `input: boolean`. | Covered | yes | `w-input-boolean` |
+| Relation picker | `src/components/forms/RelationPicker.vue`<br>`src/components/forms/EntityPickerModal.vue` | Chips 'title (id)' with a lock or remove button; a search list of candidates with type and id. | Search from 2 characters; arrows and Enter pick; remove a chip. | Core: `input: relation` with `source` (6.5.2). | Covered | yes | `w-input-relation` |
+| Create from a relation picker | `src/components/forms/RelationPicker.vue`<br>`src/components/forms/InlineCreateFormModal.vue` | '+ New {type}' under the picker's results. | Opens a create form; the new item becomes the value. | None. | Needs core | no | `w-input-relation-create` |
+| Relation cards | `src/components/forms/RelationCards.vue` | A card per link with title, type, inline meta fields, a History button and remove; tints for added or changed. | Drag to reorder; search to add; edit meta fields; remove. | Components: `row@1` per link in a `group@1` with a manual-order `drop` (vocabulary 3), block actions, and an autosave form per link. | Covered | partial | `w-input-relation-cards` |
+| File upload | `src/widgets/FileWidget.vue`<br>`pkg/form/RlFileField.vue` | A dashed drop zone 'Add file' or 'Replace', 'n / max', a progress bar while uploading. | Drop or pick; confirm before delete. | Core: `input: file` with `upload@1` (6.5.2, 11.1). | Covered | yes | `w-input-file` |
+| Recurrence builder | `src/widgets/RruleBuilder.vue` | 'Every [n] [freq]', day toggles for weekly, a start date, a preview '↻ every …'. | Live preview; toggles. | Core: an autosave form of `number`, `choice`, `multichoice` and `date` inputs; the server writes the preview. | Covered | partial | `w-input-rrule` |
+| Rows editor | `src/widgets/RowsWidget.vue`<br>`src/components/entity/EditableRowCells.vue` | A table with an input per cell, ↑ ↓ ✕ per row, '+ Add row', '{n} of {max} rows'. | Edit cells in place; move, remove, add. | Partly: manual order, a quick add form and field actions exist, but a table cell cannot be an input. | Missing | partial | `w-input-rows` |
+| Click to edit with autosave | `pkg/common/RlInlineEdit.vue`<br>`src/components/forms/AutoSaveIndicator.vue` | The read view in a button, muted 'Empty' when blank; a spinner, tick or warning per field while saving. | Click or Enter opens; Enter or leaving saves; Escape restores. | Core: autosave forms (6.5.4): bare inputs and per-input save state. | Covered | yes | `w-input-inline-edit` |
+| Colour field | `src/views/SettingsView.vue`<br>`src/views/SettingsView.palette.ts` | Colour inputs in the palette editor of the settings page. | Pick a colour; derive the dark palette. | None. | Needs core | no | `w-input-colour` |
+| Segmented control and radio group | `pkg/data/RlSegmentedControl.vue`<br>`pkg/form/RlRadioGroup.vue` | Mutually exclusive options side by side. | Arrow keys move the choice. | Core: `input: choice`. The look is the client's choice. | Covered | yes | `w-input-segmented` |
+
+### Board
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Kanban columns | `src/views/KanbanView.vue`<br>`pkg/board/RlBoard.vue`<br>`pkg/board/RlBoardColumn.vue`<br>`pkg/layout/RlSectionHeading.vue` | Columns with a status dot, title, count and summary, and a list of cards. | Drag cards between and within columns; keyboard move; open a card. | Components: `board@1` with `lane@1` (`count`, `summary`, `tone`), `drop` gesture. | Covered | yes | `w-board-columns` |
+| Collapsed column | `pkg/board/RlBoardColumnCollapsed.vue` | A narrow vertical strip with the column title. | Click to expand. | Components: `lane@1` `collapsed`. | Covered | yes | `w-board-collapsed` |
+| Swimlanes | `pkg/board/RlSwimlaneBoard.vue`<br>`pkg/board/RlSwimlane.vue`<br>`pkg/board/RlSwimlaneColumn.vue` | Horizontal lanes (such as assignee) by column, column headings once on top. | Drag across cells and lanes; fold a lane. | Components: `group@1` rows holding `lane@1`. | Covered | yes | `w-board-swimlanes` |
+| Wall | `src/views/KanbanView.vue (wall`<br>grouping wall) | Lanes wrapped as a grid of panels, each with a list of cards and a count; group names editable in place. | Rename a group; drag between panels. | Components: `board@1` `layout: wall`; a markup action renames. | Covered | yes | `w-board-wall` |
+| Board card | `pkg/board/RlBoardCard.vue`<br>`src/components/common/CardFieldList.vue`<br>`src/components/ui/WorldBadge.vue` | Id, title, stand-in world badge, claim badge and field lines 'Label: value'; note cards tinted. | Open (new tab with cmd); keyboard grab and place. | Components: `card@1` (`key`, `badges`, `fields`, `fieldColors`, `tone`); `shade@1` for note tint. | Covered | yes | `w-board-card` |
+| Quick add in a column | `src/components/kanban/KanbanQuickAdd.vue` | An input at the foot of a column or swimlane cell. | Enter creates the card in that column, clears, keeps focus; busy and error states. | None. A board draws no lane-scoped form. | Missing | no | `w-board-quick-add` |
+| Add column | `src/components/kanban/KanbanAddColumn.vue` | 'Add column' after the last column. | Type a name and press Enter; it adds a value to the field. | Partly: a page action can open a task. The inline control needs a rule. | Missing | no | `w-board-add-column` |
+| Truncated column and view text | `src/views/KanbanView.vue (kanban.truncated`<br>header and footer) | '+12 more' under a column, a truncation banner, header and footer Markdown. | Load more. | Components: `lane@1` `count` with a `more` markup action; `header` and `footer` page props. | Covered | yes | `w-board-more` |
+
+### Table
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Grouped table | `src/views/ListView.vue`<br>`src/components/lists/EntityList.vue`<br>`pkg/table/RlTable.vue`<br>`RlTableSection.vue`<br>`RlTableRow.vue` | Sections of rows with a title column and configured columns; collapse and 'show more' per section. | Sort by header (shift for more keys); j/k, Enter opens; select rows. | Components: `table@1` with `group@1`, toolbar sort form (vocabulary 5.1), `count`. | Covered | yes | `w-table-grouped` |
+| Toggle cell | `src/components/lists/ListToggleCell.vue` | A checkbox or switch in a cell. | Click flips the value at once; it reverts on error. | Components: a field action drawn as the cell value (vocabulary 5) with `optimistic: set`. | Covered | yes | `w-table-toggle-cell` |
+| Bulk action bar | `pkg/data/RlBulkActionBar.vue` | The selected count, actions (add to pile, export, delete) and Clear. | Select rows; run an action for all; Escape clears. | Core: bulk actions (`many: true`, 6.8). | Covered | yes | `w-table-bulk` |
+| Pagination | `src/components/lists/Pagination.vue`<br>`pkg/data/RlPagination.vue` | Page numbers with an ellipsis, previous and next. | Click a page, previous or next. | Components: page actions with `intent: replace` and the page number in `footer`. | Covered | yes | `w-table-pagination` |
+| Spreadsheet grid | `src/views/GridView.vue` | Rows per owner, one column per weekday, row and day totals, an add-row form. | Edit cells in place; arrow keys; paste a block; save on leave; previous and next week. | Partly: `table@1` shows the grid and totals; cells cannot be edited in place. | Missing | partial | `w-table-grid` |
+| Section table with totals | `src/components/entity/EntityDetail.vue (display: table)`<br>`SectionTableRowCells.vue`<br>`OrderedSectionRow.vue` | A table of related rows on a detail page with link cells, row actions and a subtotal block. | Reorder by handle or arrows; per-row actions. | Components: `row@1` in a `group@1` with manual order and an `entry@1` of totals. | Covered | yes | `w-table-section` |
+
+### Calendar
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Calendar month | `src/views/CalendarView.vue`<br>`src/components/calendar/CalendarGrid.vue`<br>`CalendarEventChip.vue`<br>`CalendarLegend.vue` | A weekday header and a cell per day with event chips in the source colour, '+N more', and a legend of sources. | Drag a chip to another day; prev, today, next; month or week; toggle a source. | Components: `calendar@1` with `bar@1`, period controls and source toggles (vocabulary 11.2, 5.1). | Covered | yes | `w-calendar-month` |
+| Calendar week | `src/components/calendar/CalendarGrid.vue (week)` | Seven day columns with all-day and timed events. | As the month view. | Components: `calendar@1` `view: week`. | Covered | yes | `w-calendar-week` |
+| Event preview | `src/components/calendar/EntityPreviewModal.vue` | A read-first detail of the clicked event over the calendar. | Open in full, edit, close. | Components: the `inspector@1` region (vocabulary 17), or `intent: task`. | Covered | yes | `w-calendar-preview` |
+
+### Timeline
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Gantt | `src/views/GanttView.vue`<br>`src/composables/useGanttDrag.ts` | A tree gutter with names next to a time axis with ticks, a today line, bars with progress and roll-up bars for parents. | Drag or arrow-key the start and end; drill into a bar; zoom; earlier, now, later; tooltip. | Components: `timeline@1` with `bar@1`, `group@1` summary spans, `drag` gestures, `depends@1`. | Covered | yes | `w-timeline-gantt` |
+| Planned window and markers | `src/views/GanttView.vue (planned window`<br>overrun<br>breach<br>commit flag<br>past-commit hatch) | A faint planned window behind the bar, overrun segments past it, a breach mark, and a commit flag at a date. | Hover explains each mark. | None. A bar has one span. | Missing | no | `w-timeline-plan` |
+
+### Dashboard
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Count card | `src/views/DashboardView.vue (display: count`<br>sum<br>avg<br>min<br>max) | One big number with the card title and a link to the list. | The card link opens the list. | Components: `metric@1` in a `tile@1`, a markup action for the link. | Covered | yes | `w-dashboard-count` |
+| Breakdown card | `src/views/DashboardView.vue (display: breakdown)` | A row per group: label or enum badge, a horizontal bar, and the count. | None. | Components: `chart@1` `kind: bar` with the counts in `fields`. | Covered | yes | `w-dashboard-breakdown` |
+| Table card | `src/views/DashboardView.vue (display: table)` | A small table with link cells; label and value pairs on a phone. | Cell links. | Components: `row@1` blocks in a `tile@1` (a compact table). | Covered | yes | `w-dashboard-table` |
+| Matrix card | `src/components/dashboard/DashboardMatrix.vue` | Rows by columns of counts, cells coloured by tone or shaded by count. | Each non-empty cell opens the list filtered on both values. | Partly: `row@1` in a tile gives the grid and `fieldColors` the shade; vocabulary 5 does not place field actions in a dashboard, so cells cannot link. | Missing | no | `w-dashboard-matrix` |
+| Ratio card | `src/components/dashboard/DashboardRatio.vue` | 'matched / total (pct)' overall and per group. | None. | Components: `metric@1` and `row@1` in a `tile@1`. | Covered | yes | `w-dashboard-ratio` |
+| Line chart | `src/components/dashboard/DashboardRecordsChart.vue` | An SVG line per owner over time buckets, a legend and a fallback table. | None. | Components: `chart@1` `kind: line`. | Covered | yes | `w-dashboard-line` |
+| Validation card | `src/views/DashboardView.vue (showValidation)` | Error and warning counts as badges, or a success message, with a link to the analysis. | Link to /analyze. | Components: `metric@1` with `tone` and a markup action. | Covered | yes | `w-dashboard-validation` |
+| Sankey | `src/views/SankeyView.vue`<br>`src/utils/sankeyLayout.ts` | Column headings, bands between nodes, node labels, entity pips with '+N'. | Hover or focus a node highlights its paths; select a node. | Components: `flow@1`. | Covered | yes | `w-dashboard-sankey` |
+
+### Thread
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Comments panel | `src/components/entity/CommentsPanel.vue`<br>`pkg/comment/RlCommentComposerBox.vue` | A header with open and total counts, comments with author, date, anchor or 'detached', and a composer. | Add, edit, delete, resolve, reopen; accept a suggestion. | Components: `thread@1` with `message@1`, a composer form (vocabulary 5.1) and message actions. | Covered | yes | `w-thread-comments` |
+| Field comment badge | `src/components/entity/CommentIndicator.vue` | A count badge beside a field label; a popover with the field's thread and a composer. | Click opens the thread; Cmd+Enter posts. | Components: a field action labelled with the count that opens the thread in the `inspector@1` region. | Covered | partial | `w-thread-field-comment` |
+| Comments on a text selection or a picture | `src/components/entity/TextSelectionComment.vue`<br>`TextCommentPopover.vue`<br>`BlockCommentOverlay.vue` | A floating 'Comment' button over selected text, highlights that open their thread, badges over images and diagrams. | Select text and comment; click a highlight or badge. | None. | Needs core | no | `w-thread-anchored-comment` |
+| Channel messages | `src/components/entity/channels/OpenChannel.vue`<br>`pkg/channel/RlChannel.vue`<br>`RlChannelMessage.vue`<br>`RlChannelDecisions.vue` | A message log of prose or typed cards with properties, and buttons for pending decisions. | Reply, edit, remove with a reason; decide. | Components: `thread@1` with `message@1`; decisions are message actions. | Covered | yes | `w-thread-channel` |
+| Inbox | `src/views/InboxView.vue`<br>`pkg/channel/RlInbox.vue`<br>`src/components/entity/channels/inbox/InboxWaitingItem.vue` | Sections for waiting sessions, unread mentions and replies, and unread channels; an empty state per section. | Open, mark read, answer inline. | Components: `menuitem@1`-like rows: `row@1` in sections of a `table@1`, with actions. | Covered | yes | `w-thread-inbox` |
+| Session stepper | `pkg/channel/RlChannelSession.vue` | The session's states in order, the current one marked, the next ones hinted. | None. | None. | Missing | no | `w-thread-session` |
+
+### History
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Version history | `src/views/HistoryView.vue`<br>`src/views/RelationHistoryView.vue` | A version list (operation, vN, who, when), a compare bar, property rows before→after and a content diff. | Pick versions to compare; swap; restore. | Components: `diff@1` per change in sections per version, a query form for the compare pair, a restore action. | Covered | yes | `w-history-versions` |
+| Rendered Markdown diff | `pkg/doc/RlRenderedDiff.vue`<br>`src/components/entity/SuggestionDiff.vue` | Both sides rendered, changed blocks tinted, changed words marked, unchanged runs folded. | Expand folds; step to the previous or next change; accept a suggestion. | Components: `diff@1` `format: markdown` (vocabulary 11.6). | Covered | yes | `w-history-rendered-diff` |
+| Changes and audit log | `src/components/entity/ChangesPanel.vue`<br>`src/views/AuditView.vue`<br>`pkg/feedback/RlTimeline.vue` | A list or table of changes: operation, subject, summary, user, time, trigger. | Load more. | Components: `table@1` rows with `kind: instant` fields and a `more` action. | Covered | yes | `w-history-changes` |
+| Conflict resolution | `src/views/ConflictsView.vue`<br>`src/views/RemoteConflictsView.vue` | A choice per conflicting property (ours or theirs), a side-by-side content compare and a manual edit. | Choose a side; edit by hand; apply. | Core: a form with a `choice` per property and a `longtext`; components: `diff@1` for the compare. | Covered | yes | `w-history-conflicts` |
+
+### Item
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Detail header | `src/components/entity/EntityDetail.vue (.detail-header)`<br>`EntityTitle.vue`<br>`FaceToggle.vue`<br>`src/components/piles/PileToggles.vue` | Owner link, the title (editable in place), face links, pile toggles, presence avatars and actions. | Edit the title; switch face; toggle a pile; E edits, Del deletes, P and N step. | Components: `item@1` with `header@1`, `avatars@1`; page and block actions with keys. | Covered | yes | `w-item-header` |
+| Fields section | `src/components/common/PropertyDisplay.vue`<br>`src/components/forms/SectionEditForm.vue` | A label and value list, edited in place, with a save state per field. | Inline edit; autosave. | Components: `item@1` sections; core autosave form (6.5.4). | Covered | yes | `w-item-fields` |
+| Content section | `src/components/entity/EntityBody.vue (display: content)` | Rendered Markdown with a sticky pencil button and an 'x/y done' count of task boxes. | The pencil opens the editor in place. | Components: `text@1` `markdown`; a block action opens the editor form as a task. | Covered | yes | `w-item-body` |
+| Tick a task in Markdown | `src/components/entity/EntityBody.vue (task checkboxes)` | Task list boxes in the rendered body. | Click a box to tick it; the body is saved. | None. A rendered Markdown task box sends nothing. | Missing | no | `w-item-task-ticks` |
+| Cards section | `src/components/entity/EntityDetail.vue (display: cards)` | A grid of related cards with fields. | Click opens the item. | Components: `card@1` in a `part@1` on an item page. | Covered | yes | `w-item-cards` |
+| Related list | `src/components/entity/RelatedSectionRows.vue`<br>`pkg/data/RlRelatedRow.vue`<br>`src/components/entity/MentionedByPanel.vue` | One line per related item: a glyph, the title and trailing values; '+ New' in the section header. | Open; create a related item. | Components: `row@1` in `part@1`, `related@1` links, a markup action. | Covered | yes | `w-item-related` |
+| Nested tree | `src/components/entity/EntityDetail.vue (display: nested)` | A containment tree with twisties, values per node and a truncation note. | Expand and collapse nodes; open a node. | Partly: nested `part@1` markup gives the tree; there is no way to start a node folded. | Missing | partial | `w-item-nested-tree` |
+| Accordion and disclosure | `pkg/data/RlAccordion.vue`<br>`pkg/common/RlDisclosure.vue`<br>`src/components/forms/SidePanel.vue` | Headed panels that open and close (+ and −), such as the side panel of a form or a folded comments panel. | Click a header to open or close it. | None: sections always show their content. | Missing | no | `w-item-accordion` |
+| Detail side panel | `src/components/entity/EntityDetailPanel.vue`<br>`pkg/task/RlDetailPanel.vue`<br>`pkg/overlay/RlDrawer.vue` | The item beside the list (?selected=), with expand and close. | Expand to the full page; close. | Components: the `inspector@1` region (vocabulary 17). | Covered | yes | `w-item-inspector` |
+| Flow run | `src/components/flows/FlowRunCard.vue`<br>`src/views/FlowRunView.vue`<br>`src/components/flows/FlowWaiting.vue`<br>`FlowStepForm.vue` | State pill, wait reason (roles, timers), the step form, events newest first, lifecycle buttons. | Cancel, retry; fill and complete the step. | Components: `item@1` with `header@1`, `log@1` for events, a core form for the step. | Covered | yes | `w-item-flow-run` |
+| Flow state diagram | `src/components/flows/FlowDiagram.vue` | A Mermaid state diagram of the flow, the current state marked. | None. | None. `flow@1` is a weighted flow and drops cycles. | Missing | no | `w-item-flow-diagram` |
+| Document view | `src/components/entity/DocumentsPanel.vue`<br>`src/views/DocumentView.vue` | A rendered document, a document picker, a 'cached' badge, an export menu. | Pick a document; refresh; export. | Components: `text@1` `markdown`, a query form with a `choice`, `download@1`. | Covered | yes | `w-item-document` |
+| Proposed changes | `src/components/entity/LLMProposalDialog.vue`<br>`LLMBatchProposalDialog.vue` | Proposed property changes with checkboxes, grouped per item in the batch version, all unticked. | Tick changes or a whole item, then Apply. | Core: a form of `boolean` inputs and a submit. | Covered | yes | `w-item-proposal` |
+| Command output | `src/components/entity/CommandModal.vue`<br>`src/components/common/ScriptErrorPanel.vue` | Streaming output lines, a status, files to download; a script error with message, file:line and stack. | Download; copy; close. | Components: `log@1`, `download@1`, `text@1`. | Covered | yes | `w-item-command-output` |
+
+### Navigation
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Sidebar | `src/components/sidebar/Sidebar.vue`<br>`pkg/layout/RlSidebar.vue`<br>`RlSidebarGroup.vue`<br>`RlSidebarNavItem.vue`<br>`RlSidebarBadge.vue`<br>`RlNavStatus.vue` | Pinned entries, groups with icons, status markers with counts, pile rows, indented branches. | Navigate; expand a branch; group add button. | Components: `menu@1` with `part@1` and `menuitem@1` (`icon`, `badge`, `tone`, `level`, `current`). | Covered | yes | `w-nav-sidebar` |
+| Space and world switcher | `src/components/sidebar/SpaceSwitcher.vue`<br>`pkg/layout/RlWorkspaceSwitcher.vue`<br>`src/components/sidebar/WorldSwitcher.vue`<br>`ProjectSwitcher.vue`<br>`AsOfPicker.vue` | The current space with a menu of the others; a world choice; a date to read at. | Pick a space; pick a world; pick a date. | Components: `switch@1` at the top of a `menu@1`; a page form for the date. | Covered | yes | `w-nav-switcher` |
+| Sidebar flyout | `src/components/flyout/SidebarFlyout.vue`<br>`FlyoutList.vue`<br>`pkg/layout/RlSlidePanelStack.vue`<br>`RlPanelListRow.vue` | A slide-out list beside the sidebar, and next to it the detail of the opened row. | Open a row into the next panel; expand to the full list; Escape closes. | Components: the `flyout@1` region (vocabulary 17). | Covered | partial | `w-nav-flyout` |
+| View tabs | `pkg/layout/RlViewTabs.vue`<br>`src/views/PageView.vue` | A tab bar of views of one page, with counts. | Click a tab; arrow keys. | Components: `tab@1` (vocabulary 11.5). | Covered | yes | `w-nav-tabs` |
+| Page header and back bar | `pkg/layout/RlPageHeader.vue`<br>`src/components/common/PageLayout.vue`<br>`BackButton.vue`<br>`pkg/layout/RlBackButton.vue` | Title, back to the list, previous and next with P and N, a '3/12' position. | Back; previous; next. | Core: page title and navigation (10.1); page actions with `key`. | Covered | yes | `w-nav-page-header` |
+| Step bar | `src/components/pages/PageSteps.vue`<br>`PageWalk.vue` | A numbered step bar with Back and Next and a prompt; walk mode steps through rows 'n of N'. | Step links; back; next. | Partly: back and next are page actions; the step bar has no type. | Missing | partial | `w-nav-page-steps` |
+| Pile panel | `src/components/piles/PilePanel.vue`<br>`AddToPileMenu.vue`<br>`NewPileDialog.vue` | Pile items grouped by type, with checkboxes and a menu: step through, export, actions, remove. | Tick rows; menu actions; rename. | Components: `table@1` with bulk actions and an action menu (`props.menu`). | Covered | yes | `w-nav-pile` |
+| Sidebar footer | `src/components/sidebar/SidebarFooter.vue`<br>`pkg/layout/RlSidebarFooterLink.vue` | Branch and sync status dot, a next-action chip, settings, remotes and conflicts links. | Click to sync; open links. | Components: `menuitem@1` with `tone` and `badgeLabel`. | Covered | yes | `w-nav-footer` |
+| Custom app | `src/views/AppHostView.vue` | A custom web app of the workspace in a frame inside the shell. | Whatever the app does. | None. | Needs core | no | `w-nav-app-host` |
+
+### Overlays
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Action menus | `src/components/entity/EntityActionsMenu.vue`<br>`ExportMenu.vue`<br>`CopyMenu.vue`<br>`ConversionMenu.vue`<br>`FaceMenu.vue`<br>`src/components/common/SpaceCreateMenu.vue`<br>`pkg/overlay/RlMenu.vue` | Menus of sectioned actions: ⋯, Export, Copy, Convert, Create. | Arrow keys, Home, End, Escape. | Components: actions grouped by `props.menu` (vocabulary 15). | Covered | yes | `w-overlay-menu` |
+| Command palette | `src/components/ui/CommandPaletteModal.vue`<br>`pkg/overlay/RlCommandPalette.vue` | A quick-jump search over items with a spinner. | Cmd+K; type; arrows; Enter; Escape. | Core: shell `search` (10.5); the client draws the palette. This story shows the search page it reads. | Covered | yes | `w-overlay-palette` |
+| Keyboard shortcuts | `src/components/ui/KeyboardShortcutsModal.vue`<br>`pkg/data/RlKbd.vue` | Groups of shortcuts: global, navigation, list, detail, form. | ? opens it; Escape closes. | Core: action `key` hints; the client lists them in its help. | Covered | yes | `w-overlay-shortcuts` |
+| Confirm dialog | `src/components/ui/ConfirmModal.vue`<br>`pkg/common/RlConfirmDialog.vue` | A destructive question with Cancel focused. | Confirm; Cancel; Escape. | Core: action `confirm` (6.1.5). | Covered | yes | `w-overlay-confirm` |
+| Modal form | `src/components/forms/InlineCreateFormModal.vue`<br>`src/views/QuickEntryView.vue`<br>`src/components/entity/ConversionModal.vue`<br>`DuplicateModal.vue`<br>`pkg/overlay/RlModal.vue` | A create, convert or duplicate form over the page. | Cmd+Enter submits; Escape cancels; add another. | Core: a form page opened with `intent: task` (10.1). | Covered | yes | `w-overlay-modal` |
+| Text prompt | `src/components/entity/channels/ChannelTextDialog.vue` | A one-line or paragraph prompt, such as a removal reason. | Submit; cancel. | Core: a submit answered with `needs_input` (7.2) or a task form. | Covered | yes | `w-overlay-text-dialog` |
+
+### Feedback
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Empty state | `pkg/feedback/RlEmptyState.vue`<br>`src/components/feedback/NotFoundState.vue`<br>`src/views/NotFoundView.vue` | 'Nothing yet' or 'No match' with an action; not found with a home link. | Create; clear filters; go home. | Components: `text@1` in a `surface@1` well, with actions. | Covered | yes | `w-feedback-empty` |
+| Banners and callouts | `src/components/common/AsOfBanner.vue`<br>`ReadOnlyBanner.vue`<br>`WorldBanner.vue`<br>`pkg/feedback/RlBanner.vue`<br>`RlCallout.vue` | Strips such as 'Showing the state at Dec 1' with a way back, 'Read only', a world note; quiet asides. | Back to the present; open the writable face. | Components: `text@1` with `surface@1` tones; core page `warnings` (8). | Covered | yes | `w-feedback-banner` |
+| Next action suggestion | `src/components/NextActionCard.vue`<br>`NextActionOffers.vue` | One suggestion with its action row; snooze, dismiss and mute behind one control. | Accept; snooze; dismiss. | Components: `text@1` with `surface@1` and block actions grouped by `props.menu`. | Covered | yes | `w-feedback-next-action` |
+| Running job | `pkg/feedback/RlProgressBar.vue`<br>`src/components/entity/CommandModal.vue (status)` | A job's progress and status while it runs. | Cancel. | Components: `log@1` (`done`, `tone`), `metric@1` for a percentage. | Covered | yes | `w-feedback-job` |
+
+### Toolbar
+
+| Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
+|---|---|---|---|---|---|---|---|
+| Filter bar, chips and sort | `src/components/lists/FilterBar.vue`<br>`AdHocFilterMenu.vue`<br>`SortMenu.vue`<br>`SearchBox.vue` | A search box, '+ Filter' with a popover of controls, removable chips, a sort menu. | Type (250 ms); pick; remove a chip; sort. | Components: the toolbar form of `table@1`, `board@1`, `timeline@1` (vocabulary 5.1). | Covered | yes | `w-toolbar-filter` |
+| Search view | `src/views/SearchView.vue` | A search input, filter chips, a result count and result rows (type, id, title, owner). | / focuses; filter; add results to a pile. | Components: `table@1` with a toolbar form; core search page (10.5). | Covered | yes | `w-toolbar-search` |
+
+## Missing, by family
+
+Each family is one pull request: the types or props in `spec/manifest/` and
+`spec/vocabulary.md`, the web, Swift and TUI clients, tests, and the stories.
+
+### Field links and tags
+
+- **Multi-select tags** (`w-value-tags`, missing): Components: a `fieldTags` prop on `row@1`, `card@1`, `header@1` and `bar@1`: a list of `{field, label, color}`. When a field has tags, the client draws them in order as coloured pills in place of the field value. Presentation only: the field value still holds the comma-joined labels for the outline.
+- **URL and email link** (`w-value-url`, missing): Components: a `fieldLinks` prop on `row@1`, `card@1`, `header@1` and `bar@1`: a list of `{field, href}`. The client draws that field's value as a link to `href`. Allowed: `http`, `https` and `mailto` URLs. The client shows the full address and asks before it opens it (vocabulary 12 rules for external links).
+- **External reference** (`w-value-external-ref`, missing): Components: `fieldLinks` (see URL and email link) on the field that holds the id. In forms: a core `readonly` input with `help` 'Set by the Jira sync'.
+
+### Thumbnails
+
+- **Image thumbnail** (`w-value-thumbnail`, missing): Components: a `thumb` prop on `row@1` and `card@1`: a server path (core 10.1 rules) of an image. The client loads it with the page credentials, as a Markdown image (vocabulary 12), and draws it small before the label. Presentation only.
+
+### Board quick add
+
+- **Quick add in a column** (`w-board-quick-add`, missing): Components: a page form (core 6.5) with one `text` input and a `submit` form action whose `props.lane` names a lane id is that lane's quick add (vocabulary 5.1). The board draws it at the lane foot; Enter sends it and keeps focus in the input.
+- **Add column** (`w-board-add-column`, missing): Components: a page form with one `text` input and a `submit` form action with `props.lane` set to the empty string is the board's add-column control, drawn after the last lane.
+
+### Steps
+
+- **Session stepper** (`w-thread-session`, missing): Components: a `steps@1` block: `steps`, a list of `{label, state}` with state `done`, `current`, `next` or `todo`, drawn as a step bar; the outline lists the steps with their state in fields.
+- **Flow state diagram** (`w-item-flow-diagram`, missing): Components: `steps@1` (see Session stepper) with the flow's states in order and the current one marked. Loops and branches are not drawn; the outline lists them.
+- **Step bar** (`w-nav-page-steps`, missing): Components: `steps@1` (see Session stepper); a step with an `open` action is a link.
+
+### Timeline plan and markers
+
+- **Planned window and markers** (`w-timeline-plan`, missing): Components: on `bar@1`, a `plan` span (the baseline window, drawn faint behind the bar; the part of the bar outside it drawn as overrun) and `markers`, a list of `{at, label, tone}` drawn as flags on the bar's row. Presentation only: the dates also go in fields.
+
+### Collapsible parts
+
+- **Nested tree** (`w-item-nested-tree`, missing): Components: a `collapsed` prop on `part@1` (as on `lane@1`): the item lens draws the part's heading with a twisty and hides its children until the user opens it. The user's choice holds for the life of the screen. A TUI toggles it with Enter on the heading.
+- **Accordion and disclosure** (`w-item-accordion`, missing): Components: `collapsed` on `part@1` (see Nested tree).
+
+### Inline cell edit
+
+- **Rows editor** (`w-input-rows`, missing): Components: a field action of kind `submit` with `props.edit`, a struct `{input, choices, min, max, step}` (input types of core 6.5). The table draws that cell as an inline input; a keep (core 6.5.4 rules) sends the action with `values.value`, and `optimistic: set` applies it. Like `drag`, the vocabulary defines how the gesture maps to values (core 6.1).
+- **Spreadsheet grid** (`w-table-grid`, missing): Components: `props.edit` on field actions (see Rows editor) so each day cell is an inline `number` input. Arrow keys move between editable cells; a keep sends one cell.
+
+### Markdown task ticks
+
+- **Tick a task in Markdown** (`w-item-task-ticks`, missing): Components: a block action on `text@1` with `props.tick: true`. The client draws task boxes as controls; a click sends the action with `values.task` (the 0-based index of the task item in the Markdown) and `values.done` (`true` or `false`). Like `drag`, the vocabulary defines the values (core 6.1).
+
+### Dashboard cell actions
+
+- **Matrix card** (`w-dashboard-matrix`, missing): Components: in `dashboard@1`, place a field action in the tile table cell of that field (vocabulary 5, scope field: 'cell'), drawn as the cell value as in a table. The server sends one `open` field action per cell with the filtered path.
+
+## Needs core
+
+These rows need a change in the Halyard core (`spec/core.md`). This
+repository does not change the core; each entry gives the reason and the
+smallest core addition.
+
+- **@-mention menu** (`w-input-mention`): Core 6.5.2 lets only a `relation` input fetch suggestions from `source`. A Markdown `longtext` cannot ask the server for mention candidates. Smallest addition: allow `source` on a `longtext` with `format: markdown`; the client fetches it with `q` after @ and inserts the chosen block as a Markdown link to its first `open` action path.
+- **Date and time field** (`w-input-datetime`): Core 6.5 input types are text, longtext, choice, multichoice, date, number, boolean, relation and file. There is no date-time input, so a client cannot offer a time picker or convert the user's zone. Smallest addition: `input: instant` whose value is a core 17 `instant` string; the client shows it in the shell time zone and sends UTC or an offset.
+- **Create from a relation picker** (`w-input-relation-create`): A `relation` input (core 6.5.2) can only pick from `source`. A task opened from a form cannot hand its stored id back as the input's value. Smallest addition: a `create` path on a `relation` input; the client opens it as a task, and a `stored` outcome with `focus` (the new block id) sets the input value.
+- **Colour field** (`w-input-colour`): Core 6.5 has no colour input type; `text` would accept any string and shows no swatch. Smallest addition: `input: color` whose value is `#rrggbb`; a client that does not know it uses `text`, as for any unknown type.
+- **Comments on a text selection or a picture** (`w-thread-anchored-comment`): A client can send only values from inputs, drags and drops (core 6.4, 6.5); it has no way to send a text range or a point on a block. Smallest addition: a `select` gesture on blocks with text, whose submit carries `values.quote`, `values.start` and `values.end` (code point offsets in `text`), and anchor markup kinds the server can send back to draw highlights.
+- **Custom app** (`w-nav-app-host`): Halyard pages carry data, not code, and core 15 forbids loading remote content into the client. A frame runs another origin's code inside the client. Smallest addition: a region or block type that names an `https` origin the shell allows, drawn in a sandboxed frame with no access to the client's credentials; the core must define the sandbox and the allow list.
+
+## What rela would need to send
+
+rela already sends every type of this vocabulary that the covered rows use.
+For the other rows, rela would need to start sending:
+
+- **Multi-select tags** (`w-value-tags`): the props of the field links and tags family, once built.
+- **Image thumbnail** (`w-value-thumbnail`): the props of the thumbnails family, once built.
+- **URL and email link** (`w-value-url`): the props of the field links and tags family, once built.
+- **External reference** (`w-value-external-ref`): the props of the field links and tags family, once built.
+- **Rows editor** (`w-input-rows`): the props of the inline cell edit family, once built.
+- **Quick add in a column** (`w-board-quick-add`): the props of the board quick add family, once built.
+- **Add column** (`w-board-add-column`): the props of the board quick add family, once built.
+- **Spreadsheet grid** (`w-table-grid`): the props of the inline cell edit family, once built.
+- **Planned window and markers** (`w-timeline-plan`): the props of the timeline plan and markers family, once built.
+- **Matrix card** (`w-dashboard-matrix`): the props of the dashboard cell actions family, once built.
+- **Session stepper** (`w-thread-session`): the props of the steps family, once built.
+- **Tick a task in Markdown** (`w-item-task-ticks`): the props of the markdown task ticks family, once built.
+- **Nested tree** (`w-item-nested-tree`): the props of the collapsible parts family, once built.
+- **Accordion and disclosure** (`w-item-accordion`): the props of the collapsible parts family, once built.
+- **Flow state diagram** (`w-item-flow-diagram`): the props of the steps family, once built.
+- **Step bar** (`w-nav-page-steps`): the props of the steps family, once built.
+
+## Client chrome, not page content
+
+These Vue components draw the client itself, not a page, so they have no
+story. The Halyard clients in core draw their own versions.
+
+| Kind | Vue component | Where it lives in Halyard |
+|---|---|---|
+| App shell | `pkg/layout/RlAppShell.vue`, `src/App.vue` | The core client's shell (core 10). |
+| Activity bar, spinner, skeleton, status region | `src/components/common/ActivityBar.vue`, `pkg/common/RlSpinner.vue`, `pkg/feedback/RlSkeleton.vue`, `pkg/feedback/RlStatusRegion.vue` | The core client's loading and error states. |
+| Toast | `pkg/feedback/RlToastHost.vue`, `pkg/feedback/RlToast.vue` | The core client shows outcomes and problems (core 7.2, 8). |
+| Theme toggle | `pkg/layout/RlThemeToggle.vue` | A client setting; the server does not send it. |
+| Account menu | `src/components/sidebar/AccountMenu.vue` | The client's account and sign-in UI. |
+| Workspace access screen | `src/components/common/WorkspaceAccessScreen.vue` | The client's sign-in flow. |
+| Resizer, tooltip, popover | `pkg/layout/RlResizer.vue`, `pkg/overlay/RlTooltip.vue`, `pkg/overlay/RlPopover.vue` | Client primitives. |
+| Configure screens | `src/views/configure/*`, `src/components/configure/*` | Out of scope: the app's own settings editors, built from the same blocks. |
+
+## Not in the Vue app
+
+The Vue app has no widget for these, so they have no row: a percentage
+value, a relative time ("3 days ago"), a colour property, a progress
+property, a separate email widget (mailto goes through the URL widget), a
+person picker for properties, a day view in the calendar, dependency arrows
+in the gantt, and bar or pie dashboard cards (the breakdown card is a bar
+list).
+
+These library components exist in `pkg/` but the app does not use them:
+RlAccordion, RlActivityBar, RlAvatarGroup, most of `pkg/channel/`, RlCodeBlock,
+RlCommandPalette, RlComment, RlCommentThread, RlCommentComposer, RlFilterChip,
+RlProgressBar, RlSkeleton, RlTooltip, RlResizer, RlTaskDetail, RlTaskCard,
+RlSubtaskRow, RlRelatedList, RlDocEditor, RlDocToolbar, RlMarkdownEditor,
+RlEditorToolbar, RlBlockIcon, RlTagList, RlPerson, RlPersonField,
+RlDateRangeField. Rows above name them where the app uses a copy of its own.

@@ -1,0 +1,36 @@
+Flow state diagram (missing)  │ Flow state diagram
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: steps@1 (see Session stepper) with the flow's states in order and
+  ▣ Inbox                    3│   ▌   the current one marked. Loops and branches are not drawn; the outline lists
+  ★ Next action               │   ▌   them.
+  # Bugs                     5│     In the Vue app
+  ▥ Board                     │       Component: frontend/src/components/flows/FlowDiagram.vue
+  ═ Gantt                     │       Interactions: None.
+  ▦ Calendar                  │       A Mermaid state diagram of the flow, the current state marked.
+  ◫ Dashboard                 │
+                              │   Sample data
+ OPEN WORK                    │     Invoice approval
+  ▢ TKT-12 Fix login          │       States: Draft, Check, Approve, Paid
+  ▢ DOC-3 Release notes       │       Current: Approve
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

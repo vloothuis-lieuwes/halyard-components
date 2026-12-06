@@ -42,7 +42,7 @@ breaks readers.
 | Path                  | Contents                                                        |
 | --------------------- | --------------------------------------------------------------- |
 | `spec/`               | The vocabulary specification.                                   |
-| `fixtures/`           | Example pages, one JSON file each, with the expected outline and lens check result. |
+| `fixtures/`           | Example pages, one JSON file each, with the expected outline and lens check result. `fixtures/widgets/` holds the gallery app: one page per kind of widget of the Vue app of rela (`gallery/INVENTORY.md`). |
 | `go/vocab`            | Generated types and decoders, prop views, `CheckLens`, the `span` optimistic kind. |
 | `go/tui`              | A reusable Bubble Tea client that renders every lens.           |
 | `go/demo`             | An in-memory ticket tracker served over Halyard.                |

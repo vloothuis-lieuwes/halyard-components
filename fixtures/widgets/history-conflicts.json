@@ -1,0 +1,26 @@
+{
+  "name": "Conflict resolution",
+  "group": "history",
+  "status": "covered",
+  "covers": "Core: a form with a choice per property and a longtext; components: diff@1 for the compare.",
+  "check": "ok",
+  "outline": "# Description\n  - ! halyard-components.diff@1: Ours and theirs\n# Resolve\n  - Status: ours\n  - Description: Keep the refresh token for 7 days.\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/history-conflicts",
+    "title": "Conflict resolution",
+    "position": "p1",
+    "blocks": [
+      {"id": "d", "type": "halyard-components.diff@1", "label": "Ours and theirs", "props": {"hunks": [{"op": "equal", "text": "Keep the refresh token"}, {"op": "delete", "text": " for 30 days"}, {"op": "insert", "text": " for 7 days"}, {"op": "equal", "text": "."}]}},
+      {"id": "in:status", "type": "halyard.input@1", "label": "Status", "props": {"name": "status", "input": "choice", "value": "ours", "choices": [{"value": "ours", "label": "Ours: In progress"}, {"value": "theirs", "label": "Theirs: Review"}]}},
+      {"id": "in:body", "type": "halyard.input@1", "label": "Description", "props": {"name": "body", "input": "longtext", "value": "Keep the refresh token for 7 days."}}
+    ],
+    "markup": [
+      {"id": "s:c", "kind": "halyard.section@1", "label": "Description", "start": "d", "end": "d"},
+      {"id": "form:r", "kind": "halyard.form@1", "label": "Resolve", "start": "in:status", "end": "in:body"}
+    ],
+    "actions": [
+      {"id": "apply", "kind": "submit", "label": "Apply", "scope": {"level": "markup", "target": "form:r"}, "weight": "main"}
+    ]
+  }
+}

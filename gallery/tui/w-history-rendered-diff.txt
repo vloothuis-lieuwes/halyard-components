@@ -1,0 +1,36 @@
+Rendered Markdown diff        │ Rendered diff
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Suggestion by Bas Kok
+                              │   ▌   ## Fix
+ WORK                         │   ▌
+  ▣ Inbox                    3│   ▌   - Keep the refresh token
+  ★ Next action               │   ▌ + - Retry once with `POST /token`
+  # Bugs                     5│   ▌
+  ▥ Board                     │   ▌   > Seen on 4.1
+  ═ Gantt                     │   ▌ +  and 4.2
+  ▦ Calendar                  │   ▌   .
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

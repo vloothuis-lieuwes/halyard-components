@@ -1,0 +1,36 @@
+Long text                     │ Long text
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+                              │
+ WORK                         │   Notes
+  ▣ Inbox                    3│     1. Log in.
+  ★ Next action               │     2. Wait 30 minutes until the session expires.
+  # Bugs                     5│     3. Click any link.
+  ▥ Board                     │
+  ═ Gantt                     │     The login page shows again and the refresh token is gone.
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

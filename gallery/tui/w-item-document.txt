@@ -1,0 +1,36 @@
+Document view                 │ Document view
+ ◂ Engineering ▸              │ / Show  (none)
+ (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
+                              │   Document
+ WORK                         │   ▌ Document: Specification  enter to edit
+  ▣ Inbox                    3│     [ Show ]
+  ★ Next action               │
+  # Bugs                     5│   Specification
+  ▥ Board                     │     spec.pdf
+  ═ Gantt                     │       Cached: 2026-12-03 09:00
+  ▦ Calendar                  │     Login revamp
+  ◫ Dashboard                 │
+                              │     Scope: sessions and tokens.
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │   ⤓ spec.pdf (Specification)
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit

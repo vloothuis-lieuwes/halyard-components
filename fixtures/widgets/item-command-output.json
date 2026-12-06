@@ -1,0 +1,27 @@
+{
+  "name": "Command output",
+  "group": "item",
+  "status": "covered",
+  "covers": "Components: log@1, download@1, text@1.",
+  "check": "ok",
+  "outline": "# Export\n  - ! halyard-components.log@1: Export to CSV\n  - tickets.csv\n    Size: 48 kB\n# Script error\n  - ! halyard-components.text@1: Error\n  - ! halyard-components.log@1: Stack\nlink ! halyard-components.download@1: Export to CSV -> tickets.csv\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/item-command-output",
+    "title": "Command output",
+    "position": "p1",
+    "blocks": [
+      {"id": "log", "type": "halyard-components.log@1", "label": "Export to CSV", "props": {"lines": ["reading 120 tickets", "writing tickets.csv", "done in 1.2 s"], "dropped": 0, "done": true, "tone": "done"}},
+      {"id": "f:csv", "type": "halyard.entry@1", "label": "tickets.csv", "props": {"fields": [{"label": "Size", "value": "48 kB"}]}},
+      {"id": "err", "type": "halyard-components.text@1", "label": "Error", "props": {"text": "rules.lua:42: attempt to index a nil value (field 'owner')"}},
+      {"id": "stack", "type": "halyard-components.log@1", "label": "Stack", "props": {"lines": ["rules.lua:42 in function 'route'", "rules.lua:10 in main chunk"], "done": true, "tone": "attention"}}
+    ],
+    "markup": [
+      {"id": "s:o", "kind": "halyard.section@1", "label": "Export", "start": "log", "end": "f:csv"},
+      {"id": "s:e", "kind": "halyard.section@1", "label": "Script error", "start": "err", "end": "stack"}
+    ],
+    "links": [
+      {"id": "dl", "kind": "halyard-components.download@1", "from": "log", "to": "f:csv", "props": {"path": "/files/out/tickets.csv", "name": "tickets.csv"}}
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Empty state",
+  "group": "feedback",
+  "status": "covered",
+  "covers": "Components: text@1 in a surface@1 well, with actions.",
+  "check": "ok",
+  "outline": "- ! halyard-components.text@1: No tickets match\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/feedback-empty",
+    "title": "Empty state",
+    "position": "p1",
+    "blocks": [
+      {"id": "empty", "type": "halyard-components.text@1", "label": "No tickets match", "props": {"text": "No tickets match the filter 'assignee: me'."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "well"}}]}
+    ],
+    "actions": [
+      {"id": "clear", "kind": "open", "label": "Clear filters", "scope": {"level": "block", "target": "empty"}, "to": "/w/table-grouped", "weight": "main"},
+      {"id": "new", "kind": "open", "label": "New ticket", "scope": {"level": "page"}, "to": "/w/overlay-modal", "intent": "task"}
+    ]
+  }
+}

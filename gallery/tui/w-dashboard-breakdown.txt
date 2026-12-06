@@ -1,0 +1,36 @@
+Breakdown card                │ Breakdown card
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ By status ───────────────────────────────────────────────────────────────────────────
+                              │     Tickets by status
+ WORK                         │       Ready  ████████████████████████████▎                                      9
+  ▣ Inbox                    3│       Doing  ████████████▌                                                      4
+  ★ Next action               │       Review ██████▎                                                            2
+  # Bugs                     5│       Done   ██████████████████████████████████████████████████████████████████ 21
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

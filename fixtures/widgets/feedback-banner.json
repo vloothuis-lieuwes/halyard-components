@@ -1,0 +1,25 @@
+{
+  "name": "Banners and callouts",
+  "group": "feedback",
+  "status": "covered",
+  "covers": "Components: text@1 with surface@1 tones; core page warnings (8).",
+  "check": "ok",
+  "outline": "- ! halyard-components.text@1: Showing the state at Dec 1, 2026\n- ! halyard-components.text@1: Read only\n- ! halyard-components.text@1: Tip\nwarning stale: Sync is 2 hours behind.\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/feedback-banner",
+    "title": "Banners",
+    "position": "p1",
+    "blocks": [
+      {"id": "asof", "type": "halyard-components.text@1", "label": "Showing the state at Dec 1, 2026", "props": {"text": "You see the data as it was on Dec 1, 2026."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "info"}}]},
+      {"id": "ro", "type": "halyard-components.text@1", "label": "Read only", "props": {"text": "This workspace is read only during the migration."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "note", "type": "halyard-components.text@1", "label": "Tip", "props": {"text": "Drag a card to change its status."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "well"}}]}
+    ],
+    "actions": [
+      {"id": "now", "kind": "open", "label": "Back to the present", "scope": {"level": "block", "target": "asof"}, "to": "/w/feedback-banner"}
+    ],
+    "warnings": [
+      {"code": "stale", "detail": "Sync is 2 hours behind."}
+    ]
+  }
+}

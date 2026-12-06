@@ -8,8 +8,10 @@ pull request the site marks the pictures that changed against `main`.
 ## Terms
 
 - **Story**: one page to show. A story has a name, a group, a server base
-  and a page path. Stories come from two sources: each top-level file in
-  `fixtures/`, and pages of the demo ticket tracker (the example app).
+  and a page path. Stories come from three sources: each top-level file in
+  `fixtures/`, each file in `fixtures/widgets/` (the gallery app, one
+  screen per kind of widget of the Vue app of rela, see `INVENTORY.md`),
+  and pages of the demo ticket tracker (the example app).
 - **Gallery server**: a Halyard server that serves every story. It is the
   storybook for all clients: point a client at it to browse the stories.
 - **Shot**: one picture of one story in one client (web, macOS, iOS, TUI).
@@ -24,6 +26,11 @@ pull request the site marks the pictures that changed against `main`.
   pages are read-only: submits are refused and streams end at once. Every
   client draws the real app against this server; no client has gallery-only
   rendering code.
+- **The gallery app is generated around its fixtures.** `gallery serve`
+  serves the gallery app fixtures together at `/widgets`, with the shell
+  nav listing them by category and an index page at `/w` that it builds
+  from the files. The index is a story too (`w-index`). Gallery app pages
+  stay out of `/fixtures`.
 - **Fixtures that fail their lens check are stories too.** They show how
   each client falls back to the outline, in their own group.
 - **TUI shots run in process.** `gallery tui` runs the real terminal app

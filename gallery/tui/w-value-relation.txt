@@ -1,0 +1,36 @@
+Relation                      │ Relation
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+                              │ ▌   Epic: EPC-2 Login revamp · Assignee: Bas Kok
+ WORK                         │
+  ▣ Inbox                    3│   Related
+  ★ Next action               │     Blocks
+  # Bugs                     5│       ● TKT-9 Session store
+  ▥ Board                     │         Status: Open
+  ═ Gantt                     │       ● TKT-20 Release 4.2
+  ▦ Calendar                  │         Status: Planned
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

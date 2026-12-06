@@ -1,0 +1,36 @@
+Boolean                       │ Boolean
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│     Title                Billable  Blocker
+                              │ ────────────────────────────────────────────────────────────────────────────────────────
+ WORK                         │   ● TKT-12 Fix login     Yes       No
+  ▣ Inbox                    3│   ● TKT-14 Rate limiter  No        Yes
+  ★ Next action               │
+  # Bugs                     5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

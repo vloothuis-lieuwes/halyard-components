@@ -1,0 +1,23 @@
+{
+  "name": "URL and email link",
+  "group": "values",
+  "status": "missing",
+  "covers": "None. Field values are plain text.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a fieldLinks prop on row@1, card@1, header@1 and bar@1: a list of {field, href}. The client draws that field's value as a link to href. Allowed: http, https and mailto URLs. The client shows the full address and asks before it opens it (vocabulary 12 rules for external links).\n  - In the Vue app\n    Component: frontend/src/widgets/UrlWidget.vue\n    Interactions: Opens in a new tab (mailto in the mail app).\n    > An accent link: the link text or the URL cut at 40 characters, full URL on hover; mailto for email.\n# Sample data\n  - Acme B.V.\n    Website: acme.example\n    Email: info@acme.example\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-url",
+    "title": "URL and email link",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a fieldLinks prop on row@1, card@1, header@1 and bar@1: a list of {field, href}. The client draws that field's value as a link to href. Allowed: http, https and mailto URLs. The client shows the full address and asks before it opens it (vocabulary 12 rules for external links)."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "An accent link: the link text or the URL cut at 40 characters, full URL on hover; mailto for email.", "fields": [{"label": "Component", "value": "frontend/src/widgets/UrlWidget.vue"}, {"label": "Interactions", "value": "Opens in a new tab (mailto in the mail app)."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "Acme B.V.", "props": {"fields": [{"field": "site", "label": "Website", "value": "acme.example"}, {"field": "email", "label": "Email", "value": "info@acme.example"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

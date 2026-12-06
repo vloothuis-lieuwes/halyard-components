@@ -1,0 +1,26 @@
+{
+  "name": "Content section",
+  "group": "item",
+  "status": "covered",
+  "covers": "Components: text@1 markdown; a block action opens the editor form as a task.",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Description\n  - ! halyard-components.text@1: Description\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/item-body",
+    "title": "Content section",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "body", "type": "halyard-components.text@1", "label": "Description", "props": {"text": "1 of 2 done. Keep the refresh token. Reproduce.", "markdown": "**1 of 2 done**\n\n- [ ] Keep the refresh token\n- [x] Reproduce"}}
+    ],
+    "markup": [
+      {"id": "s:b", "kind": "halyard.section@1", "label": "Description", "start": "body", "end": "body"}
+    ],
+    "actions": [
+      {"id": "edit", "kind": "open", "label": "Edit description", "scope": {"level": "block", "target": "body"}, "to": "/w/input-markdown", "intent": "task"}
+    ]
+  }
+}

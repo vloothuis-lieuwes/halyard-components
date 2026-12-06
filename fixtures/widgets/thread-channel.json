@@ -1,0 +1,25 @@
+{
+  "name": "Channel messages",
+  "group": "thread",
+  "status": "covered",
+  "covers": "Components: thread@1 with message@1; decisions are message actions.",
+  "check": "ok",
+  "outline": "- ! halyard-components.message@1: Planner agent\n- ! halyard-components.message@1: Ann de Vries\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/thread-channel",
+    "title": "Channel messages",
+    "position": "p1",
+    "lens": "halyard-components.thread@1",
+    "blocks": [
+      {"id": "m1", "type": "halyard-components.message@1", "label": "Planner agent", "props": {"author": "Planner agent", "at": "2026-12-03T09:00:00Z", "text": "Proposal: split TKT-12 in two tickets. Effort: 5 h. Risk: low.", "markdown": "**Proposal**: split TKT-12 in two tickets.\n\n| Effort | Risk |\n|---|---|\n| 5 h | low |"}, "class": "auto"},
+      {"id": "m2", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "at": "2026-12-03T09:20:00Z", "text": "Approved."}, "class": "auto"}
+    ],
+    "actions": [
+      {"id": "approve", "kind": "submit", "label": "Approve", "scope": {"level": "block", "target": "m1"}, "weight": "main"},
+      {"id": "reject", "kind": "submit", "label": "Reject", "scope": {"level": "block", "target": "m1"}, "weight": "decline"},
+      {"id": "reply", "kind": "submit", "label": "Reply", "scope": {"level": "block", "target": {"type": "halyard-components.message@1"}}}
+    ],
+    "classes": {"auto": {"actions": ["approve", "reject", "reply"]}}
+  }
+}

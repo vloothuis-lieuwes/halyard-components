@@ -1,0 +1,24 @@
+{
+  "name": "Rendered Markdown diff",
+  "group": "history",
+  "status": "covered",
+  "covers": "Components: diff@1 format: markdown (vocabulary 11.6).",
+  "check": "ok",
+  "outline": "# Suggestion by Bas Kok\n  - ! halyard-components.diff@1: Description\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/history-rendered-diff",
+    "title": "Rendered diff",
+    "position": "p1",
+    "blocks": [
+      {"id": "d", "type": "halyard-components.diff@1", "label": "Description", "props": {"format": "markdown", "hunks": [{"op": "equal", "text": "## Fix\n\n- Keep the refresh token\n"}, {"op": "insert", "text": "- Retry once with `POST /token`\n"}, {"op": "equal", "text": "\n> Seen on 4.1"}, {"op": "insert", "text": " and 4.2"}, {"op": "equal", "text": ".\n"}]}, "class": "auto"}
+    ],
+    "markup": [
+      {"id": "s:d", "kind": "halyard.section@1", "label": "Suggestion by Bas Kok", "start": "d", "end": "d"}
+    ],
+    "actions": [
+      {"id": "accept", "kind": "submit", "label": "Accept suggestion", "scope": {"level": "block", "target": "d"}, "weight": "main"}
+    ],
+    "classes": {"auto": {"actions": ["accept"]}}
+  }
+}

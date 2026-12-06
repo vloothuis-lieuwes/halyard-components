@@ -1,0 +1,31 @@
+{
+  "name": "Pile panel",
+  "group": "navigation",
+  "status": "covered",
+  "covers": "Components: table@1 with bulk actions and an action menu (props.menu).",
+  "check": "ok",
+  "outline": "# ! halyard-components.group@1: Tickets\n  - ! halyard-components.row@1: Fix login\n# ! halyard-components.group@1: Documents\n  - ! halyard-components.row@1: Release notes\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/nav-pile",
+    "title": "Pile panel",
+    "position": "p1",
+    "lens": "halyard-components.table@1",
+    "props": {"columns": [{"field": "status", "label": "Status"}, {"field": "assignee", "label": "Assignee"}, {"field": "due", "label": "Due"}]},
+    "blocks": [
+      {"id": "TKT-12", "type": "halyard-components.row@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldColors": [{"field": "status", "color": "blue"}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}, "class": "t"},
+      {"id": "DOC-3", "type": "halyard-components.row@1", "label": "Release notes", "props": {"key": "DOC-3", "fieldColors": [{"field": "status", "color": "gray"}], "fields": [{"field": "status", "label": "Status", "value": "Draft"}, {"field": "assignee", "label": "Assignee", "value": "Ann de Vries"}, {"field": "due", "label": "Due", "value": ""}]}, "class": "t"}
+    ],
+    "markup": [
+      {"id": "g:t", "kind": "halyard-components.group@1", "label": "Tickets", "start": "TKT-12", "end": "TKT-12", "props": {"count": 1}},
+      {"id": "g:d", "kind": "halyard-components.group@1", "label": "Documents", "start": "DOC-3", "end": "DOC-3", "props": {"count": 1}}
+    ],
+    "actions": [
+      {"id": "rm", "kind": "submit", "label": "Remove from pile", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "many": true},
+      {"id": "walk", "kind": "open", "label": "Step through", "scope": {"level": "page"}, "to": "/w/nav-page-header", "props": {"menu": "Pile"}},
+      {"id": "export", "kind": "submit", "label": "Export", "scope": {"level": "page"}, "props": {"menu": "Pile"}},
+      {"id": "rename", "kind": "submit", "label": "Rename pile", "scope": {"level": "page"}, "props": {"menu": "Pile"}}
+    ],
+    "classes": {"t": {"actions": ["rm"]}}
+  }
+}

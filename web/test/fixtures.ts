@@ -13,12 +13,14 @@ export interface Fixture {
 
 const dir = join(import.meta.dirname, "..", "..", "fixtures");
 
-/** Loads every fixture in `../fixtures`. */
+/** Loads every fixture in `../fixtures` and its gallery app fixtures in `widgets/`, named `widgets/<file>`. */
 export function loadFixtures(): Fixture[] {
-  return readdirSync(dir)
-    .filter((f) => f.endsWith(".json"))
-    .sort()
-    .map((file) => ({ file, ...(JSON.parse(readFileSync(join(dir, file), "utf8")) as Omit<Fixture, "file">) }));
+  const files = (sub: string): string[] =>
+    readdirSync(join(dir, sub))
+      .filter((f) => f.endsWith(".json"))
+      .sort()
+      .map((f) => (sub ? `${sub}/${f}` : f));
+  return [...files(""), ...files("widgets")].map((file) => ({ file, ...(JSON.parse(readFileSync(join(dir, file), "utf8")) as Omit<Fixture, "file">) }));
 }
 
 /** Returns a fresh copy of the named fixture's page. */

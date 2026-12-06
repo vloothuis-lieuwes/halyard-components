@@ -1,0 +1,36 @@
+Table card                    │ Table card
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ Overdue ─────────────────────────────────────────────────────────────────────────────
+                              │     ● Fix login
+ WORK                         │       Due: Dec 1, 2026 · Assignee: Bas Kok
+  ▣ Inbox                    3│     ● Rate limiter
+  ★ Next action               │       Due: Dec 2, 2026 · Assignee: Ann de Vries
+  # Bugs                     5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

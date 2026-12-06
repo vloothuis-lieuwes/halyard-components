@@ -1,0 +1,23 @@
+{
+  "name": "Session stepper",
+  "group": "thread",
+  "status": "missing",
+  "covers": "None.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a steps@1 block: steps, a list of {label, state} with state done, current, next or todo, drawn as a step bar; the outline lists the steps with their state in fields.\n  - In the Vue app\n    Component: frontend/packages/rela-components/src/components/channel/RlChannelSession.vue\n    Interactions: None.\n    > The session's states in order, the current one marked, the next ones hinted.\n# Sample data\n  - Session\n    Proposed: done\n    Discussing: current\n    Decided: next\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/thread-session",
+    "title": "Session stepper",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a steps@1 block: steps, a list of {label, state} with state done, current, next or todo, drawn as a step bar; the outline lists the steps with their state in fields."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "The session's states in order, the current one marked, the next ones hinted.", "fields": [{"label": "Component", "value": "frontend/packages/rela-components/src/components/channel/RlChannelSession.vue"}, {"label": "Interactions", "value": "None."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "Session", "props": {"fields": [{"label": "Proposed", "value": "done"}, {"label": "Discussing", "value": "current"}, {"label": "Decided", "value": "next"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

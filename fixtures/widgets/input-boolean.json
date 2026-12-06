@@ -1,0 +1,24 @@
+{
+  "name": "Checkbox and switch",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: input: boolean.",
+  "check": "ok",
+  "outline": "# Details\n  - Billable: true\n  - Email me on changes\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-boolean",
+    "title": "Checkbox and switch",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:billable", "type": "halyard.input@1", "label": "Billable", "props": {"name": "billable", "input": "boolean", "value": "true"}},
+      {"id": "in:notify", "type": "halyard.input@1", "label": "Email me on changes", "props": {"name": "notify", "input": "boolean"}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:billable", "end": "in:notify"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main", "commit": "change"}
+    ]
+  }
+}

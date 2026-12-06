@@ -29,6 +29,11 @@ func TestFixtures(t *testing.T) {
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no fixtures: %v", err)
 	}
+	widgets, err := filepath.Glob("../../fixtures/widgets/*.json")
+	if err != nil || len(widgets) == 0 {
+		t.Fatalf("no widget fixtures: %v", err)
+	}
+	files = append(files, widgets...)
 	failing := 0
 	for _, f := range files {
 		raw, err := os.ReadFile(f)

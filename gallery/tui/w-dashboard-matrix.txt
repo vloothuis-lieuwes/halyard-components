@@ -1,0 +1,36 @@
+Matrix card (missing)         │ Matrix card
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: in dashboard@1, place a field action in the tile table cell of that
+  ▣ Inbox                    3│   ▌   field (vocabulary 5, scope field: 'cell'), drawn as the cell value as in a
+  ★ Next action               │   ▌   table. The server sends one open field action per cell with the filtered path.
+  # Bugs                     5│     In the Vue app
+  ▥ Board                     │       Component: frontend/src/components/dashboard/DashboardMatrix.vue
+  ═ Gantt                     │       Interactions: Each non-empty cell opens the list filtered on both values.
+  ▦ Calendar                  │       Rows by columns of counts, cells coloured by tone or shaded by count.
+  ◫ Dashboard                 │
+                              │   Sample data
+ OPEN WORK                    │     ● High
+  ▢ TKT-12 Fix login          │       Ready: 3 · Doing: 1
+  ▢ DOC-3 Release notes       │     ● Low
+                              │       Ready: 6 · Doing: 0
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

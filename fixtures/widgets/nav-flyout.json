@@ -1,0 +1,28 @@
+{
+  "name": "Sidebar flyout",
+  "group": "navigation",
+  "status": "covered",
+  "covers": "Components: the flyout@1 region (vocabulary 17).",
+  "check": "ok",
+  "outline": "# ! halyard-components.part@1: Work\n  - ! halyard-components.menuitem@1: Bugs\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/nav-flyout",
+    "title": "Sidebar flyout",
+    "position": "p1",
+    "lens": "halyard-components.menu@1",
+    "blocks": [
+      {"id": "bugs", "type": "halyard-components.menuitem@1", "label": "Bugs", "props": {"icon": "bug", "badge": 5}}
+    ],
+    "markup": [
+      {"id": "p:work", "kind": "halyard-components.part@1", "label": "Work", "start": "bugs", "end": "bugs"}
+    ],
+    "actions": [
+      {"id": "go:bugs", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "bugs"}, "to": "/w/table-grouped"},
+      {"id": "peek", "kind": "open", "label": "Quick look", "scope": {"level": "block", "target": "bugs"}, "to": "/w/table-grouped", "region": "fly"}
+    ],
+    "regions": [
+      {"id": "fly", "type": "halyard-components.flyout@1"}
+    ]
+  }
+}

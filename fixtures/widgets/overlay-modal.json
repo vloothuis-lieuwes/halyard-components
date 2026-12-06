@@ -1,0 +1,26 @@
+{
+  "name": "Modal form",
+  "group": "overlay",
+  "status": "covered",
+  "covers": "Core: a form page opened with intent: task (10.1).",
+  "check": "ok",
+  "outline": "# New ticket\n  - Title\n  - Type: bug\n  - Description\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/overlay-modal",
+    "title": "New ticket",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:title", "type": "halyard.input@1", "label": "Title", "props": {"name": "title", "required": true}},
+      {"id": "in:type", "type": "halyard.input@1", "label": "Type", "props": {"name": "type", "input": "choice", "value": "bug", "choices": [{"value": "bug", "label": "Bug"}, {"value": "feature", "label": "Feature"}]}},
+      {"id": "in:desc", "type": "halyard.input@1", "label": "Description", "props": {"name": "desc", "input": "longtext", "format": "markdown"}}
+    ],
+    "markup": [
+      {"id": "form:new", "kind": "halyard.form@1", "label": "New ticket", "start": "in:title", "end": "in:desc"}
+    ],
+    "actions": [
+      {"id": "create", "kind": "submit", "label": "Create", "scope": {"level": "markup", "target": "form:new"}, "weight": "main"},
+      {"id": "another", "kind": "submit", "label": "Create and add another", "scope": {"level": "markup", "target": "form:new"}}
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Avatars and presence",
+  "group": "values",
+  "status": "covered",
+  "covers": "Components: avatars@1.",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Viewing\n  - ! halyard-components.avatars@1: Viewing now\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-avatars",
+    "title": "Avatars and presence",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "online", "type": "halyard-components.avatars@1", "label": "Viewing now", "props": {"people": [{"name": "Ann de Vries"}, {"name": "Bas Kok", "detail": "macOS app"}, {"name": "Cor Jansen"}, {"name": "Triage bot", "agent": true}]}}
+    ],
+    "markup": [
+      {"id": "s:p", "kind": "halyard.section@1", "label": "Viewing", "start": "online", "end": "online"}
+    ]
+  }
+}

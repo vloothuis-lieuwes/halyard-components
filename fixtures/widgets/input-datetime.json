@@ -1,0 +1,23 @@
+{
+  "name": "Date and time field",
+  "group": "inputs",
+  "status": "needs-core",
+  "covers": "None.",
+  "check": "ok",
+  "outline": "# Gap\n  - Needs a core change.\n    > Core 6.5 input types are text, longtext, choice, multichoice, date, number, boolean, relation and file. There is no date-time input, so a client cannot offer a time picker or convert the user's zone. Smallest addition: input: instant whose value is a core 17 instant string; the client shows it in the shell time zone and sends UTC or an offset.\n  - In the Vue app\n    Component: frontend/src/widgets/DatetimeWidget.vue\n    Interactions: Pick; the local time is sent as UTC.\n    > A date-time input with 'Times shown in Europe/Amsterdam' under it.\n# Sample data\n  - Meeting\n    Starts: Dec 8, 2026, 2:00 PM\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-datetime",
+    "title": "Date and time field",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Needs a core change.", "props": {"text": "Core 6.5 input types are text, longtext, choice, multichoice, date, number, boolean, relation and file. There is no date-time input, so a client cannot offer a time picker or convert the user's zone. Smallest addition: input: instant whose value is a core 17 instant string; the client shows it in the shell time zone and sends UTC or an offset."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "A date-time input with 'Times shown in Europe/Amsterdam' under it.", "fields": [{"label": "Component", "value": "frontend/src/widgets/DatetimeWidget.vue"}, {"label": "Interactions", "value": "Pick; the local time is sent as UTC."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "Meeting", "props": {"fields": [{"label": "Starts", "value": "Dec 8, 2026, 2:00 PM", "kind": "instant", "raw": "2026-12-08T13:00:00Z"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

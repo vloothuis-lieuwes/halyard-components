@@ -1,0 +1,23 @@
+{
+  "name": "Relation picker",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: input: relation with source (6.5.2).",
+  "check": "ok",
+  "outline": "# Details\n  - Epic: EPC-2\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-relation",
+    "title": "Relation picker",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:epic", "type": "halyard.input@1", "label": "Epic", "props": {"name": "epic", "input": "relation", "source": "/w/overlay-palette", "value": "EPC-2", "choices": [{"value": "EPC-2", "label": "EPC-2 Login revamp"}]}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:epic", "end": "in:epic"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+    ]
+  }
+}

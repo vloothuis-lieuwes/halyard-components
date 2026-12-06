@@ -1,0 +1,23 @@
+{
+  "name": "Step bar",
+  "group": "navigation",
+  "status": "missing",
+  "covers": "Partly: back and next are page actions; the step bar has no type.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: steps@1 (see Session stepper); a step with an open action is a link.\n  - In the Vue app\n    Component: frontend/src/components/pages/PageSteps.vue, PageWalk.vue\n    Interactions: Step links; back; next.\n    > A numbered step bar with Back and Next and a prompt; walk mode steps through rows 'n of N'.\n# Sample data\n  - Onboarding\n    1: Account (done)\n    2: Team (current)\n    3: Invite\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/nav-page-steps",
+    "title": "Step bar",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: steps@1 (see Session stepper); a step with an open action is a link."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "A numbered step bar with Back and Next and a prompt; walk mode steps through rows 'n of N'.", "fields": [{"label": "Component", "value": "frontend/src/components/pages/PageSteps.vue, PageWalk.vue"}, {"label": "Interactions", "value": "Step links; back; next."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "Onboarding", "props": {"fields": [{"label": "1", "value": "Account (done)"}, {"label": "2", "value": "Team (current)"}, {"label": "3", "value": "Invite"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

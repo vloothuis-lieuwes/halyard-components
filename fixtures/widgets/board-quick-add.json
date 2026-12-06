@@ -1,0 +1,23 @@
+{
+  "name": "Quick add in a column",
+  "group": "board",
+  "status": "missing",
+  "covers": "None. A board draws no lane-scoped form.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: a page form (core 6.5) with one text input and a submit form action whose props.lane names a lane id is that lane's quick add (vocabulary 5.1). The board draws it at the lane foot; Enter sends it and keeps focus in the input.\n  - In the Vue app\n    Component: frontend/src/components/kanban/KanbanQuickAdd.vue\n    Interactions: Enter creates the card in that column, clears, keeps focus; busy and error states.\n    > An input at the foot of a column or swimlane cell.\n# Sample data\n  - Ready\n    Cards: 2\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/board-quick-add",
+    "title": "Quick add in a column",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: a page form (core 6.5) with one text input and a submit form action whose props.lane names a lane id is that lane's quick add (vocabulary 5.1). The board draws it at the lane foot; Enter sends it and keeps focus in the input."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "An input at the foot of a column or swimlane cell.", "fields": [{"label": "Component", "value": "frontend/src/components/kanban/KanbanQuickAdd.vue"}, {"label": "Interactions", "value": "Enter creates the card in that column, clears, keeps focus; busy and error states."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "Ready", "props": {"fields": [{"label": "Cards", "value": "2"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

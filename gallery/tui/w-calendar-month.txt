@@ -1,0 +1,36 @@
+Calendar month                │ Calendar month                                                       [ Previous · ] Next
+ ◂ Engineering ▸              │ / Period  (none)
+ (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
+                              │   Period
+ WORK                         │   ▌ View: Month  enter to edit
+  ▣ Inbox                    3│     Date: 2026-12-07
+  ★ Next action               │     [ Period ]
+  # Bugs                     5│
+  ▥ Board                     │   Sources
+  ═ Gantt                     │     Sources: Sprints, Releases, Meetings
+  ▦ Calendar                  │     [ Sources ]
+  ◫ Dashboard                 │   ◆ SPR-8 Sprint 8
+                              │     Dates: Nov 30 to Dec 11
+ OPEN WORK                    │     2026-11-30 → 2026-12-11
+  ▢ TKT-12 Fix login          │   ● REL-4 Release 4.2
+  ▢ DOC-3 Release notes       │     Date: Dec 10
+                              │     2026-12-10 → 2026-12-10
+ MORE                         │   ● Planning
+  ⌕ Search                    │     Time: 10:00 to 11:00
+  ⚙ Settings                  │     2026-12-07T10:00:00Z → 2026-12-07T11:00:00Z
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit

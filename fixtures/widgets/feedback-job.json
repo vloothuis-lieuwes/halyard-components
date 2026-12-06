@@ -1,0 +1,25 @@
+{
+  "name": "Running job",
+  "group": "feedback",
+  "status": "covered",
+  "covers": "Components: log@1 (done, tone), metric@1 for a percentage.",
+  "check": "ok",
+  "outline": "# Import\n  - ! halyard-components.metric@1: Progress\n  - ! halyard-components.log@1: Import from Jira\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/feedback-job",
+    "title": "Running job",
+    "position": "p1",
+    "blocks": [
+      {"id": "pct", "type": "halyard-components.metric@1", "label": "Progress", "props": {"value": "64", "unit": "%", "tone": "active"}, "class": "auto"},
+      {"id": "log", "type": "halyard-components.log@1", "label": "Import from Jira", "props": {"lines": ["fetched 120 issues", "updated 77"], "dropped": 3, "done": true, "tone": "active"}, "class": "auto"}
+    ],
+    "markup": [
+      {"id": "s:j", "kind": "halyard.section@1", "label": "Import", "start": "pct", "end": "log"}
+    ],
+    "actions": [
+      {"id": "cancel", "kind": "submit", "label": "Cancel", "scope": {"level": "block", "target": "log"}, "weight": "decline"}
+    ],
+    "classes": {"auto": {"actions": ["cancel"]}}
+  }
+}

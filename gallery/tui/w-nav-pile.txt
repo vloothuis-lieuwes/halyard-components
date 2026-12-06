@@ -1,0 +1,36 @@
+Pile panel                    │ Pile panel
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│     Title                Status       Assignee      Due
+                              │ ────────────────────────────────────────────────────────────────────────────────────────
+ WORK                         │ ▌ Tickets (1)
+  ▣ Inbox                    3│   ● TKT-12 Fix login      In progr…   Bas Kok       Dec 10, 2026
+  ★ Next action               │   Documents (1)
+  # Bugs                     5│   ● DOC-3 Release notes   Draft       Ann de Vries
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · space select · esc back · tab pane · ? help · q quit

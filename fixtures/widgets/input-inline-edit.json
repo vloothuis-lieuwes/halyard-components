@@ -1,0 +1,29 @@
+{
+  "name": "Click to edit with autosave",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: autosave forms (6.5.4): bare inputs and per-input save state.",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Details\n  # Details\n    - Title: Fix login after session expiry\n    - Owner\n    - Estimate: 5\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-inline-edit",
+    "title": "Click to edit with autosave",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "in:title", "type": "halyard.input@1", "label": "Title", "props": {"name": "title", "value": "Fix login after session expiry"}},
+      {"id": "in:owner", "type": "halyard.input@1", "label": "Owner", "props": {"name": "owner"}},
+      {"id": "in:est", "type": "halyard.input@1", "label": "Estimate", "props": {"name": "estimate", "input": "number", "value": "5"}}
+    ],
+    "markup": [
+      {"id": "s:f", "kind": "halyard.section@1", "label": "Details", "start": "in:title", "end": "in:est"},
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "parent": "s:f", "start": "in:title", "end": "in:est", "v": {"title": "a1", "owner": "a1", "estimate": "a1"}}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "commit": "change", "touches": ["title", "owner", "estimate"]}
+    ]
+  }
+}

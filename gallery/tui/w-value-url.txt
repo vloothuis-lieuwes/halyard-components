@@ -1,0 +1,36 @@
+URL and email link (missing)  │ URL and email link
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   Gap
+                              │   ▌ Not in Halyard yet.
+ WORK                         │   ▌   Components: a fieldLinks prop on row@1, card@1, header@1 and bar@1: a list of
+  ▣ Inbox                    3│   ▌   {field, href}. The client draws that field's value as a link to href. Allowed:
+  ★ Next action               │   ▌   http, https and mailto URLs. The client shows the full address and asks before
+  # Bugs                     5│   ▌   it opens it (vocabulary 12 rules for external links).
+  ▥ Board                     │     In the Vue app
+  ═ Gantt                     │       Component: frontend/src/widgets/UrlWidget.vue
+  ▦ Calendar                  │       Interactions: Opens in a new tab (mailto in the mail app).
+  ◫ Dashboard                 │       An accent link: the link text or the URL cut at 40 characters, full URL on
+                              │       hover; mailto for email.
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │   Sample data
+  ▢ DOC-3 Release notes       │     Acme B.V.
+                              │       Website: acme.example
+ MORE                         │       Email: info@acme.example
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

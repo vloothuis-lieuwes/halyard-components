@@ -1,0 +1,36 @@
+Gantt                         │ Gantt
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ 1d/cell · +/- · [ ]          Dec 2026                       Jan 2027
+                              │                                    |      |      |      |      |      |      |      |
+ WORK                         │ ▸ Login revamp               ━━━━━━━━━━
+  ▣ Inbox                    3│   TKT-30 Design              ███┊
+  ★ Next action               │   TKT-31 Build                  ██▓▓▓▓▓
+  # Bugs                     5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

@@ -1,0 +1,29 @@
+{
+  "name": "Sidebar footer",
+  "group": "navigation",
+  "status": "covered",
+  "covers": "Components: menuitem@1 with tone and badgeLabel.",
+  "check": "ok",
+  "outline": "# ! halyard-components.part@1: System\n  - ! halyard-components.menuitem@1: main · synced\n  - ! halyard-components.menuitem@1: Conflicts\n  - ! halyard-components.menuitem@1: Settings\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/nav-footer",
+    "title": "Sidebar footer",
+    "position": "p1",
+    "lens": "halyard-components.menu@1",
+    "blocks": [
+      {"id": "sync", "type": "halyard-components.menuitem@1", "label": "main · synced", "props": {"icon": "link", "tone": "done", "badgeLabel": "✓"}},
+      {"id": "conf", "type": "halyard-components.menuitem@1", "label": "Conflicts", "props": {"icon": "archive", "badge": 2, "tone": "attention"}},
+      {"id": "set", "type": "halyard-components.menuitem@1", "label": "Settings", "props": {"icon": "settings"}}
+    ],
+    "markup": [
+      {"id": "p:sys", "kind": "halyard-components.part@1", "label": "System", "start": "sync", "end": "set"}
+    ],
+    "actions": [
+      {"id": "go:sync", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "sync"}, "to": "/w/history-changes"},
+      {"id": "go:conf", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "conf"}, "to": "/w/history-conflicts"},
+      {"id": "go:set", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "set"}, "to": "/w/input-boolean"},
+      {"id": "syncnow", "kind": "submit", "label": "Sync now", "scope": {"level": "page"}}
+    ]
+  }
+}

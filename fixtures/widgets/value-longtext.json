@@ -1,0 +1,23 @@
+{
+  "name": "Long text",
+  "group": "values",
+  "status": "covered",
+  "covers": "Components: text@1 text.",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Notes\n  - ! halyard-components.text@1: Steps to reproduce\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/value-longtext",
+    "title": "Long text",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "steps", "type": "halyard-components.text@1", "label": "Steps to reproduce", "props": {"text": "1. Log in.\n2. Wait 30 minutes until the session expires.\n3. Click any link.\n\nThe login page shows again and the refresh token is gone."}}
+    ],
+    "markup": [
+      {"id": "s:notes", "kind": "halyard.section@1", "label": "Notes", "start": "steps", "end": "steps"}
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Text area",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: input: longtext.",
+  "check": "ok",
+  "outline": "# Details\n  - Steps to reproduce: 1. Log in.\n2. Wait 30 minutes.\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-longtext",
+    "title": "Text area",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:steps", "type": "halyard.input@1", "label": "Steps to reproduce", "props": {"name": "steps", "input": "longtext", "value": "1. Log in.\n2. Wait 30 minutes."}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:steps", "end": "in:steps"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+    ]
+  }
+}

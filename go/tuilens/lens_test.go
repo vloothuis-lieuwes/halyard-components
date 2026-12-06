@@ -80,6 +80,8 @@ type fixture struct {
 
 func fixtures(t *testing.T) []fixture {
 	files, _ := filepath.Glob("../../fixtures/*.json")
+	widgets, _ := filepath.Glob("../../fixtures/widgets/*.json")
+	files = append(files, widgets...)
 	if len(files) == 0 {
 		t.Fatal("no fixtures")
 	}
@@ -93,7 +95,7 @@ func fixtures(t *testing.T) []fixture {
 		if err := json.Unmarshal(b, &fx); err != nil {
 			t.Fatalf("%s: %v", f, err)
 		}
-		fx.Name = filepath.Base(f)
+		fx.Name = strings.TrimPrefix(f, "../../fixtures/")
 		out = append(out, fx)
 	}
 	return out

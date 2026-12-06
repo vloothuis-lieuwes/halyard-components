@@ -1,0 +1,23 @@
+{
+  "name": "Create from a relation picker",
+  "group": "inputs",
+  "status": "needs-core",
+  "covers": "None.",
+  "check": "ok",
+  "outline": "# Gap\n  - Needs a core change.\n    > A relation input (core 6.5.2) can only pick from source. A task opened from a form cannot hand its stored id back as the input's value. Smallest addition: a create path on a relation input; the client opens it as a task, and a stored outcome with focus (the new block id) sets the input value.\n  - In the Vue app\n    Component: frontend/src/components/forms/RelationPicker.vue, frontend/src/components/forms/InlineCreateFormModal.vue\n    Interactions: Opens a create form; the new item becomes the value.\n    > '+ New {type}' under the picker's results.\n# Sample data\n  - Epic\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-relation-create",
+    "title": "Create from a relation picker",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Needs a core change.", "props": {"text": "A relation input (core 6.5.2) can only pick from source. A task opened from a form cannot hand its stored id back as the input's value. Smallest addition: a create path on a relation input; the client opens it as a task, and a stored outcome with focus (the new block id) sets the input value."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "'+ New {type}' under the picker's results.", "fields": [{"label": "Component", "value": "frontend/src/components/forms/RelationPicker.vue, frontend/src/components/forms/InlineCreateFormModal.vue"}, {"label": "Interactions", "value": "Opens a create form; the new item becomes the value."}]}},
+      {"id": "s1", "type": "halyard.entry@1", "label": "Epic", "props": {"fields": [{"label": "Value", "value": ""}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+    ]
+  }
+}

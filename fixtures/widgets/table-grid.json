@@ -1,0 +1,24 @@
+{
+  "name": "Spreadsheet grid",
+  "group": "table",
+  "status": "missing",
+  "covers": "Partly: table@1 shows the grid and totals; cells cannot be edited in place.",
+  "check": "ok",
+  "outline": "# Gap\n  - Not in Halyard yet.\n    > Components: props.edit on field actions (see Rows editor) so each day cell is an inline number input. Arrow keys move between editable cells; a keep sends one cell.\n  - In the Vue app\n    Component: frontend/src/views/GridView.vue\n    Interactions: Edit cells in place; arrow keys; paste a block; save on leave; previous and next week.\n    > Rows per owner, one column per weekday, row and day totals, an add-row form.\n# Sample data\n  - ! halyard-components.row@1: Ann de Vries\n  - ! halyard-components.row@1: Bas Kok\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/table-grid",
+    "title": "Spreadsheet grid",
+    "position": "p1",
+    "blocks": [
+      {"id": "gap", "type": "halyard.entry@1", "label": "Not in Halyard yet.", "props": {"text": "Components: props.edit on field actions (see Rows editor) so each day cell is an inline number input. Arrow keys move between editable cells; a keep sends one cell."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "Rows per owner, one column per weekday, row and day totals, an add-row form.", "fields": [{"label": "Component", "value": "frontend/src/views/GridView.vue"}, {"label": "Interactions", "value": "Edit cells in place; arrow keys; paste a block; save on leave; previous and next week."}]}},
+      {"id": "ann", "type": "halyard-components.row@1", "label": "Ann de Vries", "props": {"fields": [{"label": "Mon", "value": "8"}, {"label": "Tue", "value": "6"}, {"label": "Total", "value": "14"}]}},
+      {"id": "bas", "type": "halyard-components.row@1", "label": "Bas Kok", "props": {"fields": [{"label": "Mon", "value": "4"}, {"label": "Tue", "value": "8"}, {"label": "Total", "value": "12"}]}}
+    ],
+    "markup": [
+      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
+      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "ann", "end": "bas"}
+    ]
+  }
+}
