@@ -70,6 +70,10 @@ func (m *Model) viewList() ([]string, int) {
 			if id == m.focus {
 				focus = len(lines)
 			}
+			if c.Markup != nil && isLayout(c.Markup) {
+				walk(c, depth)
+				continue
+			}
 			if c.Markup != nil {
 				t := ind + "▾ " + markupLabel(c.Markup) + countText(c.Markup, -1)
 				line := highlight(stBold.Render(t), id == m.focus, ansi.StringWidth(t)+1)

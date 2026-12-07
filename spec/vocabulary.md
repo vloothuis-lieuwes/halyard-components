@@ -1060,9 +1060,13 @@ value.
 - A server SHOULD NOT nest layout markup more than 4 deep. A client MAY
   draw deeper layout markup as a plain stack.
 
-The web client draws the layout kinds in their `compact` form for now: one
-column, in block order, without a heading. The TUI and Swift clients do
-the same through the core rule for unlabelled markup.
+The web and Swift clients place the children through the core placement
+hook (core 4.6): web with container queries on the placed list, Swift
+with a `Layout` that gets the offered width and scales the minimum cell
+width with Dynamic Type. The terminal clients draw the layout kinds in
+one column at every width, in block order, without a heading: the list
+moves the cursor by line, and core 4.6 lets a client keep children in
+block order.
 
 ## 17. Region types
 

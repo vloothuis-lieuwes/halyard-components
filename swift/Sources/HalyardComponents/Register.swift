@@ -80,6 +80,14 @@ extension Renderers {
         markup(Components.TabV1.self) { m in LabeledHeading(label: m.label, count: m.props.count, tone: "neutral") }
         markup(Components.TileV1.self) { m in LabeledHeading(label: m.label, count: -1, tone: m.props.tone.rawValue) }
 
+        // Layout kinds (vocabulary 16): the library draws every child in
+        // block order; MarkupLayout places them for the width it is offered.
+        // It reads the raw props, so a plain value works as well as the
+        // object per class.
+        place(Components.StackV1.self) { MarkupLayout(.stack, $0) }
+        place(Components.GridV1.self) { MarkupLayout(.grid, $0) }
+        place(Components.SplitV1.self) { MarkupLayout(.split, $0) }
+
         link(Components.DownloadV1.self) { DownloadView(item: $0) }
 
         region("halyard-components.sidebar@1", placement: .leading, rule: regionReset, tabs: true)
