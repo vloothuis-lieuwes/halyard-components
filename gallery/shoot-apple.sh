@@ -81,6 +81,7 @@ prepare_ios() {
   [ "$n" -lt "$sims" ] && sims=$n
   [ "$sims" -ge 1 ] || return 0
   build RelaApp-iOS 'generic/platform=iOS Simulator'
+  echo "ios: built"
   for i in $(seq "$sims"); do
     dev=$(xcrun simctl create "halyard-gallery-$i" "$device_type" "$runtime")
     echo "$dev" >>"$work/created"
@@ -90,6 +91,7 @@ prepare_ios() {
         --cellularMode active --cellularBars 4 --wifiBars 3 --operatorName "" &&
       xcrun simctl install "$dev" "$ios_app"; then
       echo "$dev" >>"$work/devices"
+      echo "ios: simulator $i ready"
     else
       echo "::warning::ios: simulator $i did not start; going on without it" >&2
     fi
