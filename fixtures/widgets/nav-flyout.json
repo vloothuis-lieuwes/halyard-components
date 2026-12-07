@@ -2,9 +2,10 @@
   "name": "Sidebar flyout",
   "group": "navigation",
   "status": "covered",
-  "covers": "Components: the flyout@1 region (vocabulary 17).",
+  "covers": "Components: the flyout@1 region (vocabulary 17): over the screen beside the sidebar, two pages side by side.",
   "check": "ok",
   "outline": "# ! halyard-components.part@1: Work\n  - ! halyard-components.menuitem@1: Bugs\n",
+  "click": ["[data-hy-screen] .hy-menu-lens [data-hy-block=\"bugs\"]", ".hy-regions-overlay [data-hy-region=\"fly\"] [data-hy-block=\"TKT-12\"]"],
   "page": {
     "halyard": "2.0",
     "path": "/w/nav-flyout",
@@ -18,11 +19,65 @@
       {"id": "p:work", "kind": "halyard-components.part@1", "label": "Work", "start": "bugs", "end": "bugs"}
     ],
     "actions": [
-      {"id": "go:bugs", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "bugs"}, "to": "/w/table-grouped"},
-      {"id": "peek", "kind": "open", "label": "Quick look", "scope": {"level": "block", "target": "bugs"}, "to": "/w/table-grouped", "region": "fly"}
+      {"id": "peek", "kind": "open", "label": "Quick look", "scope": {"level": "block", "target": "bugs"}, "to": "/w/nav-flyout/bugs", "region": "fly"},
+      {"id": "go:bugs", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "bugs"}, "to": "/w/table-grouped"}
     ],
     "regions": [
       {"id": "fly", "type": "halyard-components.flyout@1"}
     ]
-  }
+  },
+  "more": [
+    {"page": {
+      "halyard": "2.0",
+      "path": "/w/nav-flyout/bugs",
+      "title": "Bugs",
+      "position": "p1",
+      "lens": "halyard-components.menu@1",
+      "blocks": [
+        {"id": "TKT-12", "type": "halyard-components.menuitem@1", "label": "Fix login after session expiry", "props": {"icon": "bug"}},
+        {"id": "TKT-14", "type": "halyard-components.menuitem@1", "label": "Rate limiter drops bursts", "props": {"icon": "bug"}},
+        {"id": "TKT-9", "type": "halyard-components.menuitem@1", "label": "Session store leaks", "props": {"icon": "bug"}}
+      ],
+      "markup": [
+        {"id": "p:recent", "kind": "halyard-components.part@1", "label": "Recent", "start": "TKT-12", "end": "TKT-9"}
+      ],
+      "actions": [
+        {"id": "show", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.menuitem@1"}}, "to": "/w/nav-flyout/bugs/{id}", "region": "fly"},
+        {"id": "all", "kind": "open", "label": "Show all", "scope": {"level": "page"}, "to": "/w/table-grouped"}
+      ]
+    }},
+    {"page": {
+      "halyard": "2.0",
+      "path": "/w/nav-flyout/bugs/TKT-12",
+      "title": "TKT-12",
+      "position": "p1",
+      "subject": "TKT-12",
+      "lens": "halyard-components.item@1",
+      "blocks": [
+        {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["bug"], "fieldColors": [{"field": "status", "color": "blue"}], "fields": [{"field": "owner", "label": "Owner", "value": "Bas Kok"}, {"field": "status", "label": "Status", "value": "In progress"}]}}
+      ]
+    }},
+    {"page": {
+      "halyard": "2.0",
+      "path": "/w/nav-flyout/bugs/TKT-14",
+      "title": "TKT-14",
+      "position": "p1",
+      "subject": "TKT-14",
+      "lens": "halyard-components.item@1",
+      "blocks": [
+        {"id": "header", "type": "halyard-components.header@1", "label": "Rate limiter drops bursts", "props": {"key": "TKT-14", "badges": ["bug"], "fieldColors": [{"field": "status", "color": "gray"}], "fields": [{"field": "owner", "label": "Owner", "value": "Ann de Vries"}, {"field": "status", "label": "Status", "value": "Ready"}]}}
+      ]
+    }},
+    {"page": {
+      "halyard": "2.0",
+      "path": "/w/nav-flyout/bugs/TKT-9",
+      "title": "TKT-9",
+      "position": "p1",
+      "subject": "TKT-9",
+      "lens": "halyard-components.item@1",
+      "blocks": [
+        {"id": "header", "type": "halyard-components.header@1", "label": "Session store leaks", "props": {"key": "TKT-9", "badges": ["bug"], "fieldColors": [{"field": "status", "color": "green"}], "fields": [{"field": "owner", "label": "Owner", "value": "Ann de Vries"}, {"field": "status", "label": "Status", "value": "Done"}]}}
+      ]
+    }}
+  ]
 }

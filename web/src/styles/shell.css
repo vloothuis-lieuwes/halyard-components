@@ -53,6 +53,31 @@ halyard-app .hy-header > .hy-badge.hy-connecting::before { content: "●"; color
 halyard-app .hy-screen > .hy-page { display: block; min-height: 0; padding: var(--rl-space-4) var(--hy-gutter) var(--rl-space-8); flex: 1; }
 halyard-app .hy-sidebar .hy-page { padding: 0; }
 
+/* ---- Regions (core 10.2) ---- */
+/* Menus and bars of the main screen stay below the overlay. */
+halyard-app .hy-main-area { isolation: isolate; }
+halyard-app .hy-region-empty { min-height: 8rem; }
+halyard-app .hy-region-header { display: flex; align-items: center; gap: var(--rl-space-2); min-height: 28px; margin-bottom: var(--rl-space-3); }
+halyard-app .hy-region-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--rl-font-weight-semibold); }
+halyard-app .hy-region-page .hy-page { padding: 0; }
+/* An overlay region (flyout@1) slides out of the sidebar over the main screen, which does not move. */
+halyard-app .hy-regions-overlay { position: absolute; top: 0; bottom: 0; left: var(--hy-sidebar, var(--rl-sidebar-width)); z-index: var(--rl-z-shell-flyout); display: flex; max-width: calc(100% - var(--hy-sidebar, var(--rl-sidebar-width))); background: var(--rl-color-bg); border-right: 1px solid var(--rl-color-border); box-shadow: var(--rl-shadow-lg); animation: hyc-flyout-in var(--rl-duration-slow) var(--rl-ease); }
+halyard-app .hy-regions-overlay > .hy-region:not(.hy-region-pages),
+halyard-app .hy-region-pages > .hy-region-column { width: var(--hy-overlay, 360px); min-width: 0; overflow: auto; padding: var(--rl-space-4); }
+halyard-app .hy-region-pages { display: flex; min-width: 0; }
+/* Two pages, older first: a line between them, as between the SPA's slide panels. */
+halyard-app .hy-region-pages > .hy-region-column + .hy-region-column { border-left: 1px solid var(--rl-color-border); }
+@keyframes hyc-flyout-in { from { transform: translateX(-24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { halyard-app .hy-regions-overlay { animation: none; } }
+/* One column: the overlay covers the window and shows only the top page (core 10.2.3). */
+@media (max-width: 767px) {
+  halyard-app .hy-regions-overlay { position: fixed; inset: 0; max-width: none; border-right: 0; }
+  halyard-app .hy-regions-overlay > .hy-region:not(.hy-region-pages),
+  halyard-app .hy-region-pages,
+  halyard-app .hy-region-pages > .hy-region-column:last-child { width: 100%; }
+  halyard-app .hy-region-pages > .hy-region-column:not(:last-child) { display: none; }
+}
+
 /* ---- Buttons and menus of the shell ---- */
 halyard-app .hy-icon-button { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 6px; border: 0; border-radius: var(--rl-radius-md); background: transparent; font: inherit; color: var(--rl-color-text-muted); cursor: pointer; list-style: none; text-decoration: none; }
 halyard-app .hy-icon-button:hover { background: var(--rl-color-bg-hover); color: var(--rl-color-text); }

@@ -26,15 +26,15 @@ for (const s of stories) {
   await page.clock.setFixedTime(new Date("2026-12-04T12:00:00Z"));
   const url = `${demo}/gallery.html?${new URLSearchParams({ base: s.base, path: s.path })}`;
   await page.goto(url);
-  // Streams stay open, so wait for two equal screenshots in a row instead of network idle.
-  await page.waitForTimeout(1000);
-  let prev = await page.screenshot({ animations: "disabled", caret: "hide" });
-  let shot = null;
-  for (let i = 0; i < 30 && !shot; i++) {
-    await page.waitForTimeout(500);
-    const cur = await page.screenshot({ animations: "disabled", caret: "hide" });
-    if (cur.equals(prev)) shot = cur;
-    prev = cur;
+  let { shot, prev } = await settle(page);
+  // A story may click through to the state it shows, such as an open region.
+  for (const sel of s.click ?? []) {
+    try {
+      await page.locator(sel).first().click({ timeout: 5000 });
+    } catch (e) {
+      throw new Error(`web ${s.name}: cannot click ${sel}: ${e.message}`);
+    }
+    ({ shot, prev } = await settle(page));
   }
   // A page that never settles keeps its last picture, with a warning.
   if (!shot) console.error(`::warning::web ${s.name}: the page did not settle`);
@@ -44,3 +44,19 @@ for (const s of stories) {
 }
 await writeFile(join(out, "ENV"), `Chromium ${browser.version()}\n`);
 await browser.close();
+
+/**
+ * Waits for two equal screenshots in a row, since streams stay open and the
+ * network never idles. shot is null when the page did not settle.
+ */
+async function settle(page) {
+  await page.waitForTimeout(1000);
+  let prev = await page.screenshot({ animations: "disabled", caret: "hide" });
+  for (let i = 0; i < 30; i++) {
+    await page.waitForTimeout(500);
+    const cur = await page.screenshot({ animations: "disabled", caret: "hide" });
+    if (cur.equals(prev)) return { shot: cur, prev };
+    prev = cur;
+  }
+  return { shot: null, prev };
+}

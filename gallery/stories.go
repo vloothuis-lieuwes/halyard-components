@@ -28,6 +28,10 @@ type Story struct {
 	// Status is set on gallery app stories: "covered", "built",
 	// "missing" or "needs-core" (INVENTORY.md).
 	Status string `json:"status,omitempty"`
+	// Click lists CSS selectors the web shot clicks in order once the
+	// page has settled, such as an action that opens a region. Other
+	// clients have no input and show the page as it opens.
+	Click []string `json:"click,omitempty"`
 
 	page *halyard.Page
 	more []morePage
@@ -68,9 +72,10 @@ type fixtureFile struct {
 	Check string       `json:"check"`
 	Page  halyard.Page `json:"page"`
 	// Gallery app fixtures only.
-	Group  string `json:"group"`
-	Status string `json:"status"`
-	Covers string `json:"covers"`
+	Group  string   `json:"group"`
+	Status string   `json:"status"`
+	Covers string   `json:"covers"`
+	Click  []string `json:"click"`
 	// More are the other pages of a gallery app story, such as the create
 	// page a relation input opens or the source of its suggestions.
 	More []morePage `json:"more"`

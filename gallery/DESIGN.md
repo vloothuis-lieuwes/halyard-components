@@ -58,6 +58,11 @@ pull request the site marks the pictures that changed against `main`.
 - **Web shots use Playwright** against `web/demo/gallery.html`, which takes
   the story's base and path from the query string and accepts only the
   gallery's own bases.
+  A gallery app story may list `click` selectors; the web shot clicks each
+  in turn and waits for a still screen after each, so it can show a state
+  that needs a user action, such as an open flyout. A selector that
+  matches nothing within 5 seconds stops the run. Apple and TUI shots have
+  no input and show the page as it opens.
 - **Wait for a still screen.** Web and macOS take pictures until two in a
   row are equal, iOS until the screen has not changed for 2 seconds
   (`IOS_SETTLE`, screenshots every 0.3 seconds), and the TUI waits for
@@ -104,6 +109,7 @@ core `HalyardUI`; the fix belongs there (set the title display mode).
 | A tampered baseline | It is fetched over HTTPS from the project's own Pages site; each shot is checked against the manifest's SHA-256 and capped at 20 MiB | Someone who can publish to Pages can change the baseline, which only changes the comparison |
 | A tampered artifact of the last main run | Only artifacts of runs on `main` of this repository are used; the job gets `actions: read`, no write; a shot is only compared byte for byte | Someone who can push to `main` can change it, which only makes a shot be taken early |
 | The gallery server is reached from the network | It listens on loopback by default; the scripts use a free loopback port | A user who passes another address exposes the demo data, which is fake |
+| A story's `click` selectors act on the page | They come from committed fixtures, reviewed like code, and only click in the shot's own browser against the local gallery server | None known |
 | A fixture's fixed outcome sends a client somewhere else | Outcomes come from committed fixtures, reviewed like code; clients follow only paths that pass the core path rules (10.1), as for any outcome | None known |
 | A web page in the developer's browser posts to the gallery server | The demo's submit and chaos endpoints at `/demo` take writes; the data is fake and in memory | Such a page can change or reset the demo data while the server runs |
 | A third-party action or tool is replaced upstream | Actions pinned by commit; XcodeGen pinned by hash | Playwright's browser comes from the Playwright CDN for the pinned npm version |

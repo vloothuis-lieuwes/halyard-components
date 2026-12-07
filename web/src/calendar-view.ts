@@ -160,7 +160,7 @@ export class HycCalendar extends LitElement {
     const items = itemsOf(view.page.blocks);
     const selected = view.selected;
 
-    /* The period form opens its query path in place of this screen. */
+    /* The period form opens its query path: the same page with another query updates in place. */
     const go = (viewName: string, a: Day): void => {
       if (period) applyQuery(view, period, { view: viewName, anchor: a });
     };

@@ -1069,27 +1069,34 @@ the same through the core rule for unlabelled markup.
 Region types (core 10.2) say where a page beside the main screen goes. A
 page or the shell declares `regions` entries. An `open` action with
 `region` opens its page in that region. A client registers each type with
-its placement and its navigation rule, and claims only the types it
-registers.
+its placement, its navigation rule, how many top pages it shows, and
+whether it is transient. It claims only the types it registers.
 
-| Type | Placement | Rule | Phone |
-|---|---|---|---|
-| `sidebar@1` | leading | reset | The tab bar and the Menu tab (17.1) |
-| `flyout@1` | leading | reset | A sheet |
-| `inspector@1` | trailing | push | A sheet behind a button named by `label` |
+| Type | Placement | Rule | Pages | Transient | Phone |
+|---|---|---|---|---|---|
+| `sidebar@1` | leading | reset | 1 | no | The tab bar and the Menu tab (17.1) |
+| `flyout@1` | overlay | reset | 2 | yes | A sheet |
+| `inspector@1` | trailing | push | 1 | no | A sheet behind a button named by `label` |
 
 - `sidebar@1` is app or space navigation, usually a `menu@1` page. It
   draws only the top page of its region stack.
-- `flyout@1` is a quick look opened from the sidebar. A row in its list
-  opens the entity in the same region, so the entity shows beside the
-  list. It draws the two top pages side by side.
+- `flyout@1` is a quick look opened from the sidebar. It shows over the
+  main screen, beside the sidebar, only while it holds a page, so its
+  region entries carry no `path`. A row in its list opens the entity in
+  the same region, so the entity shows beside the list: the two top pages
+  side by side, the older one first. It closes when the screen changes.
 - `inspector@1` shows details of the selected row or the current record.
   It draws the top page with a back control.
 
-The web, TUI and SwiftUI runtimes in core support only placement and
-rule. They draw each region as its top page with a close control. The
-flyout's two panels, and the inspector's sheet and back control, need
-runtime support in core.
+The web, TUI and SwiftUI runtimes in core draw each region page with a
+close control. They draw an overlay region beside the sidebar, over the
+main screen, which does not move; a terminal draws it as a column after
+the sidebar instead. Escape closes the top page of an overlay region (web,
+macOS, iPadOS). With 2 pages, each page is live, and a client without room
+for 2 draws only the top page; a terminal always draws only the top page.
+A query form or an `open` action on a region page that leads to the same
+page with another query updates that page in place. The inspector's sheet
+and back control still need runtime support in core.
 
 ### 17.1 Sidebar on a phone
 

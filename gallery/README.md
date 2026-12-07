@@ -127,7 +127,10 @@ page to `demoStories` in `stories.go`. Then update the TUI screens.
 block or widget of the Vue app of rela. Each file is a fixture with three
 more members: `group` (the inventory category), `status` (`covered`,
 `built`, `missing` or `needs-core`) and `covers` (the Halyard types that
-draw it). Its page path is `/w/<file name>`. The story is `w-<file name>`,
+draw it). It may also have `click`: CSS selectors the web shot clicks in
+order once the page has settled, such as an action that opens a region.
+Only the web shot clicks; the other clients show the page as it opens.
+Its page path is `/w/<file name>`. The story is `w-<file name>`,
 in the group "Gallery app: <category>". The gallery builds the index
 story `w-index` from these files, and serves all of them together at
 `/widgets`.
