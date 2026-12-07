@@ -29,7 +29,6 @@
     "@milkdown/core": "7.22.3",
     "@milkdown/ctx": "7.22.3",
     "@milkdown/plugin-history": "7.22.3",
-    "@milkdown/plugin-listener": "7.22.3",
     "@milkdown/preset-commonmark": "7.22.3",
     "@milkdown/preset-gfm": "7.22.3",
     "@milkdown/prose": "7.22.3",
@@ -40,6 +39,6 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#e7dc1f433be2a8888cf502d0eeec0633826613b9"
+    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#18701c42aede512eb79d8c958b566e6d65cdb89b"
   }
 }

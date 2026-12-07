@@ -1,6 +1,6 @@
 Text prompt                   │ Remove message
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ Reason *: —  enter to edit
+ (AD) Ann de Vries · (BK) Bas…│ ▌ Reason *: —
                               │   [ Remove ]
  WORK                         │   [ Cancel ]
   ▣ Inbox                    3│
@@ -33,4 +33,4 @@ Text prompt                   │ Remove message
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

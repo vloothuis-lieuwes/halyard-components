@@ -1,7 +1,7 @@
 Colour field                  │ Colour field
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Palette
-                              │   ▌ Accent: #2f6feb  enter to edit
+                              │   ▌ Accent: #2f6feb
  WORK                         │     Danger: #d1242f
   ▣ Inbox                    3│     [ Save ]
   ★ Next action               │
@@ -33,4 +33,4 @@ Colour field                  │ Colour field
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

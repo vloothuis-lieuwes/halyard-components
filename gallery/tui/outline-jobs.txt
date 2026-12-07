@@ -1,8 +1,8 @@
 outline: a job log, a flow dia│ Analyze
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Numbers
-                              │   ▌ Lead time
- WORK                         │   ▌ 6.1 days  +0.4
+                              │     Lead time
+ WORK                         │     6.1 days  +0.4
   ▣ Inbox                    3│     Ready → Doing    ████████████████████████████████████████████████████████ 40
   ★ Next action               │     Doing → Done     ███████████████████████████████████████████████▌         34
   # Bugs                     5│     Doing → Won't do ████▏                                                    3
@@ -33,4 +33,4 @@ outline: a job log, a flow dia│ Analyze
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  a actions · e edit · p page · esc back · tab pane · ? help · q quit

@@ -50,6 +50,7 @@ breaks readers.
 | `go/cmd/demo-tui`     | Runs the terminal client against a server.                      |
 | `web/`                | `@sourcehaven/halyard-components`: Lit renderers for the web client in `@sourcehaven/halyard/lit`. |
 | `web/demo/`           | The web demos: against the Go demo server, and every fixture without a server. |
+| `swift/`              | `HalyardComponents`: SwiftUI renderers for the Swift client of halyard core, and `RelaApp`, a client for iOS and macOS. Markdown inputs use the Buttermilk editor. |
 | `gallery/`            | Every story in every client, with screenshots. See `gallery/README.md`. |
 
 The Go module expects the Halyard core next to this repository, at

@@ -1,9 +1,9 @@
 Click to edit with autosave   │ Click to edit with autosave
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Bas…│   ● TKT-12 Fix login after session expiry
                               │
  WORK                         │   Details
-  ▣ Inbox                    3│     Title: Fix login after session expiry
+  ▣ Inbox                    3│   ▌ Title: Fix login after session expiry
   ★ Next action               │     Owner: —
   # Bugs                     5│     Estimate: 5
   ▥ Board                     │
@@ -33,4 +33,4 @@ Click to edit with autosave   │ Click to edit with autosave
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

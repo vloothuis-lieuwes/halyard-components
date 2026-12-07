@@ -13,6 +13,7 @@ extension Renderers {
     mutating func addInputs() {
         input(inputColor) { ColorControl(c: $0) }
         input(inputDatetime) { DatetimeControl(c: $0) }
+        addMarkdownEditor()
     }
 }
 

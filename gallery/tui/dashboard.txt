@@ -2,10 +2,10 @@ dashboard: metrics, a chart an│ Dashboard
  ◂ Engineering ▸              │ / Range  (none)
  (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
                               │   Range
- WORK                         │   ▌ Since: —  enter to edit
+ WORK                         │   ▌ Since: —
   ▣ Inbox                    3│     [ Range ]
   ★ Next action               │
-  # Bugs                     5│   ▲ Bugs
+  # Bugs                     5│   ▲ Bugs · Show bugs ›
   ▥ Board                     │     Open bugs
   ═ Gantt                     │     5  +2
   ▦ Calendar                  │
@@ -25,12 +25,12 @@ dashboard: metrics, a chart an│ Dashboard
                               │       ■ Bug  ■ Ticket
                               │
                               │   Overdue
-                              │     ▲ TKT-12 Fix login [bug]
+                              │     ▲ TKT-12 Fix login [bug] ›
                               │       Due: 2026-11-28
-                              │     ◐ TKT-15 Rotate keys
+                              │     ◐ TKT-15 Rotate keys ›
                               │       Due: 2026-12-01
                               │
                               │   Throughput
                               │     Closed per week
                               │       Closed ▂▅▁█ 7…14
-● static  enter open · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit

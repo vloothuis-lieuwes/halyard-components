@@ -1,7 +1,7 @@
 Multi-select                  │ Multi-select
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Details
-                              │   ▌ Labels: auth, regression  enter to edit
+                              │   ▌ Labels: auth, regression
  WORK                         │     [ Save ]
   ▣ Inbox                    3│
   ★ Next action               │
@@ -33,4 +33,4 @@ Multi-select                  │ Multi-select
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

@@ -1,9 +1,9 @@
 Inline option picker          │ Inline option picker
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Bas…│   ● TKT-12 Fix login after session expiry
                               │
  WORK                         │   Fields
-  ▣ Inbox                    3│     Priority: High
+  ▣ Inbox                    3│   ▌ Priority: High
   ★ Next action               │     Type: Bug
   # Bugs                     5│
   ▥ Board                     │
@@ -33,4 +33,4 @@ Inline option picker          │ Inline option picker
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

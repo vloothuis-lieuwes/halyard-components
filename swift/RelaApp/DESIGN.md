@@ -33,6 +33,7 @@ code: everything it shows comes from the server.
 | Traffic read or changed on the network | `https` only; `http` only to loopback | `NSAllowsLocalNetworking` also exempts `.local` and unqualified hosts |
 | A hostile server steers the user to a phishing page | External links and `menuitem@1` `href` open only after the user confirms the address; other schemes, `//host` and `/\host` are ignored | The user may still confirm a bad address |
 | Markdown runs code or tracks the reader | No raw HTML; images are not loaded, a remote image shows as a link that asks first | None known |
+| The Markdown editor (Buttermilk) runs code, tracks the writer or sends text the user did not write | Raw HTML shows as code text; images show as placeholders and are never fetched; only http and https links are links, and they open through the core, which asks first; the input's value is set only for the user's edits, and unchanged blocks keep their text | Buttermilk and swift-markdown are third-party code, pinned to a commit and an exact version |
 | A download overwrites files or hides its name | Names lose directory parts, control characters, separators and bidi overrides, cut to 255 bytes; macOS saves through a save panel; iOS writes to the app's temporary folder for the share sheet | Downloads up to 8 MiB stay in the temporary folder until the system clears it |
 | A deep link switches the server silently | The server changes only in Settings | None known |
 

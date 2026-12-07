@@ -1,7 +1,7 @@
 Create from a relation picker │ Create from a relation picker
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Details
-                              │   ▌ Epic: —  enter to edit
+                              │   ▌ Epic: —
  WORK                         │     [ Save ]
   ▣ Inbox                    3│
   ★ Next action               │
@@ -33,4 +33,4 @@ Create from a relation picker │ Create from a relation picker
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

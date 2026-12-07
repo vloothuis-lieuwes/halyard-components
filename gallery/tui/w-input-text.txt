@@ -1,7 +1,7 @@
 Text field                    │ Text field
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Details
-                              │   ▌ Title *: Fix login after session expiry  enter to edit
+                              │   ▌ Title *: Fix login after session expiry
  WORK                         │   ▌   One line.
   ▣ Inbox                    3│     Customer code: —
   ★ Next action               │     [ Save ]
@@ -33,4 +33,4 @@ Text field                    │ Text field
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit
