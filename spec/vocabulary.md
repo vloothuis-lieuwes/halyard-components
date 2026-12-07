@@ -1122,6 +1122,10 @@ whether it is transient. It claims only the types it registers.
   region entries carry no `path`. A row in its list opens the entity in
   the same region, so the entity shows beside the list: the two top pages
   side by side, the older one first. It closes when the screen changes.
+  The web client slides the flyout out from under the sidebar, and the
+  entity out from under the list. In the web and SwiftUI clients the list
+  keeps the width of a sidebar page; the entity takes the free width up
+  to about a page, so it can be read and edited in place.
 - `inspector@1` shows details of the selected row or the current record.
   It draws the top page with a back control.
 
