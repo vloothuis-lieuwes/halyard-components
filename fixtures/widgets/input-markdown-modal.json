@@ -1,0 +1,47 @@
+{
+  "name": "Markdown editor in a modal",
+  "group": "inputs",
+  "status": "covered",
+  "covers": "Core: input: longtext with format: markdown (6.5.2) on a form page opened with intent: task (10.1); the editor's formatting toolbar.",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Description\n  - ! halyard-components.text@1: Description\n",
+  "click": ["[data-hy-screen] [data-hy-block=\"body\"] .hy-title-link"],
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-markdown-modal",
+    "title": "Markdown editor in a modal",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "body", "type": "halyard-components.text@1", "label": "Description", "props": {"text": "Steps. Keep the refresh token. Reproduce.", "markdown": "## Steps\n\n- [ ] Keep the **refresh token**\n- [x] Reproduce"}}
+    ],
+    "markup": [
+      {"id": "s:b", "kind": "halyard.section@1", "label": "Description", "start": "body", "end": "body"}
+    ],
+    "actions": [
+      {"id": "edit", "kind": "open", "label": "Edit description", "scope": {"level": "block", "target": "body"}, "to": "/w/input-markdown-modal/edit", "intent": "task"}
+    ]
+  },
+  "more": [
+    {
+      "page": {
+        "halyard": "2.0",
+        "path": "/w/input-markdown-modal/edit",
+        "title": "Edit description",
+        "position": "p1",
+        "blocks": [
+          {"id": "in:body", "type": "halyard.input@1", "label": "Description", "props": {"name": "body", "input": "longtext", "format": "markdown", "value": "## Steps\n\n- [ ] Keep the **refresh token**\n- [x] Reproduce\n\nSee [the runbook](https://example.com/runbook)."}}
+        ],
+        "markup": [
+          {"id": "form:f", "kind": "halyard.form@1", "label": "Description", "start": "in:body", "end": "in:body"}
+        ],
+        "actions": [
+          {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+        ]
+      },
+      "outcome": {"outcome": "stored"}
+    }
+  ]
+}

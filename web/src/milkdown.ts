@@ -20,8 +20,10 @@ import { history } from "@milkdown/plugin-history";
 import { commonmark } from "@milkdown/preset-commonmark";
 import { gfm } from "@milkdown/preset-gfm";
 import { Fragment, type Mark, type Node } from "@milkdown/prose/model";
-import { Plugin, TextSelection } from "@milkdown/prose/state";
+import { Plugin, TextSelection, type Transaction } from "@milkdown/prose/state";
+import type { EditorView } from "@milkdown/prose/view";
 import { $node, $prose, $remark, replaceAll } from "@milkdown/utils";
+import { pressOf, setLink, toolCommands, toolState } from "./mdcommands";
 import type { EditorFactory } from "./mdeditor";
 import { mergeMarkdown, type MergeSource } from "./mdmerge";
 
@@ -128,6 +130,9 @@ function blockRanges(parse: (md: string) => { children?: { position?: { start: {
   return out;
 }
 
+/** The view behind an editor's element, for tests. */
+export const viewOf = new WeakMap<HTMLElement, EditorView>();
+
 /** Mounts a Milkdown editor in mount with initial Markdown. */
 export const milkdownEditor: EditorFactory = async (mount, initial, hooks) => {
   let loading = false;
@@ -143,6 +148,7 @@ export const milkdownEditor: EditorFactory = async (mount, initial, hooks) => {
         view: () => ({
           update: (view, prev) => {
             if (!ready || loading) return;
+            hooks.update?.();
             if (view.state.doc.eq(prev.doc)) {
               hooks.select();
               return;
@@ -172,6 +178,7 @@ export const milkdownEditor: EditorFactory = async (mount, initial, hooks) => {
     .use(watch)
     .create();
   const view = editor.ctx.get(editorViewCtx);
+  viewOf.set(view.dom, view);
   const parse = editor.ctx.get(parserCtx);
   const serialize = editor.ctx.get(serializerCtx);
   const schema = editor.ctx.get(schemaCtx);
@@ -199,8 +206,20 @@ export const milkdownEditor: EditorFactory = async (mount, initial, hooks) => {
   const events = ["beforeinput", "keydown", "paste", "drop", "cut"];
   for (const t of events) view.dom.addEventListener(t, onInput);
   ready = true;
+  const commands = toolCommands(schema);
+  /** A toolbar edit is the user's. */
+  const edit = (tr: Transaction): void => {
+    touched = true;
+    typed = false;
+    view.dispatch(tr);
+  };
   return {
     dom: view.dom,
+    tools: {
+      state: () => toolState(view.state, commands),
+      run: (id) => void pressOf(commands[id], view.state)(view.state, edit, view),
+      link: (href) => void setLink(view.state, href, edit),
+    },
     setMarkdown: (md) => {
       loading = true;
       try {

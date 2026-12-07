@@ -47,6 +47,16 @@ takes its place.
 - For an input with `suggest`, a typed trigger opens the list of
   suggestions. Arrows move in it, Enter or Tab picks, Escape closes it.
   A pick replaces the query with its `insert`, read as inline Markdown.
+- A Markdown input has a formatting toolbar with rela's buttons in rela's
+  order: bold, italic, strikethrough, inline code, link; headings 1 to 3,
+  bullet, numbered and task list, quote, code block, divider; undo and
+  redo. It is one tab stop; arrow keys, Home and End move between the
+  buttons. Each button has a name and a tooltip with its shortcut, shows
+  with `aria-pressed` whether its formatting is on at the caret, and is
+  `aria-disabled` where it would do nothing. The link button opens an
+  address field that takes only http, https and mailto addresses, and
+  `https://` plus a host name; Escape closes the field only. The thread
+  composer has no toolbar.
 - Raw HTML, images and links show as text, so the editor fetches nothing
   and offers no link. An HTML comment shows as a faint hint with its
   inner text; it cannot be edited, only deleted, and is saved back
@@ -76,7 +86,7 @@ registry, so the server sends nothing this client does not draw.
 | `dashboard.ts` | `dashboard@1` with `tile@1`: a grid of tiles, rows as a compact table, a corner link. |
 | `menu-view.ts` | `menu@1`, `menuitem@1`, `switch@1`: the sidebar menu with the active entry, external entries and the space switcher. |
 | `thread.ts` | `thread@1` and `message@1`: messages with Markdown and reactions, and a composer. |
-| `mdeditor.ts` | The control of `longtext` inputs with `format: markdown` and of the composer (Milkdown, `milkdown.ts`). |
+| `mdeditor.ts` | The control of `longtext` inputs with `format: markdown` and of the composer (Milkdown, `milkdown.ts`), with the toolbar of `mdtoolbar.ts` and `mdcommands.ts`. |
 | `blocks.ts` | `metric@1`, `chart@1`, `diff@1`, `log@1`, `flow@1`, `avatars@1`. |
 
 Renderers share a `ViewContext` (`view.ts`) over the client's renderer

@@ -10,6 +10,10 @@ import { msg, type InputControl, type InputRenderer, type Renderers } from "@sou
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
 import { ref } from "lit/directives/ref.js";
+import { t } from "./i18n";
+import { linkTarget, MAX_HREF, toolbarView, type EditorTools, type ToolId } from "./mdtoolbar";
+
+export type { EditorTools, ToolId, ToolState } from "./mdtoolbar";
 
 /** What a mounted editor reports. */
 export interface EditorHooks {
@@ -17,12 +21,16 @@ export interface EditorHooks {
   change(md: string, typed: boolean): void;
   /** The selection moved with no change to the text. */
   select(): void;
+  /** The editor's state changed in any way, for the toolbar. */
+  update?(): void;
 }
 
 /** A mounted editor. */
 export interface EditorHandle {
   /** The focusable, editable element. */
   readonly dom: HTMLElement;
+  /** The formatting tools, when the editor has a toolbar. */
+  readonly tools?: EditorTools;
   /** Replaces the text. This is not an edit: no change is reported. */
   setMarkdown(md: string): void;
   focus(): void;
@@ -55,8 +63,10 @@ export type MdControl = Pick<InputControl, "id" | "labelId" | "part" | "value" |
  * redraw.
  */
 export class HycMdEditor extends LitElement {
-  static override properties = { control: { attribute: false } };
+  static override properties = { control: { attribute: false }, toolbar: { type: Boolean } };
   declare control: MdControl | null;
+  /** Whether the editor shows its formatting toolbar. */
+  declare toolbar: boolean;
 
   private handle: EditorHandle | null = null;
   private mount: HTMLElement | null = null;
@@ -70,10 +80,15 @@ export class HycMdEditor extends LitElement {
   private choices: SuggestChoice[] | null = null;
   private at = 0;
   private abort: AbortController | null = null;
+  /** The toolbar button that holds the toolbar's tab stop. */
+  private stop: ToolId = "strong";
+  /** The link field while it is open: what is typed and whether it was refused. */
+  private linking: { value: string; bad: boolean; had: boolean } | null = null;
 
   constructor() {
     super();
     this.control = null;
+    this.toolbar = false;
     this.addEventListener("keydown", (e) => this.key(e), { capture: true });
     this.addEventListener("focusout", (e) => {
       if (!this.contains(e.relatedTarget as Node | null)) this.close();
@@ -97,6 +112,7 @@ export class HycMdEditor extends LitElement {
   /** Drops the editor and its list; the next update makes a new one. */
   private reset(): void {
     this.close();
+    this.linking = null;
     this.handle?.destroy();
     this.handle = null;
     this.madeFor = null;
@@ -120,7 +136,10 @@ export class HycMdEditor extends LitElement {
       // A new control with other text: the draft was dropped, cleared after a save, or the page changed.
       this.lastSet = c.value;
       this.close();
+      this.linking = null;
       this.handle.setMarkdown(c.value);
+      // The toolbar shows the new text's state.
+      if (this.tools) void this.updateComplete.then(() => this.requestUpdate());
     } else if (!this.handle && fresh) {
       // The textarea shows the value until the editor has loaded.
       this.lastSet = c.value;
@@ -134,7 +153,7 @@ export class HycMdEditor extends LitElement {
     const initial = this.lastSet;
     let h: EditorHandle;
     try {
-      h = await factory(mount, initial, { change: (md, typed) => this.changed(md, typed), select: () => this.follow() });
+      h = await factory(mount, initial, { change: (md, typed) => this.changed(md, typed), select: () => this.follow(), update: () => this.requestUpdate() });
     } catch {
       // The textarea stays.
       return;
@@ -242,6 +261,8 @@ export class HycMdEditor extends LitElement {
 
   private key(e: KeyboardEvent): void {
     if (e.isComposing || e.defaultPrevented) return;
+    // The link field handles its own keys.
+    if ((e.target as Element | null)?.closest?.(".hyc-md-linkform")) return;
     if (this.q) {
       const n = this.choices?.length ?? 0;
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -268,9 +289,92 @@ export class HycMdEditor extends LitElement {
     }
   }
 
+  private get tools(): EditorTools | null {
+    return (this.toolbar && this.handle?.tools) || null;
+  }
+
+  /** Runs a toolbar button. Focus stays where it is, on the button or in the editor. */
+  private press(id: ToolId): void {
+    const tools = this.tools;
+    if (!tools) return;
+    this.close();
+    this.stop = id;
+    if (id === "link") {
+      const href = tools.state().href;
+      this.linking = { value: href ?? "", bad: false, had: href !== null };
+      this.requestUpdate();
+      void this.updateComplete.then(() => this.querySelector<HTMLInputElement>(".hyc-md-linkform input")?.focus());
+      return;
+    }
+    tools.run(id);
+    if (!this.contains(document.activeElement)) this.handle?.focus();
+    this.requestUpdate();
+  }
+
+  /** Moves the toolbar's tab stop, and focus, to id. */
+  private move(id: ToolId): void {
+    this.stop = id;
+    this.requestUpdate();
+    void this.updateComplete.then(() => this.querySelector<HTMLElement>(`.hyc-md-tool[data-tool="${id}"]`)?.focus());
+  }
+
+  /** Closes the link field, setting the link to href first; undefined sets nothing. Focus goes back to the editor. */
+  private endLink(href?: string | null): void {
+    if (href !== undefined) this.tools?.link(href);
+    this.linking = null;
+    this.requestUpdate();
+    this.handle?.focus();
+  }
+
+  private applyLink(): void {
+    const l = this.linking;
+    if (!l) return;
+    const href = linkTarget(l.value);
+    if (href === null) {
+      l.bad = true;
+      this.requestUpdate();
+      return;
+    }
+    this.endLink(href);
+  }
+
+  private linkForm(): TemplateResult | typeof nothing {
+    const l = this.linking;
+    if (!l) return nothing;
+    const id = `${this.control?.id ?? ""}-link`;
+    return html`<div class="hyc-md-linkform" role="group" aria-label=${t("mdLink")}
+        @keydown=${(e: KeyboardEvent) => {
+          if (e.isComposing) return;
+          if (e.key === "Escape") {
+            // Closes the field and does nothing else, as the suggestion list does.
+            e.preventDefault();
+            this.endLink();
+          } else if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
+            e.preventDefault();
+            this.applyLink();
+          }
+        }}>
+        <label for=${id}>${t("mdLinkAddress")}</label>
+        <input id=${id} type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength=${MAX_HREF} .value=${live(l.value)}
+          aria-invalid=${l.bad ? "true" : "false"} aria-describedby=${l.bad ? `${id}-error` : nothing}
+          @input=${(e: Event) => {
+            l.value = (e.target as HTMLInputElement).value;
+            if (l.bad) (l.bad = false), this.requestUpdate();
+          }}>
+        <button type="button" class="hy-act" @click=${() => this.applyLink()}>${t("mdLinkApply")}</button>
+        ${l.had ? html`<button type="button" class="hy-act" @click=${() => this.endLink(null)}>${t("mdLinkRemove")}</button>` : nothing}
+        <button type="button" class="hy-act" @click=${() => this.endLink()}>${t("mdLinkCancel")}</button>
+        ${l.bad ? html`<p class="hy-caption hyc-md-linkerror" id=${`${id}-error`} role="alert">${t("mdLinkInvalid")}</p>` : nothing}
+      </div>`;
+  }
+
   protected override render(): TemplateResult | typeof nothing {
     const c = this.control;
     if (!c) return nothing;
+    const tools = this.tools;
+    const bar = tools
+      ? html`${toolbarView({ state: tools.state(), stop: this.stop, press: (id) => this.press(id), move: (id) => this.move(id) })}${this.linkForm()}`
+      : nothing;
     const list = this.q
       ? html`<ul class="hy-relation-list hy-suggest-list" role="listbox" id=${this.listId()}>
           ${(this.choices ?? []).map(
@@ -287,7 +391,7 @@ export class HycMdEditor extends LitElement {
               const v = (e.target as HTMLTextAreaElement).value;
               this.lastSet = v;
               c.set(v);
-            }}></textarea>`}<div class="hyc-md-editor" ?hidden=${!this.handle} ${ref((el) => (this.mount = (el as HTMLElement | undefined) ?? null))}></div>${list}`;
+            }}></textarea>`}${bar}<div class="hyc-md-editor" ?hidden=${!this.handle} ${ref((el) => (this.mount = (el as HTMLElement | undefined) ?? null))}></div>${list}`;
   }
 }
 
@@ -300,7 +404,7 @@ declare global {
 }
 
 /** The control of a `longtext` input with `format: markdown`. */
-export const markdownInput: InputRenderer = (c) => html`<hyc-md-editor .control=${c}></hyc-md-editor>`;
+export const markdownInput: InputRenderer = (c) => html`<hyc-md-editor .control=${c} toolbar></hyc-md-editor>`;
 
 /** Registers the Markdown editor for `longtext` inputs with `format: markdown` (core 6.5). */
 export function registerMarkdownEditor(r: Renderers): void {
