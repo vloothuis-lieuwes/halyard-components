@@ -82,7 +82,7 @@ extension Renderers {
 
         link(Components.DownloadV1.self) { DownloadView(item: $0) }
 
-        region("halyard-components.sidebar@1", placement: .leading, rule: regionReset)
+        region("halyard-components.sidebar@1", placement: .leading, rule: regionReset, tabs: true)
         region("halyard-components.flyout@1", placement: .leading, rule: regionReset)
         region("halyard-components.inspector@1", placement: .trailing, rule: regionPush)
 

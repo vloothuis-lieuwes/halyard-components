@@ -1097,6 +1097,15 @@ export const manifest: Manifest = {
             "done"
           ],
           "doc": "A colour or symbol hint."
+        },
+        "weight": {
+          "type": "enum",
+          "default": "other",
+          "values": [
+            "other",
+            "main"
+          ],
+          "doc": "main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none."
         }
       },
       "fallback": [
@@ -2294,6 +2303,8 @@ export interface MenuitemV1 {
   level: number;
   /** A colour or symbol hint. */
   tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  /** main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none. */
+  weight: "other" | "main";
 }
 
 /** Decodes the props of block menuitem@1. */

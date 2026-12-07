@@ -1099,6 +1099,15 @@ public enum Components: Vocabulary {
                     "done"
                   ],
                   "doc": "A colour or symbol hint."
+                },
+                "weight": {
+                  "type": "enum",
+                  "default": "other",
+                  "values": [
+                    "other",
+                    "main"
+                  ],
+                  "doc": "main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none."
                 }
               },
               "fallback": [
@@ -2605,6 +2614,10 @@ public enum Components: Vocabulary {
             case waiting
             case done
         }
+        public enum WeightValue: String, Sendable, CaseIterable {
+            case other
+            case main
+        }
         /// A count shown at the end. -1: none.
         public var badge: Int
         /// The badge text in place of the count, such as "2 te laat". Shown only when badge is 0 or more. Empty: the count.
@@ -2619,6 +2632,8 @@ public enum Components: Vocabulary {
         public var level: Int
         /// A colour or symbol hint.
         public var tone: ToneValue
+        /// main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none.
+        public var weight: WeightValue
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
@@ -2629,6 +2644,7 @@ public enum Components: Vocabulary {
             self.icon = values["icon"].string
             self.level = values["level"].int
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
+            self.weight = WeightValue(rawValue: values["weight"].string) ?? .other
         }
     }
 
