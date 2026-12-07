@@ -1,5 +1,6 @@
 import { colorInput, type InputRenderer, type Renderers } from "@sourcehaven/halyard/lit";
 import { html } from "lit";
+import { registerMarkdownEditor } from "./mdeditor";
 
 /** The app input types of this vocabulary (vocabulary 18). */
 export const INPUT_COLOR = "halyard-components.color";
@@ -23,4 +24,5 @@ export const datetimeInput: InputRenderer = (c) =>
 export function registerInputs(r: Renderers): void {
   r.input(INPUT_COLOR, colorInput);
   r.input(INPUT_DATETIME, datetimeInput);
+  registerMarkdownEditor(r);
 }

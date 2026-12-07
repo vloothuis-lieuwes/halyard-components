@@ -21,7 +21,7 @@ npm install
 ```ts
 import { Renderers } from "@sourcehaven/halyard/lit";
 import "@sourcehaven/halyard/lit/app";
-import { enhanceMarkdownInputs, registerComponents } from "@sourcehaven/halyard-components";
+import { registerComponents } from "@sourcehaven/halyard-components";
 import "@sourcehaven/halyard-components/style.css";
 import { html } from "lit";
 
@@ -29,16 +29,28 @@ const app = document.querySelector("halyard-app")!;
 app.renderers = registerComponents(new Renderers());
 app.footer = () => html`<hyc-theme-switch></hyc-theme-switch>`;
 app.server = "/api/halyard";
-enhanceMarkdownInputs(app);
 ```
 
-`enhanceMarkdownInputs(app)` puts a Milkdown editor over every `longtext`
-textarea with `format: markdown` and the thread composer. Other
-textareas stay plain. It loads on first use. The hidden
-textarea keeps the Markdown the form sends, and stays as the plain input
-when the editor cannot load. Raw HTML, images and links show as text in
-the editor. An HTML comment shows as a faint hint with its inner text; it
-cannot be edited, only deleted, and is saved back unchanged.
+`registerComponents` registers a Milkdown editor for `longtext` inputs
+with `format: markdown`, through the core input hook
+(`Renderers.input("longtext", render, { format: "markdown" })`, core 6.5).
+The thread composer uses the same editor. Other inputs keep the core
+controls, and read-only inputs keep the core display. The editor loads on
+first use; until it has loaded, and when it cannot load, a plain textarea
+takes its place.
+
+- It sets the draft only for the user's edits, never when it loads a
+  value. Top-level blocks the user did not change keep their original
+  text; only the changed blocks are written in the editor's style.
+- Cmd or Ctrl Enter keeps the input in an autosave form, or runs the
+  form's main action. Escape drops the draft in an autosave form.
+- For an input with `suggest`, a typed trigger opens the list of
+  suggestions. Arrows move in it, Enter or Tab picks, Escape closes it.
+  A pick replaces the query with its `insert`, read as inline Markdown.
+- Raw HTML, images and links show as text, so the editor fetches nothing
+  and offers no link. An HTML comment shows as a faint hint with its
+  inner text; it cannot be edited, only deleted, and is saved back
+  unchanged.
 
 Load this package's stylesheet instead of the client's own `style.css`.
 Both use the same class names; this one also styles the client's shell in
@@ -64,6 +76,7 @@ registry, so the server sends nothing this client does not draw.
 | `dashboard.ts` | `dashboard@1` with `tile@1`: a grid of tiles, rows as a compact table, a corner link. |
 | `menu-view.ts` | `menu@1`, `menuitem@1`, `switch@1`: the sidebar menu with the active entry, external entries and the space switcher. |
 | `thread.ts` | `thread@1` and `message@1`: messages with Markdown and reactions, and a composer. |
+| `mdeditor.ts` | The control of `longtext` inputs with `format: markdown` and of the composer (Milkdown, `milkdown.ts`). |
 | `blocks.ts` | `metric@1`, `chart@1`, `diff@1`, `log@1`, `flow@1`, `avatars@1`. |
 
 Renderers share a `ViewContext` (`view.ts`) over the client's renderer

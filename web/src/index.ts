@@ -21,4 +21,4 @@ export { registerTimeline } from "./timeline";
 export { drawBlock, defineOnce, StateElement } from "./draw";
 export { ThemeSwitchElement, applyTheme, setTheme, storedTheme, THEME_KEY, type Theme } from "./theme";
 export { externalTarget, sameOriginPath, pathOnly } from "./paths";
-export { attachMarkdownEditor, enhanceMarkdownInputs, MARKDOWN_INPUTS, type EditorFactory, type EditorHandle } from "./mdeditor";
+export { HycMdEditor, markdownInput, registerMarkdownEditor, type EditorFactory, type EditorHandle, type EditorHooks, type MdControl } from "./mdeditor";

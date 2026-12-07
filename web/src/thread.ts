@@ -1,7 +1,6 @@
 import type { Block } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
-import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
 import { isComposer, pageForms, splitForms, submitForm, type PageForm } from "./forms";
@@ -9,6 +8,8 @@ import { defineOnce, drawBlock } from "./draw";
 import "./follow";
 import { formatAt, initials } from "./format";
 import { markdown } from "./markdown";
+import "./mdeditor";
+import type { MdControl } from "./mdeditor";
 import { actionBar, lensFrame, markupHead, SAVING_MS } from "./ui";
 import { viewOf, type ViewContext } from "./view";
 import { CHECK_OK, checkLens, decodeMessageV1, decodeThreadV1, T, type MessageV1 } from "./vocab";
@@ -163,22 +164,24 @@ export class HycComposer extends LitElement {
     }
   }
 
-  private key = (e: KeyboardEvent): void => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-      e.preventDefault();
-      void this.send();
-    }
-  };
-
   protected override render(): TemplateResult | typeof nothing {
     const a = this.form?.submit;
     const input = this.form?.fields[0];
     if (!a || !input) return nothing;
     const id = `composer-${a.id}`;
+    // The composer is no input block, so it gives the editor a control of its own; Cmd or Ctrl Enter sends.
+    const control: MdControl = {
+      id,
+      labelId: `${id}-label`,
+      part: id,
+      value: this.text,
+      set: (v) => (this.text = v),
+      enter: () => void this.send(),
+      suggest: null,
+    };
     return html`<form class="hy-composer" data-action=${a.id} @submit=${(e: Event) => (e.preventDefault(), void this.send())}>
-      <label class="hy-visually-hidden" for=${id}>${input.label}</label>
-      <textarea id=${id} rows="3" placeholder=${input.label || a.label || a.id} .value=${live(this.text)}
-        @input=${(e: Event) => (this.text = (e.target as HTMLTextAreaElement).value)} @keydown=${this.key}></textarea>
+      <label class="hy-visually-hidden" id=${`${id}-label`} for=${id}>${input.label}</label>
+      <hyc-md-editor .control=${control}></hyc-md-editor>
       <button type="submit" class="hy-act hy-act--main" ?disabled=${!this.text.trim() || this.sending}>
         <span class="hy-act-labels">
           <span class="hy-act-label ${this.saving ? "hy-act-label--hidden" : ""}">${a.label}</span>

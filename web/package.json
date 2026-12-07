@@ -32,7 +32,7 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#e7dc1f433be2a8888cf502d0eeec0633826613b9",
+    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#e9f492b2859c5a02448101466c0c81f496551116",
     "@types/node": "^26.6.11",
     "happy-dom": "^21.0.4",
     "lit": "^3.3.3",
@@ -45,7 +45,6 @@
     "@milkdown/core": "7.22.3",
     "@milkdown/ctx": "7.22.3",
     "@milkdown/plugin-history": "7.22.3",
-    "@milkdown/plugin-listener": "7.22.3",
     "@milkdown/preset-commonmark": "7.22.3",
     "@milkdown/preset-gfm": "7.22.3",
     "@milkdown/prose": "7.22.3",

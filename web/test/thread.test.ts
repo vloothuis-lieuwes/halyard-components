@@ -1,5 +1,6 @@
 import type { Outcome } from "@sourcehaven/halyard";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { setEditorFactory, type EditorFactory } from "../src/mdeditor";
 import { registerThread } from "../src/thread";
 import { fixturePage } from "./fixtures";
 import { FakeServer, mount, settle, type MountOptions } from "./harness";
@@ -8,6 +9,12 @@ afterEach(() => {
   document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
+
+// The composer's editor does not load here, so it stays a textarea; the last test gives it a fake editor.
+const noEditor: EditorFactory = () => Promise.reject(new Error("no editor"));
+let restore: EditorFactory;
+beforeAll(() => void (restore = setEditorFactory(noEditor)));
+afterAll(() => void setEditorFactory(restore));
 
 const opts: MountOptions = { setup: (app) => registerThread(app.renderers) };
 const text = (el: Element | null | undefined): string => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -148,5 +155,34 @@ describe("halyard-components.thread@1", () => {
     page.markup = [];
     const { app } = await mount(page, new FakeServer(), opts);
     expect(text(app.querySelector(".hy-thread .hy-empty"))).toBe("No messages yet.");
+  });
+
+  it("writes in the Markdown editor and clears it after a stored send", async () => {
+    const made: string[] = [];
+    const loaded: string[] = [];
+    let hooks: Parameters<EditorFactory>[2] | null = null;
+    let dom: HTMLElement | null = null;
+    setEditorFactory(async (mount, initial, h) => {
+      made.push(initial);
+      hooks = h;
+      dom = document.createElement("div");
+      mount.append(dom);
+      return { dom, setMarkdown: (md) => void loaded.push(md), focus: () => {}, destroy: () => {}, before: () => null, replaceBefore: () => {} };
+    });
+    try {
+      const server = new FakeServer();
+      const { app } = await mount(fixturePage("thread.json"), server, opts);
+      expect(made).toEqual([""]);
+      expect(app.querySelector(".hy-composer textarea")).toBeNull();
+      expect(dom!.getAttribute("aria-labelledby")).toBe(`${dom!.id}-label`);
+      hooks!.change("**Hi**", false);
+      await settle(app);
+      dom!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true, cancelable: true }));
+      await settle(app);
+      expect(server.submits.map((s) => s.values)).toEqual([{ text: "**Hi**" }]);
+      expect(loaded).toEqual([""]);
+    } finally {
+      setEditorFactory(noEditor);
+    }
   });
 });
