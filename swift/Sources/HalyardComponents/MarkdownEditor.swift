@@ -11,9 +11,8 @@ import SwiftUI
  * the core input hook (core 6.5).
  *
  * Safety: raw HTML shows as code text, images as placeholders (no image
- * loader, so nothing is fetched), and only http, https and mailto links
- * are links. A click on one goes to the core's openLink, which asks first
- * and opens only http(s) URLs and server paths.
+ * loader, so nothing is fetched), and only http and https links are
+ * links. A click on one goes to the core's openLink, which asks first.
  *
  * Writes: the control sets the input's value only for the user's edits,
  * never when it loads a value, and top-level blocks the user did not change
@@ -107,6 +106,9 @@ final class MarkdownEditorModel {
     @ObservationIgnored private var typed = false
     @ObservationIgnored private(set) var plugins: [Plugin] = []
 
+    /// The link schemes the editor makes links: those the core's openLink opens.
+    nonisolated static let linkSchemes: Set<String> = ["http", "https"]
+
     /// The open suggestion query, its choices once fetched, and the highlighted one.
     var query: SuggestQuery?
     var choices: [SuggestChoice]?
@@ -129,6 +131,7 @@ final class MarkdownEditorModel {
     func attach(_ v: MarkdownTextView) {
         view = v
         let core = v.core
+        core.renderer.linkSchemes = Self.linkSchemes
         core.dispatchTransaction = { [weak self, weak core] tr in
             MainActor.assumeIsolated { self?.dispatching(tr) }
             core?.apply(tr)

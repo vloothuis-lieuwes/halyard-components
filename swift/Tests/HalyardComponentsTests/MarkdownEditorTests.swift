@@ -1,5 +1,7 @@
 @preconcurrency import ButtermilkCore
 @preconcurrency import ButtermilkMarkdown
+@preconcurrency import ButtermilkView
+import Foundation
 import Testing
 
 @testable import HalyardComponents
@@ -54,4 +56,31 @@ private func state(_ md: String) throws -> EditorState {
     let s = try state("Hi")
     let sel = try s.apply(s.tr.setSelection(ButtermilkCore.TextSelection.create(s.doc, 1, 3)))
     #expect(MarkdownCaret.before(sel) == nil)
+}
+
+@Test func rawHTMLIsCodeAndOnlyWebLinksAreLinks() throws {
+    let doc = try MarkdownDraft.converter.parse("<div onclick=x>hi</div>\n\nA <b>b</b> [j](javascript:alert(1)) [m](mailto:a@b.c) [w](https://e.x) ![i](https://e.x/i.png)\n")
+    #expect(doc.child(0).type.name == "html_block")
+    #expect(doc.child(0).type.spec.code)
+    var r = DocumentRenderer()
+    r.linkSchemes = MarkdownEditorModel.linkSchemes
+    let text = r.render(doc).text
+    var links: [String] = []
+    text.enumerateAttributes(in: NSRange(location: 0, length: text.length)) { attrs, _, _ in
+        if let url = attrs[.link] as? URL { links.append(url.absoluteString) }
+    }
+    #expect(links == ["https://e.x"])
+}
+
+@Test func aLargeDocumentWritesBackInTime() throws {
+    let text = (0..<5000).map { "Paragraph \($0) with *emphasis*." }.joined(separator: "\n\n") + "\n"
+    let start = Date()
+    let d = MarkdownDraft(text)
+    let doc = d.doc
+    var blocks = (0..<doc.childCount).map { doc.child($0) }
+    blocks[2500] = try MarkdownDraft.converter.parse("Changed").child(0)
+    let out = try #require(d.edited(doc.copy(Fragment.from(blocks))))
+    #expect(Date().timeIntervalSince(start) < 10)
+    #expect(out.utf8.count < text.utf8.count + 100)
+    #expect(out.hasPrefix("Paragraph 0 with *emphasis*."))
 }

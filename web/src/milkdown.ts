@@ -9,8 +9,9 @@
  * text too, so the editor never fetches a server-supplied URL or offers a
  * clickable link with a server-supplied target.
  *
- * Writes: a change reaches the form only after the user typed, pasted,
- * dropped or cut in the editor, never when it loads or reformats the text
+ * Writes: a change reaches the form only after the user's first key
+ * press, input, paste, drop or cut in the editor, or a suggestion pick,
+ * never when the editor loads or reformats the text
  * (core 6.5). Top-level blocks the user did not change keep their original
  * text (mdmerge.ts).
  */

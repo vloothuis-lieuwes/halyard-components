@@ -54,6 +54,5 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 (https://milkdown.dev), MIT License, Copyright (c) 2020-present Mirone.
 They bring ProseMirror (MIT, Copyright (C) 2015-2017 by Marijn Haverbeke
 and others), remark, unified, micromark and mdast utilities (MIT, Titus
-Wormer and contributors), lodash-es (MIT, OpenJS Foundation), nanoid (MIT,
-Andrey Sitnik) and other MIT-licensed packages. All of them are under the
+Wormer and contributors), nanoid (MIT, Andrey Sitnik) and other MIT-licensed packages. All of them are under the
 MIT License, whose text is above. `npm ls --all` lists the full set.

@@ -235,6 +235,25 @@ describe("mergeMarkdown", () => {
     expect(mergeMarkdown(src, [...src.blocks, new B("end")], ser)).toBe("+ a\n+ b\n\nOld\n\nPara __two__\n\n<end>\n");
     expect(mergeMarkdown(src, [], ser)).toBe("");
   });
+
+  it("merges a large document quickly and writes only the changed block", () => {
+    const n = 20000;
+    const parts = Array.from({ length: n }, (_, i) => `Paragraph ${i} with *emphasis*.`);
+    const big = parts.join("\n\n") + "\n";
+    const ranges: [number, number][] = [];
+    let at = 0;
+    for (const p of parts) {
+      ranges.push([at, at + p.length]);
+      at += p.length + 2;
+    }
+    const blocks = parts.map((p) => new B(p));
+    const edited = [...blocks];
+    edited[n / 2] = new B("changed");
+    const t0 = performance.now();
+    const out = mergeMarkdown({ text: big, blocks, ranges }, edited, ser);
+    expect(performance.now() - t0).toBeLessThan(1000);
+    expect(out).toBe(big.replace(`Paragraph ${n / 2} with *emphasis*.`, "<changed>"));
+  });
 });
 
 describe("Milkdown", () => {
