@@ -65,7 +65,9 @@ gallery/shoot-apple.sh
 `shoot-web.sh` needs `npm ci` and `npx playwright install chromium` in
 `web/`. `shoot-apple.sh` needs Xcode, XcodeGen and an iOS simulator runtime;
 set `PLATFORMS=macos` or `PLATFORMS=ios` for one platform and `ONLY="board
-dashboard"` for some stories.
+dashboard"` for some stories. `IOS_SIMS` sets how many simulators take iOS
+shots at once (default 4). With `BASELINE` set to the folder of an earlier
+run, a shot that matches its earlier picture is taken at once.
 
 Build the site, optionally against an earlier site:
 
