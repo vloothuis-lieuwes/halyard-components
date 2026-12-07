@@ -192,7 +192,8 @@ func inline(s string) string {
 				} else {
 					sb.WriteString(stLink.Render(inline(text)))
 				}
-				sb.WriteString(stDim.Render(" <" + target + ">"))
+				target, moved := moveMarkers(target)
+				sb.WriteString(stDim.Render(" <"+target+">") + moved)
 				i = start + n
 				continue
 			}

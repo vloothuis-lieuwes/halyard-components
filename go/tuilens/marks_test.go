@@ -96,3 +96,23 @@ func TestTextMarksNeedTheSource(t *testing.T) {
 		t.Fatalf("marks on Markdown with other text: %q", got)
 	}
 }
+
+// TestMarkedMarkdownLinkTarget moves markers out of a link target, and a
+// source whose markers would make it too long is drawn without marks.
+func TestMarkedMarkdownLinkTarget(t *testing.T) {
+	src := "see [the docs](/docs/page) now"
+	i := strings.Index(src, "docs/page")
+	out := strings.Join(markedMarkdown(src, []halyard.Mark{mk(i, i+4), mk(i+6, len(src))}, 80), "\n")
+	if plain := ansi.Strip(out); !strings.Contains(plain, "</docs/page>") || strings.ContainsAny(plain, "") {
+		t.Errorf("target not clean: %q", plain)
+	}
+	if got := strings.Join(underlined(out), "|"); !strings.Contains(got, "now") {
+		t.Errorf("mark after the link lost: %q", got)
+	}
+
+	long := strings.Repeat("x\n", maxMarkdown/2-8)
+	out = strings.Join(markedMarkdown(long, []halyard.Mark{mk(0, 3)}, 80), "\n")
+	if strings.Contains(out, "\x1b[4m") {
+		t.Error("marks drawn on a source cut after marking")
+	}
+}

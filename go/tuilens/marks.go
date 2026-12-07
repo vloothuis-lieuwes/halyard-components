@@ -148,10 +148,32 @@ func markedLines(lines []string) []string {
 }
 
 // markedMarkdown draws Markdown src with marks underlined (vocabulary
-// 12.2). A source longer than markdown draws gets no marks.
+// 12.2). When the marked source is longer than markdown draws, it would be
+// cut, so src is drawn without marks.
 func markedMarkdown(src string, marks []halyard.Mark, width int) []string {
 	if len(marks) == 0 || len(src) > maxMarkdown {
 		return markdown(src, width)
 	}
-	return markedLines(markdown(markSource(src, marks), width))
+	marked := markSource(src, marks)
+	if len(marked) > maxMarkdown {
+		return markdown(src, width)
+	}
+	return markedLines(markdown(marked, width))
+}
+
+// moveMarkers returns target without markers, and the markers it held, so
+// they can go after the link (vocabulary 12.2).
+func moveMarkers(target string) (clean, markers string) {
+	if !strings.ContainsAny(target, string([]rune{markOn, markOff})) {
+		return target, ""
+	}
+	var c, m strings.Builder
+	for _, r := range target {
+		if r == markOn || r == markOff {
+			m.WriteRune(r)
+		} else {
+			c.WriteRune(r)
+		}
+	}
+	return c.String(), m.String()
 }

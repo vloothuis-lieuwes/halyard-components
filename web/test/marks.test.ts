@@ -1,7 +1,9 @@
 import type { Mark, Page } from "@sourcehaven/halyard";
 import { afterEach, describe, expect, it } from "vitest";
 import { MAX_SOURCE, parseMarkdown } from "../src/markdown";
-import { markSource, unmark } from "../src/marks";
+import { isTableSep, markSource, unmark } from "../src/marks";
+import { markdown, type MarkdownHost } from "../src/markdown";
+import { render } from "lit";
 import { fixturePage } from "./fixtures";
 import { mount, settle } from "./harness";
 
@@ -58,6 +60,32 @@ describe("markSource (vocabulary 12.2)", () => {
     expect(m.runs.length).toBeLessThanOrEqual(513);
     // One marker per line plus one per run boundary, at most 9 code units each.
     expect(m.source.length).toBeLessThan(src.length + 9 * (src.split("\n").length + 513));
+  });
+
+  it("draws no marks when the markers would make the source too long to draw", () => {
+    const host: MarkdownHost = { href: () => null, open: () => {}, asset: () => null };
+    const draw = (src: string, marks: Mark[]): number => {
+      const el = document.createElement("div");
+      render(markdown(host, src, undefined, { marks, open: () => {} }), el);
+      return el.querySelectorAll("mark.hy-mark").length;
+    };
+    expect(draw("abc def", [mark("m", 0, 3)])).toBe(1);
+    // 256 marks add about 512 markers of 3 or more code units each.
+    const long = "x".repeat(MAX_SOURCE - 1000);
+    const many = Array.from({ length: 256 }, (_, i) => mark(`m${i}`, i * 4, i * 4 + 2));
+    expect(draw(long, many)).toBe(0);
+  });
+
+  it("checks a table separator in linear time on a hostile line", () => {
+    const line = " ".repeat(MAX_SOURCE - 2) + "x";
+    const t0 = performance.now();
+    expect(isTableSep(line)).toBe(false);
+    const m = markSource(line, [mark("m", 0, line.length)]);
+    expect(performance.now() - t0).toBeLessThan(1000);
+    expect(m.source.length).toBeLessThan(line.length + 20);
+    expect(isTableSep("| --- | :--: |")).toBe(true);
+    expect(isTableSep("--")).toBe(true);
+    expect(isTableSep("|--||--|")).toBe(false);
   });
 });
 

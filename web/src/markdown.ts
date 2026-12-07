@@ -3,7 +3,7 @@ import { html, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { live } from "lit/directives/live.js";
 import { t } from "./i18n";
-import { Marking, markSource, unmark } from "./marks";
+import { isTableSep, Marking, markSource, unmark } from "./marks";
 import type { Mark } from "@sourcehaven/halyard";
 
 /** An inline Markdown node. */
@@ -96,7 +96,6 @@ export function parseInline(src: string): Inline[] {
 const LIST_ITEM = /^\s*([-*+]|\d+[.)])\s+(.*)$/;
 /** A GFM task list item: `[ ]` or `[x]` before the text. */
 const TASK = /^\[([ xX])\]\s+(.*)$/;
-const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
 
 function cells(line: string): string[] {
   return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
@@ -172,7 +171,7 @@ export function parseMarkdown(source: string): MdBlock[] {
       out.push({ t: "hr" });
       continue;
     }
-    if (line.includes("|") && TABLE_SEP.test(lines[i + 1] ?? "")) {
+    if (line.includes("|") && isTableSep(lines[i + 1] ?? "")) {
       flush();
       const head = cells(line).map(parseInline);
       const rows: Inline[][][] = [];
@@ -393,7 +392,9 @@ export function renderBlock(app: MarkdownHost, b: MdBlock, ticks?: Ticks): Templ
 export function markdown(app: MarkdownHost, source: string, ticks?: Ticks, marks?: MarkdownMarks): TemplateResult {
   // A cut source draws every box read-only (vocabulary 5.3) and no marks (12.2).
   const cut = source.length > MAX_SOURCE;
-  const marked = !cut && marks && marks.marks.length > 0 ? markSource(source, marks.marks) : null;
+  let marked = !cut && marks && marks.marks.length > 0 ? markSource(source, marks.marks) : null;
+  // Markers make the source longer; one that would be cut draws no marks.
+  if (marked && marked.source.length > MAX_SOURCE) marked = null;
   const blocks = parseMarkdown(marked ? marked.source : source);
   const on = cut ? undefined : ticks;
   const { done, total } = taskCount(blocks, on);

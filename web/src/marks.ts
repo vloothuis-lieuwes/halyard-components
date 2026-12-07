@@ -23,8 +23,17 @@ const ALPHABET = /[-]/;
 /** The block prefix of a line, which a marker must not split. */
 const PREFIX = /^[ \t]*(?:>[ \t]?)*[ \t]*(?:#{1,6}[ \t]+|(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?|\|[ \t]*)?/;
 const FENCE = /^\s*```/;
+const SEP_CELL = /^:?-{2,}:?$/;
+
+/** Whether line is a table separator row, such as `| --- | :--: |`. Linear in the line: no backtracking pattern. */
+export function isTableSep(line: string): boolean {
+  let s = line.trim();
+  if (s.startsWith("|")) s = s.slice(1);
+  if (s.endsWith("|")) s = s.slice(0, -1);
+  return s.split("|").every((c) => SEP_CELL.test(c.trim()));
+}
+
 const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
-const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
 
 function marker(run: number): string {
   let d = "";
@@ -63,7 +72,7 @@ export function markSource(source: string, marks: readonly Mark[]): MarkedSource
     const line = cps.slice(start, end).join("");
     const fence = FENCE.test(line);
     if (fence) fenced = !fenced;
-    if (fence || fenced || line.trim() === "" || RULE.test(line) || TABLE_SEP.test(line)) {
+    if (fence || fenced || line.trim() === "" || RULE.test(line) || isTableSep(line)) {
       out += line;
     } else {
       const p = start + Array.from(PREFIX.exec(line)?.[0] ?? "").length;

@@ -362,8 +362,8 @@ struct MarkedMarkdownView: View {
     }
 }
 
-/// The longest Markdown source, in code points, drawn with marks, as the
-/// web client's limit. A longer one is drawn without marks (vocabulary 12.2).
+/// The longest Markdown source, in code points, drawn with marks. A longer
+/// one is drawn without marks (vocabulary 12.2), so marking stays bounded.
 let maxMarkedSource = 100_000
 
 /// The marks of a `text@1` block to draw on its Markdown: only when `text`
