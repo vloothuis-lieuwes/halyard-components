@@ -30,7 +30,7 @@ Gallery app: Values         │ it. See gallery/INVENTORY.md.
 Gallery app: Inputs         │   ● Totals                           Covered    Core: halyard.entry@1 fields after the …
   Checkbox and switch       │   ● URL and email link               Built      Components: fieldLinks on header@1 and …
   Select                    │   Inputs (20)
-  Colour field (needs core) │   ● Checkbox and switch              Covered    Core: input: boolean.
+  Colour field              │   ● Checkbox and switch              Covered    Core: input: boolean.
   Date field                │   ● Select                           Covered    Core: input: choice.
-  Date and time field (needs│   ● Colour field                     Needs c…   None.
+  Date and time field       │   ● Colour field                     Built      Components: input type halyard-componen…
 ● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

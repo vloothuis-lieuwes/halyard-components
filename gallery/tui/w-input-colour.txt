@@ -1,20 +1,20 @@
-Colour field (needs core)     │ Colour field
+Colour field                  │ Colour field
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Needs a core change.
- WORK                         │   ▌   Core 6.5 has no colour input type; text would accept any string and shows no
-  ▣ Inbox                    3│   ▌   swatch. Smallest addition: input: color whose value is #rrggbb; a client that
-  ★ Next action               │   ▌   does not know it uses text, as for any unknown type.
-  # Bugs                     5│     In the Vue app
-  ▥ Board                     │       Component: frontend/src/views/SettingsView.vue,
-  ═ Gantt                     │     frontend/src/views/SettingsView.palette.ts
-  ▦ Calendar                  │       Interactions: Pick a colour; derive the dark palette.
-  ◫ Dashboard                 │       Colour inputs in the palette editor of the settings page.
+ (AD) Ann de Vries · (BK) Bas…│   Palette
+                              │   ▌ Accent: #2f6feb  enter to edit
+ WORK                         │     Danger: #d1242f
+  ▣ Inbox                    3│     [ Save ]
+  ★ Next action               │
+  # Bugs                     5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
                               │
- OPEN WORK                    │   Sample data
-  ▢ TKT-12 Fix login          │     Palette
-  ▢ DOC-3 Release notes       │       Accent: #2f6feb
-                              │       Danger: #d1242f
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
  MORE                         │
   ⌕ Search                    │
   ⚙ Settings                  │
