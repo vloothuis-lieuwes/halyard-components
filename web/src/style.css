@@ -797,6 +797,17 @@ hyc-md-editor { position: relative; display: block; }
 .hyc-md-comment { border: 1px dashed var(--rl-color-border); border-radius: var(--rl-radius-sm); padding: 0 var(--rl-space-1); color: var(--rl-color-text-muted); font-size: 0.9em; font-style: italic; cursor: default; }
 .hyc-md-comment--block { display: inline-block; width: 100%; box-sizing: border-box; padding: var(--rl-space-1) var(--rl-space-2); }
 .hyc-md-comment.ProseMirror-selectednode { outline: 2px solid var(--rl-color-focus); }
+.hyc-md-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px var(--rl-space-1); border: 1px solid var(--rl-color-border-strong); border-bottom-color: var(--rl-color-border); border-radius: var(--rl-radius-md) var(--rl-radius-md) 0 0; background: var(--rl-color-bg-sunken); }
+.hyc-md-toolbar ~ .hyc-md-editor { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.hyc-md-tool { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--rl-radius-sm); background: transparent; color: var(--rl-color-text-muted); cursor: pointer; }
+.hyc-md-tool:hover:not([aria-disabled="true"]) { background: var(--rl-color-bg-hover); color: var(--rl-color-text); }
+.hyc-md-tool[aria-pressed="true"] { background: var(--rl-color-bg-hover); color: var(--rl-color-accent); box-shadow: inset 0 0 0 1px var(--rl-color-border-strong); }
+.hyc-md-tool[aria-disabled="true"] { opacity: .4; cursor: default; }
+.hyc-md-tool:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -2px; }
+.hyc-md-tool-sep { width: 1px; align-self: stretch; margin: 4px var(--rl-space-1); background: var(--rl-color-border); }
+.hyc-md-linkform { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-2); padding: var(--rl-space-2); border: 1px solid var(--rl-color-border-strong); border-top: 0; background: var(--rl-color-bg-sunken); }
+.hyc-md-linkform input { flex: 1 1 12em; min-width: 0; }
+.hyc-md-linkerror { flex-basis: 100%; margin: 0; color: var(--rl-color-danger); }
 .hy-drop-count { margin-left: auto; font-size: var(--rl-font-size-sm, 12px); color: var(--rl-color-accent); }
 .hy-bulk-move { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-2, 8px); margin-bottom: var(--rl-space-3, 12px); }
 .hy-check[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
