@@ -1,7 +1,7 @@
 import type { Page } from "@sourcehaven/halyard";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerBlocks } from "../src/blocks";
-import { externalLink, registerMenu } from "../src/menu-view";
+import { externalLink, registerMenu, switchName } from "../src/menu-view";
 import { externalTarget, sameOriginPath } from "../src/paths";
 import { T } from "../src/vocab";
 import { fixturePage } from "./fixtures";
@@ -45,6 +45,7 @@ describe("halyard-components.menu@1", () => {
     const { app } = await mount(fixturePage("menu.json"), server(), opts());
     expect(app.querySelector(".hy-lens--menu nav.hy-menu-lens")).not.toBeNull();
     const all = text(app);
+    expect(app.querySelector(".hy-switch-button")?.getAttribute("aria-label")).toBe("Space: Engineering");
     for (const t of ["Space", "Online", "Work", "Inbox", "Next action", "Open work", "TKT-12 Fix login", "More", "Settings"]) expect(all).toContain(t);
     expect(app.querySelector(".hy-header .hy-menu")).toBeNull();
     expect(app.querySelector(".hy-menu-actions [data-action='new']")).not.toBeNull();
@@ -97,6 +98,19 @@ describe("halyard-components.menu@1", () => {
     await settle(app);
     expect(left).toBe(true);
     expect(s.fetched.length).toBe(before);
+  });
+
+  it("names the switch once when its label is the current option", async () => {
+    const page = fixturePage("menu.json");
+    const sw = page.blocks.find((b) => b.type === T.switch)!;
+    sw.label = "Engineering";
+    const { app } = await mount(page, server(), opts());
+    const button = app.querySelector<HTMLButtonElement>(".hy-switch-button")!;
+    expect(button.getAttribute("aria-label")).toBe("Engineering");
+    expect(text(button)).toBe("Engineering");
+    expect(switchName("Atlas Projects", "Atlas Projects")).toBe("Atlas Projects");
+    expect(switchName("Space", "Atlas Projects")).toBe("Space: Atlas Projects");
+    expect(switchName("", "Atlas Projects")).toBe("Atlas Projects");
   });
 
   it("switches space as a new stack bottom", async () => {
