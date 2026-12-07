@@ -4,7 +4,10 @@ import (
 	"math"
 	"strconv"
 	"testing"
+	"time"
 
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -63,8 +66,13 @@ func TestChoiceColor(t *testing.T) {
 		{Value: "open", Color: vocab.ChoicecolorColorBlue},
 		{Value: "open", Color: vocab.ChoicecolorColorRed},
 	})
-	props := map[string]any(d.Props)
-	props["colors"] = append(props["colors"].([]any), map[string]any{"value": "odd", "color": "chartreuse"})
+	d.Props["colors"] = append(d.Props["colors"].([]any), map[string]any{"value": "odd", "color": "chartreuse"}, 42)
+	// Core hands the hook the props as DecorFor decodes them.
+	ds := halyard.DecorFor(vocab.Catalog, r.Caps(), manifest.KindBlock, "halyard.input@1", []halyard.Decoration{d})
+	if len(ds) != 1 {
+		t.Fatalf("decor: %v", ds)
+	}
+	props := ds[0].Props
 	if c, ok := choiceColor(props, "open"); !ok || c != palette["blue"] {
 		t.Errorf("open: %v %v", c, ok)
 	}
@@ -76,5 +84,28 @@ func TestChoiceColor(t *testing.T) {
 	}
 	if _, ok := choiceColor(map[string]any{"colors": "x"}, "open"); ok {
 		t.Error("bad props gave a colour")
+	}
+	if c, ok := choiceColor(map[string]any{"colors": []any{42, map[string]any{"value": 1}, map[string]any{"value": "open", "color": 3}}}, "open"); !ok || c != palette["gray"] {
+		t.Errorf("entries of the wrong type: %v %v", c, ok)
+	}
+}
+
+// Core asks the hook once per choice. With a list far over the limit and
+// many choices, the hook reads only the first MaxChoiceColors entries.
+func TestChoiceColorWorstCase(t *testing.T) {
+	list := make([]any, 100_000)
+	for i := range list {
+		list[i] = map[string]any{"value": "v" + strconv.Itoa(i), "color": "green"}
+	}
+	props := map[string]any{"colors": list}
+	if _, ok := choiceColor(props, "v"+strconv.Itoa(vocab.MaxChoiceColors)); ok {
+		t.Error("entry past the limit gave a colour")
+	}
+	start := time.Now()
+	for i := range 1000 {
+		choiceColor(props, "x"+strconv.Itoa(i))
+	}
+	if d := time.Since(start); d > 500*time.Millisecond {
+		t.Errorf("1000 lookups took %v", d)
 	}
 }

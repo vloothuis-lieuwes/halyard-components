@@ -113,6 +113,16 @@ describe("choice-colors@1", () => {
     expect(prio.style.getPropertyValue("--hy-choice-bg")).toBe("var(--hyc-red-bg)");
   });
 
+  it("ignores an entry for a value the choices do not have", async () => {
+    const page = fixturePage("widgets/input-choice-colors.json");
+    page.blocks[1]!.props!["value"] = "gone";
+    page.blocks[1]!.decor = [{ name: T.choiceColors, props: { colors: [{ value: "gone", color: "red" }] } }];
+    const { app } = await mount(page);
+    const status = app.querySelector<HTMLSelectElement>('select[data-hy-input="in:status"]')!;
+    expect(status.classList.contains("hy-choice-colored")).toBe(false);
+    expect([...status.options].map((o) => o.value)).not.toContain("gone");
+  });
+
   it("colours nothing for a value without an entry", async () => {
     const page = fixturePage("widgets/input-choice-colors.json");
     page.blocks[1]!.props!["value"] = "open";

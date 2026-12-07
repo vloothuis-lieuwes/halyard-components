@@ -630,7 +630,7 @@ What a decoration covers depends on the lens:
 The table and timeline draw rows on a shared grid, not as one box. There a
 decoration colours the row and has no inset.
 
-The web client draws both. Of the two, the TUI claims only `surface@1`. It
+The web client draws `surface@1` and `shade@1`. Of the two, the TUI claims only `surface@1`. It
 draws it as a rule: under a lane's title, and under the header on an item
 page. It ignores a surface elsewhere. It does not claim `shade@1`, since a
 terminal cannot tint a region.
@@ -666,8 +666,8 @@ caps include it (core 20.2). The Go package `vocab` has `ChoiceColors`,
 which builds it.
 
 Each client maps the palette names to its own colours, in one place, and
-tests that the text of every colour meets 4.5:1 contrast on its background
-in light and dark:
+tests that the text of a coloured choice value meets 4.5:1 contrast on its
+background in light and dark:
 
 - Web: the token `hyc-<name>`. `style.css` defines `--hyc-<name>-bg` and
   `--hyc-<name>-fg` from the tag colours `fieldColors` uses. The closed
@@ -675,8 +675,9 @@ in light and dark:
 - SwiftUI: an adaptive colour per name, darker in light and lighter in
   dark. iOS tints the shown value; macOS and a read-only input show a dot
   in the colour.
-- Terminal: the chosen label, still in brackets, on the name's
-  background with a black or white text colour.
+- Terminal: in the row of choices of the edit form, the chosen label,
+  still in brackets, on the name's background with a black or white text
+  colour. The field's row on the page shows the label without colour.
 
 ## 9. Fixtures
 

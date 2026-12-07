@@ -90,19 +90,24 @@ func tag(value, color string) string {
 
 // choiceColor is the colour that choice-colors@1 gives a value of a choice
 // input (core 20.5): the first entry for value among the first
-// vocab.MaxChoiceColors. An unknown colour name reads as gray.
+// vocab.MaxChoiceColors. An unknown colour name reads as gray, and an entry
+// of the wrong form is skipped. Core asks once per choice, so it walks the
+// list up to the limit rather than decode it again on each call.
 func choiceColor(props map[string]any, value string) (tui.TagColor, bool) {
-	v, _, _ := vocab.DecodeChoiceColorsV1(props)
-	for i, c := range v.Colors {
+	list, _ := props["colors"].([]any)
+	for i, e := range list {
 		if i == vocab.MaxChoiceColors {
 			break
 		}
-		if c.Value == value {
-			if t, ok := palette[c.Color]; ok {
-				return t, true
-			}
-			return palette["gray"], true
+		m, _ := e.(map[string]any)
+		if v, ok := m["value"].(string); !ok || v != value {
+			continue
 		}
+		name, _ := m["color"].(string)
+		if t, ok := palette[name]; ok {
+			return t, true
+		}
+		return palette["gray"], true
 	}
 	return tui.TagColor{}, false
 }

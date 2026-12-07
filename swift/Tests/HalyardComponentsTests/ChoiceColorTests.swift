@@ -52,7 +52,11 @@ private func contrast(_ a: UInt32, _ b: UInt32) -> Double {
     let status = try #require(f.page.blocks.first { $0.id == "in:status" })
     let choices = ["open", "progress", "blocked", "done"].map { Baseline.Choice(["value": .string($0), "label": .string($0)]) }
     #expect(r.choiceColor(status, choices, "progress") != nil)
-    #expect(r.choiceColor(status, choices, "gone") == nil)
+    // An entry for a value the choices do not have is ignored.
+    var extra = status
+    extra.decor = [Halyard.Decoration(name: "halyard-components.choice-colors@1",
+                              props: ["colors": .array([.object(["value": .string("gone"), "color": .string("red")])])])]
+    #expect(r.choiceColor(extra, choices, "gone") == nil)
     var plain = status
     plain.decor = []
     #expect(r.choiceColor(plain, choices, "progress") == nil)
