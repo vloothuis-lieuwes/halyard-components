@@ -1,7 +1,6 @@
 # Design: review navigation on item pages
 
-Status: draft, changed after one design review (see section 6). Waiting
-for Jeroen.
+Status: accepted by Jeroen on 2026-12-07
 
 Long, dense item pages, such as rela's review and version screen, need
 two aids: a list of the page's sections, and a stepper over the changes

@@ -305,12 +305,19 @@ func viewDiff(it tui.Item[vocab.DiffV1]) string {
 // diffLines draws hunks as lines: + for inserted, - for deleted text,
 // marked by underline and strike-through as well as colour.
 func diffLines(p vocab.DiffV1, width int) []string {
-	var out []string
+	out, _ := diffLinesAt(p, width)
+	return out
+}
+
+// diffLinesAt draws hunks as diffLines does, and returns the index of the
+// first line of each hunk drawn.
+func diffLinesAt(p vocab.DiffV1, width int) (out []string, starts []int) {
 	for i, h := range p.Hunks {
 		if i == maxHunks {
 			out = append(out, stDim.Render("… the change is cut here"))
 			break
 		}
+		starts = append(starts, len(out))
 		text := strings.TrimSuffix(tui.Clip(h.Text, 16<<10), "\n")
 		for _, l := range strings.Split(text, "\n") {
 			switch h.Op {
@@ -327,7 +334,7 @@ func diffLines(p vocab.DiffV1, width int) []string {
 			break
 		}
 	}
-	return out
+	return out, starts
 }
 
 func viewLog(it tui.Item[vocab.LogV1]) string {

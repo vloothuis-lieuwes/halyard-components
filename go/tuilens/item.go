@@ -19,6 +19,7 @@ type itemLens struct {
 	open  map[string]string // tab bar parent id → open tab id, the user's choice
 	bars  []tabBar
 	folds map[string]fold // part id → the user's choice to open or close it
+	nav   navState
 }
 
 // fold is the user's choice for a part with a twisty, and the part's
@@ -33,7 +34,7 @@ type tabBar struct {
 }
 
 func newItem(env tui.LensEnv) tui.LensView {
-	v := &itemLens{open: map[string]string{}, folds: map[string]fold{}}
+	v := &itemLens{open: map[string]string{}, folds: map[string]fold{}, nav: navState{cur: -1}}
 	v.env = env
 	v.build = v.rows
 	return v
@@ -251,9 +252,20 @@ func (v *itemLens) downloads(items []item) []item {
 	return items
 }
 
+// View draws the rows, with the reading aids when the page offers them.
+func (v *itemLens) View(width, height int, st tui.LensState) string {
+	if v.nav.offer.Any() && height > 2 {
+		return v.navView(width, height, st)
+	}
+	return v.listLens.View(width, height, st)
+}
+
 // Key opens the part under the cursor with right and closes it with left.
 // Elsewhere left and right switch tabs, on the bar above the cursor.
 func (v *itemLens) Key(k string) (bool, tea.Cmd) {
+	if ok, cmd := v.navKey(k); ok {
+		return true, cmd
+	}
 	if k == "left" || k == "right" || k == "h" || k == "l" {
 		if n, prop, ok := v.foldAt(v.l.selected()); ok {
 			closed := k == "left" || k == "h"
@@ -295,6 +307,7 @@ func (v *itemLens) Key(k string) (bool, tea.Cmd) {
 		}
 		v.open[bar.parent] = bar.tabs[cur].ID
 		v.l.set(v.rows())
+		v.nav.dirty = true
 		return true, nil
 	}
 	return v.listLens.Key(k)

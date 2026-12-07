@@ -1702,6 +1702,13 @@ public enum Components: Vocabulary {
             },
             "item@1": {
               "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
+              "props": {
+                "navigate": {
+                  "type": "list<string>",
+                  "default": [],
+                  "doc": "The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none."
+                }
+              },
               "blocks": [
                 "halyard-components.header@1",
                 "halyard-components.text@1",
@@ -3052,9 +3059,12 @@ public enum Components: Vocabulary {
     public struct ItemV1: LensProps, Equatable {
         public static let typeName = "halyard-components.item@1"
         public static var vocabulary: Manifest { Components.manifest }
+        /// The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none.
+        public var navigate: [String]
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
+            self.navigate = values["navigate"].list.map { Optional($0).string }
         }
     }
 

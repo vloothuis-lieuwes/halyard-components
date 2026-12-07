@@ -209,6 +209,13 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
   `wall` wraps the lanes as a grid of panels, each with its cards in a
   list. Lane order is the same in both. A client that has no room for a
   wall draws columns.
+- `navigate` (`item@1` page props): the reading aids the page offers, a
+  list holding `contents`, `changes` or both. `contents` is a list of the
+  page's sections; `changes` is a stepper over the changes in its
+  `diff@1` blocks. Unknown values are ignored. The client builds both aids
+  from the page it draws and draws them in its own chrome (section 11.8).
+  Other lenses ignore the prop. A client without support ignores it too:
+  the aids only move the view, so the page stays complete.
 
 ## 3. Drag
 
@@ -879,6 +886,98 @@ line of steps, in the order the server sends. The server also lists the
 transitions in a field of another block, such as the item's header, so
 the outline shows them.
 
+### 11.8 Reading aids
+
+An `item@1` page with `navigate` (section 2) offers two aids for long,
+dense pages, such as a review of a new version: a list of its sections
+(`contents`) and a stepper over its changes (`changes`). The server only
+says which aids the page offers. The client builds them from the page it
+already holds, so they never drift from it.
+
+**What counts.** Both aids read the page body as the client draws it.
+
+- Only drawn children count: the open tab's children, not those of
+  closed tabs. A collapsed `part@1` counts; moving into it opens it.
+- The client counts again after every frame that changes the body (full
+  page, patch and edit frames, core 9) and when the user opens another
+  tab. It counts at most once per 250 ms.
+
+**Contents.**
+
+- Entries are `section@1` and `part@1` markup with a label that is not
+  blank after trimming, two levels deep. `tab@1`, `group@1`, forms and
+  layout markup add no entry. The children of markup that adds no entry
+  count at their parent's level. A labelled part below the second level
+  adds no entry.
+- A first-level entry with children is a heading over them. The user can
+  choose a heading too.
+- An entry is **changed** when its markup holds a `diff@1` with an
+  `insert` or `delete` hunk. The client stresses it, for example in bold,
+  and tells assistive technology. A terminal adds a marker such as `•`.
+- The current entry is the deepest entry whose heading is the last one
+  above the top of the view. A client that cannot tell, such as a
+  terminal, marks the entry the user last chose.
+- Choosing an entry moves the view and the focus to its heading.
+
+**Changes.**
+
+- A **change** is a run of `insert` and `delete` hunks with no `equal`
+  hunk between them, in one `diff@1` block, in page order. An empty
+  `equal` hunk does not end a run. A replaced word is one change.
+- The client shows "n of m" in its language, previous and next, and a
+  list of the changes. A list item shows the label of the section or part
+  that holds the change and the start of its text.
+- Before the first move, n is empty ("22 changes"). A move marks the
+  current change in its diff, moves the view to it and announces "n of m"
+  politely to assistive technology. The announcement waits as the count
+  does.
+- After a count, the change stays current when the same block still
+  holds a change with the same text at the same position among the
+  changes with that text. Otherwise n is empty again. A frame never moves
+  the view.
+- With no changes the stepper says "No changes", and previous and next
+  are off.
+- When a `diff@1` on the page was cut at its hunk limit (section 13), the
+  stepper says the count is incomplete.
+
+**Drawing while stepping.** Each change needs a place on screen. While
+`changes` is offered:
+
+- A client that draws its own diff of a `text` diff (section 11.6) draws
+  the hunks as they come instead, with one element per change. A
+  `markdown` diff keeps the client's own diff, and the client marks the
+  rendered block that holds the change.
+- A client that moves the view to a paragraph draws a diff as one piece
+  of text per paragraph, so it can move to the paragraph of the change.
+- A terminal opens the diff block on its own, scrolled to the line of the
+  change.
+
+**Where the aids go.** They sit in the client's chrome, apart from the
+page content, under their own heading. The client draws section labels
+in the contents as list items, never as the stepper's text.
+
+| Client | Contents | Changes |
+|---|---|---|
+| Web | A `nav` column at the end side of the page when the area is `expanded` or wider (section 16); a "Contents" button with a popover below that. | Previous and next buttons, "n of m" and a popover list in the page's toolbar. |
+| Swift | A list in the inspector column on macOS and iPad; a "Contents" toolbar button with a sheet on iPhone. | Toolbar buttons and a menu. |
+| Terminal | A jump list behind the `g` prefix of core 10.4: `g c`. | `g n` and `g N` for next and previous, `g l` for the list. The status line shows "n of m". |
+
+The terminal uses only the `g` prefix, so no bare key clashes with an
+action key, and the user can turn it off with the other single-key
+shortcuts. A shell nav entry with the same key wins.
+
+**Safety.** The aids read the page and send nothing to the server.
+
+- Labels and hunk text are drawn as text, never as markup.
+- The web client makes its own element ids or keeps element references.
+  It never uses a server id as an element id.
+- The view moves only on a user action in an aid, never on a frame.
+- At most 200 entries and 2000 changes per page (section 13). Past a cap
+  the aid says its list is incomplete. Counting is linear in the nodes
+  and hunks.
+- The stepper is a reading aid, not an audit control. A server MUST NOT
+  present its count as proof that a change was reviewed.
+
 ## 12. Markdown
 
 These rules apply to every Markdown prop, such as `text@1` and
@@ -978,6 +1077,8 @@ that the list was cut.
 | `bar@1` `markers` | 20 markers per bar |
 | `edit` `choices` | 200 choices per action |
 | Tile table columns (section 11.3) | 50 columns per tile |
+| `navigate` `contents` (section 11.8) | 200 entries per page |
+| `navigate` `changes` (section 11.8) | 2000 changes per page |
 
 An edge whose node was cut is not drawn. A cut diff shows that the change
 is incomplete. `dashboard@1` `columns` and `tile@1` `width` are clamped to

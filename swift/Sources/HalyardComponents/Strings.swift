@@ -7,6 +7,7 @@ enum CMsg: CaseIterable, Sendable {
     case sort, filter, previous, next, today, scale, mailPrompt, mailOpen
     case stepDone, stepCurrent, stepNext, marker
     case enterNumber, title
+    case contents, changes, previousChange, nextChange, noChanges, incomplete, listIncomplete, changed
 }
 
 let componentTables: [String: [CMsg: String]] = [
@@ -18,6 +19,8 @@ let componentTables: [String: [CMsg: String]] = [
         .mailPrompt: "Open this address in the mail app?", .mailOpen: "Open",
         .stepDone: "done", .stepCurrent: "current step", .stepNext: "next", .marker: "Marker",
         .enterNumber: "Enter a number.", .title: "Title",
+        .contents: "Contents", .changes: "Changes", .previousChange: "Previous change", .nextChange: "Next change",
+        .noChanges: "No changes", .incomplete: "(incomplete)", .listIncomplete: "The list is incomplete.", .changed: "changed",
     ],
     "nl": [
         .edited: "bewerkt", .agent: " (agent)", .finished: "Klaar", .running: "Bezig", .files: "Bestanden", .name: "Naam",
@@ -27,6 +30,8 @@ let componentTables: [String: [CMsg: String]] = [
         .mailPrompt: "Dit adres in de mail-app openen?", .mailOpen: "Openen",
         .stepDone: "klaar", .stepCurrent: "huidige stap", .stepNext: "volgende", .marker: "Markering",
         .enterNumber: "Vul een getal in.", .title: "Titel",
+        .contents: "Inhoud", .changes: "Wijzigingen", .previousChange: "Vorige wijziging", .nextChange: "Volgende wijziging",
+        .noChanges: "Geen wijzigingen", .incomplete: "(onvolledig)", .listIncomplete: "De lijst is onvolledig.", .changed: "gewijzigd",
     ],
 ]
 
@@ -47,6 +52,12 @@ extension UIStrings {
 
     /// "3 cards".
     func cards(_ n: Int) -> String { nl ? "\(n) kaarten" : "\(n) cards" }
+
+    /// "22 changes".
+    func changeCount(_ n: Int) -> String { nl ? "\(n) wijzigingen" : "\(n) changes" }
+
+    /// "Change 3 of 22", announced after a move.
+    func changeNofM(_ n: Int, _ m: Int) -> String { nl ? "Wijziging \(n) van \(m)" : "Change \(n) of \(m)" }
 
     /// "2 of 3".
     func nOfM(_ n: Int, _ m: Int) -> String { nl ? "\(n) van \(m)" : "\(n) of \(m)" }
