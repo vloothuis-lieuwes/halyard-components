@@ -255,8 +255,9 @@ func (c *calendar) grid(width, height, weeks int, st tui.LensState) []string {
 					lines = append(lines, stDim.Render(fmt.Sprintf("+%d more", len(evs)-j)))
 					break
 				}
-				if i == c.sel {
-					// 1 for the title line above the grid.
+				if i == c.sel && c.selLine < 0 {
+					// 1 for the title line above the grid; a multi-day
+					// event counts where it is first drawn.
 					c.selLine = 1 + len(out) + len(lines)
 				}
 				lines = append(lines, c.eventText(i, cw, st))
