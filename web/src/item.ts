@@ -8,7 +8,7 @@ import { markdown } from "./markdown";
 import { defineOnce, drawBlock, StateElement } from "./draw";
 import { segments } from "./tabs";
 import { tabBar, tabbedBody } from "./tabs-view";
-import { actionBar, decorBox, fieldControls, lensFrame, linkList, markupHead } from "./ui";
+import { actionBar, decorBox, editActionOf, editCorner, fieldControls, lensFrame, linkList, markupHead } from "./ui";
 import { PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, decodeItemV1, lookOf, isPageForm, markupProps, partFolds, T } from "./vocab";
 import { fieldText } from "./format";
@@ -94,11 +94,14 @@ function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement):
   const header = PageIndex.blocksIn(root)[0]!;
   const hp = blockProps(header);
   const rest = root.children.filter((n) => n.block?.id !== header.id);
+  const headerActions = view.resolver.blockActions(header.id);
+  const edit = editActionOf(headerActions);
   return html`<div class="hy-item">
     ${decorBox(
       decorations("block", header.type, header.decor),
-      html`<header class="hy-item-header hy-tone--${hp.tone} ${view.selected === header.id ? "hy-selected" : ""}" tabindex="0" data-hy-block=${header.id}
+      html`<header class="hy-item-header hy-tone--${hp.tone} ${view.selected === header.id ? "hy-selected" : ""} ${edit ? "hy-has-edit" : ""}" tabindex="0" data-hy-block=${header.id}
         @focus=${() => view.select(header.id)}>
+        ${edit ? editCorner(view, edit, { subject: header.id }) : nothing}
         <div class="hy-item-eyebrow">
           <span class="hy-tone-dot" aria-hidden="true"></span>
           ${hp.key ? html`<span class="hy-key">${hp.key}</span>` : nothing}
@@ -119,7 +122,7 @@ function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement):
             </dl>`
           : nothing}
         ${hp.markdown ? markdown(view, hp.markdown) : hp.text ? html`<p class="hy-text">${hp.text}</p>` : nothing}
-        ${actionBar(view, view.resolver.blockActions(header.id), { subject: header.id })}
+        ${actionBar(view, headerActions.filter((a) => a !== edit), { subject: header.id })}
       </header>`,
     )}
     ${itemNodes(r, view, el, rest, 0)}

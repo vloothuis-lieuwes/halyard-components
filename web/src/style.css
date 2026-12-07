@@ -226,6 +226,17 @@
 .hy-fields--inline { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .hy-fields--inline .hy-field { display: flex; gap: 6px; align-items: center; }
 .hy-block > .hy-actions { margin-top: var(--rl-space-2); }
+/* A block's edit action as a pen in its top-right corner (vocabulary 5.4), as rela's inline edit.
+   The rail is as tall as the pen and gives that height back, so the pen overlays the first line
+   and sticks while a long block scrolls. Shown on hover and focus; always in the tab order. */
+.hy-edit-rail { --hy-edit-size: 26px; position: sticky; top: var(--rl-space-1); z-index: var(--rl-z-sticky); display: flex; justify-content: flex-end; height: var(--hy-edit-size); margin-bottom: calc(-1 * var(--hy-edit-size)); pointer-events: none; }
+.hy-edit-corner { box-sizing: border-box; width: var(--hy-edit-size); height: var(--hy-edit-size); pointer-events: auto; border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-sm); background: var(--rl-color-bg); opacity: 0; transition: opacity var(--rl-duration-fast); }
+.hy-has-edit:hover .hy-edit-corner, .hy-has-edit:focus-within .hy-edit-corner, .hy-has-edit.hy-selected .hy-edit-corner { opacity: 1; }
+.hy-has-edit > .hy-block-head, .hy-has-edit > .hy-item-title { padding-right: 32px; }
+.hy-item-header.hy-has-edit { position: relative; }
+.hy-item-header > .hy-edit-rail { position: absolute; top: 0; right: 0; margin: 0; }
+@media (pointer: coarse) { .hy-edit-rail { --hy-edit-size: var(--rl-tap-target, 44px); } .hy-edit-corner { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hy-edit-corner { transition: none; } }
 .hy-menu { position: relative; margin-left: auto; }
 .hy-menu-button { font: inherit; border: 0; background: none; cursor: pointer; padding: 0 4px; border-radius: 4px; color: var(--hy-muted); }
 .hy-menu-list { position: absolute; right: 0; top: 100%; z-index: var(--rl-z-menu); padding: 4px; background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-raised); border-radius: var(--rl-radius-lg); box-shadow: var(--rl-shadow-lg); }

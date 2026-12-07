@@ -91,3 +91,10 @@ private func taskVectors() throws -> [TaskVectors.Case] {
     #expect(tickValues(3, true, "Ship it") == ["task": .string("3"), "done": .string("true"), "text": .string("Ship it")])
     #expect(tickValues(0, false, "")["done"] == .string("false"))
 }
+
+@MainActor @Test func theEditActionIsTheFirstBlockActionWithTheEditIcon() async throws {
+    let (item, _) = try await lensItem("widgets/item-body.json", Components.ItemV1.self)
+    let actions = item.blockActions("body")
+    #expect(editAction(actions)?.id == "edit")
+    #expect(editAction(actions.filter { $0.id != "edit" }) == nil)
+}

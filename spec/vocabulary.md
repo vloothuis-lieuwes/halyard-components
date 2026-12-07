@@ -480,6 +480,39 @@ Core 6.1 leaves the props of core kinds free-form. As for `drag`
   The Go package has `Tasks`, `TickTask`, `TickValues` and `TickAction`
   for servers.
 
+### 5.4 Edit action
+
+A block action whose `props.icon` is `edit` is the block's **edit
+action**: it changes the block's own content, such as an item's
+description.
+
+```json
+{"id": "body", "kind": "submit", "label": "Edit description", "key": "b",
+ "scope": {"level": "block", "target": {"id": "body"}},
+ "touches": ["content"], "props": {"icon": "edit"}}
+```
+
+Core 6.1 leaves the props of core kinds free-form. As for `props.tick`
+(section 5.3), this section defines the value. A client ignores any other
+value of `props.icon`.
+
+- Only the block's first edit action counts.
+- Where a client draws a block's actions as buttons with the block, not
+  behind a menu, it draws the edit action as an icon button with a pen in
+  the block's top-right corner. The action's label is the button's
+  accessible name and its tooltip, with the `key` hint. The key still
+  runs the action while the block is selected (section 5). The web
+  client shows the pen while the pointer is over the block or focus is in
+  it, keeps it in the tab order, and keeps it in view while a long block
+  scrolls.
+- The block's other actions keep their place.
+- Behind a menu, such as on a board card or a table row, and in a client
+  that does not know `props.icon`, the edit action is a plain block action
+  with its label. So is it in the terminal, which draws block actions in
+  the block's menu.
+- Where it is drawn as the pen, the edit action is not the block's title
+  link, even when it is the first navigation action.
+
 ## 6. Lens shape check
 
 `CheckLens(page)` returns `ok` or the first problem:
