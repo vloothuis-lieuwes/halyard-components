@@ -95,7 +95,7 @@ func (v *menuLens) entry(blk *halyard.Block) item {
 		p, _, _ := vocab.DecodeSwitchV1(blk.Props)
 		return item{id: blk.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
 			return []string{highlight(" "+cut(switchLine(blk.Name(), p), w-1), sel, w)}
-		}}
+		}, act: func() tea.Cmd { return v.chooseSpace(blk) }}
 	case isType(&halyard.Node{Block: blk}, vocab.TypeAvatarsV1):
 		p, _, _ := vocab.DecodeAvatarsV1(blk.Props)
 		return item{id: blk.ID, selectable: false, draw: func(w int, _, _ bool) []string {
@@ -155,6 +155,36 @@ func unspaced(p string) string {
 func (v *menuLens) View(width, height int, st tui.LensState) string {
 	v.mark(st.Current)
 	return v.listLens.View(width, height, st)
+}
+
+// chooseSpace opens the switch's options as a list: arrows move, Enter
+// opens the chosen option as a new stack, Esc closes the list (vocabulary
+// 11.1). The selected option is marked. Labels come from the cleaned page,
+// paths from the raw page; an option whose path breaks the path rules is
+// left out.
+func (v *menuLens) chooseSpace(blk *halyard.Block) tea.Cmd {
+	rb := v.rawBlock(blk.ID)
+	if rb == nil {
+		return nil
+	}
+	p, _, _ := vocab.DecodeSwitchV1(blk.Props)
+	rp, _, _ := vocab.DecodeSwitchV1(rb.Props)
+	var cs []tui.Choice
+	for i, o := range rp.Options {
+		if i >= maxOptions || i >= len(p.Options) {
+			break
+		}
+		if !halyard.ValidPath(o.Path) {
+			continue
+		}
+		mark := "  "
+		if int64(i) == p.Selected {
+			mark = "✓ "
+		}
+		path := o.Path
+		cs = append(cs, tui.Choice{Label: mark + p.Options[i].Label, Run: func() tea.Cmd { return v.env.Reset(path) }})
+	}
+	return v.env.Choose(blk.Name(), cs)
 }
 
 // Key: left and right on the switch open the previous or next option as a

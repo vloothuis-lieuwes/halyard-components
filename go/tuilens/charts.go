@@ -44,10 +44,7 @@ func chartLines(label string, p vocab.ChartV1, width int) []string {
 	}
 	out := []string{head}
 	if len(series) == 0 {
-		if f := fieldsLine(p.Fields, true, look{}); f != "" {
-			out = append(out, "  "+f)
-		}
-		return out
+		return append(out, fieldLines(p.Fields, true, look{}, width, "  ")...)
 	}
 	switch p.Kind {
 	case vocab.ChartV1KindLine:

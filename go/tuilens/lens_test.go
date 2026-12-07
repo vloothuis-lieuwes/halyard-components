@@ -463,6 +463,76 @@ func TestMenuSwitchAndCurrent(t *testing.T) {
 	}
 }
 
+// Enter on the switch opens its options as a list; choosing one opens it
+// as a new stack (vocabulary 11.1). The selected option is marked and an
+// option whose path breaks the path rules is left out.
+func TestMenuSwitchEnterOpensList(t *testing.T) {
+	p := page(vocab.TypeMenuV1)
+	p.Blocks = []halyard.Block{
+		{ID: "sw", Type: vocab.TypeSwitchV1, Label: "Space", Props: halyard.Props{"selected": 2, "options": []any{
+			map[string]any{"label": "A", "path": "/s/a/dashboard"}, map[string]any{"label": "Evil", "path": "//evil.example"},
+			map[string]any{"label": "B\tteam", "path": "/s/b/dashboard"}}}},
+		{ID: "m1", Type: vocab.TypeMenuitemV1, Label: "Bugs"},
+	}
+	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Label: "Work", Start: "m1", End: "m1"}}
+	h := newHarness(t, p)
+	h.view(40, 20)
+	h.v.Select("sw")
+	if ok, _ := h.v.(tui.LensActivator).Activate(); !ok {
+		t.Fatal("enter on the switch did nothing")
+	}
+	var labels []string
+	for _, c := range h.choices {
+		labels = append(labels, c.Label)
+	}
+	if want := "  A|✓ B team"; strings.Join(labels, "|") != want {
+		t.Fatalf("choices %q, want %q", strings.Join(labels, "|"), want)
+	}
+	h.choices[0].Run()
+	if len(h.resets) != 1 || h.resets[0] != "/s/a/dashboard" {
+		t.Fatalf("resets %v", h.resets)
+	}
+}
+
+// A card's fields are laid out whole, a line at a time, and a long line
+// wraps under its own start: no line starts with a separator or falls
+// back to the left edge.
+func TestFieldsWrapCleanly(t *testing.T) {
+	p := page(vocab.TypeItemV1)
+	p.Subject = "h"
+	p.Blocks = []halyard.Block{
+		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Access point"},
+		{ID: "r", Type: vocab.TypeRowV1, Label: "Microsoft 365", Props: halyard.Props{"fields": []any{
+			map[string]any{"field": "a", "label": "Kind", "value": "Web UI"},
+			map[string]any{"field": "b", "label": "Reach", "value": "Public (internet)"},
+			map[string]any{"field": "c", "label": "Login", "value": "Password with a code or push message from an authenticator app (TOTP)"},
+			map[string]any{"field": "d", "label": "AAL", "value": "AAL2"}}}},
+	}
+	h := newHarness(t, p)
+	out := ansi.Strip(h.view(44, 30))
+	var rows []string
+	for _, l := range strings.Split(out, "\n") {
+		if strings.TrimSpace(l) != "" {
+			rows = append(rows, strings.TrimRight(l, " "))
+		}
+	}
+	got := strings.Join(rows, "\n")
+	for _, want := range []string{
+		"\n    Kind: Web UI · Reach: Public (internet)\n",
+		"\n    Login: Password with a code or push\n      message from an authenticator app\n      (TOTP)\n",
+		"\n    AAL: AAL2",
+	} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in:\n%s", want, got)
+		}
+	}
+	for _, l := range rows {
+		if strings.HasPrefix(strings.TrimLeft(l, " ▌"), "·") {
+			t.Fatalf("line starts with a separator: %q", l)
+		}
+	}
+}
+
 func TestItemTabsAndDownloads(t *testing.T) {
 	p := page(vocab.TypeItemV1)
 	p.Subject = "h"

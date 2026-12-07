@@ -237,6 +237,33 @@ func wrap(s string, width int, pre string) []string {
 	return out
 }
 
+// wrapHanging wraps each line of s to width. The rest of a wrapped line
+// starts two cells further in than the line's leading spaces, so a long
+// field value stays under its own label.
+func wrapHanging(s string, width int) []string {
+	var out []string
+	for _, l := range strings.Split(s, "\n") {
+		if lipgloss.Width(l) <= width {
+			out = append(out, l)
+			continue
+		}
+		body := strings.TrimLeft(l, " ")
+		lead := len(l) - len(body)
+		ind := lead + 2
+		if ind > width/2 {
+			lead, ind, body = 0, 0, l
+		}
+		for i, x := range strings.Split(lipgloss.Wrap(body, width-ind, " "), "\n") {
+			if i == 0 {
+				out = append(out, l[:lead]+x)
+			} else {
+				out = append(out, strings.Repeat(" ", ind)+strings.TrimLeft(x, " "))
+			}
+		}
+	}
+	return out
+}
+
 // mdLink is a link or image of Markdown source.
 type mdLink struct{ text, target string }
 

@@ -1,11 +1,11 @@
 URL and email link            │ URL and email link
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│ ▌ ● ORG-4 Acme B.V.
-                              │ ▌   Website: acme.example <https://acme.example> · Email: info@acme.example
- WORK                         │ ▌ <mailto:info@acme.example> · Handbook:
-  ▣ Inbox                    3│ ▌ https://docs.acme.example/handbook/onboarding/first-week-checklist
-  ★ Next action               │ ▌ <https://docs.acme.example/handbook/onboarding/first-week-checklist> · Old site:
-  # Bugs                     5│ ▌ javascript:alert(1)
+                              │ ▌   Website: acme.example <https://acme.example>
+ WORK                         │ ▌   Email: info@acme.example <mailto:info@acme.example>
+  ▣ Inbox                    3│ ▌   Handbook: https://docs.acme.example/handbook/onboarding/first-week-checklist
+  ★ Next action               │ ▌     <https://docs.acme.example/handbook/onboarding/first-week-checklist>
+  # Bugs                     5│ ▌   Old site: javascript:alert(1)
   ▥ Board                     │
   ═ Gantt                     │   People
   ▦ Calendar                  │     Contacts
