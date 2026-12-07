@@ -1,7 +1,7 @@
 import type { Action } from "@sourcehaven/halyard";
 import { html, LitElement, type TemplateResult } from "lit";
 import { defineOnce } from "./draw";
-import { markdown, type Ticks } from "./markdown";
+import { markdown, type MarkdownMarks, type Ticks } from "./markdown";
 import type { ViewContext } from "./view";
 
 /** One task item of a Markdown source (vocabulary 12.1). */
@@ -86,12 +86,15 @@ export class HycTickText extends LitElement {
     action: { attribute: false },
     subject: { attribute: false },
     source: { attribute: false },
+    marks: { attribute: false },
   };
   declare view: ViewContext | null;
   declare action: Action | null;
   /** The block id. */
   declare subject: string;
   declare source: string;
+  /** The marks to draw on the source (vocabulary 12.2), if any. */
+  declare marks: MarkdownMarks | undefined;
   /** The state shown per task index, with the source it was ticked against. */
   private shown = new Map<number, { done: boolean; source: string }>();
   private memo: { source: string; byLine: Map<number, { index: number; text: string; done: boolean }> } | null = null;
@@ -102,6 +105,7 @@ export class HycTickText extends LitElement {
     this.action = null;
     this.subject = "";
     this.source = "";
+    this.marks = undefined;
   }
 
   override createRenderRoot(): HTMLElement {
@@ -156,7 +160,7 @@ export class HycTickText extends LitElement {
       },
       tick: (index, done, text) => void this.tick(index, done, text),
     };
-    return markdown(view, this.source, ticks);
+    return markdown(view, this.source, ticks, this.marks);
   }
 }
 defineOnce("hyc-tick-text", HycTickText);

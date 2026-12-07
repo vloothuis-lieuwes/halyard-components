@@ -1,4 +1,4 @@
-import { linkName, nameOf, validPath, type Action, type Block, type Decorated, type Link, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
+import { isQuote, linkName, nameOf, validPath, type Action, type Block, type Decorated, type Link, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
 import { html, nothing, svg, type TemplateResult } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { decorClass } from "./decor";
@@ -9,7 +9,8 @@ import { tickOf } from "./tasks";
 import { firstNavigation, problemsAbout, type ViewContext } from "./view";
 import { blockProps, decodeDownloadV1, lookOf, markupProps, T, typeClass, type FieldColorName, type FieldLink, type FieldLook } from "./vocab";
 import { t } from "./i18n";
-import { msg } from "@sourcehaven/halyard/lit";
+import { msg, type MarkItem } from "@sourcehaven/halyard/lit";
+import { markdownMarks } from "./marks";
 
 /** Milliseconds before a running action's label reads "Saving…", so quick answers do not flash it. */
 export const SAVING_MS = 500;
@@ -292,6 +293,9 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
   });
   const perf = { subject: block.id };
   const sel = selectable(view, block.id);
+  // Marks (core 3.1) on the text, and the quote gesture (core 6.4) over it.
+  const marks = view.host.marks(block.id);
+  const quotable = marks.length > 0 || all.some(isQuote);
   const follow = (e: MouseEvent): void => {
     if (!nav) return;
     e.stopPropagation();
@@ -337,19 +341,30 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
           })}
         </dl>`
       : nothing}
-    ${opts.showText === false
-      ? nothing
-      : tick
-        ? html`<hyc-tick-text .view=${view} .action=${tick} .subject=${block.id} .source=${p.markdown}></hyc-tick-text>`
-        : p.markdown
-          ? markdown(view, p.markdown)
-          : p.text
-            ? html`<p class="hy-text">${p.text}</p>`
-            : nothing}
+    ${opts.showText === false ? nothing : blockText(view, block, p, tick, marks, quotable)}
     ${downloadsTo(view, block.id).map((l) => html`<p class="hy-block-download">${downloadButton(view, l)}</p>`)}
     ${problems.map((x) => html`<p class="hy-block-problem" role="alert">${x.detail || x.code}</p>`)}
     ${opts.menu ? nothing : actionBar(view, actions, perf, true)}
   </article>`;
+}
+
+/**
+ * The text of a card: Markdown with its task boxes and marks (vocabulary
+ * 5.3, 12.2), else the plain text with its marks. With marks or a quote
+ * action, the user can select text in it to quote (core 6.4).
+ */
+function blockText(view: ViewContext, block: Block, p: ReturnType<typeof blockProps>, tick: Action | null, items: MarkItem[], quotable: boolean): TemplateResult | typeof nothing {
+  const text = block.props?.["text"];
+  if (!p.markdown) {
+    if (quotable && typeof text === "string") return view.host.markedText(block) as TemplateResult | typeof nothing;
+    return p.text ? html`<p class="hy-text">${p.text}</p>` : nothing;
+  }
+  const kept = markdownMarks(text, p.markdown, items.map((m) => m.mark));
+  const marks = kept.length ? { marks: kept, open: (ids: string[]) => view.host.openMarks(ids) } : undefined;
+  const body = tick
+    ? html`<hyc-tick-text .view=${view} .action=${tick} .subject=${block.id} .source=${p.markdown} .marks=${marks}></hyc-tick-text>`
+    : markdown(view, p.markdown, undefined, marks);
+  return quotable ? html`<div class="hyc-quotable" data-hy-text ${view.host.quoteTarget(block.id)}>${body}</div>` : body;
 }
 
 /** Stands in for a block of a type this client does not draw: its label, its type and its actions. */
