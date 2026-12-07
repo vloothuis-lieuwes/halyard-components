@@ -64,7 +64,8 @@ struct ItemLens: View {
             VStack(alignment: .leading, spacing: 18) {
                 Notices(problems: item.problems, warnings: item.warnings)
                 ItemNodes(item: item, nodes: item.root.children, depth: 0, folds: $folds)
-                let files = (item.page.links ?? []).filter { $0.kind == "halyard-components.download@1" }
+                let onCards = cardDownloads(item.root, links: item.page.links ?? [])
+                let files = (item.page.links ?? []).filter { $0.kind == downloadKind && !onCards.contains($0.id) }
                 if !files.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(verbatim: strings(.files)).font(.headline)
@@ -223,6 +224,35 @@ func repeatsSectionLabel(_ m: Markup, _ section: String?) -> Bool {
     return !label.isEmpty && label == (section ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
+/// The link kind of a download (vocabulary 4).
+let downloadKind = "halyard-components.download@1"
+
+/// The block types an item page draws as a card.
+private let cardTypes: Set<String> = ["halyard-components.row@1", "halyard.entry@1"]
+
+/// The ids of the download links whose file block is drawn as a card inside
+/// markup. The card shows the download, so the page's list of files leaves
+/// it out, as on the web.
+func cardDownloads(_ root: TreeNode, links: [Halyard.Link]) -> Set<ID> {
+    let targets = Dictionary(links.filter { $0.kind == downloadKind }.map { ($0.to, $0.id) }, uniquingKeysWith: { a, _ in a })
+    guard !targets.isEmpty else { return [] }
+    var cards: Set<ID> = []
+    func walk(_ n: TreeNode, inMarkup: Bool) {
+        if let b = n.block, inMarkup, cardTypes.contains(b.type) { cards.insert(b.id) }
+        for c in n.children { walk(c, inMarkup: inMarkup || n.markup != nil) }
+    }
+    walk(root, inMarkup: false)
+    return Set(links.filter { $0.kind == downloadKind && cards.contains($0.to) }.map(\.id))
+}
+
+/// The downloads drawn on the card of block id.
+@MainActor func blockDownloads(_ item: LensItem<Components.ItemV1>, _ id: ID) -> [Halyard.Link] {
+    let links = (item.page.links ?? []).filter { $0.kind == downloadKind && $0.to == id }
+    guard !links.isEmpty else { return [] }
+    let onCards = cardDownloads(item.root, links: links)
+    return links.filter { onCards.contains($0.id) }
+}
+
 /// One block on an item page: the header with its actions as buttons, rows
 /// that open, and other blocks as drawn by the registry.
 struct ItemBlock: View {
@@ -270,7 +300,11 @@ struct ItemBlock: View {
                 item.view(for: block)
             }
         case "halyard-components.row@1", "halyard.entry@1":
-            item.view(for: block)
+            let downloads = blockDownloads(item, block.id)
+            VStack(alignment: .leading, spacing: 4) {
+                item.view(for: block)
+                ForEach(downloads) { l in item.view(for: l) }
+            }
                 .padding(.vertical, 6)
                 .padding(.horizontal, 10)
                 .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 6))
