@@ -92,6 +92,10 @@ jobs:
   apple:
     runs-on: macos-15
     timeout-minutes: 60
+    # actions: read to download the shots of the last main run.
+    permissions:
+      contents: read
+      actions: read
     env:
       TZ: UTC
     steps:
@@ -108,7 +112,21 @@ jobs:
           echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
           echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+      # A shot that matches the last main run's is taken at once. Without
+      # them (none yet, or expired) every shot waits for its screen to settle.
+      - name: Shots of the last main run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=shots-apple&per_page=100" --jq \
+            '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].id // empty') || true
+          if [ -z "$id" ]; then echo "No shots of a main run"; exit 0; fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" >"$RUNNER_TEMP/baseline.zip" &&
+            unzip -q "$RUNNER_TEMP/baseline.zip" -d "$RUNNER_TEMP/baseline" ||
+            { echo "::notice::Could not get the shots of the last main run"; rm -rf "$RUNNER_TEMP/baseline"; }
       - run: gallery/shoot-apple.sh shots
+        env:
+          BASELINE: ${{ runner.temp }}/baseline
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
