@@ -33,4 +33,4 @@ Comments panel                │ Comments
                               │
                               │
                               │
-● static  enter actions · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter actions · a actions · p page · esc back · tab pane · ? help · q quit

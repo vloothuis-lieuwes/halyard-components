@@ -33,4 +33,4 @@ Running job                   │ Running job
                               │
                               │
                               │
-● static  enter Cancel · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter Cancel · a actions · p page · esc back · tab pane · ? help · q quit

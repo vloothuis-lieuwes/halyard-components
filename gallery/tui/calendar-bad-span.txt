@@ -33,4 +33,4 @@ calendar with a span that ends│ Calendar
                               │
                               │
                               │
-● static  a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  a actions · p page · esc back · tab pane · ? help · q quit

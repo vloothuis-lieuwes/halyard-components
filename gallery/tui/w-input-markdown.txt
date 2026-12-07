@@ -2,7 +2,7 @@ Markdown editor               │ Markdown editor
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Details
                               │   ▌ Description: Users are **logged out** when the session expires. See [TKT-
- WORK                         │   ▌ 9](/w/value-relation).
+ WORK                         │   ▌   9](/w/value-relation).
   ▣ Inbox                    3│
   ★ Next action               │
   # Bugs                     5│

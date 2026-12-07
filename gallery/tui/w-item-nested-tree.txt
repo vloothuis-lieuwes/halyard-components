@@ -33,4 +33,4 @@ Nested tree                   │ Nested tree
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter open · a actions · p page · esc back · tab pane · ? help · q quit

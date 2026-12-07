@@ -33,4 +33,4 @@ Flow run                      │ Flow run
                               │
                               │
                               │
-● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · p page · esc back · tab pane · ? help · q quit

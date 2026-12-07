@@ -33,4 +33,4 @@ thread with a row among the me│ Comments
                               │
                               │
                               │
-● static  a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  a actions · p page · esc back · tab pane · ? help · q quit

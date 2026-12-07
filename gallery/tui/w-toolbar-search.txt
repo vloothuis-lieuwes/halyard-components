@@ -33,4 +33,4 @@ Search view                   │ Search
                               │
                               │
                               │
-● static  enter edit · a actions · e edit · p page · space select · / filter · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · p page · space select · / filter · esc back · tab pane · ? help · q quit

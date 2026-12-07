@@ -33,4 +33,4 @@ outline: a job log, a flow dia│ Analyze
                               │
                               │
                               │
-● static  a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  a actions · p page · esc back · tab pane · ? help · q quit
