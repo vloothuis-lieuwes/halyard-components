@@ -199,3 +199,29 @@ private func addLaneForm(_ p: inout Page, _ id: ID, lane: JSONValue) {
     let keep = listKeep(board).union(lf.ids)
     #expect(board.pageForms(skip: keep).compactMap(\.markup?.id) == ["ready2", "ghost", "self", "number", "column2", "two"])
 }
+
+@MainActor @Test func timelineAndCalendarClaimThePeriodStepsTheyDraw() async throws {
+    let (item, _) = try await lens("timeline.json", Components.TimelineV1.self) { p in
+        p.path = "/timeline?view=month&anchor=2026-12-01"
+        addForm(&p, "period", [
+            input("view", "choice", value: "month", choices: ["week", "month", "quarter"]),
+            input("anchor", "date", value: "2026-12-01"),
+        ], open: "/timeline")
+        let page = Scope(level: "page")
+        p.actions = (p.actions ?? []) + [
+            Action(id: "prev", kind: "open", label: "Previous", scope: page, to: "/timeline?view=month&anchor=2026-11-01"),
+            Action(id: "next", kind: "open", label: "Next", scope: page, to: "/timeline?view=month&anchor=2027-01-01"),
+            Action(id: "drill", kind: "open", label: "All work", scope: page, to: "/timeline?team=core"),
+        ]
+    }
+    // The drill link is not a period step: the toolbar keeps it.
+    #expect(claimedActions("halyard-components.timeline@1", item.page) == ["prev", "next"])
+    let cal = try #require(fixtures().first { $0.file == "widgets/calendar-month.json" }).page
+    #expect(claimedActions("halyard-components.calendar@1", cal) == ["prev", "next"])
+    // The core toolbar asks the registered lens.
+    let r = Renderers.components()
+    #expect(r.claimed(cal) == ["prev", "next"])
+    #expect(r.claimed(item.page) == ["prev", "next"])
+    // A page that fails the lens check is drawn as the outline and claims nothing.
+    #expect(claimedActions("halyard-components.timeline@1", cal).isEmpty)
+}

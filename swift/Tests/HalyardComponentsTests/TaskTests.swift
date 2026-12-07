@@ -86,3 +86,8 @@ private func taskVectors() throws -> [TaskVectors.Case] {
     #expect(s.action == "tick" && s.subject == "body")
     #expect(s.values?["task"] == .string("3") && s.values?["done"] == .string("true") && s.values?["text"] == .string("Refresh before expiry"))
 }
+
+@Test func tickValuesAreStrings() {
+    #expect(tickValues(3, true, "Ship it") == ["task": .string("3"), "done": .string("true"), "text": .string("Ship it")])
+    #expect(tickValues(0, false, "")["done"] == .string("false"))
+}

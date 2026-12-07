@@ -2,11 +2,44 @@ import Halyard
 import HalyardUI
 import SwiftUI
 
-/// A board card: key, label, text, fields as `label: value` and badges.
-///
-/// Cards and rows do not draw `thumb` (vocabulary 2). HalyardUI gives a
-/// block no fetch with the user's credentials, and its Markdown loads no
-/// images, so there is no image path to reuse.
+/// The thumbnail of a card or table row (`thumb`, vocabulary 2): the image
+/// at a server path, 32 by 32 before the label, fetched with the user's
+/// credentials by HalyardUI's `ServerImage`, which loads only paths that
+/// pass the core path rules. Nothing shows while it loads or when it fails.
+struct Thumb: View {
+    let path: String
+
+    var body: some View {
+        if let path = thumbPath(path) {
+            ServerImage(path, maxPixelSize: 64) { image in
+                if let image {
+                    image.resizable().scaledToFit()
+                        .frame(width: 32, height: 32)
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+    }
+}
+
+/// The longest `thumb` a client loads, in UTF-8 bytes (vocabulary 13).
+let maxThumb = 2048
+
+/// thumb when it is a path a client may load (vocabulary 2), else nil: it
+/// starts with one `/` (not `//` or `/\`), is at most maxThumb bytes, and
+/// has no white space, control or format characters and no U+FFFD.
+/// ServerImage checks the core path rules again.
+func thumbPath(_ thumb: String) -> String? {
+    guard thumb.hasPrefix("/"), !thumb.hasPrefix("//"), !thumb.hasPrefix("/\\"), thumb.utf8.count <= maxThumb else { return nil }
+    for u in thumb.unicodeScalars {
+        let c = u.properties.generalCategory
+        if u.properties.isWhitespace || c == .control || c == .format || u == "\u{FFFD}" { return nil }
+    }
+    return thumb
+}
+
+/// A board card: thumbnail, key, label, text, fields as `label: value` and badges.
 struct CardView: View {
     let item: BlockItem<Components.CardV1>
 
@@ -14,7 +47,10 @@ struct CardView: View {
         let p = item.props
         VStack(alignment: .leading, spacing: 6) {
             KeyText(key: p.key)
-            Text(verbatim: item.label).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .top, spacing: 8) {
+                Thumb(path: p.thumb)
+                Text(verbatim: item.label).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+            }
             if !p.text.isEmpty {
                 Text(verbatim: p.text).font(.caption).foregroundStyle(.secondary).lineLimit(3)
             }
@@ -155,6 +191,11 @@ struct TextBlockView: View {
         Group {
             if !markdownMarks(item).isEmpty {
                 MarkedMarkdownView(item: item, marks: markdownMarks(item))
+            } else if !item.props.markdown.isEmpty, let tick = tickAction(item.actions) {
+                // Task boxes are buttons wherever text@1 is drawn (vocabulary 5.3).
+                TickText(source: item.props.markdown) { index, done, label in
+                    await item.submit(tick, values: tickValues(index, done, label))
+                }
             } else if item.props.markdown.isEmpty, !item.marks.isEmpty {
                 MarkedText(text: item.props.text, marks: item.marks)
             } else {

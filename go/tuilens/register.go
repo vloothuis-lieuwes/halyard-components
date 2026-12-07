@@ -2,6 +2,7 @@ package tuilens
 
 import (
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -53,6 +54,14 @@ func Register(r *tui.Renderers) {
 	for name, open := range lenses {
 		tui.Lens(r, name, check(name), open)
 	}
+	// The board draws its lane forms itself (vocabulary 5.1).
+	tui.LensForms(r, vocab.TypeBoardV1, func(p *halyard.Page) []string {
+		res, err := halyard.NewResolver(p)
+		if err != nil {
+			return nil
+		}
+		return vocab.BoardLaneForms(res).IDs()
+	})
 }
 
 // lenses are the lens views by lens name.
@@ -75,6 +84,29 @@ func check(name string) func(*halyard.Page) bool {
 			return false
 		}
 		ok, _ := vocab.CheckLens(p)
+		if ok && name == vocab.TypeBoardV1 {
+			return boardFormsClaimed(p)
+		}
 		return ok
 	}
+}
+
+// boardFormsClaimed reports whether every form on board page p is a lane
+// form, which the board draws. A page with any other form, even one
+// without inputs, is drawn as the outline, so no form is hidden (core 6.5).
+func boardFormsClaimed(p *halyard.Page) bool {
+	res, err := halyard.NewResolver(p)
+	if err != nil {
+		return false
+	}
+	claimed := map[string]bool{}
+	for _, id := range vocab.BoardLaneForms(res).IDs() {
+		claimed[id] = true
+	}
+	for _, m := range p.Markup {
+		if m.Kind == baseline.TypeFormV1 && !claimed[m.ID] {
+			return false
+		}
+	}
+	return true
 }

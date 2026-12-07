@@ -99,6 +99,12 @@ func tickAction(_ actions: [Action]) -> Action? {
     actions.first { $0.kind == "submit" && $0.scope.level == "block" && $0.props?["tick"] == .bool(true) && ($0.confirm ?? "").isEmpty }
 }
 
+/// The values of a tick (vocabulary 5.3): the item's index in decimal, its
+/// new state and its text.
+func tickValues(_ index: Int, _ done: Bool, _ text: String) -> [String: JSONValue] {
+    ["task": .string(String(index)), "done": .string(done ? "true" : "false"), "text": .string(text)]
+}
+
 /// A part of the Markdown of a block with a tick: Markdown drawn as usual,
 /// or one task item drawn as a box.
 enum TickPart: Equatable {
@@ -138,19 +144,33 @@ func tickParts(_ source: String) -> [TickPart] {
 }
 
 /// The Markdown of a `text@1` block whose task boxes are buttons
-/// (vocabulary 5.3). A click calls tick with the item's index, its new
-/// state and its text. The box shows the source's state; the outcome's
-/// frame brings the new one.
+/// (vocabulary 5.3). A click shows the new state at once and calls tick
+/// with the item's index, its new state and its text. A refused tick, or
+/// one not sent or answered, rolls the box back; a stored one keeps it
+/// until the source changes.
 struct TickText: View {
     @Environment(\.halyardStrings) private var s
     let source: String
-    let tick: (Int, Bool, String) -> Void
+    let tick: (Int, Bool, String) async -> Outcome?
+    /// The state shown for a task item while its tick is under way, by index.
+    @State private var shown: [Int: Bool] = [:]
+
+    private func done(_ index: Int, _ t: MarkdownTask) -> Bool { shown[index] ?? t.done }
+
+    private func press(_ index: Int, _ t: MarkdownTask) {
+        let next = !done(index, t)
+        shown[index] = next
+        Task { @MainActor in
+            let out = await tick(index, next, t.text)
+            if out?.outcome != "stored", shown[index] == next { shown[index] = nil }
+        }
+    }
 
     var body: some View {
         let tasks = markdownTasks(source)
         VStack(alignment: .leading, spacing: 8) {
             if !tasks.isEmpty {
-                let done = tasks.count { $0.done }
+                let done = tasks.enumerated().count { self.done($0.offset, $0.element) }
                 Text(verbatim: "\(done)/\(tasks.count)")
                     .font(.caption).foregroundStyle(.secondary)
                     .accessibilityLabel(s.tasksDone(done, tasks.count))
@@ -160,17 +180,18 @@ struct TickText: View {
                 case .markdown(let text):
                     MarkdownView(text)
                 case .task(let index, let t, let depth, let quoted):
-                    Button { tick(index, !t.done, t.text) } label: {
+                    let on = done(index, t)
+                    Button { press(index, t) } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Image(systemName: t.done ? "checkmark.square.fill" : "square")
-                                .foregroundStyle(t.done ? Color.accentColor : .secondary)
+                            Image(systemName: on ? "checkmark.square.fill" : "square")
+                                .foregroundStyle(on ? Color.accentColor : .secondary)
                             MarkdownView(t.text)
                         }
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: t.text))
-                    .accessibilityValue(Text(verbatim: t.done ? s(.stepDone) : ""))
+                    .accessibilityValue(Text(verbatim: on ? s(.stepDone) : ""))
                     .accessibilityAddTraits(.isToggle)
                     .padding(.leading, CGFloat(depth) * 16 + (quoted ? 10 : 0))
                     .overlay(alignment: .leading) {
@@ -179,5 +200,6 @@ struct TickText: View {
                 }
             }
         }
+        .onChange(of: source) { shown = [:] }
     }
 }

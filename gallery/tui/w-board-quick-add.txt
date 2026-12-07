@@ -1,28 +1,28 @@
 Quick add in a column         │ Quick add in a column
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Ready (2)
-                              │   ▌ ● TKT-12 Fix login
- WORK                         │   ▌   Priority:  High
-  ▣ Inbox                    3│     ● TKT-14 Rate limiter
-  ★ Next action               │       Priority:  Medium
-  # Bugs                     5│
-  ▥ Board                     │   ◆ Doing (1)
-  ═ Gantt                     │     ◆ TKT-15 Audit log
-  ▦ Calendar                  │
-  ◫ Dashboard                 │   ✓ Done (1)
-                              │     ✓ TKT-9 Session store
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │   Add a card to Ready
-  ▢ DOC-3 Release notes       │     Add a card… *: —
-                              │     [ Add card ]
- MORE                         │
-  ⌕ Search                    │   Add a card to Doing
-  ⚙ Settings                  │     Add a card… *: —
-                              │     [ Add card ]
+ (AD) Ann de Vries · (BK) Bas…│ Ready (2)                   │◆ Doing (1)                 │✓ Done (1)
+                              │ ────────────────────────────│────────────────────────────│────────────────────────────
+ WORK                         │ ● TKT-12                    │◆ TKT-15                    │✓ TKT-9
+  ▣ Inbox                    3│  Fix login                  │ Audit log                  │ Session store
+  ★ Next action               │   High                      │                            │
+  # Bugs                     5│ ● TKT-14                    │  n Add a card…             │  n Add a card…
+  ▥ Board                     │  Rate limiter               │                            │
+  ═ Gantt                     │   Medium                    │                            │
+  ▦ Calendar                  │   n Add a card…             │                            │
+  ◫ Dashboard                 │
                               │
-                              │   Add a card to Done
-                              │     Add a card… *: —
-                              │     [ Add card ]
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
                               │
                               │
                               │

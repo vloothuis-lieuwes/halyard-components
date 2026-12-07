@@ -80,6 +80,7 @@ struct WideTable: View {
                 HStack(spacing: 6) {
                     ToneDot(tone: row.props?.tone.rawValue ?? "neutral")
                     KeyText(key: row.props?.key ?? "")
+                    Thumb(path: row.props?.thumb ?? "")
                     Text(verbatim: row.block.name).lineLimit(1)
                     Badges(badges: row.props?.badges ?? [])
                 }
@@ -224,6 +225,7 @@ struct CondensedRow: View {
             HStack(spacing: 6) {
                 ToneDot(tone: row.props?.tone.rawValue ?? "neutral")
                 KeyText(key: row.props?.key ?? "")
+                Thumb(path: row.props?.thumb ?? "")
                 Text(verbatim: row.block.name).lineLimit(2)
                 Spacer(minLength: 4)
                 if primary != nil, !item.isSelecting {

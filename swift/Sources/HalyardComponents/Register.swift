@@ -31,7 +31,7 @@ extension Renderers {
                 }
             }
         }
-        lens(Components.TimelineV1.self) { item in
+        lens(Components.TimelineV1.self, claims: { claimedActions("halyard-components.timeline@1", $0) }) { item in
             checked(item, "halyard-components.timeline@1", keep: listKeep(item, period: true)) { item in
                 ListToolbarFrame(item: item, period: true) { item in
                     ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TimelineLens(item: $0) } }
@@ -40,7 +40,7 @@ extension Renderers {
         }
         lens(Components.ItemV1.self) { item in checked(item, "halyard-components.item@1") { item in ItemLens(item: item) } }
         lens(Components.MenuV1.self) { item in checked(item, "halyard-components.menu@1") { item in MenuLens(item: item) } }
-        lens(Components.CalendarV1.self) { item in
+        lens(Components.CalendarV1.self, claims: { claimedActions("halyard-components.calendar@1", $0) }) { item in
             checked(item, "halyard-components.calendar@1") { item in
                 ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { CalendarLens(item: $0) } }
             }

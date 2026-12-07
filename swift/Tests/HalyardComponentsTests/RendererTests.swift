@@ -333,3 +333,13 @@ private func bar(_ props: [String: Any]) throws -> Components.BarV1 {
     page.markup = markup + [w, m]
     #expect(try folds(page, "p:wrap") == ["-"])
 }
+
+@Test func thumbPathsFollowTheVocabularyRules() {
+    #expect(thumbPath("/files/DOC-8/floor.png") == "/files/DOC-8/floor.png")
+    for bad in ["", "files/a.png", "//host/a.png", "/\\host", "https://x/a.png", "/a b.png", "/a\u{0}.png",
+        "/a\u{200B}.png", "/a\u{FFFD}.png", "/a\u{2028}.png", "/" + String(repeating: "a", count: maxThumb)]
+    {
+        #expect(thumbPath(bad) == nil, "\(bad)")
+    }
+    #expect(thumbPath("/" + String(repeating: "a", count: maxThumb - 1)) != nil)
+}
