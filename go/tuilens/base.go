@@ -109,8 +109,8 @@ func (b *base) blockItem(blk *halyard.Block, indent string) item {
 // blockLines draws a block through the renderers, with the selection and
 // bulk marks in the gutter.
 func blockLines(r *tui.Renderers, blk *halyard.Block, w int, sel, marked bool, indent string, problem bool) []string {
-	s := r.DrawBlock(blk, max(10, w-2-len(indent)), sel)
-	lines := wrap(tui.Clip(s, 64<<10), max(10, w-2-len(indent)), "")
+	width := max(10, w-2-len(indent))
+	lines := wrapHanging(tui.Clip(r.DrawBlock(blk, width, sel), 64<<10), width)
 	if len(lines) > 200 {
 		lines = append(lines[:200], stDim.Render("…"))
 	}

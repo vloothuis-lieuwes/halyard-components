@@ -144,6 +144,42 @@ func (lk look) cell(fs []baseline.Field, key string, w int, end bool) string {
 // fieldsLine joins the fields that have a value, each drawn with its
 // colour, tags or link.
 func fieldsLine(fs []baseline.Field, labels bool, lk look) string {
+	return strings.Join(fieldParts(fs, labels, lk), stDim.Render(" · "))
+}
+
+// fieldLines lays out the fields that have a value in lines of width
+// cells, each starting with pre. A field is not split over lines unless it
+// is wider than a line; a separator never starts a line.
+func fieldLines(fs []baseline.Field, labels bool, lk look, width int, pre string) []string {
+	parts := fieldParts(fs, labels, lk)
+	if len(parts) == 0 {
+		return nil
+	}
+	sep := stDim.Render(" · ")
+	room := width - lipgloss.Width(pre)
+	if width <= 0 || room < 10 {
+		return []string{pre + strings.Join(parts, sep)}
+	}
+	var out []string
+	line, w := "", 0
+	for _, p := range parts {
+		pw := lipgloss.Width(p)
+		switch {
+		case w == 0:
+			line, w = p, pw
+		case w+3+pw <= room:
+			line, w = line+sep+p, w+3+pw
+		default:
+			out = append(out, pre+line)
+			line, w = p, pw
+		}
+	}
+	return append(out, pre+line)
+}
+
+// fieldParts draws each field that has a value, with its label when
+// labels is set.
+func fieldParts(fs []baseline.Field, labels bool, lk look) []string {
 	var parts []string
 	for i, f := range fs {
 		if i == maxFields {
@@ -159,14 +195,12 @@ func fieldsLine(fs []baseline.Field, labels bool, lk look) string {
 			parts = append(parts, v)
 		}
 	}
-	return strings.Join(parts, stDim.Render(" · "))
+	return parts
 }
 
 func cardLike(label, key, tone string, badges []string, fs []baseline.Field, text string, width int, lk look) string {
 	lines := []string{headLine(label, key, tone, badges)}
-	if f := fieldsLine(fs, true, lk); f != "" {
-		lines = append(lines, "  "+f)
-	}
+	lines = append(lines, fieldLines(fs, true, lk, width, "  ")...)
 	if text != "" {
 		lines = append(lines, "  "+stDim.Render(one(text)))
 	}
