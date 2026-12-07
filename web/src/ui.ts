@@ -113,6 +113,35 @@ export function actionMenu(view: ViewContext, label: string, actions: Action[], 
 }
 
 /**
+ * The edit action among a block's actions (vocabulary 5.4): the first block
+ * action whose `props.icon` is `edit`; or null.
+ */
+export function editActionOf(actions: readonly Action[]): Action | null {
+  return actions.find((a) => a.scope.level === "block" && a.props?.["icon"] === "edit") ?? null;
+}
+
+/**
+ * The edit action of a block as a pen in the block's top-right corner
+ * (vocabulary 5.4). The label is its accessible name and, with the key
+ * hint, its tooltip. The rail keeps the pen in view while a long block
+ * scrolls, as rela's inline edit does.
+ */
+export function editCorner(view: ViewContext, a: Action, perf: Performance): TemplateResult {
+  const running = view.running(a.id);
+  const tip = a.key ? `${a.label} (${a.key})` : a.label;
+  const click = (e: MouseEvent): void => {
+    e.stopPropagation();
+    e.preventDefault();
+    view.run(a, perf);
+  };
+  return html`<div class="hy-edit-rail">
+    <button type="button" class="hy-icon-button hy-edit-corner" aria-label=${a.label} title=${tip}
+      aria-keyshortcuts=${a.key ?? nothing} aria-busy=${running ? "true" : nothing} data-action=${a.id}
+      ?disabled=${(view.busy(perf.subject ?? "") && a.kind === "submit") || running} @click=${click}>${icon("edit", 14)}</button>
+  </div>`;
+}
+
+/**
  * A row of action buttons. perf names the subject the actions apply to.
  * Actions that share a `props.menu` label are one menu button at the place
  * of the first of them (vocabulary 15).
@@ -279,12 +308,14 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
   const label = nameOf(block);
   const fields = p.fields.filter((f) => f.value !== "" || f.field);
   const all = view.resolver.blockActions(block.id);
-  const nav = firstNavigation(all.filter((a) => a.scope.level === "block"));
+  // Behind a menu the edit action keeps its label; else it is the corner pen (vocabulary 5.4).
+  const edit = opts.menu ? null : editActionOf(all);
+  const nav = firstNavigation(all.filter((a) => a.scope.level === "block" && a !== edit));
   const to = nav ? view.resolver.fill(nav, block.id) : null;
   const url = to ? view.href(to) : null;
   // A tick is drawn as the task boxes of the text, not as a button (vocabulary 5.3).
   const tick = block.type === T.text && p.markdown ? tickOf(all) : null;
-  const actions = all.filter((a) => (a !== nav || !url) && a !== tick);
+  const actions = all.filter((a) => (a !== nav || !url) && a !== tick && a !== edit);
   const shown = new Set(fields.map((f) => f.field).filter(Boolean));
   const problems = view.problems.filter((pr) => {
     if (pr.subject !== block.id) return false;
@@ -306,12 +337,14 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
   const cls = [
     "hy-block",
     `hy-block--${typeClass(block.type)}`,
+    edit ? "hy-has-edit" : "",
     `hy-tone--${p.tone}`,
     view.selected === block.id ? "hy-selected" : "",
     problems.length ? "hy-has-problem" : "",
   ];
   return html`<article class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${block.id} aria-label=${label}
     @focus=${sel.focus} @click=${sel.click}>
+    ${edit ? editCorner(view, edit, perf) : nothing}
     <header class="hy-block-head">
       <span class="hy-tone-dot" aria-hidden="true"></span>
       ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}

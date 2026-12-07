@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
-import type { Page } from "@sourcehaven/halyard";
+import type { Action, Page } from "@sourcehaven/halyard";
 import type { FileTransport } from "@sourcehaven/halyard/lit";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerItem } from "../src/item";
+import { editActionOf } from "../src/ui";
 import { fixturePage } from "./fixtures";
 import { FakeServer, mount, settle } from "./harness";
 
@@ -154,5 +155,60 @@ describe("halyard-components.item@1", () => {
   it("falls back to the list without a subject", async () => {
     const { app } = await show(fixturePage("item-no-subject.json"));
     expect(app.querySelector(".hy-item")).toBeNull();
+  });
+});
+
+describe("edit action (vocabulary 5.4)", () => {
+  it("draws the block's edit action as a pen in its corner and keeps other actions as buttons", async () => {
+    const { app, server } = await show(fixturePage("widgets/item-body.json"));
+    const block = app.querySelector('[data-hy-block="body"]')!;
+    expect(block.classList).toContain("hy-has-edit");
+    const pen = block.querySelector<HTMLButtonElement>(".hy-edit-rail > button.hy-edit-corner")!;
+    expect(pen.getAttribute("aria-label")).toBe("Edit description");
+    expect(pen.getAttribute("title")).toBe("Edit description (b)");
+    expect(pen.getAttribute("aria-keyshortcuts")).toBe("b");
+    expect(pen.querySelector("svg.hy-icon")).not.toBeNull();
+    expect(text(pen)).toBe("");
+    // The pen comes first, so it can stick for the block's whole height.
+    expect(block.firstElementChild?.classList).toContain("hy-edit-rail");
+    // Not a labelled button, and not the title link.
+    expect(block.querySelector('.hy-actions [data-action="edit"]')).toBeNull();
+    expect(block.querySelector(".hy-title-link")).toBeNull();
+    expect(text(block.querySelector('.hy-actions [data-action="comment"] .hy-act-label'))).toBe("Comment");
+    pen.click();
+    await settle(app);
+    expect(server.fetched).toContain("/w/input-markdown");
+  });
+
+  it("still runs the edit action by its key while the block is selected", async () => {
+    const { app, server } = await show(fixturePage("widgets/item-body.json"));
+    const block = app.querySelector<HTMLElement>('[data-hy-block="body"]')!;
+    block.focus();
+    await settle(app);
+    block.dispatchEvent(new KeyboardEvent("keydown", { key: "b", bubbles: true, cancelable: true }));
+    await settle(app);
+    expect(server.fetched).toContain("/w/input-markdown");
+  });
+
+  it("puts the header's edit action in the header's corner", async () => {
+    const page = fixturePage("item.json");
+    page.actions = [...(page.actions ?? []), { id: "hedit", kind: "submit", label: "Edit item", scope: { level: "block", target: "header" }, props: { icon: "edit" } }];
+    page.classes = { ...page.classes, h: { actions: [...(page.classes?.["h"]?.actions ?? []), "hedit"] } };
+    const { app, server } = await show(page);
+    const pen = app.querySelector<HTMLButtonElement>('.hy-item-header > .hy-edit-rail [data-action="hedit"]')!;
+    expect(pen.getAttribute("aria-label")).toBe("Edit item");
+    expect(pen.getAttribute("title")).toBe("Edit item");
+    expect(app.querySelector('.hy-item-header .hy-actions [data-action="hedit"]')).toBeNull();
+    expect(app.querySelector('.hy-item-header .hy-actions [data-action="start"]')).not.toBeNull();
+    pen.click();
+    await settle(app);
+    expect(server.submits[0]).toMatchObject({ action: "hedit", subject: "header" });
+  });
+
+  it("finds only the first block action whose props.icon is edit", () => {
+    const a = (id: string, props?: Record<string, unknown>, level: "block" | "field" = "block"): Action =>
+      ({ id, kind: "submit", label: id, scope: level === "field" ? { level, field: "x" } : { level }, ...(props ? { props } : {}) }) as Action;
+    expect(editActionOf([a("p"), a("e1", { icon: "edit" }), a("e2", { icon: "edit" })])?.id).toBe("e1");
+    expect(editActionOf([a("x", { icon: "pen" }), a("f", { icon: "edit" }, "field")])).toBeNull();
   });
 });

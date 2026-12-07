@@ -253,6 +253,29 @@ func cardDownloads(_ root: TreeNode, links: [Halyard.Link]) -> Set<ID> {
     return links.filter { onCards.contains($0.id) }
 }
 
+/// The edit action of a block among its applicable block actions
+/// (vocabulary 5.4): the first block action whose `props.icon` is `edit`.
+func editAction(_ actions: [Action]) -> Action? {
+    actions.first { $0.scope.level == "block" && $0.props?["icon"] == .string("edit") }
+}
+
+/// A block's edit action as a pen in its top-right corner (vocabulary 5.4).
+/// The label is the accessible name and, with the key hint, the tooltip.
+struct EditCorner: View {
+    let action: Action
+    let run: () -> Void
+
+    var body: some View {
+        let tip = (action.key ?? "").isEmpty ? action.label : "\(action.label) (\(action.key ?? ""))"
+        Button(action: run) {
+            Image(systemName: "pencil")
+        }
+        .buttonStyle(.borderless)
+        .help(Text(verbatim: tip))
+        .accessibilityLabel(Text(verbatim: action.label))
+    }
+}
+
 /// One block on an item page: the header with its actions as buttons, rows
 /// that open, and other blocks as drawn by the registry.
 struct ItemBlock: View {
@@ -263,11 +286,13 @@ struct ItemBlock: View {
         let actions = item.blockActions(block.id)
         switch block.type {
         case "halyard-components.header@1":
+            let edit = editAction(actions)
+            let rest = actions.filter { $0.id != edit?.id }
             VStack(alignment: .leading, spacing: 10) {
                 item.content(for: block)
-                if !actions.isEmpty {
+                if !rest.isEmpty {
                     HStack {
-                        ForEach(actions) { a in
+                        ForEach(rest) { a in
                             Button(role: a.weight == "decline" ? .destructive : nil) { item.perform(a, subject: block.id) } label: {
                                 Text(verbatim: a.label)
                             }
@@ -278,10 +303,14 @@ struct ItemBlock: View {
                 }
             }
             .padding(.bottom, 4)
+            .overlay(alignment: .topTrailing) {
+                if let edit { EditCorner(action: edit) { item.perform(edit, subject: block.id) } }
+            }
         case "halyard-components.text@1":
             // A tick is drawn as the task boxes, not in the menu (vocabulary 5.3).
             if let tick = tickAction(actions), let text = item.blockItem(block, as: Components.TextV1.self), !text.props.markdown.isEmpty {
-                let rest = actions.filter { $0.id != tick.id }
+                let edit = editAction(actions)
+                let rest = actions.filter { $0.id != tick.id && $0.id != edit?.id }
                 VStack(alignment: .leading, spacing: 8) {
                     TickText(source: text.props.markdown) { index, done, label in
                         await item.submit(tick, subject: block.id, values: tickValues(index, done, label))
@@ -295,6 +324,9 @@ struct ItemBlock: View {
                             }
                         }
                     }
+                }
+                .overlay(alignment: .topTrailing) {
+                    if let edit { EditCorner(action: edit) { item.perform(edit, subject: block.id) } }
                 }
             } else {
                 item.view(for: block)
