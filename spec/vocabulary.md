@@ -1040,3 +1040,58 @@ The web, TUI and SwiftUI runtimes in core support only placement and
 rule. They draw each region as its top page with a close control. The
 flyout's two panels, and the inspector's sheet and back control, need
 runtime support in core.
+
+## 18. Input types
+
+This vocabulary defines two app input types (core 6.5). A client without a
+control for one draws it as `text`. The server still checks every value
+and refuses a bad one with `invalid`.
+
+| Type | Value | Control |
+|---|---|---|
+| `halyard-components.color` | `#rrggbb` | A colour picker beside the hex text. |
+| `halyard-components.datetime` | `YYYY-MM-DDTHH:MM` | A date and time picker. |
+
+```json
+{"name": "accent", "input": "halyard-components.color", "value": "#2f6feb", "pattern": "#[0-9a-fA-F]{6}"}
+{"name": "starts", "input": "halyard-components.datetime", "value": "2026-12-08T14:00",
+ "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}", "help": "Times shown in Europe/Amsterdam."}
+```
+
+**Colour.** A client reads either letter case and sends what the input
+holds; a picker writes lower case. The server reads the value in either
+case and stores it as it likes. A client has no alpha channel and no
+colour names. The server sends `pattern` so a client that draws text can
+check the form.
+
+**Date and time.** The value is the time on the clock in the user's time
+zone: the shell's `timeZone` (core 10), to the minute, with no offset. The
+server converts it to and from an instant; a client does no time zone
+arithmetic. The server:
+
+- sends `help` naming the zone, such as "Times shown in Europe/Amsterdam.",
+  and `pattern`;
+- reads the value in the zone it named. It puts the zone in the field's
+  version token (core 7) and names the field in the action's `touches`, so
+  a submit made after the user changed their zone is refused as `stale`
+  rather than read in the wrong zone;
+- keeps the stored instant when the value equals the stored instant
+  formatted in that zone, so a full-form submit does not drop seconds or
+  move a time in a repeated hour;
+- refuses a time the clocks skip, such as 02:30 on the night they go
+  forward, with `invalid`, and reads a time that occurs twice, when they
+  go back, as the earlier one.
+
+The Go package `vocab` has `FormatLocal`, `ParseLocal` and `ParseColor`
+for this.
+
+Clients:
+
+- Web: `colorInput` from `@sourcehaven/halyard/lit`, and a
+  `datetime-local` input. Both keep the text authoritative.
+- SwiftUI: a `ColorPicker` without opacity beside the hex field, and a
+  `DatePicker` for date, hour and minute that reads the value as a wall
+  clock in UTC, so it never shifts it. Both have Add and Clear when the
+  input has no value and is not required.
+- Terminal: a text field with a placeholder, and a colour block after a
+  valid colour.

@@ -1,23 +1,24 @@
 {
   "name": "Colour field",
   "group": "inputs",
-  "status": "needs-core",
-  "covers": "None.",
+  "status": "built",
+  "covers": "Components: input type halyard-components.color, #rrggbb with a picker (vocabulary 18).",
   "check": "ok",
-  "outline": "# Gap\n  - Needs a core change.\n    > Core 6.5 has no colour input type; text would accept any string and shows no swatch. Smallest addition: input: color whose value is #rrggbb; a client that does not know it uses text, as for any unknown type.\n  - In the Vue app\n    Component: frontend/src/views/SettingsView.vue, frontend/src/views/SettingsView.palette.ts\n    Interactions: Pick a colour; derive the dark palette.\n    > Colour inputs in the palette editor of the settings page.\n# Sample data\n  - Palette\n    Accent: #2f6feb\n    Danger: #d1242f\n",
+  "outline": "# Palette\n  - Accent: #2f6feb\n  - Danger: #d1242f\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/input-colour",
     "title": "Colour field",
     "position": "p1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Needs a core change.", "props": {"text": "Core 6.5 has no colour input type; text would accept any string and shows no swatch. Smallest addition: input: color whose value is #rrggbb; a client that does not know it uses text, as for any unknown type."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "Colour inputs in the palette editor of the settings page.", "fields": [{"label": "Component", "value": "frontend/src/views/SettingsView.vue, frontend/src/views/SettingsView.palette.ts"}, {"label": "Interactions", "value": "Pick a colour; derive the dark palette."}]}},
-      {"id": "s1", "type": "halyard.entry@1", "label": "Palette", "props": {"fields": [{"label": "Accent", "value": "#2f6feb"}, {"label": "Danger", "value": "#d1242f"}]}}
+      {"id": "in:accent", "type": "halyard.input@1", "label": "Accent", "props": {"name": "accent", "input": "halyard-components.color", "value": "#2f6feb", "pattern": "#[0-9a-fA-F]{6}"}},
+      {"id": "in:danger", "type": "halyard.input@1", "label": "Danger", "props": {"name": "danger", "input": "halyard-components.color", "value": "#d1242f", "pattern": "#[0-9a-fA-F]{6}"}}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Palette", "start": "in:accent", "end": "in:danger"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
     ]
   }
 }
