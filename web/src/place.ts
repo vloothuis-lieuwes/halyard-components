@@ -70,7 +70,7 @@ export function placeSplit(_props: unknown, children: readonly TreeNode[]): Plac
   const aside = weights.slice(1);
   return {
     class: "hc-split",
-    vars: { "--hc-main": weights[0] ?? 1, "--hc-aside": aside.length ? Math.max(...aside) : 0, "--hc-rows": Math.max(1, aside.length) },
+    vars: { "--hc-main": weights[0] ?? 1, "--hc-aside": aside.reduce((a, b) => Math.max(a, b), 0), "--hc-rows": Math.max(1, aside.length) },
     cells: children.map((_, i) => ({ class: i === 0 ? "hc-main" : "hc-aside" })),
   };
 }

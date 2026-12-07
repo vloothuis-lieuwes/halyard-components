@@ -96,6 +96,8 @@ struct LayoutPlan: Equatable {
 /// cell may be, spacing the gap between cells.
 func planLayout(_ kind: LayoutKind, props: Props?, width: CGFloat, minCell: CGFloat = 160, spacing: CGFloat = 16, children: [[Decoration]?]) -> LayoutPlan {
     let n = children.count
+    // An area with no finite width, such as inside an HStack, stacks.
+    guard width.isFinite, width >= 0 else { return .column(n) }
     let cls = SizeClass(width: width)
     switch kind {
     case .stack:
@@ -109,7 +111,7 @@ func planLayout(_ kind: LayoutKind, props: Props?, width: CGFloat, minCell: CGFl
         cells += (1..<n).map { LayoutCell(column: 1, row: $0 - 1) }
         return LayoutPlan(tracks: [weightOf(children[0]), aside], cells: cells)
     case .grid:
-        let fit = Int((width + spacing) / (minCell + spacing))
+        let fit = Int(min(12, max(1, ((width + spacing) / max(1, minCell + spacing)).rounded(.down))))
         let cols = max(1, min(countFor(props?["cols"], cls), fit))
         var cells: [LayoutCell] = []
         var row = 0, used = 0
@@ -168,9 +170,14 @@ struct MarkupLayout: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard !subviews.isEmpty else { return .zero }
-        // Without an offered width, lay out as one column at the widest child.
-        let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
-        return frames(width: width, subviews: subviews).size
+        if let w = proposal.width, w.isFinite { return frames(width: w, subviews: subviews).size }
+        // Without a finite offered width, one column as wide as the widest
+        // child. The class never comes from the children's content.
+        let width = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let plan = LayoutPlan.column(subviews.count)
+        return cellFrames(plan, width: width, spacing: spacing) { i, w in
+            subviews[i].sizeThatFits(ProposedViewSize(width: w, height: nil)).height
+        }.size
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

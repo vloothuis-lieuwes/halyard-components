@@ -47,6 +47,17 @@ describe("placements of the layout kinds (vocabulary 16)", () => {
     expect(placeSplit(undefined, [block("only")]).vars).toEqual({ "--hc-main": 1, "--hc-aside": 0, "--hc-rows": 1 });
   });
 
+  it("handles many children in linear time", () => {
+    const kids = Array.from({ length: 200_000 }, (_, i) => block(`b${i}`, weight((i % 12) + 1)));
+    const t = performance.now();
+    const p = placeSplit(undefined, kids);
+    placeGrid({ cols: 4 }, kids);
+    placeStack({ axis: "row" }, kids);
+    expect(p.vars["--hc-aside"]).toBe(12);
+    expect(p.cells).toHaveLength(200_000);
+    expect(performance.now() - t).toBeLessThan(2000);
+  });
+
   it("only emits class names and number variables the core accepts", () => {
     for (const p of [placeStack({ axis: "row" }, [block("a")]), placeGrid({ cols: 2 }, [block("a")]), placeSplit({}, [block("a"), block("b")])]) {
       for (const c of [p.class, ...p.cells.map((x) => x.class ?? "ok")]) expect(c).toMatch(/^[a-z][a-z0-9-]*$/);

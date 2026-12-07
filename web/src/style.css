@@ -864,8 +864,9 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
  * comes from the width the markup is drawn in. Children stay in block
  * order: no `order`, no reversed direction, rows fill in reading order.
  * Layout draws no chrome. The variables come from place.ts and are
- * always all set, so nested layout never inherits them. */
-.hy-placed.hc-stack, .hy-placed.hc-grid, .hy-placed.hc-split { --hc-gap: var(--rl-space-4); container-type: inline-size; gap: var(--hc-gap); }
+ * always all set, so nested layout never inherits them. The gap is fixed
+ * at 16 px, which the column breakpoints of grid@1 assume. */
+.hy-placed.hc-stack, .hy-placed.hc-grid, .hy-placed.hc-split { --hc-gap: 16px; container-type: inline-size; gap: var(--hc-gap); }
 .hy-placed.hc-stack, .hy-placed.hc-grid { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
 .hy-placed.hc-stack > .hy-cell, .hy-placed.hc-grid > .hy-cell, .hy-placed.hc-split > .hy-cell { box-sizing: border-box; min-width: 0; }
 /* stack@1: a column stack gives each cell a whole line; a row stack shares one line by weight. */

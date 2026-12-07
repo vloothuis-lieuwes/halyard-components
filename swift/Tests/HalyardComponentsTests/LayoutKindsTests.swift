@@ -72,3 +72,21 @@ private func perClass(_ v: [String: Double]) -> JSONValue { .object(v.mapValues 
     #expect(s.rects[0].width == 600)
     #expect(s.size.height == 300)
 }
+
+@Test func anAreaWithoutAFiniteWidthStacks() {
+    let props: Props = ["cols": .number(4)]
+    #expect(planLayout(.grid, props: props, width: .infinity, children: [nil, nil]) == .column(2))
+    #expect(planLayout(.grid, props: props, width: .nan, children: [nil]) == .column(1))
+    #expect(planLayout(.split, props: nil, width: .infinity, children: [nil, nil]) == .column(2))
+    #expect(planLayout(.grid, props: props, width: 1e300, children: [nil]).tracks.count == 4)
+    #expect(planLayout(.grid, props: ["cols": .number(12)], width: 1e300, children: [nil]).tracks.count == 12)
+}
+
+@Test func manyChildrenStayFast() {
+    let kids = [[Decoration]?](repeating: [Decoration(name: "halyard-components.span@1", props: ["cols": .number(2)])], count: 100_000)
+    let start = Date()
+    let p = planLayout(.grid, props: ["cols": .number(3)], width: 1000, children: kids)
+    #expect(p.cells.count == 100_000)
+    #expect(cellFrames(p, width: 1000, spacing: 16) { _, _ in 20 }.rects.count == 100_000)
+    #expect(Date().timeIntervalSince(start) < 2)
+}
