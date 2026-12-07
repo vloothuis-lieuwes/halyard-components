@@ -33,14 +33,12 @@ now=2026-12-04
 export TZ=UTC
 
 server_pid=""
-prep_pid=""
 cleanup() {
   [ -n "$server_pid" ] && kill "$server_pid" 2>/dev/null || true
-  [ -n "$prep_pid" ] && kill "$prep_pid" 2>/dev/null || true
-  [ -s "$work/devices" ] && while read -r d; do
+  [ -s "$work/created" ] && while read -r d; do
     xcrun simctl shutdown "$d" >/dev/null 2>&1 || true
     xcrun simctl delete "$d" >/dev/null 2>&1 || true
-  done <"$work/devices"
+  done <"$work/created"
   for job in $(jobs -p); do kill "$job" 2>/dev/null || true; done
 }
 trap cleanup EXIT
@@ -74,29 +72,29 @@ earlier() { # client name
 
 ms() { perl -MTime::HiRes=time -e 'printf "%d\n", time * 1000'; }
 
-# Gets the iOS simulators ready, while the macOS shots are taken: builds the
-# app, boots the simulators and installs it on each.
+# Gets the iOS simulators ready: builds the app, then boots the simulators
+# one by one (booting them at once overloads a small runner) and installs
+# the app on each. A simulator that does not boot is left out.
 prepare_ios() {
-  local n i dev boots=()
+  local n i dev
   n=$(wc -l <"$work/ios.tsv")
   [ "$n" -lt "$sims" ] && sims=$n
   [ "$sims" -ge 1 ] || return 0
+  build RelaApp-iOS 'generic/platform=iOS Simulator'
   for i in $(seq "$sims"); do
     dev=$(xcrun simctl create "halyard-gallery-$i" "$device_type" "$runtime")
-    echo "$dev" >>"$work/devices"
-    (
-      xcrun simctl boot "$dev"
-      xcrun simctl bootstatus "$dev" -b >/dev/null
-      xcrun simctl ui "$dev" appearance light
+    echo "$dev" >>"$work/created"
+    if xcrun simctl boot "$dev" && xcrun simctl bootstatus "$dev" -b >/dev/null &&
+      xcrun simctl ui "$dev" appearance light &&
       xcrun simctl status_bar "$dev" override --time 9:41 --batteryState charged --batteryLevel 100 \
-        --cellularMode active --cellularBars 4 --wifiBars 3 --operatorName ""
-    ) &
-    boots+=($!)
+        --cellularMode active --cellularBars 4 --wifiBars 3 --operatorName "" &&
+      xcrun simctl install "$dev" "$ios_app"; then
+      echo "$dev" >>"$work/devices"
+    else
+      echo "::warning::ios: simulator $i did not start; going on without it" >&2
+    fi
   done
-  build RelaApp-iOS 'generic/platform=iOS Simulator'
-  for i in "${boots[@]}"; do wait "$i"; done
-  while read -r dev; do xcrun simctl install "$dev" "$ios_app" & done <"$work/devices"
-  wait
+  [ -s "$work/devices" ] || { echo "ios: no simulator started" >&2; return 1; }
 }
 
 # Takes the iOS shots of one list of stories on one simulator. A shot is
@@ -146,16 +144,9 @@ fi
 
 if [[ " $platforms " == *" macos "* ]]; then
   build RelaApp-macOS 'platform=macOS'
-fi
-if [[ " $platforms " == *" ios "* ]]; then
-  prepare_ios >"$work/prepare.log" 2>&1 &
-  prep_pid=$!
-fi
-
-if [[ " $platforms " == *" macos "* ]]; then
   app="$derived/Build/Products/Debug/Rela.app/Contents/MacOS/Rela"
   mkdir -p "$out/macos"
-  echo "macOS $(sw_vers -productVersion), $(xcodebuild -version | head -1)" >"$out/macos/ENV"
+  echo "macOS $(sw_vers -productVersion), $(xcodebuild -version | sed -n 1p)" >"$out/macos/ENV"
   while IFS=$'\t' read -r name sbase path; do
     wanted "$name" || continue
     rm -f "$out/macos/$name.png"
@@ -175,13 +166,10 @@ if [[ " $platforms " == *" macos "* ]]; then
 fi
 
 if [[ " $platforms " == *" ios "* ]]; then
-  status=0
-  wait "$prep_pid" || status=$?
-  prep_pid=""
-  [ "$status" = 0 ] || { cat "$work/prepare.log" >&2; echo "ios: getting the simulators ready failed" >&2; exit 1; }
+  prepare_ios
   bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$ios_app/Info.plist")
   mkdir -p "$out/ios"
-  echo "${runtime##*.}, ${device_type##*.}, $(xcodebuild -version | head -1)" >"$out/ios/ENV"
+  echo "${runtime##*.}, ${device_type##*.}, $(xcodebuild -version | sed -n 1p)" >"$out/ios/ENV"
   # Deal the stories out over the simulators.
   workers=()
   i=0

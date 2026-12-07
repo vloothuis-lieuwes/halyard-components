@@ -48,8 +48,8 @@ pull request the site marks the pictures that changed against `main`.
   core Halyard UI, not this vocabulary. On iOS, `simctl` launches the app in
   fresh simulators with a fixed status bar and takes screenshots. Four
   simulators (`IOS_SIMS`) take the iOS shots at once, each a share of the
-  stories. The iOS app builds and the simulators boot while the macOS shots
-  are taken.
+  stories. They boot one by one, because booting them at once overloads
+  the runner; one that does not boot is left out with a warning.
 - **Web shots use Playwright** against `web/demo/gallery.html`, which takes
   the story's base and path from the query string and accepts only the
   gallery's own bases.
