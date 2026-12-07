@@ -36,6 +36,7 @@ struct TabBar: View {
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
+                        .reviewTarget(m.id)
                         .overlay(alignment: .bottom) {
                             if m.id == open { Rectangle().fill(Color.accentColor).frame(height: 2) }
                         }
@@ -138,12 +139,12 @@ struct ItemNodes: View {
                         VStack(alignment: .leading, spacing: 8) { children(n, m) }
                             .padding(.top, 4)
                     } label: {
-                        heading(n, m)
+                        heading(n, m).reviewTarget(m.id)
                     }
                     .onChange(of: pf.collapsed) { folds[m.id] = nil }
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
-                        heading(n, m)
+                        heading(n, m).reviewTarget(m.id)
                         children(n, m)
                     }
                     // A part without a twisty keeps no choice.

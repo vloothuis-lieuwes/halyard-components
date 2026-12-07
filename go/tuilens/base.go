@@ -159,6 +159,8 @@ type listLens struct {
 	// head draws lines pinned above the rows, such as table headings.
 	head   func(width int) []string
 	height int
+	// selFirst and selCount are the selected row's lines in the last View.
+	selFirst, selCount int
 }
 
 func (v *listLens) SetPage(p *tui.LensPage) {
@@ -174,7 +176,10 @@ func (v *listLens) View(width, height int, st tui.LensState) string {
 	if v.head != nil {
 		lines = v.head(width)
 	}
+	v.l.selCount = 0
+	head := len(lines)
 	lines = append(lines, v.l.view(width, height-len(lines), st.Marked)...)
+	v.selFirst, v.selCount = head+v.l.selFirst, v.l.selCount
 	if len(v.l.items) == 0 {
 		lines = append(lines, stDim.Render("  Nothing here yet."))
 	}
@@ -255,6 +260,12 @@ func fieldLinkChoices(env tui.LensEnv, rb *halyard.Block) []tui.Choice {
 }
 
 func (v *listLens) Selected() string { return v.l.selected() }
+
+// SelectedLines gives the lines of the selected row in the last View, for
+// a review capture (tui.LensLines).
+func (v *listLens) SelectedLines() (first, count int, ok bool) {
+	return v.selFirst, v.selCount, v.selCount > 0
+}
 
 func (v *listLens) Select(id string) bool { return v.l.selectID(id) }
 

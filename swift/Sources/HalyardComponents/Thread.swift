@@ -59,6 +59,7 @@ struct ThreadLens: View {
                                 let actions = item.markupActions(m.id)
                                 if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
                             }
+                            .reviewTarget(m.id)
                             ForEach(blocks(n)) { b in item.view(for: b) }
                         }
                     }

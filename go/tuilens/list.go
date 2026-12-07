@@ -29,6 +29,9 @@ type list struct {
 	follow bool
 	// hideSel draws no selection, while the pane is not focused.
 	hideSel bool
+	// selFirst and selCount are the lines of the cursor's row in the last
+	// view, selCount 0 when it was not drawn (tui.LensLines).
+	selFirst, selCount int
 }
 
 // set replaces the rows, keeping the selection on the same id.
@@ -164,8 +167,13 @@ func (l *list) view(width, height int, marked map[string]bool) []string {
 		l.top++
 	}
 	var out []string
+	l.selCount = 0
 	for i := l.top; i < len(l.items) && len(out) < height; i++ {
-		out = append(out, l.lines(i, width, marked)...)
+		rows := l.lines(i, width, marked)
+		if i == l.cur && l.items[i].selectable {
+			l.selFirst, l.selCount = len(out), min(len(rows), height-len(out))
+		}
+		out = append(out, rows...)
 	}
 	if len(out) > height {
 		out = out[:height]

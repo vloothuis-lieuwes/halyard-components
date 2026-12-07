@@ -31,6 +31,7 @@ struct BoardLens: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 16, alignment: .top)], spacing: 16) {
                         ForEach(lanes(item.root), id: \.markup!.id) { lane in
                             LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: false, quickAdd: quickAdd(lane))
+                                .reviewTarget(lane.markup!.id)
                         }
                         if let f = forms.addColumn { AddColumn(item: item, form: f) }
                     }
@@ -41,6 +42,7 @@ struct BoardLens: View {
                     HStack(alignment: .top, spacing: 16) {
                         ForEach(lanes(item.root), id: \.markup!.id) { lane in
                             LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: true, quickAdd: quickAdd(lane))
+                                .reviewTarget(lane.markup!.id)
                         }
                         if let f = forms.addColumn { AddColumn(item: item, form: f) }
                     }
@@ -82,6 +84,7 @@ struct BoardLens: View {
                 }
             }
             .buttonStyle(.plain)
+            .reviewTarget(m.id)
             .overlay(alignment: .trailing) {
                 let actions = item.markupActions(m.id)
                 if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id).offset(x: 32) }
@@ -91,6 +94,7 @@ struct BoardLens: View {
                     HStack(alignment: .top, spacing: 16) {
                         ForEach(lanes(g), id: \.markup!.id) { lane in
                             LaneView(item: item, lane: lane, collapsed: binding(lane), scrolls: false, quickAdd: quickAdd(lane))
+                                .reviewTarget(lane.markup!.id)
                         }
                         if first, let f = forms.addColumn { AddColumn(item: item, form: f) }
                     }
@@ -180,7 +184,7 @@ struct LaneView: View {
     private func list(_ cards: [Block], _ m: Markup, _ p: Components.LaneV1?) -> some View {
         LazyVStack(alignment: .leading, spacing: 8) {
             ForEach(cards) { card in
-                CardShell(item: item, block: card, lane: m.id)
+                CardShell(item: item, block: card, lane: m.id).reviewTarget(card.id)
             }
             if let c = p?.count, c > cards.count {
                 Text(verbatim: strings.more(c - cards.count)).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 4)

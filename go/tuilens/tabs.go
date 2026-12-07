@@ -22,6 +22,8 @@ type tabbed struct {
 	open   string // the user's choice
 	active string
 	full   *tui.LensPage
+	// above is the lines drawn above the inner lens in the last View.
+	above int
 }
 
 func withTabs(open func(tui.LensEnv) tui.LensView) func(tui.LensEnv) tui.LensView {
@@ -154,10 +156,12 @@ func subPage(p *tui.LensPage, tab *halyard.Node) (*tui.LensPage, error) {
 }
 
 func (t *tabbed) View(width, height int, st tui.LensState) string {
+	t.above = 0
 	if !t.text || t.full == nil {
 		return t.tabView(width, height, st)
 	}
 	head := pageText(t.full.Page, "header", width, height/4)
+	t.above = len(head)
 	foot := pageText(t.full.Page, "footer", width, height/6)
 	inner := max(3, height-len(head)-len(foot))
 	out := append(head, t.tabView(width, inner, st))
@@ -182,6 +186,7 @@ func (t *tabbed) tabView(width, height int, st tui.LensState) string {
 		}
 	}
 	bar := cut(strings.Join(parts, " ")+stDim.Render("  </> tabs"), width)
+	t.above++
 	return bar + "\n" + t.inner.View(width, height-1, st)
 }
 
@@ -211,6 +216,17 @@ func (t *tabbed) Key(k string) (bool, tea.Cmd) {
 }
 
 func (t *tabbed) Selected() string { return t.inner.Selected() }
+
+// SelectedLines gives the inner lens's selected lines below the page text
+// and the tab bar (tui.LensLines).
+func (t *tabbed) SelectedLines() (first, count int, ok bool) {
+	in, has := t.inner.(tui.LensLines)
+	if !has {
+		return 0, 0, false
+	}
+	first, count, ok = in.SelectedLines()
+	return t.above + first, count, ok
+}
 
 func (t *tabbed) Select(id string) bool { return t.inner.Select(id) }
 

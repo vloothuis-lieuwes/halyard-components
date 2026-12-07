@@ -136,10 +136,10 @@ struct TimelineLens: View {
                             Color.clear.frame(height: 30)
                             ForEach(rows) { row in
                                 HStack(spacing: 0) {
-                                    label(row)
+                                    label(row).reviewTarget(row.id)
                                         .frame(width: labelWidth)
                                         .background(.background)
-                                    BarTrack(item: item, row: row, origin: bounds.start, dayWidth: dayWidth)
+                                    BarTrack(item: item, row: row, origin: bounds.start, dayWidth: dayWidth).reviewTarget(row.id)
                                         .frame(width: CGFloat(bounds.days) * dayWidth, height: rowHeight, alignment: .leading)
                                 }
                             }

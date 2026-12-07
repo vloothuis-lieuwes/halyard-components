@@ -1214,3 +1214,62 @@ func TestTickEdges(t *testing.T) {
 		t.Fatalf("the cell's own value was sent: %v", h.submitted)
 	}
 }
+
+// TestSelectedLines reports where the selected item is drawn, for a
+// review capture (tui.LensLines): inside the output, and for boards,
+// tables, timelines and calendars on the lines that name it.
+func TestSelectedLines(t *testing.T) {
+	checked := 0
+	for _, fx := range fixtures(t) {
+		if fx.Check != "" && fx.Check != "ok" {
+			continue
+		}
+		if _, ok := lenses[fx.Page.Lens]; !ok {
+			continue
+		}
+		p := fx.Page
+		h := newHarness(t, &p)
+		out := strings.Split(ansi.Strip(h.view(120, 40)), "\n")
+		ll, ok := h.v.(tui.LensLines)
+		if !ok {
+			t.Fatalf("%s: lens %s has no SelectedLines", fx.Name, p.Lens)
+		}
+		first, count, drawn := ll.SelectedLines()
+		id := h.v.Selected()
+		if !drawn {
+			if id != "" && len(out) > 3 && p.Lens == vocab.TypeBoardV1 {
+				t.Errorf("%s: board selection %s not drawn", fx.Name, id)
+			}
+			continue
+		}
+		if first < 0 || count < 1 || first+count > len(out) {
+			t.Errorf("%s: lines %d+%d outside %d", fx.Name, first, count, len(out))
+			continue
+		}
+		switch p.Lens {
+		case vocab.TypeBoardV1, vocab.TypeTableV1, vocab.TypeTimelineV1, vocab.TypeCalendarV1:
+			name := ""
+			for _, b := range p.Blocks {
+				if b.ID == id {
+					name = b.Name()
+				}
+			}
+			for _, m := range p.Markup {
+				if m.ID == id {
+					name = m.Name()
+				}
+			}
+			if r := []rune(name); len(r) > 6 {
+				name = string(r[:6])
+			}
+			if !strings.Contains(strings.Join(out[first:first+count], "\n"), name) {
+				t.Errorf("%s: %q not on lines %d+%d:\n%s", fx.Name, name, first, count, strings.Join(out, "\n"))
+			}
+			checked++
+		}
+	}
+	t.Logf("%d lens fixtures checked", checked)
+	if checked < 4 {
+		t.Errorf("only %d lens fixtures checked", checked)
+	}
+}

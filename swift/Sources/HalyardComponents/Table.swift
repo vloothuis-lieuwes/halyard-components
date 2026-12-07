@@ -84,11 +84,12 @@ struct WideTable: View {
                     Text(verbatim: row.block.name).lineLimit(1)
                     Badges(badges: row.props?.badges ?? [])
                 }
+                .reviewTarget(row.id)
             }
             .width(min: 220, ideal: 360)
             TableColumnForEach(Array(columns.enumerated()), id: \.offset) { _, col in
                 TableColumn(Text(verbatim: col.label.isEmpty ? col.field : col.label)) { (row: TableRowModel) in
-                    Cell(item: item, row: row, column: col)
+                    Cell(item: item, row: row, column: col).reviewTarget(row.id)
                 }
                 .alignment(col.align == .end ? .trailing : col.align == .center ? .center : .leading)
             }
@@ -98,7 +99,7 @@ struct WideTable: View {
                     Section {
                         ForEach(g.rows) { row in rowContent(row, group: m.id) }
                     } header: {
-                        GroupHeading(item: item, markup: m, shown: g.rows.count)
+                        GroupHeading(item: item, markup: m, shown: g.rows.count).reviewTarget(m.id)
                     }
                 } else {
                     ForEach(g.rows) { row in rowContent(row, group: nil) }
@@ -188,7 +189,7 @@ struct CondensedTable: View {
                     Section {
                         rows(g, m.id)
                     } header: {
-                        GroupHeading(item: item, markup: m, shown: g.rows.count)
+                        GroupHeading(item: item, markup: m, shown: g.rows.count).reviewTarget(m.id)
                     }
                 } else {
                     rows(g, nil)
@@ -202,7 +203,7 @@ struct CondensedTable: View {
 
     private func rows(_ g: TableGroup, _ group: ID?) -> some View {
         ForEach(g.rows) { row in
-            CondensedRow(item: item, row: row, columns: columns)
+            CondensedRow(item: item, row: row, columns: columns).reviewTarget(row.id)
                 .draggable(row.block.id.string)
                 .dropDestination(for: String.self) { ids, _ in
                     guard let group, let id = (ids.first.map { ID($0) }), id != row.id else { return false }
