@@ -1,20 +1,20 @@
-Date and time field (needs cor│ Date and time field
+Date and time field           │ Date and time field
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Needs a core change.
- WORK                         │   ▌   Core 6.5 input types are text, longtext, choice, multichoice, date, number,
-  ▣ Inbox                    3│   ▌   boolean, relation and file. There is no date-time input, so a client cannot
-  ★ Next action               │   ▌   offer a time picker or convert the user's zone. Smallest addition: input:
-  # Bugs                     5│   ▌   instant whose value is a core 17 instant string; the client shows it in the
-  ▥ Board                     │   ▌   shell time zone and sends UTC or an offset.
-  ═ Gantt                     │     In the Vue app
-  ▦ Calendar                  │       Component: frontend/src/widgets/DatetimeWidget.vue
-  ◫ Dashboard                 │       Interactions: Pick; the local time is sent as UTC.
-                              │       A date-time input with 'Times shown in Europe/Amsterdam' under it.
+ (AD) Ann de Vries · (BK) Bas…│   Meeting
+                              │   ▌ Starts: 2026-12-08T14:00  enter to edit
+ WORK                         │   ▌   Times shown in Europe/Amsterdam.
+  ▣ Inbox                    3│     Ends: —
+  ★ Next action               │       Times shown in Europe/Amsterdam.
+  # Bugs                     5│     [ Save ]
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
  OPEN WORK                    │
-  ▢ TKT-12 Fix login          │   Sample data
-  ▢ DOC-3 Release notes       │     Meeting
-                              │       Starts: 2026-12-08 13:00
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
  MORE                         │
   ⌕ Search                    │
   ⚙ Settings                  │

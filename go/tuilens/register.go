@@ -43,6 +43,13 @@ func Register(r *tui.Renderers) {
 	tui.Region(r, vocab.TypeFlyoutV1, tui.Leading, halyard.RegionReset)
 	tui.Region(r, vocab.TypeInspectorV1, tui.Trailing, halyard.RegionPush)
 
+	// App input types (vocabulary 18).
+	tui.Input(r, vocab.InputColor, tui.InputControl{Placeholder: "#rrggbb", Swatch: func(v string) (string, bool) {
+		c, err := vocab.ParseColor(v)
+		return c, err == nil
+	}})
+	tui.Input(r, vocab.InputDatetime, tui.InputControl{Placeholder: "YYYY-MM-DDTHH:MM"})
+
 	for name, open := range lenses {
 		tui.Lens(r, name, check(name), open)
 	}
