@@ -1,7 +1,7 @@
 Select                        │ Select
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Details
-                              │   ▌ Priority: High  enter to edit
+                              │   ▌ Priority: High
  WORK                         │     [ Save ]
   ▣ Inbox                    3│
   ★ Next action               │
@@ -33,4 +33,4 @@ Select                        │ Select
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

@@ -1,6 +1,6 @@
 Empty state                   │ Empty state
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ No tickets match the filter 'assignee: me'.
+ (AD) Ann de Vries · (BK) Bas…│ ▌ No tickets match the filter 'assignee: me'. ›
                               │
  WORK                         │
   ▣ Inbox                    3│

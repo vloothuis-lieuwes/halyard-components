@@ -1,6 +1,6 @@
 Next action suggestion        │ Next action
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ TKT-14 waits for your review since yesterday.
+ (AD) Ann de Vries · (BK) Bas…│ ▌ TKT-14 waits for your review since yesterday. ›
                               │
  WORK                         │
   ▣ Inbox                    3│

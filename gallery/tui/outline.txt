@@ -1,13 +1,13 @@
 outline: no lens, baseline typ│ Inbox                                                                         n New note
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ Welcome
-                              │ ▌   Start here.
+ (AD) Ann de Vries · (BK) Bas…│   Welcome
+                              │     Start here.
  WORK                         │
 ▎ ▣ Inbox                    3│   To do
   ★ Next action               │
   # Bugs                     5│     Urgent
-  ▥ Board                     │       ▲ Fix login [bug]
-  ═ Gantt                     │         Priority: high
+  ▥ Board                     │     ▌ ▲ Fix login [bug] ›
+  ═ Gantt                     │     ▌   Priority: high
   ▦ Calendar                  │     Write docs
   ◫ Dashboard                 │       Status: ready
                               │       Guide for new users

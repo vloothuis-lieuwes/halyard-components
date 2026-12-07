@@ -1,7 +1,7 @@
 @-mention menu                │ @-mention menu
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Details
-                              │   ▌ Description: Blocked by   enter to edit
+                              │   ▌ Description: Blocked by
  WORK                         │   ▌   Type @ to mention an item.
   ▣ Inbox                    3│     [ Save ]
   ★ Next action               │
@@ -33,4 +33,4 @@
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

@@ -1,7 +1,7 @@
 Date and time field           │ Date and time field
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Meeting
-                              │   ▌ Starts: 2026-12-08T14:00  enter to edit
+                              │   ▌ Starts: 2026-12-08T14:00
  WORK                         │   ▌   Times shown in Europe/Amsterdam.
   ▣ Inbox                    3│     Ends: —
   ★ Next action               │       Times shown in Europe/Amsterdam.
@@ -33,4 +33,4 @@ Date and time field           │ Date and time field
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

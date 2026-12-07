@@ -2,18 +2,18 @@ Grouped table                 │ Grouped table
  ◂ Engineering ▸              │ / Filter  (none)
  (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
                               │   Filter
- WORK                         │   ▌ Search: —  enter to edit
+ WORK                         │   ▌ Search: —
   ▣ Inbox                    3│     Sort: Due, earliest
   ★ Next action               │     [ Filter ]
   # Bugs                     5│
-  ▥ Board                     │   Open (5)
-  ═ Gantt                     │     ● TKT-12 Fix login
+  ▥ Board                     │   Open (5) · Show more ›
+  ═ Gantt                     │     ● TKT-12 Fix login ›
   ▦ Calendar                  │       Status:  In progress  · Assignee: Bas Kok · Due: Dec 10, 2026
-  ◫ Dashboard                 │     ● TKT-14 Rate limiter
+  ◫ Dashboard                 │     ● TKT-14 Rate limiter ›
                               │       Status:  Ready  · Assignee: Ann de Vries · Due: Dec 14, 2026
  OPEN WORK                    │
   ▢ TKT-12 Fix login          │   Done (1)
-  ▢ DOC-3 Release notes       │     ● TKT-9 Session store
+  ▢ DOC-3 Release notes       │     ● TKT-9 Session store ›
                               │       Status:  Done  · Assignee: Ann de Vries · Due: Dec 1, 2026
  MORE                         │
   ⌕ Search                    │
@@ -33,4 +33,4 @@ Grouped table                 │ Grouped table
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit

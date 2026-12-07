@@ -1,7 +1,7 @@
 thread with a row among the me│ Comments
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ Ann de Vries
-                              │ ▌   Reproduced.
+ (AD) Ann de Vries · (BK) Bas…│   Ann de Vries
+                              │     Reproduced.
  WORK                         │   ● TKT-9 Session refresh
   ▣ Inbox                    3│     Status: done
   ★ Next action               │
@@ -33,4 +33,4 @@ thread with a row among the me│ Comments
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  a actions · e edit · p page · esc back · tab pane · ? help · q quit

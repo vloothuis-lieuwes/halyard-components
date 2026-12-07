@@ -1,7 +1,7 @@
 Date field                    │ Date field
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Details
-                              │   ▌ Due date: 2026-12-10  enter to edit
+                              │   ▌ Due date: 2026-12-10
  WORK                         │     [ Save ]
   ▣ Inbox                    3│
   ★ Next action               │
@@ -33,4 +33,4 @@ Date field                    │ Date field
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

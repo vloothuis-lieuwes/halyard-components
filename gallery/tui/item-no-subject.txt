@@ -1,6 +1,6 @@
 item page without a subject   │ T-1
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● Fix login
+ (AD) Ann de Vries · (BK) Bas…│   ● Fix login
                               │
  WORK                         │
   ▣ Inbox                    3│
@@ -33,4 +33,4 @@ item page without a subject   │ T-1
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  a actions · e edit · p page · esc back · tab pane · ? help · q quit

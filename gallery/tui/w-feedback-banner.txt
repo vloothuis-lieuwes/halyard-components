@@ -1,6 +1,6 @@
 Banners and callouts          │ Banners
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ You see the data as it was on Dec 1, 2026.
+ (AD) Ann de Vries · (BK) Bas…│ ▌ You see the data as it was on Dec 1, 2026. ›
                               │   This workspace is read only during the migration.
  WORK                         │   Drag a card to change its status.
   ▣ Inbox                    3│

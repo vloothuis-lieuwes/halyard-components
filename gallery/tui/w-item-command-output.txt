@@ -1,10 +1,10 @@
 Command output                │ Command output
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│   Export
-                              │   ▌ ✓ Export to CSV
- WORK                         │   ▌   reading 120 tickets
-  ▣ Inbox                    3│   ▌   writing tickets.csv
-  ★ Next action               │   ▌   done in 1.2 s
+                              │     ✓ Export to CSV
+ WORK                         │       reading 120 tickets
+  ▣ Inbox                    3│       writing tickets.csv
+  ★ Next action               │       done in 1.2 s
   # Bugs                     5│     tickets.csv
   ▥ Board                     │       Size: 48 kB
   ═ Gantt                     │
@@ -33,4 +33,4 @@ Command output                │ Command output
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  a actions · e edit · p page · esc back · tab pane · ? help · q quit

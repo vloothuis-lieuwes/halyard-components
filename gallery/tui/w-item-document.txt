@@ -2,7 +2,7 @@ Document view                 │ Document view
  ◂ Engineering ▸              │ / Show  (none)
  (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
                               │   Document
- WORK                         │   ▌ Document: Specification  enter to edit
+ WORK                         │   ▌ Document: Specification
   ▣ Inbox                    3│     [ Show ]
   ★ Next action               │
   # Bugs                     5│   Specification
@@ -33,4 +33,4 @@ Document view                 │ Document view
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit
+● static  enter edit · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit
