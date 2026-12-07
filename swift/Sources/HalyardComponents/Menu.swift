@@ -30,15 +30,72 @@ func hasHeading(label: String, actions: Int) -> Bool {
     !label.isEmpty || actions > 0
 }
 
+/// The entries of a menu a phone keeps in reach (section 11.1): those with
+/// weight `main`, level 0 and no `href`, whose first navigation action has no
+/// `region` and no `intent` `task`, at most 3 in menu order. nav gives an
+/// entry's first navigation action and its path.
+func menuMains(_ root: TreeNode, nav: (Block) -> (action: Action, path: String)?)
+    -> [(block: Block, props: Components.MenuitemV1, path: String)]
+{
+    var out: [(block: Block, props: Components.MenuitemV1, path: String)] = []
+    for b in allBlocks(root) where b.type == "halyard-components.menuitem@1" && out.count < PhoneTabs.maxMain {
+        guard let p = Components.MenuitemV1.decode(b.props), p.weight == .main, p.level == 0, p.href.isEmpty,
+            let n = nav(b), n.action.region == nil, n.action.intent != "task", validPath(n.path),
+            !out.contains(where: { $0.path == n.path })
+        else { continue }
+        out.append((b, p, n.path))
+    }
+    return out
+}
+
+/// The page actions of a menu a phone offers as quick actions (section
+/// 11.1): `open` actions with weight `main` whose `to` is a path, at most 3.
+func menuQuickActions(_ actions: [Action], path: (Action) -> String?) -> [PhoneAction] {
+    actions.filter { $0.kind == "open" && $0.weight == "main" }.compactMap { a in
+        path(a).flatMap { validPath($0) ? PhoneAction(id: a.id.string, label: a.label, path: $0, intent: a.intent) : nil }
+    }.prefix(PhoneTabs.maxActions).map { $0 }
+}
+
+/// What a menu gives a phone's tab bar (section 17.1): its main entries,
+/// its switcher and its quick actions.
+@MainActor
+func menuPhoneTabs(_ item: LensItem<Components.MenuV1>) -> PhoneTabs {
+    let mains = menuMains(item.root) { b in
+        item.primaryAction(b.id).flatMap { a in item.path(of: a, subject: b.id).map { (a, $0) } }
+    }
+    let tabs = mains.map { m in
+        PhoneTab(id: m.block.id.string, label: m.block.name, symbol: symbol(m.props.icon) ?? "circle",
+            badge: m.props.badge < 0 ? nil : (m.props.badgeLabel.isEmpty ? "\(m.props.badge)" : m.props.badgeLabel),
+            path: m.path)
+    }
+    var switcher: PhoneSwitcher?
+    if let b = blocks(item.root).first(where: { $0.type == "halyard-components.switch@1" }),
+        let p = Components.SwitchV1.decode(b.props)
+    {
+        let options = p.options.prefix(50).enumerated().filter { validPath($0.element.path) }.map { i, o in
+            PhoneOption(label: o.label, path: o.path, selected: i == p.selected)
+        }
+        switcher = PhoneSwitcher(options: options)
+    }
+    let subject = item.page.subject ?? ""
+    let actions = menuQuickActions(item.pageActions) { item.path(of: $0, subject: subject) }
+    return PhoneTabs(main: tabs, switcher: switcher, actions: actions)
+}
+
 /// menu@1: the sidebar. The switcher and presence on top, then headed lists
 /// of entries with icons and badges. Selecting an entry runs its first
 /// navigation action, which from the sidebar region replaces the stack.
 struct MenuLens: View {
     let item: LensItem<Components.MenuV1>
     @Environment(\.halyardCurrentPath) private var path
+    /// The page shows in a phone's Menu tab: the switcher is in the title
+    /// menu and headed sections fold.
+    @Environment(\.halyardTabbed) private var tabbed
+    /// The headed sections the user opened in a phone's Menu tab, by id.
+    @SceneStorage("halyard-components.menu.open") private var opened = ""
 
     var body: some View {
-        let top = blocks(item.root)
+        let top = blocks(item.root).filter { !tabbed || $0.type != "halyard-components.switch@1" }
         let sections = item.root.children.filter { $0.markup != nil }
         let entries: [(id: ID, prefix: String)] = allBlocks(item.root).compactMap { b in
             guard b.type == "halyard-components.menuitem@1" else { return nil }
@@ -47,7 +104,7 @@ struct MenuLens: View {
         }
         let current = currentEntry(entries, path: path)
         List {
-            if !top.isEmpty || !item.pageActions.isEmpty {
+            if !top.isEmpty || (!tabbed && !item.pageActions.isEmpty) {
                 Section {
                     ForEach(top) { b in
                         HStack {
@@ -69,14 +126,15 @@ struct MenuLens: View {
                     // no empty header row above it.
                     Section { rows }
                 } else {
-                    Section {
-                        rows
-                    } header: {
-                        HStack {
-                            Text(verbatim: label)
-                            Spacer()
-                            if !actions.isEmpty { ActionMenu(actions: actions, subject: s.markup!.id) }
-                        }
+                    let header = HStack {
+                        Text(verbatim: label)
+                        Spacer()
+                        if !actions.isEmpty { ActionMenu(actions: actions, subject: s.markup!.id) }
+                    }
+                    if tabbed {
+                        Section(isExpanded: open(s.markup!.id)) { rows } header: { header }
+                    } else {
+                        Section { rows } header: { header }
                     }
                 }
             }
@@ -84,11 +142,48 @@ struct MenuLens: View {
         #if os(macOS)
         .listStyle(.sidebar)
         #else
-        .listStyle(.insetGrouped)
+        .modifier(MenuListStyle(folding: tabbed))
         #endif
         .navigationTitle(Text(verbatim: item.page.title))
+        .toolbar {
+            // The switcher row that holds them is in the title menu.
+            if tabbed, top.isEmpty, !item.pageActions.isEmpty {
+                ToolbarItem(placement: .primaryAction) { ActionMenu(actions: item.pageActions) }
+            }
+        }
+        .phoneTabs(menuPhoneTabs(item))
+    }
+
+    /// Whether the headed section id is open in a phone's Menu tab; closed at first.
+    private func open(_ id: ID) -> Binding<Bool> {
+        Binding(
+            get: { openSections(opened).contains(id.string) },
+            set: { opened = toggledSections(opened, id.string, $0) })
     }
 }
+
+/// The ids in a stored list of open sections.
+func openSections(_ raw: String) -> Set<String> {
+    Set(raw.split(separator: "\n").map(String.init))
+}
+
+/// The stored list of open sections with id opened or closed.
+func toggledSections(_ raw: String, _ id: String, _ on: Bool) -> String {
+    var set = openSections(raw)
+    if on { set.insert(id) } else { set.remove(id) }
+    return set.sorted().joined(separator: "\n")
+}
+
+#if !os(macOS)
+/// A sidebar list folds its headed sections; an inset list does not.
+private struct MenuListStyle: ViewModifier {
+    let folding: Bool
+
+    func body(content: Content) -> some View {
+        if folding { content.listStyle(.sidebar) } else { content.listStyle(.insetGrouped) }
+    }
+}
+#endif
 
 /// One sidebar entry: icon, label and badge; the current one is marked.
 struct MenuRow: View {

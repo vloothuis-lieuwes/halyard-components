@@ -640,6 +640,23 @@ uses the `to` of the entry's first navigation action, without its query,
 as the prefix. When several entries match, the longest prefix wins, and
 then the first entry. The client updates the mark on every navigation.
 
+`weight: "main"` on a `menuitem@1` says the user needs this destination in
+reach at all times, such as a tab on a phone (17.1). It is the server's
+choice. A client that always shows the whole menu MAY ignore it. A client
+honours at most 3 main entries, in menu order, and ignores the rest. It
+does not honour an entry that:
+
+- sits in a nested list, not in a top-level section of the menu;
+- has an `href` (an external link, 15);
+- has no navigation action, or whose navigation action opens a `region`
+  or has `intent: task`;
+- has a path that breaks the core 10.1 path rules, or the same path as an
+  earlier main entry.
+
+An `open` action of the menu page with weight `main`, such as "New task",
+is a quick action. A phone shows at most 3, with valid paths, on the Home
+tab (17.1).
+
 `switch@1` is a choice between places, such as spaces. The client draws
 it as a picker showing the selected option's label, or the block's label
 when `selected` is -1 or out of range. Choosing another option opens the
@@ -1057,7 +1074,7 @@ registers.
 
 | Type | Placement | Rule | Phone |
 |---|---|---|---|
-| `sidebar@1` | leading | reset | The root list |
+| `sidebar@1` | leading | reset | The tab bar and the Menu tab (17.1) |
 | `flyout@1` | leading | reset | A sheet |
 | `inspector@1` | trailing | push | A sheet behind a button named by `label` |
 
@@ -1073,6 +1090,27 @@ The web, TUI and SwiftUI runtimes in core support only placement and
 rule. They draw each region as its top page with a close control. The
 flyout's two panels, and the inspector's sheet and back control, need
 runtime support in core.
+
+### 17.1 Sidebar on a phone
+
+A phone draws a `sidebar@1` region as the tab bar of core 10. Its page,
+usually a `menu@1`, gives the tabs:
+
+- Home: the shell `home`. The page's `switch@1` is the title menu of the
+  Home tab's first screen, so it never scrolls away. Choosing an option
+  resets every tab's stack (core 10).
+- Main: one tab per honoured main entry (11.1), with the entry's label,
+  icon and badge. Its stack starts at the entry's path.
+- Menu: the whole page. The `switch@1` is its title menu too, not a row.
+  A section with a heading folds; the client remembers which are open. A
+  section without a heading stays open. The `current` mark (11.1) follows
+  the Menu tab's own top screen. Choosing an entry pushes its page in the
+  Menu tab, so back returns to the menu.
+- Search: when the shell has `search` (core 10.5).
+
+The page's quick actions (11.1) show as a "+" menu on the Home tab. The
+other actions of the page show in the Menu tab's toolbar. Without main
+entries, the tabs are Home, Menu and Search.
 
 ## 18. Input types
 

@@ -1102,6 +1102,15 @@ const manifestJSON = `{
 						"done"
 					],
 					"doc": "A colour or symbol hint."
+				},
+				"weight": {
+					"type": "enum",
+					"default": "other",
+					"values": [
+						"other",
+						"main"
+					],
+					"doc": "main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none."
 				}
 			},
 			"fallback": [
@@ -3107,6 +3116,8 @@ type MenuitemV1 struct {
 	Level int64 `json:"level"`
 	// A colour or symbol hint.
 	Tone string `json:"tone"`
+	// main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none.
+	Weight string `json:"weight"`
 }
 
 // Enum values of MenuitemV1.
@@ -3116,6 +3127,8 @@ const (
 	MenuitemV1ToneActive    = "active"
 	MenuitemV1ToneWaiting   = "waiting"
 	MenuitemV1ToneDone      = "done"
+	MenuitemV1WeightOther   = "other"
+	MenuitemV1WeightMain    = "main"
 )
 
 // DecodeMenuitemV1 decodes the props of block menuitem@1. ok is false when a
@@ -3135,6 +3148,7 @@ func menuitemV1FromValue(v any) MenuitemV1 {
 		Icon:       manifest.String(m["icon"]),
 		Level:      manifest.Int(m["level"]),
 		Tone:       manifest.String(m["tone"]),
+		Weight:     manifest.String(m["weight"]),
 	}
 }
 
@@ -3148,6 +3162,7 @@ func (v MenuitemV1) Encode() map[string]any {
 		"icon":       v.Icon,
 		"level":      v.Level,
 		"tone":       manifest.EnumOr(v.Tone, "neutral"),
+		"weight":     manifest.EnumOr(v.Weight, "other"),
 	}
 	return m
 }
