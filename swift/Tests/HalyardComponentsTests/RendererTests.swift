@@ -343,3 +343,22 @@ private func bar(_ props: [String: Any]) throws -> Components.BarV1 {
     }
     #expect(thumbPath("/" + String(repeating: "a", count: maxThumb - 1)) != nil)
 }
+
+@Test func downloadsOfCardsInMarkupShowOnTheCard() throws {
+    let json = """
+    {"halyard": "2.1", "path": "/x", "position": "p", "title": "T", "lens": "halyard-components.item@1",
+     "blocks": [
+       {"id": "e", "type": "halyard-components.header@1", "label": "Entity"},
+       {"id": "export:pdf", "type": "halyard.entry@1", "label": "Export as pdf"},
+       {"id": "loose", "type": "halyard.entry@1", "label": "Loose file"}
+     ],
+     "markup": [{"id": "tab:export", "kind": "halyard.section@1", "label": "Export", "start": "export:pdf", "end": "export:pdf"}],
+     "links": [
+       {"id": "dl:pdf", "kind": "halyard-components.download@1", "from": "e", "to": "export:pdf", "props": {"path": "/download/pdf"}},
+       {"id": "dl:loose", "kind": "halyard-components.download@1", "from": "e", "to": "loose", "props": {"path": "/download/loose"}},
+       {"id": "dep", "kind": "halyard-ui.depends@1", "from": "e", "to": "export:pdf"}
+     ]}
+    """
+    let page = try JSONDecoder().decode(Page.self, from: Data(json.utf8))
+    #expect(cardDownloads(try tree(page), links: page.links ?? []) == ["dl:pdf"])
+}
