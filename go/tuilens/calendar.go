@@ -18,11 +18,13 @@ import (
 // the outline (core 6.5). Arrows move through the events.
 type calendar struct {
 	base
-	view   string
-	anchor time.Time
-	events []event
-	byDay  map[time.Time][]int
-	sel    int
+	// selLine is the selected event's line in the last View, or -1.
+	selLine int
+	view    string
+	anchor  time.Time
+	events  []event
+	byDay   map[time.Time][]int
+	sel     int
 }
 
 type event struct {
@@ -182,7 +184,14 @@ func (c *calendar) title() string {
 	return c.anchor.Format("January 2006")
 }
 
+// SelectedLines gives the selected event's line in the last View
+// (tui.LensLines).
+func (c *calendar) SelectedLines() (first, count int, ok bool) {
+	return c.selLine, 1, c.selLine >= 0
+}
+
 func (c *calendar) View(width, height int, st tui.LensState) string {
+	c.selLine = -1
 	out := []string{stBold.Render(c.title()) + stDim.Render(fmt.Sprintf("  %d events · arrows move", len(c.events)))}
 	switch c.view {
 	case vocab.CalendarV1ViewDay:
@@ -193,6 +202,9 @@ func (c *calendar) View(width, height int, st tui.LensState) string {
 		from, to := c.period()
 		weeks := int(to.Sub(from).Hours()/24+1) / 7
 		out = append(out, c.grid(width, height-1, max(1, weeks), st)...)
+	}
+	if c.selLine >= height {
+		c.selLine = -1
 	}
 	return joinLines(out, height)
 }
@@ -243,6 +255,11 @@ func (c *calendar) grid(width, height, weeks int, st tui.LensState) []string {
 					lines = append(lines, stDim.Render(fmt.Sprintf("+%d more", len(evs)-j)))
 					break
 				}
+				if i == c.sel && c.selLine < 0 {
+					// 1 for the title line above the grid; a multi-day
+					// event counts where it is first drawn.
+					c.selLine = 1 + len(out) + len(lines)
+				}
 				lines = append(lines, c.eventText(i, cw, st))
 			}
 			cols[d] = lines
@@ -275,6 +292,9 @@ func (c *calendar) dayList(width, height int, st tui.LensState) []string {
 	}
 	top := window(0, max(0, indexOf(evs, c.sel)), len(evs), height)
 	for _, i := range evs[top:] {
+		if i == c.sel {
+			c.selLine = 1 + len(out)
+		}
 		out = append(out, "  "+c.eventText(i, width-2, st))
 	}
 	return out

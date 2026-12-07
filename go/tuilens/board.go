@@ -25,6 +25,10 @@ type board struct {
 	// forms are the lane forms the board draws (vocabulary 5.1); the app
 	// draws the page as a list unless the board claims every page form.
 	forms vocab.LaneForms
+	// lineBase is the line of the output where the lanes being drawn
+	// start; selFirst and selCount are the focused item's lines in the
+	// last View (tui.LensLines).
+	lineBase, selFirst, selCount int
 }
 
 type brow struct {
@@ -117,6 +121,12 @@ func (b *board) first() string {
 }
 
 func (b *board) Selected() string { return b.focus }
+
+// SelectedLines gives the focused card's or lane's lines in the last View
+// (tui.LensLines).
+func (b *board) SelectedLines() (first, count int, ok bool) {
+	return b.selFirst, b.selCount, b.selCount > 0
+}
 
 func (b *board) Select(id string) bool {
 	if _, ok := b.where[id]; ok {
@@ -234,11 +244,13 @@ func (b *board) Key(k string) (bool, tea.Cmd) {
 }
 
 func (b *board) View(width, height int, st tui.LensState) string {
+	b.selCount = 0
 	if len(b.rows) == 0 {
 		return stDim.Render("  No lanes.")
 	}
 	fr, fc, _ := b.pos()
 	var out []string
+	b.selCount, b.lineBase = 0, 0
 	foot := b.addColumnLine(width)
 	if foot != "" {
 		height--
@@ -256,7 +268,11 @@ func (b *board) View(width, height int, st tui.LensState) string {
 		if gp.Count >= 0 {
 			head += fmt.Sprintf(" (%d)", gp.Count)
 		}
+		if b.focus == row.group.ID {
+			b.selFirst, b.selCount = len(out), 1
+		}
 		out = append(out, highlight(stBold.Render(head), b.focus == row.group.ID, width))
+		b.lineBase = len(out)
 		c := 0
 		if r == fr {
 			c = fc
@@ -265,6 +281,10 @@ func (b *board) View(width, height int, st tui.LensState) string {
 	}
 	if fr > 0 {
 		out = append([]string{stDim.Render(fmt.Sprintf("  ↑ %d swimlanes", fr))}, out...)
+		b.selFirst++
+	}
+	if b.selFirst >= min(len(out), height) {
+		b.selCount = 0
 	}
 	return b.withFoot(joinLines(out, height), foot)
 }
@@ -326,7 +346,9 @@ func (b *board) wallLines(row brow, width, height, fc int, st tui.LensState) []s
 	if start > 0 {
 		out = append(out, stDim.Render(fmt.Sprintf("  ↑ %d lanes", start)))
 	}
+	base := b.lineBase
 	for s := start; s < len(row.lanes) && len(out) < height; s += per {
+		b.lineBase = base + len(out)
 		var cols [][]string
 		for c := s; c < s+per && c < len(row.lanes); c++ {
 			cols = append(cols, b.laneLines(row.lanes[c], cw, panelH, st))
@@ -375,6 +397,9 @@ func (b *board) laneLines(ln blane, w, h int, st tui.LensState) []string {
 	if ln.props.Collapsed {
 		head = stDim.Render("▸ ") + head
 	}
+	if b.focus == ln.m.ID {
+		b.selFirst, b.selCount = b.lineBase, 1
+	}
 	out := []string{highlight(head, b.focus == ln.m.ID, w)}
 	if ln.props.Summary != "" {
 		out = append(out, stDim.Render(cut(one(ln.props.Summary), w)))
@@ -401,6 +426,9 @@ func (b *board) laneLines(ln blane, w, h int, st tui.LensState) []string {
 		out = append(out, stDim.Render(fmt.Sprintf("  ↑ %d", off)))
 	}
 	for i := off; i < len(ln.cards) && i < off+slots; i++ {
+		if ln.cards[i].ID == b.focus {
+			b.selFirst, b.selCount = b.lineBase+len(out), 3
+		}
 		out = append(out, b.card(ln.cards[i], w, st)...)
 	}
 	if rest := len(ln.cards) - off - slots; rest > 0 {

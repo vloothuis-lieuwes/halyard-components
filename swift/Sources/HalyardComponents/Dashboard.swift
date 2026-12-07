@@ -40,7 +40,7 @@ struct DashboardLens: View {
                         let unit = (geo.size.width - CGFloat(columns - 1) * 16) / CGFloat(columns)
                         HStack(alignment: .top, spacing: 16) {
                             ForEach(row, id: \.index) { cell in
-                                TileView(item: item, node: tiles[cell.index])
+                                TileView(item: item, node: tiles[cell.index]).reviewTarget(tiles[cell.index].markup!.id)
                                     .frame(width: unit * CGFloat(cell.span) + CGFloat(cell.span - 1) * 16)
                             }
                         }
@@ -153,8 +153,8 @@ struct TileTable: View {
             Divider()
             ForEach(rows) { b in
                 GridRow {
-                    title(b)
-                    ForEach(columns, id: \.field) { c in cell(b, c) }
+                    title(b).reviewTarget(b.id)
+                    ForEach(columns, id: \.field) { c in cell(b, c).reviewTarget(b.id) }
                 }
                 .font(.callout)
             }

@@ -70,6 +70,8 @@ jobs:
       - run: swift --version
       - run: swift build -Xswiftc -warnings-as-errors
       - run: swift test
+      # Again with review capture on, so the window test of the review tags runs.
+      - run: HALYARD_REVIEW_DIR="$RUNNER_TEMP/review" swift test --filter review
       - name: Install XcodeGen 2.46.0 (pinned by hash)
         run: |
           curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip

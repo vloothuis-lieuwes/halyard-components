@@ -55,7 +55,7 @@ struct MenuLens: View {
             ForEach(sections, id: \.markup!.id) { s in
                 Section {
                     ForEach(allBlocks(s)) { b in
-                        MenuRow(item: item, block: b, current: b.id == current)
+                        MenuRow(item: item, block: b, current: b.id == current).reviewTarget(b.id)
                     }
                 } header: {
                     HStack {

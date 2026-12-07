@@ -147,7 +147,7 @@ struct DayCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             number
-            ForEach(Array(events.prefix(4))) { e in EventChip(item: item, event: e, compact: true) }
+            ForEach(Array(events.prefix(4))) { e in EventChip(item: item, event: e, compact: true).reviewTarget(e.id) }
             if events.count > 4 { Text(verbatim: "+\(events.count - 4)").font(.caption2).foregroundStyle(.secondary) }
             Spacer(minLength: 0)
         }
@@ -252,7 +252,7 @@ struct DayColumns: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(d, format: inZone(.dateTime.weekday(.abbreviated).day(), cal)).font(.caption.weight(.semibold))
                             .foregroundStyle(ComponentsClock.isToday(d, calendar: cal) ? Color.red : .primary)
-                        ForEach(events.filter { $0.range.allDay && touches($0, d, calendar: cal) }) { e in EventChip(item: item, event: e) }
+                        ForEach(events.filter { $0.range.allDay && touches($0, d, calendar: cal) }) { e in EventChip(item: item, event: e).reviewTarget(e.id) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .dropDestination(for: String.self) { ids, _ in
@@ -279,7 +279,7 @@ struct DayColumns: View {
                             }
                             ForEach(events.filter { !$0.range.allDay && touches($0, d, calendar: cal) }) { e in
                                 let p = timedPlace(e.range, on: d, calendar: cal)
-                                EventChip(item: item, event: e).frame(height: max(18, CGFloat(p.minutes / 60) * hour), alignment: .top)
+                                EventChip(item: item, event: e).reviewTarget(e.id).frame(height: max(18, CGFloat(p.minutes / 60) * hour), alignment: .top)
                                     .offset(y: CGFloat(p.top / 60) * hour)
                             }
                         }
