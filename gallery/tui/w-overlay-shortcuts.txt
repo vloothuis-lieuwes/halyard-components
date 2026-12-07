@@ -1,8 +1,8 @@
 Keyboard shortcuts            │ Keyboard shortcuts                                                                 n New
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title             Status       Assignee  Due
+ (AD) Ann de Vries · (BK) Bas…│     Title             Status         Assignee  Due
                               │ ────────────────────────────────────────────────────────────────────────────────────────
- WORK                         │   ● TKT-12 Fix login   In progr…   Bas Kok   Dec 10, 2026
+ WORK                         │   ● TKT-12 Fix login   In progress   Bas Kok   Dec 10, 2026
   ▣ Inbox                    3│
   ★ Next action               │
   # Bugs                     5│

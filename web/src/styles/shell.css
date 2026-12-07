@@ -147,3 +147,11 @@ halyard-app .hy-progress { animation: hy-progress 1.4s ease-in-out infinite; bac
 @media (prefers-reduced-motion: reduce) {
   halyard-app .hy-progress { animation: none; }
 }
+
+/* ---- Marks and quotes (core 3.1, 6.4; vocabulary 12.2) ---- */
+/* A mark only adds a background and an underline; the text stays as it is. */
+halyard-app .hy-mark { background: var(--rl-color-bg-selected); color: inherit; border-bottom: 2px solid var(--rl-color-accent); border-radius: 2px; cursor: pointer; }
+halyard-app .hy-mark:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--rl-color-focus); }
+halyard-app .hy-mark-heading { padding: 6px 8px 2px; font-weight: var(--rl-font-weight-semibold); }
+/* The floating quote button sits over the text selection. */
+halyard-app .hy-quote-button { position: fixed; z-index: 30; padding: 4px 10px; border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); color: var(--rl-color-text); font: inherit; box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); cursor: pointer; }

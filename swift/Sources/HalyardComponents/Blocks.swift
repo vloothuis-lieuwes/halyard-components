@@ -146,13 +146,22 @@ extension View {
 }
 #endif
 
-/// A piece of text, in Markdown when the server sends it.
+/// A piece of text, in Markdown when the server sends it, with its marks
+/// (core 3.1, vocabulary 12.2).
 struct TextBlockView: View {
     let item: BlockItem<Components.TextV1>
 
     var body: some View {
-        RichText(text: item.props.text, markdown: item.props.markdown)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        Group {
+            if !markdownMarks(item).isEmpty {
+                MarkedMarkdownView(item: item, marks: markdownMarks(item))
+            } else if item.props.markdown.isEmpty, !item.marks.isEmpty {
+                MarkedText(text: item.props.text, marks: item.marks)
+            } else {
+                RichText(text: item.props.text, markdown: item.props.markdown)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

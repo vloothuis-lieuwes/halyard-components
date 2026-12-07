@@ -1,11 +1,11 @@
 Pile panel                    │ Pile panel
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title                Status       Assignee      Due
+ (AD) Ann de Vries · (BK) Bas…│     Title                Status         Assignee      Due
                               │ ────────────────────────────────────────────────────────────────────────────────────────
  WORK                         │ ▌ Tickets (1)
-  ▣ Inbox                    3│   ● TKT-12 Fix login      In progr…   Bas Kok       Dec 10, 2026
+  ▣ Inbox                    3│   ● TKT-12 Fix login      In progress   Bas Kok       Dec 10, 2026
   ★ Next action               │   Documents (1)
-  # Bugs                     5│   ● DOC-3 Release notes   Draft       Ann de Vries
+  # Bugs                     5│   ● DOC-3 Release notes   Draft         Ann de Vries
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

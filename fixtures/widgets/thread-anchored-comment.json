@@ -1,23 +1,154 @@
 {
   "name": "Comments on a text selection or a picture",
   "group": "thread",
-  "status": "needs-core",
-  "covers": "None.",
+  "status": "built",
+  "covers": "Core: block marks, the quote gesture and mark actions (3.1, 6.4). Components: marks drawn on text@1 Markdown (vocabulary 12.2).",
   "check": "ok",
-  "outline": "# Gap\n  - Needs a core change.\n    > A client can send only values from inputs, drags and drops (core 6.4, 6.5); it has no way to send a text range or a point on a block. Smallest addition: a select gesture on blocks with text, whose submit carries values.quote, values.start and values.end (code point offsets in text), and anchor markup kinds the server can send back to draw highlights.\n  - In the Vue app\n    Component: frontend/src/components/entity/TextSelectionComment.vue, TextCommentPopover.vue, BlockCommentOverlay.vue\n    Interactions: Select text and comment; click a highlight or badge.\n    > A floating 'Comment' button over selected text, highlights that open their thread, badges over images and diagrams.\n# Sample data\n  - ! halyard-components.text@1: Description\n",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: Description\n# Comments\n  - ! halyard-components.message@1: Ann de Vries\n  - ! halyard-components.message@1: Bas Kok\n  - ! halyard-components.message@1: Cor Smit\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/thread-anchored-comment",
     "title": "Comments on a text selection or a picture",
     "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Needs a core change.", "props": {"text": "A client can send only values from inputs, drags and drops (core 6.4, 6.5); it has no way to send a text range or a point on a block. Smallest addition: a select gesture on blocks with text, whose submit carries values.quote, values.start and values.end (code point offsets in text), and anchor markup kinds the server can send back to draw highlights."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "A floating 'Comment' button over selected text, highlights that open their thread, badges over images and diagrams.", "fields": [{"label": "Component", "value": "frontend/src/components/entity/TextSelectionComment.vue, TextCommentPopover.vue, BlockCommentOverlay.vue"}, {"label": "Interactions", "value": "Select text and comment; click a highlight or badge."}]}},
-      {"id": "s1", "type": "halyard-components.text@1", "label": "Description", "props": {"text": "Users are logged out when the session expires."}}
+      {
+        "id": "header",
+        "type": "halyard-components.header@1",
+        "label": "Fix login after session expiry",
+        "props": {
+          "key": "TKT-12"
+        }
+      },
+      {
+        "id": "body",
+        "type": "halyard-components.text@1",
+        "label": "Description",
+        "class": "body",
+        "props": {
+          "text": "Users are **logged out** when the session expires.\n\nSteps to reproduce:\n\n- Sign in on the web app\n- Wait 30 minutes, then reload the page",
+          "markdown": "Users are **logged out** when the session expires.\n\nSteps to reproduce:\n\n- Sign in on the web app\n- Wait 30 minutes, then reload the page"
+        },
+        "marks": [
+          {
+            "id": "cm:1",
+            "start": 12,
+            "end": 22,
+            "label": "Comment by Ann de Vries",
+            "class": "own"
+          },
+          {
+            "id": "cm:2",
+            "start": 100,
+            "end": 115,
+            "label": "Comment by Bas Kok"
+          }
+        ]
+      },
+      {
+        "id": "c1",
+        "type": "halyard-components.message@1",
+        "label": "Ann de Vries",
+        "props": {
+          "author": "Ann de Vries",
+          "at": "2026-12-02T10:14:00Z",
+          "text": "On 'logged out': is this only on mobile?"
+        }
+      },
+      {
+        "id": "c2",
+        "type": "halyard-components.message@1",
+        "label": "Bas Kok",
+        "props": {
+          "author": "Bas Kok",
+          "at": "2026-12-02T11:02:00Z",
+          "text": "On 'Wait 30 minutes': 20 minutes is enough."
+        }
+      },
+      {
+        "id": "c3",
+        "type": "halyard-components.message@1",
+        "label": "Cor Smit",
+        "props": {
+          "author": "Cor Smit",
+          "at": "2026-12-03T08:00:00Z",
+          "text": "Detached: on 'clear the cookies', which the description no longer has.",
+          "tone": "attention"
+        }
+      }
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+      {
+        "id": "s:about",
+        "kind": "halyard.section@1",
+        "label": "About",
+        "start": "body",
+        "end": "body"
+      },
+      {
+        "id": "s:comments",
+        "kind": "halyard.section@1",
+        "label": "Comments",
+        "start": "c1",
+        "end": "c3"
+      }
+    ],
+    "actions": [
+      {
+        "id": "comment",
+        "kind": "submit",
+        "label": "Comment",
+        "scope": {
+          "level": "gesture",
+          "gesture": "quote",
+          "target": "body"
+        },
+        "touches": [
+          "text"
+        ]
+      },
+      {
+        "id": "thread",
+        "kind": "open",
+        "label": "Open the thread",
+        "scope": {
+          "level": "mark",
+          "target": "body"
+        },
+        "to": "/w/thread-comments",
+        "region": "insp"
+      },
+      {
+        "id": "resolve",
+        "kind": "submit",
+        "label": "Resolve",
+        "scope": {
+          "level": "mark",
+          "target": "body"
+        }
+      }
+    ],
+    "classes": {
+      "body": {
+        "actions": [
+          "comment"
+        ]
+      },
+      "own": {
+        "actions": [
+          "resolve"
+        ]
+      }
+    },
+    "regions": [
+      {
+        "id": "insp",
+        "type": "halyard-components.inspector@1",
+        "props": {
+          "label": "Comments"
+        }
+      }
     ]
   }
 }

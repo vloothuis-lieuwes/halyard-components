@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
@@ -193,11 +194,18 @@ func viewBar(it tui.Item[vocab.BarV1]) string {
 	return s + "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
 }
 
+// viewText draws text@1: Markdown, or plain text. Marks are underlined
+// (core 3.1); on Markdown only when text is the Markdown source
+// (vocabulary 12.2). The block menu lists every mark.
 func viewText(it tui.Item[vocab.TextV1]) string {
+	marks := halyard.Marks(it.Block)
 	if it.Props.Markdown != "" {
-		return strings.Join(markdown(it.Props.Markdown, it.Width), "\n")
+		if it.Props.Text != it.Props.Markdown {
+			marks = nil
+		}
+		return strings.Join(markedMarkdown(it.Props.Markdown, marks, it.Width), "\n")
 	}
-	return tui.Clip(it.Props.Text, 16<<10)
+	return tui.Marked(tui.Clip(it.Props.Text, 16<<10), marks)
 }
 
 func viewMenuitem(it tui.Item[vocab.MenuitemV1]) string {

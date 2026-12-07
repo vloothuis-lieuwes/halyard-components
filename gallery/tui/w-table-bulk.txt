@@ -1,9 +1,9 @@
 Bulk action bar               │ Bulk action bar
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title                Status       Assignee      Due
+ (AD) Ann de Vries · (BK) Bas…│     Title                Status         Assignee      Due
                               │ ────────────────────────────────────────────────────────────────────────────────────────
- WORK                         │   ● TKT-12 Fix login      In progr…   Bas Kok       Dec 10, 2026
-  ▣ Inbox                    3│   ● TKT-14 Rate limiter   Ready       Ann de Vries  Dec 14, 2026
+ WORK                         │   ● TKT-12 Fix login      In progress   Bas Kok       Dec 10, 2026
+  ▣ Inbox                    3│   ● TKT-14 Rate limiter   Ready         Ann de Vries  Dec 14, 2026
   ★ Next action               │   ● TKT-15 Audit log      Ready
   # Bugs                     5│
   ▥ Board                     │

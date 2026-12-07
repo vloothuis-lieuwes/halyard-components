@@ -186,3 +186,55 @@ func TestInventoryListsEveryWidgetStory(t *testing.T) {
 		t.Error("no gallery app stories")
 	}
 }
+
+// A gallery app story's other pages are served on its base and under
+// /widgets; a submit on a page with an outcome gets it, any other is
+// refused.
+func TestStoryMorePages(t *testing.T) {
+	h, err := newHandler(testStories(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	get := func(base, path string) map[string]any {
+		resp, err := http.Get(srv.URL + base + "/page?path=" + urlQuery(path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var p map[string]any
+		if resp.StatusCode != 200 || json.NewDecoder(resp.Body).Decode(&p) != nil {
+			t.Fatalf("%s%s: HTTP %d", base, path, resp.StatusCode)
+		}
+		return p
+	}
+	for _, base := range []string{"/story/w-input-mention", widgetBase} {
+		p := get(base, "/w/input-mention/pick?q=tk")
+		b, _ := json.Marshal(p["blocks"])
+		if !strings.Contains(string(b), `"insert":"`+"`TKT-9`"+`"`) {
+			t.Errorf("%s: source blocks lost insert: %s", base, b)
+		}
+	}
+	post := func(base, body string) map[string]any {
+		resp, err := http.Post(srv.URL+base+"/submit", "application/json", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var o map[string]any
+		if err := json.NewDecoder(resp.Body).Decode(&o); err != nil {
+			t.Fatalf("submit: HTTP %d: %v", resp.StatusCode, err)
+		}
+		return o
+	}
+	base := "/story/w-input-relation-create"
+	o := post(base, `{"path":"/w/input-relation-create/new?q=web","position":"p1","action":"create","values":{"title":"Website relaunch"}}`)
+	// Without nav@1 in the caps the server drops dismiss (10.1).
+	if c, _ := o["choice"].(map[string]any); o["outcome"] != "stored" || c["value"] != "EPC-7" {
+		t.Errorf("create page: %v", o)
+	}
+	if o := post(base, `{"path":"/w/input-relation-create","position":"p1","action":"save","values":{"epic":"EPC-2"}}`); o["outcome"] != "refused" {
+		t.Errorf("story page: %v", o)
+	}
+}

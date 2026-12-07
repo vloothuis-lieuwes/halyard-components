@@ -3,7 +3,7 @@ Enum tag                      │ Enum tag
  (AD) Ann de Vries · (BK) Bas…│     Title                Priority  Type
                               │ ────────────────────────────────────────────────────────────────────────────────────────
  WORK                         │   ● TKT-12 Fix login      High      Bug
-  ▣ Inbox                    3│   ● TKT-14 Rate limiter   Medium    Feat…
+  ▣ Inbox                    3│   ● TKT-14 Rate limiter   Medium    Feature
   ★ Next action               │   ● TKT-15 Audit log      Low       Chore
   # Bugs                     5│
   ▥ Board                     │
