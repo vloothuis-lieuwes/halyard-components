@@ -162,6 +162,20 @@ import Testing
     for name in ["halyard-components.sidebar@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] { #expect(caps.contains(name), "\(name)") }
 }
 
+@MainActor @Test func flyoutIsATransientOverlayWithTwoPages() throws {
+    let r = Renderers.components()
+    let fly = try #require(r.regionStyle("halyard-components.flyout@1"))
+    #expect(fly.placement == .overlay)
+    #expect(fly.rule == regionReset)
+    #expect(fly.pages == 2)
+    #expect(fly.transient)
+    // An overlay entry carries no path (vocabulary 17).
+    #expect(r.accepts(Region(id: "fly", type: "halyard-components.flyout@1")))
+    #expect(!r.accepts(Region(id: "fly", type: "halyard-components.flyout@1", path: "/x")))
+    let side = try #require(r.regionStyle("halyard-components.sidebar@1"))
+    #expect(side.placement == .leading && side.pages == 1 && !side.transient)
+}
+
 @Test func ownTextsFollowTheShellLang() {
     let nl = UIStrings(lang: "nl-BE", timeZone: nil)
     #expect(nl(CMsg.zoomIn) == "Inzoomen")

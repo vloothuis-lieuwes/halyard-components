@@ -187,6 +187,11 @@ export class ViewContext implements MarkdownHost {
     this.host.open(path, mode);
   }
 
+  /** Opens the path of query form action on form with values, as the client opens a query form (core 6.5.1). */
+  openQuery(action: Action, form: string, values: Record<string, unknown>): void {
+    this.host.openQuery(action, form, values);
+  }
+
   href(path: string): string | null {
     return this.host.href(path);
   }

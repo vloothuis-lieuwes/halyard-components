@@ -1870,7 +1870,7 @@ const manifestJSON = `{
 	},
 	"regions": {
 		"flyout@1": {
-			"doc": "A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset) and closes the flyout."
+			"doc": "A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen, while it holds a page (placement overlay); its region entries carry no path. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset). The flyout closes when the screen changes (transient)."
 		},
 		"inspector@1": {
 			"doc": "Details of the selected row or the current record. Wide screen: a trailing column after the main screen, inline or over it when space is short. Phone: a sheet, opened by a button named by label. Region stack: the top page, with a back control when the stack holds more than one page and a close control. Navigation from an inspector page pushes onto the screen stack (rule push), so back returns to where the user was.",
@@ -4177,7 +4177,7 @@ func (v WeightV1) Encode() map[string]any {
 	return m
 }
 
-// FlyoutV1 holds the props of region flyout@1. A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset) and closes the flyout.
+// FlyoutV1 holds the props of region flyout@1. A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen, while it holds a page (placement overlay); its region entries carry no path. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset). The flyout closes when the screen changes (transient).
 type FlyoutV1 struct {
 }
 

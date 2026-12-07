@@ -110,9 +110,14 @@ func loadWidgets(dir string) ([]Story, error) {
 				return nil, fmt.Errorf("gallery: %s: more page %q is not under %s", f, m.Page.Path, fx.Page.Path)
 			}
 		}
+		for _, c := range fx.Click {
+			if strings.TrimSpace(c) == "" {
+				return nil, fmt.Errorf("gallery: %s: empty click selector", f)
+			}
+		}
 		p := fx.Page
 		ws = append(ws, widgetStory{Story: Story{Name: name, Title: title, Group: group, Base: "/story/" + name,
-			Path: p.Path, Check: "ok", Status: fx.Status, page: &p, more: fx.More}, cat: fx.Group, covers: fx.Covers})
+			Path: p.Path, Check: "ok", Status: fx.Status, Click: fx.Click, page: &p, more: fx.More}, cat: fx.Group, covers: fx.Covers})
 	}
 	// Category order, then file order.
 	var out []Story

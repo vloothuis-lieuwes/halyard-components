@@ -238,3 +238,41 @@ func TestStoryMorePages(t *testing.T) {
 		t.Errorf("story page: %v", o)
 	}
 }
+
+// A story's click selectors reach stories.json; an empty one is refused.
+func TestStoryClicks(t *testing.T) {
+	var fly *Story
+	for _, s := range testStories(t) {
+		if s.Name == "w-nav-flyout" {
+			fly = &s
+		}
+	}
+	if fly == nil || len(fly.Click) != 2 {
+		t.Fatalf("w-nav-flyout clicks: %+v", fly)
+	}
+	b, err := json.Marshal(fly)
+	if err != nil || !strings.Contains(string(b), `"click":[`) {
+		t.Fatalf("stories.json entry %s: %v", b, err)
+	}
+
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "widgets"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	src, err := os.ReadFile("../fixtures/widgets/nav-flyout.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fx map[string]any
+	if err := json.Unmarshal(src, &fx); err != nil {
+		t.Fatal(err)
+	}
+	fx["click"] = []string{" "}
+	bad, _ := json.Marshal(fx)
+	if err := os.WriteFile(filepath.Join(dir, "widgets", "nav-flyout.json"), bad, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := loadWidgets(dir); err == nil || !strings.Contains(err.Error(), "empty click selector") {
+		t.Fatalf("empty selector: %v", err)
+	}
+}

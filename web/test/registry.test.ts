@@ -28,10 +28,10 @@ describe("registry", () => {
     expect(caps).toEqual(expect.arrayContaining([T.surface, T.shade]));
   });
 
-  it("claims the region types with their placement and rule", () => {
+  it("claims the region types with their placement, rule, pages and transient", () => {
     expect(r.caps).toEqual(expect.arrayContaining([T.sidebar, T.flyout, T.inspector]));
     expect(r.regionOptions(T.sidebar)).toEqual({ placement: "leading", rule: "reset" });
-    expect(r.regionOptions(T.flyout)).toEqual({ placement: "leading", rule: "reset" });
+    expect(r.regionOptions(T.flyout)).toEqual({ placement: "overlay", rule: "reset", pages: 2, transient: true });
     expect(r.regionOptions(T.inspector)).toEqual({ placement: "trailing", rule: "push" });
   });
 });

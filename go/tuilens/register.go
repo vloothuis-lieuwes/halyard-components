@@ -39,9 +39,10 @@ func Register(r *tui.Renderers) {
 	tui.Link(r, vocab.TypeDependsV1, viewDepends)
 	tui.Link(r, vocab.TypeDownloadV1, viewDownload)
 
-	// Region types (spec/vocabulary.md): placement and navigation rule.
+	// Region types (vocabulary 17): placement, navigation rule, pages shown
+	// and whether the region closes when the screen changes.
 	tui.Region(r, vocab.TypeSidebarV1, tui.Leading, halyard.RegionReset)
-	tui.Region(r, vocab.TypeFlyoutV1, tui.Leading, halyard.RegionReset)
+	tui.Region(r, vocab.TypeFlyoutV1, tui.Overlay, halyard.RegionReset, tui.RegionPages(2), tui.Transient())
 	tui.Region(r, vocab.TypeInspectorV1, tui.Trailing, halyard.RegionPush)
 
 	// App input types (vocabulary 18).

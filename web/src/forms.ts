@@ -115,11 +115,13 @@ export function isLaneForm(lf: LaneForms, f: PageForm): boolean {
   return lf.addColumn?.id === f.id || [...lf.byLane.values()].some((x) => x.id === f.id);
 }
 
-/** Opens the query of form f with values, in place of the screen. */
+/**
+ * Opens the query of form f with values, as a query form the user filled
+ * in (core 6.5.1). The client resolves the path, so the same page updates
+ * in place, also in a region (core 10.2.3).
+ */
 export function applyQuery(view: ViewContext, f: PageForm, values: Record<string, unknown>): void {
-  if (!f.query) return;
-  const q = view.resolver.query(f.query, f.id, "", values);
-  if (q.ok) view.open(q.path, "replace");
+  if (f.query) view.openQuery(f.query, f.id, values);
 }
 
 /** Sends the submit form action of f with values, and resolves to its outcome, or null when it was not sent. */
