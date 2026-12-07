@@ -62,10 +62,10 @@ github.com/srwiley/oksvg v0.0.0-20221011165216-be6e8873101c h1:km8GpoQut05eY3GiY
 github.com/srwiley/oksvg v0.0.0-20221011165216-be6e8873101c/go.mod h1:cNQ3dwVJtS5Hmnjxy6AgTPd0Inb3pW05ftPSX7NZO7Q=
 github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef h1:Ch6Q+AZUxDBCVqdkI8FSpFyZDtCVBc2VmejdNrm5rRQ=
 github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef/go.mod h1:nXTWP6+gD5+LUJ8krVhhoeHjvHTutPxMYl5SvkcnJNE=
-github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261207133502-e9f492b2859c h1:9GORdb+2n0Ywzy4yAnGDSSEzRum8Pd3f/wjOxof8ArA=
-github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261207133502-e9f492b2859c/go.mod h1:nIPYGcyVb9zm/gEZxgmXfujqZrGS2QhRCa8BE5h9Feg=
-github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0-20261207133502-e9f492b2859c h1:dn9kKame9nlpPUmiLFj02TqUbf9wcz4jYZg6ZYLQrX8=
-github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0-20261207133502-e9f492b2859c/go.mod h1:AtlMYKRyhr++feoXPijBx6pKkR9QMnwrq0MGdCEDr3c=
+github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261207135521-18701c42aede h1:a6dcKwI1NuSCZysDFoXOu5x2jD46lANVjEKbRh6/OMk=
+github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261207135521-18701c42aede/go.mod h1:nIPYGcyVb9zm/gEZxgmXfujqZrGS2QhRCa8BE5h9Feg=
+github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0-20261207135521-18701c42aede h1:X/B1sHF47ZfjzSR1pY6vuF0zEJfOl8CvTx8wrlpIxFc=
+github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0-20261207135521-18701c42aede/go.mod h1:AtlMYKRyhr++feoXPijBx6pKkR9QMnwrq0MGdCEDr3c=
 github.com/xo/terminfo v1.0.0 h1:2ZpYzqWzyyytjk3TP6aJVDhkMAkc99/1xKQdA3TDTBY=
 github.com/xo/terminfo v1.0.0/go.mod h1:RbqR21r5mrJuqunuUZ/Dhy/avygyECGrLceyNeo4LiM=
 github.com/yuin/goldmark v1.7.1/go.mod h1:uzxRWxtg69N339t3louHJ7+O03ezfj6PlliRlaOzY1E=
