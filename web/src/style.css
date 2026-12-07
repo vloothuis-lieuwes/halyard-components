@@ -599,6 +599,27 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
   /* A bare select shows a small chevron once hovered or focused. */
   .hy-input.hy-autosave select:hover, .hy-input.hy-autosave select:focus, .hy-input.hy-autosave.hy-invalid select { background-image: linear-gradient(45deg, transparent 50%, var(--rl-color-text-muted) 50%), linear-gradient(135deg, var(--rl-color-text-muted) 50%, transparent 50%); background-position: right calc(var(--rl-space-3) + 5px) center, right var(--rl-space-3) center; background-size: 5px 5px; background-repeat: no-repeat; }
 }
+/* A choice whose chosen value a decoration colours (choice-colors@1, core 20.5): the closed select draws as the
+   coloured tag of fieldColors, with a chevron in its text colour, also bare in autosave forms. The open list stays
+   plain. Forced colours drop the colour. */
+.hy-input select.hy-choice-colored,
+.hy-input.hy-autosave select.hy-choice-colored {
+  appearance: none; align-self: flex-start; width: auto; max-width: 100%; min-height: 0; margin-inline: 0;
+  padding: 2px calc(var(--rl-space-2) + 14px) 2px var(--rl-space-2); border-radius: 999px;
+  font-size: var(--rl-font-size-sm); font-weight: var(--rl-font-weight-medium); line-height: 18px;
+  background-color: var(--hy-choice-bg); color: var(--hy-choice-fg);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right calc(var(--rl-space-2) + 5px) center, right var(--rl-space-2) center; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.hy-input:not(.hy-invalid) select.hy-choice-colored { border-color: color-mix(in srgb, var(--hy-choice-fg) 35%, transparent); }
+.hy-input:not(.hy-invalid) select.hy-choice-colored:not(:disabled):hover { border-color: var(--hy-choice-fg); }
+/* Read-only: the tag in full colour, without the chevron. */
+.hy-input select.hy-choice-colored:disabled { opacity: 1; background-image: none; padding-right: var(--rl-space-2); }
+.hy-input select.hy-choice-colored option { background: Canvas; color: CanvasText; font-weight: normal; }
+@media (forced-colors: active) {
+  .hy-input select.hy-choice-colored, .hy-input.hy-autosave select.hy-choice-colored { background-color: Field; color: FieldText; }
+  .hy-input:not(.hy-invalid) select.hy-choice-colored { border-color: CanvasText; }
+}
 .hy-input .hy-save-state { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); min-height: 1lh; }
 .hy-input .hy-save-state:empty { display: none; }
 .hy-input .hy-save-state.hy-state-error { color: var(--rl-color-danger); }
@@ -744,6 +765,23 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-color--blue { --hy-tone: var(--hy-color-blue); --hy-tone-bg: var(--rl-tag-blue-bg); --hy-tone-fg: var(--rl-tag-blue-fg); }
 .hy-color--purple { --hy-tone: var(--hy-color-purple); --hy-tone-bg: var(--rl-tag-purple-bg); --hy-tone-fg: var(--rl-tag-purple-fg); }
 .hy-cal-event[class*="hy-color--"] { border-left-color: var(--hy-tone); background: var(--hy-tone-bg); }
+
+/* Coloured choice values (choice-colors@1, core 20.5): the token hyc-<name> of each palette name, as the tag pair
+   that fieldColors draws it with (tagOf in format.ts). Core reads var(--<token>-bg) and var(--<token>-fg). */
+:root {
+  --hyc-gray-bg: var(--rl-tag-grey-bg); --hyc-gray-fg: var(--rl-tag-grey-fg);
+  --hyc-red-bg: var(--rl-tag-red-bg); --hyc-red-fg: var(--rl-tag-red-fg);
+  --hyc-orange-bg: var(--rl-tag-amber-bg); --hyc-orange-fg: var(--rl-tag-amber-fg);
+  --hyc-amber-bg: var(--rl-tag-amber-bg); --hyc-amber-fg: var(--rl-tag-amber-fg);
+  --hyc-yellow-bg: var(--rl-tag-yellow-bg); --hyc-yellow-fg: var(--rl-tag-yellow-fg);
+  --hyc-green-bg: var(--rl-tag-green-bg); --hyc-green-fg: var(--rl-tag-green-fg);
+  --hyc-teal-bg: var(--rl-tag-teal-bg); --hyc-teal-fg: var(--rl-tag-teal-fg);
+  --hyc-blue-bg: var(--rl-tag-blue-bg); --hyc-blue-fg: var(--rl-tag-blue-fg);
+  --hyc-indigo-bg: var(--rl-tag-blue-bg); --hyc-indigo-fg: var(--rl-tag-blue-fg);
+  --hyc-violet-bg: var(--rl-tag-purple-bg); --hyc-violet-fg: var(--rl-tag-purple-fg);
+  --hyc-purple-bg: var(--rl-tag-purple-bg); --hyc-purple-fg: var(--rl-tag-purple-fg);
+  --hyc-pink-bg: var(--rl-tag-red-bg); --hyc-pink-fg: var(--rl-tag-red-fg);
+}
 
 /* Click-to-edit field values, as the SPA: the value is the control, a pencil shows on hover. */
 .hy-field-edit { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: -2px -6px; padding: 2px 6px; border: 0; border-radius: var(--rl-radius-sm); background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }

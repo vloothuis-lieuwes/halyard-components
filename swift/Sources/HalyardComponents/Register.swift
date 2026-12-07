@@ -96,6 +96,8 @@ extension Renderers {
 
         addInputs()
         decoration(Components.SurfaceV1.self) { content, p in SurfaceDecoration(content: content, props: p) }
+        // choice-colors@1 colours the chosen value of a choice input (core 20.5); it draws no box.
+        choiceColor(Components.ChoiceColorsV1.self) { p, value in choiceColorName(p.colors, value).flatMap(namedColor) }
         decoration(Components.ShadeV1.self) { content, p in
             content.padding(4).background(toneColor(p.tone.rawValue).opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
         }

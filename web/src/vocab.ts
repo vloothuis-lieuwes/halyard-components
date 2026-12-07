@@ -15,6 +15,7 @@ import {
   manifest,
   names,
   type Category,
+  type Choicecolor,
   type Column,
   type Drag,
   type Edit,
@@ -75,6 +76,7 @@ export const T = {
   shade: "halyard-components.shade@1",
   span: "halyard-components.span@1",
   weight: "halyard-components.weight@1",
+  choiceColors: "halyard-components.choice-colors@1",
   depends: "halyard-components.depends@1",
   download: "halyard-components.download@1",
   entry: "halyard.entry@1",
@@ -269,6 +271,23 @@ export function choiceColors(props: unknown, input: string): Record<string, Fiel
     out[k] = paletteColor(v);
   }
   return out;
+}
+
+/** The most choice colours a client reads from one choice-colors@1 (vocabulary 13). */
+export const MAX_CHOICE_COLORS = 200;
+
+/**
+ * The colour token that choice-colors@1 gives value (core 20.5):
+ * `hyc-<name>` for the first entry for value among the first
+ * {@link MAX_CHOICE_COLORS}, or null when it has none. An unknown name reads
+ * as gray (vocabulary 8). style.css defines `--hyc-<name>-bg` and
+ * `--hyc-<name>-fg` for each name, light and dark. This is the one place
+ * the web client turns a choice colour into a style.
+ */
+export function choiceToken(colors: readonly Choicecolor[], value: string): string | null {
+  const n = Math.min(colors.length, MAX_CHOICE_COLORS);
+  for (let i = 0; i < n; i++) if (colors[i]!.value === value) return `hyc-${paletteColor(colors[i]!.color)}`;
+  return null;
 }
 
 function colorMap(list: readonly Fieldcolor[] | undefined): Record<string, FieldColorName> {

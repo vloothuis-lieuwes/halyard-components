@@ -1,0 +1,30 @@
+{
+  "name": "Coloured select",
+  "group": "inputs",
+  "status": "built",
+  "covers": "halyard-components.choice-colors@1 on a choice input: the chosen value as a coloured tag (core 20.5).",
+  "check": "ok",
+  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Fields\n  # Fields\n    - Status: progress\n    - Priority: high\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-choice-colors",
+    "title": "Coloured select",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "in:status", "type": "halyard.input@1", "label": "Status", "props": {"name": "status", "input": "choice", "value": "progress", "choices": [{"value": "open", "label": "Open"}, {"value": "progress", "label": "In progress"}, {"value": "blocked", "label": "Blocked"}, {"value": "done", "label": "Done"}]},
+       "decor": [{"name": "halyard-components.choice-colors@1", "props": {"colors": [{"value": "open", "color": "blue"}, {"value": "progress", "color": "amber"}, {"value": "blocked", "color": "red"}, {"value": "done", "color": "green"}]}}]},
+      {"id": "in:prio", "type": "halyard.input@1", "label": "Priority", "props": {"name": "priority", "input": "choice", "value": "high", "readonly": true, "choices": [{"value": "low", "label": "Low"}, {"value": "high", "label": "High"}]},
+       "decor": [{"name": "halyard-components.choice-colors@1", "props": {"colors": [{"value": "low", "color": "gray"}, {"value": "high", "color": "red"}]}}]}
+    ],
+    "markup": [
+      {"id": "s:f", "kind": "halyard.section@1", "label": "Fields", "start": "in:status", "end": "in:prio"},
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Fields", "parent": "s:f", "start": "in:status", "end": "in:prio", "v": {"status": "a1", "priority": "a1"}}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "commit": "change", "touches": ["status"]}
+    ]
+  }
+}

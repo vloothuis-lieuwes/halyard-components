@@ -598,8 +598,9 @@ Decorations that no longer apply are dropped.
 ## 8. Decorations
 
 A decoration is presentation only (core 20). A client may always ignore
-one, so a page must make sense without it. Both decorations apply to every
-block and every markup kind.
+one, so a page must make sense without it. `surface@1` and `shade@1`
+apply to every block and every markup kind. `choice-colors@1` applies to
+input blocks only (section 8.1).
 
 - `surface@1` puts a surface under the item. `variant` is `plain` (no
   background or border), `card` (a raised panel) or `well` (a sunken
@@ -629,13 +630,53 @@ What a decoration covers depends on the lens:
 The table and timeline draw rows on a shared grid, not as one box. There a
 decoration colours the row and has no inset.
 
-The web client draws both decorations. The TUI claims only `surface@1`. It
+The web client draws both. Of the two, the TUI claims only `surface@1`. It
 draws it as a rule: under a lane's title, and under the header on an item
 page. It ignores a surface elsewhere. It does not claim `shade@1`, since a
 terminal cannot tint a region.
 
 The demo board puts a `well`, `danger` surface on the Blocked lane. The
 item page puts a `card` surface on the header block.
+
+### 8.1 Coloured choice values
+
+`choice-colors@1` gives the values of a `choice` input a palette colour,
+so the chosen value looks like the coloured tag that `fieldColors` draws
+for the same value in a field view. It applies to `halyard.input@1` only.
+Its prop `colors` is a list of `choicecolor` structs:
+
+- `value`: a choice value of the input;
+- `color`: a named palette colour, the same names as `fieldcolor`.
+  Unknown names read as `gray`.
+
+```json
+{"id": "in:status", "type": "halyard.input@1", "label": "Status",
+ "props": {"name": "status", "input": "choice", "value": "open",
+           "choices": [{"value": "open", "label": "Open"}, {"value": "done", "label": "Done"}]},
+ "decor": [{"name": "halyard-components.choice-colors@1",
+            "props": {"colors": [{"value": "open", "color": "blue"}, {"value": "done", "color": "green"}]}}]}
+```
+
+Core 20.5 sets the rules: the client colours only the chosen value of the
+core control, and the label, the list, the keys and keeping stay the core
+control's. The first entry for a value counts. An entry for a value the
+choices do not have is ignored, and so is the decoration on any input
+whose `input` is not `choice`. A server sends it only when the client's
+caps include it (core 20.2). The Go package `vocab` has `ChoiceColors`,
+which builds it.
+
+Each client maps the palette names to its own colours, in one place, and
+tests that the text of every colour meets 4.5:1 contrast on its background
+in light and dark:
+
+- Web: the token `hyc-<name>`. `style.css` defines `--hyc-<name>-bg` and
+  `--hyc-<name>-fg` from the tag colours `fieldColors` uses. The closed
+  select draws as a tag; the open list stays plain.
+- SwiftUI: an adaptive colour per name, darker in light and lighter in
+  dark. iOS tints the shown value; macOS and a read-only input show a dot
+  in the colour.
+- Terminal: the chosen label, still in brackets, on the name's
+  background with a black or white text colour.
 
 ## 9. Fixtures
 
@@ -1078,6 +1119,7 @@ that the list was cut.
 | `thumb` | 2048 characters |
 | `bar@1` `markers` | 20 markers per bar |
 | `edit` `choices` | 200 choices per action |
+| `choice-colors@1` `colors` | 200 entries per decoration |
 | Tile table columns (section 11.3) | 50 columns per tile |
 | `navigate` `contents` (section 11.8) | 200 entries per page |
 | `navigate` `changes` (section 11.8) | 2000 changes per page |

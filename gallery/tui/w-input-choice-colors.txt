@@ -1,0 +1,36 @@
+Coloured select               │ Coloured select
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│   ● TKT-12 Fix login after session expiry
+                              │
+ WORK                         │   Fields
+  ▣ Inbox                    3│   ▌ Status: In progress
+  ★ Next action               │     Priority: High (read-only)
+  # Bugs                     5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit

@@ -9,8 +9,9 @@ import (
 )
 
 // Register adds the vocabulary and every lens, block view, markup header,
-// link kind and region type of this package to r. Decorations are not
-// claimed: the terminal draws none, so the server leaves them out.
+// link kind and region type of this package to r. Of the decorations it
+// claims only choice-colors@1, which colours the chosen value of a choice
+// input (core 20.5); the terminal draws no other.
 func Register(r *tui.Renderers) {
 	r.Vocabulary(vocab.Manifest)
 
@@ -44,6 +45,8 @@ func Register(r *tui.Renderers) {
 	tui.Region(r, vocab.TypeSidebarV1, tui.Leading, halyard.RegionReset)
 	tui.Region(r, vocab.TypeFlyoutV1, tui.Overlay, halyard.RegionReset, tui.RegionPages(2), tui.Transient())
 	tui.Region(r, vocab.TypeInspectorV1, tui.Trailing, halyard.RegionPush)
+
+	tui.ChoiceColor(r, vocab.TypeChoiceColorsV1, choiceColor)
 
 	// App input types (vocabulary 18).
 	tui.Input(r, vocab.InputColor, tui.InputControl{Placeholder: "#rrggbb", Swatch: func(v string) (string, bool) {
