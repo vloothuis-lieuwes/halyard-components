@@ -286,28 +286,20 @@ struct MarkedMarkdownView: View {
     let marks: [Mark]
     @Environment(\.openURL) private var outer
     @State private var choice: [Mark]?
+    @State private var cache = DrawnCache()
 
-    /// The source's blocks with their inline text, and the runs of marks.
-    var drawn: (blocks: [(MarkedBlock, AttributedString)], runs: [[Int]]) {
-        // Markers first: the offsets count the source as sent.
-        var marked = markSource(item.props.markdown, marks)
-        marked.source = withoutComments(marked.source, keepLines: true)
-        var run = -1
-        let blocks = markedBlocks(marked.source).map { b -> (MarkedBlock, AttributedString) in
-            switch b {
-            case .heading(_, let s), .paragraph(let s), .item(_, _, let s), .quote(let s):
-                return (b, markedInline(s, runs: marked.runs, run: &run))
-            case .code(let s):
-                return (b, AttributedString(String(String.UnicodeScalarView(s.unicodeScalars.filter { !isMarkerScalar($0) }))))
-            case .rule:
-                return (b, AttributedString())
-            }
-        }
-        return (blocks, marked.runs)
+    /// The drawn source, computed again only when the source or the marks change.
+    var drawn: MarkedDrawing {
+        let key = DrawnKey(source: item.props.markdown, marks: marks)
+        if let hit = cache.get(key) { return hit }
+        let d = markedDrawing(item.props.markdown, marks)
+        cache.set(key, d)
+        return d
     }
 
     var body: some View {
-        let (blocks, runs) = drawn
+        let d = drawn
+        let (blocks, runs) = (d.blocks, d.runs)
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, b in
                 view(b.0, b.1)
@@ -370,8 +362,60 @@ struct MarkedMarkdownView: View {
     }
 }
 
+/// The longest Markdown source, in code points, drawn with marks, as the
+/// web client's limit. A longer one is drawn without marks (vocabulary 12.2).
+let maxMarkedSource = 100_000
+
 /// The marks of a `text@1` block to draw on its Markdown: only when `text`
-/// is the Markdown source (vocabulary 12.2).
+/// is the Markdown source (vocabulary 12.2) and it is not over
+/// maxMarkedSource.
 @MainActor func markdownMarks(_ item: BlockItem<Components.TextV1>) -> [Mark] {
-    item.props.markdown.isEmpty || item.props.text != item.props.markdown ? [] : item.marks
+    marksToDraw(markdown: item.props.markdown, text: item.props.text, marks: item.marks)
+}
+
+/// The marks to draw on markdown: none when it is empty, differs from
+/// text, or is longer than maxMarkedSource code points.
+func marksToDraw(markdown: String, text: String, marks: [Mark]) -> [Mark] {
+    guard !markdown.isEmpty, text == markdown,
+        markdown.unicodeScalars.count <= maxMarkedSource
+    else { return [] }
+    return marks
+}
+
+/// The blocks of a marked source with their inline text, and the runs of marks.
+struct MarkedDrawing {
+    var blocks: [(MarkedBlock, AttributedString)]
+    var runs: [[Int]]
+}
+
+private struct DrawnKey: Equatable {
+    var source: String
+    var marks: [Mark]
+}
+
+/// One drawn source per view, so a body evaluation does not mark it again.
+private final class DrawnCache {
+    private var key: DrawnKey?
+    private var value: MarkedDrawing?
+    func get(_ k: DrawnKey) -> MarkedDrawing? { key == k ? value : nil }
+    func set(_ k: DrawnKey, _ v: MarkedDrawing) { key = k; value = v }
+}
+
+/// Marks source and splits it into blocks. Linear in the source plus the marks.
+func markedDrawing(_ source: String, _ marks: [Mark]) -> MarkedDrawing {
+    // Markers first: the offsets count the source as sent.
+    var marked = markSource(source, marks)
+    marked.source = withoutComments(marked.source, keepLines: true)
+    var run = -1
+    let blocks = markedBlocks(marked.source).map { b -> (MarkedBlock, AttributedString) in
+        switch b {
+        case .heading(_, let s), .paragraph(let s), .item(_, _, let s), .quote(let s):
+            return (b, markedInline(s, runs: marked.runs, run: &run))
+        case .code(let s):
+            return (b, AttributedString(String(String.UnicodeScalarView(s.unicodeScalars.filter { !isMarkerScalar($0) }))))
+        case .rule:
+            return (b, AttributedString())
+        }
+    }
+    return MarkedDrawing(blocks: blocks, runs: marked.runs)
 }

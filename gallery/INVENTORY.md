@@ -35,11 +35,11 @@ The "rela sends" column says whether rela's Halyard mapping
 | Thread | 6 | 4 | 2 | 0 | 0 |
 | History | 4 | 4 | 0 | 0 | 0 |
 | Item | 14 | 10 | 4 | 0 | 0 |
-| Navigation | 9 | 7 | 1 | 0 | 1 |
+| Navigation | 8 | 7 | 1 | 0 | 0 |
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **116** | **96** | **19** | **0** | **1** |
+| **All** | **115** | **96** | **19** | **0** | **0** |
 
 ## Rows
 
@@ -200,7 +200,6 @@ The "rela sends" column says whether rela's Halyard mapping
 | Step bar | `src/components/pages/PageSteps.vue`<br>`PageWalk.vue` | A numbered step bar with Back and Next and a prompt; walk mode steps through rows 'n of N'. | Step links; back; next. | Components: `steps@1` with `numbered` and a `path` per step (vocabulary 11.7); core: Back and Next as page actions, 'n of N' as a header field. | Built | partial | `w-nav-page-steps` |
 | Pile panel | `src/components/piles/PilePanel.vue`<br>`AddToPileMenu.vue`<br>`NewPileDialog.vue` | Pile items grouped by type, with checkboxes and a menu: step through, export, actions, remove. | Tick rows; menu actions; rename. | Components: `table@1` with bulk actions and an action menu (`props.menu`). | Covered | yes | `w-nav-pile` |
 | Sidebar footer | `src/components/sidebar/SidebarFooter.vue`<br>`pkg/layout/RlSidebarFooterLink.vue` | Branch and sync status dot, a next-action chip, settings, remotes and conflicts links. | Click to sync; open links. | Components: `menuitem@1` with `tone` and `badgeLabel`. | Covered | yes | `w-nav-footer` |
-| Custom app | `src/views/AppHostView.vue` | A custom web app of the workspace in a frame inside the shell. | Whatever the app does. | None. | Needs core | no | `w-nav-app-host` |
 
 ### Overlays
 
@@ -320,7 +319,6 @@ entry gives the reason and the smallest core addition.
 - **Board lane forms in the terminal** (`w-board-quick-add`, `w-board-add-column`, built in the web and Swift clients): the core terminal client draws every page with input blocks as the outline, because a lens could hide an input (core 6.5). So the board lens never sees a page with lane forms, and the terminal shows the forms in the outline. Smallest addition: let a lens view claim the page forms it draws (for example a method that returns their ids) and give `LensEnv` a way to edit and send one form input, such as a one-line prompt; the core keeps the outline for pages with unclaimed forms.
 - **Inline cell edit in the terminal and the Swift saving state** (`w-input-rows`, `w-table-grid`, built in the web and Swift clients): the core terminal's `LensEnv` has only `Perform(a, subject)`, which sends a field action without values, so the table cannot edit a cell in place; Enter on a cell runs the plain field action and the server asks for the value. HalyardUI's `LensItem.perform(…values:)` returns no outcome and the lens sees no pending state per subject, so the Swift cell cannot say that its change is saving or saved; it shows refusals only. Smallest addition: a `LensEnv.Submit(a, subject, field, values)` that returns the outcome (or a one-line prompt that does), and an `async` `LensItem.submit` that returns the outcome, as the web host's `submit` does.
 - **Task ticks in the terminal and Swift outside the item lens** (`w-item-task-ticks`, built in the web and Swift clients): the core terminal's `LensEnv` has only `Perform(a, subject)`, which sends no values, so the terminal draws task boxes read-only and its block menu runs the plain tick, which the server answers with `needs_input`. HalyardUI's `BlockItem` has no `perform` with values, so a Swift `text@1` drawn by its block renderer has read-only boxes; only the item lens, which has `LensItem.perform(…values:)`, sends ticks. That call returns no outcome, so the Swift box cannot show the new state at once and roll it back on a refusal. Smallest addition: the same `LensEnv.Submit` and `async` `LensItem.submit` as for the inline cell edit, and a `BlockItem.perform(_:values:)`.
-- **Custom app** (`w-nav-app-host`): Halyard pages carry data, not code, and core 15 forbids loading remote content into the client. A frame runs another origin's code inside the client. Smallest addition: a region or block type that names an `https` origin the shell allows, drawn in a sandboxed frame with no access to the client's credentials; the core must define the sandbox and the allow list.
 
 ## What rela would need to send
 

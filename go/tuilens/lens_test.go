@@ -986,3 +986,18 @@ func TestDashboardTileCells(t *testing.T) {
 		t.Fatal("a row without a class has no cell action")
 	}
 }
+
+// A coloured value is measured with its tag's padding, so it is not cut.
+func TestGridFitsTaggedValues(t *testing.T) {
+	g := newGrid([]vocab.Column{{Field: "status", Label: "Status"}})
+	var b halyard.Block
+	if err := json.Unmarshal([]byte(`{"id":"a","type":"halyard-components.row@1","label":"A","props":{
+		"fields":[{"field":"status","label":"Status","value":"Covered"}],
+		"fieldColors":[{"field":"status","color":"green"}]}}`), &b); err != nil {
+		t.Fatal(err)
+	}
+	g.measure(&b)
+	if got := ansi.Strip(g.line(&b, 80, false, false, false, -1)); !strings.Contains(got, "Covered") {
+		t.Errorf("value cut: %q", got)
+	}
+}

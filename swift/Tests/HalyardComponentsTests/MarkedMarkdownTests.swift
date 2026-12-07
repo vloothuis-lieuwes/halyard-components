@@ -82,3 +82,12 @@ private func markedText(_ src: String, _ marks: [Mark]) -> [String] {
     let text = body.props?["text"]?.stringValue ?? ""
     #expect(markedText(text, Halyard.marks(body)) == ["logged out", "Wait 30 minutes"])
 }
+
+@Test func aSourceOverTheLimitDrawsNoMarks() {
+    let m = [Mark(id: ID("m"), start: 0, end: 1, label: "m")]
+    let atLimit = String(repeating: "é", count: maxMarkedSource)
+    #expect(marksToDraw(markdown: atLimit, text: atLimit, marks: m) == m)
+    let over = atLimit + "x"
+    #expect(marksToDraw(markdown: over, text: over, marks: m).isEmpty)
+    #expect(marksToDraw(markdown: "ab", text: "a", marks: m).isEmpty)
+}

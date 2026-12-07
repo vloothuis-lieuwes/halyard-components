@@ -8,6 +8,9 @@ import AppKit
 /// screen recording permission. The picture is at 2x, whatever the display.
 /// `HALYARD_SNAPSHOT_CROP=detail` cuts off the sidebar column: the
 /// translucent sidebar does not draw this way.
+/// `HALYARD_SNAPSHOT_EXPECT=/earlier.png` writes the picture as soon as it
+/// matches that file byte for byte, even before the delay: the gallery
+/// passes the shot of the last run.
 /// Exit status: 0 written, 2 no window or write failed, 3 never settled (the last
 /// picture is written).
 enum Snapshot {
@@ -18,16 +21,28 @@ enum Snapshot {
         let detailOnly = env["HALYARD_SNAPSHOT_CROP"] == "detail"
         // Light, as the SPA screenshots are.
         DispatchQueue.main.async { NSApp?.appearance = NSAppearance(named: .aqua) }
+        let expected = env["HALYARD_SNAPSHOT_EXPECT"].flatMap { FileManager.default.contents(atPath: $0) }
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(delay))
-            let deadline = Date().addingTimeInterval(30)
+            let start = Date()
+            let deadline = start.addingTimeInterval(delay + 30)
             var last: Data?
+            var lastAt = Date.distantPast
+            var latest: Data?
             while Date() < deadline {
+                let now = Date()
                 guard let png = capture(detailOnly: detailOnly) else {
+                    // Before the delay the window may not be there yet.
+                    if now.timeIntervalSince(start) < delay {
+                        try? await Task.sleep(for: .milliseconds(200))
+                        continue
+                    }
                     FileHandle.standardError.write(Data("snapshot: no window\n".utf8))
                     exit(2)
                 }
-                if png == last {
+                latest = png
+                // Settled: the same picture twice, 0.7 s apart, both after the delay.
+                let settled = lastAt.timeIntervalSince(start) >= delay && now.timeIntervalSince(lastAt) >= 0.7 && png == last
+                if png == expected || settled {
                     do {
                         try png.write(to: URL(fileURLWithPath: path))
                         exit(0)
@@ -36,11 +51,14 @@ enum Snapshot {
                         exit(2)
                     }
                 }
-                last = png
-                try? await Task.sleep(for: .milliseconds(700))
+                if now.timeIntervalSince(lastAt) >= 0.7 {
+                    last = png
+                    lastAt = now
+                }
+                try? await Task.sleep(for: .milliseconds(expected == nil ? 700 : 200))
             }
             FileHandle.standardError.write(Data("snapshot: the window did not settle\n".utf8))
-            try? last?.write(to: URL(fileURLWithPath: path))
+            try? latest?.write(to: URL(fileURLWithPath: path))
             exit(3)
         }
     }
