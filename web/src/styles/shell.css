@@ -13,7 +13,8 @@ halyard-app .hy-app { display: flex; height: 100vh; }
 halyard-app .hy-sidebar { overflow-x: hidden; overflow-y: auto; }
 halyard-app .hy-sidebar .hy-nav-item { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 halyard-app .hy-menu-lens, halyard-app .hy-menu-group, halyard-app .hy-nav-row { min-width: 0; }
-halyard-app .hy-shell-title { padding: var(--rl-space-4) var(--rl-space-5) var(--rl-space-2); font-weight: var(--rl-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The sidebar is a flex column: the title keeps its height when the menu is taller than the window. */
+halyard-app .hy-shell-title { flex: none; padding: var(--rl-space-4) var(--rl-space-5) var(--rl-space-2); font-weight: var(--rl-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 halyard-app .hy-menu-head > *, halyard-app .hy-menu-title { min-width: 0; }
 halyard-app .hy-menu-title, halyard-app .hy-menu-group-head { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A group's actions ("New ...") show as a "+" icon on the heading's row while the group is hovered or focused. */

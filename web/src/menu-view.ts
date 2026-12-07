@@ -284,9 +284,9 @@ export class HycSwitch extends LitElement {
   protected override render(): TemplateResult {
     return html`<div class="hy-switch" data-hy-block=${this.blockId}>
       <button type="button" class="hy-switch-button" aria-haspopup="listbox" aria-expanded=${this.open ? "true" : "false"}
-        aria-label=${`${this.label}: ${this.current}`} @click=${() => this.setOpen(!this.open)} @keydown=${this.escape}>
+        aria-label=${switchName(this.label, this.current)} @click=${() => this.setOpen(!this.open)} @keydown=${this.escape}>
         ${icon("layout", 18)}
-        <span class="hy-visually-hidden">${this.label}</span>
+        ${this.label && this.label !== this.current ? html`<span class="hy-visually-hidden">${this.label}</span>` : nothing}
         <span class="hy-switch-label">${this.current}</span>
         ${icon("chevron-down", 14)}
       </button>
@@ -303,6 +303,11 @@ export class HycSwitch extends LitElement {
         : nothing}
     </div>`;
   }
+}
+
+/** The switch button's accessible name: "label: current", or just one when both are the same. */
+export function switchName(label: string, current: string): string {
+  return !label || label === current ? current : `${label}: ${current}`;
 }
 
 defineOnce("hyc-switch", HycSwitch);
