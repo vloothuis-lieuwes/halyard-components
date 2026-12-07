@@ -1,0 +1,36 @@
+item: a long review page with │ Review VW-14
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ◐ VW-14 Customer support processing [review]
+                              │ ▌   Compared: version 3 with version 2 · Owner: Ann de Vries
+ WORK                         │
+  ▣ Inbox                    3│   Basic details
+  ★ Next action               │     Version 3 changes the name, the purpose and the retention of this processing. Step
+  # Bugs                     5│     through the changes with the stepper, or open a section from the contents.
+  ▥ Board                     │     Name of the processing
+  ═ Gantt                     │         Customer
+  ▦ Calendar                  │       - service
+  ◫ Dashboard                 │       + support
+                              │          processing
+ OPEN WORK                    │     Purpose
+  ▢ TKT-12 Fix login          │         We record questions from customers so that
+  ▢ DOC-3 Release notes       │       - the team
+                              │       + support staff
+ MORE                         │          can answer them.
+  ⌕ Search                    │
+  ⚙ Settings                  │         We also use the records to
+                              │       + find common problems and
+                              │         train new staff.
+                              │
+                              │   Legal basis
+                              │     The processing is needed to perform the contract with the customer (article
+                              │     6(1)(b)).
+                              │
+                              │     No special categories of data are processed.
+                              │       Contract
+                              │
+                              │   Retention
+                              │     Records are removed after the retention period below. Backups follow the same
+                              │     period.
+                              │       Questions:
+                              │   9 changes · g n next · g N previous · g l list · g c contents
+● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit

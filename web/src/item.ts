@@ -12,6 +12,8 @@ import { actionBar, decorBox, editActionOf, editCorner, fieldControls, lensFrame
 import { PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, decodeItemV1, lookOf, isPageForm, markupProps, partFolds, T } from "./vocab";
 import { fieldText } from "./format";
+import { navigateOf } from "./navigate";
+import { navFrame, NavState } from "./navigate-view";
 import { t } from "./i18n";
 
 /**
@@ -31,6 +33,26 @@ export function repeatsSectionLabel(m: Markup, section: string | undefined): boo
  */
 export class ItemElement extends StateElement {
   folds: Record<string, { prop: boolean; closed: boolean }> = {};
+  /** The reading aids (vocabulary 11.8). */
+  readonly nav = new NavState(this);
+  private readonly onTab = (): void => this.nav.schedule();
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.addEventListener("hyc-tab-change", this.onTab);
+    if (typeof window !== "undefined") window.addEventListener("scroll", this.nav.onScroll, { capture: true, passive: true });
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.removeEventListener("hyc-tab-change", this.onTab);
+    if (typeof window !== "undefined") window.removeEventListener("scroll", this.nav.onScroll, { capture: true });
+    this.nav.disconnect();
+  }
+
+  protected override updated(): void {
+    this.nav.afterUpdate();
+  }
 
   /** Whether the part is drawn closed: the user's choice while the prop is unchanged, else the prop. */
   closed(id: string, prop: boolean): boolean {
@@ -138,7 +160,13 @@ export function registerItem(r: Renderers): void {
     (it) => {
       const view = viewOf(it.host);
       const { root, forms } = splitForms(view, it.root, () => false);
-      const draw = (el: ItemElement) => tabbedBody(view, root, (node) => item(r, view, node, el));
+      const offer = navigateOf(view.page);
+      const draw = (el: ItemElement) => {
+        const body = tabbedBody(view, root, (node) => item(r, view, node, el));
+        el.nav.offer = offer;
+        el.nav.root = root;
+        return el.nav.active ? navFrame(el.nav, body) : body;
+      };
       return lensFrame(view, T.item, html`${forms}<hyc-item .draw=${draw}></hyc-item>`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.item, page) },

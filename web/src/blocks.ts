@@ -4,6 +4,7 @@ import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from 
 import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } from "./chart";
 import "./follow";
 import { renderedDiff, sides } from "./diff";
+import { changeRuns, navigateOf } from "./navigate";
 import { cleanLine, fieldText, initials, tagOf } from "./format";
 import { actionBar } from "./ui";
 import { viewOf, type ViewContext } from "./view";
@@ -224,20 +225,34 @@ function diff(view: ViewContext, block: Block, p: DiffV1): TemplateResult {
   const cut = p.hunks.length > LIMITS.hunks;
   const { before, after } = sides(hunks);
   const format = p.format === "markdown" ? "markdown" : "text";
-  const rendered = renderedDiff(view, before, after, format);
+  // With the change stepper, text shows its hunks with one element per
+  // change; Markdown keeps its own diff (vocabulary 11.8).
+  const stepping = navigateOf(view.page).changes;
+  const rendered = stepping && format === "text" ? null : renderedDiff(view, before, after, format);
   return html`<figure class="hy-diff" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
     <figcaption class="hy-diff-label">${nameOf(block)}</figcaption>
     ${rendered
       ? html`<div class="hy-diff-body hy-diff-body--${format}">${rendered}</div>`
-      : html`<div class="hy-diff-body hy-diff-body--hunks ${format === "markdown" ? "hy-diff-body--source" : ""}">${hunks.map((h) =>
-          h.op === "insert"
-            ? html`<ins class="hy-diff-ins">${h.text}</ins>`
-            : h.op === "delete"
-              ? html`<del class="hy-diff-del">${h.text}</del>`
-              : html`<span>${h.text}</span>`,
-        )}</div>`}
+      : html`<div class="hy-diff-body hy-diff-body--hunks ${format === "markdown" ? "hy-diff-body--source" : ""}">${stepping ? changeHunks(hunks) : hunks.map(hunk)}</div>`}
     ${cut ? html`<p class="hy-diff-cut" role="note">${t("diffCut", LIMITS.hunks)}</p>` : nothing}
   </figure>`;
+}
+
+function hunk(h: DiffV1["hunks"][number]): TemplateResult {
+  return h.op === "insert" ? html`<ins class="hy-diff-ins">${h.text}</ins>` : h.op === "delete" ? html`<del class="hy-diff-del">${h.text}</del>` : html`<span>${h.text}</span>`;
+}
+
+/** The hunks as they come, each change in one element the stepper moves to. */
+function changeHunks(hunks: DiffV1["hunks"]): TemplateResult[] {
+  const out: TemplateResult[] = [];
+  let at = 0;
+  changeRuns(hunks).forEach(([first, last], k) => {
+    out.push(...hunks.slice(at, first).map(hunk));
+    out.push(html`<span class="hyc-change" data-hyc-change=${k}>${hunks.slice(first, last + 1).map(hunk)}</span>`);
+    at = last + 1;
+  });
+  out.push(...hunks.slice(at).map(hunk));
+  return out;
 }
 
 /**

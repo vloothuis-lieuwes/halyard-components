@@ -1700,6 +1700,13 @@ export const manifest: Manifest = {
     },
     "item@1": {
       "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
+      "props": {
+        "navigate": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none."
+        }
+      },
       "blocks": [
         "halyard-components.header@1",
         "halyard-components.text@1",
@@ -2691,6 +2698,8 @@ export function encodeDashboardV1(v: DashboardV1): Record<string, unknown> {
 
 /** The props of lens item@1. A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items. */
 export interface ItemV1 {
+  /** The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none. */
+  navigate: string[];
 }
 
 /** Decodes the props of lens item@1. */

@@ -14,5 +14,12 @@
   ],
   "links": [
     "halyard-components.download@1"
-  ]
+  ],
+  "props": {
+    "navigate": {
+      "type": "list<string>",
+      "default": [],
+      "doc": "The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none."
+    }
+  }
 }

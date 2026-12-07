@@ -56,6 +56,8 @@ export function tabBar(view: ViewContext, tabs: TreeNode[], panel: (node: TreeNo
         el.pending = "";
       }
       el.requestUpdate();
+      // The reading aids of an item page count the open tab only.
+      el.dispatchEvent(new CustomEvent("hyc-tab-change", { bubbles: true }));
       if (a) view.run(a, { subject: id });
     };
     const key = (e: KeyboardEvent): void => {

@@ -1,0 +1,361 @@
+import type { TreeNode } from "@sourcehaven/halyard";
+import { html, nothing, type TemplateResult } from "lit";
+import { t } from "./i18n";
+import { classOf } from "./layout";
+import { buildNav, keepChange, pathTo, RECOUNT_MS, type NavChange, type NavModel, type NavOffer } from "./navigate";
+import { openTab } from "./tabs-view";
+import { icon } from "./ui";
+import type { Part } from "./view";
+import { partFolds } from "./vocab";
+
+/**
+ * The reading aids of an item page in the web client (vocabulary 11.8):
+ * the contents as a column at the end side when the page is `expanded` or
+ * wider and as a popover below that, and the change stepper in the page's
+ * toolbar. They read the drawn page and never move the view on a frame.
+ * Labels and change text are drawn as text; element ids are the client's
+ * own, and server ids are only compared, never used as DOM ids.
+ */
+
+/** What the aids need of the item element that holds them. */
+export interface NavHost extends HTMLElement {
+  requestUpdate(): void;
+  readonly updateComplete: Promise<boolean>;
+  closed(id: string, prop: boolean): boolean;
+  setClosed(id: string, prop: boolean, closed: boolean): void;
+}
+
+const EMPTY: NavModel = { entries: [], changes: [], entriesCut: false, changesCut: false, incomplete: false };
+let uids = 0;
+
+/** The state of the aids of one item element. */
+export class NavState {
+  offer: NavOffer = { contents: false, changes: false };
+  /** The body as drawn, set on every redraw. */
+  root: TreeNode | null = null;
+  model: NavModel = EMPTY;
+  /** The index of the current change, -1 before the first move or after it went away. */
+  cur = -1;
+  change: NavChange | null = null;
+  /** The id of the current entry. */
+  entry = "";
+  wide = false;
+  contentsOpen = false;
+  listOpen = false;
+  announce = "";
+  readonly uid = `hyc-nav-${++uids}`;
+  private pending = "";
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private last = -Infinity;
+  private sig = "";
+  private observer: ResizeObserver | null = null;
+  private observed: Element | null = null;
+  private frame = 0;
+
+  constructor(private readonly host: NavHost) {}
+
+  redraw(): void {
+    this.host.requestUpdate();
+  }
+
+  get active(): boolean {
+    return this.offer.contents || this.offer.changes;
+  }
+
+  /** After each redraw: count again soon, keep the mark, and watch the width. */
+  afterUpdate(): void {
+    if (!this.active) return;
+    this.schedule();
+    this.mark();
+    this.watchWidth();
+  }
+
+  /** Counts again at most once per RECOUNT_MS. */
+  schedule(): void {
+    if (this.timer !== null) return;
+    const wait = Math.max(0, this.last + RECOUNT_MS - Date.now());
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.recount();
+    }, wait);
+  }
+
+  /** Counts the drawn body, keeps the current change when it is still there, and redraws when something changed. */
+  recount(): void {
+    this.last = Date.now();
+    if (!this.root) return;
+    const model = buildNav(this.root, (tabs) => this.openTab(tabs));
+    if (this.change) {
+      this.cur = keepChange(this.change, model.changes);
+      this.change = this.cur >= 0 ? model.changes[this.cur]! : null;
+    }
+    const sig = JSON.stringify([model, this.cur]);
+    const announce = this.pending;
+    this.pending = "";
+    if (sig === this.sig && !announce) return;
+    this.sig = sig;
+    this.model = model;
+    if (announce) this.announce = announce;
+    this.host.requestUpdate();
+  }
+
+  /** The open tab of a run of tabs, as its tab bar shows it. */
+  private openTab(tabs: TreeNode[]): TreeNode | null {
+    const first = tabs[0]?.markup?.id;
+    const bar = [...this.host.querySelectorAll<HTMLElement>(".hy-tab[data-tab]")].find((b) => b.dataset["tab"] === first)?.closest(".hy-tab-bar");
+    const open = bar?.querySelector<HTMLElement>('.hy-tab[aria-selected="true"]')?.dataset["tab"];
+    return tabs.find((n) => n.markup?.id === open) ?? openTab(tabs, "");
+  }
+
+  /** Steps to the next (1) or previous (-1) change. Before the first move, previous goes to the last. */
+  step(d: 1 | -1): void {
+    const m = this.model.changes.length;
+    if (m === 0) return;
+    const i = this.cur < 0 && d < 0 ? m - 1 : Math.max(0, Math.min(m - 1, this.cur + d));
+    void this.goToChange(i);
+  }
+
+  /** Makes change i current, marks it and moves the view to it. */
+  async goToChange(i: number): Promise<void> {
+    const c = this.model.changes[i];
+    if (!c) return;
+    this.cur = i;
+    this.change = c;
+    this.listOpen = false;
+    this.sig = JSON.stringify([this.model, this.cur]);
+    this.pending = t("changeNofM", i + 1, this.model.changes.length);
+    this.reveal(c.block);
+    this.host.requestUpdate();
+    await this.host.updateComplete;
+    const target = this.mark();
+    target?.scrollIntoView?.({ block: "center" });
+    this.schedule();
+  }
+
+  /** Moves the view and the focus to the heading of entry id. */
+  async goToEntry(id: string): Promise<void> {
+    this.contentsOpen = false;
+    this.entry = id;
+    this.reveal(id);
+    this.host.requestUpdate();
+    await this.host.updateComplete;
+    const section = this.byData("[data-hy-section]", "hySection", id);
+    const head = section?.querySelector<HTMLElement>(":scope > .hy-mhead .hy-fold") ?? section?.querySelector<HTMLElement>(":scope > .hy-mhead .hy-mtitle");
+    if (!section || !head) return;
+    section.scrollIntoView?.({ block: "start" });
+    if (!head.matches("button")) head.tabIndex = -1;
+    head.focus({ preventScroll: true });
+  }
+
+  /** Opens the closed parts around block or markup id, and id itself. */
+  private reveal(id: string): void {
+    if (!this.root) return;
+    const path = pathTo(this.root, id);
+    if (!path) return;
+    let parent: TreeNode = this.root;
+    for (const n of path) {
+      const i = parent.children.indexOf(n);
+      const f = partFolds(parent.children)[i];
+      const m = n.markup;
+      if (m && f?.foldable && this.host.closed(m.id, f.collapsed)) this.host.setClosed(m.id, f.collapsed, false);
+      parent = n;
+    }
+  }
+
+  private byData(selector: string, key: string, id: string): HTMLElement | null {
+    return [...this.host.querySelectorAll<HTMLElement>(selector)].find((e) => e.dataset[key] === id) ?? null;
+  }
+
+  /** Marks the current change in its diff and returns the element marked. */
+  mark(): HTMLElement | null {
+    for (const e of this.host.querySelectorAll(".hyc-change--current")) {
+      e.classList.remove("hyc-change--current");
+      e.removeAttribute("aria-current");
+    }
+    const c = this.change;
+    if (!c) return null;
+    const fig = this.byData("figure.hy-diff[data-hy-block]", "hyBlock", c.block);
+    if (!fig) return null;
+    const target = fig.querySelectorAll<HTMLElement>("[data-hyc-change]")[c.index] ?? renderedTarget(fig, this.model.changes.filter((x) => x.block === c.block), c.index) ?? fig;
+    target.classList.add("hyc-change--current");
+    target.setAttribute("aria-current", "true");
+    return target;
+  }
+
+  /** The current entry: the last entry whose heading is above the top of the view. */
+  updateEntry(): void {
+    if (!this.offer.contents || this.model.entries.length === 0) return;
+    const top = this.host.querySelector(".hyc-nav-bar")?.getBoundingClientRect().bottom ?? 0;
+    const ids = new Set(this.model.entries.map((e) => e.id));
+    let cur = "";
+    for (const s of this.host.querySelectorAll<HTMLElement>("[data-hy-section]")) {
+      const id = s.dataset["hySection"] ?? "";
+      if (ids.has(id) && s.getBoundingClientRect().top <= top + 1) cur = id;
+    }
+    if (cur && cur !== this.entry) {
+      this.entry = cur;
+      this.host.requestUpdate();
+    }
+  }
+
+  /** Reads the scroll position at most once a frame. */
+  readonly onScroll = (): void => {
+    if (this.frame || typeof requestAnimationFrame === "undefined") return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.updateEntry();
+    });
+  };
+
+  private watchWidth(): void {
+    const box = this.host.querySelector(".hyc-nav");
+    if (!box || box === this.observed || typeof ResizeObserver === "undefined") return;
+    this.observer ??= new ResizeObserver((es) => {
+      const w = es[0]?.contentRect.width ?? 0;
+      const wide = ["expanded", "wide"].includes(classOf(w));
+      if (wide !== this.wide) {
+        this.wide = wide;
+        this.contentsOpen = false;
+        this.host.requestUpdate();
+      }
+    });
+    if (this.observed) this.observer.unobserve(this.observed);
+    this.observer.observe(box);
+    this.observed = box;
+  }
+
+  disconnect(): void {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+    this.observer?.disconnect();
+    this.observer = null;
+    this.observed = null;
+  }
+}
+
+/** How many units past the last match the search for a change looks. */
+const LOOKAHEAD = 50;
+
+/**
+ * The element of a rendered Markdown diff that holds change k of its
+ * block: the top-level block with marked text, found in order by the
+ * change's first word. Each change looks at most LOOKAHEAD units ahead, so
+ * the work is linear in the changes and units.
+ */
+function renderedTarget(fig: HTMLElement, changes: NavChange[], k: number): HTMLElement | null {
+  const md = fig.querySelector(".hy-diff-md");
+  if (!md) return null;
+  const units = [...md.children].filter((e): e is HTMLElement => e instanceof HTMLElement && !!e.querySelector("ins, del, [data-op]"));
+  if (units.length === 0) return null;
+  const texts = units.map((u) => [...u.querySelectorAll("ins, del, [data-op]")].map((x) => x.textContent ?? "").join(" "));
+  let at = 0;
+  for (let j = 0; j <= k && j < changes.length; j++) {
+    const c = changes[j]!;
+    const probe = (c.ins.trim() || c.del.trim()).split(/\s+/u)[0] ?? "";
+    for (let i = at; i < Math.min(texts.length, at + LOOKAHEAD); i++) {
+      if (texts[i]!.includes(probe)) {
+        at = i;
+        break;
+      }
+    }
+  }
+  return units[at] ?? null;
+}
+
+/** The aids around the body: the toolbar, the body, and the contents column when wide. */
+export function navFrame(nav: NavState, body: Part): TemplateResult {
+  const { offer } = nav;
+  const close = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape" || !(nav.contentsOpen || nav.listOpen)) return;
+    const which = nav.contentsOpen ? "contents" : "list";
+    nav.contentsOpen = nav.listOpen = false;
+    nav.announce = "";
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-hyc-open="${which}"]`)?.focus();
+    nav.redraw();
+  };
+  return html`<div class="hyc-nav ${nav.wide ? "hyc-nav--wide" : ""}" @keydown=${close}>
+    <div class="hyc-nav-bar" role="toolbar" aria-label=${t("pageNavigation")}>
+      ${offer.contents && !nav.wide ? contentsButton(nav) : nothing}
+      ${offer.changes ? stepper(nav) : nothing}
+      <span class="hy-visually-hidden" aria-live="polite">${nav.announce}</span>
+    </div>
+    <div class="hyc-nav-main">${body}</div>
+    ${offer.contents && nav.wide
+      ? html`<nav class="hyc-nav-aside" aria-labelledby=${`${nav.uid}-title`}>
+          <h2 class="hyc-nav-title" id=${`${nav.uid}-title`}>${t("contents")}</h2>
+          ${contentsList(nav)}
+        </nav>`
+      : nothing}
+  </div>`;
+}
+
+function contentsButton(nav: NavState): TemplateResult {
+  const id = `${nav.uid}-contents`;
+  return html`<div class="hyc-nav-pop">
+    <button type="button" class="hyc-nav-button" data-hyc-open="contents" aria-expanded=${nav.contentsOpen ? "true" : "false"} aria-controls=${id}
+      @click=${() => {
+        nav.contentsOpen = !nav.contentsOpen;
+        nav.listOpen = false;
+        nav.redraw();
+      }}>${icon("list", 14)}${t("contents")}</button>
+    ${nav.contentsOpen ? html`<div class="hyc-popover hyc-nav-popover" id=${id}>${contentsList(nav)}</div>` : nothing}
+  </div>`;
+}
+
+/** The entries: first-level entries with the entries below them nested. Changed entries are bold and say so. */
+function contentsList(nav: NavState): TemplateResult {
+  const { entries, entriesCut } = nav.model;
+  const groups: { head: (typeof entries)[number]; kids: typeof entries }[] = [];
+  for (const e of entries) {
+    if (e.level === 0 || groups.length === 0) groups.push({ head: e, kids: [] });
+    else groups[groups.length - 1]!.kids.push(e);
+  }
+  const item = (e: (typeof entries)[number]): TemplateResult => html`<button type="button" class="hyc-nav-entry ${e.changed ? "hyc-nav-entry--changed" : ""}"
+      aria-current=${e.id === nav.entry ? "location" : nothing} @click=${() => void nav.goToEntry(e.id)}>
+      ${e.changed ? html`<strong>${e.label}</strong><span class="hy-visually-hidden">, ${t("changed")}</span>` : e.label}
+    </button>`;
+  return html`<ul class="hyc-nav-list">
+      ${groups.map(
+        (g) => html`<li>
+          ${item(g.head)}
+          ${g.kids.length ? html`<ul>${g.kids.map((k) => html`<li>${item(k)}</li>`)}</ul>` : nothing}
+        </li>`,
+      )}
+    </ul>
+    ${entriesCut ? html`<p class="hyc-nav-note">${t("listIncomplete")}</p>` : nothing}`;
+}
+
+/** Previous, "n of m", next, and the list of changes. */
+function stepper(nav: NavState): TemplateResult {
+  const { changes, incomplete, changesCut } = nav.model;
+  const m = changes.length;
+  const status = m === 0 ? t("noChanges") : nav.cur >= 0 ? t("changeNofM", nav.cur + 1, m) : t("changeCount", m);
+  const id = `${nav.uid}-changes`;
+  return html`<div class="hyc-nav-changes" role="group" aria-label=${t("changes")}>
+    <button type="button" class="hy-icon-button" data-hyc-step="previous" aria-label=${t("previousChange")} title=${t("previousChange")}
+      ?disabled=${m === 0 || nav.cur === 0} @click=${() => nav.step(-1)}>${icon("chevron-up")}</button>
+    <span class="hyc-nav-status">${status}${incomplete || changesCut ? html` <span class="hyc-nav-incomplete">${t("incomplete")}</span>` : nothing}</span>
+    <button type="button" class="hy-icon-button" data-hyc-step="next" aria-label=${t("nextChange")} title=${t("nextChange")}
+      ?disabled=${m === 0 || nav.cur === m - 1} @click=${() => nav.step(1)}>${icon("chevron-down")}</button>
+    <div class="hyc-nav-pop">
+      <button type="button" class="hyc-nav-button" data-hyc-open="list" aria-expanded=${nav.listOpen ? "true" : "false"} aria-controls=${id} ?disabled=${m === 0}
+        @click=${() => {
+          nav.listOpen = !nav.listOpen;
+          nav.contentsOpen = false;
+          nav.redraw();
+        }}>${t("changeList")}${icon("chevron-down", 14)}</button>
+      ${nav.listOpen
+        ? html`<ol class="hyc-popover hyc-nav-popover hyc-nav-changelist" id=${id}>
+            ${changes.map(
+              (c, i) => html`<li>
+                <button type="button" aria-current=${i === nav.cur ? "true" : nothing} @click=${() => void nav.goToChange(i)}>
+                  ${c.section ? html`<span class="hyc-nav-section">${c.section}</span>` : nothing}<span class="hyc-nav-text">${c.text}</span>
+                </button>
+              </li>`,
+            )}
+          </ol>`
+        : nothing}
+    </div>
+  </div>`;
+}

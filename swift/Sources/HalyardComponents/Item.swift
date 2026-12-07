@@ -53,29 +53,217 @@ struct TabBar: View {
 }
 
 /// item@1: the header with its actions, then sections of text, related
-/// rows, threads and diffs. Sibling tabs show as a tab bar.
+/// rows, threads and diffs. Sibling tabs show as a tab bar. With
+/// `navigate`, the page offers its reading aids (vocabulary 11.8).
 struct ItemLens: View {
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.ItemV1>
     @State private var folds: [ID: Fold] = [:]
+    /// The open tab of each tab bar, by the id of its first tab.
+    @State private var tabs: [ID: ID] = [:]
+    @State private var nav = NavModel()
+    /// The current change, nil before the first move or after it went away.
+    @State private var change: NavChange?
+    /// The entry the user last chose.
+    @State private var entry: ID?
+    @State private var showContents = false
+    @State private var counted = ContinuousClock.now - .seconds(1)
+    @State private var announcing: Task<Void, Never>?
+    /// Where to move the view: set by the user's choice in an aid only.
+    @State private var target: NavAnchor?
+    @AccessibilityFocusState private var focus: NavAnchor?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Notices(problems: item.problems, warnings: item.warnings)
-                ItemNodes(item: item, nodes: item.root.children, depth: 0, folds: $folds)
-                let onCards = cardDownloads(item.root, links: item.page.links ?? [])
-                let files = (item.page.links ?? []).filter { $0.kind == downloadKind && !onCards.contains($0.id) }
-                if !files.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(verbatim: strings(.files)).font(.headline)
-                        ForEach(files) { l in item.view(for: l) }
+        let offer = NavOffer(item.props.navigate)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Notices(problems: item.problems, warnings: item.warnings)
+                    ItemNodes(item: item, nodes: item.root.children, depth: 0, folds: $folds, tabChoices: $tabs, focus: $focus)
+                    let onCards = cardDownloads(item.root, links: item.page.links ?? [])
+                    let files = (item.page.links ?? []).filter { $0.kind == downloadKind && !onCards.contains($0.id) }
+                    if !files.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(verbatim: strings(.files)).font(.headline)
+                            ForEach(files) { l in item.view(for: l) }
+                        }
                     }
                 }
+                .padding()
+                .frame(maxWidth: 900, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-            .padding()
-            .frame(maxWidth: 900, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            .onChange(of: target) { _, t in
+                guard let t else { return }
+                target = nil
+                // The view moves after the parts it opened are drawn.
+                Task { @MainActor in
+                    withAnimation {
+                        if case .entry = t { proxy.scrollTo(t, anchor: .top) } else { proxy.scrollTo(t, anchor: .center) }
+                    }
+                    if case .entry = t { focus = t }
+                }
+            }
+        }
+        .environment(\.navStepping, offer.changes)
+        .environment(\.navMark, mark)
+        .task(id: NavTrigger(page: item.page, tabs: tabs)) {
+            guard offer.any else { return }
+            let wait = counted + recountEvery - ContinuousClock.now
+            if wait > .zero { try? await Task.sleep(for: wait) }
+            if Task.isCancelled { return }
+            recount()
+        }
+        .modifier(NavChrome(item: item, offer: offer, nav: nav, current: currentIndex, entry: entry, show: $showContents,
+            step: step, go: goToChange, choose: goToEntry))
+    }
+}
+
+/// What a recount depends on: the page and the open tabs.
+private struct NavTrigger: Equatable {
+    let page: Page
+    let tabs: [ID: ID]
+}
+
+extension ItemLens {
+    var currentIndex: Int? { change.flatMap { keepChange($0, nav.changes) } }
+
+    /// The paragraph of the current change.
+    var mark: NavMark? {
+        guard let c = change, let b = item.page.blocks.first(where: { $0.id == c.block }),
+              let p = Components.DiffV1.decode(b.props) else { return nil }
+        let at = diffParagraphs(p.hunks).changeAt
+        return c.index < at.count ? NavMark(block: c.block, paragraph: at[c.index]) : nil
+    }
+
+    /// Counts the drawn body again. The current change stays current when it
+    /// is still on the page; the view never moves here.
+    func recount() {
+        counted = .now
+        let m = buildNav(item.root) { ts in openTab(ts, chosen: ts.first?.markup.flatMap { tabs[$0.id] }) }
+        if let c = change { change = keepChange(c, m.changes).map { m.changes[$0] } }
+        if m != nav { nav = m }
+    }
+
+    /// Steps to the next (1) or previous (-1) change. Before the first
+    /// move, previous goes to the last change.
+    func step(_ d: Int) {
+        let m = nav.changes.count
+        guard m > 0 else { return }
+        let i = currentIndex.map { $0 + d } ?? (d < 0 ? m - 1 : 0)
+        goToChange(max(0, min(m - 1, i)))
+    }
+
+    func goToChange(_ i: Int) {
+        guard i < nav.changes.count else { return }
+        let c = nav.changes[i]
+        change = c
+        reveal(c.block)
+        if let m = mark { target = .paragraph(m.block, m.paragraph) }
+        let text = strings.changeNofM(i + 1, nav.changes.count)
+        announcing?.cancel()
+        announcing = Task { @MainActor in
+            try? await Task.sleep(for: recountEvery)
+            if Task.isCancelled { return }
+            AccessibilityNotification.Announcement(text).post()
+        }
+    }
+
+    func goToEntry(_ id: ID) {
+        entry = id
+        reveal(id)
+        target = .entry(id)
+        #if os(iOS)
+        // On a phone the contents are a sheet over the page.
+        if UIDevice.current.userInterfaceIdiom == .phone { showContents = false }
+        #endif
+    }
+
+    /// Opens the closed parts around block or markup id, and id itself.
+    func reveal(_ id: ID) {
+        guard let path = navPath(item.root, id) else { return }
+        var parent = item.root
+        for n in path {
+            if let m = n.markup, let i = parent.children.firstIndex(where: { $0.markup?.id == m.id }) {
+                let f = partFolds(parent.children)[i]
+                if f.foldable, folds[m.id]?.closed ?? f.collapsed { folds[m.id] = Fold(closed: false) }
+            }
+            parent = n
+        }
+    }
+}
+
+/// The aids in the window's chrome: the contents in the inspector column on
+/// macOS and iPad, which is a sheet on iPhone, and the stepper in the
+/// toolbar. In a region, where the page has no toolbar of its own, they are
+/// a bar above the page.
+private struct NavChrome: ViewModifier {
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
+    @Environment(\.halyardStrings) private var strings
+    let item: LensItem<Components.ItemV1>
+    let offer: NavOffer
+    let nav: NavModel
+    let current: Int?
+    let entry: ID?
+    @Binding var show: Bool
+    let step: (Int) -> Void
+    let go: (Int) -> Void
+    let choose: (ID) -> Void
+
+    func body(content: Content) -> some View {
+        if !offer.any {
+            content
+        } else if item.region != nil {
+            content.safeAreaInset(edge: .top, spacing: 0) {
+                HStack(spacing: 8) {
+                    if offer.contents { contentsMenu }
+                    Spacer()
+                    if offer.changes { ChangeStepper(model: nav, current: current, step: step, go: go) }
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 6)
+                .background(.bar)
+            }
+        } else {
+            content
+                .toolbar {
+                    ToolbarItemGroup(placement: .automatic) {
+                        if offer.changes { ChangeStepper(model: nav, current: current, step: step, go: go) }
+                        if offer.contents {
+                            Button { show.toggle() } label: { Label(strings(.contents), systemImage: "list.bullet.indent") }
+                        }
+                    }
+                }
+                .inspector(isPresented: $show) {
+                    NavigationStack {
+                        ContentsList(model: nav, current: entry, choose: choose)
+                    }
+                    .inspectorColumnWidth(min: 200, ideal: 260, max: 360)
+                }
+                .onAppear { show = offer.contents && wide }
+        }
+    }
+
+    /// Whether the window has room for the inspector column.
+    private var wide: Bool {
+        #if os(iOS)
+        sizeClass == .regular
+        #else
+        true
+        #endif
+    }
+
+    private var contentsMenu: some View {
+        Menu {
+            ForEach(nav.entries) { e in
+                Button { choose(e.id) } label: {
+                    Text(verbatim: String(repeating: "   ", count: e.level) + e.label + (e.changed ? " •" : ""))
+                }
+            }
+        } label: {
+            Label(strings(.contents), systemImage: "list.bullet.indent")
         }
     }
 }
@@ -88,14 +276,18 @@ struct ItemNodes: View {
     let depth: Int
     /// The user's choices for parts with a twisty, kept by ItemLens.
     @Binding var folds: [ID: Fold]
+    /// The open tab of each tab bar, kept by ItemLens.
+    @Binding var tabChoices: [ID: ID]
+    var focus: AccessibilityFocusState<NavAnchor?>.Binding
     /// The label of the enclosing section, if any.
     var section: String? = nil
-    @State private var chosen: ID?
 
     var body: some View {
         let tabs = nodes.filter { isKind($0.markup, "halyard-components.tab@1") }
         let firstTab = nodes.firstIndex { isKind($0.markup, "halyard-components.tab@1") }
         let parts = partFolds(nodes)
+        let tabKey = tabs.first?.markup?.id ?? ""
+        let chosen = Binding<ID?>(get: { tabChoices[tabKey] }, set: { tabChoices[tabKey] = $0 })
         ForEach(Array(nodes.enumerated()), id: \.offset) { i, n in
             if let b = n.block {
                 ItemBlock(item: item, block: b)
@@ -103,14 +295,14 @@ struct ItemNodes: View {
                 if isKind(m, "halyard-components.tab@1") {
                     if i == firstTab {
                         VStack(alignment: .leading, spacing: 10) {
-                            TabBar(tabs: tabs, chosen: $chosen, navigate: { tabNavigation(item, $0) })
-                            if let open = openTab(tabs, chosen: chosen), let om = open.markup {
+                            TabBar(tabs: tabs, chosen: chosen, navigate: { tabNavigation(item, $0) })
+                            if let open = openTab(tabs, chosen: chosen.wrappedValue), let om = open.markup {
                                 let actions = item.markupActions(om.id)
                                 if !actions.isEmpty {
                                     HStack { ForEach(actions) { a in Button { item.perform(a, subject: om.id) } label: { Text(verbatim: a.label) } } }
                                         .buttonStyle(.bordered)
                                 }
-                                ItemNodes(item: item, nodes: open.children, depth: depth + 1, folds: $folds)
+                                ItemNodes(item: item, nodes: open.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus)
                             }
                         }
                     }
@@ -129,7 +321,7 @@ struct ItemNodes: View {
                         } else {
                             item.header(for: m)
                         }
-                        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds)
+                        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus)
                         FormButtons(item: item, form: m.id)
                     }
                     .accessibilityElement(children: .contain)
@@ -140,12 +332,12 @@ struct ItemNodes: View {
                         VStack(alignment: .leading, spacing: 8) { children(n, m) }
                             .padding(.top, 4)
                     } label: {
-                        heading(n, m).reviewTarget(m.id)
+                        heading(n, m).reviewTarget(m.id).modifier(EntryAnchor(id: m.id, focus: focus))
                     }
                     .onChange(of: pf.collapsed) { folds[m.id] = nil }
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
-                        heading(n, m).reviewTarget(m.id)
+                        heading(n, m).reviewTarget(m.id).modifier(EntryAnchor(id: m.id, focus: focus))
                         children(n, m)
                     }
                     // A part without a twisty keeps no choice.
@@ -184,7 +376,19 @@ extension ItemNodes {
         if n.children.isEmpty {
             Text(verbatim: strings(.none)).font(.callout).foregroundStyle(.tertiary)
         }
-        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, section: m.label)
+        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus, section: m.label)
+    }
+}
+
+/// Lets the aids move the view and the focus to a section heading.
+private struct EntryAnchor: ViewModifier {
+    let id: ID
+    var focus: AccessibilityFocusState<NavAnchor?>.Binding
+
+    func body(content: Content) -> some View {
+        content
+            .id(NavAnchor.entry(id))
+            .accessibilityFocused(focus, equals: .entry(id))
     }
 }
 
@@ -279,12 +483,32 @@ struct EditCorner: View {
 /// One block on an item page: the header with its actions as buttons, rows
 /// that open, and other blocks as drawn by the registry.
 struct ItemBlock: View {
+    @Environment(\.navStepping) private var stepping
     let item: LensItem<Components.ItemV1>
     let block: Block
 
     var body: some View {
         let actions = item.blockActions(block.id)
         switch block.type {
+        case "halyard-components.diff@1" where stepping:
+            // While the stepper is offered, a diff draws one Text per
+            // paragraph, so the view can move to a change (vocabulary 11.8).
+            if let p = Components.DiffV1.decode(block.props) {
+                VStack(alignment: .leading, spacing: 6) {
+                    SteppedDiff(block: block, props: p)
+                    if !actions.isEmpty {
+                        HStack {
+                            ForEach(actions) { a in
+                                Button { item.perform(a, subject: block.id) } label: { Text(verbatim: a.label) }
+                                    .buttonStyle(.bordered)
+                            }
+                        }
+                    }
+                }
+                .reviewTarget(block.id)
+            } else {
+                item.view(for: block)
+            }
         case "halyard-components.header@1":
             let edit = editAction(actions)
             let rest = actions.filter { $0.id != edit?.id }

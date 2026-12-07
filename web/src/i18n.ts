@@ -86,6 +86,18 @@ const en = {
   mdLinkRemove: "Remove link",
   mdLinkCancel: "Cancel",
   mdLinkInvalid: "Enter a web address, such as https://example.com, or an email address as mailto:name@example.com.",
+  pageNavigation: "Page navigation",
+  contents: "Contents",
+  changes: "Changes",
+  changeList: "Changes",
+  previousChange: "Previous change",
+  nextChange: "Next change",
+  changeCount: "{0} changes",
+  changeNofM: "Change {0} of {1}",
+  noChanges: "No changes",
+  incomplete: "(incomplete)",
+  listIncomplete: "The list is incomplete.",
+  changed: "changed",
 };
 
 export type TextId = keyof typeof en;
@@ -170,6 +182,18 @@ const nl: Record<TextId, string> = {
   mdLinkRemove: "Link weghalen",
   mdLinkCancel: "Annuleren",
   mdLinkInvalid: "Vul een webadres in, zoals https://voorbeeld.nl, of een e-mailadres als mailto:naam@voorbeeld.nl.",
+  pageNavigation: "Paginanavigatie",
+  contents: "Inhoud",
+  changes: "Wijzigingen",
+  changeList: "Wijzigingen",
+  previousChange: "Vorige wijziging",
+  nextChange: "Volgende wijziging",
+  changeCount: "{0} wijzigingen",
+  changeNofM: "Wijziging {0} van {1}",
+  noChanges: "Geen wijzigingen",
+  incomplete: "(onvolledig)",
+  listIncomplete: "De lijst is onvolledig.",
+  changed: "gewijzigd",
 };
 
 const tables: Record<string, Record<TextId, string>> = { en, nl };

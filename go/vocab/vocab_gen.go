@@ -1705,6 +1705,13 @@ const manifestJSON = `{
 		},
 		"item@1": {
 			"doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
+			"props": {
+				"navigate": {
+					"type": "list<string>",
+					"default": [],
+					"doc": "The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none."
+				}
+			},
 			"blocks": [
 				"halyard-components.header@1",
 				"halyard-components.text@1",
@@ -3902,6 +3909,8 @@ func (v DashboardV1) Encode() map[string]any {
 
 // ItemV1 holds the props of lens item@1. A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.
 type ItemV1 struct {
+	// The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none.
+	Navigate []string `json:"navigate"`
 }
 
 // DecodeItemV1 decodes the props of lens item@1. ok is false when a
@@ -3911,13 +3920,18 @@ func DecodeItemV1(props map[string]any) (v ItemV1, problems []manifest.Problem, 
 	return itemV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func itemV1FromValue(_ any) ItemV1 {
-	return ItemV1{}
+func itemV1FromValue(v any) ItemV1 {
+	m := manifest.Object(v)
+	return ItemV1{
+		Navigate: manifest.List(m["navigate"], manifest.String),
+	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v ItemV1) Encode() map[string]any {
-	m := map[string]any{}
+	m := map[string]any{
+		"navigate": manifest.ListValue(v.Navigate, manifest.Self[string]),
+	}
 	return m
 }
 
