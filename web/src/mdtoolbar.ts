@@ -11,8 +11,9 @@
  * that would do nothing is `aria-disabled`, so it keeps its place in the
  * focus order when the caret moves.
  */
-import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { t, type TextId } from "./i18n";
+import { icon } from "./ui";
 
 export type ToolId = "strong" | "emphasis" | "strike" | "code" | "link" | "h1" | "h2" | "h3" | "bullet" | "ordered" | "task" | "quote" | "codeBlock" | "hr" | "undo" | "redo";
 
@@ -116,38 +117,25 @@ export function linkTarget(input: string): string | null {
   return null;
 }
 
-const filled = { fill: "currentColor", stroke: "none" };
-
-/** The glyphs of rela's editor toolbar, drawn on a 24 by 24 grid in currentColor. */
-const GLYPHS: Record<ToolId, SVGTemplateResult> = {
-  strong: svg`<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7z"/><path d="M7 12h7a3.5 3.5 0 0 1 0 7H7z"/>`,
-  emphasis: svg`<path d="M15 5h-5M14 19H9M14 5l-4 14"/>`,
-  strike: svg`<path d="M4 12h16"/><path d="M16 7a4 4 0 0 0-4-2c-2.2 0-4 1.2-4 3 0 1.3.8 2.2 2 2.8"/><path d="M8 17a4 4 0 0 0 4 2c2.2 0 4-1.2 4-3 0-.6-.2-1.2-.6-1.6"/>`,
-  code: svg`<path d="m9 8-4 4 4 4M15 8l4 4-4 4"/>`,
-  link: svg`<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>`,
-  h1: heading("1"),
-  h2: heading("2"),
-  h3: heading("3"),
-  bullet: svg`<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.4" fill=${filled.fill} stroke=${filled.stroke}/><circle cx="4.5" cy="12" r="1.4" fill=${filled.fill} stroke=${filled.stroke}/><circle cx="4.5" cy="18" r="1.4" fill=${filled.fill} stroke=${filled.stroke}/>`,
-  ordered: svg`<path d="M10 6h10M10 12h10M10 18h10"/>${numeral(8, "1")}${numeral(14, "2")}${numeral(20, "3")}`,
-  task: svg`<path d="M10 6h10M10 12h10M10 18h10"/><rect x="2" y="3.6" width="5" height="5" rx="1"/><path d="M3 6.1l1.3 1.3L6.2 5"/><rect x="2" y="9.6" width="5" height="5" rx="1"/><rect x="2" y="15.6" width="5" height="5" rx="1"/>`,
-  quote: svg`<path d="M5 5v14" stroke-width="2.5"/><path d="M10 8h9M10 12h9M10 16h6"/>`,
-  codeBlock: svg`<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 10-2 2 2 2M14 10l2 2-2 2"/>`,
-  hr: svg`<path d="M3 12h18" stroke-width="2.5"/><path d="M6 6h12M6 18h12" opacity="0.45"/>`,
-  undo: svg`<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>`,
-  redo: svg`<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>`,
+/** The toolbar's glyphs: Lucide icons from the vendored set (icons.ts). */
+export const GLYPHS: Record<ToolId, string> = {
+  strong: "bold",
+  emphasis: "italic",
+  strike: "strikethrough",
+  code: "code",
+  link: "link",
+  h1: "heading-1",
+  h2: "heading-2",
+  h3: "heading-3",
+  bullet: "list",
+  ordered: "list-ordered",
+  task: "list-todo",
+  quote: "text-quote",
+  codeBlock: "square-code",
+  hr: "minus",
+  undo: "undo-2",
+  redo: "redo-2",
 };
-
-function heading(level: string): SVGTemplateResult {
-  return svg`<path d="M5 6v12M13 6v12M5 12h8"/><text x="16.5" y="18" font-size="10" font-family="inherit" font-weight="700" fill=${filled.fill} stroke=${filled.stroke}>${level}</text>`;
-}
-
-function numeral(y: number, n: string): SVGTemplateResult {
-  return svg`<text x="2" y=${y} font-size="7" font-family="inherit" fill=${filled.fill} stroke=${filled.stroke}>${n}</text>`;
-}
-
-const glyph = (id: ToolId): TemplateResult =>
-  html`<svg class="hy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[id]}</svg>`;
 
 /** The button's name, with its shortcut for the tooltip. */
 export function toolTip(tool: Tool, apple: boolean): string {
@@ -189,7 +177,7 @@ export function toolbarView(h: ToolbarHost): TemplateResult {
       aria-disabled=${off ? "true" : nothing}
       @mousedown=${(e: Event) => e.preventDefault()}
       @focus=${() => h.stop !== tool.id && h.move(tool.id)}
-      @click=${() => off || h.press(tool.id)}>${glyph(tool.id)}</button>`;
+      @click=${() => off || h.press(tool.id)}>${icon(GLYPHS[tool.id])}</button>`;
   };
   return html`<div class="hyc-md-toolbar" role="toolbar" aria-label=${t("mdFormatting")}
     @keydown=${(e: KeyboardEvent) => {

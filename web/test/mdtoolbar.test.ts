@@ -1,7 +1,8 @@
 import { localeOf, setLocale } from "@sourcehaven/halyard/lit";
 import { afterEach, describe, expect, it } from "vitest";
 import { setEditorFactory, type EditorFactory, type EditorHandle, type HycMdEditor, type MdControl } from "../src/mdeditor";
-import { ariaShortcut, linkTarget, MAX_HREF, shortcutLabel, stepOf, TOOL_GROUPS, type ToolId, type ToolState } from "../src/mdtoolbar";
+import { isIcon } from "../src/icons";
+import { ariaShortcut, GLYPHS, linkTarget, MAX_HREF, shortcutLabel, stepOf, TOOL_GROUPS, type ToolId, type ToolState } from "../src/mdtoolbar";
 import { fixturePage } from "./fixtures";
 import { mount, settle } from "./harness";
 
@@ -82,6 +83,17 @@ describe("toolbar helpers", () => {
       `https://a.example/${"x".repeat(MAX_HREF)}`,
     ])
       expect(linkTarget(bad), bad).toBeNull();
+  });
+
+  it("takes an address of up to MAX_HREF characters", () => {
+    const at = (n: number): string => `https://a.example/${"x".repeat(n - 18)}`;
+    expect(at(MAX_HREF)).toHaveLength(MAX_HREF);
+    expect(linkTarget(at(MAX_HREF))).toBe(at(MAX_HREF));
+    expect(linkTarget(at(MAX_HREF + 1))).toBeNull();
+  });
+
+  it("draws every button with a glyph of the icon set", () => {
+    for (const g of TOOL_GROUPS) for (const x of g) expect(isIcon(GLYPHS[x.id]), x.id).toBe(true);
   });
 
   it("checks the longest input quickly", () => {
@@ -392,6 +404,20 @@ describe("toolbar commands in Milkdown", () => {
     expect(changes.at(-1)).toBe("See the [docs](https://b.example/)\n");
     h.tools!.link(null);
     expect(changes.at(-1)).toBe("See the docs\n");
+    // An accepted address with Markdown in it stays one link with that address.
+    const tricky = linkTarget("https://a.example/x)](javascript:alert(1)<b>")!;
+    expect(tricky).not.toBeNull();
+    await select(h, "docs");
+    h.tools!.link(tricky);
+    const md = changes.at(-1)!;
+    h.setMarkdown(md);
+    const view = (await import("../src/milkdown")).viewOf.get(h.dom)!;
+    const hrefs: string[] = [];
+    view.state.doc.descendants((n) => {
+      for (const m of n.marks) if (m.type.name === "link") hrefs.push(String(m.attrs["href"]));
+    });
+    expect(hrefs).toEqual([tricky]);
+    expect(view.state.doc.textContent).toBe("See the docs");
     h.destroy();
   });
 

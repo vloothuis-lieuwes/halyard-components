@@ -58,7 +58,7 @@ takes its place.
   `https://` plus a host name; Escape closes the field only. The thread
   composer has no toolbar.
 - Raw HTML, images and links show as text, so the editor fetches nothing
-  and offers no link. An HTML comment shows as a faint hint with its
+  and offers no clickable link. An HTML comment shows as a faint hint with its
   inner text; it cannot be edited, only deleted, and is saved back
   unchanged.
 
