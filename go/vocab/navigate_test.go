@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
+	"time"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 
@@ -172,5 +174,29 @@ func TestKeepChange(t *testing.T) {
 	other := vocab.BuildNav(&halyard.Node{Children: []*halyard.Node{diffNode("e", "delete", "30", "insert", "90", "equal", " ", "delete", "30", "insert", "90")}}, nil)
 	if got := vocab.KeepChange(cur, other.Changes); got != -1 {
 		t.Errorf("KeepChange = %d, want -1", got)
+	}
+}
+
+// TestBuildNavWorstCase counts a page at the hunk limit in every diff: the
+// work stays linear and the lists stay at their caps.
+func TestBuildNavWorstCase(t *testing.T) {
+	var ops []string
+	for range vocab.MaxDiffHunks / 2 {
+		ops = append(ops, "insert", " x\u0085<b>", "equal", " ")
+	}
+	var kids []*halyard.Node
+	for range 300 {
+		kids = append(kids, node(vocab.TypeSection, "s", "S", node(vocab.TypePartV1, "p", "P", diffNode("d", ops...))))
+	}
+	start := time.Now()
+	m := vocab.BuildNav(&halyard.Node{Children: kids}, nil)
+	if d := time.Since(start); d > 5*time.Second {
+		t.Errorf("BuildNav took %v", d)
+	}
+	if len(m.Entries) != vocab.MaxNavEntries || len(m.Changes) != vocab.MaxNavChanges || !m.ChangesCut || !m.EntriesCut {
+		t.Errorf("entries %d changes %d", len(m.Entries), len(m.Changes))
+	}
+	if strings.ContainsAny(m.Changes[0].Text, " \u0085") {
+		t.Errorf("snippet keeps line separators: %q", m.Changes[0].Text)
 	}
 }
