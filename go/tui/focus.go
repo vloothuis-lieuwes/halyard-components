@@ -64,6 +64,10 @@ func (m *Model) order() []string {
 	var walk func(n *halyard.Node)
 	walk = func(n *halyard.Node) {
 		for _, c := range n.Children {
+			if c.Markup != nil && isLayout(c.Markup) {
+				walk(c)
+				continue
+			}
 			out = append(out, nodeID(c))
 			if c.Markup != nil {
 				walk(c)
@@ -115,3 +119,11 @@ func (m *Model) moveFocus(k string) {
 	}
 	m.focus = ids[min(max(i, 0), len(ids)-1)]
 }
+
+// isLayout reports whether mk is layout markup (vocabulary 16, core 4):
+// markup without a label that is not a form. It draws no heading, adds no
+// indent and takes no focus; its children show in block order. This
+// client draws stack@1, grid@1 and split@1 this way, in one column at
+// every width: the list moves the cursor by line, and cells side by side
+// would break that.
+func isLayout(mk *halyard.Markup) bool { return mk.Layout() && !halyard.IsForm(mk) }

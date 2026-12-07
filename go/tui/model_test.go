@@ -3,11 +3,13 @@ package tui
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 
@@ -626,5 +628,30 @@ func TestManualOrderPickSendsBefore(t *testing.T) {
 	typeKeys(m, "enter")
 	if s := f.lastSubmit(t); s.Action != "move" || s.Values["before"] != "" || s.Target == "" {
 		t.Errorf("submit %+v", s)
+	}
+}
+
+func TestLayoutMarkupDrawsInOneColumn(t *testing.T) {
+	p := fixture(t, "fallback/layout")
+	m := load(t, newFake(p), p.Path)
+	if got := m.order(); !slices.Equal(got, []string{"a", "b", "c", "d"}) {
+		t.Errorf("focus order %v, want the blocks in block order", got)
+	}
+	for _, w := range []int{40, 200} {
+		m.width = w
+		lines, _ := m.viewList()
+		var labels []string
+		for _, l := range lines {
+			s := strings.TrimSpace(ansi.Strip(l))
+			if strings.HasPrefix(s, "▾") {
+				t.Errorf("width %d: layout markup drew a heading %q", w, s)
+			}
+			if s != "" {
+				labels = append(labels, s[len(s)-1:])
+			}
+		}
+		if !slices.Equal(labels, []string{"A", "B", "C", "D"}) {
+			t.Errorf("width %d: lines %q, want A to D in one column", w, labels)
+		}
 	}
 }

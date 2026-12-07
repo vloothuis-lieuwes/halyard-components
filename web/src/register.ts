@@ -8,6 +8,7 @@ import { registerDashboard } from "./dashboard";
 import { registerInputs } from "./inputs";
 import { registerItem } from "./item";
 import { registerMenu } from "./menu-view";
+import { placeGrid, placeSplit, placeStack } from "./place";
 import { registerTable } from "./table";
 import { registerTabs } from "./tabs-view";
 import { registerThread } from "./thread";
@@ -68,11 +69,17 @@ function registerMarkup(r: Renderers): void {
   r.markup(v.T.part, v.decodePartV1, (it) => markupHead(viewOf(it.host), it.markup));
   r.markup(v.T.tab, v.decodeTabV1, (it) => markupHead(viewOf(it.host), it.markup));
   r.markup(v.T.tile, v.decodeTileV1, (it) => markupHead(viewOf(it.host), it.markup));
-  // Layout kinds (vocabulary 16): drawn in their narrow form for now, one
-  // column in block order, with no heading when unlabelled.
+  // Layout kinds (vocabulary 16): a header only when labelled. The core
+  // library draws the children in block order; place.ts says where each
+  // goes, and the stylesheet picks the size class from the container's
+  // width. The raw props pass through, so a plain value such as
+  // `"cols": 2` works as well as the object per class.
   r.markup(v.T.stack, v.decodeStackV1, (it) => markupHead(viewOf(it.host), it.markup));
   r.markup(v.T.grid, v.decodeGridV1, (it) => markupHead(viewOf(it.host), it.markup));
   r.markup(v.T.split, v.decodeSplitV1, (it) => markupHead(viewOf(it.host), it.markup));
+  r.place(v.T.stack, ok, (it) => placeStack(it.props, it.children));
+  r.place(v.T.grid, ok, (it) => placeGrid(it.props, it.children));
+  r.place(v.T.split, ok, (it) => placeSplit(it.props, it.children));
 }
 
 /** Link kinds: depends as a plain link, download as a download control (vocabulary 4). */
@@ -99,7 +106,8 @@ function registerDecorations(r: Renderers): void {
   r.decoration(v.T.surface, (p) => ok(p as never), (content, props) =>
     decorBox([{ name: v.T.surface, props: v.decodeSurfaceV1(props).value as never }], html`${content}`),
   );
-  // span@1 and weight@1 have no effect in the narrow, one-column form.
+  // span@1 and weight@1 draw nothing themselves; place.ts reads them from
+  // the children of the layout markup that holds them.
   r.decoration(v.T.span, (p) => ok(p as never), (content) => html`${content}`);
   r.decoration(v.T.weight, (p) => ok(p as never), (content) => html`${content}`);
   r.decoration(v.T.shade, (p) => ok(p as never), (content, props) =>

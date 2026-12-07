@@ -868,3 +868,49 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
 .hy-cell-status[data-status="failed"] { color: var(--hy-problem-fg); }
 .hy-cell-status[data-status="saving"] .hy-icon { animation: hy-spin 1s linear infinite; }
 .hy-align--end .hy-cell-input { text-align: right; }
+
+
+/* ---- Layout markup (vocabulary 16) ----
+ * The container is the placed list (ul.hy-placed), a query container, so the size class of its cells
+ * comes from the width the markup is drawn in. Children stay in block
+ * order: no `order`, no reversed direction, rows fill in reading order.
+ * Layout draws no chrome. The variables come from place.ts and are
+ * always all set, so nested layout never inherits them. The gap is fixed
+ * at 16 px, which the column breakpoints of grid@1 assume. */
+.hy-placed.hc-stack, .hy-placed.hc-grid, .hy-placed.hc-split { --hc-gap: 16px; container-type: inline-size; gap: var(--hc-gap); }
+.hy-placed.hc-stack, .hy-placed.hc-grid { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+.hy-placed.hc-stack > .hy-cell, .hy-placed.hc-grid > .hy-cell, .hy-placed.hc-split > .hy-cell { box-sizing: border-box; min-width: 0; }
+/* stack@1: a column stack gives each cell a whole line; a row stack shares one line by weight. */
+.hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-slim); flex: calc(var(--r) * var(--hc-weight, 1) + 1 - var(--r)) 1 calc((1 - var(--r)) * 100%); }
+@container (min-width: 360px) { .hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-compact); } }
+@container (min-width: 600px) { .hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-medium); } }
+@container (min-width: 840px) { .hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-expanded); } }
+@container (min-width: 1200px) { .hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-wide); } }
+/* grid@1: cols for the class, dropped to cells of at least 160 px with 16 px gaps; spans clamped to what is left. */
+.hy-placed.hc-grid > .hy-cell {
+  --c: var(--hc-cols-slim); --s: var(--hc-span-slim, 1); --fit: 1;
+  --cc: min(var(--c), var(--fit)); --ss: min(var(--s), var(--cc));
+  flex: 0 0 calc((100% - (var(--cc) - 1) * var(--hc-gap)) / var(--cc) * var(--ss) + (var(--ss) - 1) * var(--hc-gap) - 0.02px);
+}
+@container (min-width: 360px) { .hy-placed.hc-grid > .hy-cell { --c: var(--hc-cols-compact); --s: var(--hc-span-compact, 1); } }
+@container (min-width: 600px) { .hy-placed.hc-grid > .hy-cell { --c: var(--hc-cols-medium); --s: var(--hc-span-medium, 1); } }
+@container (min-width: 840px) { .hy-placed.hc-grid > .hy-cell { --c: var(--hc-cols-expanded); --s: var(--hc-span-expanded, 1); } }
+@container (min-width: 1200px) { .hy-placed.hc-grid > .hy-cell { --c: var(--hc-cols-wide); --s: var(--hc-span-wide, 1); } }
+@container (min-width: 336px) { .hy-placed.hc-grid > .hy-cell { --fit: 2; } }
+@container (min-width: 512px) { .hy-placed.hc-grid > .hy-cell { --fit: 3; } }
+@container (min-width: 688px) { .hy-placed.hc-grid > .hy-cell { --fit: 4; } }
+@container (min-width: 864px) { .hy-placed.hc-grid > .hy-cell { --fit: 5; } }
+@container (min-width: 1040px) { .hy-placed.hc-grid > .hy-cell { --fit: 6; } }
+@container (min-width: 1216px) { .hy-placed.hc-grid > .hy-cell { --fit: 7; } }
+@container (min-width: 1392px) { .hy-placed.hc-grid > .hy-cell { --fit: 8; } }
+@container (min-width: 1568px) { .hy-placed.hc-grid > .hy-cell { --fit: 9; } }
+@container (min-width: 1744px) { .hy-placed.hc-grid > .hy-cell { --fit: 10; } }
+@container (min-width: 1920px) { .hy-placed.hc-grid > .hy-cell { --fit: 11; } }
+@container (min-width: 2096px) { .hy-placed.hc-grid > .hy-cell { --fit: 12; } }
+/* split@1: one column below expanded; from expanded up the main area beside the aside. */
+.hy-placed.hc-split { display: grid; grid-template-columns: repeat(calc(var(--hc-main, 1) + var(--hc-aside, 0)), minmax(0, 1fr)); align-items: start; }
+.hy-placed.hc-split > .hy-cell { grid-column: 1 / -1; }
+@container (min-width: 840px) {
+  .hy-placed.hc-split > .hc-main { grid-column: 1 / span var(--hc-main, 1); grid-row: 1 / span var(--hc-rows, 1); }
+  .hy-placed.hc-split > .hc-aside { grid-column: calc(var(--hc-main, 1) + 1) / -1; }
+}

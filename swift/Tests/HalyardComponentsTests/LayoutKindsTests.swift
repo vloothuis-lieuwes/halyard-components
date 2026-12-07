@@ -1,0 +1,92 @@
+import Foundation
+import SwiftUI
+import Testing
+
+@testable import Halyard
+@testable import HalyardComponents
+
+private func weight(_ g: Double) -> [Decoration] { [Decoration(name: "halyard-components.weight@1", props: ["grow": .number(g)])] }
+private func span(_ cols: JSONValue) -> [Decoration] { [Decoration(name: "halyard-components.span@1", props: ["cols": cols])] }
+private func perClass(_ v: [String: Double]) -> JSONValue { .object(v.mapValues { .number($0) }) }
+
+@Test func sizeClassComesFromWidth() {
+    #expect([359, 360, 599, 600, 839, 840, 1199, 1200].map { SizeClass(width: CGFloat($0)) } ==
+        [.slim, .compact, .compact, .medium, .medium, .expanded, .expanded, .wide])
+}
+
+@Test func classesFallBackMobileFirst() {
+    let cols = perClass(["compact": 1, "expanded": 3])
+    #expect(SizeClass.allCases.map { countFor(cols, $0) } == [1, 1, 1, 3, 3])
+    #expect(countFor(.number(4), .slim) == 4)
+    #expect(countFor(.object(["huge": .number(9), "compact": .number(1_000_000), "slim": .number(2)]), .wide) == 2)
+    #expect(countFor(.number(2.5), .wide) == 1)
+    #expect(countFor(.string("3"), .wide) == 1)
+}
+
+@Test func stackGoesSideBySideOnlyWhereTheAxisIsRow() {
+    let props: Props = ["axis": .object(["slim": .string("column"), "medium": .string("row")])]
+    let kids: [[Decoration]?] = [nil, weight(3), nil]
+    #expect(planLayout(.stack, props: props, width: 500, children: kids) == .column(3))
+    let row = planLayout(.stack, props: props, width: 700, children: kids)
+    #expect(row.tracks == [1, 3, 1])
+    #expect(row.cells.map(\.column) == [0, 1, 2])
+    #expect(planLayout(.stack, props: nil, width: 1400, children: kids) == .column(3))
+}
+
+@Test func splitStacksBelowExpanded() {
+    let kids: [[Decoration]?] = [weight(2), nil, weight(13)]
+    #expect(planLayout(.split, props: nil, width: 839, children: kids) == .column(3))
+    let wide = planLayout(.split, props: nil, width: 840, children: kids)
+    #expect(wide.tracks == [2, 1])
+    #expect(wide.cells == [LayoutCell(column: 0, row: 0, rowSpan: 2), LayoutCell(column: 1, row: 0), LayoutCell(column: 1, row: 1)])
+}
+
+@Test func gridFillsRowByRowWithClampedSpans() {
+    let props: Props = ["cols": perClass(["compact": 1, "expanded": 4])]
+    let kids: [[Decoration]?] = [span(perClass(["medium": 3])), nil, nil, span(.number(12)), weight(4)]
+    let p = planLayout(.grid, props: props, width: 1000, children: kids)
+    #expect(p.tracks.count == 4)
+    #expect(p.cells == [
+        LayoutCell(column: 0, row: 0, span: 3), LayoutCell(column: 3, row: 0),
+        LayoutCell(column: 0, row: 1), LayoutCell(column: 0, row: 2, span: 4), LayoutCell(column: 0, row: 3),
+    ])
+    #expect(planLayout(.grid, props: props, width: 500, children: kids) == .column(5))
+}
+
+@Test func gridDropsColumnsNarrowerThanTheMinimumCell() {
+    let props: Props = ["cols": .number(12)]
+    #expect(planLayout(.grid, props: props, width: 1000, children: [nil]).tracks.count == 5)
+    #expect(planLayout(.grid, props: props, width: 1000, minCell: 320, children: [nil]).tracks.count == 3)
+    #expect(planLayout(.grid, props: ["cols": .number(1_000_000)], width: 1400, children: [nil]).tracks.count == 1)
+}
+
+@Test func cellFramesFollowThePlan() {
+    let grid = planLayout(.grid, props: ["cols": .number(2)], width: 416, children: [span(.number(2)), nil, nil])
+    let f = cellFrames(grid, width: 416, spacing: 16) { i, _ in [40, 30, 50][i] }
+    #expect(f.rects == [CGRect(x: 0, y: 0, width: 416, height: 40), CGRect(x: 0, y: 56, width: 200, height: 30), CGRect(x: 216, y: 56, width: 200, height: 50)])
+    #expect(f.size == CGSize(width: 416, height: 106))
+    let split = planLayout(.split, props: nil, width: 916, children: [weight(2), nil, nil])
+    let s = cellFrames(split, width: 916, spacing: 16) { i, _ in [300, 100, 100][i] }
+    #expect(s.rects.map(\.minX) == [0, 616, 616])
+    #expect(s.rects.map(\.minY) == [0, 0, 116])
+    #expect(s.rects[0].width == 600)
+    #expect(s.size.height == 300)
+}
+
+@Test func anAreaWithoutAFiniteWidthStacks() {
+    let props: Props = ["cols": .number(4)]
+    #expect(planLayout(.grid, props: props, width: .infinity, children: [nil, nil]) == .column(2))
+    #expect(planLayout(.grid, props: props, width: .nan, children: [nil]) == .column(1))
+    #expect(planLayout(.split, props: nil, width: .infinity, children: [nil, nil]) == .column(2))
+    #expect(planLayout(.grid, props: props, width: 1e300, children: [nil]).tracks.count == 4)
+    #expect(planLayout(.grid, props: ["cols": .number(12)], width: 1e300, children: [nil]).tracks.count == 12)
+}
+
+@Test func manyChildrenStayFast() {
+    let kids = [[Decoration]?](repeating: [Decoration(name: "halyard-components.span@1", props: ["cols": .number(2)])], count: 100_000)
+    let start = Date()
+    let p = planLayout(.grid, props: ["cols": .number(3)], width: 1000, children: kids)
+    #expect(p.cells.count == 100_000)
+    #expect(cellFrames(p, width: 1000, spacing: 16) { _, _ in 20 }.rects.count == 100_000)
+    #expect(Date().timeIntervalSince(start) < 2)
+}
