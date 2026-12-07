@@ -39,22 +39,37 @@ func (b *base) chooseTick(id string) (tea.Cmd, bool) {
 		return nil, false
 	}
 	src, _ := rb.Props["markdown"].(string)
+	if len(src) > maxMarkdown {
+		return nil, false
+	}
 	tasks := vocab.Tasks(src)
-	if len(tasks) == 0 || len(src) > maxMarkdown {
+	if len(tasks) == 0 {
 		return nil, false
 	}
 	shown := ""
 	if blk := b.block(id); blk != nil {
 		shown, _ = blk.Props["markdown"].(string)
 	}
+	// A tick still under way shows its state; the next one builds on it.
+	var states []vocab.Task
+	if md, ok := b.ticked[id]; ok {
+		shown = md
+		if st := vocab.Tasks(md); len(st) == len(tasks) {
+			states = st
+		}
+	}
 	cs := make([]tui.Choice, len(tasks))
 	for i, t := range tasks {
+		done := t.Done
+		if states != nil {
+			done = states[i].Done
+		}
 		box := "☐ "
-		if t.Done {
+		if done {
 			box = "☑ "
 		}
 		cs[i] = tui.Choice{Label: box + tui.Line(t.Text), Run: func() tea.Cmd {
-			return b.tick(a, id, i, !t.Done, t.Text, shown)
+			return b.tick(a, id, i, !done, t.Text, shown)
 		}}
 	}
 	return b.env.Choose(one(a.Label), cs), true

@@ -307,7 +307,15 @@ func (t *table) Activate() (bool, tea.Cmd) {
 			if c.Value == start {
 				mark = "● "
 			}
-			cs = append(cs, tui.Choice{Label: mark + tui.Line(text), Run: func() tea.Cmd { return t.keep(a, id, field, c.Value) }})
+			cs = append(cs, tui.Choice{Label: mark + tui.Line(text), Run: func() tea.Cmd {
+				if c.Value == vocab.EditStart(e, t.field(id, field)) {
+					// The value the cell has: nothing to send (core 6.5.4).
+					delete(t.edits, cellID{id, field})
+					t.redraw()
+					return nil
+				}
+				return t.keep(a, id, field, c.Value)
+			}})
 		}
 		return true, t.env.Choose(label, cs)
 	}

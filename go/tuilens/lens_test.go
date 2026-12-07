@@ -1150,3 +1150,67 @@ func TestBoardLaneForms(t *testing.T) {
 		t.Fatalf("forms %v", h.forms)
 	}
 }
+
+// TestBoardOutlineWithOtherForms: a board page with a form that is not a
+// lane form, even one without inputs, is not drawn by the board.
+func TestBoardOutlineWithOtherForms(t *testing.T) {
+	p := fixtureNamed(t, "widgets/board-add-column.json")
+	if !boardFormsClaimed(&p) {
+		t.Fatal("lane forms only: the board draws the page")
+	}
+	p.Blocks = append(p.Blocks, halyard.Block{ID: "note", Type: vocab.TypeTextV1, Props: map[string]any{"text": "Archive"}})
+	p.Markup = append(p.Markup, halyard.Markup{ID: "form:archive", Kind: "halyard.form@1", Label: "Archive", Start: "note", End: "note"})
+	p.Actions = append(p.Actions, halyard.Action{ID: "archive", Kind: halyard.KindSubmit, Label: "Archive done",
+		Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "form:archive"}}})
+	if boardFormsClaimed(&p) {
+		t.Fatal("a form without inputs is not a lane form")
+	}
+	if check(vocab.TypeBoardV1)(&p) {
+		t.Fatal("the board check passes a page with an unclaimed form")
+	}
+}
+
+// TestTickEdges: a second tick builds on one under way, a cut source has
+// no ticks, and picking a choice cell's own value sends nothing.
+func TestTickEdges(t *testing.T) {
+	p := fixtureNamed(t, "widgets/item-task-ticks.json")
+	h := newHarness(t, &p)
+	h.v.Select("body")
+	h.v.Key("x")
+	h.choices[1].Run()
+	h.v.Key("x")
+	if h.choices[1].Label != "☑ Keep the refresh token" {
+		t.Fatalf("second list ignores the tick under way: %q", h.choices[1].Label)
+	}
+	h.choices[4].Run()
+	if out := ansi.Strip(h.view(100, 30)); !strings.Contains(out, "☑ Keep the refresh token") {
+		t.Fatalf("first tick dropped from view:\n%s", out)
+	}
+
+	for i := range p.Blocks {
+		if p.Blocks[i].ID == "body" {
+			md := p.Blocks[i].Props["markdown"].(string)
+			p.Blocks[i].Props["markdown"] = md + strings.Repeat("x", maxMarkdown)
+		}
+	}
+	h = newHarness(t, &p)
+	h.v.Select("body")
+	if ok, _ := h.v.Key("x"); ok {
+		t.Fatal("a cut source has no ticks")
+	}
+
+	g := fixtureNamed(t, "widgets/input-rows.json")
+	h = newHarness(t, &g)
+	h.v.Select(g.Blocks[0].ID)
+	h.v.Key("right")
+	h.v.Key("right")
+	h.v.(tui.LensActivator).Activate()
+	for _, c := range h.choices {
+		if strings.HasPrefix(c.Label, "● ") {
+			c.Run()
+		}
+	}
+	if len(h.submitted) != 0 {
+		t.Fatalf("the cell's own value was sent: %v", h.submitted)
+	}
+}

@@ -239,7 +239,7 @@ func (b *board) View(width, height int, st tui.LensState) string {
 	}
 	fr, fc, _ := b.pos()
 	var out []string
-	foot := b.addColumnLine()
+	foot := b.addColumnLine(width)
 	if foot != "" {
 		height--
 	}
@@ -270,7 +270,7 @@ func (b *board) View(width, height int, st tui.LensState) string {
 }
 
 // addColumnLine is the hint for the add-column form, or "".
-func (b *board) addColumnLine() string {
+func (b *board) addColumnLine(width int) string {
 	if b.forms.AddColumn == "" {
 		return ""
 	}
@@ -278,7 +278,7 @@ func (b *board) addColumnLine() string {
 	if label == "" {
 		label = b.formLabel(b.forms.AddColumn)
 	}
-	return stDim.Render("  + " + label)
+	return stDim.Render(cut("  + "+label, width))
 }
 
 func (b *board) withFoot(s, foot string) string {

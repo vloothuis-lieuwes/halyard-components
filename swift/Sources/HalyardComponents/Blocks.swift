@@ -10,7 +10,7 @@ struct Thumb: View {
     let path: String
 
     var body: some View {
-        if !path.isEmpty {
+        if let path = thumbPath(path) {
             ServerImage(path, maxPixelSize: 64) { image in
                 if let image {
                     image.resizable().scaledToFit()
@@ -21,6 +21,22 @@ struct Thumb: View {
             }
         }
     }
+}
+
+/// The longest `thumb` a client loads, in UTF-8 bytes (vocabulary 13).
+let maxThumb = 2048
+
+/// thumb when it is a path a client may load (vocabulary 2), else nil: it
+/// starts with one `/` (not `//` or `/\`), is at most maxThumb bytes, and
+/// has no white space, control or format characters and no U+FFFD.
+/// ServerImage checks the core path rules again.
+func thumbPath(_ thumb: String) -> String? {
+    guard thumb.hasPrefix("/"), !thumb.hasPrefix("//"), !thumb.hasPrefix("/\\"), thumb.utf8.count <= maxThumb else { return nil }
+    for u in thumb.unicodeScalars {
+        let c = u.properties.generalCategory
+        if u.properties.isWhitespace || c == .control || c == .format || u == "\u{FFFD}" { return nil }
+    }
+    return thumb
 }
 
 /// A board card: thumbnail, key, label, text, fields as `label: value` and badges.
