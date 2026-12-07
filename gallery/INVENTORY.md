@@ -26,7 +26,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Category | Rows | Covered | Built | Missing | Needs core |
 |---|---|---|---|---|---|
 | Values | 24 | 20 | 4 | 0 | 0 |
-| Inputs | 20 | 15 | 1 | 0 | 4 |
+| Inputs | 20 | 15 | 3 | 0 | 2 |
 | Board | 8 | 6 | 2 | 0 | 0 |
 | Table | 6 | 5 | 1 | 0 | 0 |
 | Calendar | 3 | 3 | 0 | 0 | 0 |
@@ -39,7 +39,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **116** | **94** | **16** | **0** | **6** |
+| **All** | **116** | **94** | **18** | **0** | **4** |
 
 ## Rows
 
@@ -82,7 +82,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | @-mention menu | `src/components/forms/milkdown/MentionMenu.vue`<br>`src/composables/useMentionMenu.ts` | A floating list of types and entities while typing @ in the editor, title and id per row. | @ opens it; arrows and Enter pick; Backspace clears the scope chip. | None. | Needs core | no | `w-input-mention` |
 | Number field | `src/widgets/NumberWidget.vue`<br>`pkg/form/RlNumberField.vue` | A number input with min, max and step from the schema scale. | Typing; arrows step. | Core: `input: number` with `min`, `max`, `step` (6.5.3). | Covered | yes | `w-input-number` |
 | Date field | `src/widgets/DateWidget.vue`<br>`src/utils/naturalDate.ts` | A date picker plus a 'Date in words' box (e.g. next friday) with a live preview. | Pick a date or type a phrase; Enter settles it. | Core: `input: date`. Parsing words is client sugar. | Covered | yes | `w-input-date` |
-| Date and time field | `src/widgets/DatetimeWidget.vue` | A date-time input with 'Times shown in Europe/Amsterdam' under it. | Pick; the local time is sent as UTC. | None. | Needs core | no | `w-input-datetime` |
+| Date and time field | `src/widgets/DatetimeWidget.vue` | A date-time input with 'Times shown in Europe/Amsterdam' under it. | Pick; the local time is sent as UTC. | Components: input type `halyard-components.datetime` (vocabulary 18). | Built | no | `w-input-datetime` |
 | Select | `src/widgets/SelectWidget.vue`<br>`pkg/form/RlSelect.vue` | A native select with 'Select...' first. | Pick a value. | Core: `input: choice`. | Covered | yes | `w-input-choice` |
 | Inline option picker | `src/components/forms/InlinePropertyValue.vue`<br>`pkg/form/RlOptionSelect.vue` | The value bare until hover; a list of options drawn as badges; 'Empty' for no value. | Arrows, Home, End, Enter; picking is the edit, saved at once. | Core: autosave form (6.5.4) with a `choice` input. | Covered | yes | `w-input-inline-choice` |
 | Multi-select | `src/widgets/MultiSelectWidget.vue`<br>`src/components/ui/TagSelect.vue`<br>`pkg/form/RlMultiSelect.vue` | Chips with a search box; inline as a checkbox list of badges. | Tick or untick; search; no new values. | Core: `input: multichoice`. | Covered | yes | `w-input-multichoice` |
@@ -94,7 +94,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Recurrence builder | `src/widgets/RruleBuilder.vue` | 'Every [n] [freq]', day toggles for weekly, a start date, a preview '↻ every …'. | Live preview; toggles. | Core: an autosave form of `number`, `choice`, `multichoice` and `date` inputs; the server writes the preview. | Covered | partial | `w-input-rrule` |
 | Rows editor | `src/widgets/RowsWidget.vue`<br>`src/components/entity/EditableRowCells.vue` | A table with an input per cell, ↑ ↓ ✕ per row, '+ Add row', '{n} of {max} rows'. | Edit cells in place; move, remove, add. | Components: `table@1` with field actions whose `props.edit` makes the cell an input (vocabulary 5.2); manual order, a Remove row action and the quick add form. | Built | no | `w-input-rows` |
 | Click to edit with autosave | `pkg/common/RlInlineEdit.vue`<br>`src/components/forms/AutoSaveIndicator.vue` | The read view in a button, muted 'Empty' when blank; a spinner, tick or warning per field while saving. | Click or Enter opens; Enter or leaving saves; Escape restores. | Core: autosave forms (6.5.4): bare inputs and per-input save state. | Covered | yes | `w-input-inline-edit` |
-| Colour field | `src/views/SettingsView.vue`<br>`src/views/SettingsView.palette.ts` | Colour inputs in the palette editor of the settings page. | Pick a colour; derive the dark palette. | None. | Needs core | no | `w-input-colour` |
+| Colour field | `src/views/SettingsView.vue`<br>`src/views/SettingsView.palette.ts` | Colour inputs in the palette editor of the settings page. | Pick a colour; derive the dark palette. | Components: input type `halyard-components.color` (vocabulary 18). | Built | no | `w-input-colour` |
 | Segmented control and radio group | `pkg/data/RlSegmentedControl.vue`<br>`pkg/form/RlRadioGroup.vue` | Mutually exclusive options side by side. | Arrow keys move the choice. | Core: `input: choice`. The look is the client's choice. | Covered | yes | `w-input-segmented` |
 
 ### Board
@@ -297,6 +297,13 @@ Built: field actions in the cells of a tile table (vocabulary 5, 11.3 and 13). N
 
 - **Matrix card** (`w-dashboard-matrix`, built): a tile whose blocks are all `row@1` is a tile table: a title column, then one column per field key in first-seen order (at most 50). A field action applies to the cell of its field where the row's class lists the field in `edit` (fail closed), and its first one is drawn as the cell value, as in `table@1`. The server sends one `open` field action per column whose `to` fills the row's value with `{id}` (or one per cell targeting the row id), lists only the non-empty cells in each class's `edit`, and shades the cells with `fieldColors` (`gray` for an empty cell). Web: the cell value is a link (a button under memory routing) named such as 'High, Ready: 3'; a path that breaks the core path rules is not offered. Swift: a `Grid` whose cells are `FieldValue` buttons, falling back to row lines when it does not fit. Terminal: the tile table is drawn as lines; left and right move a cell cursor between the cells with an action, and Enter runs it. Not built: the axis titles over the columns and beside the rows (the tile label names both), the count-proportional accent shade (named palette colours stand in), and the unplaced and truncated notes (a `text@1` in the tile can say them).
 
+### Input types
+
+Built: app input types (core 6.5, vocabulary 18). The core gains no input type: a vocabulary names its own, and a client without a control draws it as `text`.
+
+- **Date and time field** (`w-input-datetime`, built): `halyard-components.datetime`, a wall-clock time `YYYY-MM-DDTHH:MM` in the shell's time zone. The server converts it to and from an instant with the Go `vocab` helpers `ParseLocal` and `FormatLocal`: an untouched value keeps the stored instant, a skipped time is refused, a repeated time reads as the earlier one. It names the zone in `help` and in the field's version token. Web: a `datetime-local` input. Swift: a `DatePicker` read in UTC, with Add and Clear. Terminal: text with a placeholder. Not built: the Vue app's live preview of the zone note, which the server's `help` stands in for.
+- **Colour field** (`w-input-colour`, built): `halyard-components.color`, `#rrggbb`. Web: the core `colorInput` (hex text with a picker dialog). Swift: hex text with a `ColorPicker`. Terminal: hex text with a colour block. The server checks it with `ParseColor`. Not built: deriving the dark palette, which is server work.
+
 ## Needs core
 
 These rows, and parts of some built rows, need a change in the Halyard
@@ -304,9 +311,7 @@ core (`spec/core.md`). This repository does not change the core; each
 entry gives the reason and the smallest core addition.
 
 - **@-mention menu** (`w-input-mention`): Core 6.5.2 lets only a `relation` input fetch suggestions from `source`. A Markdown `longtext` cannot ask the server for mention candidates. Smallest addition: allow `source` on a `longtext` with `format: markdown`; the client fetches it with `q` after @ and inserts the chosen block as a Markdown link to its first `open` action path.
-- **Date and time field** (`w-input-datetime`): Core 6.5 input types are text, longtext, choice, multichoice, date, number, boolean, relation and file. There is no date-time input, so a client cannot offer a time picker or convert the user's zone. Smallest addition: `input: instant` whose value is a core 17 `instant` string; the client shows it in the shell time zone and sends UTC or an offset.
 - **Create from a relation picker** (`w-input-relation-create`): A `relation` input (core 6.5.2) can only pick from `source`. A task opened from a form cannot hand its stored id back as the input's value. Smallest addition: a `create` path on a `relation` input; the client opens it as a task, and a `stored` outcome with `focus` (the new block id) sets the input value.
-- **Colour field** (`w-input-colour`): Core 6.5 has no colour input type; `text` would accept any string and shows no swatch. Smallest addition: `input: color` whose value is `#rrggbb`; a client that does not know it uses `text`, as for any unknown type.
 - **Comments on a text selection or a picture** (`w-thread-anchored-comment`): A client can send only values from inputs, drags and drops (core 6.4, 6.5); it has no way to send a text range or a point on a block. Smallest addition: a `select` gesture on blocks with text, whose submit carries `values.quote`, `values.start` and `values.end` (code point offsets in `text`), and anchor markup kinds the server can send back to draw highlights.
 - **Image thumbnail in Swift** (`w-value-thumbnail`, built in the web client; a terminal draws none by vocabulary 2): HalyardUI, the core Swift library, has no API for a vocabulary block to load an image from the server with the user's credentials, so the Swift client draws no thumbnail. Smallest addition: an image-loading API in HalyardUI's lens host, as its Markdown links have, that fetches a server path (core 10.1 rules) with the session's credentials.
 - **Board lane forms in the terminal** (`w-board-quick-add`, `w-board-add-column`, built in the web and Swift clients): the core terminal client draws every page with input blocks as the outline, because a lens could hide an input (core 6.5). So the board lens never sees a page with lane forms, and the terminal shows the forms in the outline. Smallest addition: let a lens view claim the page forms it draws (for example a method that returns their ids) and give `LensEnv` a way to edit and send one form input, such as a one-line prompt; the core keeps the outline for pages with unclaimed forms.

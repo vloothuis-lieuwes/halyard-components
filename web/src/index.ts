@@ -12,6 +12,7 @@ export { registerBoard } from "./board";
 export { registerCalendar } from "./calendar-view";
 export { registerDashboard } from "./dashboard";
 export { registerItem } from "./item";
+export { datetimeInput, registerInputs, INPUT_COLOR, INPUT_DATETIME } from "./inputs";
 export { registerMenu } from "./menu-view";
 export { registerTable } from "./table";
 export { registerTabs } from "./tabs-view";

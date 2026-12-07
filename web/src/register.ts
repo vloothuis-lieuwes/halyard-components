@@ -5,6 +5,7 @@ import { registerBlocks } from "./blocks";
 import { registerBoard } from "./board";
 import { registerCalendar } from "./calendar-view";
 import { registerDashboard } from "./dashboard";
+import { registerInputs } from "./inputs";
 import { registerItem } from "./item";
 import { registerMenu } from "./menu-view";
 import { registerTable } from "./table";
@@ -45,6 +46,7 @@ export function registerComponents(r: Renderers): Renderers {
   registerCalendar(r);
   registerDashboard(r);
   registerTabs(r);
+  registerInputs(r);
   return r;
 }
 

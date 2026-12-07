@@ -1,0 +1,26 @@
+import { colorInput, type InputRenderer, type Renderers } from "@sourcehaven/halyard/lit";
+import { html } from "lit";
+
+/** The app input types of this vocabulary (vocabulary 18). */
+export const INPUT_COLOR = "halyard-components.color";
+export const INPUT_DATETIME = "halyard-components.datetime";
+
+const LOCAL = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$/;
+
+/**
+ * A `datetime-local` input for a wall-clock time `YYYY-MM-DDTHH:MM`. The
+ * server converts it in the user's zone; the client does no zone
+ * arithmetic. An initial value in another form stays text, so it is not
+ * lost; the server's pattern and checks then apply.
+ * Like a date, it is kept on Enter or leaving, never on each change.
+ */
+export const datetimeInput: InputRenderer = (c) =>
+  c.props.value === "" || LOCAL.test(c.props.value)
+    ? html`<input id=${c.id} type="datetime-local" step="60" ?required=${c.props.required} .value=${c.value} />`
+    : html`<input id=${c.id} type="text" ?required=${c.props.required} .value=${c.value} />`;
+
+/** Registers the controls of the app input types (vocabulary 18). */
+export function registerInputs(r: Renderers): void {
+  r.input(INPUT_COLOR, colorInput);
+  r.input(INPUT_DATETIME, datetimeInput);
+}
