@@ -46,10 +46,12 @@ var (
 	// ErrGap is returned for a time the clocks skip in the zone, such as
 	// 02:30 on the night they go forward.
 	ErrGap = errors.New("vocab: the time does not exist in the time zone")
+	// ErrZone is returned when the location is nil.
+	ErrZone = errors.New("vocab: no time zone")
 )
 
 // FormatLocal returns t as an InputDatetime value: its wall-clock time in
-// loc, to the minute.
+// loc, to the minute. loc must not be nil.
 func FormatLocal(t time.Time, loc *time.Location) string {
 	return t.In(loc).Format(LocalLayout)
 }
@@ -60,8 +62,13 @@ func FormatLocal(t time.Time, loc *time.Location) string {
 // prev, so a value the user left alone keeps its seconds and the instant
 // of a repeated hour. A time the clocks skip gives ErrGap; the server
 // refuses it rather than move it. A time that occurs twice, when the
-// clocks go back, gives the earlier instant.
+// clocks go back, gives the earlier instant. Any year 0000 to 9999 is
+// read, in the offsets the zone database gives it; a server that needs a
+// narrower range checks it itself.
 func ParseLocal(v string, loc *time.Location, prev time.Time) (time.Time, error) {
+	if loc == nil {
+		return time.Time{}, ErrZone
+	}
 	if len(v) != len(LocalLayout) {
 		return time.Time{}, ErrLocal
 	}
@@ -72,9 +79,11 @@ func ParseLocal(v string, loc *time.Location, prev time.Time) (time.Time, error)
 	if !prev.IsZero() && FormatLocal(prev, loc) == v {
 		return prev, nil
 	}
-	// The offsets a day before and after cover any one transition. Each
-	// gives a candidate instant; it counts when the zone has that offset
-	// at that instant.
+	// The offsets a day before and after cover one transition within a
+	// day of the time. Each gives a candidate instant; it counts when the
+	// zone has that offset at that instant. A zone with two transitions
+	// within a day of each other, which the database does not hold today,
+	// could give a wrong gap.
 	offset := func(t time.Time) time.Duration {
 		_, s := t.In(loc).Zone()
 		return time.Duration(s) * time.Second

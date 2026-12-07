@@ -1091,7 +1091,7 @@ Clients:
   `datetime-local` input. Both keep the text authoritative.
 - SwiftUI: a `ColorPicker` without opacity beside the hex field, and a
   `DatePicker` for date, hour and minute that reads the value as a wall
-  clock in UTC, so it never shifts it. Both have Add and Clear when the
-  input has no value and is not required.
+  clock in UTC, so it never shifts it. The date and time control shows Add
+  while the value is empty, and Clear when the input is not required.
 - Terminal: a text field with a placeholder, and a colour block after a
   valid colour.

@@ -2,6 +2,7 @@ package vocab
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -95,5 +96,30 @@ func TestParseColor(t *testing.T) {
 		if _, err := ParseColor(in); !errors.Is(err, ErrColor) {
 			t.Errorf("%q: no error", in)
 		}
+	}
+}
+
+func TestParseHostile(t *testing.T) {
+	ams := zone(t, "Europe/Amsterdam")
+	big := strings.Repeat("2026-12-03T15:00", 1<<16)
+	for _, v := range []string{"2026-12-03T15:0\u2028", "2026-12-03\u0085T15:00", "２026-12-03T15:00", big, "2026-12-03T15:00\n"} {
+		if _, err := ParseLocal(v, ams, time.Time{}); !errors.Is(err, ErrLocal) {
+			t.Errorf("%.20q: err %v", v, err)
+		}
+		if _, err := ParseColor(v); !errors.Is(err, ErrColor) {
+			t.Errorf("%.20q: colour accepted", v)
+		}
+	}
+	for _, v := range []string{"#2f6fe\u2028", "#2f6feb\u0085", "#２f6feb", "#" + strings.Repeat("a", 1<<20)} {
+		if _, err := ParseColor(v); !errors.Is(err, ErrColor) {
+			t.Errorf("%.20q: colour accepted", v)
+		}
+	}
+	if _, err := ParseLocal("2026-12-03T15:00", nil, time.Time{}); !errors.Is(err, ErrZone) {
+		t.Errorf("nil zone: err %v", err)
+	}
+	// Samoa skipped 30 December 2011.
+	if _, err := ParseLocal("2011-12-30T12:00", zone(t, "Pacific/Apia"), time.Time{}); !errors.Is(err, ErrGap) {
+		t.Errorf("skipped day: err %v", err)
 	}
 }
