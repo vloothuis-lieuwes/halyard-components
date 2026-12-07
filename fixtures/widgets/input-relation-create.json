@@ -1,23 +1,55 @@
 {
   "name": "Create from a relation picker",
   "group": "inputs",
-  "status": "needs-core",
-  "covers": "None.",
+  "status": "covered",
+  "covers": "Core: input: relation with create; the create page's stored outcome names the item in choice (6.5.2, 7.2).",
   "check": "ok",
-  "outline": "# Gap\n  - Needs a core change.\n    > A relation input (core 6.5.2) can only pick from source. A task opened from a form cannot hand its stored id back as the input's value. Smallest addition: a create path on a relation input; the client opens it as a task, and a stored outcome with focus (the new block id) sets the input value.\n  - In the Vue app\n    Component: frontend/src/components/forms/RelationPicker.vue, frontend/src/components/forms/InlineCreateFormModal.vue\n    Interactions: Opens a create form; the new item becomes the value.\n    > '+ New {type}' under the picker's results.\n# Sample data\n  - Epic\n",
+  "outline": "# Details\n  - Epic\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/input-relation-create",
     "title": "Create from a relation picker",
     "position": "p1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Needs a core change.", "props": {"text": "A relation input (core 6.5.2) can only pick from source. A task opened from a form cannot hand its stored id back as the input's value. Smallest addition: a create path on a relation input; the client opens it as a task, and a stored outcome with focus (the new block id) sets the input value."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "'+ New {type}' under the picker's results.", "fields": [{"label": "Component", "value": "frontend/src/components/forms/RelationPicker.vue, frontend/src/components/forms/InlineCreateFormModal.vue"}, {"label": "Interactions", "value": "Opens a create form; the new item becomes the value."}]}},
-      {"id": "s1", "type": "halyard.entry@1", "label": "Epic", "props": {"fields": [{"label": "Value", "value": ""}]}}
+      {"id": "in:epic", "type": "halyard.input@1", "label": "Epic", "props": {"name": "epic", "input": "relation", "source": "/w/input-relation-create/pick", "create": [{"label": "New epic", "to": "/w/input-relation-create/new"}]}}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:epic", "end": "in:epic"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
     ]
-  }
+  },
+  "more": [
+    {
+      "page": {
+        "halyard": "2.0",
+        "path": "/w/input-relation-create/pick",
+        "title": "Epics",
+        "position": "p1",
+        "blocks": [
+          {"id": "EPC-2", "type": "halyard.entry@1", "label": "EPC-2 Login revamp"},
+          {"id": "EPC-5", "type": "halyard.entry@1", "label": "EPC-5 Billing"}
+        ]
+      }
+    },
+    {
+      "page": {
+        "halyard": "2.0",
+        "path": "/w/input-relation-create/new",
+        "title": "New epic",
+        "position": "p1",
+        "blocks": [
+          {"id": "in:title", "type": "halyard.input@1", "label": "Title", "props": {"name": "title", "required": true}}
+        ],
+        "markup": [
+          {"id": "form:new", "kind": "halyard.form@1", "label": "New epic", "start": "in:title", "end": "in:title"}
+        ],
+        "actions": [
+          {"id": "create", "kind": "submit", "label": "Create", "scope": {"level": "markup", "target": "form:new"}, "weight": "main"}
+        ]
+      },
+      "outcome": {"outcome": "stored", "dismiss": true, "choice": {"value": "EPC-7", "label": "EPC-7 Website relaunch"}}
+    }
+  ]
 }

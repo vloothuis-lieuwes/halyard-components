@@ -105,9 +105,14 @@ func loadWidgets(dir string) ([]Story, error) {
 		if fx.Status == "missing" || fx.Status == "needs-core" {
 			title += " (" + strings.ToLower(st.label) + ")"
 		}
+		for _, m := range fx.More {
+			if !strings.HasPrefix(m.Page.Path, fx.Page.Path+"/") {
+				return nil, fmt.Errorf("gallery: %s: more page %q is not under %s", f, m.Page.Path, fx.Page.Path)
+			}
+		}
 		p := fx.Page
 		ws = append(ws, widgetStory{Story: Story{Name: name, Title: title, Group: group, Base: "/story/" + name,
-			Path: p.Path, Check: "ok", Status: fx.Status, page: &p}, cat: fx.Group, covers: fx.Covers})
+			Path: p.Path, Check: "ok", Status: fx.Status, page: &p, more: fx.More}, cat: fx.Group, covers: fx.Covers})
 	}
 	// Category order, then file order.
 	var out []Story

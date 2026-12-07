@@ -23,7 +23,11 @@ pull request the site marks the pictures that changed against `main`.
   `/demo`, all passing fixtures together at `/fixtures` (for browsing), and
   each story on its own base at `/story/<name>` (for shots, because some
   fixtures share a path). `GET /stories.json` lists the stories. Fixture
-  pages are read-only: submits are refused and streams end at once. Every
+  pages are read-only: submits are refused and streams end at once. A
+  gallery app fixture may hold `more` pages under its own path, such as the
+  create page of a relation input or the source of Markdown suggestions,
+  each with an optional fixed `outcome` that answers every submit on that
+  page. The server stores nothing. Every
   client draws the real app against this server; no client has gallery-only
   rendering code.
 - **The gallery app is generated around its fixtures.** `gallery serve`
@@ -88,5 +92,6 @@ core `HalyardUI`; the fix belongs there (set the title display mode).
 | A story name walks out of the shot folder | Names are `[a-z0-9-]+`, checked when stories load, in the baseline download and in `gallery.html` | None known |
 | A tampered baseline | It is fetched over HTTPS from the project's own Pages site; each shot is checked against the manifest's SHA-256 and capped at 20 MiB | Someone who can publish to Pages can change the baseline, which only changes the comparison |
 | The gallery server is reached from the network | It listens on loopback by default; the scripts use a free loopback port | A user who passes another address exposes the demo data, which is fake |
+| A fixture's fixed outcome sends a client somewhere else | Outcomes come from committed fixtures, reviewed like code; clients follow only paths that pass the core path rules (10.1), as for any outcome | None known |
 | A web page in the developer's browser posts to the gallery server | The demo's submit and chaos endpoints at `/demo` take writes; the data is fake and in memory | Such a page can change or reset the demo data while the server runs |
 | A third-party action or tool is replaced upstream | Actions pinned by commit; XcodeGen pinned by hash | Playwright's browser comes from the Playwright CDN for the pinned npm version |

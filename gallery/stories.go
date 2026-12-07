@@ -30,6 +30,7 @@ type Story struct {
 	Status string `json:"status,omitempty"`
 
 	page *halyard.Page
+	more []morePage
 }
 
 // Groups, in the order the site shows them.
@@ -70,6 +71,16 @@ type fixtureFile struct {
 	Group  string `json:"group"`
 	Status string `json:"status"`
 	Covers string `json:"covers"`
+	// More are the other pages of a gallery app story, such as the create
+	// page a relation input opens or the source of its suggestions.
+	More []morePage `json:"more"`
+}
+
+// morePage is another page of a gallery app story. Outcome, when set, is
+// the fixed answer to every submit on the page; nothing is stored.
+type morePage struct {
+	Page    halyard.Page     `json:"page"`
+	Outcome *halyard.Outcome `json:"outcome"`
 }
 
 // loadStories reads the top-level fixtures in dir and adds the demo pages.

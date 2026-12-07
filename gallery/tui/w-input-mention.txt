@@ -1,22 +1,22 @@
-@-mention menu (needs core)   │ @-mention menu
+@-mention menu                │ @-mention menu
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Needs a core change.
- WORK                         │   ▌   Core 6.5.2 lets only a relation input fetch suggestions from source. A Markdown
-  ▣ Inbox                    3│   ▌   longtext cannot ask the server for mention candidates. Smallest addition: allow
-  ★ Next action               │   ▌   source on a longtext with format: markdown; the client fetches it with q after @
-  # Bugs                     5│   ▌   and inserts the chosen block as a Markdown link to its first open action path.
-  ▥ Board                     │     In the Vue app
-  ═ Gantt                     │       Component: frontend/src/components/forms/milkdown/MentionMenu.vue,
-  ▦ Calendar                  │     frontend/src/composables/useMentionMenu.ts
-  ◫ Dashboard                 │       Interactions: @ opens it; arrows and Enter pick; Backspace clears the scope chip.
-                              │       A floating list of types and entities while typing @ in the editor, title and id
- OPEN WORK                    │       per row.
+ (AD) Ann de Vries · (BK) Bas…│   Details
+                              │   ▌ Description: Blocked by   enter to edit
+ WORK                         │   ▌   Type @ to mention an item.
+  ▣ Inbox                    3│     [ Save ]
+  ★ Next action               │
+  # Bugs                     5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
   ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │   Sample data
-                              │     Mention candidates
- MORE                         │       TKT-9: Session store
-  ⌕ Search                    │       EPC-2: Login revamp
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
   ⚙ Settings                  │
                               │
                               │

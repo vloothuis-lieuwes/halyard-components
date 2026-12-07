@@ -44,6 +44,7 @@ func newHandler(stories []Story) (http.Handler, error) {
 			// The gallery app: every screen together, without the
 			// fixtures' side page; the shell nav lists them.
 			app.add(s.page, nil)
+			app.addMore(s.more)
 			label := s.Title
 			if s.Group == groupWidgets {
 				label = "Index"
@@ -56,6 +57,7 @@ func newHandler(stories []Story) (http.Handler, error) {
 		one := &pages{title: s.Title, home: s.Path, pages: map[string]*halyard.Page{}}
 		one.nav = []halyard.NavItem{{Label: shortTitle(s.Title), Path: s.Path, Group: s.Group}}
 		one.add(s.page, side)
+		one.addMore(s.more)
 		if side != nil && s.page.Path != side.Path {
 			one.add(side, nil)
 		}
@@ -104,6 +106,8 @@ type pages struct {
 	home  string
 	nav   []halyard.NavItem
 	pages map[string]*halyard.Page
+	// outcomes are the fixed answers to submits, by page path.
+	outcomes map[string]*halyard.Outcome
 }
 
 // add stores p, with side in a sidebar region when it has no regions.
@@ -113,6 +117,19 @@ func (ps *pages) add(p, side *halyard.Page) {
 		c.Regions = []halyard.Region{{ID: "nav", Type: vocab.TypeSidebarV1, Path: side.Path}}
 	}
 	ps.pages[c.Path] = c
+}
+
+// addMore stores a story's other pages and their outcomes.
+func (ps *pages) addMore(more []morePage) {
+	for _, m := range more {
+		ps.add(&m.Page, nil)
+		if m.Outcome != nil {
+			if ps.outcomes == nil {
+				ps.outcomes = map[string]*halyard.Outcome{}
+			}
+			ps.outcomes[m.Page.Path] = m.Outcome
+		}
+	}
 }
 
 func (ps *pages) Shell(context.Context) (*halyard.Shell, error) {
@@ -132,7 +149,14 @@ func (ps *pages) Page(_ context.Context, path string, _ manifest.Caps) (*halyard
 	return nil, server.ErrNotFound
 }
 
-func (ps *pages) Submit(context.Context, *halyard.Submit, manifest.Caps) (*halyard.Outcome, error) {
+// Submit answers with the page's fixed outcome, if it has one, and
+// otherwise refuses. It stores nothing.
+func (ps *pages) Submit(_ context.Context, sub *halyard.Submit, _ manifest.Caps) (*halyard.Outcome, error) {
+	base, _, _ := strings.Cut(sub.Path, "?")
+	if o, ok := ps.outcomes[base]; ok {
+		c := *o
+		return &c, nil
+	}
 	return &halyard.Outcome{Outcome: halyard.Refused,
 		Refused: []halyard.Problem{{Code: halyard.CodeForbidden, Detail: "The gallery stores nothing."}}}, nil
 }

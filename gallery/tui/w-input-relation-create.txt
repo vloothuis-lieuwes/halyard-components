@@ -1,19 +1,19 @@
 Create from a relation picker │ Create from a relation picker
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Gap
-                              │   ▌ Needs a core change.
- WORK                         │   ▌   A relation input (core 6.5.2) can only pick from source. A task opened from a
-  ▣ Inbox                    3│   ▌   form cannot hand its stored id back as the input's value. Smallest addition: a
-  ★ Next action               │   ▌   create path on a relation input; the client opens it as a task, and a stored
-  # Bugs                     5│   ▌   outcome with focus (the new block id) sets the input value.
-  ▥ Board                     │     In the Vue app
-  ═ Gantt                     │       Component: frontend/src/components/forms/RelationPicker.vue,
-  ▦ Calendar                  │     frontend/src/components/forms/InlineCreateFormModal.vue
-  ◫ Dashboard                 │       Interactions: Opens a create form; the new item becomes the value.
-                              │       '+ New {type}' under the picker's results.
+ (AD) Ann de Vries · (BK) Bas…│   Details
+                              │   ▌ Epic: —  enter to edit
+ WORK                         │     [ Save ]
+  ▣ Inbox                    3│
+  ★ Next action               │
+  # Bugs                     5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
  OPEN WORK                    │
-  ▢ TKT-12 Fix login          │   Sample data
-  ▢ DOC-3 Release notes       │     Epic
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
                               │
  MORE                         │
   ⌕ Search                    │

@@ -1,23 +1,37 @@
 {
   "name": "@-mention menu",
   "group": "inputs",
-  "status": "needs-core",
-  "covers": "None.",
+  "status": "covered",
+  "covers": "Core: input: longtext with format: markdown and suggest; the source page's blocks carry props.insert (6.5.2).",
   "check": "ok",
-  "outline": "# Gap\n  - Needs a core change.\n    > Core 6.5.2 lets only a relation input fetch suggestions from source. A Markdown longtext cannot ask the server for mention candidates. Smallest addition: allow source on a longtext with format: markdown; the client fetches it with q after @ and inserts the chosen block as a Markdown link to its first open action path.\n  - In the Vue app\n    Component: frontend/src/components/forms/milkdown/MentionMenu.vue, frontend/src/composables/useMentionMenu.ts\n    Interactions: @ opens it; arrows and Enter pick; Backspace clears the scope chip.\n    > A floating list of types and entities while typing @ in the editor, title and id per row.\n# Sample data\n  - Mention candidates\n    TKT-9: Session store\n    EPC-2: Login revamp\n",
+  "outline": "# Details\n  - Description: Blocked by \n",
   "page": {
     "halyard": "2.0",
     "path": "/w/input-mention",
     "title": "@-mention menu",
     "position": "p1",
     "blocks": [
-      {"id": "gap", "type": "halyard.entry@1", "label": "Needs a core change.", "props": {"text": "Core 6.5.2 lets only a relation input fetch suggestions from source. A Markdown longtext cannot ask the server for mention candidates. Smallest addition: allow source on a longtext with format: markdown; the client fetches it with q after @ and inserts the chosen block as a Markdown link to its first open action path."}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "vue", "type": "halyard.entry@1", "label": "In the Vue app", "props": {"text": "A floating list of types and entities while typing @ in the editor, title and id per row.", "fields": [{"label": "Component", "value": "frontend/src/components/forms/milkdown/MentionMenu.vue, frontend/src/composables/useMentionMenu.ts"}, {"label": "Interactions", "value": "@ opens it; arrows and Enter pick; Backspace clears the scope chip."}]}},
-      {"id": "s1", "type": "halyard.entry@1", "label": "Mention candidates", "props": {"fields": [{"label": "TKT-9", "value": "Session store"}, {"label": "EPC-2", "value": "Login revamp"}]}}
+      {"id": "in:body", "type": "halyard.input@1", "label": "Description", "props": {"name": "body", "input": "longtext", "format": "markdown", "value": "Blocked by ", "suggest": [{"trigger": "@", "source": "/w/input-mention/pick"}], "help": "Type @ to mention an item."}}
     ],
     "markup": [
-      {"id": "s:gap", "kind": "halyard.section@1", "label": "Gap", "start": "gap", "end": "vue"},
-      {"id": "s:sample", "kind": "halyard.section@1", "label": "Sample data", "start": "s1", "end": "s1"}
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:body", "end": "in:body"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
     ]
-  }
+  },
+  "more": [
+    {
+      "page": {
+        "halyard": "2.0",
+        "path": "/w/input-mention/pick",
+        "title": "Mention candidates",
+        "position": "p1",
+        "blocks": [
+          {"id": "TKT-9", "type": "halyard.entry@1", "label": "TKT-9 Session store", "props": {"insert": "`TKT-9`"}},
+          {"id": "EPC-2", "type": "halyard.entry@1", "label": "EPC-2 Login revamp", "props": {"insert": "`EPC-2`"}}
+        ]
+      }
+    }
+  ]
 }
