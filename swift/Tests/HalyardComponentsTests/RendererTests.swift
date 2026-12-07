@@ -44,6 +44,12 @@ import Testing
     #expect(currentPrefix(nil, navigation: "/list?q=1") == "/list")
 }
 
+@Test func unlabelledMenuSectionsHaveNoHeader() {
+    #expect(!hasHeading(label: "", actions: 0))
+    #expect(hasHeading(label: "Piles", actions: 0))
+    #expect(hasHeading(label: "", actions: 1))
+}
+
 @Test func spansMoveByWholeDays() throws {
     let span = try #require(SpanRange(Components.Span(["start": .string("2026-12-01"), "end": .string("2026-12-03")])))
     #expect(span.moved(by: 2 * 86400, mode: "move") == ("2026-12-03", "2026-12-05"))

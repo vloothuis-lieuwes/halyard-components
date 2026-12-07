@@ -24,6 +24,12 @@ func currentEntry(_ entries: [(id: ID, prefix: String)], path: String) -> ID? {
     return best?.id
 }
 
+/// Whether a menu section draws a header row: only when it has a label or
+/// actions. An empty header would add space above the section.
+func hasHeading(label: String, actions: Int) -> Bool {
+    !label.isEmpty || actions > 0
+}
+
 /// menu@1: the sidebar. The switcher and presence on top, then headed lists
 /// of entries with icons and badges. Selecting an entry runs its first
 /// navigation action, which from the sidebar region replaces the stack.
@@ -53,17 +59,24 @@ struct MenuLens: View {
                 }
             }
             ForEach(sections, id: \.markup!.id) { s in
-                Section {
-                    ForEach(allBlocks(s)) { b in
-                        MenuRow(item: item, block: b, current: b.id == current).reviewTarget(b.id)
-                    }
-                } header: {
-                    HStack {
-                        // An unlabelled section has no heading, as in the SPA.
-                        Text(verbatim: s.markup!.label ?? "")
-                        Spacer()
-                        let actions = item.markupActions(s.markup!.id)
-                        if !actions.isEmpty { ActionMenu(actions: actions, subject: s.markup!.id) }
+                let rows = ForEach(allBlocks(s)) { b in
+                    MenuRow(item: item, block: b, current: b.id == current).reviewTarget(b.id)
+                }
+                let label = s.markup!.label ?? ""
+                let actions = item.markupActions(s.markup!.id)
+                if !hasHeading(label: label, actions: actions.count) {
+                    // An unlabelled section has no heading, as in the SPA, and
+                    // no empty header row above it.
+                    Section { rows }
+                } else {
+                    Section {
+                        rows
+                    } header: {
+                        HStack {
+                            Text(verbatim: label)
+                            Spacer()
+                            if !actions.isEmpty { ActionMenu(actions: actions, subject: s.markup!.id) }
+                        }
                     }
                 }
             }
