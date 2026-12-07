@@ -103,7 +103,7 @@ func BuildNav(root *halyard.Node, open OpenTab) NavModel {
 		return m
 	}
 	b := navBuilder{m: &m, open: open}
-	b.walk(root, 0, nil)
+	b.walk(root, 0, scope{entries: [2]int{-1, -1}})
 	return m
 }
 
@@ -112,15 +112,16 @@ type navBuilder struct {
 	open OpenTab
 }
 
-// owner is a labelled section or part around a node: its entry index in
-// the contents, or -1 when it has none.
-type owner struct {
-	entry int
-	id    string
-	label string
+// scope is what a node needs of the markup around it: the entries of the
+// first and second level that hold it, or -1, and the id and label of the
+// deepest labelled section or part. It is copied, not shared, so each node
+// costs the same whatever its depth.
+type scope struct {
+	entries   [2]int
+	id, label string
 }
 
-func (b *navBuilder) walk(parent *halyard.Node, level int, owners []owner) {
+func (b *navBuilder) walk(parent *halyard.Node, level int, sc scope) {
 	nodes := parent.Children
 	var tabs []*halyard.Node
 	for _, n := range nodes {
@@ -134,10 +135,10 @@ func (b *navBuilder) walk(parent *halyard.Node, level int, owners []owner) {
 		case n == nil:
 		case n.Block != nil:
 			if n.Block.Type == TypeDiffV1 {
-				b.diff(n.Block, owners)
+				b.diff(n.Block, sc)
 			}
 		case n.Markup == nil:
-			b.walk(n, level, owners)
+			b.walk(n, level, sc)
 		case n.Markup.Kind == TypeTabV1:
 			// Tabs add no entry; the open tab's children count at this level.
 			if tabsDone {
@@ -148,29 +149,30 @@ func (b *navBuilder) walk(parent *halyard.Node, level int, owners []owner) {
 				continue
 			}
 			if t := b.open(parent, tabs); t != nil {
-				b.walk(t, level, owners)
+				b.walk(t, level, sc)
 			}
 		case (n.Markup.Kind == TypeSection || n.Markup.Kind == TypePartV1) && strings.TrimSpace(n.Markup.Label) != "":
-			o := owner{entry: -1, id: n.Markup.ID, label: strings.TrimSpace(n.Markup.Label)}
+			inner := sc
+			inner.id, inner.label = n.Markup.ID, strings.TrimSpace(n.Markup.Label)
 			next := level
 			if level < 2 {
 				if len(b.m.Entries) < MaxNavEntries {
-					o.entry = len(b.m.Entries)
-					b.m.Entries = append(b.m.Entries, NavEntry{ID: n.Markup.ID, Label: o.label, Level: level})
+					inner.entries[level] = len(b.m.Entries)
+					b.m.Entries = append(b.m.Entries, NavEntry{ID: n.Markup.ID, Label: inner.label, Level: level})
 				} else {
 					b.m.EntriesCut = true
 				}
 				next = level + 1
 			}
-			b.walk(n, next, append(owners[:len(owners):len(owners)], o))
+			b.walk(n, next, inner)
 		default:
 			// Forms, groups and layout markup add no entry.
-			b.walk(n, level, owners)
+			b.walk(n, level, sc)
 		}
 	}
 }
 
-func (b *navBuilder) diff(blk *halyard.Block, owners []owner) {
+func (b *navBuilder) diff(blk *halyard.Block, sc scope) {
 	p, _, _ := DecodeDiffV1(map[string]any(blk.Props))
 	hunks := p.Hunks
 	if len(hunks) > MaxDiffHunks {
@@ -206,16 +208,13 @@ func (b *navBuilder) diff(blk *halyard.Block, owners []owner) {
 			text = del.String()
 		}
 		c.Text = snippet(text)
-		if len(owners) > 0 {
-			o := owners[len(owners)-1]
-			c.Entry, c.Section = o.id, o.label
-		}
+		c.Entry, c.Section = sc.id, sc.label
 		b.m.Changes = append(b.m.Changes, c)
 	}
 	if changed {
-		for _, o := range owners {
-			if o.entry >= 0 {
-				b.m.Entries[o.entry].Changed = true
+		for _, e := range sc.entries {
+			if e >= 0 {
+				b.m.Entries[e].Changed = true
 			}
 		}
 	}

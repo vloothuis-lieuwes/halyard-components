@@ -233,28 +233,33 @@ export class NavState {
   }
 }
 
+/** How many units past the last match the search for a change looks. */
+const LOOKAHEAD = 50;
+
 /**
  * The element of a rendered Markdown diff that holds change k of its
  * block: the top-level block with marked text, found in order by the
- * change's first word.
+ * change's first word. Each change looks at most LOOKAHEAD units ahead, so
+ * the work is linear in the changes and units.
  */
 function renderedTarget(fig: HTMLElement, changes: NavChange[], k: number): HTMLElement | null {
   const md = fig.querySelector(".hy-diff-md");
   if (!md) return null;
   const units = [...md.children].filter((e): e is HTMLElement => e instanceof HTMLElement && !!e.querySelector("ins, del, [data-op]"));
   if (units.length === 0) return null;
+  const texts = units.map((u) => [...u.querySelectorAll("ins, del, [data-op]")].map((x) => x.textContent ?? "").join(" "));
   let at = 0;
   for (let j = 0; j <= k && j < changes.length; j++) {
     const c = changes[j]!;
     const probe = (c.ins.trim() || c.del.trim()).split(/\s+/u)[0] ?? "";
-    const found = units.findIndex((u, i) => i >= at && marked(u).includes(probe));
-    if (found >= 0) at = found;
+    for (let i = at; i < Math.min(texts.length, at + LOOKAHEAD); i++) {
+      if (texts[i]!.includes(probe)) {
+        at = i;
+        break;
+      }
+    }
   }
   return units[at] ?? null;
-}
-
-function marked(e: HTMLElement): string {
-  return [...e.querySelectorAll("ins, del, [data-op]")].map((x) => x.textContent ?? "").join(" ");
 }
 
 /** The aids around the body: the toolbar, the body, and the contents column when wide. */
@@ -325,7 +330,7 @@ function contentsList(nav: NavState): TemplateResult {
 function stepper(nav: NavState): TemplateResult {
   const { changes, incomplete, changesCut } = nav.model;
   const m = changes.length;
-  const status = m === 0 ? t("noChanges") : nav.cur >= 0 ? t("nOfM", nav.cur + 1, m) : t("changeCount", m);
+  const status = m === 0 ? t("noChanges") : nav.cur >= 0 ? t("changeNofM", nav.cur + 1, m) : t("changeCount", m);
   const id = `${nav.uid}-changes`;
   return html`<div class="hyc-nav-changes" role="group" aria-label=${t("changes")}>
     <button type="button" class="hy-icon-button" data-hyc-step="previous" aria-label=${t("previousChange")} title=${t("previousChange")}

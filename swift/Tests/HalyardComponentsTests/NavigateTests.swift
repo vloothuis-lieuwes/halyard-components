@@ -94,3 +94,32 @@ private func first(_ tabs: [TreeNode]) -> TreeNode? { tabs.first }
     #expect(NavOffer(["changes", "outline"]) == NavOffer(["changes"]))
     #expect(!NavOffer([]).any)
 }
+
+@Test func navOfferOfTheWrongTypeIsEmpty() {
+    for v: JSONValue in [.string("contents"), .number(3), .array([.number(1), .null, .object(["contents": .bool(true)])])] {
+        let values = Components.ItemV1.decode(["navigate": v])?.navigate ?? []
+        let offer = NavOffer(values)
+        #expect(!offer.any)
+    }
+}
+
+@Test func navKeepsHostileTextAsText() {
+    let evil = "<img src=x onerror=\"alert(1)\">\u{2028}\u{85}"
+    let root = TreeNode(children: [mk("halyard.section@1", "s", evil, diff("d", "insert", evil))])
+    let m = buildNav(root, open: first)
+    #expect(m.entries.first?.label == "<img src=x onerror=\"alert(1)\">")
+    #expect(m.changes.first?.text == "<img src=x onerror=\"alert(1)\">")
+}
+
+@Test func navCountsAWorstCasePageInBoundedTime() {
+    var ops: [String] = []
+    for _ in 0..<(maxDiffHunks / 2) { ops += ["insert", "\u{2028}x<b>", "equal", " "] }
+    let hunks = stride(from: 0, to: ops.count, by: 2).map { JSONValue.object(["op": .string(ops[$0]), "text": .string(ops[$0 + 1])]) }
+    let d = TreeNode(block: Block(id: "d", type: "halyard-components.diff@1", props: ["hunks": .array(hunks)]))
+    let kids = (0..<300).map { _ in mk("halyard.section@1", "s", "S", mk("halyard-components.part@1", "p", "P", d)) }
+    let start = ContinuousClock.now
+    let m = buildNav(TreeNode(children: kids), open: first)
+    #expect(ContinuousClock.now - start < .seconds(10))
+    #expect(m.entries.count == maxNavEntries && m.changes.count == maxNavChanges)
+    #expect(m.changes[0].text == "x<b>")
+}

@@ -79,8 +79,14 @@ export interface NavModel {
 /** The open tab of tabs, a run of sibling tab nodes. */
 export type OpenTab = (tabs: TreeNode[]) => TreeNode | null;
 
-interface Owner {
-  entry: number;
+/**
+ * What a node needs of the markup around it: the entries of the first and
+ * second level that hold it, or -1, and the id and label of the deepest
+ * labelled section or part. Copied per node, so each node costs the same
+ * whatever its depth.
+ */
+interface Scope {
+  entries: [number, number];
   id: string;
   label: string;
 }
@@ -92,11 +98,11 @@ interface Owner {
  */
 export function buildNav(root: TreeNode, open: OpenTab): NavModel {
   const m: NavModel = { entries: [], changes: [], entriesCut: false, changesCut: false, incomplete: false };
-  const walk = (nodes: TreeNode[], level: number, owners: Owner[]): void => {
+  const walk = (nodes: TreeNode[], level: number, sc: Scope): void => {
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i]!;
       if (n.block) {
-        if (n.block.type === T.diff) diff(m, n.block.id, decodeDiffV1(n.block.props).value.hunks, owners);
+        if (n.block.type === T.diff) diff(m, n.block.id, decodeDiffV1(n.block.props).value.hunks, sc);
         continue;
       }
       const mk = n.markup;
@@ -104,31 +110,31 @@ export function buildNav(root: TreeNode, open: OpenTab): NavModel {
         let j = i;
         while (j + 1 < nodes.length && nodes[j + 1]!.markup?.kind === T.tab) j++;
         const t = open(nodes.slice(i, j + 1));
-        if (t) walk(t.children, level, owners);
+        if (t) walk(t.children, level, sc);
         i = j;
         continue;
       }
       const label = mk?.label?.trim() ?? "";
       if (mk && (mk.kind === T.section || mk.kind === T.part) && label) {
-        const o: Owner = { entry: -1, id: mk.id, label };
+        const inner: Scope = { entries: [...sc.entries], id: mk.id, label };
         if (level < 2) {
           if (m.entries.length < MAX_ENTRIES) {
-            o.entry = m.entries.length;
+            inner.entries[level as 0 | 1] = m.entries.length;
             m.entries.push({ id: mk.id, label, level: level as 0 | 1, changed: false });
           } else m.entriesCut = true;
         }
-        walk(n.children, level < 2 ? level + 1 : level, [...owners, o]);
+        walk(n.children, level < 2 ? level + 1 : level, inner);
         continue;
       }
       // Forms, groups and layout markup add no entry.
-      walk(n.children, level, owners);
+      walk(n.children, level, sc);
     }
   };
-  walk(root.children, 0, []);
+  walk(root.children, 0, { entries: [-1, -1], id: "", label: "" });
   return m;
 }
 
-function diff(m: NavModel, block: string, all: readonly Hunk[], owners: Owner[]): void {
+function diff(m: NavModel, block: string, all: readonly Hunk[], sc: Scope): void {
   const hunks = all.slice(0, MAX_HUNKS);
   if (all.length > MAX_HUNKS) m.incomplete = true;
   const runs = changeRuns(hunks);
@@ -148,10 +154,9 @@ function diff(m: NavModel, block: string, all: readonly Hunk[], owners: Owner[])
     }
     const k = nth.get(key) ?? 0;
     nth.set(key, k + 1);
-    const o = owners[owners.length - 1];
-    m.changes.push({ block, index, first, last, key, nth: k, entry: o?.id ?? "", section: o?.label ?? "", text: snippet(ins.trim() ? ins : del), ins, del });
+    m.changes.push({ block, index, first, last, key, nth: k, entry: sc.id, section: sc.label, text: snippet(ins.trim() ? ins : del), ins, del });
   }
-  if (runs.length) for (const o of owners) if (o.entry >= 0) m.entries[o.entry]!.changed = true;
+  if (runs.length) for (const e of sc.entries) if (e >= 0) m.entries[e]!.changed = true;
 }
 
 /** The first and last hunk of each run of insert and delete hunks with no equal hunk between them. An empty hunk does not end a run. */

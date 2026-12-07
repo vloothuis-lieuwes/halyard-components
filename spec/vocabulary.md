@@ -976,7 +976,9 @@ shortcuts. A shell nav entry with the same key wins.
   the aid says its list is incomplete. Counting is linear in the nodes
   and hunks.
 - The stepper is a reading aid, not an audit control. A server MUST NOT
-  present its count as proof that a change was reviewed.
+  present its count as proof that a change was reviewed. The count covers
+  the drawn children only: changes in closed tabs are not counted, and
+  the stepper does not say so.
 
 ## 12. Markdown
 

@@ -67,48 +67,54 @@ struct NavModel: Equatable {
 
 /// Counts the entries and changes under root, the drawn body of an item
 /// page. open gives the open tab of a run of sibling tabs; only it counts.
+/// Linear in the nodes and hunks.
 func buildNav(_ root: TreeNode, open: ([TreeNode]) -> TreeNode?) -> NavModel {
     var m = NavModel()
-    struct Owner { var entry: Int; let id: ID; let label: String }
-    func walk(_ nodes: [TreeNode], _ level: Int, _ owners: [Owner]) {
+    /// The entries of the first and second level around a node, or -1, and
+    /// the deepest labelled section or part. Copied per node, so each node
+    /// costs the same whatever its depth.
+    struct Scope { var entries = [-1, -1]; var id: ID = ""; var label = "" }
+    func walk(_ nodes: [TreeNode], _ level: Int, _ sc: Scope) {
         var i = 0
         while i < nodes.count {
             let n = nodes[i]
             defer { i += 1 }
             if let b = n.block {
-                if b.type == "halyard-components.diff@1" { diff(b, owners) }
+                if b.type == "halyard-components.diff@1" { diff(b, sc) }
                 continue
             }
             guard let mk = n.markup else {
-                walk(n.children, level, owners)
+                walk(n.children, level, sc)
                 continue
             }
             if mk.kind == "halyard-components.tab@1" {
                 var j = i
                 while j + 1 < nodes.count, nodes[j + 1].markup?.kind == "halyard-components.tab@1" { j += 1 }
-                if let t = open(Array(nodes[i...j])) { walk(t.children, level, owners) }
+                if let t = open(Array(nodes[i...j])) { walk(t.children, level, sc) }
                 i = j
                 continue
             }
             let label = (mk.label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             if (mk.kind == "halyard.section@1" || mk.kind == "halyard-components.part@1"), !label.isEmpty {
-                var o = Owner(entry: -1, id: mk.id, label: label)
+                var inner = sc
+                inner.id = mk.id
+                inner.label = label
                 if level < 2 {
                     if m.entries.count < maxNavEntries {
-                        o.entry = m.entries.count
+                        inner.entries[level] = m.entries.count
                         m.entries.append(NavEntry(id: mk.id, label: label, level: level))
                     } else {
                         m.entriesCut = true
                     }
                 }
-                walk(n.children, level < 2 ? level + 1 : level, owners + [o])
+                walk(n.children, level < 2 ? level + 1 : level, inner)
                 continue
             }
             // Forms, groups and layout markup add no entry.
-            walk(n.children, level, owners)
+            walk(n.children, level, sc)
         }
     }
-    func diff(_ b: Block, _ owners: [Owner]) {
+    func diff(_ b: Block, _ sc: Scope) {
         let all = Components.DiffV1.decode(b.props)?.hunks ?? []
         let hunks = Array(all.prefix(maxDiffHunks))
         if all.count > maxDiffHunks { m.incomplete = true }
@@ -126,16 +132,15 @@ func buildNav(_ root: TreeNode, open: ([TreeNode]) -> TreeNode?) -> NavModel {
             }
             let k = nth[key, default: 0]
             nth[key] = k + 1
-            let o = owners.last
             let text = ins.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? del : ins
             m.changes.append(NavChange(block: b.id, index: index, first: r.first, last: r.last, key: key, nth: k,
-                entry: o?.id ?? "", section: o?.label ?? "", text: snippet(text)))
+                entry: sc.id, section: sc.label, text: snippet(text)))
         }
         if !runs.isEmpty {
-            for o in owners where o.entry >= 0 { m.entries[o.entry].changed = true }
+            for e in sc.entries where e >= 0 { m.entries[e].changed = true }
         }
     }
-    walk(root.children, 0, [])
+    walk(root.children, 0, Scope())
     return m
 }
 
@@ -324,7 +329,7 @@ struct ChangeStepper: View {
 
     var status: String {
         let m = model.changes.count
-        var s = m == 0 ? strings(.noChanges) : current.map { strings.nOfM($0 + 1, m) } ?? strings.changeCount(m)
+        var s = m == 0 ? strings(.noChanges) : current.map { strings.changeNofM($0 + 1, m) } ?? strings.changeCount(m)
         if model.incomplete || model.changesCut { s += " " + strings(.incomplete) }
         return s
     }

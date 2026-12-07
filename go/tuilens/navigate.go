@@ -92,9 +92,6 @@ func (v *itemLens) recount(force bool) {
 			n.change = n.model.Changes[n.cur]
 		}
 	}
-	if n.detail != nil && v.diffBlock(n.detail.block) == nil {
-		n.detail = nil
-	}
 }
 
 // diffBlock returns the diff@1 block id of the cleaned page, or nil.
@@ -325,7 +322,9 @@ func (v *itemLens) statusLine() string {
 func (v *itemLens) detailView(d *navDetail, width, height int) []string {
 	b := v.diffBlock(d.block)
 	if b == nil {
-		return nil
+		// A frame never moves the view, so the detail view stays open
+		// and says why it is empty.
+		return []string{"  " + stDim.Render(cut(navText("This change is no longer on the page."), width-2))}
 	}
 	p, _, _ := vocab.DecodeDiffV1(map[string]any(b.Props))
 	lines, starts := diffLinesAt(p, width-4)
@@ -378,15 +377,16 @@ var lang = func() string {
 
 var navTables = map[string]map[string]string{
 	"nl": {
-		"No changes":                         "Geen wijzigingen",
-		"Change %d of %d":                    "Wijziging %d van %d",
-		"%d changes":                         "%d wijzigingen",
-		"(incomplete)":                       "(onvolledig)",
-		"Changes":                            "Wijzigingen",
-		"Contents":                           "Inhoud",
-		"The list is incomplete.":            "De lijst is onvolledig.",
-		"g n next · g N previous · g l list": "g n volgende · g N vorige · g l lijst",
-		"g c contents":                       "g c inhoud",
-		"← back":                             "← terug",
+		"No changes":                            "Geen wijzigingen",
+		"Change %d of %d":                       "Wijziging %d van %d",
+		"%d changes":                            "%d wijzigingen",
+		"(incomplete)":                          "(onvolledig)",
+		"Changes":                               "Wijzigingen",
+		"Contents":                              "Inhoud",
+		"The list is incomplete.":               "De lijst is onvolledig.",
+		"g n next · g N previous · g l list":    "g n volgende · g N vorige · g l lijst",
+		"g c contents":                          "g c inhoud",
+		"← back":                                "← terug",
+		"This change is no longer on the page.": "Deze wijziging staat niet meer op de pagina.",
 	},
 }

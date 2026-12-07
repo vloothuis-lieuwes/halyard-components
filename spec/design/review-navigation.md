@@ -65,8 +65,8 @@ Both aids read the page body as the client draws it:
 ### 2.4 Changes
 
 - A **change** is a run of `insert` and `delete` hunks with no `equal`
-  hunk between them, in one `diff@1` block, in page order. A replaced
-  word is one change.
+  hunk between them, in one `diff@1` block, in page order. An empty
+  `equal` hunk does not end a run. A replaced word is one change.
 - The client shows "n of m" in its language, previous and next, and a
   list of changes. A list item shows the label of the section that holds
   the change and the start of its text.
@@ -116,7 +116,7 @@ how much work they do.
 | Server ids used as DOM ids clobber globals or collide. | The client makes its own anchor ids or keeps element references. |
 | Many sections, hunks or frames make the client slow. | At most 200 entries and 2000 changes per page; past a cap the aid says the list is incomplete. Counting is linear in the hunks. Recounts and announcements are debounced (2.2). The caps go in the section 13 table. |
 | The page moves the view without consent, for example to pull the reader away from a change. | The view moves only on a user action in an aid. Frames never move it. |
-| A server hides a change from the stepper. | The stepper is a reading aid, not an audit control. A cut diff is reported as incomplete (2.4). Servers must not present the count as proof of review. |
+| A server hides a change from the stepper. | The stepper is a reading aid, not an audit control. A cut diff is reported as incomplete (2.4). Servers must not present the count as proof of review. Residual risk: changes in closed tabs are not counted, and the stepper does not say so. |
 | Closed tabs leak into the list. | Only drawn children count (2.2). |
 | A section label imitates the aids' own text, such as "Wijziging 3 van 22". | The aids sit in client chrome, apart from page content, with their own heading. Section labels in the list are drawn as list items, never as the stepper's status text. |
 | Terminal keys clash with action keys or cannot be turned off. | Only the `g` prefix is used, which core 10.4 already lets the user turn off. |

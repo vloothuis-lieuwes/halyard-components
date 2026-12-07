@@ -200,3 +200,12 @@ func TestBuildNavWorstCase(t *testing.T) {
 		t.Errorf("snippet keeps line separators: %q", m.Changes[0].Text)
 	}
 }
+
+func TestNavigateOfWrongType(t *testing.T) {
+	for _, v := range []any{"contents", 3, []any{1, nil, map[string]any{"contents": true}}} {
+		p := &halyard.Page{Lens: vocab.TypeItemV1, Props: halyard.Props{"navigate": v}}
+		if vocab.NavigateOf(p).Any() {
+			t.Errorf("navigate %v offers an aid", v)
+		}
+	}
+}

@@ -25,6 +25,9 @@ describe("counting", () => {
   it("reads navigate on item pages only", () => {
     expect(navigateOf({ lens: "halyard-components.item@1", props: { navigate: ["changes", "outline"] } })).toEqual({ contents: false, changes: true });
     expect(navigateOf({ lens: "halyard-components.table@1", props: { navigate: ["changes"] } })).toEqual({ contents: false, changes: false });
+    // A value of the wrong type offers nothing.
+    expect(navigateOf({ lens: "halyard-components.item@1", props: { navigate: "contents" } })).toEqual({ contents: false, changes: false });
+    expect(navigateOf({ lens: "halyard-components.item@1", props: { navigate: [1, null, { contents: true }] } })).toEqual({ contents: false, changes: false });
   });
 
   it("counts the review fixture", () => {
@@ -91,6 +94,18 @@ describe("counting", () => {
     expect(n.changesCut).toBe(true);
   });
 
+  it("counts a page at every hunk limit in bounded time", () => {
+    const ops: string[] = [];
+    for (let i = 0; i < MAX_HUNKS / 2; i++) ops.push("insert", "\u2028x<b>", "equal", " ");
+    const kids = Array.from({ length: 300 }, () => mk(".section@1", "s", "S", mk("-components.part@1", "p", "P", diff("d", ...ops))));
+    const start = performance.now();
+    const m = buildNav({ children: kids } as never, first);
+    expect(performance.now() - start).toBeLessThan(5000);
+    expect(m.entries).toHaveLength(MAX_ENTRIES);
+    expect(m.changes).toHaveLength(MAX_CHANGES);
+    expect(m.changes[0]!.text).toBe("x<b>");
+  });
+
   it("keeps the current change by block, text and position among equal texts", () => {
     const before = buildNav({ children: [diff("d", "delete", "30", "insert", "90", "equal", " and ", "delete", "30", "insert", "90")] } as never, first);
     const cur = before.changes[1]!;
@@ -120,7 +135,7 @@ describe("the aids on the web", () => {
     expect(app.querySelectorAll('[data-hy-block="d:retention"] [data-hyc-change]')).toHaveLength(3);
     next.click();
     await recount(app);
-    expect(status(app)).toBe("1 of 9");
+    expect(status(app)).toBe("Change 1 of 9");
     expect(text(app.querySelector(".hyc-change--current"))).toBe("servicesupport");
     expect(text(app.querySelector(".hyc-nav-bar [aria-live]"))).toBe("Change 1 of 9");
     expect(prev.disabled).toBe(true);
@@ -139,7 +154,7 @@ describe("the aids on the web", () => {
     expect(text(items[6]!.querySelector(".hyc-nav-text"))).toBe("two-factor sign-in,");
     items[6]!.click();
     await recount(app);
-    expect(status(app)).toBe("7 of 9");
+    expect(status(app)).toBe("Change 7 of 9");
     expect(app.querySelector('[data-hy-section="p:measures"]')!.classList).not.toContain("hy-closed");
     expect(app.querySelector('[data-hy-block="d:sec"] .hyc-change--current')).not.toBeNull();
   });
@@ -153,7 +168,7 @@ describe("the aids on the web", () => {
       app.querySelector<HTMLButtonElement>('[data-hyc-step="next"]')!.click();
       await recount(app);
     }
-    expect(status(app)).toBe("5 of 9");
+    expect(status(app)).toBe("Change 5 of 9");
     const scroll = window.scrollY;
     // A new change before it: still current, now 6 of 10, and the view stays.
     const edit = (id: string, hunks: unknown[]): Page => ({ ...page, blocks: page.blocks.map((b) => (b.id === id ? { ...b, props: { ...b.props, hunks } } : b)) });
@@ -161,7 +176,7 @@ describe("the aids on the web", () => {
     server.pages[page.path] = p2;
     app.querySelector<HTMLButtonElement>('.hy-item-header [data-action="approve"]')!.click();
     await recount(app);
-    expect(status(app)).toBe("6 of 10");
+    expect(status(app)).toBe("Change 6 of 10");
     expect(window.scrollY).toBe(scroll);
     expect(app.querySelector('[data-hy-block="d:retention"] [data-hyc-change="1"]')!.classList).toContain("hyc-change--current");
     server.pages[page.path] = { ...p2, blocks: edit("d:retention", [{ op: "delete", text: "30" }, { op: "insert", text: "90" }]).blocks.map((b) => (b.id === "d:name" ? p2.blocks.find((x) => x.id === "d:name")! : b)) };
@@ -199,6 +214,23 @@ describe("the aids on the web", () => {
     const head = app.querySelector('[data-hy-section="p:measures"] .hy-fold');
     expect(document.activeElement).toBe(head);
     expect(head!.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("draws labels and change text as text", async () => {
+    const page = fixturePage("item-review.json");
+    const evil = '<img src=x onerror="alert(1)">\u2028';
+    page.markup = page.markup!.map((m) => (m.id === "s:legal" ? { ...m, label: evil } : m));
+    page.blocks = page.blocks.map((b) => (b.id === "d:name" ? { ...b, props: { hunks: [{ op: "insert", text: evil }] } } : b));
+    const { app } = await mount(page);
+    await recount(app);
+    const literal = '<img src=x onerror="alert(1)">';
+    app.querySelector<HTMLButtonElement>('[data-hyc-open="contents"]')!.click();
+    await settle(app);
+    expect([...app.querySelectorAll(".hyc-nav-entry")].some((e) => e.textContent?.includes(literal))).toBe(true);
+    app.querySelector<HTMLButtonElement>('[data-hyc-open="list"]')!.click();
+    await settle(app);
+    expect(app.querySelector(".hyc-nav-changelist .hyc-nav-text")!.textContent).toBe(literal);
+    expect(app.querySelector(".hyc-nav img, .hy-diff img")).toBeNull();
   });
 
   it("draws the contents as a column when wide", async () => {

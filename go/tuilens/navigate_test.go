@@ -126,6 +126,35 @@ func TestNavRecountKeepsCurrent(t *testing.T) {
 	if !strings.Contains(out, "8 changes") || v.nav.cur != -1 {
 		t.Fatalf("the second 30 → 90 is gone, so n clears: %s", out)
 	}
+	// A frame that drops the open diff leaves the detail view open.
+	var kept []halyard.Block
+	for _, b := range p.Blocks {
+		if b.ID != "d:retention" {
+			kept = append(kept, b)
+		}
+	}
+	p.Blocks = kept
+	for i := range p.Markup {
+		if p.Markup[i].ID == "s:retention" {
+			p.Markup[i].End = "t:ret"
+		}
+	}
+	*at = at.Add(time.Second)
+	h.set(&p)
+	out = ansi.Strip(h.view(100, 30))
+	if v.nav.detail == nil || !strings.Contains(out, "This change is no longer on the page.") {
+		t.Fatalf("after the diff went away: %s", out)
+	}
+}
+
+func TestNavWrongType(t *testing.T) {
+	navClock(t)
+	p := fixtureNamed(t, "item-review.json")
+	p.Props = halyard.Props{"navigate": "contents"}
+	h := newHarness(t, &p)
+	if out := ansi.Strip(h.view(100, 30)); strings.Contains(out, "9 changes") || strings.Contains(out, "g c contents") {
+		t.Fatalf("a navigate of the wrong type offers nothing: %s", out)
+	}
 }
 
 func TestNavNoChangesAndIncomplete(t *testing.T) {
