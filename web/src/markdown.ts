@@ -3,6 +3,8 @@ import { html, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { live } from "lit/directives/live.js";
 import { t } from "./i18n";
+import { Marking, markSource, unmark } from "./marks";
+import type { Mark } from "@sourcehaven/halyard";
 
 /** An inline Markdown node. */
 export type Inline =
@@ -68,16 +70,22 @@ export function parseInline(src: string): Inline[] {
     else if (m[4] !== undefined) out.push({ t: "del", children: parseInline(m[4]) });
     else if (m[5] !== undefined || m[6] !== undefined) out.push({ t: "em", children: parseInline(m[5] ?? m[6] ?? "") });
     else if (m[8] !== undefined) {
-      const kind = targetKind(m[8]);
-      if (kind === "path") out.push({ t: "image", src: m[8].trim(), alt: m[7] ?? "" });
-      else if (kind === "external") out.push({ t: "link", href: m[8].trim(), children: [{ t: "text", text: m[7] || m[8] }] });
+      // Mark markers in a target move after the node (vocabulary 12.2).
+      const [src, moved] = unmark(m[8]);
+      const kind = targetKind(src);
+      if (kind === "path") out.push({ t: "image", src: src.trim(), alt: m[7] ?? "" });
+      else if (kind === "external") out.push({ t: "link", href: src.trim(), children: [{ t: "text", text: m[7] || src }] });
       else text(m[7] ?? "");
+      text(moved);
     } else if (m[9] !== undefined && m[10] !== undefined) {
-      if (safeHref(m[10])) out.push({ t: "link", href: m[10].trim(), children: parseInline(m[9]) });
+      const [href, moved] = unmark(m[10]);
+      if (safeHref(href)) out.push({ t: "link", href: href.trim(), children: parseInline(m[9]) });
       else text(m[9]);
+      text(moved);
     } else if (m[11] !== undefined) {
       // An autolink follows the same rules as any other link target.
-      if (safeHref(m[11])) out.push({ t: "link", href: m[11], children: [{ t: "text", text: m[11] }] });
+      const [href] = unmark(m[11]);
+      if (safeHref(href)) out.push({ t: "link", href, children: [{ t: "text", text: m[11] }] });
       else text(m[11]);
     }
   }
@@ -262,26 +270,34 @@ function link(app: MarkdownHost, href: string, children: TemplateResult): Templa
     }}>${children}</a>`;
 }
 
+/** The marks being drawn by {@link markdown}, while it renders a marked source. */
+let marking: Marking | null = null;
+
 export function renderInline(app: MarkdownHost, nodes: Inline[]): TemplateResult {
   return html`${nodes.map((n) => {
     switch (n.t) {
       case "text":
-        return n.text;
+        return marking ? marking.text(n.text) : n.text;
       case "code":
-        return html`<code>${n.text}</code>`;
+        return html`<code>${marking ? marking.text(n.text) : n.text}</code>`;
       case "strong":
         return html`<strong>${renderInline(app, n.children)}</strong>`;
       case "em":
         return html`<em>${renderInline(app, n.children)}</em>`;
       case "del":
         return html`<del>${renderInline(app, n.children)}</del>`;
-      case "link":
-        return link(app, n.href, renderInline(app, n.children));
+      case "link": {
+        // Children first, then the target, in source order for the marks.
+        const children = renderInline(app, n.children);
+        return link(app, marking ? marking.strip(n.href) : n.href, children);
+      }
       case "image": {
-        const url = app.asset(n.src);
+        const alt = marking ? marking.strip(n.alt) : n.alt;
+        const src = marking ? marking.strip(n.src) : n.src;
+        const url = app.asset(src);
         return url
-          ? html`<img src=${url} alt=${n.alt} loading="lazy" referrerpolicy="same-origin" />`
-          : link(app, n.src, html`${n.alt || n.src}`);
+          ? html`<img src=${url} alt=${alt} loading="lazy" referrerpolicy="same-origin" />`
+          : link(app, src, html`${alt || src}`);
       }
       case "br":
         return html`<br />`;
@@ -353,7 +369,7 @@ export function renderBlock(app: MarkdownHost, b: MdBlock, ticks?: Ticks): Templ
     case "ol":
       return html`<ol class=${ifDefined(b.tasks ? "hy-md-tasks" : undefined)}>${b.items.map((it, k) => listItem(app, it, b.tasks?.[k], undefined, undefined, b.lines?.[k], ticks))}</ol>`;
     case "pre":
-      return html`<pre><code>${b.text}</code></pre>`;
+      return html`<pre><code>${marking ? marking.strip(b.text) : b.text}</code></pre>`;
     case "quote":
       return html`<blockquote>${renderInline(app, b.children)}</blockquote>`;
     case "hr":
@@ -374,13 +390,27 @@ export function renderBlock(app: MarkdownHost, b: MdBlock, ticks?: Ticks): Templ
  * text. With ticks, task boxes on lines that ticks give are controls
  * (vocabulary 5.3).
  */
-export function markdown(app: MarkdownHost, source: string, ticks?: Ticks): TemplateResult {
-  const blocks = parseMarkdown(source);
-  // A cut source draws every box read-only (vocabulary 5.3).
-  const on = source.length > MAX_SOURCE ? undefined : ticks;
+export function markdown(app: MarkdownHost, source: string, ticks?: Ticks, marks?: MarkdownMarks): TemplateResult {
+  // A cut source draws every box read-only (vocabulary 5.3) and no marks (12.2).
+  const cut = source.length > MAX_SOURCE;
+  const marked = !cut && marks && marks.marks.length > 0 ? markSource(source, marks.marks) : null;
+  const blocks = parseMarkdown(marked ? marked.source : source);
+  const on = cut ? undefined : ticks;
   const { done, total } = taskCount(blocks, on);
-  return html`<div class="hy-markdown">
-    ${total ? html`<p class="hy-md-progress" role="note" aria-label=${t("tasksDone", done, total)}>${done}/${total}</p>` : ""}
-    ${blocks.map((b) => renderBlock(app, b, on))}
-  </div>`;
+  const outer = marking;
+  marking = marked && marks ? new Marking(marked.runs, marks.open) : null;
+  try {
+    return html`<div class="hy-markdown">
+      ${total ? html`<p class="hy-md-progress" role="note" aria-label=${t("tasksDone", done, total)}>${done}/${total}</p>` : ""}
+      ${blocks.map((b) => renderBlock(app, b, on))}
+    </div>`;
+  } finally {
+    marking = outer;
+  }
+}
+
+/** The marks to draw on a Markdown source (vocabulary 12.2) and what activating them does. */
+export interface MarkdownMarks {
+  marks: readonly Mark[];
+  open(ids: string[]): void;
 }

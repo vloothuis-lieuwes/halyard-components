@@ -872,6 +872,33 @@ counts too.
 `fixtures/tasks/tasks.json` holds test vectors that every client library
 and the Go package run.
 
+### 12.2 Marks on Markdown
+
+Core 3.1 marks count the code points of a block's `text`. A `text@1`
+block whose `markdown` is set shows the Markdown, so its marks must count
+the Markdown source:
+
+- A server that sends `marks` on a `text@1` block with `markdown` sends
+  `text` equal to `markdown`. The outline and the `entry@1` fallback then
+  show the source, with the same marks.
+- A client draws the marks of such a block only when `text` equals
+  `markdown`. Otherwise it draws none, but still lists them in the block's
+  menu (core 3.1).
+- The client draws each mark over the displayed text its source covers.
+  It does not draw marks in fenced code, on rules, on Markdown syntax or
+  on pictures. A link in a mark keeps its own click. A client that cuts
+  the source (section 13 or its own limit) draws no marks.
+- The web, Swift and terminal clients put a private-use marker in the
+  source where the set of covering marks changes and at the start of each
+  line's content, after its block prefix (quote markers, heading, list
+  marker and task box), then render as usual. Markers in a link or image
+  target move to after it. Marker characters already in the source are
+  replaced with U+FFFD first. The work is linear in the source plus the
+  marks (at most 256, core 3.1).
+- The quote gesture (core 6.4) works on the displayed text: the web
+  client makes the Markdown a quote target. Swift and the terminal send
+  quotes through the twin.
+
 ## 13. Limits
 
 A server MUST NOT send more than these limits. A client that gets more
