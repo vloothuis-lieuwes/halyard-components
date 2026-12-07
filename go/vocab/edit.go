@@ -1,6 +1,9 @@
 package vocab
 
 import (
+	"math"
+	"strconv"
+
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 )
@@ -75,4 +78,37 @@ func EditStart(e Edit, f baseline.Field) string {
 		}
 	}
 	return v
+}
+
+// NumberProblem returns the problem with number v under the hints of e
+// (core 6.5.3), or "". An empty value and a hint that is not a number
+// pass, as in the web and Swift clients.
+func NumberProblem(e Edit, v string) string {
+	if e.Input != EditInputNumber || v == "" {
+		return ""
+	}
+	n, err := strconv.ParseFloat(v, 64)
+	if err != nil || math.IsInf(n, 0) || math.IsNaN(n) {
+		return "Enter a number."
+	}
+	lo, loErr := strconv.ParseFloat(e.Min, 64)
+	hi, hiErr := strconv.ParseFloat(e.Max, 64)
+	step, stepErr := strconv.ParseFloat(e.Step, 64)
+	if loErr == nil && n < lo {
+		return "At least " + e.Min + "."
+	}
+	if hiErr == nil && n > hi {
+		return "At most " + e.Max + "."
+	}
+	if stepErr == nil && step > 0 {
+		base := 0.0
+		if loErr == nil {
+			base = lo
+		}
+		k := (n - base) / step
+		if math.Abs(k-math.Round(k)) > 1e-9 {
+			return "Use steps of " + e.Step + "."
+		}
+	}
+	return ""
 }

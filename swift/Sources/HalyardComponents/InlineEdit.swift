@@ -55,10 +55,28 @@ func numberProblem(_ e: Components.Edit, _ v: String, _ strings: UIStrings) -> S
     return nil
 }
 
+/// Where a kept inline edit stands: saving until the outcome, then saved
+/// or failed.
+enum EditState: Equatable {
+    case idle, saving, saved, failed
+
+    /// The state after an outcome: stored is saved; refused, or nothing
+    /// sent or answered, is failed; anything else (such as needs_input,
+    /// which the app asks for) is idle.
+    init(_ out: Outcome?) {
+        switch out?.outcome {
+        case "stored": self = .saved
+        case nil, "refused": self = .failed
+        default: self = .idle
+        }
+    }
+}
+
 /// A table cell drawn as an inline edit. Text, number and date keep on
 /// Return or on leaving the field, a choice on a pick, a boolean on each
-/// toggle (core 6.5.4); typing alone never sends. Escape drops the draft. A
-/// refusal shows its problems under the cell and keeps the value sent.
+/// toggle (core 6.5.4); typing alone never sends. Escape drops the draft.
+/// While the submit waits the cell says it is saving, then saved, or not
+/// saved with the refusal's problems under the cell, keeping the value sent.
 struct InlineEditCell: View {
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.TableV1>
@@ -70,6 +88,7 @@ struct InlineEditCell: View {
     @State private var hint: String?
     /// The last value this cell sent, so a refusal at /values/value shows here.
     @State private var sent: String?
+    @State private var state = EditState.idle
     @FocusState private var focused: Bool
 
     private var start: String { editStart(edit, row.cell(column.field)) }
@@ -82,9 +101,9 @@ struct InlineEditCell: View {
         }
     }
 
-    private var failed: Bool { sent != nil && !problems.isEmpty }
-    /// The draft, else the value sent when it was refused, else the confirmed value.
-    private var shown: String { draft ?? (failed ? sent ?? start : start) }
+    private var failed: Bool { sent != nil && (state == .failed || !problems.isEmpty) }
+    /// The draft, else the value sent while it saves or when it failed, else the confirmed value.
+    private var shown: String { draft ?? ((failed || state == .saving) ? sent ?? start : start) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -94,6 +113,13 @@ struct InlineEditCell: View {
                     Image(systemName: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                         .accessibilityLabel(Text(verbatim: strings(.notSaved)))
+                } else if state == .saving {
+                    ProgressView().controlSize(.mini)
+                        .accessibilityLabel(Text(verbatim: strings(.saving)))
+                } else if state == .saved {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel(Text(verbatim: strings(.saved)))
                 }
             }
             ForEach(Array(((hint.map { [$0] } ?? []) + problems.map { $0.detail ?? $0.code }).enumerated()), id: \.offset) { _, p in
@@ -159,6 +185,12 @@ struct InlineEditCell: View {
         hint = nil
         draft = nil
         sent = v
-        item.perform(action, subject: row.id, field: ID(column.field), values: ["value": .string(v)])
+        state = .saving
+        let item = item, action = action, subject = row.id, field = ID(column.field)
+        Task { @MainActor in
+            let out = await item.submit(action, subject: subject, field: field, values: ["value": .string(v)])
+            // A newer keep of this cell owns the state.
+            if sent == v, state == .saving { state = EditState(out) }
+        }
     }
 }

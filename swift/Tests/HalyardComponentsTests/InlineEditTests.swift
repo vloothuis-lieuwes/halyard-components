@@ -64,3 +64,10 @@ private func editAction(_ edit: JSONValue, confirm: String? = nil, level: String
     #expect(s.action == "set-mon" && s.subject == "ann" && s.field == "mon")
     #expect(s.values?["value"] == .string("7.5"))
 }
+
+@Test func anOutcomeSetsTheCellState() {
+    #expect(EditState(Outcome(outcome: "stored")) == .saved)
+    #expect(EditState(Outcome(outcome: "refused")) == .failed)
+    #expect(EditState(nil) == .failed)
+    #expect(EditState(Outcome(outcome: "needs_input")) == .idle)
+}

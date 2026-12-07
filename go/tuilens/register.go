@@ -53,6 +53,14 @@ func Register(r *tui.Renderers) {
 	for name, open := range lenses {
 		tui.Lens(r, name, check(name), open)
 	}
+	// The board draws its lane forms itself (vocabulary 5.1).
+	tui.LensForms(r, vocab.TypeBoardV1, func(p *halyard.Page) []string {
+		res, err := halyard.NewResolver(p)
+		if err != nil {
+			return nil
+		}
+		return vocab.BoardLaneForms(res).IDs()
+	})
 }
 
 // lenses are the lens views by lens name.

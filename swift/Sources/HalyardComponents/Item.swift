@@ -253,9 +253,7 @@ struct ItemBlock: View {
                 let rest = actions.filter { $0.id != tick.id }
                 VStack(alignment: .leading, spacing: 8) {
                     TickText(source: text.props.markdown) { index, done, label in
-                        item.perform(tick, subject: block.id, values: [
-                            "task": .string(String(index)), "done": .string(done ? "true" : "false"), "text": .string(label),
-                        ])
+                        await item.submit(tick, subject: block.id, values: tickValues(index, done, label))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if !rest.isEmpty {

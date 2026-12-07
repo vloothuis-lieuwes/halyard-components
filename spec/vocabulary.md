@@ -339,8 +339,11 @@ exact string and never uses it as a path or a selector.
   input.
 - A collapsed lane draws no quick add until the user opens it.
 - The form is still a page form: the outline, and a client that does not
-  draw lane forms, show it as a form. A terminal client whose core draws
-  a page with input blocks as the outline shows it there.
+  draw lane forms, show it as a form. A terminal board claims its lane
+  forms (and only those), draws each quick add as a hint at the lane
+  foot, and opens the form's box with a key: `n` for the focused lane,
+  `+` for the add-column form. A page with any other page form is drawn
+  as the outline, so no input is hidden (core 6.5).
 
 ### 5.2 Inline edit
 
@@ -411,8 +414,11 @@ decoders; no type uses it.
   Moving keeps the input that loses focus.
 - A terminal moves a cell cursor between the inline edits of the selected
   row with left and right, and marks that cell, such as between brackets.
-  Enter runs the cell's field action as section 5 says, until the core
-  terminal lets a lens send values (see the gallery's "Needs core").
+  Enter edits the cell: a one-line prompt for `text`, `number` and
+  `date` (a number that fails its hints asks again with the problem), a
+  menu for `choice`, a toggle for `boolean`. A kept value that differs
+  sends the action with `values.value`. The cell shows the value with a
+  mark while it saves, then saved, or failed keeping the value.
 - **Server.** The server reads `values.value` only. It checks it as any
   input value (core 7.1) and refuses a bad one with `invalid` at
   `/values/value`. It answers a submit without `values.value` with
@@ -460,9 +466,9 @@ Core 6.1 leaves the props of core kinds free-form. As for `drag`
 - **Count.** A client MAY show how many task items are done, such as
   `2/5`, with the new states it shows. The accessible name of a box is the
   item's text.
-- A terminal that cannot send values from a lens draws the boxes
-  read-only; its block menu keeps the plain tick (see the gallery's
-  "Needs core").
+- A terminal draws the boxes as text. `x` on the block lists its task
+  items; picking one sends the tick, with the optimism above. Its core
+  block menu keeps the plain tick.
 - **Server.** The server reads `values.task` and `values.done`. It finds
   the task item by section 12.1 and sets its box: `x` when `done` is
   `true` (an `X` stays), a space when it is `false`. It refuses an index

@@ -29,6 +29,13 @@ type harness struct {
 	urls      []string
 	choices   []tui.Choice
 	performed []string
+	// submitted holds each LensEnv.Submit as "action subject values",
+	// with its then in thens.
+	submitted []string
+	thens     []func(*halyard.Outcome) tea.Cmd
+	prompts   []string
+	prompt    func(string) tea.Cmd
+	forms     []string
 }
 
 func newHarness(t *testing.T, p *halyard.Page) *harness {
@@ -51,6 +58,21 @@ func newHarness(t *testing.T, p *halyard.Page) *harness {
 		},
 		Perform: func(a *halyard.Action, subject string) tea.Cmd {
 			h.performed = append(h.performed, a.ID+" "+subject)
+			return nil
+		},
+		Submit: func(a *halyard.Action, subject string, values map[string]any, then func(*halyard.Outcome) tea.Cmd) tea.Cmd {
+			b, _ := json.Marshal(values)
+			h.submitted = append(h.submitted, a.ID+" "+subject+" "+string(b))
+			h.thens = append(h.thens, then)
+			return nil
+		},
+		Prompt: func(label, value string, then func(string) tea.Cmd) tea.Cmd {
+			h.prompts = append(h.prompts, label+": "+value)
+			h.prompt = then
+			return nil
+		},
+		EditForm: func(form string) tea.Cmd {
+			h.forms = append(h.forms, form)
 			return nil
 		},
 	}
@@ -866,8 +888,9 @@ func fixtureNamed(t *testing.T, name string) halyard.Page {
 }
 
 // TestTableInlineEdits moves a cell cursor between the inline edits of
-// the selected row (vocabulary 5.2), and Enter runs the cell's field
-// action without values.
+// the selected row (vocabulary 5.2). Enter asks for the value, checks the
+// number hints, sends it with the field action and shows saving, saved
+// and failed in the cell.
 func TestTableInlineEdits(t *testing.T) {
 	p := fixtureNamed(t, "widgets/table-grid.json")
 	h := newHarness(t, &p)
@@ -884,22 +907,58 @@ func TestTableInlineEdits(t *testing.T) {
 		t.Fatalf("the cursor cell has brackets:\n%s", out)
 	}
 	h.v.Key("right")
-	if ok, _ := act.Activate(); !ok || len(h.performed) != 1 || h.performed[0] != "set-tue ann" {
-		t.Fatalf("performed %v", h.performed)
+	if ok, _ := act.Activate(); !ok || len(h.prompts) != 1 || !strings.HasSuffix(h.prompts[0], ": 6") {
+		t.Fatalf("prompts %v", h.prompts)
+	}
+	// A number off the step asks again with the problem; nothing is sent.
+	h.prompt("6.3")
+	if len(h.submitted) != 0 || len(h.prompts) != 2 || !strings.Contains(h.prompts[1], "steps of 0.25") {
+		t.Fatalf("prompts %v, submitted %v", h.prompts, h.submitted)
+	}
+	// The same value sends nothing.
+	h.prompt(" 6 ")
+	if len(h.submitted) != 0 {
+		t.Fatalf("submitted %v", h.submitted)
+	}
+	act.Activate()
+	h.prompt("7.5")
+	if len(h.submitted) != 1 || h.submitted[0] != `set-tue ann {"value":"7.5"}` {
+		t.Fatalf("submitted %v", h.submitted)
+	}
+	if out := ansi.Strip(h.view(120, 20)); !strings.Contains(out, "7.5 …") {
+		t.Fatalf("no saving state:\n%s", out)
+	}
+	h.thens[0](&halyard.Outcome{Outcome: halyard.Refused})
+	if out := ansi.Strip(h.view(120, 20)); !strings.Contains(out, "7.5 ⚠") {
+		t.Fatalf("no failed state:\n%s", out)
+	}
+	// Enter again starts from the value that failed.
+	act.Activate()
+	if last := h.prompts[len(h.prompts)-1]; !strings.HasSuffix(last, ": 7.5") {
+		t.Fatalf("prompts %v", h.prompts)
+	}
+	h.prompt("8")
+	h.thens[1](&halyard.Outcome{Outcome: halyard.Stored})
+	if out := ansi.Strip(h.view(120, 20)); !strings.Contains(out, "✓") {
+		t.Fatalf("no saved state:\n%s", out)
+	}
+	h.set(&p)
+	if out := ansi.Strip(h.view(120, 20)); strings.Contains(out, "✓") {
+		t.Fatalf("saved mark kept after a new page:\n%s", out)
 	}
 	// Five day cells: right stops at Friday; Total is no inline edit.
 	for range 6 {
 		h.v.Key("right")
 	}
 	act.Activate()
-	if h.performed[1] != "set-fri ann" {
-		t.Fatalf("performed %v", h.performed)
+	if last := h.prompts[len(h.prompts)-1]; !strings.Contains(last, "Fri") {
+		t.Fatalf("prompts %v", h.prompts)
 	}
 	// The cursor keeps its column on the next row.
 	h.v.Key("down")
 	act.Activate()
-	if h.performed[2] != "set-fri bas" {
-		t.Fatalf("performed %v", h.performed)
+	if last := h.prompts[len(h.prompts)-1]; !strings.HasPrefix(last, "Bas Kok") {
+		t.Fatalf("prompts %v", h.prompts)
 	}
 	// Left past the first inline edit leaves the cells.
 	for range 5 {
@@ -915,6 +974,38 @@ func TestTableInlineEdits(t *testing.T) {
 	h.v.Key("G")
 	if ok, _ := h.v.Key("right"); ok {
 		t.Fatal("the totals row has no inline edit")
+	}
+}
+
+// TestTableInlineChoiceAndToggle edits a choice cell from a menu, and a
+// boolean cell by toggling it at once.
+func TestTableInlineChoiceAndToggle(t *testing.T) {
+	for _, input := range []string{"choice", "boolean"} {
+		p := fixtureNamed(t, "widgets/input-rows.json")
+		for i := range p.Actions {
+			if p.Actions[i].ID == "set-unit" && input == "boolean" {
+				p.Actions[i].Props = map[string]any{"edit": map[string]any{"input": "boolean"}}
+			}
+		}
+		h := newHarness(t, &p)
+		act := h.v.(tui.LensActivator)
+		row := p.Blocks[0].ID
+		h.v.Select(row)
+		h.v.Key("right") // qty
+		h.v.Key("right") // unit
+		act.Activate()
+		if input == "choice" {
+			if len(h.choices) == 0 {
+				t.Fatal("no menu for the choice cell")
+			}
+			h.choices[len(h.choices)-1].Run()
+		}
+		if n := len(h.submitted); n != 1 || !strings.HasPrefix(h.submitted[0], "set-unit "+row+" ") {
+			t.Fatalf("%s: submitted %v", input, h.submitted)
+		}
+		if input == "boolean" && !strings.HasSuffix(h.submitted[0], `{"value":"true"}`) {
+			t.Fatalf("toggle sent %v", h.submitted)
+		}
 	}
 }
 
@@ -999,5 +1090,63 @@ func TestGridFitsTaggedValues(t *testing.T) {
 	g.measure(&b)
 	if got := ansi.Strip(g.line(&b, 80, false, false, false, -1)); !strings.Contains(got, "Covered") {
 		t.Errorf("value cut: %q", got)
+	}
+}
+
+// TestTaskTicks lists the task items of a text@1 block with x, sends the
+// tick with its values, shows it at once and rolls it back on a refusal
+// (vocabulary 5.3).
+func TestTaskTicks(t *testing.T) {
+	p := fixtureNamed(t, "widgets/item-task-ticks.json")
+	h := newHarness(t, &p)
+	h.v.Select("body")
+	if ok, _ := h.v.Key("x"); !ok || len(h.choices) < 3 {
+		t.Fatalf("x lists the tasks: %d choices", len(h.choices))
+	}
+	if h.choices[1].Label != "☐ Keep the refresh token" {
+		t.Fatalf("choice %q", h.choices[1].Label)
+	}
+	h.choices[1].Run()
+	if len(h.submitted) != 1 || h.submitted[0] != `tick body {"done":"true","task":"1","text":"Keep the refresh token"}` {
+		t.Fatalf("submitted %v", h.submitted)
+	}
+	if out := ansi.Strip(h.view(100, 30)); !strings.Contains(out, "☑ Keep the refresh token") {
+		t.Fatalf("not shown at once:\n%s", out)
+	}
+	h.thens[0](&halyard.Outcome{Outcome: halyard.Refused})
+	if out := ansi.Strip(h.view(100, 30)); !strings.Contains(out, "☐ Keep the refresh token") {
+		t.Fatalf("not rolled back:\n%s", out)
+	}
+	h.choices[1].Run()
+	h.thens[1](nil)
+	if out := ansi.Strip(h.view(100, 30)); !strings.Contains(out, "☐ Keep the refresh token") {
+		t.Fatalf("not rolled back after no outcome:\n%s", out)
+	}
+	// A block without a tick action lists nothing.
+	h.choices = nil
+	h.v.Select("criteria")
+	if ok, _ := h.v.Key("x"); ok {
+		t.Fatal("x on a block without a tick action")
+	}
+}
+
+// TestBoardLaneForms draws each lane's quick add and the add-column form,
+// opens them with n and +, and the board claims exactly those forms
+// (vocabulary 5.1).
+func TestBoardLaneForms(t *testing.T) {
+	p := fixtureNamed(t, "widgets/board-add-column.json")
+	h := newHarness(t, &p)
+	out := ansi.Strip(h.view(120, 30))
+	if strings.Count(out, "n Add a card") != 3 || !strings.Contains(out, "+ Add column") {
+		t.Fatalf("lane forms not drawn:\n%s", out)
+	}
+	if strings.Contains(out, "form:") || strings.Contains(out, "Name of the new column (") {
+		t.Fatalf("a form drawn as a lane:\n%s", out)
+	}
+	h.v.Select("l:doing")
+	h.v.Key("n")
+	h.v.Key("+")
+	if strings.Join(h.forms, ",") != "form:add:doing,form:column" {
+		t.Fatalf("forms %v", h.forms)
 	}
 }

@@ -125,7 +125,7 @@ func stripComments(s string) string {
 }
 
 // bullet recognises a list item and returns its marker. A task item
-// (vocabulary 12.1) gets a box; a terminal cannot tick it (vocabulary 5.3).
+// (vocabulary 12.1) gets a box; x on the block ticks it (vocabulary 5.3).
 func bullet(s string) (marker, rest string, ok bool) {
 	if done, text, ok := vocab.TaskLine(s); ok && !strings.HasPrefix(s, ">") {
 		if done {

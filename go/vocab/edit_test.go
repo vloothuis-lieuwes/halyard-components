@@ -79,3 +79,21 @@ func TestEditStart(t *testing.T) {
 		t.Errorf("text: %q", v)
 	}
 }
+
+func TestNumberProblem(t *testing.T) {
+	e := vocab.Edit{Input: vocab.EditInputNumber, Min: "0", Max: "24", Step: "0.25"}
+	for v, want := range map[string]string{
+		"": "", "7.5": "", "0": "", "24": "", "x": "Enter a number.", "Inf": "Enter a number.", "NaN": "Enter a number.",
+		"-1": "At least 0.", "25": "At most 24.", "7.3": "Use steps of 0.25.",
+	} {
+		if got := vocab.NumberProblem(e, v); got != want {
+			t.Errorf("%q: %q, want %q", v, got, want)
+		}
+	}
+	if vocab.NumberProblem(vocab.Edit{Input: vocab.EditInputNumber, Min: "x"}, "-5") != "" {
+		t.Error("a hint that is not a number passes")
+	}
+	if vocab.NumberProblem(vocab.Edit{Input: vocab.EditInputText}, "x") != "" {
+		t.Error("only numbers are checked")
+	}
+}

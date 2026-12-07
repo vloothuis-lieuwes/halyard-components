@@ -20,10 +20,16 @@ type base struct {
 	// rawLabels and rawBlocks index p.Raw per change.
 	rawLabels map[string]string
 	rawBlocks map[string]*halyard.Block
+	// ticked holds the Markdown a text@1 block shows while a tick of it
+	// is sent, by block id (vocabulary 5.3).
+	ticked map[string]string
+	// redraw drops the drawn rows, after ticked changes.
+	redraw func()
 }
 
 func (b *base) setPage(p *tui.LensPage) {
 	b.p = p
+	b.ticked = nil // the page shows the stored state
 	b.raw, _ = halyard.NewResolver(p.Raw)
 	b.rawLabels = make(map[string]string, len(p.Raw.Markup))
 	for i := range p.Raw.Markup {
@@ -92,7 +98,11 @@ func isType(n *halyard.Node, typ string) bool {
 func (b *base) blockItem(blk *halyard.Block, indent string) item {
 	r := b.env.Renderers
 	return item{id: blk.ID, selectable: true, draw: func(w int, sel, marked bool) []string {
-		return blockLines(r, blk, w, sel, marked, indent, b.p.Problems[blk.ID])
+		shown := blk
+		if md, ok := b.ticked[blk.ID]; ok {
+			shown = withMarkdown(blk, md)
+		}
+		return blockLines(r, shown, w, sel, marked, indent, b.p.Problems[blk.ID])
 	}}
 }
 
@@ -153,6 +163,7 @@ type listLens struct {
 
 func (v *listLens) SetPage(p *tui.LensPage) {
 	v.setPage(p)
+	v.redraw = func() { v.l.cache = map[cacheKey][]string{} }
 	v.l.set(v.build())
 }
 
@@ -176,6 +187,10 @@ func (v *listLens) Key(k string) (bool, tea.Cmd) {
 			return true, v.env.Choose("Links", cs)
 		}
 		return false, nil
+	}
+	if k == "x" {
+		cmd, ok := v.chooseTick(v.l.selected())
+		return ok, cmd
 	}
 	return v.l.key(k, v.height-2), nil
 }

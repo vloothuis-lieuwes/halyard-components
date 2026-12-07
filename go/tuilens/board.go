@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -21,6 +22,9 @@ type board struct {
 	focus string
 	cards map[cardKey][]string
 	where map[string][3]int // id → row, lane, card (-1 for the lane)
+	// forms are the lane forms the board draws (vocabulary 5.1); the app
+	// draws the page as a list unless the board claims every page form.
+	forms vocab.LaneForms
 }
 
 type brow struct {
@@ -50,7 +54,7 @@ func (b *board) SetPage(p *tui.LensPage) {
 	lanes := func(n *halyard.Node) []blane {
 		var out []blane
 		for _, l := range n.Children {
-			if l.Markup == nil {
+			if l.Markup == nil || l.Markup.Kind == baseline.TypeFormV1 {
 				continue
 			}
 			lp, _, _ := vocab.DecodeLaneV1(l.Markup.Props)
@@ -64,10 +68,20 @@ func (b *board) SetPage(p *tui.LensPage) {
 		}
 		return out
 	}
+	b.forms = vocab.BoardLaneForms(p.Res)
 	root := b.root()
-	if len(root.Children) > 0 && isKind(root.Children[0], vocab.TypeGroupV1) {
+	grouped := false
+	for _, c := range root.Children {
+		if c.Markup == nil || c.Markup.Kind != baseline.TypeFormV1 {
+			grouped = isKind(c, vocab.TypeGroupV1)
+			break
+		}
+	}
+	if grouped {
 		for _, g := range root.Children {
-			b.rows = append(b.rows, brow{group: g.Markup, lanes: lanes(g)})
+			if isKind(g, vocab.TypeGroupV1) {
+				b.rows = append(b.rows, brow{group: g.Markup, lanes: lanes(g)})
+			}
 		}
 	} else {
 		b.rows = []brow{{lanes: lanes(root)}}
@@ -120,7 +134,40 @@ func (b *board) pos() (r, c, i int) {
 	return w[0], max(w[1], 0), w[2]
 }
 
+// formLabel returns the label of the one input of lane form id.
+func (b *board) formLabel(id string) string {
+	if ins := b.p.Res.FormInputs(id); len(ins) == 1 {
+		return one(ins[0].Name())
+	}
+	return ""
+}
+
+// addColumnLabel returns the label of the add-column form's submit action.
+func (b *board) addColumnLabel() string {
+	for _, a := range b.p.Res.MarkupActions(b.forms.AddColumn) {
+		if a.Kind == halyard.KindSubmit && b.p.Res.IsFormAction(a, b.forms.AddColumn) {
+			return one(a.Label)
+		}
+	}
+	return ""
+}
+
 func (b *board) Key(k string) (bool, tea.Cmd) {
+	switch k {
+	case "n":
+		// The quick add of the focused lane opens the app's form box.
+		if r, c, _ := b.pos(); r < len(b.rows) && c < len(b.rows[r].lanes) {
+			if f := b.forms.ByLane[b.rows[r].lanes[c].m.ID]; f != "" {
+				return true, b.env.EditForm(f)
+			}
+		}
+		return false, nil
+	case "+":
+		if b.forms.AddColumn != "" {
+			return true, b.env.EditForm(b.forms.AddColumn)
+		}
+		return false, nil
+	}
 	if k == "o" {
 		if cs := b.links(b.focus); len(cs) > 0 {
 			return true, b.env.Choose("Links", cs)
@@ -192,9 +239,13 @@ func (b *board) View(width, height int, st tui.LensState) string {
 	}
 	fr, fc, _ := b.pos()
 	var out []string
+	foot := b.addColumnLine()
+	if foot != "" {
+		height--
+	}
 	if len(b.rows) == 1 {
 		out = b.rowLines(b.rows[0], width, height, fc, st)
-		return joinLines(out, height)
+		return b.withFoot(joinLines(out, height), foot)
 	}
 	// Swimlanes: draw the focused row and those after it that fit.
 	rowH := max(8, height/len(b.rows))
@@ -215,7 +266,26 @@ func (b *board) View(width, height int, st tui.LensState) string {
 	if fr > 0 {
 		out = append([]string{stDim.Render(fmt.Sprintf("  ↑ %d swimlanes", fr))}, out...)
 	}
-	return joinLines(out, height)
+	return b.withFoot(joinLines(out, height), foot)
+}
+
+// addColumnLine is the hint for the add-column form, or "".
+func (b *board) addColumnLine() string {
+	if b.forms.AddColumn == "" {
+		return ""
+	}
+	label := b.addColumnLabel()
+	if label == "" {
+		label = b.formLabel(b.forms.AddColumn)
+	}
+	return stDim.Render("  + " + label)
+}
+
+func (b *board) withFoot(s, foot string) string {
+	if foot == "" {
+		return s
+	}
+	return s + "\n" + foot
 }
 
 // rowLines draws the lanes of one row: as columns, or as a wall.
@@ -338,6 +408,9 @@ func (b *board) laneLines(ln blane, w, h int, st tui.LensState) []string {
 	}
 	if ln.props.Count > int64(len(ln.cards)) {
 		out = append(out, stDim.Render(fmt.Sprintf("  +%d more", ln.props.Count-int64(len(ln.cards)))))
+	}
+	if f := b.forms.ByLane[ln.m.ID]; f != "" {
+		out = append(out, stDim.Render(cut("  n "+b.formLabel(f), w)))
 	}
 	return out
 }

@@ -17,15 +17,34 @@ import (
 // row's key and label, then the page's columns; headings pinned on top,
 // one line per row, group headings between. Left and right move a cell
 // cursor between the inline edits of the selected row (vocabulary 5.2);
-// Enter runs the cell's field action.
+// Enter edits the cell in place and sends the field action with the value.
 type table struct {
 	listLens
 	grid
 	cells cellCursor
+	// edits holds the state of the cells whose edit was kept, by cell.
+	edits map[cellID]cellEdit
 }
 
+// cellID names one cell: a row id and a field key.
+type cellID struct{ row, field string }
+
+// cellEdit is a kept inline edit: the value sent and where it stands.
+type cellEdit struct {
+	value string
+	state editState
+}
+
+type editState int
+
+const (
+	editSaving editState = iota
+	editSaved
+	editFailed
+)
+
 func newTable(env tui.LensEnv) tui.LensView {
-	t := &table{}
+	t := &table{edits: map[cellID]cellEdit{}}
 	t.cells = cellCursor{col: -1, cols: func(string) []vocab.Column { return t.cols }, at: t.cellEdit}
 	t.env = env
 	t.build = t.rows
@@ -36,6 +55,7 @@ func newTable(env tui.LensEnv) tui.LensView {
 func (t *table) rows() []item {
 	cols, _ := vocab.PageColumns(t.page())
 	t.grid = newGrid(cols)
+	t.grid.shown = t.shown
 	var items []item
 	measured := 0
 	var walk func(n *halyard.Node, depth int)
@@ -94,6 +114,9 @@ func fieldValue(fs []baseline.Field, key string) string {
 type grid struct {
 	cols   []vocab.Column
 	widths []int // natural widths, measured per change; 0 is the title
+	// shown, when set, gives the text of a cell with a kept edit and a
+	// mark of where it stands.
+	shown func(row, field string) (text string, ok bool)
 }
 
 func newGrid(cols []vocab.Column) grid {
@@ -188,6 +211,12 @@ func (g *grid) line(b *halyard.Block, width int, marked, problem, sel bool, curs
 	parts := []string{fit(title, ws[0])}
 	for i, c := range g.cols {
 		w := ws[i+1]
+		if g.shown != nil {
+			if v, ok := g.shown(b.ID, c.Field); ok {
+				parts = append(parts, fit(v, w))
+				continue
+			}
+		}
 		parts = append(parts, fit(lk.cell(fs, c.Field, w, c.Align == "end" || c.Align == "right"), w))
 	}
 	lead := "  "
@@ -236,14 +265,147 @@ func (t *table) Key(k string) (bool, tea.Cmd) {
 	return ok, cmd
 }
 
-// Activate runs the field action of the cell under the cursor. The core
-// terminal gives a lens no way to send values, so it sends none and the
-// server asks for the value (vocabulary 5.2).
+// Activate edits the cell under the cursor (vocabulary 5.2): a text,
+// number or date in a one-line prompt, a choice in a menu, a boolean by
+// toggling it. A kept value that differs from the cell's is sent with the
+// field action as values.value. A cell without an inline edit runs the
+// plain field action, and the server asks for the value.
 func (t *table) Activate() (bool, tea.Cmd) {
-	if id := t.l.selected(); id != "" {
-		if a := t.cells.action(id); a != nil {
-			return true, t.env.Perform(a, id)
+	id := t.l.selected()
+	if id == "" {
+		return t.listLens.Activate()
+	}
+	a := t.cells.action(id)
+	if a == nil {
+		return t.listLens.Activate()
+	}
+	e, ok := vocab.ActionEdit(a)
+	if !ok {
+		return true, t.env.Perform(a, id)
+	}
+	field := a.Scope.Field
+	start := vocab.EditStart(e, t.field(id, field))
+	if ed, ok := t.edits[cellID{id, field}]; ok && ed.state == editFailed {
+		start = ed.value
+	}
+	label := t.cellLabel(id, field)
+	switch e.Input {
+	case vocab.EditInputBoolean:
+		v := "true"
+		if start == "true" {
+			v = "false"
+		}
+		return true, t.keep(a, id, field, v)
+	case vocab.EditInputChoice:
+		cs := make([]tui.Choice, 0, len(e.Choices))
+		for _, c := range e.Choices {
+			text := c.Label
+			if text == "" {
+				text = c.Value
+			}
+			mark := "  "
+			if c.Value == start {
+				mark = "● "
+			}
+			cs = append(cs, tui.Choice{Label: mark + tui.Line(text), Run: func() tea.Cmd { return t.keep(a, id, field, c.Value) }})
+		}
+		return true, t.env.Choose(label, cs)
+	}
+	return true, t.prompt(a, e, id, field, label, start)
+}
+
+// prompt asks for a text, number or date cell's value; a number that
+// breaks the hints asks again with the problem in the label.
+func (t *table) prompt(a *halyard.Action, e vocab.Edit, id, field, label, value string) tea.Cmd {
+	return t.env.Prompt(label, value, func(v string) tea.Cmd {
+		if e.Input == vocab.EditInputNumber {
+			v = strings.TrimSpace(v)
+			if p := vocab.NumberProblem(e, v); p != "" {
+				return t.prompt(a, e, id, field, label+" ("+p+")", v)
+			}
+		}
+		if v == vocab.EditStart(e, t.field(id, field)) {
+			delete(t.edits, cellID{id, field})
+			t.redraw()
+			return nil
+		}
+		return t.keep(a, id, field, v)
+	})
+}
+
+// keep sends value v for the cell and shows it as saving until the
+// outcome: saved when stored, failed (keeping v) when refused or not sent.
+func (t *table) keep(a *halyard.Action, id, field, v string) tea.Cmd {
+	c := cellID{id, field}
+	t.edits[c] = cellEdit{value: v, state: editSaving}
+	t.redraw()
+	return t.env.Submit(a, id, map[string]any{"value": v}, func(out *halyard.Outcome) tea.Cmd {
+		if cur, ok := t.edits[c]; !ok || cur.value != v {
+			return nil // a newer edit of the cell is under way
+		}
+		switch {
+		case out != nil && out.Outcome == halyard.Stored:
+			t.edits[c] = cellEdit{value: v, state: editSaved}
+		case out == nil || out.Outcome == halyard.Refused:
+			t.edits[c] = cellEdit{value: v, state: editFailed}
+		default:
+			delete(t.edits, c)
+		}
+		t.redraw()
+		return nil
+	})
+}
+
+// shown is the text of a cell with a kept edit: the value sent while it
+// saves or after it failed, the page's value once saved, with a mark.
+func (t *table) shown(row, field string) (string, bool) {
+	ed, ok := t.edits[cellID{row, field}]
+	if !ok {
+		return "", false
+	}
+	switch ed.state {
+	case editSaving:
+		return stDim.Render(tui.Line(ed.value) + " …"), true
+	case editSaved:
+		return one(fieldValue(rowFields(t.block(row)), field)) + stDim.Render(" ✓"), true
+	}
+	return tui.Line(ed.value) + tui.Styles.Problem.Render(" ⚠"), true
+}
+
+// SetPage drops the saved marks: the page shows the stored values.
+func (t *table) SetPage(p *tui.LensPage) {
+	for c, ed := range t.edits {
+		if ed.state == editSaved {
+			delete(t.edits, c)
 		}
 	}
-	return t.listLens.Activate()
+	t.listLens.SetPage(p)
+}
+
+func (t *table) redraw() { t.l.cache = map[cacheKey][]string{} }
+
+// field returns field key of row id, for the value an edit starts from.
+func (t *table) field(id, key string) baseline.Field {
+	if b := t.block(id); b != nil {
+		for _, f := range rowFields(b) {
+			if f.Field == key {
+				return f
+			}
+		}
+	}
+	return baseline.Field{}
+}
+
+// cellLabel names a cell for the prompt: the row's label and the column's.
+func (t *table) cellLabel(id, field string) string {
+	label := field
+	for _, c := range t.cols {
+		if c.Field == field && c.Label != "" {
+			label = one(c.Label)
+		}
+	}
+	if b := t.block(id); b != nil {
+		return b.Name() + " · " + label
+	}
+	return label
 }
