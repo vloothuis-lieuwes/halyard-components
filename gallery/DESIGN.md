@@ -46,10 +46,11 @@ pull request the site marks the pictures that changed against `main`.
   screen recording permission. That cannot draw the translucent sidebar, so
   gallery shots cut it off (`HALYARD_SNAPSHOT_CROP=detail`); the sidebar is
   core Halyard UI, not this vocabulary. On iOS, `simctl` launches the app in
-  fresh simulators with a fixed status bar and takes screenshots. Four
-  simulators (`IOS_SIMS`) take the iOS shots at once, each a share of the
-  stories. They boot one by one, because booting them at once overloads
-  the runner; one that does not boot is left out with a warning.
+  a fresh simulator with a fixed status bar and takes screenshots. With
+  `IOS_SIMS` above 1, that many simulators take the iOS shots at once, each
+  a share of the stories. They boot one by one; one that does not boot is
+  left out with a warning. CI uses one: on the 3-core runner, four did not
+  all boot and two were slower than one.
 - **Web shots use Playwright** against `web/demo/gallery.html`, which takes
   the story's base and path from the query string and accepts only the
   gallery's own bases.

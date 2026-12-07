@@ -10,7 +10,8 @@
 #   DEVICE_TYPE  simulator device type, default iPhone 16 Pro
 #   RUNTIME      simulator runtime id, default the newest iOS runtime
 #   SKIP_BUILD   1 to use the app from an earlier run
-#   IOS_SIMS     number of iOS simulators that take shots at once, default 4
+#   IOS_SIMS     number of iOS simulators that take shots at once, default 1;
+#                more only help on a machine with spare cores and memory
 #   IOS_SETTLE   seconds an iOS screen must stay the same, default 2
 #   BASELINE     folder with the macos/ and ios/ shots of an earlier run; a
 #                shot that matches its earlier picture byte for byte is taken
@@ -24,7 +25,7 @@ mkdir -p "$out" && out=$(cd "$out" && pwd)
 platforms=${PLATFORMS:-macos ios}
 only=${ONLY:-}
 device_type=${DEVICE_TYPE:-com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro}
-sims=${IOS_SIMS:-4}
+sims=${IOS_SIMS:-1}
 settle=${IOS_SETTLE:-2}
 baseline=${BASELINE:-}
 work=$(mktemp -d "${TMPDIR:-/tmp}/halyard-gallery.XXXXXX")
