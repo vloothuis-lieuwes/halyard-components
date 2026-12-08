@@ -1388,3 +1388,26 @@ func TestSelectedLines(t *testing.T) {
 		t.Errorf("only %d lens fixtures checked", checked)
 	}
 }
+
+// A tile whose block repeats the tile's label draws the label once.
+func TestDashboardTileLabelOnce(t *testing.T) {
+	p := halyard.Page{Halyard: "2.0", Lens: vocab.TypeDashboardV1, Path: "/s/x/dash",
+		Blocks: []halyard.Block{
+			{ID: "m", Type: vocab.TypeMetricV1, Label: "Policies", Props: map[string]any{"value": "10"}},
+			{ID: "n", Type: vocab.TypeMetricV1, Label: "Open bugs", Props: map[string]any{"value": "5"}},
+		},
+		Markup: []halyard.Markup{
+			{ID: "t1", Kind: vocab.TypeGroupV1, Label: "Policies", Start: "m", End: "m"},
+			{ID: "t2", Kind: vocab.TypeGroupV1, Label: "Bugs", Start: "n", End: "n"},
+		}}
+	h := newHarness(t, &p)
+	out := ansi.Strip(h.view(80, 20))
+	if n := strings.Count(out, "Policies"); n != 1 {
+		t.Fatalf("Policies drawn %d times:\n%s", n, out)
+	}
+	for _, want := range []string{"10", "Bugs", "Open bugs", "5"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("%q missing:\n%s", want, out)
+		}
+	}
+}

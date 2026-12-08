@@ -106,10 +106,16 @@ func isLens(name string) bool {
 }
 
 // checkTabs applies the lens check to each tab's children as if they were
-// the whole page. Tabs do not nest: a tab@1 root inside a tab is checked
-// as ordinary markup by the lens.
+// the whole page. A closed tab may be empty (section 1), so empty tabs are
+// skipped; when every tab is empty, the empty page is checked. Tabs do not
+// nest: a tab@1 root inside a tab is checked as ordinary markup by the lens.
 func checkTabs(p *halyard.Page, tabs []*halyard.Node) (bool, string) {
+	checked := 0
 	for _, t := range tabs {
+		if len(t.Children) == 0 {
+			continue
+		}
+		checked++
 		sub := *p
 		sub.Blocks, sub.Markup = halyard.Flatten(&halyard.Node{Children: t.Children})
 		root, err := halyard.Tree(&sub)
@@ -119,6 +125,11 @@ func checkTabs(p *halyard.Page, tabs []*halyard.Node) (bool, string) {
 		if ok, code := checkShape(&sub, root); !ok {
 			return false, code
 		}
+	}
+	if checked == 0 {
+		sub := *p
+		sub.Blocks, sub.Markup = nil, nil
+		return checkShape(&sub, &halyard.Node{})
 	}
 	return true, CheckOK
 }

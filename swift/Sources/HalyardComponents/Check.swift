@@ -37,7 +37,15 @@ func checkLens(_ page: Page, _ root: TreeNode, _ lens: String) -> String? {
         root = r
     }
     if lenses.contains(lens), !root.children.isEmpty, root.children.allSatisfy({ kind($0, "halyard-components.tab@1") }) {
-        for t in root.children {
+        // A closed tab may be empty: skip empty tabs; all empty checks the empty page.
+        let filled = root.children.filter { !$0.children.isEmpty }
+        if filled.isEmpty {
+            var sub = page
+            sub.blocks = []
+            sub.markup = []
+            return checkShape(sub, TreeNode(children: []), lens)
+        }
+        for t in filled {
             var sub = page
             let flat = flatten(TreeNode(children: t.children))
             sub.blocks = flat.blocks

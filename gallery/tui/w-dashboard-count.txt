@@ -5,8 +5,8 @@ Count card                    │ Count card
  WORK                         │     17  +3
   ▣ Inbox                    3│
   ★ Next action               │   Estimate left ───────────────────────────────────────────────────────────────────────
-  # Bugs                   ▲ 5│     Estimate left
-  ▥ Board                     │     126 h
+  # Bugs                   ▲ 5│     126 h
+  ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
   ◫ Dashboard                 │
