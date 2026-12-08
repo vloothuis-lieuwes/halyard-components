@@ -63,15 +63,21 @@ halyard-app .hy-region-page .hy-page { padding: 0; }
 /*
  * An overlay region (flyout@1) slides out from under the sidebar over the main screen, which does not move.
  * Each page draws its own surface, so the second page can slide out from under the first while the first
- * stays put. Only a new overlay and a new second page move; replacing a page moves nothing.
+ * stays put. Only a new overlay and a new second page move; replacing a page moves nothing. A closed overlay or
+ * second page slides back the same way: the client keeps it, as .hy-leaving, until its animation ends.
  */
 halyard-app .hy-regions-overlay { position: absolute; top: 0; bottom: 0; left: var(--hy-sidebar, var(--rl-sidebar-width)); z-index: var(--rl-z-shell-flyout); display: flex; max-width: calc(100% - var(--hy-sidebar, var(--rl-sidebar-width))); background: none; border: 0; box-shadow: none; animation: hyc-flyout-out var(--rl-duration-base) ease-out; }
 halyard-app .hy-regions-overlay > .hy-region:not(.hy-region-pages),
-halyard-app .hy-region-pages > .hy-region-column { width: var(--hy-overlay, 360px); flex: none; min-width: 0; overflow: auto; padding: var(--rl-space-4); background: var(--rl-color-bg); border-right: 1px solid var(--rl-color-border); box-shadow: var(--rl-shadow-lg); }
+halyard-app .hy-region-pages > .hy-region-column,
+halyard-app .hy-regions-overlay > .hy-region-column.hy-leaving { width: var(--hy-overlay, 360px); flex: none; min-width: 0; overflow: auto; padding: var(--rl-space-4); background: var(--rl-color-bg); border-right: 1px solid var(--rl-color-border); box-shadow: var(--rl-shadow-lg); }
 halyard-app .hy-region-pages { display: flex; min-width: 0; }
 halyard-app .hy-region-pages > .hy-region-column + .hy-region-column { border-left: 0; }
 /* The second page shows an item, to read and edit without leaving the screen: it takes the free width, up to about a page. */
 halyard-app .hy-region-pages > .hy-region-column:last-child:not(:first-child) { width: 760px; flex: 0 1 auto; animation: hyc-flyout-out var(--rl-duration-base) ease-out; }
+/* A closed second page slides back under the list beside it; a closed overlay slides back under the sidebar. */
+halyard-app .hy-regions-overlay > .hy-region-column.hy-leaving { width: 760px; flex: 0 1 auto; animation: hyc-flyout-back var(--rl-duration-base) ease-out forwards; }
+halyard-app .hy-regions-overlay.hy-leaving { animation: hyc-flyout-back var(--rl-duration-base) ease-out forwards; }
+halyard-app .hy-regions-overlay.hy-leaving .hy-region-pages > .hy-region-column:last-child { animation: none; }
 /*
  * Moves a pane in from its own left edge and hides what has not crossed that edge yet, so it reads as
  * coming out from under the sidebar or the page before it, not as flying in over them. No fade.
@@ -80,14 +86,23 @@ halyard-app .hy-region-pages > .hy-region-column:last-child:not(:first-child) { 
   from { transform: translateX(-100%); clip-path: inset(-100vh -100vw -100vh 100%); }
   to { transform: none; clip-path: inset(-100vh -100vw -100vh 0); }
 }
+@keyframes hyc-flyout-back {
+  from { transform: none; clip-path: inset(-100vh -100vw -100vh 0); }
+  to { transform: translateX(-100%); clip-path: inset(-100vh -100vw -100vh 100%); }
+}
 @media (prefers-reduced-motion: reduce) {
   halyard-app .hy-regions-overlay,
   halyard-app .hy-region-pages > .hy-region-column:last-child:not(:first-child) { animation: hyc-flyout-fade var(--rl-duration-fast) var(--rl-ease); }
+  halyard-app .hy-regions-overlay.hy-leaving,
+  halyard-app .hy-regions-overlay > .hy-region-column.hy-leaving { animation: hyc-flyout-fade-back var(--rl-duration-fast) var(--rl-ease) forwards; }
 }
 @keyframes hyc-flyout-fade { from { opacity: 0; } }
+@keyframes hyc-flyout-fade-back { to { opacity: 0; } }
 /* Without room for a list and a readable item beside the sidebar, only the top page shows (core 10.2.3). */
 @media (min-width: 768px) and (max-width: 1099px) {
   halyard-app .hy-region-pages > .hy-region-column:not(:last-child) { display: none; }
+  /* The list takes the place of the closed second page, which goes at once. */
+  halyard-app .hy-regions-overlay > .hy-region-column.hy-leaving { display: none; animation: none; }
 }
 /* One column: the overlay covers the window and shows only the top page (core 10.2.3). */
 @media (max-width: 767px) {
@@ -97,6 +112,7 @@ halyard-app .hy-region-pages > .hy-region-column:last-child:not(:first-child) { 
   halyard-app .hy-region-pages > .hy-region-column:last-child:not(:first-child),
   halyard-app .hy-region-pages > .hy-region-column:last-child { width: 100%; border-right: 0; box-shadow: none; }
   halyard-app .hy-region-pages > .hy-region-column:not(:last-child) { display: none; }
+  halyard-app .hy-regions-overlay > .hy-region-column.hy-leaving { display: none; animation: none; }
 }
 
 /* ---- Buttons and menus of the shell ---- */
