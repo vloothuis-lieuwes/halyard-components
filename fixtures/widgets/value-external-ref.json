@@ -2,7 +2,7 @@
   "name": "External reference",
   "group": "values",
   "status": "built",
-  "covers": "Components: fieldLinks on header@1 (vocabulary 2). Core: a readonly input with help in a form (6.5).",
+  "covers": "Components: fieldLinks on the header record@1 (vocabulary 2). Core: a readonly input with help in a form (6.5).",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Fix login\n# Edit\n  - Title: Fix login\n  - Jira: PLAT-881\n",
   "page": {

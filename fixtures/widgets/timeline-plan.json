@@ -2,7 +2,7 @@
   "name": "Planned window and markers",
   "group": "timeline",
   "status": "built",
-  "covers": "Components: plan and markers on bar@1 (vocabulary 2), in a timeline@1.",
+  "covers": "Components: plan and markers on record@1 (vocabulary 2), in a timeline@1.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Login revamp\n  - ! halyard-components.record@1: Design\n  - ! halyard-components.record@1: Build\n  - ! halyard-components.record@1: Test\n  - ! halyard-components.record@1: Release\nlink ! halyard-components.depends@1: Design -> Build\nlink ! halyard-components.depends@1: Build -> Release\n",
   "page": {

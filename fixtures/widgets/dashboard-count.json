@@ -2,7 +2,7 @@
   "name": "Count card",
   "group": "dashboard",
   "status": "covered",
-  "covers": "Components: metric@1 in a tile@1, a markup action for the link.",
+  "covers": "Components: metric@1 in a dashboard group@1, a markup action for the link.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Open bugs\n  - ! halyard-components.metric@1: Open bugs\n# ! halyard-components.group@1: Estimate left\n  - ! halyard-components.metric@1: Estimate left\n",
   "page": {
@@ -13,7 +13,7 @@
     "lens": "halyard-components.dashboard@1",
     "props": {"columns": 2},
     "blocks": [
-      {"id": "m:open", "type": "halyard-components.metric@1", "label": "Open bugs", "props": {"value": "17", "delta": "+3", "tone": "warning"}},
+      {"id": "m:open", "type": "halyard-components.metric@1", "label": "Open bugs", "props": {"value": "17", "delta": "+3"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]},
       {"id": "m:sum", "type": "halyard-components.metric@1", "label": "Estimate left", "props": {"value": "126", "unit": "h"}}
     ],
     "markup": [

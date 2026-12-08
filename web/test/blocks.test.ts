@@ -50,7 +50,7 @@ describe("halyard-components.chart@1", () => {
     expect(app.querySelectorAll('[data-hy-block="c:flow"] circle')).toHaveLength(4);
     // SVG parts are SVG elements, not HTML.
     expect(app.querySelector('[data-hy-block="c:flow"] circle')!.namespaceURI).toBe("http://www.w3.org/2000/svg");
-    expect(categories([{ label: "a", tone: "neutral", points: [{ x: "b", y: 1 }, { x: "a", y: 2 }] }])).toEqual(["b", "a"]);
+    expect(categories([{ label: "a", points: [{ x: "b", y: 1 }, { x: "a", y: 2 }] }])).toEqual(["b", "a"]);
     expect(niceMax(37)).toEqual({ max: 40, step: 10 });
   });
 
@@ -206,10 +206,20 @@ describe("halyard-components.log@1", () => {
     expect(app.querySelector(".hy-log-running")).not.toBeNull();
     expect(cleanLine("\u001b[31mred\u001b[0m\u0007 ok‮")).toBe("red ok");
     document.body.innerHTML = "";
-    const app2 = await show(withBlock("halyard-components.log@1", { done: true, lines: ["\u001b[31mred\u001b[0m\u0007 ok", "two"] }, "l"));
+    const app2 = await show(withBlock("halyard-components.log@1", { state: "succeeded", lines: ["\u001b[31mred\u001b[0m\u0007 ok", "two"] }, "l"));
     const pre = app2.querySelector('[data-hy-block="l"] pre.hy-log-body')!;
     expect(pre.textContent).toBe("red ok\ntwo\n");
     expect(text(app2.querySelector('[data-hy-block="l"] .hy-log-done'))).toBe("Finished");
+    expect(app2.querySelector('[data-hy-block="l"]')!.classList).toContain("hy-tone--success");
+  });
+
+  it("shows a failed job, and an unknown state as running", async () => {
+    const app = await show(withBlock("halyard-components.log@1", { state: "failed", lines: ["boom"] }, "l"));
+    expect(text(app.querySelector('[data-hy-block="l"] .hy-log-done'))).toBe("Failed");
+    expect(app.querySelector('[data-hy-block="l"]')!.classList).toContain("hy-tone--danger");
+    document.body.innerHTML = "";
+    const app2 = await show(withBlock("halyard-components.log@1", { state: "paused", lines: ["x"] }, "l"));
+    expect(app2.querySelector('[data-hy-block="l"] .hy-log-running')).not.toBeNull();
   });
 
   it("draws the first 1000 lines", async () => {
@@ -263,7 +273,7 @@ describe("halyard-components.flow@1", () => {
   });
 
   it("lays out a sankey by longest path and drops cycles and bad edges", () => {
-    const n = (id: string) => ({ id, label: id, tone: "neutral" as const, color: { slot: 0, of: 0 } });
+    const n = (id: string) => ({ id, label: id });
     const out = sankey([n("a"), n("b"), n("c")], [
       { from: "a", to: "b", value: 3 },
       { from: "b", to: "c", value: 2 },
@@ -276,10 +286,10 @@ describe("halyard-components.flow@1", () => {
   });
 });
 
-describe("halyard-components.avatars@1", () => {
+describe("halyard-components.presence@1", () => {
   it("shows six people and a count of the rest, at most 50", async () => {
     const people = Array.from({ length: 60 }, (_, i) => ({ name: `Person ${i}` }));
-    const app = await show(withBlock("halyard-components.avatars@1", { people }, "a"));
+    const app = await show(withBlock("halyard-components.presence@1", { people }, "a"));
     const av = [...app.querySelectorAll('[data-hy-block="a"] .hy-avatar')];
     expect(av).toHaveLength(7);
     expect(text(av[6])).toBe("+44");

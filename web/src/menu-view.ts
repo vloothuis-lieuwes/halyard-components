@@ -15,14 +15,14 @@ import {
   checkLens,
   decodeNavV1,
   decodeRecordV1,
-  decodeSwitchV1,
+  decodePlacesV1,
   decorIcon,
   decorLooks,
   decorTone,
   lookMap,
   MAX_NAV_DEPTH,
   T,
-  type SwitchV1,
+  type PlacesV1,
 } from "./vocab";
 import { t } from "./i18n";
 import { msg } from "@sourcehaven/halyard/lit";
@@ -31,7 +31,7 @@ import { msg } from "@sourcehaven/halyard/lit";
 export const MAX_OPTIONS = 50;
 
 /**
- * Registers the `halyard-components.nav@1` lens and the `halyard-components.switch@1` block
+ * Registers the `halyard-components.nav@1` lens and the `halyard-components.places@1` block
  * (vocabulary 11.1). The lens draws its record@1 blocks as entries and
  * claims every page action: it draws them in its own "+" menu. icon@1 and
  * pin@1 draw nothing themselves; the lens reads icon@1, and pin@1 is for a
@@ -50,7 +50,7 @@ export function registerMenu(r: Renderers): void {
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.nav, page) },
   );
   r.decoration(T.icon, (p) => ({ ok: true, value: p as never, problems: [] }), (content) => html`${content}`);
-  r.block(T.switch, decodeSwitchV1, (it) => switchBlock(viewOf(it.host), it.block, it.props));
+  r.block(T.places, decodePlacesV1, (it) => switchBlock(viewOf(it.host), it.block, it.props));
 }
 
 const key = (n: TreeNode): string => n.block?.id ?? n.markup?.id ?? "";
@@ -66,8 +66,8 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
   const page = view.page;
   const roots = root.children;
   const lead = roots.filter((n) => n.block);
-  const switcher = lead.filter((n) => n.block!.type === T.switch);
-  const others = lead.filter((n) => n.block!.type !== T.switch);
+  const switcher = lead.filter((n) => n.block!.type === T.places);
+  const others = lead.filter((n) => n.block!.type !== T.places);
   const all = roots.filter((n) => n.markup);
   const last = all[all.length - 1];
   const footer = all.length > 1 && last && !last.markup!.label ? last : null;
@@ -233,13 +233,13 @@ interface SwitchOption {
 }
 
 /**
- * A `halyard-components.switch@1`: a picker of places, such as spaces (vocabulary 11.1). It
+ * A `halyard-components.places@1`: a picker of places, such as spaces (vocabulary 11.1). It
  * shows the selected option, or the block's label. Choosing another opens
  * its path as a new stack bottom; the app asks first when a form has
  * unsaved edits. Only the first 50 options count, and options with a bad
  * path are left out.
  */
-function switchBlock(view: ViewContext, block: Block, p: SwitchV1): TemplateResult {
+function switchBlock(view: ViewContext, block: Block, p: PlacesV1): TemplateResult {
   const options = p.options
     .slice(0, MAX_OPTIONS)
     .map((o, i) => ({ label: o.label, path: o.path, i }))

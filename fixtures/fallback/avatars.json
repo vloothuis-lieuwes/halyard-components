@@ -8,22 +8,7 @@
     "title": "avatars",
     "position": "p1",
     "blocks": [
-      {
-        "id": "who",
-        "type": "halyard-components.avatars@1",
-        "label": "Here",
-        "props": {
-          "people": [
-            {
-              "name": "Ann"
-            },
-            {
-              "agent": true,
-              "name": "Bot"
-            }
-          ]
-        }
-      }
+      {"id": "who", "type": "halyard-components.presence@1", "label": "Here", "props": {"people": [{"name": "Ann"}, {"agent": true, "name": "Bot"}]}}
     ]
   }
 }

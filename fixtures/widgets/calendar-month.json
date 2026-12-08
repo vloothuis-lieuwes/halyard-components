@@ -2,7 +2,7 @@
   "name": "Calendar month",
   "group": "calendar",
   "status": "covered",
-  "covers": "Components: calendar@1 with bar@1, period controls and source toggles (vocabulary 11.2, 5.1).",
+  "covers": "Components: calendar@1 with record@1 events, period controls and source toggles (vocabulary 11.2, 5.1).",
   "check": "ok",
   "outline": "# Period\n  - View: month\n  - Date: 2026-12-07\n# Sources\n  - Sources: sprints, releases, meetings\n- ! halyard-components.record@1: Sprint 8\n- ! halyard-components.record@1: Release 4.2\n- ! halyard-components.record@1: Planning\n",
   "page": {

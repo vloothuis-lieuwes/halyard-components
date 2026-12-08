@@ -9,7 +9,7 @@
     "position": "p1",
     "lens": "halyard-components.thread@1",
     "blocks": [
-      {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "text": "Let us decide."}},
+      {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": {"name": "Ann de Vries"}, "text": "Let us decide."}},
       {"id": "session", "type": "halyard-components.steps@1", "label": "Session", "props": {"steps": [{"label": "Proposed", "state": "done"}, {"label": "Discussing", "state": "current"}]}}
     ]
   }

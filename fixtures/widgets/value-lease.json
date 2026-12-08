@@ -2,7 +2,7 @@
   "name": "Lease badge",
   "group": "values",
   "status": "covered",
-  "covers": "Components: badges on card@1, row@1 and header@1.",
+  "covers": "Components: badges on record@1 as a card, a row and the header.",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: About\n",
   "page": {

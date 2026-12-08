@@ -2,7 +2,7 @@
   "name": "URL and email link",
   "group": "values",
   "status": "built",
-  "covers": "Components: fieldLinks on header@1 and row@1 (vocabulary 2).",
+  "covers": "Components: fieldLinks on record@1 as the header and a row (vocabulary 2).",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Acme B.V.\n# People\n  # ! halyard-components.group@1: Contacts\n    - ! halyard-components.record@1: Anna de Vries\n    - ! halyard-components.record@1: Bas Kok\n",
   "page": {

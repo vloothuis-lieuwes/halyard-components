@@ -8,30 +8,7 @@
     "title": "flow",
     "position": "p1",
     "blocks": [
-      {
-        "id": "f",
-        "type": "halyard-components.flow@1",
-        "label": "Flow",
-        "props": {
-          "edges": [
-            {
-              "from": "a",
-              "to": "b",
-              "value": 4
-            }
-          ],
-          "nodes": [
-            {
-              "id": "a",
-              "label": "Ready"
-            },
-            {
-              "id": "b",
-              "label": "Done"
-            }
-          ]
-        }
-      }
+      {"id": "f", "type": "halyard-components.flow@1", "label": "Flow", "props": {"edges": [{"from": "a", "to": "b", "value": 4}], "nodes": [{"id": "a", "label": "Ready"}, {"id": "b", "label": "Done"}]}}
     ]
   }
 }

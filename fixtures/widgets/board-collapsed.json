@@ -2,7 +2,7 @@
   "name": "Collapsed column",
   "group": "board",
   "status": "covered",
-  "covers": "Components: lane@1 collapsed.",
+  "covers": "Components: group@1 lane collapsed.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Ready\n  - ! halyard-components.record@1: Fix login\n# ! halyard-components.group@1: Won't do\n  - ! halyard-components.record@1: Old export\n",
   "page": {

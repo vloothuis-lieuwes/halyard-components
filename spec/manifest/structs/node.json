@@ -1,5 +1,5 @@
 {
-  "doc": "A node of a flow@1.",
+  "doc": "A node of a flow@1. Colour it with looks@1 on the flow, keyed by the node id.",
   "members": {
     "id": {
       "type": "string",
@@ -10,24 +10,6 @@
       "type": "string",
       "doc": "What the user sees.",
       "default": ""
-    },
-    "tone": {
-      "type": "enum",
-      "values": [
-        "neutral",
-        "info",
-        "active",
-        "waiting",
-        "success",
-        "warning",
-        "danger"
-      ],
-      "default": "neutral",
-      "doc": "A colour or symbol hint."
-    },
-    "color": {
-      "type": "swatch",
-      "doc": "A recognition colour for the whole item. Presentation only."
     }
   }
 }

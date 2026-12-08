@@ -220,7 +220,7 @@ func rewriteFallback(t *testing.T, path string, fx *fallbackFixture) {
 // Code fallbacks read props built by a generated Encode, which holds typed
 // Go values, the same as props decoded from JSON.
 func TestFallbackReadsEncodedProps(t *testing.T) {
-	props := vocab.LogV1{Lines: []string{"one", "two"}, Dropped: 3, Done: true}.Encode()
+	props := vocab.LogV1{Lines: []string{"one", "two"}, Dropped: 3, State: vocab.LogV1StateSucceeded}.Encode()
 	var mapFn func(context.Context, halyard.FallbackItem) (string, halyard.Props, error)
 	for _, f := range vocab.Fallbacks {
 		if f.From == vocab.TypeLogV1 {
@@ -234,6 +234,15 @@ func TestFallbackReadsEncodedProps(t *testing.T) {
 	e, _, _ := baseline.DecodeEntryV1(out)
 	if !strings.Contains(e.Text, "two") || !strings.Contains(e.Text, "3 earlier") {
 		t.Fatalf("log fallback text = %q", e.Text)
+	}
+	if len(e.Fields) != 1 || e.Fields[0].Value != "succeeded" {
+		t.Fatalf("log fallback status = %+v", e.Fields)
+	}
+	for state, want := range map[string]string{vocab.LogV1StateFailed: "failed", vocab.LogV1StateRunning: "running", "bogus": "running"} {
+		_, out, _ := mapFn(context.Background(), halyard.FallbackItem{Type: vocab.TypeLogV1, Label: "Job", Props: halyard.Props{"state": state}})
+		if e, _, _ := baseline.DecodeEntryV1(out); len(e.Fields) != 1 || e.Fields[0].Value != want {
+			t.Errorf("state %q: %+v, want %q", state, e.Fields, want)
+		}
 	}
 }
 
@@ -257,7 +266,7 @@ func TestFallbacksWithLabels(t *testing.T) {
 	page := func() *halyard.Page {
 		return &halyard.Page{Halyard: halyard.Version, Path: "/x", Position: "p", Blocks: []halyard.Block{
 			{ID: "c", Type: vocab.TypeRecordV1, Label: "Fix", Props: vocab.RecordV1{Key: "T-1"}.Encode()},
-			{ID: "s", Type: vocab.TypeSwitchV1, Label: "Space", Props: vocab.SwitchV1{
+			{ID: "s", Type: vocab.TypePlacesV1, Label: "Space", Props: vocab.PlacesV1{
 				Options: []vocab.Option{{Label: "Home", Path: "/home"}}, Selected: 0}.Encode()},
 			{ID: "l", Type: vocab.TypeLogV1, Label: "Job", Props: vocab.LogV1{Lines: []string{"a"}, Dropped: 2}.Encode()},
 		}}

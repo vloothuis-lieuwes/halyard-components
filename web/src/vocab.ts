@@ -53,14 +53,14 @@ export const T = {
   text: "halyard-components.text@1",
   icon: "halyard-components.icon@1",
   pin: "halyard-components.pin@1",
-  switch: "halyard-components.switch@1",
+  places: "halyard-components.places@1",
   metric: "halyard-components.metric@1",
   chart: "halyard-components.chart@1",
   message: "halyard-components.message@1",
   diff: "halyard-components.diff@1",
   log: "halyard-components.log@1",
   flow: "halyard-components.flow@1",
-  avatars: "halyard-components.avatars@1",
+  presence: "halyard-components.presence@1",
   steps: "halyard-components.steps@1",
   group: "halyard-components.group@1",
   tab: "halyard-components.tab@1",
@@ -649,7 +649,7 @@ function navEntries(n: TreeNode, depth: number): boolean {
 function checkNav(root: TreeNode): ShapeCode | null {
   let sections = false;
   for (const c of root.children) {
-    if (isBlock(c, T.switch, T.avatars)) {
+    if (isBlock(c, T.places, T.presence)) {
       if (sections) return "nav_shape";
     } else if (isKind(c, T.group) || isKind(c, T.section)) {
       sections = true;

@@ -2,7 +2,7 @@
   "name": "Flow run",
   "group": "item",
   "status": "covered",
-  "covers": "Components: item@1 with header@1, log@1 for events, a core form for the step.",
+  "covers": "Components: item@1 with a header record@1, log@1 for events, a core form for the step.",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Approve invoice INV-204\n# Step: approve\n  # Approve\n    - Decision\n    - Note\n# Events\n  - ! halyard-components.log@1: Events\n",
   "page": {
@@ -16,7 +16,7 @@
       {"id": "header", "type": "halyard-components.record@1", "label": "Approve invoice INV-204", "props": {"key": "RUN-77", "fields": [{"field": "state", "label": "State", "value": "Waiting"}, {"field": "wait", "label": "Waiting for", "value": "Finance role"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}, {"name": "halyard-components.looks@1", "props": {"looks": [{"key": "state", "color": {"slot": 2, "of": 8}}]}}]},
       {"id": "in:ok", "type": "halyard.input@1", "label": "Decision", "props": {"name": "decision", "input": "choice", "choices": [{"value": "approve", "label": "Approve"}, {"value": "reject", "label": "Reject"}], "required": true}},
       {"id": "in:note", "type": "halyard.input@1", "label": "Note", "props": {"name": "note", "input": "longtext"}},
-      {"id": "ev", "type": "halyard-components.log@1", "label": "Events", "props": {"lines": ["Dec 3 09:00 started by Ann de Vries", "Dec 3 09:01 step 'check' done", "Dec 3 09:01 waiting for Finance"], "done": true}}
+      {"id": "ev", "type": "halyard-components.log@1", "label": "Events", "props": {"lines": ["Dec 3 09:00 started by Ann de Vries", "Dec 3 09:01 step 'check' done", "Dec 3 09:01 waiting for Finance"], "state": "succeeded"}}
     ],
     "markup": [
       {"id": "s:step", "kind": "halyard.section@1", "label": "Step: approve", "start": "in:ok", "end": "in:note"},

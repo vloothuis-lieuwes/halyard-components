@@ -260,13 +260,13 @@ func holds(n *halyard.Node, types ...string) bool {
 // nav@1 page: entries indent at most this many levels.
 const MaxNavDepth = 3
 
-// checkNav: switch@1 and avatars@1 blocks may come first; then every root
+// checkNav: places@1 and presence@1 blocks may come first; then every root
 // child is a group@1 or section@1 holding entries (navEntries).
 func checkNav(root *halyard.Node) string {
 	sections := false
 	for _, c := range root.Children {
 		switch {
-		case isBlock(c, TypeSwitchV1, TypeAvatarsV1):
+		case isBlock(c, TypePlacesV1, TypePresenceV1):
 			if sections {
 				return NavShape
 			}

@@ -306,12 +306,8 @@
       }
     },
     "node": {
-      "doc": "A node of a flow@1.",
+      "doc": "A node of a flow@1. Colour it with looks@1 on the flow, keyed by the node id.",
       "members": {
-        "color": {
-          "type": "swatch",
-          "doc": "A recognition colour for the whole item. Presentation only."
-        },
         "id": {
           "type": "string",
           "role": "core",
@@ -321,25 +317,11 @@
           "type": "string",
           "default": "",
           "doc": "What the user sees."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         }
       }
     },
     "option": {
-      "doc": "One choice of a switch@1.",
+      "doc": "One choice of a places@1.",
       "members": {
         "label": {
           "type": "string",
@@ -354,7 +336,7 @@
       }
     },
     "person": {
-      "doc": "A person shown by avatars@1.",
+      "doc": "A person: who is present (presence@1) or who wrote a message (message@1).",
       "members": {
         "agent": {
           "type": "boolean",
@@ -466,7 +448,7 @@
       }
     },
     "series": {
-      "doc": "One data series of a chart@1.",
+      "doc": "One data series of a chart@1. Colour it with looks@1 on the chart, keyed by the series label.",
       "members": {
         "label": {
           "type": "string",
@@ -477,20 +459,6 @@
           "type": "list<point>",
           "default": [],
           "doc": "The values, in order. At most 1000."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         }
       }
     },
@@ -557,37 +525,6 @@
     }
   },
   "blocks": {
-    "avatars@1": {
-      "doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
-      "props": {
-        "people": {
-          "type": "list<person>",
-          "default": [],
-          "doc": "At most 50."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.entry@1",
-          "props": {
-            "fields": {
-              "each": "/props/people",
-              "to": {
-                "object": {
-                  "label": {
-                    "value": "Person"
-                  },
-                  "value": {
-                    "from": "/name"
-                  }
-                }
-              }
-            }
-          },
-          "doc": "One Person field per person. Go servers write the names as text instead."
-        }
-      ]
-    },
     "chart@1": {
       "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
       "props": {
@@ -707,13 +644,8 @@
       ]
     },
     "log@1": {
-      "doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
+      "doc": "Output of a running or finished job and where the job is. Fallback: entry@1 with the lines as text.",
       "props": {
-        "done": {
-          "type": "boolean",
-          "default": false,
-          "doc": "True when the job has ended."
-        },
         "dropped": {
           "type": "integer",
           "default": 0,
@@ -724,19 +656,15 @@
           "default": [],
           "doc": "The last output lines, oldest first. At most 1000."
         },
-        "tone": {
+        "state": {
           "type": "enum",
-          "default": "neutral",
+          "default": "running",
           "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
+            "running",
+            "succeeded",
+            "failed"
           ],
-          "doc": "A colour or symbol hint."
+          "doc": "Where the job is: running, or ended with success or failure."
         }
       },
       "fallback": [
@@ -770,7 +698,7 @@
           "doc": "When, as an ISO 8601 date-time."
         },
         "author": {
-          "type": "string",
+          "type": "person",
           "role": "core",
           "doc": "Who wrote it."
         },
@@ -793,20 +721,6 @@
           "type": "string",
           "default": "",
           "doc": "Plain text for the outline."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         }
       },
       "fallback": [
@@ -814,7 +728,7 @@
           "to": "halyard.entry@1",
           "props": {
             "text": {
-              "template": "{/props/author}: {/props/text}"
+              "template": "{/props/author/name}: {/props/text}"
             }
           },
           "doc": "The author and the text. Go servers write Author, At and Reactions fields and mark an edited message."
@@ -828,20 +742,6 @@
           "type": "string",
           "default": "",
           "doc": "Change against a reference, formatted, such as +3."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         },
         "unit": {
           "type": "string",
@@ -863,6 +763,73 @@
             }
           },
           "doc": "The value and unit as text. Go servers write a Value field with the delta instead."
+        }
+      ]
+    },
+    "places@1": {
+      "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
+      "props": {
+        "options": {
+          "type": "list<option>",
+          "default": [],
+          "doc": "The choices, in order. At most 50."
+        },
+        "selected": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Index of the current option. -1: none."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/options",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/label"
+                  },
+                  "value": {
+                    "from": "/path"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per option: its label and path. Go servers add a Current field first."
+        }
+      ]
+    },
+    "presence@1": {
+      "doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
+      "props": {
+        "people": {
+          "type": "list<person>",
+          "default": [],
+          "doc": "At most 50."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/people",
+              "to": {
+                "object": {
+                  "label": {
+                    "value": "Person"
+                  },
+                  "value": {
+                    "from": "/name"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One Person field per person. Go servers write the names as text instead."
         }
       ]
     },
@@ -966,42 +933,6 @@
             }
           },
           "doc": "One field per step: its label and its state."
-        }
-      ]
-    },
-    "switch@1": {
-      "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
-      "props": {
-        "options": {
-          "type": "list<option>",
-          "default": [],
-          "doc": "The choices, in order. At most 50."
-        },
-        "selected": {
-          "type": "integer",
-          "default": -1,
-          "doc": "Index of the current option. -1: none."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.entry@1",
-          "props": {
-            "fields": {
-              "each": "/props/options",
-              "to": {
-                "object": {
-                  "label": {
-                    "from": "/label"
-                  },
-                  "value": {
-                    "from": "/path"
-                  }
-                }
-              }
-            }
-          },
-          "doc": "One field per option: its label and path. Go servers add a Current field first."
         }
       ]
     },
@@ -1259,7 +1190,7 @@
         "halyard-components.text@1",
         "halyard-components.message@1",
         "halyard-components.diff@1",
-        "halyard-components.avatars@1"
+        "halyard-components.presence@1"
       ],
       "markup": [
         "halyard-components.group@1",
@@ -1270,11 +1201,11 @@
       ]
     },
     "nav@1": {
-      "doc": "Navigation, such as a sidebar. switch@1 and avatars@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
+      "doc": "Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
       "blocks": [
         "halyard-components.record@1",
-        "halyard-components.switch@1",
-        "halyard-components.avatars@1"
+        "halyard-components.places@1",
+        "halyard-components.presence@1"
       ],
       "markup": [
         "halyard-components.group@1"
@@ -1383,7 +1314,7 @@
       ]
     },
     "looks@1": {
-      "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5). A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
+      "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
       "props": {
         "looks": {
           "type": "list<look>",
@@ -1393,7 +1324,9 @@
       },
       "appliesTo": [
         "halyard-components.record@1",
-        "halyard.input@1"
+        "halyard.input@1",
+        "halyard-components.flow@1",
+        "halyard-components.chart@1"
       ]
     },
     "pin@1": {

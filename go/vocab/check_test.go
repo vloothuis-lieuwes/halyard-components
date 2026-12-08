@@ -30,12 +30,12 @@ func TestCheckLensNewLenses(t *testing.T) {
 		want string
 	}{
 		{"nav", halyard.Page{Lens: "halyard-components.nav@1",
-			Blocks: []halyard.Block{blk("sw", "halyard-components.switch@1", nil), blk("who", "halyard-components.avatars@1", nil), blk("a", "halyard-components.record@1", nil), blk("b", "halyard.entry@1", nil)},
+			Blocks: []halyard.Block{blk("sw", "halyard-components.places@1", nil), blk("who", "halyard-components.presence@1", nil), blk("a", "halyard-components.record@1", nil), blk("b", "halyard.entry@1", nil)},
 			Markup: []halyard.Markup{mk("p", "halyard-components.group@1", "a", "a"), mk("s", "halyard.section@1", "b", "b")}}, vocab.CheckOK},
 		{"nav entry at root", halyard.Page{Lens: "halyard-components.nav@1",
 			Blocks: []halyard.Block{blk("a", "halyard-components.record@1", nil)}}, vocab.NavShape},
 		{"nav switch after sections", halyard.Page{Lens: "halyard-components.nav@1",
-			Blocks: []halyard.Block{blk("a", "halyard-components.record@1", nil), blk("sw", "halyard-components.switch@1", nil)},
+			Blocks: []halyard.Block{blk("a", "halyard-components.record@1", nil), blk("sw", "halyard-components.places@1", nil)},
 			Markup: []halyard.Markup{mk("p", "halyard-components.group@1", "a", "a")}}, vocab.NavShape},
 		{"nav nested groups indent", halyard.Page{Lens: "halyard-components.nav@1",
 			Blocks: []halyard.Block{blk("a", "halyard-components.record@1", nil)},

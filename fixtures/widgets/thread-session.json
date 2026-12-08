@@ -13,8 +13,8 @@
     "lens": "halyard-components.thread@1",
     "blocks": [
       {"id": "session", "type": "halyard-components.steps@1", "label": "Session: Release decision", "props": {"steps": [{"label": "Proposed", "state": "done"}, {"label": "Discussing", "state": "current"}, {"label": "Decided", "state": "next"}]}},
-      {"id": "m1", "type": "halyard-components.message@1", "label": "Planner agent", "props": {"author": "Planner agent", "at": "2026-12-03T09:00:00Z", "text": "Proposal: ship 2.4 on Thursday."}},
-      {"id": "m2", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "at": "2026-12-03T09:20:00Z", "text": "Agreed, once the migration test passes."}}
+      {"id": "m1", "type": "halyard-components.message@1", "label": "Planner agent", "props": {"author": {"name": "Planner agent"}, "at": "2026-12-03T09:00:00Z", "text": "Proposal: ship 2.4 on Thursday."}},
+      {"id": "m2", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": {"name": "Ann de Vries"}, "at": "2026-12-03T09:20:00Z", "text": "Agreed, once the migration test passes."}}
     ]
   }
 }

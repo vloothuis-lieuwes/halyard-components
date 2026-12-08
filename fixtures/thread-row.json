@@ -9,7 +9,7 @@
     "position": "p1",
     "lens": "halyard-components.thread@1",
     "blocks": [
-      {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "text": "Reproduced."}},
+      {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": {"name": "Ann de Vries"}, "text": "Reproduced."}},
       {"id": "TKT-9", "type": "halyard-components.record@1", "label": "Session refresh", "props": {"key": "TKT-9", "fields": [{"label": "Status", "value": "done"}]}}
     ]
   }

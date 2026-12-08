@@ -2,7 +2,7 @@
   "name": "Section table with totals",
   "group": "table",
   "status": "covered",
-  "covers": "Components: row@1 in a group@1 with manual order and an entry@1 of totals.",
+  "covers": "Components: record@1 in a group@1 with manual order and an entry@1 of totals.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Lines\n  - ! halyard-components.record@1: Hosting\n  - ! halyard-components.record@1: Backups\n# ! halyard-components.group@1: Totals\n  - ! halyard-components.record@1: Total\n",
   "page": {

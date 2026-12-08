@@ -38,14 +38,14 @@ func Register(r *tui.Renderers, opts ...Option) {
 
 	tui.Block(r, vocab.TypeRecordV1, vocab.DecodeRecordV1, viewRecord)
 	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText, tui.WithPassage(textPassage))
-	tui.Block(r, vocab.TypeSwitchV1, vocab.DecodeSwitchV1, viewSwitch)
+	tui.Block(r, vocab.TypePlacesV1, vocab.DecodePlacesV1, viewPlaces)
 	tui.Block(r, vocab.TypeMetricV1, vocab.DecodeMetricV1, viewMetric)
 	tui.Block(r, vocab.TypeChartV1, vocab.DecodeChartV1, viewChart)
 	tui.Block(r, vocab.TypeMessageV1, vocab.DecodeMessageV1, viewMessage)
 	tui.Block(r, vocab.TypeDiffV1, vocab.DecodeDiffV1, viewDiff)
 	tui.Block(r, vocab.TypeLogV1, vocab.DecodeLogV1, viewLog)
 	tui.Block(r, vocab.TypeFlowV1, vocab.DecodeFlowV1, viewFlow)
-	tui.Block(r, vocab.TypeAvatarsV1, vocab.DecodeAvatarsV1, viewAvatars)
+	tui.Block(r, vocab.TypePresenceV1, vocab.DecodePresenceV1, viewPresence)
 	tui.Block(r, vocab.TypeStepsV1, vocab.DecodeStepsV1, viewSteps)
 
 	tui.Markup(r, vocab.TypeGroupV1, viewGroup)

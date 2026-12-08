@@ -485,7 +485,7 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-message-main { flex: 1; min-width: 0; }
 .hy-message-head { display: flex; align-items: baseline; gap: var(--rl-space-2); }
 .hy-message-author { font-weight: var(--rl-font-weight-semibold); }
-.hy-message-at, .hy-message-edited { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); }
+.hy-message-at, .hy-message-edited, .hy-message-agent { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); }
 .hy-message-text { margin: 2px 0 0; white-space: pre-wrap; }
 .hy-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
 .hy-reaction { display: inline-flex; gap: 4px; padding: 1px 8px; border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-pill); font-size: var(--rl-font-size-xs); }

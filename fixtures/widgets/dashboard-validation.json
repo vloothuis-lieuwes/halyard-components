@@ -2,7 +2,7 @@
   "name": "Validation card",
   "group": "dashboard",
   "status": "covered",
-  "covers": "Components: metric@1 with tone and a markup action.",
+  "covers": "Components: metric@1 with tone@1 and a markup action.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Data checks\n  - ! halyard-components.metric@1: Errors\n  - ! halyard-components.metric@1: Warnings\n",
   "page": {
@@ -13,8 +13,8 @@
     "lens": "halyard-components.dashboard@1",
     "props": {"columns": 2},
     "blocks": [
-      {"id": "m:err", "type": "halyard-components.metric@1", "label": "Errors", "props": {"value": "2", "tone": "danger"}},
-      {"id": "m:warn", "type": "halyard-components.metric@1", "label": "Warnings", "props": {"value": "5", "tone": "warning"}}
+      {"id": "m:err", "type": "halyard-components.metric@1", "label": "Errors", "props": {"value": "2"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "danger"}}]},
+      {"id": "m:warn", "type": "halyard-components.metric@1", "label": "Warnings", "props": {"value": "5"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]}
     ],
     "markup": [
       {"id": "t:v", "kind": "halyard-components.group@1", "label": "Data checks", "start": "m:err", "end": "m:warn", "props": {}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "danger"}}]}

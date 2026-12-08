@@ -5,7 +5,7 @@
     "halyard-components.text@1",
     "halyard-components.message@1",
     "halyard-components.diff@1",
-    "halyard-components.avatars@1"
+    "halyard-components.presence@1"
   ],
   "markup": [
     "halyard-components.group@1",

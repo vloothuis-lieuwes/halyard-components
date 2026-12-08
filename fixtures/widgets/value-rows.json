@@ -2,7 +2,7 @@
   "name": "Rows (sub-table)",
   "group": "values",
   "status": "covered",
-  "covers": "Components: row@1 blocks in a part@1 on an item page.",
+  "covers": "Components: record@1 blocks in a group@1 on an item page.",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Invoice INV-204\n# Lines\n  # ! halyard-components.group@1: Invoice lines\n    - ! halyard-components.record@1: Hosting\n    - ! halyard-components.record@1: Backups\n",
   "page": {

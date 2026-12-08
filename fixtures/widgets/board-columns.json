@@ -2,7 +2,7 @@
   "name": "Kanban columns",
   "group": "board",
   "status": "covered",
-  "covers": "Components: board@1 with lane@1 (count, summary, tone), drop gesture.",
+  "covers": "Components: board@1 with group@1 lanes (count, summary, tone@1), drop gesture.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Ready\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n# ! halyard-components.group@1: Doing\n  - ! halyard-components.record@1: Audit log\n# ! halyard-components.group@1: Done\n  - ! halyard-components.record@1: Session store\n",
   "page": {

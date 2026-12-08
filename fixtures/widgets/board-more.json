@@ -2,7 +2,7 @@
   "name": "Truncated column and view text",
   "group": "board",
   "status": "covered",
-  "covers": "Components: lane@1 count with a more markup action; header and footer page props.",
+  "covers": "Components: group@1 lane count with a more markup action; header and footer page props.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Ready\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n",
   "page": {

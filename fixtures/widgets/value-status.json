@@ -2,7 +2,7 @@
   "name": "Status with moves",
   "group": "values",
   "status": "covered",
-  "covers": "Components: fieldLooks on header@1, field actions grouped by props.menu (vocabulary 15).",
+  "covers": "Components: looks@1 on the header record@1, field actions grouped by props.menu (vocabulary 15).",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: About\n",
   "page": {

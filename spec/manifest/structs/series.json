@@ -1,5 +1,5 @@
 {
-  "doc": "One data series of a chart@1.",
+  "doc": "One data series of a chart@1. Colour it with looks@1 on the chart, keyed by the series label.",
   "members": {
     "label": {
       "type": "string",
@@ -10,20 +10,6 @@
       "type": "list<point>",
       "doc": "The values, in order. At most 1000.",
       "default": []
-    },
-    "tone": {
-      "type": "enum",
-      "values": [
-        "neutral",
-        "info",
-        "active",
-        "waiting",
-        "success",
-        "warning",
-        "danger"
-      ],
-      "default": "neutral",
-      "doc": "A colour or symbol hint."
     }
   }
 }

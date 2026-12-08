@@ -15,12 +15,12 @@ describe("calendar helpers", () => {
 
 describe("chart helpers", () => {
   it("keeps categories in first-seen order and rounds the axis maximum", () => {
-    expect(categories([{ label: "a", tone: "neutral", points: [{ x: "b", y: 1 }, { x: "a", y: 2 }] }])).toEqual(["b", "a"]);
+    expect(categories([{ label: "a", points: [{ x: "b", y: 1 }, { x: "a", y: 2 }] }])).toEqual(["b", "a"]);
     expect(niceMax(37)).toEqual({ max: 40, step: 10 });
   });
 
   it("lays out a sankey by longest path and drops cycles and bad edges", () => {
-    const n = (id: string) => ({ id, label: id, tone: "neutral" as const, color: { slot: 0, of: 0 } });
+    const n = (id: string) => ({ id, label: id });
     const out = sankey(
       [n("a"), n("b"), n("c")],
       [

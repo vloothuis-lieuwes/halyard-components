@@ -2,6 +2,7 @@ package tuilens
 
 import (
 	"fmt"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -32,14 +33,15 @@ func seriesMark(i, n int, tone string) string {
 }
 
 func viewChart(it tui.Item[vocab.ChartV1]) string {
-	return strings.Join(chartLines(it.Block.Name(), it.Props, it.Width), "\n")
+	return strings.Join(chartLines(it.Block.Name(), it.Props, it.Block.Decor, it.Width), "\n")
 }
 
 // chartLines draws a chart (vocabulary 11.3) with Unicode: bar and
 // stacked as horizontal bars per x, line as a sparkline per series, pie as
 // a bar list of its first series with shares. Order is kept; nothing is
 // sorted, summed across x, or filled in.
-func chartLines(label string, p vocab.ChartV1, width int) []string {
+func chartLines(label string, p vocab.ChartV1, decor []halyard.Decoration, width int) []string {
+	tones := seriesTones(decor)
 	series := p.Series
 	if len(series) > maxSeries {
 		series = series[:maxSeries]
@@ -59,13 +61,13 @@ func chartLines(label string, p vocab.ChartV1, width int) []string {
 	}
 	switch p.Kind {
 	case vocab.ChartV1KindLine:
-		return append(out, lineChart(series, width)...)
+		return append(out, lineChart(series, tones, width)...)
 	case vocab.ChartV1KindPie:
 		return append(out, pieChart(series[0], width)...)
 	case vocab.ChartV1KindStacked:
-		return append(out, stackedChart(series, width)...)
+		return append(out, stackedChart(series, tones, width)...)
 	}
-	return append(out, barChart(series, width)...)
+	return append(out, barChart(series, tones, width)...)
 }
 
 // xs returns the x values in first-seen order across series.
@@ -107,18 +109,18 @@ func xWidth(labels []string, width int) int {
 	return min(w, max(6, width/3))
 }
 
-func legend(series []vocab.Series) string {
+func legend(series []vocab.Series, tones map[string]string) string {
 	if len(series) < 2 {
 		return ""
 	}
 	var parts []string
 	for i, s := range series {
-		parts = append(parts, seriesMark(i, len(series), s.Tone)+" "+one(s.Label))
+		parts = append(parts, seriesMark(i, len(series), tones[s.Label])+" "+one(s.Label))
 	}
 	return "  " + strings.Join(parts, "  ")
 }
 
-func barChart(series []vocab.Series, width int) []string {
+func barChart(series []vocab.Series, tones map[string]string, width int) []string {
 	labels := xs(series)
 	at := pointMaps(series)
 	most := 0.0
@@ -140,19 +142,19 @@ func barChart(series []vocab.Series, width int) []string {
 			if !ok {
 				continue
 			}
-			out = append(out, "  "+fit(name, lw)+" "+seriesStyle(i, s.Tone).Render(bar(v, most, bw))+" "+stDim.Render(num(v)))
+			out = append(out, "  "+fit(name, lw)+" "+seriesStyle(i, tones[s.Label]).Render(bar(v, most, bw))+" "+stDim.Render(num(v)))
 		}
 		if len(out) >= maxChartRows {
 			break
 		}
 	}
-	if l := legend(series); l != "" {
+	if l := legend(series, tones); l != "" {
 		out = append(out, l)
 	}
 	return out
 }
 
-func stackedChart(series []vocab.Series, width int) []string {
+func stackedChart(series []vocab.Series, tones map[string]string, width int) []string {
 	labels := xs(series)
 	at := pointMaps(series)
 	most := 0.0
@@ -179,7 +181,7 @@ func stackedChart(series []vocab.Series, width int) []string {
 			total += v
 			n := int(total/most*float64(bw)+0.5) - used
 			if n > 0 {
-				sb.WriteString(seriesStyle(i, s.Tone).Render(strings.Repeat("█", n)))
+				sb.WriteString(seriesStyle(i, tones[s.Label]).Render(strings.Repeat("█", n)))
 				used += n
 			}
 		}
@@ -188,7 +190,7 @@ func stackedChart(series []vocab.Series, width int) []string {
 			break
 		}
 	}
-	if l := legend(series); l != "" {
+	if l := legend(series, tones); l != "" {
 		out = append(out, l)
 	}
 	return out
@@ -200,7 +202,7 @@ const maxChartRows = 60
 
 var sparks = []rune("▁▂▃▄▅▆▇█")
 
-func lineChart(series []vocab.Series, width int) []string {
+func lineChart(series []vocab.Series, tones map[string]string, width int) []string {
 	lw := 4
 	for _, s := range series {
 		lw = max(lw, lipgloss.Width(one(s.Label)))
@@ -234,7 +236,7 @@ func lineChart(series []vocab.Series, width int) []string {
 		if len(pts) > 0 {
 			rng = fmt.Sprintf(" %s…%s", num(lo), num(hi))
 		}
-		out = append(out, "  "+fit(one(s.Label), lw)+" "+seriesStyle(i, s.Tone).Render(sb.String())+stDim.Render(rng))
+		out = append(out, "  "+fit(one(s.Label), lw)+" "+seriesStyle(i, tones[s.Label]).Render(sb.String())+stDim.Render(rng))
 	}
 	if all := xs(series); len(all) > 0 {
 		out = append(out, "  "+stDim.Render(fmt.Sprintf("%s %s … %s", strings.Repeat(" ", lw), one(all[0]), one(all[len(all)-1]))))
@@ -265,6 +267,18 @@ func pieChart(s vocab.Series, width int) []string {
 		out = append(out, "  "+fit(one(pt.X), lw)+" "+seriesStyle(i, "").Render(bar(pt.Y, most, bw))+" "+stDim.Render(fmt.Sprintf("%s (%.0f%%)", num(pt.Y), share)))
 		if len(out) >= maxChartRows {
 			break
+		}
+	}
+	return out
+}
+
+// seriesTones maps a series label to the tone of its looks@1 entry on the
+// chart, if any (vocabulary 8.1).
+func seriesTones(decor []halyard.Decoration) map[string]string {
+	out := map[string]string{}
+	for _, l := range vocab.DecorLooks(decor) {
+		if _, ok := out[l.Key]; !ok && l.Key != "" && l.Tone != "" && l.Tone != vocab.ToneNeutral {
+			out[l.Key] = l.Tone
 		}
 	}
 	return out

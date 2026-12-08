@@ -2,7 +2,7 @@
   "name": "Board card",
   "group": "board",
   "status": "covered",
-  "covers": "Components: card@1 (key, badges, fields, fieldLooks, tone); shade@1 for note tint.",
+  "covers": "Components: record@1 as a card (key, badges, fields, looks@1, tone@1); shade@1 for note tint.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Ready\n  - ! halyard-components.record@1: Fix login after session expiry\n  - ! halyard-components.record@1: Remember the release freeze\n",
   "page": {

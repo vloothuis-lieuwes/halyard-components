@@ -2,7 +2,7 @@
   "name": "Relation",
   "group": "values",
   "status": "covered",
-  "covers": "Components: a field action of kind open drawn as the value (vocabulary 5), related rows in a part@1.",
+  "covers": "Components: a field action of kind open drawn as the value (vocabulary 5), related records in a group@1.",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Related\n  # ! halyard-components.group@1: Blocks\n    - ! halyard-components.record@1: Session store\n    - ! halyard-components.record@1: Release 4.2\n",
   "page": {

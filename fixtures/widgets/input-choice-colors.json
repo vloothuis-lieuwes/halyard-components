@@ -2,7 +2,7 @@
   "name": "Coloured select",
   "group": "inputs",
   "status": "built",
-  "covers": "halyard-components.choice-colors@1 on a choice input: the chosen value as a coloured tag (core 20.5).",
+  "covers": "halyard-components.looks@1 on a choice input: the chosen value as a coloured tag (core 20.5).",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Fields\n  # Fields\n    - Status: progress\n    - Priority: high\n",
   "page": {

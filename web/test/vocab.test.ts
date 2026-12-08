@@ -200,11 +200,11 @@ describe("shape check of the rela lenses", () => {
   const cases: [string, Page, string][] = [
     [
       "nav",
-      page(T.nav, [b("sw", T.switch), b("who", T.avatars), b("a", T.record), b("b", T.entry)], [m("p", T.group, "a", "a"), m("s", T.section, "b", "b")]),
+      page(T.nav, [b("sw", T.places), b("who", T.presence), b("a", T.record), b("b", T.entry)], [m("p", T.group, "a", "a"), m("s", T.section, "b", "b")]),
       "ok",
     ],
     ["nav entry at root", page(T.nav, [b("a", T.record)]), "nav_shape"],
-    ["nav switch after sections", page(T.nav, [b("a", T.record), b("sw", T.switch)], [m("p", T.group, "a", "a")]), "nav_shape"],
+    ["nav switch after sections", page(T.nav, [b("a", T.record), b("sw", T.places)], [m("p", T.group, "a", "a")]), "nav_shape"],
     ["nav nested group indents", page(T.nav, [b("a", T.record)], [m("p", T.group, "a", "a"), m("q", T.group, "a", "a", "p")]), "ok"],
     [
       "nav too deep",

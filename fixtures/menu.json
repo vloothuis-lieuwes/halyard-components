@@ -1,7 +1,7 @@
 {
   "name": "menu: the sidebar of a space",
   "check": "ok",
-  "outline": "- ! halyard-components.switch@1: Space\n- ! halyard-components.avatars@1: Online\n# ! halyard-components.group@1: Work\n  - ! halyard-components.record@1: Inbox\n  - ! halyard-components.record@1: Next action\n  - ! halyard-components.record@1: Bugs\n  - ! halyard-components.record@1: Board\n  - ! halyard-components.record@1: Gantt\n  - ! halyard-components.record@1: Calendar\n  - ! halyard-components.record@1: Dashboard\n# ! halyard-components.group@1: Open work\n  - ! halyard-components.record@1: TKT-12 Fix login\n  - ! halyard-components.record@1: DOC-3 Release notes\n# More\n  - ! halyard-components.record@1: Search\n  - ! halyard-components.record@1: Settings\n",
+  "outline": "- ! halyard-components.places@1: Space\n- ! halyard-components.presence@1: Online\n# ! halyard-components.group@1: Work\n  - ! halyard-components.record@1: Inbox\n  - ! halyard-components.record@1: Next action\n  - ! halyard-components.record@1: Bugs\n  - ! halyard-components.record@1: Board\n  - ! halyard-components.record@1: Gantt\n  - ! halyard-components.record@1: Calendar\n  - ! halyard-components.record@1: Dashboard\n# ! halyard-components.group@1: Open work\n  - ! halyard-components.record@1: TKT-12 Fix login\n  - ! halyard-components.record@1: DOC-3 Release notes\n# More\n  - ! halyard-components.record@1: Search\n  - ! halyard-components.record@1: Settings\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/eng/_side",
@@ -9,8 +9,8 @@
     "position": "p12",
     "lens": "halyard-components.nav@1",
     "blocks": [
-      {"id": "space", "type": "halyard-components.switch@1", "label": "Space", "props": {"options": [{"label": "Engineering", "path": "/s/eng"}, {"label": "Support", "path": "/s/support"}, {"label": "Personal", "path": "/s/me"}], "selected": 0}},
-      {"id": "online", "type": "halyard-components.avatars@1", "label": "Online", "props": {"people": [{"name": "Ann de Vries"}, {"name": "Bas Kok", "detail": "macOS app"}, {"name": "Triage bot", "agent": true}]}},
+      {"id": "space", "type": "halyard-components.places@1", "label": "Space", "props": {"options": [{"label": "Engineering", "path": "/s/eng"}, {"label": "Support", "path": "/s/support"}, {"label": "Personal", "path": "/s/me"}], "selected": 0}},
+      {"id": "online", "type": "halyard-components.presence@1", "label": "Online", "props": {"people": [{"name": "Ann de Vries"}, {"name": "Bas Kok", "detail": "macOS app"}, {"name": "Triage bot", "agent": true}]}},
       {"id": "inbox", "type": "halyard-components.record@1", "label": "Inbox", "props": {"fields": [{"field": "badge", "label": "Count", "value": "3"}]}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "inbox"}}]},
       {"id": "next", "type": "halyard-components.record@1", "label": "Next action", "props": {}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "star"}}]},
       {"id": "bugs", "type": "halyard-components.record@1", "label": "Bugs", "props": {"fields": [{"field": "badge", "label": "Count", "value": "5"}]}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "tag"}}, {"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]},

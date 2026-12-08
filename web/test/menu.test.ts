@@ -106,7 +106,7 @@ describe("halyard-components.nav@1", () => {
 
   it("names the switch once when its label is the current option", async () => {
     const page = fixturePage("menu.json");
-    const sw = page.blocks.find((b) => b.type === T.switch)!;
+    const sw = page.blocks.find((b) => b.type === T.places)!;
     sw.label = "Engineering";
     const { app } = await mount(page, server(), opts());
     const button = app.querySelector<HTMLButtonElement>(".hy-switch-button")!;

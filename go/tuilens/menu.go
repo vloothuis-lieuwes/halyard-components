@@ -104,13 +104,13 @@ func (v *menuLens) entryAt(blk *halyard.Block, level int) item {
 			it.act = func() tea.Cmd { return v.env.OpenURL(href) }
 		}
 		return it
-	case isType(&halyard.Node{Block: blk}, vocab.TypeSwitchV1):
-		p, _, _ := vocab.DecodeSwitchV1(blk.Props)
+	case isType(&halyard.Node{Block: blk}, vocab.TypePlacesV1):
+		p, _, _ := vocab.DecodePlacesV1(blk.Props)
 		return item{id: blk.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
 			return []string{highlight(" "+cut(switchLine(blk.Name(), p), w-1), sel, w)}
 		}, act: func() tea.Cmd { return v.chooseSpace(blk) }}
-	case isType(&halyard.Node{Block: blk}, vocab.TypeAvatarsV1):
-		p, _, _ := vocab.DecodeAvatarsV1(blk.Props)
+	case isType(&halyard.Node{Block: blk}, vocab.TypePresenceV1):
+		p, _, _ := vocab.DecodePresenceV1(blk.Props)
 		return item{id: blk.ID, selectable: false, draw: func(w int, _, _ bool) []string {
 			return []string{" " + avatarsLine(p, w-1)}
 		}}
@@ -180,8 +180,8 @@ func (v *menuLens) chooseSpace(blk *halyard.Block) tea.Cmd {
 	if rb == nil {
 		return nil
 	}
-	p, _, _ := vocab.DecodeSwitchV1(blk.Props)
-	rp, _, _ := vocab.DecodeSwitchV1(rb.Props)
+	p, _, _ := vocab.DecodePlacesV1(blk.Props)
+	rp, _, _ := vocab.DecodePlacesV1(rb.Props)
 	var cs []tui.Choice
 	for i, o := range rp.Options {
 		if i >= maxOptions || i >= len(p.Options) {
@@ -206,10 +206,10 @@ func (v *menuLens) Key(k string) (bool, tea.Cmd) {
 	if k == "left" || k == "right" || k == "h" || k == "l" {
 		id := v.l.selected()
 		rb := v.rawBlock(id)
-		if rb == nil || !isType(&halyard.Node{Block: rb}, vocab.TypeSwitchV1) {
+		if rb == nil || !isType(&halyard.Node{Block: rb}, vocab.TypePlacesV1) {
 			return false, nil
 		}
-		p, _, _ := vocab.DecodeSwitchV1(rb.Props)
+		p, _, _ := vocab.DecodePlacesV1(rb.Props)
 		opts := p.Options
 		if len(opts) > maxOptions {
 			opts = opts[:maxOptions]

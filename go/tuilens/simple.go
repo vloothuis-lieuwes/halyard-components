@@ -48,7 +48,7 @@ func (b *base) messageItem(blk *halyard.Block) item {
 		return b.blockItem(blk, "")
 	}
 	return item{id: blk.ID, selectable: true, draw: func(w int, sel, marked bool) []string {
-		lines := messageLines(blk.Name(), p, w-4)
+		lines := messageLines(blk.Name(), p, vocab.DecorTone(blk.Decor), w-4)
 		out := make([]string, 0, len(lines)+1)
 		for i, l := range lines {
 			g := "  "

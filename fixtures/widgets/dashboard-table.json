@@ -2,7 +2,7 @@
   "name": "Table card",
   "group": "dashboard",
   "status": "covered",
-  "covers": "Components: row@1 blocks in a tile@1 (a compact table).",
+  "covers": "Components: record@1 blocks in a dashboard group@1 (a compact table).",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Overdue\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n",
   "page": {

@@ -15,20 +15,6 @@
       "type": "string",
       "doc": "Change against a reference, formatted, such as +3.",
       "default": ""
-    },
-    "tone": {
-      "type": "enum",
-      "values": [
-        "neutral",
-        "info",
-        "active",
-        "waiting",
-        "success",
-        "warning",
-        "danger"
-      ],
-      "default": "neutral",
-      "doc": "A colour or symbol hint."
     }
   },
   "fallback": [

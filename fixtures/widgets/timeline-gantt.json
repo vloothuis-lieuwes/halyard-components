@@ -2,7 +2,7 @@
   "name": "Gantt",
   "group": "timeline",
   "status": "covered",
-  "covers": "Components: timeline@1 with bar@1, group@1 summary spans, drag gestures, depends@1.",
+  "covers": "Components: timeline@1 with record@1 bars, group@1 summary spans, drag gestures, depends@1.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Login revamp\n  - ! halyard-components.record@1: Design\n  - ! halyard-components.record@1: Build\nlink ! halyard-components.depends@1: Design -> Build\n",
   "page": {

@@ -276,11 +276,11 @@ func menuLine(label string, p navEntry, width int, current bool) string {
 	return fit(left, max(1, width-bw-1)) + " " + badge
 }
 
-func viewSwitch(it tui.Item[vocab.SwitchV1]) string {
+func viewPlaces(it tui.Item[vocab.PlacesV1]) string {
 	return switchLine(it.Block.Name(), it.Props)
 }
 
-func switchLine(label string, p vocab.SwitchV1) string {
+func switchLine(label string, p vocab.PlacesV1) string {
 	cur := label
 	if p.Selected >= 0 && int(p.Selected) < len(p.Options) && p.Selected < maxOptions {
 		cur = one(p.Options[p.Selected].Label)
@@ -290,7 +290,8 @@ func switchLine(label string, p vocab.SwitchV1) string {
 
 func viewMetric(it tui.Item[vocab.MetricV1]) string {
 	p := it.Props
-	c := toneColor(p.Tone)
+	tone := vocab.DecorTone(it.Block.Decor)
+	c := toneColor(tone)
 	s := c.Bold(true).Render(one(p.Value))
 	if p.Unit != "" {
 		s += " " + stDim.Render(one(p.Unit))
@@ -299,24 +300,27 @@ func viewMetric(it tui.Item[vocab.MetricV1]) string {
 		s += "  " + c.Render(one(p.Delta))
 	}
 	head := stDim.Render(it.Block.Name())
-	if i := toneIcon(p.Tone); i != "" {
-		head = toneDot(p.Tone) + " " + head
+	if i := toneIcon(tone); i != "" {
+		head = toneDot(tone) + " " + head
 	}
 	return head + "\n" + s
 }
 
 func viewMessage(it tui.Item[vocab.MessageV1]) string {
-	return strings.Join(messageLines(it.Block.Name(), it.Props, it.Width), "\n")
+	return strings.Join(messageLines(it.Block.Name(), it.Props, vocab.DecorTone(it.Block.Decor), it.Width), "\n")
 }
 
-func messageLines(label string, p vocab.MessageV1, width int) []string {
-	author := one(p.Author)
+func messageLines(label string, p vocab.MessageV1, tone string, width int) []string {
+	author := one(p.Author.Name)
 	if author == "" {
 		author = label
 	}
-	head := toneColor(p.Tone).Bold(true).Render(author) + stDim.Render("  "+one(p.At))
-	if i := toneIcon(p.Tone); i != "" {
-		head = toneDot(p.Tone) + " " + head
+	if p.Author.Agent {
+		author += stDim.Render(" (agent)")
+	}
+	head := toneColor(tone).Bold(true).Render(author) + stDim.Render("  "+one(p.At))
+	if i := toneIcon(tone); i != "" {
+		head = toneDot(tone) + " " + head
 	}
 	if p.Edited {
 		head += stDim.Render(" (edited)")
@@ -393,9 +397,14 @@ func viewLog(it tui.Item[vocab.LogV1]) string {
 }
 
 func logLines(label string, p vocab.LogV1, width int) []string {
-	head := toneDot(p.Tone) + " " + stBold.Render(label)
-	if !p.Done {
-		head += stDim.Render("  running…")
+	head := stBold.Render(label)
+	switch p.State {
+	case vocab.LogV1StateSucceeded:
+		head = toneDot(vocab.ToneSuccess) + " " + head
+	case vocab.LogV1StateFailed:
+		head = toneDot(vocab.ToneDanger) + " " + head + stDim.Render("  failed")
+	default:
+		head = toneDot(vocab.ToneActive) + " " + head + stDim.Render("  running…")
 	}
 	out := []string{head}
 	if p.Dropped > 0 {
@@ -412,11 +421,11 @@ func logLines(label string, p vocab.LogV1, width int) []string {
 	return out
 }
 
-func viewAvatars(it tui.Item[vocab.AvatarsV1]) string {
+func viewPresence(it tui.Item[vocab.PresenceV1]) string {
 	return avatarsLine(it.Props, it.Width)
 }
 
-func avatarsLine(p vocab.AvatarsV1, width int) string {
+func avatarsLine(p vocab.PresenceV1, width int) string {
 	var parts []string
 	for i, pp := range p.People {
 		if i == maxPeople {

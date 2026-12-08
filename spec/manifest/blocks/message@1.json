@@ -2,7 +2,7 @@
   "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
   "props": {
     "author": {
-      "type": "string",
+      "type": "person",
       "doc": "Who wrote it.",
       "role": "core"
     },
@@ -26,20 +26,6 @@
       "doc": "Reactions.",
       "default": []
     },
-    "tone": {
-      "type": "enum",
-      "values": [
-        "neutral",
-        "info",
-        "active",
-        "waiting",
-        "success",
-        "warning",
-        "danger"
-      ],
-      "default": "neutral",
-      "doc": "A colour or symbol hint."
-    },
     "edited": {
       "type": "boolean",
       "doc": "True when changed after posting.",
@@ -51,7 +37,7 @@
       "to": "halyard.entry@1",
       "props": {
         "text": {
-          "template": "{/props/author}: {/props/text}"
+          "template": "{/props/author/name}: {/props/text}"
         }
       },
       "doc": "The author and the text. Go servers write Author, At and Reactions fields and mark an edited message."

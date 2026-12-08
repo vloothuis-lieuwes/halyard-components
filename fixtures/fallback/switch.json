@@ -8,24 +8,7 @@
     "title": "switch",
     "position": "p1",
     "blocks": [
-      {
-        "id": "space",
-        "type": "halyard-components.switch@1",
-        "label": "Space",
-        "props": {
-          "options": [
-            {
-              "label": "Work",
-              "path": "/s/work"
-            },
-            {
-              "label": "Home",
-              "path": "/s/home"
-            }
-          ],
-          "selected": 1
-        }
-      }
+      {"id": "space", "type": "halyard-components.places@1", "label": "Space", "props": {"options": [{"label": "Work", "path": "/s/work"}, {"label": "Home", "path": "/s/home"}], "selected": 1}}
     ]
   }
 }

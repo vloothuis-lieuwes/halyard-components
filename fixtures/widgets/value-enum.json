@@ -2,7 +2,7 @@
   "name": "Enum tag",
   "group": "values",
   "status": "covered",
-  "covers": "Components: fieldLooks on row@1, card@1, header@1, bar@1.",
+  "covers": "Components: looks@1 on record@1 as a row, a card, the header and a bar.",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Fix login\n- ! halyard-components.record@1: Rate limiter\n- ! halyard-components.record@1: Audit log\n",
   "page": {

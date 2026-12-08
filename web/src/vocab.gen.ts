@@ -311,12 +311,8 @@ export const manifest: Manifest = {
       }
     },
     "node": {
-      "doc": "A node of a flow@1.",
+      "doc": "A node of a flow@1. Colour it with looks@1 on the flow, keyed by the node id.",
       "members": {
-        "color": {
-          "type": "swatch",
-          "doc": "A recognition colour for the whole item. Presentation only."
-        },
         "id": {
           "type": "string",
           "role": "core",
@@ -326,25 +322,11 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "What the user sees."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         }
       }
     },
     "option": {
-      "doc": "One choice of a switch@1.",
+      "doc": "One choice of a places@1.",
       "members": {
         "label": {
           "type": "string",
@@ -359,7 +341,7 @@ export const manifest: Manifest = {
       }
     },
     "person": {
-      "doc": "A person shown by avatars@1.",
+      "doc": "A person: who is present (presence@1) or who wrote a message (message@1).",
       "members": {
         "agent": {
           "type": "boolean",
@@ -471,7 +453,7 @@ export const manifest: Manifest = {
       }
     },
     "series": {
-      "doc": "One data series of a chart@1.",
+      "doc": "One data series of a chart@1. Colour it with looks@1 on the chart, keyed by the series label.",
       "members": {
         "label": {
           "type": "string",
@@ -482,20 +464,6 @@ export const manifest: Manifest = {
           "type": "list<point>",
           "default": [],
           "doc": "The values, in order. At most 1000."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         }
       }
     },
@@ -562,37 +530,6 @@ export const manifest: Manifest = {
     }
   },
   "blocks": {
-    "avatars@1": {
-      "doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
-      "props": {
-        "people": {
-          "type": "list<person>",
-          "default": [],
-          "doc": "At most 50."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.entry@1",
-          "props": {
-            "fields": {
-              "each": "/props/people",
-              "to": {
-                "object": {
-                  "label": {
-                    "value": "Person"
-                  },
-                  "value": {
-                    "from": "/name"
-                  }
-                }
-              }
-            }
-          },
-          "doc": "One Person field per person. Go servers write the names as text instead."
-        }
-      ]
-    },
     "chart@1": {
       "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
       "props": {
@@ -712,13 +649,8 @@ export const manifest: Manifest = {
       ]
     },
     "log@1": {
-      "doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
+      "doc": "Output of a running or finished job and where the job is. Fallback: entry@1 with the lines as text.",
       "props": {
-        "done": {
-          "type": "boolean",
-          "default": false,
-          "doc": "True when the job has ended."
-        },
         "dropped": {
           "type": "integer",
           "default": 0,
@@ -729,19 +661,15 @@ export const manifest: Manifest = {
           "default": [],
           "doc": "The last output lines, oldest first. At most 1000."
         },
-        "tone": {
+        "state": {
           "type": "enum",
-          "default": "neutral",
+          "default": "running",
           "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
+            "running",
+            "succeeded",
+            "failed"
           ],
-          "doc": "A colour or symbol hint."
+          "doc": "Where the job is: running, or ended with success or failure."
         }
       },
       "fallback": [
@@ -775,7 +703,7 @@ export const manifest: Manifest = {
           "doc": "When, as an ISO 8601 date-time."
         },
         "author": {
-          "type": "string",
+          "type": "person",
           "role": "core",
           "doc": "Who wrote it."
         },
@@ -798,20 +726,6 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Plain text for the outline."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         }
       },
       "fallback": [
@@ -819,7 +733,7 @@ export const manifest: Manifest = {
           "to": "halyard.entry@1",
           "props": {
             "text": {
-              "template": "{/props/author}: {/props/text}"
+              "template": "{/props/author/name}: {/props/text}"
             }
           },
           "doc": "The author and the text. Go servers write Author, At and Reactions fields and mark an edited message."
@@ -833,20 +747,6 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Change against a reference, formatted, such as +3."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         },
         "unit": {
           "type": "string",
@@ -868,6 +768,73 @@ export const manifest: Manifest = {
             }
           },
           "doc": "The value and unit as text. Go servers write a Value field with the delta instead."
+        }
+      ]
+    },
+    "places@1": {
+      "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
+      "props": {
+        "options": {
+          "type": "list<option>",
+          "default": [],
+          "doc": "The choices, in order. At most 50."
+        },
+        "selected": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Index of the current option. -1: none."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/options",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/label"
+                  },
+                  "value": {
+                    "from": "/path"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per option: its label and path. Go servers add a Current field first."
+        }
+      ]
+    },
+    "presence@1": {
+      "doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
+      "props": {
+        "people": {
+          "type": "list<person>",
+          "default": [],
+          "doc": "At most 50."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/people",
+              "to": {
+                "object": {
+                  "label": {
+                    "value": "Person"
+                  },
+                  "value": {
+                    "from": "/name"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One Person field per person. Go servers write the names as text instead."
         }
       ]
     },
@@ -971,42 +938,6 @@ export const manifest: Manifest = {
             }
           },
           "doc": "One field per step: its label and its state."
-        }
-      ]
-    },
-    "switch@1": {
-      "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
-      "props": {
-        "options": {
-          "type": "list<option>",
-          "default": [],
-          "doc": "The choices, in order. At most 50."
-        },
-        "selected": {
-          "type": "integer",
-          "default": -1,
-          "doc": "Index of the current option. -1: none."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.entry@1",
-          "props": {
-            "fields": {
-              "each": "/props/options",
-              "to": {
-                "object": {
-                  "label": {
-                    "from": "/label"
-                  },
-                  "value": {
-                    "from": "/path"
-                  }
-                }
-              }
-            }
-          },
-          "doc": "One field per option: its label and path. Go servers add a Current field first."
         }
       ]
     },
@@ -1264,7 +1195,7 @@ export const manifest: Manifest = {
         "halyard-components.text@1",
         "halyard-components.message@1",
         "halyard-components.diff@1",
-        "halyard-components.avatars@1"
+        "halyard-components.presence@1"
       ],
       "markup": [
         "halyard-components.group@1",
@@ -1275,11 +1206,11 @@ export const manifest: Manifest = {
       ]
     },
     "nav@1": {
-      "doc": "Navigation, such as a sidebar. switch@1 and avatars@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
+      "doc": "Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
       "blocks": [
         "halyard-components.record@1",
-        "halyard-components.switch@1",
-        "halyard-components.avatars@1"
+        "halyard-components.places@1",
+        "halyard-components.presence@1"
       ],
       "markup": [
         "halyard-components.group@1"
@@ -1388,7 +1319,7 @@ export const manifest: Manifest = {
       ]
     },
     "looks@1": {
-      "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5). A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
+      "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
       "props": {
         "looks": {
           "type": "list<look>",
@@ -1398,7 +1329,9 @@ export const manifest: Manifest = {
       },
       "appliesTo": [
         "halyard-components.record@1",
-        "halyard.input@1"
+        "halyard.input@1",
+        "halyard-components.flow@1",
+        "halyard-components.chart@1"
       ]
     },
     "pin@1": {
@@ -1520,7 +1453,7 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.avatars@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.pin@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
+export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.pin@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.pin@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1"] as const;
@@ -1643,19 +1576,15 @@ export interface Marker {
   tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
-/** Struct node. A node of a flow@1. */
+/** Struct node. A node of a flow@1. Colour it with looks@1 on the flow, keyed by the node id. */
 export interface Node {
-  /** A recognition colour for the whole item. Presentation only. */
-  color?: Swatch;
   /** Unique within the block. */
   id: string;
   /** What the user sees. */
   label: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
-/** Struct option. One choice of a switch@1. */
+/** Struct option. One choice of a places@1. */
 export interface Option {
   /** What the user sees. */
   label: string;
@@ -1663,7 +1592,7 @@ export interface Option {
   path: string;
 }
 
-/** Struct person. A person shown by avatars@1. */
+/** Struct person. A person: who is present (presence@1) or who wrote a message (message@1). */
 export interface Person {
   /** True for an automated agent. */
   agent: boolean;
@@ -1705,14 +1634,12 @@ export interface Scale {
   via: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
-/** Struct series. One data series of a chart@1. */
+/** Struct series. One data series of a chart@1. Colour it with looks@1 on the chart, keyed by the series label. */
 export interface Series {
   /** The series name. */
   label: string;
   /** The values, in order. At most 1000. */
   points: Point[];
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Struct span. A time span. ISO 8601 dates or date-times. For dates, end is inclusive. */
@@ -1741,22 +1668,6 @@ export interface Swatch {
   of: number;
   /** The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey. */
   slot: number;
-}
-
-/** The props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text. */
-export interface AvatarsV1 {
-  /** At most 50. */
-  people: Person[];
-}
-
-/** Decodes the props of block avatars@1. */
-export function decodeAvatarsV1(props: unknown): DecodeResult<AvatarsV1> {
-  return decodeProps<AvatarsV1>(manifest, "block", "avatars@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeAvatarsV1(v: AvatarsV1): Record<string, unknown> {
-  return encodeProps(manifest, "block", "avatars@1", v);
 }
 
 /** The props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields. */
@@ -1819,16 +1730,14 @@ export function encodeFlowV1(v: FlowV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "flow@1", v);
 }
 
-/** The props of block log@1. Output of a running or finished job. Fallback: entry@1 with the lines as text. */
+/** The props of block log@1. Output of a running or finished job and where the job is. Fallback: entry@1 with the lines as text. */
 export interface LogV1 {
-  /** True when the job has ended. */
-  done: boolean;
   /** Lines before the window that are not sent. */
   dropped: number;
   /** The last output lines, oldest first. At most 1000. */
   lines: string[];
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+  /** Where the job is: running, or ended with success or failure. */
+  state: "running" | "succeeded" | "failed";
 }
 
 /** Decodes the props of block log@1. */
@@ -1846,7 +1755,7 @@ export interface MessageV1 {
   /** When, as an ISO 8601 date-time. */
   at: string;
   /** Who wrote it. */
-  author: string;
+  author: Person;
   /** True when changed after posting. */
   edited: boolean;
   /** Markdown source. Raw HTML is never rendered. */
@@ -1855,8 +1764,6 @@ export interface MessageV1 {
   reactions: Reaction[];
   /** Plain text for the outline. */
   text: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of block message@1. */
@@ -1873,8 +1780,6 @@ export function encodeMessageV1(v: MessageV1): Record<string, unknown> {
 export interface MetricV1 {
   /** Change against a reference, formatted, such as +3. */
   delta: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
   /** Unit after the value. */
   unit: string;
   /** The formatted value. */
@@ -1889,6 +1794,40 @@ export function decodeMetricV1(props: unknown): DecodeResult<MetricV1> {
 /** Returns the props of v, writing every member. */
 export function encodeMetricV1(v: MetricV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "metric@1", v);
+}
+
+/** The props of block places@1. A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options. */
+export interface PlacesV1 {
+  /** The choices, in order. At most 50. */
+  options: Option[];
+  /** Index of the current option. -1: none. */
+  selected: number;
+}
+
+/** Decodes the props of block places@1. */
+export function decodePlacesV1(props: unknown): DecodeResult<PlacesV1> {
+  return decodeProps<PlacesV1>(manifest, "block", "places@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodePlacesV1(v: PlacesV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "places@1", v);
+}
+
+/** The props of block presence@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text. */
+export interface PresenceV1 {
+  /** At most 50. */
+  people: Person[];
+}
+
+/** Decodes the props of block presence@1. */
+export function decodePresenceV1(props: unknown): DecodeResult<PresenceV1> {
+  return decodeProps<PresenceV1>(manifest, "block", "presence@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodePresenceV1(v: PresenceV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "presence@1", v);
 }
 
 /** The props of block record@1. An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1. */
@@ -1941,24 +1880,6 @@ export function decodeStepsV1(props: unknown): DecodeResult<StepsV1> {
 /** Returns the props of v, writing every member. */
 export function encodeStepsV1(v: StepsV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "steps@1", v);
-}
-
-/** The props of block switch@1. A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options. */
-export interface SwitchV1 {
-  /** The choices, in order. At most 50. */
-  options: Option[];
-  /** Index of the current option. -1: none. */
-  selected: number;
-}
-
-/** Decodes the props of block switch@1. */
-export function decodeSwitchV1(props: unknown): DecodeResult<SwitchV1> {
-  return decodeProps<SwitchV1>(manifest, "block", "switch@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeSwitchV1(v: SwitchV1): Record<string, unknown> {
-  return encodeProps(manifest, "block", "switch@1", v);
 }
 
 /** The props of block text@1. A piece of text. Fallback: entry@1 with text. */
@@ -2161,7 +2082,7 @@ export function encodeItemV1(v: ItemV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "item@1", v);
 }
 
-/** The props of lens nav@1. Navigation, such as a sidebar. switch@1 and avatars@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it. */
+/** The props of lens nav@1. Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it. */
 export interface NavV1 {
 }
 
@@ -2291,7 +2212,7 @@ export function encodeIconV1(v: IconV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "icon@1", v);
 }
 
-/** The props of decoration looks@1. How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5). A recognition colour, a tone or a place on a scale (vocabulary 8.1). */
+/** The props of decoration looks@1. How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1). */
 export interface LooksV1 {
   /** At most 200. The first entry for a key counts. */
   looks: Look[];

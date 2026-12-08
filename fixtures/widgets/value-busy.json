@@ -2,7 +2,7 @@
   "name": "Busy indicator",
   "group": "values",
   "status": "covered",
-  "covers": "Components: tone: active and badges on the card or row.",
+  "covers": "Components: tone@1 active and badges on a record@1.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Doing\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n",
   "page": {

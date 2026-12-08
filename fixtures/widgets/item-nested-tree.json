@@ -2,7 +2,7 @@
   "name": "Nested tree",
   "group": "item",
   "status": "built",
-  "covers": "Components: nested part@1 with collapsed and count (vocabulary 2), row@1 per node, in an item@1.",
+  "covers": "Components: nested group@1 with collapsed and count (vocabulary 2), record@1 per node, in an item@1.",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Login revamp\n# Work breakdown\n  # ! halyard-components.group@1: Design\n    - ! halyard-components.record@1: Design\n  # ! halyard-components.group@1: Build\n    - ! halyard-components.record@1: Build\n    # ! halyard-components.group@1: Backend\n      - ! halyard-components.record@1: Backend\n      - ! halyard-components.record@1: Token refresh endpoint\n    # ! halyard-components.group@1: Frontend\n      - ! halyard-components.record@1: Frontend\n      - ! halyard-components.record@1: New login form\n  # ! halyard-components.group@1: Release\n    - ! halyard-components.record@1: Release\n",
   "page": {
