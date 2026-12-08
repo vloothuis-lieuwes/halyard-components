@@ -18,8 +18,8 @@ require (
 	github.com/charmbracelet/x/vt v0.1.2
 	github.com/vloothuis-lieuwes/halyard-components/go v0.0.0
 	github.com/vloothuis-lieuwes/halyard-components/go/tuilens v0.0.0
-	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261207220224-7e2b307daf75
-	github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0-20261207220224-7e2b307daf75
+	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261208075340-ebb73d363e52
+	github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0-20261208075340-ebb73d363e52
 )
 
 require (

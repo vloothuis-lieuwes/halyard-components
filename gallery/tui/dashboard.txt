@@ -33,4 +33,4 @@ dashboard: metrics, a chart an│ Dashboard
                               │   Throughput
                               │     Closed per week
                               │       Closed ▂▅▁█ 7…14
-● static  enter edit · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit
+● static  r reload · enter edit · / filter · esc back · tab pane · q quit · ? help

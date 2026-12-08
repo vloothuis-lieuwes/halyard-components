@@ -33,4 +33,4 @@ Filter bar, chips and sort    │ Filter bar
                               │
                               │
                               │
-● static  enter edit · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit
+● static  r reload · enter edit · / filter · esc back · tab pane · q quit · ? help

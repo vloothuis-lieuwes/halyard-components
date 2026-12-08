@@ -1,4 +1,4 @@
-Pagination                    │ Pagination                                                 [ Previous page · ] Next page
+Pagination                    │ Pagination
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│     Title        Status    Assignee    Due
                               │ ────────────────────────────────────────────────────────────────────────────────────────
@@ -33,4 +33,4 @@ Pagination                    │ Pagination                                    
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter open · [ Previous page · ] Next page · esc back · tab pane · q quit · ? help

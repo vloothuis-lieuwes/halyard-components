@@ -33,4 +33,4 @@ Views              │ Tickets › All tickets
                    │   ◐ TKT-0C3II2 Reject an unmatched verified principa…  backlog      medium         s  enhancement
                    │   ◐ TKT-0C57FS Data migration system: shape hash, co…  backlog      medium         l  enhancement
                    │   ◐ TKT-0N16TD Traverse condition: predicate express…  backlog      medium         m  enhancement
-● live  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● live  enter open · esc back · tab pane · q quit · ? help
