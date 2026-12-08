@@ -12,6 +12,7 @@ require (
 	github.com/vloothuis-lieuwes/halyard-components/go v0.0.0
 	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261208092053-8ff9a96a0c2c
 	github.com/vloothuis-lieuwes/halyard/go/tui v0.0.0-20261208092053-8ff9a96a0c2c
+	github.com/yuin/goldmark v1.8.5
 )
 
 require (
@@ -38,7 +39,6 @@ require (
 	github.com/srwiley/oksvg v0.0.0-20221011165216-be6e8873101c // indirect
 	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef // indirect
 	github.com/xo/terminfo v1.0.0 // indirect
-	github.com/yuin/goldmark v1.8.5 // indirect
 	github.com/yuin/goldmark-emoji v1.0.5 // indirect
 	golang.org/x/image v0.45.0 // indirect
 	golang.org/x/net v0.56.0 // indirect

@@ -735,7 +735,7 @@ func TestRegionTypesAreClaimed(t *testing.T) {
 
 func TestMarkdownDropsComments(t *testing.T) {
 	src := "## Checklist\n\n<!-- Voeg stappen toe -->\n\n- [ ] Stap\n\n<!--\nWat is er [gedaan](/p/x)?\n-->\n\nNotitie <!-- kort --> hier\n\n```\n<!-- code -->\n```\n\n<b>x</b> <!-- open"
-	out := strings.Join(markdown(src, 80), "\n")
+	out := ansi.Strip(strings.Join(markdown(src, 80), "\n"))
 	for _, gone := range []string{"Voeg", "gedaan", "kort"} {
 		if strings.Contains(out, gone) {
 			t.Fatalf("comment text %q drawn:\n%s", gone, out)
@@ -1109,7 +1109,8 @@ func TestTableInlineChoiceAndToggle(t *testing.T) {
 
 func TestMarkdownTaskBoxes(t *testing.T) {
 	out := ansi.Strip(strings.Join(markdown("+ [X] a\n1. [ ] b\n  - [x]\tc\n- [ ]no\n```\n- [ ] code\n```", 80), "\n"))
-	for _, want := range []string{"☑ a", "☐ b", "  ☑ c", "• [ ]no", "- [ ] code"} {
+	// "  - [x] c" is not inside "1. ": its content starts at column 3.
+	for _, want := range []string{"☑ a", "☐ b", "☑ c", "• [ ]no", "- [ ] code"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("%q missing:\n%s", want, out)
 		}

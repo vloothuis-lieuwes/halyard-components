@@ -11,7 +11,7 @@ thread: comments on a ticket, │ Comments on TKT-12
   ▦ Calendar                  │     ✗ Triage bot  2026-12-03T08:00:00+01:00
   ◫ Dashboard                 │       Marked as blocking release 4.2.
                               │     Ann de Vries  2026-12-03T09:41:00+01:00
- OPEN WORK                    │       Upstream issue: <https://example.org/issues/77>
+ OPEN WORK                    │       Upstream issue: https://example.org/issues/77
 ▎ ▢ TKT-12 Fix login          │
   ▢ DOC-3 Release notes       │   Comment
                               │     Comment *: —

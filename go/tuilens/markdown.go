@@ -7,8 +7,6 @@ import (
 	"charm.land/lipgloss/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
-
-	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
 // maxMarkdown is the most bytes of Markdown drawn.
@@ -16,57 +14,18 @@ const maxMarkdown = 16 << 10
 
 // markdown draws Markdown as styled text, wrapped to width (vocabulary
 // section 12): headings bold, emphasis, code in colour, lists with
-// bullets, and each link or image as its text followed by its target.
-// HTML comments are dropped, as on the web; other raw HTML stays text.
-// Images are never loaded. The source must come from
-// the cleaned page; it is cleaned again here.
+// bullets, tables with ruled cells, and each link or image as its text
+// followed by its target. HTML comments are dropped, as on the web; other
+// raw HTML stays text. Images are never loaded. The source must come
+// from the cleaned page; it is cleaned again here.
 func markdown(src string, width int) []string {
-	src = dropComments(tui.Clean(tui.Clip(src, maxMarkdown)))
-	width = max(10, width)
-	var out []string
-	fence := false
-	for _, ln := range strings.Split(src, "\n") {
-		trim := strings.TrimSpace(ln)
-		if isFence(trim) {
-			fence = !fence
-			continue
-		}
-		if fence {
-			out = append(out, stCode.Render(cut("  "+ln, width)))
-			continue
-		}
-		switch {
-		case trim == "":
-			if len(out) > 0 && out[len(out)-1] != "" {
-				out = append(out, "")
-			}
-			continue
-		case strings.HasPrefix(trim, "#"):
-			h := strings.TrimLeft(trim, "#")
-			if h == "" || h[0] == ' ' {
-				out = append(out, wrap(stHead.Render(inline(strings.TrimSpace(h))), width, "")...)
-				continue
-			}
-		case trim == "---" || trim == "***" || trim == "___":
-			out = append(out, stDim.Render(strings.Repeat("─", min(width, 40))))
-			continue
-		case strings.HasPrefix(trim, "> "):
-			out = append(out, wrap(stDim.Render("│ ")+stItalic.Render(inline(trim[2:])), width, stDim.Render("│ "))...)
-			continue
-		}
-		indent := len(ln) - len(strings.TrimLeft(ln, " "))
-		pre := strings.Repeat(" ", min(indent, 8))
-		if b, rest, ok := bullet(trim); ok {
-			out = append(out, wrap(pre+b+inline(rest), width, pre+strings.Repeat(" ", lipgloss.Width(b)))...)
-			continue
-		}
-		out = append(out, wrap(pre+inline(trim), width, pre)...)
-	}
-	// Drop trailing blank lines.
-	for len(out) > 0 && out[len(out)-1] == "" {
-		out = out[:len(out)-1]
-	}
-	return out
+	return drawLines(parseMarkdown(src), width, nil)
+}
+
+// markedMarkdown is markdown with the marks underlined (vocabulary 12.2).
+// A source that is cut or changed by cleaning draws no marks.
+func markedMarkdown(src string, marks []halyard.Mark, width int) []string {
+	return drawLines(parseMarkdown(src), width, mdMarks(src, marks))
 }
 
 // isFence reports whether a trimmed line opens or closes fenced code.
@@ -121,86 +80,6 @@ func stripComments(s string) string {
 		s = s[open+4+end+3:]
 	}
 	sb.WriteString(s)
-	return sb.String()
-}
-
-// bullet recognises a list item and returns its marker. A task item
-// (vocabulary 12.1) gets a box; x on the block ticks it (vocabulary 5.3).
-func bullet(s string) (marker, rest string, ok bool) {
-	if done, text, ok := vocab.TaskLine(s); ok && !strings.HasPrefix(s, ">") {
-		if done {
-			return "☑ ", text, true
-		}
-		return "☐ ", text, true
-	}
-	if len(s) > 2 && (s[0] == '-' || s[0] == '*' || s[0] == '+') && s[1] == ' ' {
-		return "• ", s[2:], true
-	}
-	i := 0
-	for i < len(s) && i < 4 && s[i] >= '0' && s[i] <= '9' {
-		i++
-	}
-	if i > 0 && i+1 < len(s) && (s[i] == '.' || s[i] == ')') && s[i+1] == ' ' {
-		return s[:i+1] + " ", s[i+2:], true
-	}
-	return "", "", false
-}
-
-// inline draws emphasis, code spans, links and images of one line.
-func inline(s string) string {
-	var sb strings.Builder
-	for i := 0; i < len(s); {
-		c := s[i]
-		switch {
-		case c == '\\' && i+1 < len(s):
-			sb.WriteByte(s[i+1])
-			i += 2
-			continue
-		case c == '`':
-			if j := strings.IndexByte(s[i+1:], '`'); j >= 0 {
-				sb.WriteString(stCode.Render(s[i+1 : i+1+j]))
-				i += j + 2
-				continue
-			}
-		case c == '*' || c == '_':
-			if strings.HasPrefix(s[i:], string([]byte{c, c})) {
-				if j := strings.Index(s[i+2:], string([]byte{c, c})); j > 0 {
-					sb.WriteString(stBold.Render(inline(s[i+2 : i+2+j])))
-					i += j + 4
-					continue
-				}
-			} else if j := strings.IndexByte(s[i+1:], c); j > 0 && s[i+1] != ' ' {
-				sb.WriteString(stItalic.Render(inline(s[i+1 : i+1+j])))
-				i += j + 2
-				continue
-			}
-		case c == '~' && strings.HasPrefix(s[i:], "~~"):
-			if j := strings.Index(s[i+2:], "~~"); j > 0 {
-				sb.WriteString(stDel.Render(s[i+2 : i+2+j]))
-				i += j + 4
-				continue
-			}
-		case c == '[' || (c == '!' && i+1 < len(s) && s[i+1] == '['):
-			img := c == '!'
-			start := i
-			if img {
-				start++
-			}
-			if text, target, n, ok := link(s[start:]); ok {
-				if img {
-					sb.WriteString(stDim.Render("[image: ") + text + stDim.Render("]"))
-				} else {
-					sb.WriteString(stLink.Render(inline(text)))
-				}
-				target, moved := moveMarkers(target)
-				sb.WriteString(stDim.Render(" <"+target+">") + moved)
-				i = start + n
-				continue
-			}
-		}
-		sb.WriteByte(c)
-		i++
-	}
 	return sb.String()
 }
 

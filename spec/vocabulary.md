@@ -1183,16 +1183,21 @@ the Markdown source:
   It does not draw marks in fenced code, on rules, on Markdown syntax or
   on pictures. A link in a mark keeps its own click. A client that cuts
   the source (section 13 or its own limit) draws no marks.
-- The web, Swift and terminal clients put a private-use marker in the
+- The web and Swift clients put a private-use marker in the
   source where the set of covering marks changes and at the start of each
   line's content, after its block prefix (quote markers, heading, list
   marker and task box), then render as usual. Markers in a link or image
   target move to after it. Marker characters already in the source are
-  replaced with U+FFFD first. The work is linear in the source plus the
-  marks (at most 256, core 3.1).
+  replaced with U+FFFD first. The terminal parses the source once with
+  goldmark (GFM tables up to 64 columns, strike-through and task lists;
+  a wider table is drawn as text) and draws marks on
+  the text nodes whose source offsets they cover. The work is linear in
+  the source plus the marks (at most 256, core 3.1).
 - The quote gesture (core 6.4) works on the displayed text: the web
-  client makes the Markdown a quote target. Swift and the terminal send
-  quotes through the twin.
+  client makes the Markdown a quote target. Swift sends quotes through
+  the twin. The terminal opens a selection view of the displayed text,
+  from a key or from the twin; what it draws but the web does not, such
+  as list markers and link targets, is never part of a quote.
 
 ## 13. Limits
 
