@@ -1,11 +1,11 @@
 Segmented control and radio gr│ Segmented control
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Details
+ (AD) Ann de Vries · (BK) Ba… │   Details
                               │   ▌ Face: Work
  WORK                         │
-  ▣ Inbox                    3│
+  ▣ Inbox                   3 │
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Segmented control and radio gr│ Segmented control
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

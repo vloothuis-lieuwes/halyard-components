@@ -1,11 +1,11 @@
 Enum tag                      │ Enum tag
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title                Priority  Type
+ (AD) Ann de Vries · (BK) Ba… │                          Priority  Type
                               │ ────────────────────────────────────────────────────────────────────────────────────────
- WORK                         │   ● TKT-12 Fix login      High      Bug
-  ▣ Inbox                    3│   ● TKT-14 Rate limiter   Medium    Feature
-  ★ Next action               │   ● TKT-15 Audit log      Low       Chore
-  # Bugs                   ▲ 5│
+ WORK                         │     TKT-12 Fix login      High      Bug
+  ▣ Inbox                   3 │     TKT-14 Rate limiter   Medium    Feature
+  ★ Next action               │     TKT-15 Audit log      Low       Chore
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Enum tag                      │ Enum tag
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

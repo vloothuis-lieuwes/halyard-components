@@ -1,11 +1,11 @@
 Proposed changes              │ Proposed changes
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Proposed by the planner
+ (AD) Ann de Vries · (BK) Ba… │   Proposed by the planner
                               │   ▌ Priority: Medium → High: [ ]
  WORK                         │     Estimate: 3 → 5: [ ]
-  ▣ Inbox                    3│     Labels: add 'regression': [ ]
+  ▣ Inbox                   3 │     Labels: add 'regression': [ ]
   ★ Next action               │     [ Apply ]
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Proposed changes              │ Proposed changes
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

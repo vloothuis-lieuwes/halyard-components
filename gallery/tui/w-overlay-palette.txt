@@ -1,11 +1,11 @@
 Command palette               │ Search results
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ EPC-2 Login revamp ›
+ (AD) Ann de Vries · (BK) Ba… │ ▌ EPC-2 Login revamp ›
                               │ ▌   Epic
  WORK                         │   TKT-12 Fix login ›
-  ▣ Inbox                    3│     Ticket
+  ▣ Inbox                   3 │     Ticket
   ★ Next action               │   TKT-9 Session store ›
-  # Bugs                   ▲ 5│     Ticket
+  # Bugs                  ▲ 5 │     Ticket
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Command palette               │ Search results
                               │
                               │
                               │
-● static  r reload · enter open · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · esc back · tab pane · q quit · ? help

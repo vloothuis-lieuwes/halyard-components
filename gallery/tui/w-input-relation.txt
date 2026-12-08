@@ -1,11 +1,11 @@
 Relation picker               │ Relation picker
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Details
+ (AD) Ann de Vries · (BK) Ba… │   Details
                               │   ▌ Epic: EPC-2 Login revamp
  WORK                         │     [ Save ]
-  ▣ Inbox                    3│
+  ▣ Inbox                   3 │
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Relation picker               │ Relation picker
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

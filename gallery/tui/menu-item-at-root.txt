@@ -1,10 +1,10 @@
 Shape check fails: outline  │ menu with an entry outside a section › Engineering
   menu with an entry outside│ ──────────────────────────────────────────────────────────────────────────────────────────
-                            │   ● Inbox
+                            │     Inbox
                             │     Count: 3
                             │
                             │   Work
-                            │     ● Board
+                            │       Board
                             │
                             │
                             │
@@ -33,4 +33,4 @@ Shape check fails: outline  │ menu with an entry outside a section › Enginee
                             │
                             │
                             │
-● static  r reload · esc back · tab pane · q quit · ? help
+ r reload · esc back · tab pane · q quit · ? help

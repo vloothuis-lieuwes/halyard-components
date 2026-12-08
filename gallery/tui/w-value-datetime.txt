@@ -1,11 +1,11 @@
 Date and time                 │ Date and time
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │
  WORK                         │   Times
-  ▣ Inbox                    3│     Times
+  ▣ Inbox                   3 │     Times
   ★ Next action               │       Created: 2026-12-02 10:14
-  # Bugs                   ▲ 5│       Updated: 2026-12-04 08:00
+  # Bugs                  ▲ 5 │       Updated: 2026-12-04 08:00
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Date and time                 │ Date and time
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

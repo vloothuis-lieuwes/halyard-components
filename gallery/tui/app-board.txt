@@ -1,6 +1,6 @@
 Views              │ Tickets › Board                                                                     n Create ticket
   Board            │ ───────────────────────────────────────────────────────────────────────────────────────────────────
-  Board by priority│ Backlog (30)            │Ready (10)              │Planning (2)            │✗ Blocked (0)
+  Board by priority│ Backlog (30)            │Ready (10)              │Planning (2)            │! Blocked (0)
   Board, 5 per lane│ ────────────────────────│────────────────────────│────────────────────────│────────────────────────
   Timeline         │ ◷ TKT-0HLG9H            │◷ TKT-0K5YH             │◷ TKT-2NO1LXC           │  (empty)
   Table            │  count_related() predic…│ Add documents: block +…│ rela test: stub and re…│
@@ -33,4 +33,4 @@ Views              │ Tickets › Board                                        
                    │  Read-gate scope comman…│ Extract the seed clust…│                        │
                    │  enhancement · high · m │ refactor · medium · s  │                        │
                    │   ↓ 20                  │                        │                        │
-● live  enter open · h/l lane · m Move · o Open · x Won't do · w Swimlanes by priority · e edit · esc back · ? help
+ enter open · h/l lane · m Move · o Open · x Won't do · w Swimlanes by priority · e edit · esc back · tab pane · ? help

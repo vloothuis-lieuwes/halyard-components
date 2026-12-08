@@ -1,11 +1,11 @@
 Validation card               │ Validation card
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ✗ Data checks ───────────────────────────────────────────────────────────────────────…
-                              │     ✗ Errors
+ (AD) Ann de Vries · (BK) Ba… │ ▌ ! Data checks ───────────────────────────────────────────────────────────────────────…
+                              │     ! Errors
  WORK                         │     2
-  ▣ Inbox                    3│     ▲ Warnings
+  ▣ Inbox                   3 │     ▲ Warnings
   ★ Next action               │     5
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Validation card               │ Validation card
                               │
                               │
                               │
-● static  r reload · enter open · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · esc back · tab pane · q quit · ? help

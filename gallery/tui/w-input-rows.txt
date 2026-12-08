@@ -1,11 +1,11 @@
 Rows editor                   │ Rows editor
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Invoice lines (3)
-                              │   ▌ ● Hosting
+ (AD) Ann de Vries · (BK) Ba… │   Invoice lines (3)
+                              │   ▌   Hosting
  WORK                         │   ▌   Qty: 1 · Unit: month · Price: € 1,500.00 · Amount: € 1,500.00
-  ▣ Inbox                    3│     ● Backups
+  ▣ Inbox                   3 │       Backups
   ★ Next action               │       Qty: 3 · Unit: month · Price: € 120.00 · Amount: € 360.00
-  # Bugs                   ▲ 5│     ● Setup
+  # Bugs                  ▲ 5 │       Setup
   ▥ Board                     │       Qty: 6 · Unit: hour · Price: € 95.00 · Amount: € 570.00
   ═ Gantt                     │
   ▦ Calendar                  │   Add an invoice line
@@ -33,4 +33,4 @@ Rows editor                   │ Rows editor
                               │
                               │
                               │
-● static  r reload · enter actions · e edit · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter actions · e edit · a actions · esc back · tab pane · q quit · ? help

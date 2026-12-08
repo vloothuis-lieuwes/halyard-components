@@ -1,11 +1,11 @@
 Sankey                        │ Sankey
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Status flow
+ (AD) Ann de Vries · (BK) Ba… │   Status flow
                               │     New → Ready    ██████████████████████████████████████████████████████████ 40
  WORK                         │     New → Won't do ████████▋                                                  6
-  ▣ Inbox                    3│     Ready → Doing  █████████████████████████████████████████████████▎         34
+  ▣ Inbox                   3 │     Ready → Doing  █████████████████████████████████████████████████▎         34
   ★ Next action               │     Doing → Done   ███████████████████████████████████████████▌               30
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Sankey                        │ Sankey
                               │
                               │
                               │
-● static  r reload · esc back · tab pane · q quit · ? help
+ r reload · esc back · tab pane · q quit · ? help

@@ -1,11 +1,11 @@
 Nested tree                   │ Nested tree
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● EPIC-4 Login revamp
+ (AD) Ann de Vries · (BK) Ba… │ ▌   EPIC-4 Login revamp
                               │ ▌   Status:  In progress  · Owner: Ann de Vries · Due: Mar 31, 2027
  WORK                         │
-  ▣ Inbox                    3│   Work breakdown
+  ▣ Inbox                   3 │   Work breakdown
   ★ Next action               │     ▸ Design (1)
-  # Bugs                   ▲ 5│     ▾ Build (7)
+  # Bugs                  ▲ 5 │     ▾ Build (7)
   ▥ Board                     │       ◐ LR-3 Build
   ═ Gantt                     │         Status: In progress · Owner: Bas Kok
   ▦ Calendar                  │       ▾ Backend (2)
@@ -33,4 +33,4 @@ Nested tree                   │ Nested tree
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

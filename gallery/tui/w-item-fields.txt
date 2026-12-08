@@ -1,11 +1,11 @@
 Fields section                │ Fields section
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │     TKT-12 Fix login after session expiry
                               │
  WORK                         │   Properties
-  ▣ Inbox                    3│   ▌ Priority: High
+  ▣ Inbox                   3 │   ▌ Priority: High
   ★ Next action               │     Due: 2026-12-10
-  # Bugs                   ▲ 5│     Estimate: 5
+  # Bugs                  ▲ 5 │     Estimate: 5
   ▥ Board                     │
   ═ Gantt                     │   System
   ▦ Calendar                  │     System
@@ -33,4 +33,4 @@ Fields section                │ Fields section
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

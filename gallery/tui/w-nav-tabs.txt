@@ -1,11 +1,11 @@
 View tabs                     │ View tabs
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │    About   Subtasks 2   ←/→
  WORK                         │   ────────────────────────────────────────────────────────────────────────────────────
-  ▣ Inbox                    3│   Users are logged out when the session expires.
+  ▣ Inbox                   3 │   Users are logged out when the session expires.
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ View tabs                     │ View tabs
                               │
                               │
                               │
-● static  r reload · enter open · h/l tab · esc back · tab pane · q quit · ? help
+ r reload · enter open · h/l tab · esc back · tab pane · q quit · ? help

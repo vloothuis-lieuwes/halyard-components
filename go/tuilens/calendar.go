@@ -194,6 +194,10 @@ func (c *calendar) SelectedLines() (first, count int, ok bool) {
 }
 
 func (c *calendar) View(width, height int, st tui.LensState) string {
+	return idle(c.draw(width, height, st), st.Focused)
+}
+
+func (c *calendar) draw(width, height int, st tui.LensState) string {
 	c.selLine = -1
 	out := []string{stBold.Render(c.title()) + stDim.Render(fmt.Sprintf("  %d events · arrows move", len(c.events)))}
 	switch c.view {

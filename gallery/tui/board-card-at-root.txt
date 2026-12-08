@@ -1,11 +1,11 @@
 board with a card outside any │ Board
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   ● Stray card
+ (AD) Ann de Vries · (BK) Ba… │     Stray card
                               │
  WORK                         │   Ready
-  ▣ Inbox                    3│     ● Fix login
+  ▣ Inbox                   3 │       Fix login
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
 ▎ ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ board with a card outside any │ Board
                               │
                               │
                               │
-● static  r reload · esc back · tab pane · q quit · ? help
+ r reload · esc back · tab pane · q quit · ? help

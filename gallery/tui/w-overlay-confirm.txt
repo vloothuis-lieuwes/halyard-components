@@ -1,11 +1,11 @@
 Confirm dialog                │ Confirm dialog
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │
  WORK                         │   About
-  ▣ Inbox                    3│     Delete asks first.
+  ▣ Inbox                   3 │     Delete asks first.
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Confirm dialog                │ Confirm dialog
                               │
                               │
                               │
-● static  r reload · enter open · p page · esc back · tab pane · q quit · ? help
+ r reload · enter open · p page · esc back · tab pane · q quit · ? help

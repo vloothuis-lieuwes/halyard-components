@@ -1,6 +1,6 @@
 Views              │ Tickets › All tickets
   Board            │ ───────────────────────────────────────────────────────────────────────────────────────────────────
-  Board by priority│     Title                                              Status       Priority  Effort  Kind
+  Board by priority│                                                        Status       Priority  Effort  Kind
   Board, 5 per lane│ ───────────────────────────────────────────────────────────────────────────────────────────────────
   Timeline         │ ▌ Backlog (30)
   Table            │   ◷ TKT-0HLG9H count_related() predicate lowered int…  backlog      low            l  enhancement
@@ -33,4 +33,4 @@ Views              │ Tickets › All tickets
                    │   ◷ TKT-0C3II2 Reject an unmatched verified principa…  backlog      medium         s  enhancement
                    │   ◷ TKT-0C57FS Data migration system: shape hash, co…  backlog      medium         l  enhancement
                    │   ◷ TKT-0N16TD Traverse condition: predicate express…  backlog      medium         m  enhancement
-● live  enter open · esc back · tab pane · q quit · ? help
+ enter open · esc back · tab pane · q quit · ? help

@@ -1,11 +1,11 @@
 Date field                    │ Date field
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Details
+ (AD) Ann de Vries · (BK) Ba… │   Details
                               │   ▌ Due date: 2026-12-10
  WORK                         │     [ Save ]
-  ▣ Inbox                    3│
+  ▣ Inbox                   3 │
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Date field                    │ Date field
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

@@ -102,6 +102,10 @@ func cmdTUI(args []string) error {
 
 	tuilens.Now = func() time.Time { return fixedNow }
 	time.Local = time.UTC
+	// The "e edit" key shows only when an editor is set; screens must not
+	// depend on the machine.
+	os.Unsetenv("VISUAL")
+	os.Unsetenv("EDITOR")
 
 	stories, err := loadStories(*fixtures)
 	if err != nil {

@@ -1,11 +1,11 @@
 Tick a task in Markdown       │ Tick a task in Markdown
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │ ▌   Status: In progress
  WORK                         │
-  ▣ Inbox                    3│   Description
+  ▣ Inbox                   3 │   Description
   ★ Next action               │     Users are logged out when the access token expires.
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │     ☑ Reproduce on staging
   ═ Gantt                     │     ☐ Keep the refresh token
   ▦ Calendar                  │       ☑ Store it in the keychain
@@ -33,4 +33,4 @@ Tick a task in Markdown       │ Tick a task in Markdown
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

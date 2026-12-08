@@ -179,7 +179,9 @@ func (g *grid) layout(width int) []int {
 // headings returns the column headings, joined, in width.
 func (g *grid) headings(width int) string {
 	ws := g.layout(width)
-	parts := []string{fit("Title", ws[0])}
+	// The title column has no heading: the server sends none, and its
+	// values name the rows.
+	parts := []string{fit("", ws[0])}
 	for i, c := range g.cols {
 		parts = append(parts, fit(one(c.Label), ws[i+1]))
 	}

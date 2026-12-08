@@ -1,15 +1,15 @@
 board with swimlanes          │ Board by priority
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▸ High (2)
+ (AD) Ann de Vries · (BK) Ba… │ ▸ High (2)
                               │ Ready (1)                   │Doing (0)                   │Done (1)
  WORK                         │ ────────────────────────────│────────────────────────────│────────────────────────────
-  ▣ Inbox                    3│ ● T-1                       │  (empty)                   │✓ T-3
+  ▣ Inbox                   3 │   T-1                       │  (empty)                   │✓ T-3
   ★ Next action               │  Fix login                  │                            │ Ship v1
-  # Bugs                   ▲ 5│                             │                            │
+  # Bugs                  ▲ 5 │                             │                            │
 ▎ ▥ Board                     │ ▸ Low (1)
   ═ Gantt                     │ Ready (0)                   │Doing (1)                   │Done (0)
   ▦ Calendar                  │ ────────────────────────────│────────────────────────────│────────────────────────────
-  ◫ Dashboard                 │   (empty)                   │● T-2                       │  (empty)
+  ◫ Dashboard                 │   (empty)                   │  T-2                       │  (empty)
                               │                             │ Write docs                 │
  OPEN WORK                    │                             │                            │
   ▢ TKT-12 Fix login          │ ▸ None (0)
@@ -33,4 +33,4 @@ board with swimlanes          │ Board by priority
                               │
                               │
                               │
-● static  r reload · enter open · h/l lane · m Move · w No swimlanes · esc back · tab pane · q quit · ? help
+ r reload · enter open · h/l lane · m Move · w No swimlanes · esc back · tab pane · q quit · ? help

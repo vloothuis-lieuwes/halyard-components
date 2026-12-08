@@ -1,12 +1,12 @@
 Cards section                 │ Cards section
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● EPC-2 Login revamp
+ (AD) Ann de Vries · (BK) Ba… │ ▌   EPC-2 Login revamp
                               │
  WORK                         │   Tickets
-  ▣ Inbox                    3│     Tickets
-  ★ Next action               │       ● TKT-12 Fix login
-  # Bugs                   ▲ 5│         Status:  In progress
-  ▥ Board                     │       ● TKT-9 Session store
+  ▣ Inbox                   3 │     Tickets
+  ★ Next action               │         TKT-12 Fix login
+  # Bugs                  ▲ 5 │         Status:  In progress
+  ▥ Board                     │         TKT-9 Session store
   ═ Gantt                     │         Status:  Done
   ▦ Calendar                  │
   ◫ Dashboard                 │
@@ -33,4 +33,4 @@ Cards section                 │ Cards section
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

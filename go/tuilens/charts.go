@@ -2,10 +2,10 @@ package tuilens
 
 import (
 	"fmt"
-	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -33,8 +33,17 @@ func seriesMark(i, n int, tone string) string {
 }
 
 func viewChart(it tui.Item[vocab.ChartV1]) string {
-	return strings.Join(chartLines(it.Block.Name(), it.Props, it.Block.Decor, it.Width), "\n")
+	label := it.Block.Name()
+	if it.Titled {
+		// The section header above already names it.
+		label = ""
+	}
+	return strings.Join(chartLines(label, it.Props, it.Block.Decor, it.Width), "\n")
 }
+
+// maxBar is the longest bar a chart draws, so a wide terminal does not
+// stretch a value across the screen.
+const maxBar = 40
 
 // chartLines draws a chart (vocabulary 11.3) with Unicode: bar and
 // stacked as horizontal bars per x, line as a sparkline per series, pie as
@@ -51,11 +60,17 @@ func chartLines(label string, p vocab.ChartV1, decor []halyard.Decoration, width
 			series[i].Points = series[i].Points[:maxPoints]
 		}
 	}
-	head := stBold.Render(label)
-	if p.Unit != "" {
-		head += stDim.Render(" (" + one(p.Unit) + ")")
+	var out []string
+	switch {
+	case label != "":
+		head := stBold.Render(label)
+		if p.Unit != "" {
+			head += stDim.Render(" (" + one(p.Unit) + ")")
+		}
+		out = append(out, head)
+	case p.Unit != "":
+		out = append(out, stDim.Render(one(p.Unit)))
 	}
-	out := []string{head}
 	if len(series) == 0 {
 		return append(out, fieldLines(p.Fields, true, look{}, width, "  ")...)
 	}
@@ -130,7 +145,7 @@ func barChart(series []vocab.Series, tones map[string]string, width int) []strin
 		}
 	}
 	lw := xWidth(labels, width)
-	bw := max(5, width-lw-12)
+	bw := min(maxBar, max(5, width-lw-12))
 	var out []string
 	for _, x := range labels {
 		for i, s := range series {
@@ -168,7 +183,7 @@ func stackedChart(series []vocab.Series, tones map[string]string, width int) []s
 		most = max(most, t)
 	}
 	lw := xWidth(labels, width)
-	bw := max(5, width-lw-12)
+	bw := min(maxBar, max(5, width-lw-12))
 	var out []string
 	for _, x := range labels {
 		var sb strings.Builder
@@ -208,7 +223,7 @@ func lineChart(series []vocab.Series, tones map[string]string, width int) []stri
 		lw = max(lw, lipgloss.Width(one(s.Label)))
 	}
 	lw = min(lw, width/3)
-	sw := max(5, width-lw-20)
+	sw := min(maxBar*3/2, max(5, width-lw-20))
 	var out []string
 	for i, s := range series {
 		pts := s.Points
@@ -257,7 +272,7 @@ func pieChart(s vocab.Series, width int) []string {
 		labels = append(labels, pt.X)
 	}
 	lw := xWidth(labels, width)
-	bw := max(5, width-lw-18)
+	bw := min(maxBar, max(5, width-lw-18))
 	var out []string
 	for i, pt := range s.Points {
 		if pt.Y <= 0 {

@@ -1,11 +1,11 @@
 @-mention menu                │ @-mention menu
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Details
+ (AD) Ann de Vries · (BK) Ba… │   Details
                               │   ▌ Description: Blocked by
  WORK                         │   ▌   Type @ to mention an item.
-  ▣ Inbox                    3│     [ Save ]
+  ▣ Inbox                   3 │     [ Save ]
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

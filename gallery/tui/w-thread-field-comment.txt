@@ -1,6 +1,6 @@
 Gallery app: Thread  │ Field comment badge › Field comment badge
   Field comment badge│ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                     │ ▌ ● TKT-12 Fix login after session expiry
+                     │ ▌   TKT-12 Fix login after session expiry
                      │ ▌   Priority: High
                      │
                      │   About
@@ -33,4 +33,4 @@ Gallery app: Thread  │ Field comment badge › Field comment badge
                      │
                      │
                      │
-● static  r reload · enter open · e edit · esc back · tab pane · q quit · ? help
+ r reload · enter open · e edit · esc back · tab pane · q quit · ? help

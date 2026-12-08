@@ -1,11 +1,11 @@
 Event preview                 │ Event preview
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● REL-4 Release 4.2
+ (AD) Ann de Vries · (BK) Ba… │ ▌   REL-4 Release 4.2
                               │ ▌   Date: Dec 10, 2026
  WORK                         │
-  ▣ Inbox                    3│   About
+  ▣ Inbox                   3 │   About
   ★ Next action               │     Freeze starts two days before.
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Event preview                 │ Event preview
                               │
                               │
                               │
-● static  r reload · enter open · p page · esc back · tab pane · q quit · ? help
+ r reload · enter open · p page · esc back · tab pane · q quit · ? help

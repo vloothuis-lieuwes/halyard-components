@@ -1,11 +1,11 @@
 thread with steps after a mess│ Decisions
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Ann de Vries
+ (AD) Ann de Vries · (BK) Ba… │   Ann de Vries
                               │     Let us decide.
  WORK                         │   Session  ✓ Proposed → ● Discussing
-  ▣ Inbox                    3│
+  ▣ Inbox                   3 │
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ thread with steps after a mess│ Decisions
                               │
                               │
                               │
-● static  r reload · esc back · tab pane · q quit · ? help
+ r reload · esc back · tab pane · q quit · ? help

@@ -1,11 +1,11 @@
 Number                        │ Number
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title                Estimate (h)  Points
+ (AD) Ann de Vries · (BK) Ba… │                          Estimate (h)  Points
                               │ ────────────────────────────────────────────────────────────────────────────────────────
- WORK                         │   ● TKT-12 Fix login                5       3
-  ▣ Inbox                    3│   ● TKT-14 Rate limiter          12.5       8
-  ★ Next action               │   ● TKT-15 Audit log                        1
-  # Bugs                   ▲ 5│
+ WORK                         │     TKT-12 Fix login                5       3
+  ▣ Inbox                   3 │     TKT-14 Rate limiter          12.5       8
+  ★ Next action               │     TKT-15 Audit log                        1
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Number                        │ Number
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

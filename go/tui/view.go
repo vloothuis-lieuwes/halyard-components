@@ -24,7 +24,7 @@ var (
 	toneColor = map[string]string{vocab.ToneInfo: "4", vocab.ToneActive: "5", vocab.ToneWaiting: "3",
 		vocab.ToneSuccess: "2", vocab.ToneWarning: "3", vocab.ToneDanger: "1"}
 	toneMark = map[string]string{vocab.ToneInfo: "i", vocab.ToneActive: "◐", vocab.ToneWaiting: "◷",
-		vocab.ToneSuccess: "✓", vocab.ToneWarning: "▲", vocab.ToneDanger: "✗", vocab.ToneNeutral: "·"}
+		vocab.ToneSuccess: "✓", vocab.ToneWarning: "▲", vocab.ToneDanger: "!", vocab.ToneNeutral: "·"}
 )
 
 func toneDot(t string) string {

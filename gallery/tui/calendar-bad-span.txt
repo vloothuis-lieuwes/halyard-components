@@ -1,11 +1,11 @@
 calendar with a span that ends│ Calendar
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   ● Release 4.2
+ (AD) Ann de Vries · (BK) Ba… │     Release 4.2
                               │     Dates: 2026-12-10 to 2026-12-09
  WORK                         │     2026-12-10 → 2026-12-09
-  ▣ Inbox                    3│
+  ▣ Inbox                   3 │
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
 ▎ ▦ Calendar                  │
@@ -33,4 +33,4 @@ calendar with a span that ends│ Calendar
                               │
                               │
                               │
-● static  r reload · esc back · tab pane · q quit · ? help
+ r reload · esc back · tab pane · q quit · ? help

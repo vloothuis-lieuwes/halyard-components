@@ -1,11 +1,11 @@
 Recurrence                    │ Recurrence
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● CHK-3 Weekly backup check
+ (AD) Ann de Vries · (BK) Ba… │ ▌   CHK-3 Weekly backup check
                               │ ▌   Repeats: Every week on Monday
  WORK                         │
-  ▣ Inbox                    3│   Plan
+  ▣ Inbox                   3 │   Plan
   ★ Next action               │     Plan
-  # Bugs                   ▲ 5│       Repeats: Every week on Monday
+  # Bugs                  ▲ 5 │       Repeats: Every week on Monday
   ▥ Board                     │       Starts: Dec 7, 2026
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Recurrence                    │ Recurrence
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

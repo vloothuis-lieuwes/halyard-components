@@ -1,17 +1,17 @@
 layout                        │ Review and version
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Review request
+ (AD) Ann de Vries · (BK) Ba… │   Review request
                               │   ▌ Owner *: Ada
  WORK                         │     Team: Platform
-  ▣ Inbox                    3│     Version: 2.4
+  ▣ Inbox                   3 │     Version: 2.4
   ★ Next action               │     Due date: —
-  # Bugs                   ▲ 5│     Description: —
+  # Bugs                  ▲ 5 │     Description: —
   ▥ Board                     │     [ Request review ]
-  ═ Gantt                     │   ● What changed
+  ═ Gantt                     │     What changed
   ▦ Calendar                  │     Sessions now expire after eight hours. Expired sessions redirect to the login page.
-  ◫ Dashboard                 │   ● Reviewers
+  ◫ Dashboard                 │     Reviewers
                               │     Grace, Linus
- OPEN WORK                    │   ● Checks
+ OPEN WORK                    │     Checks
   ▢ TKT-12 Fix login          │     All 14 passed
   ▢ DOC-3 Release notes       │
                               │
@@ -33,4 +33,4 @@ layout                        │ Review and version
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

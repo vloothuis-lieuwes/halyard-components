@@ -1,11 +1,11 @@
 Relation cards                │ Relation cards
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title          Role
+ (AD) Ann de Vries · (BK) Ba… │                    Role
                               │ ────────────────────────────────────────────────────────────────────────────────────────
  WORK                         │ ▌ Members (2)
-  ▣ Inbox                    3│   ● Ann de Vries   Owner
-  ★ Next action               │   ● Bas Kok        Reviewer
-  # Bugs                   ▲ 5│
+  ▣ Inbox                   3 │     Ann de Vries   Owner
+  ★ Next action               │     Bas Kok        Reviewer
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Relation cards                │ Relation cards
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

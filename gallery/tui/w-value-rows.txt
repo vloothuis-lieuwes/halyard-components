@@ -1,11 +1,11 @@
 Rows (sub-table)              │ Rows
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● INV-204 Invoice INV-204
+ (AD) Ann de Vries · (BK) Ba… │ ▌   INV-204 Invoice INV-204
                               │ ▌   Total: € 1,860.00
  WORK                         │
-  ▣ Inbox                    3│   Lines
+  ▣ Inbox                   3 │   Lines
   ★ Next action               │     Invoice lines
-  # Bugs                   ▲ 5│       ● Hosting
+  # Bugs                  ▲ 5 │         Hosting
   ▥ Board                     │         Qty: 1 · Price: € 1,500.00
   ═ Gantt                     │       ▲ Backups
   ▦ Calendar                  │         Qty: 3 · Price: € 120.00
@@ -33,4 +33,4 @@ Rows (sub-table)              │ Rows
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

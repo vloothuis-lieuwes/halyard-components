@@ -1,11 +1,11 @@
 Flow state diagram            │ Flow state diagram
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● FLOW-3 Invoice approval
+ (AD) Ann de Vries · (BK) Ba… │ ▌   FLOW-3 Invoice approval
                               │ ▌   Current: Approve
  WORK                         │ ▌   Transitions: Draft to Check, Check to Approve, Check to Draft, Approve to Paid,
-  ▣ Inbox                    3│ ▌     Approve to Draft
+  ▣ Inbox                   3 │ ▌     Approve to Draft
   ★ Next action               │   States  ✓ Draft → ✓ Check → ● Approve → ○ Paid
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Flow state diagram            │ Flow state diagram
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

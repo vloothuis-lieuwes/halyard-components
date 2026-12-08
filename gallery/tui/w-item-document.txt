@@ -1,13 +1,13 @@
 Document view                 │ Document view
  ◂ Engineering ▸              │ / Show  (none)
- (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Ba… │ ────────────────────────────────────────────────────────────────────────────────────────
                               │   Document
- WORK                         │   ▌ Document: Specification
-  ▣ Inbox                    3│     [ Show ]
+ WORK                         │     Document: Specification
+  ▣ Inbox                   3 │     [ Show ]
   ★ Next action               │
-  # Bugs                   ▲ 5│   Specification
-  ▥ Board                     │     spec.pdf ⤓
-  ═ Gantt                     │       Cached: 2026-12-03 09:00
+  # Bugs                  ▲ 5 │   Specification
+  ▥ Board                     │   ▌ spec.pdf ⤓
+  ═ Gantt                     │   ▌   Cached: 2026-12-03 09:00
   ▦ Calendar                  │     Login revamp
   ◫ Dashboard                 │
                               │     Scope: sessions and tokens.
@@ -33,4 +33,4 @@ Document view                 │ Document view
                               │
                               │
                               │
-● static  r reload · enter edit · p page · / filter · esc back · tab pane · q quit · ? help
+ r reload · enter spec.pdf · p page · / filter · esc back · tab pane · q quit · ? help

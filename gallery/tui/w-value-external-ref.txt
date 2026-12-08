@@ -1,11 +1,11 @@
 External reference            │ External reference
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   ● TKT-12 Fix login
+ (AD) Ann de Vries · (BK) Ba… │     TKT-12 Fix login
                               │     Jira: PLAT-881 <https://jira.example/browse/PLAT-881> · Zendesk: -
  WORK                         │
-  ▣ Inbox                    3│   Edit
+  ▣ Inbox                   3 │   Edit
   ★ Next action               │   ▌ Title *: Fix login
-  # Bugs                   ▲ 5│     Jira: PLAT-881 (read-only)
+  # Bugs                  ▲ 5 │     Jira: PLAT-881 (read-only)
   ▥ Board                     │       Set by the Jira sync
   ═ Gantt                     │     [ Save ]
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ External reference            │ External reference
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

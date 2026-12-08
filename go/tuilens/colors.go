@@ -171,7 +171,7 @@ var toneIcons = map[string]string{
 	vocab.ToneWaiting: "◷",
 	vocab.ToneSuccess: "✓",
 	vocab.ToneWarning: "▲",
-	vocab.ToneDanger:  "✗",
+	vocab.ToneDanger:  "!",
 }
 
 // toneANSI are the ANSI colours of the tones in 16 colours.
@@ -211,10 +211,12 @@ func toneColor(tone string) lipgloss.Style { return toneStyle(tone, false) }
 
 // toneDot is the status mark of tone: its icon in the tone's colour, or a
 // grey dot for neutral.
+// toneDot is the tone's icon in its colour, or a blank cell for a row
+// without a tone, so rows stay aligned without a column of identical dots.
 func toneDot(tone string) string {
 	sym := toneIcon(tone)
 	if sym == "" {
-		sym = "●"
+		return " "
 	}
 	return toneStyle(tone, true).Render(sym)
 }

@@ -1,11 +1,11 @@
 dashboard with a metric outsid│ Dashboard
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Open bugs
+ (AD) Ann de Vries · (BK) Ba… │   Open bugs
                               │   5
  WORK                         │
-  ▣ Inbox                    3│   Work in progress
+  ▣ Inbox                   3 │   Work in progress
   ★ Next action               │     In progress
-  # Bugs                   ▲ 5│     12
+  # Bugs                  ▲ 5 │     12
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ dashboard with a metric outsid│ Dashboard
                               │
                               │
                               │
-● static  r reload · esc back · tab pane · q quit · ? help
+ r reload · esc back · tab pane · q quit · ? help

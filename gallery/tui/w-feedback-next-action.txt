@@ -1,11 +1,11 @@
 Next action suggestion        │ Next action
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ TKT-14 waits for your review since yesterday. ›
+ (AD) Ann de Vries · (BK) Ba… │ ▌ TKT-14 waits for your review since yesterday. ›
                               │
  WORK                         │
-  ▣ Inbox                    3│
+  ▣ Inbox                   3 │
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Next action suggestion        │ Next action
                               │
                               │
                               │
-● static  r reload · enter open · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · esc back · tab pane · q quit · ? help

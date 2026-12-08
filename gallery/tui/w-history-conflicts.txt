@@ -1,11 +1,11 @@
 Conflict resolution           │ Conflict resolution
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Description
+ (AD) Ann de Vries · (BK) Ba… │   Description
                               │       Keep the refresh token
  WORK                         │     -  for 30 days
-  ▣ Inbox                    3│     +  for 7 days
+  ▣ Inbox                   3 │     +  for 7 days
   ★ Next action               │       .
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │   Resolve
   ═ Gantt                     │   ▌ Status: Ours: In progress
   ▦ Calendar                  │     Description: Keep the refresh token for 7 days.
@@ -33,4 +33,4 @@ Conflict resolution           │ Conflict resolution
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

@@ -1,11 +1,11 @@
 board: a wall layout with lane│ Board
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ Doing (2)                                  │▸ ✓ Done (31)
+ (AD) Ann de Vries · (BK) Ba… │ Doing (2)                                  │▸ ✓ Done (31)
                               │ 11 points                                  │96 points
  WORK                         │ ───────────────────────────────────────────│───────────────────────────────────────────
-  ▣ Inbox                    3│ ▲ TKT-12                                   │  collapsed
+  ▣ Inbox                   3 │ ▲ TKT-12                                   │  collapsed
   ★ Next action               │  Fix login                                 │
-  # Bugs                   ▲ 5│  bug · 3                                   │
+  # Bugs                  ▲ 5 │  bug · 3                                   │
 ▎ ▥ Board                     │ ◐ TKT-3                                    │
   ═ Gantt                     │  Auth service                              │
   ▦ Calendar                  │  8                                         │
@@ -33,4 +33,4 @@ board: a wall layout with lane│ Board
                               │
                               │
                               │
-● static  r reload · enter open · h/l lane · m Move · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · h/l lane · m Move · a actions · esc back · tab pane · q quit · ? help

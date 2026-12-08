@@ -1,11 +1,11 @@
 Empty state                   │ Empty state
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ No tickets match the filter 'assignee: me'. ›
+ (AD) Ann de Vries · (BK) Ba… │ ▌ No tickets match the filter 'assignee: me'. ›
                               │
  WORK                         │
-  ▣ Inbox                    3│
+  ▣ Inbox                   3 │
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Empty state                   │ Empty state
                               │
                               │
                               │
-● static  r reload · enter open · a actions · p page · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · p page · esc back · tab pane · q quit · ? help

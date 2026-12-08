@@ -1,14 +1,14 @@
 thread: comments on a ticket, │ Comments on TKT-12
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   2 December 2026 (2)
+ (AD) Ann de Vries · (BK) Ba… │   2 December 2026 (2)
                               │     Ann de Vries  2026-12-02T10:14:00+01:00
  WORK                         │       Login fails after the session expires. See TKT-9 </s/eng/e/TKT-9>.
-  ▣ Inbox                    3│       (+1 2)
+  ▣ Inbox                   3 │       (+1 2)
   ★ Next action               │   ▌ Bas Kok  2026-12-02T11:02:00+01:00 (edited)
-  # Bugs                   ▲ 5│   ▌   Reproduced. The refresh token is dropped.
+  # Bugs                  ▲ 5 │   ▌   Reproduced. The refresh token is dropped.
   ▥ Board                     │
   ═ Gantt                     │   3 December 2026 (2)
-  ▦ Calendar                  │     ✗ Triage bot  2026-12-03T08:00:00+01:00
+  ▦ Calendar                  │     ! Triage bot  2026-12-03T08:00:00+01:00
   ◫ Dashboard                 │       Marked as blocking release 4.2.
                               │     Ann de Vries  2026-12-03T09:41:00+01:00
  OPEN WORK                    │       Upstream issue: https://example.org/issues/77
@@ -33,4 +33,4 @@ thread: comments on a ticket, │ Comments on TKT-12
                               │
                               │
                               │
-● static  r reload · enter actions · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter actions · a actions · esc back · tab pane · q quit · ? help

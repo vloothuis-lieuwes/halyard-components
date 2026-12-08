@@ -33,4 +33,4 @@ Fixtures│ menu: the sidebar of a space › Engineering                        
         │
         │
         │
-● static  r reload · enter open · h/l switch · esc back · tab pane · q quit · ? help
+ r reload · enter open · h/l switch · esc back · tab pane · q quit · ? help

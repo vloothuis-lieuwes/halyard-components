@@ -1,11 +1,11 @@
 timeline with a bar that ends │ Timeline
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   ● Design
+ (AD) Ann de Vries · (BK) Ba… │     Design
                               │     Dates: 2026-12-05 to 2026-12-01
  WORK                         │     2026-12-05 → 2026-12-01
-  ▣ Inbox                    3│
+  ▣ Inbox                   3 │
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ timeline with a bar that ends │ Timeline
                               │
                               │
                               │
-● static  r reload · esc back · tab pane · q quit · ? help
+ r reload · esc back · tab pane · q quit · ? help

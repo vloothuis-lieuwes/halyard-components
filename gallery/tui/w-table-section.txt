@@ -1,12 +1,12 @@
 Section table with totals     │ Section table
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title     Qty  Price
+ (AD) Ann de Vries · (BK) Ba… │               Qty  Price
                               │ ────────────────────────────────────────────────────────────────────────────────────────
  WORK                         │ ▌ Lines (2)
-  ▣ Inbox                    3│   ● Hosting     1  € 1,500.00
-  ★ Next action               │   ● Backups     3    € 360.00
-  # Bugs                   ▲ 5│   Totals
-  ▥ Board                     │   ● Total          € 1,860.00
+  ▣ Inbox                   3 │     Hosting     1  € 1,500.00
+  ★ Next action               │     Backups     3    € 360.00
+  # Bugs                  ▲ 5 │   Totals
+  ▥ Board                     │     Total          € 1,860.00
   ═ Gantt                     │
   ▦ Calendar                  │
   ◫ Dashboard                 │
@@ -33,4 +33,4 @@ Section table with totals     │ Section table
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

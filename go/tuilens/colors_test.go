@@ -46,7 +46,7 @@ func TestFieldLookPrecedence(t *testing.T) {
 		{"swatch out of range is grey", []vocab.Look{{Key: "due", Color: sw(13, 4)}}, " Friday ", palette.Slot(palette.Standard, palette.Dark, 0).BG},
 		{"slot without of is grey", []vocab.Look{{Key: "due", Color: sw(3, 0)}}, " Friday ", palette.Slot(palette.Standard, palette.Dark, 0).BG},
 		{"unknown tone is neutral", []vocab.Look{{Key: "due", Tone: "attention"}}, "Friday", ""},
-		{"first entry counts", []vocab.Look{{Key: "due", Tone: vocab.ToneDanger}, {Key: "due", Tone: vocab.ToneSuccess}}, "✗ Friday", ""},
+		{"first entry counts", []vocab.Look{{Key: "due", Tone: vocab.ToneDanger}, {Key: "due", Tone: vocab.ToneSuccess}}, "! Friday", ""},
 		{"other field", []vocab.Look{{Key: "other", Tone: vocab.ToneDanger}}, "Friday", ""},
 	}
 	for _, c := range cases {
@@ -72,7 +72,7 @@ func TestFieldLookPrecedence(t *testing.T) {
 		looks: []vocab.Look{vocab.ToneLook("due", vocab.ToneDanger)},
 		links: []vocab.Fieldlink{{Field: "due", Href: "https://x.example"}},
 	}
-	if got := ansi.Strip(lk.value(f)); got != "✗ Friday <https://x.example>" {
+	if got := ansi.Strip(lk.value(f)); got != "! Friday <https://x.example>" {
 		t.Errorf("link: %q", got)
 	}
 	lk.tags = []vocab.Fieldtag{{Field: "due", Label: "soon", Color: sw(1, 2)}}
@@ -84,7 +84,7 @@ func TestFieldLookPrecedence(t *testing.T) {
 		t.Errorf("empty cell: %q", got)
 	}
 	lk.tags = nil
-	if got := ansi.Strip(lk.cell([]baseline.Field{f}, "due", 6, false)); got != "✗ Fri…" {
+	if got := ansi.Strip(lk.cell([]baseline.Field{f}, "due", 6, false)); got != "! Fri…" {
 		t.Errorf("cell: %q", got)
 	}
 }
@@ -152,7 +152,7 @@ func TestNoColour(t *testing.T) {
 			t.Errorf("%s: %q", tone, got)
 		}
 	}
-	if got := toneDot(vocab.ToneNeutral); got != "●" {
+	if got := toneDot(vocab.ToneNeutral); got != " " {
 		t.Errorf("neutral: %q", got)
 	}
 	if got := mark(sw(2, 3), vocab.ToneNeutral); got != "★" {
