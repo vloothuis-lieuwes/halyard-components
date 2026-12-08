@@ -1092,11 +1092,6 @@
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
         },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
-        },
         "layout": {
           "type": "enum",
           "default": "columns",
@@ -1127,11 +1122,6 @@
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
         },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
-        },
         "view": {
           "type": "enum",
           "default": "month",
@@ -1159,11 +1149,6 @@
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the tiles. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
         }
       },
       "blocks": [
@@ -1222,11 +1207,6 @@
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
         }
       },
       "blocks": [
@@ -1252,11 +1232,6 @@
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
         }
       },
       "blocks": [

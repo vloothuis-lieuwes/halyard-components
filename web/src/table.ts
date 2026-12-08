@@ -7,7 +7,7 @@ import { claimedActions, sortInput } from "./claims";
 import { isQuickAdd, submitForm, applyQuery, type PageForm } from "./forms";
 import { decorClasses, decorations } from "./decor";
 import { plainClick } from "@sourcehaven/halyard/lit";
-import { defineOnce, StateElement } from "./draw";
+import { defineOnce, StateElement, splitLead } from "./draw";
 import { initialValue, ordered, startDrag, upperHalf } from "./lensparts";
 import { toolbarForms } from "./filters";
 import { tabbedBody } from "./tabs-view";
@@ -339,11 +339,12 @@ export function registerTable(r: Renderers): void {
     (it) => {
       const view = viewOf(it.host);
       const fields = (columns(view.page) ?? []).map((c) => c.field);
-      const { root, forms, head } = toolbarForms(view, it.root, isQuickAdd, ["title", ...fields]);
+      const { root: body, lead } = splitLead(view, it.root);
+      const { root, forms, head } = toolbarForms(view, body, isQuickAdd, ["title", ...fields]);
       return lensFrame(
         view,
         T.table,
-        html`${head}${tabbedBody(view, root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
+        html`${lead}${head}${tabbedBody(view, root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.table, page) },

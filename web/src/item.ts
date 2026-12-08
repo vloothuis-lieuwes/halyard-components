@@ -5,7 +5,7 @@ import { claimedActions } from "./claims";
 import { splitForms } from "./forms";
 import { decorations } from "./decor";
 import { markdown } from "./markdown";
-import { defineOnce, drawBlock, StateElement } from "./draw";
+import { defineOnce, drawBlock, StateElement, splitLead } from "./draw";
 import { segments } from "./tabs";
 import { tabBar, tabbedBody } from "./tabs-view";
 import { actionBar, decorBox, editActionOf, editCorner, fieldControls, lensFrame, linkList, markupHead, toneMark } from "./ui";
@@ -160,7 +160,8 @@ export function registerItem(r: Renderers): void {
     decodeItemV1,
     (it) => {
       const view = viewOf(it.host);
-      const { root, forms } = splitForms(view, it.root, () => false);
+      const { root: body, lead } = splitLead(view, it.root);
+      const { root, forms } = splitForms(view, body, () => false);
       const offer = navigateOf(view.page);
       const draw = (el: ItemElement) => {
         const body = tabbedBody(view, root, (node) => item(r, view, node, el));
@@ -168,7 +169,7 @@ export function registerItem(r: Renderers): void {
         el.nav.root = root;
         return el.nav.active ? navFrame(el.nav, body) : body;
       };
-      return lensFrame(view, T.item, html`${forms}<hyc-item .draw=${draw}></hyc-item>`);
+      return lensFrame(view, T.item, html`${lead}${forms}<hyc-item .draw=${draw}></hyc-item>`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.item, page) },
   );

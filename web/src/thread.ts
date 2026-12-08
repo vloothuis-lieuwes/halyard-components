@@ -12,7 +12,7 @@ import "./mdeditor";
 import type { MdControl } from "./mdeditor";
 import { actionBar, lensFrame, markupHead, SAVING_MS, toneMark } from "./ui";
 import { viewOf, type ViewContext } from "./view";
-import { CHECK_OK, checkLens, decodeMessageV1, decodeThreadV1, decorTone, T, type MessageV1 } from "./vocab";
+import { CHECK_OK, checkLens, decodeMessageV1, decodeThreadV1, decorTone, T, type MessageV1, leadOf } from "./vocab";
 import { t } from "./i18n";
 import { msg } from "@sourcehaven/halyard/lit";
 
@@ -30,10 +30,9 @@ export function registerThread(r: Renderers): void {
       const draw = (b: Block): unknown => drawBlock(viewOf(it.host), b);
       const composer = pageForms(view.resolver, it.root).find(isComposer);
       const { root, forms } = splitForms(view, it.root, (f) => f.id === composer?.id);
-      // Leading steps@1 blocks, such as the session's states, stay above the conversation (vocabulary 11.4).
-      const at = root.children.findIndex((n) => n.block?.type !== T.steps);
-      const lead = at < 0 ? root.children : root.children.slice(0, at);
-      const nodes = at < 0 ? [] : root.children.slice(at);
+      // The lead, such as the session's steps, stays above the conversation (vocabulary 15).
+      const lead = leadOf(root);
+      const nodes = root.children.slice(lead.length);
       const content = html`${repeat(
         nodes,
         (n) => n.block?.id ?? n.markup?.id ?? "",

@@ -6,11 +6,6 @@
       "default": [],
       "doc": "The columns. A table needs at least one."
     },
-    "header": {
-      "type": "string",
-      "default": "",
-      "doc": "Markdown shown above the lens. Empty: none."
-    },
     "footer": {
       "type": "string",
       "default": "",

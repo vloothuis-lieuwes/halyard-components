@@ -1097,11 +1097,6 @@ export const manifest: Manifest = {
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
         },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
-        },
         "layout": {
           "type": "enum",
           "default": "columns",
@@ -1132,11 +1127,6 @@ export const manifest: Manifest = {
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
         },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
-        },
         "view": {
           "type": "enum",
           "default": "month",
@@ -1164,11 +1154,6 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the tiles. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
         }
       },
       "blocks": [
@@ -1227,11 +1212,6 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
         }
       },
       "blocks": [
@@ -1257,11 +1237,6 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
         }
       },
       "blocks": [
@@ -2007,8 +1982,6 @@ export function encodeDownloadV1(v: DownloadV1): Record<string, unknown> {
 export interface BoardV1 {
   /** Markdown shown below the lens. Empty: none. */
   footer: string;
-  /** Markdown shown above the lens. Empty: none. */
-  header: string;
   /** columns: lanes side by side. wall: lanes wrap as a grid of panels. */
   layout: "columns" | "wall";
 }
@@ -2029,8 +2002,6 @@ export interface CalendarV1 {
   anchor: string;
   /** Markdown shown below the lens. Empty: none. */
   footer: string;
-  /** Markdown shown above the lens. Empty: none. */
-  header: string;
   /** The initial view. */
   view: "month" | "week" | "day";
 }
@@ -2051,8 +2022,6 @@ export interface DashboardV1 {
   columns: number;
   /** Markdown shown below the tiles. Empty: none. */
   footer: string;
-  /** Markdown shown above the tiles, such as the dashboard's description. Empty: none. */
-  header: string;
 }
 
 /** Decodes the props of lens dashboard@1. */
@@ -2101,8 +2070,6 @@ export interface TableV1 {
   columns: Column[];
   /** Markdown shown below the lens. Empty: none. */
   footer: string;
-  /** Markdown shown above the lens. Empty: none. */
-  header: string;
 }
 
 /** Decodes the props of lens table@1. */
@@ -2133,8 +2100,6 @@ export function encodeThreadV1(v: ThreadV1): Record<string, unknown> {
 export interface TimelineV1 {
   /** Markdown shown below the lens. Empty: none. */
   footer: string;
-  /** Markdown shown above the lens. Empty: none. */
-  header: string;
 }
 
 /** Decodes the props of lens timeline@1. */

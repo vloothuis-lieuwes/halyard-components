@@ -16,11 +16,6 @@
       "doc": "An ISO date inside the period to show first. Empty: today.",
       "default": ""
     },
-    "header": {
-      "type": "string",
-      "default": "",
-      "doc": "Markdown shown above the lens. Empty: none."
-    },
     "footer": {
       "type": "string",
       "default": "",

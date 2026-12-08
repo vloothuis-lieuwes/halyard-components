@@ -10,11 +10,6 @@
     "halyard-components.depends@1"
   ],
   "props": {
-    "header": {
-      "type": "string",
-      "default": "",
-      "doc": "Markdown shown above the lens. Empty: none."
-    },
     "footer": {
       "type": "string",
       "default": "",

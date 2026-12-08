@@ -4,7 +4,8 @@ import { html, LitElement, nothing } from "lit";
 import { decorations } from "./decor";
 import { blockCard, CARD_TYPES, decorBox, unsupportedBlock, type CardOptions } from "./ui";
 import type { Part, ViewContext } from "./view";
-import { blockProps } from "./vocab";
+import { blockProps, leadOf, withoutLead } from "./vocab";
+import type { TreeNode } from "@sourcehaven/halyard";
 import { t } from "./i18n";
 
 /**
@@ -62,4 +63,14 @@ export class StateElement extends LitElement {
       return html`<p class="hy-invalid" role="alert">${t("cannotShowPart")}</p>`;
     }
   }
+}
+
+/**
+ * Splits root into its lead (vocabulary 15), drawn above the lens body, and
+ * the rest, which the lens draws.
+ */
+export function splitLead(view: ViewContext, root: TreeNode): { root: TreeNode; lead: unknown } {
+  const lead = leadOf(root);
+  if (!lead.length) return { root, lead: nothing };
+  return { root: withoutLead(root), lead: html`<div class="hy-lens-lead">${lead.map((n) => drawBlock(view, n.block!))}</div>` };
 }

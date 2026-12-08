@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { T } from "../src/vocab";
 import { registerDashboard } from "../src/dashboard";
 import { fixturePage } from "./fixtures";
 import { mount, settle, type MountOptions } from "./harness";
@@ -66,11 +67,12 @@ describe("halyard-components.dashboard@1", () => {
     expect(app.querySelector('[data-hy-block="TKT-12"] a.hy-tile-link')!.getAttribute("href")).toContain("/s/eng/e/TKT-12");
   });
 
-  it("draws the dashboard header text", async () => {
+  it("draws a text@1 lead above the tiles", async () => {
     const page = fixturePage("dashboard.json");
-    page.props = { ...(page.props ?? {}), header: "Overview of **everything**." };
+    page.blocks.unshift({ id: "lead", type: T.text, props: { text: "Overview of everything.", markdown: "Overview of **everything**." } });
     const { app } = await mount(page, undefined, setup);
-    expect(app.querySelector(".hy-view-text--header strong")!.textContent).toBe("everything");
+    expect(app.querySelector(".hy-lens-lead strong")!.textContent).toBe("everything");
+    expect(app.querySelector(".hy-dashboard [data-hy-block=lead]")).toBeNull();
   });
 });
 

@@ -282,11 +282,13 @@ describe("halyard-components.table@1", () => {
     expect(server.submits[0]).toMatchObject({ action: "order", subject: "T-2", target: "g:ready", values: { before: "T-1" } });
   });
 
-  it("draws header and footer Markdown around the table", async () => {
+  it("draws a text@1 lead above and footer Markdown below the table", async () => {
     const page = fixturePage("table.json");
-    page.props = { ...(page.props ?? {}), header: "Sorted by **priority**.", footer: "[More](/table?all=1)" };
+    page.blocks.unshift({ id: "lead", type: T.text, props: { text: "Sorted by priority.", markdown: "Sorted by **priority**." } });
+    page.props = { ...(page.props ?? {}), footer: "[More](/table?all=1)" };
     const { app } = await show(page, new FakeServer(), "hash");
-    expect(text(app.querySelector(".hy-view-text--header strong"))).toBe("priority");
+    expect(text(app.querySelector(".hy-lens-lead strong"))).toBe("priority");
+    expect(app.querySelector("table [data-hy-block=lead]")).toBeNull();
     expect(app.querySelector(".hy-view-text--footer a")!.getAttribute("href")).toContain("/table?all=1");
   });
 });

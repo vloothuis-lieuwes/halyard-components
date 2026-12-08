@@ -8,7 +8,7 @@ import { claimedActions, isPeriodStep } from "./claims";
 import { applyQuery, formCaption, isPeriodForm, pageForms } from "./forms";
 import { toolbarForms } from "./filters";
 import { tabbedBody } from "./tabs-view";
-import { drawBlock } from "./draw";
+import { drawBlock, splitLead } from "./draw";
 import { decorations, decorClasses } from "./decor";
 import { colorClass, fieldText } from "./format";
 import { icon, lensFrame, markupHead, toneMark } from "./ui";
@@ -377,8 +377,9 @@ export function registerTimeline(r: Renderers): void {
     decodeTimelineV1,
     (it) => {
       const view = viewOf(it.host);
-      const { root, head } = toolbarForms(view, it.root, isPeriodForm);
-      return lensFrame(view, T.timeline, html`${head}${tabbedBody(view, root, (node) => html`<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
+      const { root: body, lead } = splitLead(view, it.root);
+      const { root, head } = toolbarForms(view, body, isPeriodForm);
+      return lensFrame(view, T.timeline, html`${lead}${head}${tabbedBody(view, root, (node) => html`<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.timeline, page) },
   );

@@ -249,6 +249,15 @@ describe("shape check of the rela lenses", () => {
     ["thread steps after a message", page(T.thread, [msg("a"), b("s", T.steps)]), "thread_shape"],
     ["thread steps in a group", page(T.thread, [b("s", T.steps), msg("a")], [m("d", T.group, "s", "a")]), "thread_shape"],
     ["thread row", page(T.thread, [b("a", T.record)]), "thread_shape"],
+    ["board lead", page(T.board, [b("x", T.text), b("s", T.steps), b("w", T.presence), b("a", T.record)], [m("l", T.group, "a", "a")]), "ok"],
+    ["board text after the body", page(T.board, [b("a", T.record), b("x", T.text)], [m("l", T.group, "a", "a")]), "board_shape"],
+    ["board metric in the lead", page(T.board, [metric, b("a", T.record)], [m("l", T.group, "a", "a")]), "board_shape"],
+    ["table lead", page(T.table, [b("x", T.text), b("a", T.record)], [], { columns: [{ field: "f", label: "F" }] }), "ok"],
+    ["timeline lead", page(T.timeline, [b("p", T.places), bar("a", "2026-12-01", "2026-12-02")]), "ok"],
+    ["item header after the lead", { ...page(T.item, [b("x", T.text), b("a", T.record)]), subject: "a" }, "ok"],
+    ["item text only", { ...page(T.item, [b("x", T.text)]), subject: "x" }, "item_shape"],
+    ["dashboard lead", page(T.dashboard, [b("x", T.text), metric], [m("g", T.group, "m", "m")]), "ok"],
+    ["thread text first", page(T.thread, [b("x", T.text), msg("a")]), "ok"],
     ["thread nested group", page(T.thread, [msg("a")], [m("d", T.group, "a", "a"), m("e", T.group, "a", "a", "d")]), "thread_shape"],
   ];
   it.each(cases)("%s", (_name, p, want) => {

@@ -589,21 +589,18 @@ export async function download(view: ViewContext, l: Link): Promise<void> {
   view.update();
 }
 
-/** The lenses whose page has view text (vocabulary 15). */
+/** The lenses whose page has a footer (vocabulary 15). */
 const VIEW_TEXT: readonly string[] = [T.board, T.timeline, T.calendar, T.table, T.dashboard];
 
 /**
- * The frame of a lens: the page's view text (vocabulary 15) as Markdown
- * above and below, the bulk bar, and the page's refusals and warnings.
+ * The frame of a lens: the page's refusals and warnings, the bulk bar, and
+ * the page's footer (vocabulary 15) as Markdown below.
  * Every lens draws its body inside it.
  */
 export function lensFrame(view: ViewContext, lens: string, body: TemplateResult): TemplateResult {
-  const p = (view.page.props ?? {}) as { header?: unknown; footer?: unknown };
-  const text = VIEW_TEXT.includes(lens);
-  const header = text && typeof p.header === "string" ? p.header : "";
-  const footer = text && typeof p.footer === "string" ? p.footer : "";
+  const p = (view.page.props ?? {}) as { footer?: unknown };
+  const footer = VIEW_TEXT.includes(lens) && typeof p.footer === "string" ? p.footer : "";
   return html`<div class="hy-lens hy-lens--${typeClass(lens)}">
-    ${header ? html`<div class="hy-view-text hy-view-text--header">${markdown(view, header)}</div>` : nothing}
     ${view.host.notices()}
     ${view.host.bulkBar()}
     ${body}

@@ -164,3 +164,38 @@ func TestCheckLensBoardLaneForms(t *testing.T) {
 		})
 	}
 }
+
+func TestCheckLensLead(t *testing.T) {
+	const (
+		text   = "halyard-components.text@1"
+		record = "halyard-components.record@1"
+		group  = "halyard-components.group@1"
+		board  = "halyard-components.board@1"
+	)
+	lane := []halyard.Markup{mk("l", group, "a", "a")}
+	for _, tc := range []struct {
+		name string
+		page halyard.Page
+		want string
+	}{
+		{"board lead", halyard.Page{Lens: board, Blocks: []halyard.Block{
+			blk("x", text, nil), blk("s", "halyard-components.steps@1", nil),
+			blk("w", "halyard-components.presence@1", nil), blk("p", "halyard-components.places@1", nil),
+			blk("a", record, nil)}, Markup: lane}, vocab.CheckOK},
+		{"board text after the body", halyard.Page{Lens: board, Blocks: []halyard.Block{
+			blk("a", record, nil), blk("x", text, nil)}, Markup: lane}, vocab.BoardShape},
+		{"board metric in the lead", halyard.Page{Lens: board, Blocks: []halyard.Block{
+			blk("m", "halyard-components.metric@1", nil), blk("a", record, nil)}, Markup: lane}, vocab.BoardShape},
+		{"item header after the lead", halyard.Page{Lens: "halyard-components.item@1", Subject: "a",
+			Blocks: []halyard.Block{blk("x", text, nil), blk("a", record, nil)}}, vocab.CheckOK},
+		{"item text only", halyard.Page{Lens: "halyard-components.item@1", Subject: "x",
+			Blocks: []halyard.Block{blk("x", text, nil)}}, vocab.ItemShape},
+		{"thread text first", halyard.Page{Lens: "halyard-components.thread@1",
+			Blocks: []halyard.Block{blk("x", text, nil), blk("a", "halyard-components.message@1", nil)}}, vocab.CheckOK},
+	} {
+		tc.page.Halyard, tc.page.Path, tc.page.Title, tc.page.Position = "2.0", "/x", "x", "p1"
+		if _, got := vocab.CheckLens(&tc.page); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}

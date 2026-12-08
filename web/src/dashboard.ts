@@ -5,7 +5,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import { claimedActions } from "./claims";
 import { splitForms } from "./forms";
 import { decorations } from "./decor";
-import { drawBlock } from "./draw";
+import { drawBlock, splitLead } from "./draw";
 import { actionBar, decorBox, fieldControls, fieldOpenLink, fieldValue, icon, lensFrame, toneMark } from "./ui";
 import { scaleStyle } from "./palette";
 import { firstNavigation, isNavigation, PageIndex, viewOf, type ViewContext } from "./view";
@@ -180,13 +180,14 @@ function tile(view: ViewContext, t: Tile): TemplateResult {
  */
 function dashboard(host: Host, all: TreeNode): TemplateResult {
   const view = viewOf(host);
-  const { root, forms } = splitForms(view, all, () => false);
+  const { root: body, lead } = splitLead(view, all);
+  const { root, forms } = splitForms(view, body, () => false);
   const cols = Math.min(4, Math.max(1, decodeDashboardV1(view.page.props ?? {}).value.columns || 3));
   const loose = root.children.filter((n) => n.block);
   return lensFrame(
     view,
     T.dashboard,
-    html`${forms}<div class="hy-dashboard" style=${styleMap({ "--hy-dash-cols": String(cols) })}>
+    html`${lead}${forms}<div class="hy-dashboard" style=${styleMap({ "--hy-dash-cols": String(cols) })}>
       ${layoutTiles(root, cols).map((t) => tile(view, t))}
       ${loose.length ? html`<div class="hy-tile-loose">${loose.map((n) => drawBlock(view, n.block!))}</div>` : nothing}
     </div>`,

@@ -26,6 +26,14 @@ func CheckLens(p *halyard.Page) (ok bool, code string) {
 			return false, halyard.CodeInvalid
 		}
 	}
+	if n := len(Lead(root)); n > 0 {
+		sub := *p
+		sub.Blocks, sub.Markup = halyard.Flatten(&halyard.Node{Children: root.Children[n:]})
+		p = &sub
+		if root, err = halyard.Tree(p); err != nil {
+			return false, halyard.CodeInvalid
+		}
+	}
 	if tabs := rootTabs(root); tabs != nil && isLens(p.Lens) {
 		return checkTabs(p, tabs)
 	}
@@ -48,6 +56,27 @@ func withoutPageForms(p *halyard.Page, root *halyard.Node) (*halyard.Page, bool)
 	sub := *p
 	sub.Blocks, sub.Markup = halyard.Flatten(&halyard.Node{Children: kept})
 	return &sub, true
+}
+
+// LeadTypes are the block types a page may lead with: at the root, before
+// the body, in every lens (vocabulary 15). The lead is not part of the lens
+// shape.
+var LeadTypes = []string{TypeTextV1, TypeStepsV1, TypePresenceV1, TypePlacesV1}
+
+// Lead returns the lead of root: its first children that are blocks of a
+// lead type, skipping page forms.
+func Lead(root *halyard.Node) []*halyard.Node {
+	var out []*halyard.Node
+	for _, c := range root.Children {
+		if IsPageForm(c) {
+			continue
+		}
+		if !isBlock(c, LeadTypes...) {
+			break
+		}
+		out = append(out, c)
+	}
+	return out
 }
 
 // IsPageForm reports whether root child n is a page form (section 1).
@@ -263,19 +292,8 @@ const MaxNavDepth = 3
 // checkNav: places@1 and presence@1 blocks may come first; then every root
 // child is a group@1 or section@1 holding entries (navEntries).
 func checkNav(root *halyard.Node) string {
-	sections := false
 	for _, c := range root.Children {
-		switch {
-		case isBlock(c, TypePlacesV1, TypePresenceV1):
-			if sections {
-				return NavShape
-			}
-		case isKind(c, TypeGroupV1) || isKind(c, TypeSection):
-			sections = true
-			if !navEntries(c, 0) {
-				return NavShape
-			}
-		default:
+		if !(isKind(c, TypeGroupV1) || isKind(c, TypeSection)) || !navEntries(c, 0) {
 			return NavShape
 		}
 	}
@@ -321,16 +339,8 @@ func checkDashboard(root *halyard.Node) string {
 }
 
 func checkThread(root *halyard.Node) string {
-	lead := true
 	for _, c := range root.Children {
-		if !isBlock(c, TypeStepsV1) {
-			lead = false
-		}
 		switch {
-		case isBlock(c, TypeStepsV1):
-			if !lead {
-				return ThreadShape
-			}
 		case isBlock(c, TypeMessageV1, TypeEntry):
 		case isKind(c, TypeGroupV1) || isKind(c, TypeSection):
 			if !holds(c, TypeMessageV1, TypeEntry) {

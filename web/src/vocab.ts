@@ -645,20 +645,10 @@ function navEntries(n: TreeNode, depth: number): boolean {
   return n.children.every((c) => isBlock(c, T.record, T.entry) || (isKind(c, T.group) && depth < MAX_NAV_DEPTH && navEntries(c, depth + 1)));
 }
 
-/** switch@1 and avatars@1 blocks may come first; then every root child is a group@1 or section@1 holding entries. */
+/** Every root child after the lead is a group@1 or section@1 holding entries. */
 function checkNav(root: TreeNode): ShapeCode | null {
-  let sections = false;
-  for (const c of root.children) {
-    if (isBlock(c, T.places, T.presence)) {
-      if (sections) return "nav_shape";
-    } else if (isKind(c, T.group) || isKind(c, T.section)) {
-      sections = true;
-      if (!navEntries(c, 0)) return "nav_shape";
-    } else {
-      return "nav_shape";
-    }
-  }
-  return null;
+  const ok = root.children.every((c) => (isKind(c, T.group) || isKind(c, T.section)) && navEntries(c, 0));
+  return ok ? null : "nav_shape";
 }
 
 function checkCalendar(page: Page): ShapeCode | null {
@@ -674,13 +664,34 @@ function checkDashboard(root: TreeNode): ShapeCode | null {
 }
 
 function checkThread(root: TreeNode): ShapeCode | null {
-  // steps@1 blocks may come first, at the root, before the first message or group.
-  const lead = root.children.findIndex((c) => !isBlock(c, T.steps));
-  const rest = lead < 0 ? [] : root.children.slice(lead);
-  const ok = rest.every(
+  const ok = root.children.every(
     (c) => isBlock(c, T.message, T.entry) || ((isKind(c, T.group) || isKind(c, T.section)) && holds(c, T.message, T.entry)),
   );
   return ok ? null : "thread_shape";
+}
+
+/** The block types a page may lead with, at the root before the body, in every lens (vocabulary 15). */
+export const LEAD_TYPES: readonly string[] = [T.text, T.steps, T.presence, T.places];
+
+/**
+ * The lead of root: its first children that are blocks of a lead type,
+ * skipping page forms. They come before the body in every lens and are not
+ * part of its shape.
+ */
+export function leadOf(root: TreeNode): TreeNode[] {
+  const out: TreeNode[] = [];
+  for (const c of root.children) {
+    if (isPageForm(c)) continue;
+    if (!c.block || !LEAD_TYPES.includes(c.block.type)) break;
+    out.push(c);
+  }
+  return out;
+}
+
+/** root without its lead. */
+export function withoutLead(root: TreeNode): TreeNode {
+  const lead = new Set(leadOf(root));
+  return lead.size ? { ...root, children: root.children.filter((c) => !lead.has(c)) } : root;
 }
 
 /**
@@ -731,6 +742,12 @@ export function checkLens(page: Page): string {
   // Page forms are not part of the lens shape (section 1).
   if (root.children.some(isPageForm)) {
     page = { ...page, ...flatten({ children: root.children.filter((c) => !isPageForm(c)) }) };
+    root = tree(page);
+  }
+  // Lead blocks are not part of the lens shape either (vocabulary 15).
+  const lead = leadOf(root).length;
+  if (lead > 0) {
+    page = { ...page, ...flatten({ children: root.children.slice(lead) }) };
     root = tree(page);
   }
   const lens = page.lens ?? "";

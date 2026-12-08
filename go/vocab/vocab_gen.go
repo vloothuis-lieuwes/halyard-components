@@ -1102,11 +1102,6 @@ const manifestJSON = `{
 					"default": "",
 					"doc": "Markdown shown below the lens. Empty: none."
 				},
-				"header": {
-					"type": "string",
-					"default": "",
-					"doc": "Markdown shown above the lens. Empty: none."
-				},
 				"layout": {
 					"type": "enum",
 					"default": "columns",
@@ -1137,11 +1132,6 @@ const manifestJSON = `{
 					"default": "",
 					"doc": "Markdown shown below the lens. Empty: none."
 				},
-				"header": {
-					"type": "string",
-					"default": "",
-					"doc": "Markdown shown above the lens. Empty: none."
-				},
 				"view": {
 					"type": "enum",
 					"default": "month",
@@ -1169,11 +1159,6 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "Markdown shown below the tiles. Empty: none."
-				},
-				"header": {
-					"type": "string",
-					"default": "",
-					"doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
 				}
 			},
 			"blocks": [
@@ -1232,11 +1217,6 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "Markdown shown below the lens. Empty: none."
-				},
-				"header": {
-					"type": "string",
-					"default": "",
-					"doc": "Markdown shown above the lens. Empty: none."
 				}
 			},
 			"blocks": [
@@ -1262,11 +1242,6 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "Markdown shown below the lens. Empty: none."
-				},
-				"header": {
-					"type": "string",
-					"default": "",
-					"doc": "Markdown shown above the lens. Empty: none."
 				}
 			},
 			"blocks": [
@@ -2881,8 +2856,6 @@ func (v DownloadV1) Encode() map[string]any {
 type BoardV1 struct {
 	// Markdown shown below the lens. Empty: none.
 	Footer string `json:"footer"`
-	// Markdown shown above the lens. Empty: none.
-	Header string `json:"header"`
 	// columns: lanes side by side. wall: lanes wrap as a grid of panels.
 	Layout string `json:"layout"`
 }
@@ -2904,7 +2877,6 @@ func boardV1FromValue(v any) BoardV1 {
 	m := manifest.Object(v)
 	return BoardV1{
 		Footer: manifest.String(m["footer"]),
-		Header: manifest.String(m["header"]),
 		Layout: manifest.String(m["layout"]),
 	}
 }
@@ -2913,7 +2885,6 @@ func boardV1FromValue(v any) BoardV1 {
 func (v BoardV1) Encode() map[string]any {
 	m := map[string]any{
 		"footer": v.Footer,
-		"header": v.Header,
 		"layout": manifest.EnumOr(v.Layout, "columns"),
 	}
 	return m
@@ -2925,8 +2896,6 @@ type CalendarV1 struct {
 	Anchor string `json:"anchor"`
 	// Markdown shown below the lens. Empty: none.
 	Footer string `json:"footer"`
-	// Markdown shown above the lens. Empty: none.
-	Header string `json:"header"`
 	// The initial view.
 	View string `json:"view"`
 }
@@ -2950,7 +2919,6 @@ func calendarV1FromValue(v any) CalendarV1 {
 	return CalendarV1{
 		Anchor: manifest.String(m["anchor"]),
 		Footer: manifest.String(m["footer"]),
-		Header: manifest.String(m["header"]),
 		View:   manifest.String(m["view"]),
 	}
 }
@@ -2960,7 +2928,6 @@ func (v CalendarV1) Encode() map[string]any {
 	m := map[string]any{
 		"anchor": v.Anchor,
 		"footer": v.Footer,
-		"header": v.Header,
 		"view":   manifest.EnumOr(v.View, "month"),
 	}
 	return m
@@ -2972,8 +2939,6 @@ type DashboardV1 struct {
 	Columns int64 `json:"columns"`
 	// Markdown shown below the tiles. Empty: none.
 	Footer string `json:"footer"`
-	// Markdown shown above the tiles, such as the dashboard's description. Empty: none.
-	Header string `json:"header"`
 }
 
 // DecodeDashboardV1 decodes the props of lens dashboard@1. ok is false when a
@@ -2988,7 +2953,6 @@ func dashboardV1FromValue(v any) DashboardV1 {
 	return DashboardV1{
 		Columns: manifest.Int(m["columns"]),
 		Footer:  manifest.String(m["footer"]),
-		Header:  manifest.String(m["header"]),
 	}
 }
 
@@ -2997,7 +2961,6 @@ func (v DashboardV1) Encode() map[string]any {
 	m := map[string]any{
 		"columns": v.Columns,
 		"footer":  v.Footer,
-		"header":  v.Header,
 	}
 	return m
 }
@@ -3057,8 +3020,6 @@ type TableV1 struct {
 	Columns []Column `json:"columns"`
 	// Markdown shown below the lens. Empty: none.
 	Footer string `json:"footer"`
-	// Markdown shown above the lens. Empty: none.
-	Header string `json:"header"`
 }
 
 // DecodeTableV1 decodes the props of lens table@1. ok is false when a
@@ -3073,7 +3034,6 @@ func tableV1FromValue(v any) TableV1 {
 	return TableV1{
 		Columns: manifest.List(m["columns"], ColumnFromValue),
 		Footer:  manifest.String(m["footer"]),
-		Header:  manifest.String(m["header"]),
 	}
 }
 
@@ -3082,7 +3042,6 @@ func (v TableV1) Encode() map[string]any {
 	m := map[string]any{
 		"columns": manifest.ListValue(v.Columns, Column.Encode),
 		"footer":  v.Footer,
-		"header":  v.Header,
 	}
 	return m
 }
@@ -3112,8 +3071,6 @@ func (v ThreadV1) Encode() map[string]any {
 type TimelineV1 struct {
 	// Markdown shown below the lens. Empty: none.
 	Footer string `json:"footer"`
-	// Markdown shown above the lens. Empty: none.
-	Header string `json:"header"`
 }
 
 // DecodeTimelineV1 decodes the props of lens timeline@1. ok is false when a
@@ -3127,7 +3084,6 @@ func timelineV1FromValue(v any) TimelineV1 {
 	m := manifest.Object(v)
 	return TimelineV1{
 		Footer: manifest.String(m["footer"]),
-		Header: manifest.String(m["header"]),
 	}
 }
 
@@ -3135,7 +3091,6 @@ func timelineV1FromValue(v any) TimelineV1 {
 func (v TimelineV1) Encode() map[string]any {
 	m := map[string]any{
 		"footer": v.Footer,
-		"header": v.Header,
 	}
 	return m
 }

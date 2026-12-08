@@ -1,4 +1,5 @@
 import { nameOf, type Action, type Block } from "@sourcehaven/halyard";
+import { splitLead } from "./draw";
 import { plainClick, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
@@ -379,8 +380,9 @@ export function registerCalendar(r: Renderers): void {
     decodeCalendarV1,
     (it) => {
       const view = viewOf(it.host);
+      const { lead } = splitLead(view, it.root);
       const { forms } = splitForms(view, it.root, (f) => isPeriodForm(f) || isSourceForm(f));
-      return lensFrame(view, T.calendar, html`${forms}<hyc-calendar .view=${view}></hyc-calendar>`);
+      return lensFrame(view, T.calendar, html`${lead}${forms}<hyc-calendar .view=${view}></hyc-calendar>`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.calendar, page) },
   );

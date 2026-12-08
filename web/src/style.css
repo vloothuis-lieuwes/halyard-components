@@ -933,3 +933,6 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
 @container (min-width: 1744px) { .hy-placed.hc-grid > .hy-cell { --fit: 10; } }
 @container (min-width: 1920px) { .hy-placed.hc-grid > .hy-cell { --fit: 11; } }
 @container (min-width: 2096px) { .hy-placed.hc-grid > .hy-cell { --fit: 12; } }
+.hy-lens-lead { display: flex; flex-direction: column; gap: var(--rl-space-2); margin: 0 0 var(--rl-space-4); max-width: 860px; }
+/* In the lead a text@1 is view text: its label stays the accessible name only (vocabulary 15). */
+.hy-lens-lead .hy-block--text > .hy-block-head { display: none; }

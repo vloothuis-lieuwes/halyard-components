@@ -4,7 +4,7 @@ import { html, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
 import { decorations } from "./decor";
-import { defineOnce, drawBlock, StateElement } from "./draw";
+import { defineOnce, drawBlock, StateElement, splitLead } from "./draw";
 import { ordered, startCardDrag, upperHalf } from "./lensparts";
 import { toolbarForms } from "./filters";
 import { isLaneForm, laneForms, pageForms, type LaneForms } from "./forms";
@@ -268,11 +268,12 @@ export function registerBoard(r: Renderers): void {
       const view = viewOf(it.host);
       const lanes = new Set(laneMarkup(view.page).map((m) => m.id));
       const lf = laneForms(pageForms(view.resolver, it.root), lanes);
-      const { root, head } = toolbarForms(view, it.root, (f) => isLaneForm(lf, f));
+      const { root: body, lead } = splitLead(view, it.root);
+      const { root, head } = toolbarForms(view, body, (f) => isLaneForm(lf, f));
       return lensFrame(
         view,
         T.board,
-        html`${head}${tabbedBody(view, root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el, lf)}></hyc-board>`)}`,
+        html`${lead}${head}${tabbedBody(view, root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el, lf)}></hyc-board>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.board, page) },

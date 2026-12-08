@@ -16,11 +16,6 @@
       ],
       "default": "columns"
     },
-    "header": {
-      "type": "string",
-      "default": "",
-      "doc": "Markdown shown above the lens. Empty: none."
-    },
     "footer": {
       "type": "string",
       "default": "",
