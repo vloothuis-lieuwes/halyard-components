@@ -6,11 +6,6 @@
       "default": "",
       "doc": "A short identifier shown next to the label."
     },
-    "badges": {
-      "type": "list<string>",
-      "default": [],
-      "doc": "Short facts shown beside the label, such as a type or a claim."
-    },
     "fields": {
       "type": "list<halyard.field>",
       "default": [],

@@ -845,11 +845,6 @@ const manifestJSON = `{
 		"record@1": {
 			"doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
 			"props": {
-				"badges": {
-					"type": "list<string>",
-					"default": [],
-					"doc": "Short facts shown beside the label, such as a type or a claim."
-				},
 				"fieldLinks": {
 					"type": "list<fieldlink>",
 					"default": [],
@@ -2537,8 +2532,6 @@ func (v PresenceV1) Encode() map[string]any {
 
 // RecordV1 holds the props of block record@1. An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1.
 type RecordV1 struct {
-	// Short facts shown beside the label, such as a type or a claim.
-	Badges []string `json:"badges"`
 	// Addresses of field values, such as a website. At most one per field. The value is still in fields.
 	FieldLinks []Fieldlink `json:"fieldLinks"`
 	// Several values of one field, each drawn as a tag in place of the value text, in order. The value still holds the labels.
@@ -2569,7 +2562,6 @@ func DecodeRecordV1(props map[string]any) (v RecordV1, problems []manifest.Probl
 func recordV1FromValue(v any) RecordV1 {
 	m := manifest.Object(v)
 	return RecordV1{
-		Badges:     manifest.List(m["badges"], manifest.String),
 		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
 		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
 		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
@@ -2585,7 +2577,6 @@ func recordV1FromValue(v any) RecordV1 {
 // Encode returns the props of v, writing every member.
 func (v RecordV1) Encode() map[string]any {
 	m := map[string]any{
-		"badges":     manifest.ListValue(v.Badges, manifest.Self[string]),
 		"fieldLinks": manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
 		"fieldTags":  manifest.ListValue(v.FieldTags, Fieldtag.Encode),
 		"fields":     manifest.ListValue(v.Fields, baseline.Field.Encode),

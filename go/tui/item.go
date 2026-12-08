@@ -34,9 +34,6 @@ func (m *Model) viewItem() ([]string, int) {
 func (m *Model) headerLines(b *halyard.Block) []string {
 	sel := b.ID == m.focus
 	t := toneDot(props(b).Tone) + " " + stBold.Render(strings.TrimSpace(props(b).Key+"  "+blockLabel(b)))
-	if bs := props(b).Badges; len(bs) > 0 {
-		t += stDim.Render("  [" + strings.Join(bs, "] [") + "]")
-	}
 	if m.isPending(b.ID) {
 		t += stPending.Render("  ⋯ sending")
 	}

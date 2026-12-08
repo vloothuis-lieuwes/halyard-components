@@ -11,7 +11,7 @@ import (
 )
 
 // menuLens draws nav@1, the sidebar (vocabulary 11.1): the space switch,
-// people present, then sections of entries with icons and badges. The
+// people present, then sections of entries with icons and their field values as badges. The
 // entry for the current screen is marked.
 type menuLens struct {
 	listLens

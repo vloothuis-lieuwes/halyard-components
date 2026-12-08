@@ -91,7 +91,7 @@ struct RecordView: View {
     }
 }
 
-/// A board card: thumbnail, key, label, text, fields as `label: value` and badges.
+/// A board card: thumbnail, key, label, text, and fields as `label: value`.
 struct RecordCard: View {
     let item: BlockItem<Components.RecordV1>
     let decor: RecordDecor
@@ -111,7 +111,6 @@ struct RecordCard: View {
                 Text(verbatim: p.text).font(.caption).foregroundStyle(.secondary).lineLimit(3)
             }
             FieldLines(item: item, fields: p.fields, looks: decor.looks, links: p.fieldLinks, tags: p.fieldTags)
-            Badges(badges: p.badges)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -154,11 +153,10 @@ struct RecordRow: View {
         ForEach(Array(p.fields.prefix(4).enumerated()), id: \.offset) { _, f in
             FieldValue(item: item, field: f, look: fieldLook(looks: decor.looks, links: p.fieldLinks, tags: p.fieldTags, field: f.field))
         }
-        Badges(badges: p.badges)
     }
 }
 
-/// The head of an item page: key, title, badges and fields with inline edits.
+/// The head of an item page: key, title and fields with inline edits.
 struct RecordHeader: View {
     let item: BlockItem<Components.RecordV1>
     let decor: RecordDecor
@@ -169,7 +167,6 @@ struct RecordHeader: View {
             HStack(spacing: 8) {
                 ToneDot(tone: decor.tone)
                 KeyText(key: p.key)
-                Badges(badges: p.badges)
             }
             HStack(alignment: .top, spacing: 8) {
                 Thumb(path: decor.thumb)

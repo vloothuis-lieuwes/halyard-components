@@ -33,7 +33,7 @@ describe("halyard-components.board@1", () => {
     const t1 = app.querySelector('[data-hy-block="T-1"]')!;
     expect(t1.querySelector('[data-field="priority"] [data-action="priority"]')).not.toBeNull();
     expect(app.querySelector('[data-hy-block="T-3"] [data-field="priority"] [data-action="priority"]')).toBeNull();
-    expect([...t1.querySelectorAll(".hy-badge")].map((b) => b.textContent?.trim())).toEqual(["bug", "m"]);
+    expect([...t1.querySelectorAll(".hy-field dd")].map((b) => b.textContent?.trim()).slice(0, 2)).toEqual(["bug", "m"]);
   });
 
   it("draws a page form the toolbar cannot draw above the lanes as a form and keeps the board (vocabulary 1)", async () => {

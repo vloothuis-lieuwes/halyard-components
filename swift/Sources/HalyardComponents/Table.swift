@@ -84,7 +84,6 @@ struct WideTable: View {
                     KeyText(key: row.props?.key ?? "")
                     Thumb(path: row.decor.thumb)
                     Text(verbatim: row.block.name).lineLimit(1)
-                    Badges(badges: row.props?.badges ?? [])
                 }
                 .reviewTarget(row.id)
             }

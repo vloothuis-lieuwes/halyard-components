@@ -34,9 +34,9 @@ describe("halyard-components.dashboard@1", () => {
     const { app, server } = await mount(fixturePage("dashboard.json"), undefined, setup);
     const rows = [...app.querySelectorAll('[data-hy-markup="t:overdue"] .hy-tile-table tbody tr')];
     expect(rows).toHaveLength(2);
-    expect([...app.querySelectorAll('[data-hy-markup="t:overdue"] .hy-tile-table thead th')].map((t) => t.textContent)).toEqual(["Title", "Due"]);
+    expect([...app.querySelectorAll('[data-hy-markup="t:overdue"] .hy-tile-table thead th')].map((t) => t.textContent)).toEqual(["Title", "Kind", "Due"]);
     expect(rows[0]!.querySelector(".hy-tile-link")!.textContent).toBe("Fix login");
-    expect(rows[0]!.querySelector("td .hy-field-value")!.textContent).toBe("2026-11-28");
+    expect([...rows[0]!.querySelectorAll("td .hy-field-value")].map((v) => v.textContent)).toEqual(["bug", "2026-11-28"]);
     expect(app.querySelector('[data-hy-markup="t:status"] [data-hy-block="c:status"]')).not.toBeNull();
     // Memory routing has no URLs, so the arrow is a button; with routing it is a link (see below).
     const arrow = app.querySelector('[data-hy-markup="t:bugs"] .hy-tile-open') as HTMLElement;

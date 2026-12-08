@@ -2,7 +2,7 @@
   "name": "Board card",
   "group": "board",
   "status": "covered",
-  "covers": "Components: record@1 as a card (key, badges, fields, looks@1, tone@1); shade@1 for note tint.",
+  "covers": "Components: record@1 as a card (key, fields, looks@1, tone@1); shade@1 for note tint.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Ready\n  - ! halyard-components.record@1: Fix login after session expiry\n  - ! halyard-components.record@1: Remember the release freeze\n",
   "page": {
@@ -12,7 +12,7 @@
     "position": "p1",
     "lens": "halyard-components.board@1",
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["bug", "Claimed by Bas Kok"], "fields": [{"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}, {"field": "priority", "label": "Priority", "value": "High"}]}, "class": "auto", "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "priority", "color": {"slot": 8, "of": 8}}]}}]},
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "claim", "label": "Claim", "value": "Claimed by Bas Kok"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}, {"field": "priority", "label": "Priority", "value": "High"}]}, "class": "auto", "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "priority", "color": {"slot": 8, "of": 8}}]}}]},
       {"id": "N-1", "type": "halyard-components.record@1", "label": "Remember the release freeze", "props": {"text": "From Dec 18 to Jan 4."}, "decor": [{"name": "halyard-components.shade@1", "props": {"tone": "waiting"}}], "class": "auto"}
     ],
     "markup": [

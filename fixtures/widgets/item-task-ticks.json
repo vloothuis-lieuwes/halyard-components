@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["In progress"]}},
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "status", "label": "Status", "value": "In progress"}]}},
       {"id": "body", "type": "halyard-components.text@1", "label": "Description", "class": "body", "props": {"text": "Users are logged out when the access token expires. Done: Reproduce on staging; Store it in the keychain. To do: Keep the refresh token; Refresh before expiry; Add a test for an expired session.", "markdown": "Users are logged out when the access token expires.\n\n- [x] Reproduce on staging\n- [ ] Keep the refresh token\n  - [x] Store it in the keychain\n  - [ ] Refresh before expiry\n- [ ] Add a test for an expired session"}},
       {"id": "criteria", "type": "halyard-components.text@1", "label": "Acceptance criteria", "props": {"text": "Done: A session survives a token refresh. To do: An expired refresh token opens the login page.", "markdown": "- [x] A session survives a token refresh\n- [ ] An expired refresh token opens the login page"}}
     ],

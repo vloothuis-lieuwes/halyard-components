@@ -44,20 +44,13 @@ func icon(name string) string {
 	return " "
 }
 
-// headLine is "● KEY label  badges" for card-like blocks.
-func headLine(label, key, tone string, badges []string) string {
+// headLine is "● KEY label" for card-like blocks.
+func headLine(label, key, tone string) string {
 	s := toneDot(tone) + " "
 	if key != "" {
 		s += stKey.Render(one(key)) + " "
 	}
-	s += stBold.Render(label)
-	for i, b := range badges {
-		if i == 8 {
-			break
-		}
-		s += " " + stDim.Render("["+one(b)+"]")
-	}
-	return s
+	return s + stBold.Render(label)
 }
 
 // look holds the presentation props of field values: looks, links and
@@ -197,8 +190,8 @@ func fieldParts(fs []baseline.Field, labels bool, lk look) []string {
 	return parts
 }
 
-func cardLike(label, key, tone string, badges []string, fs []baseline.Field, text string, width int, lk look) string {
-	lines := []string{headLine(label, key, tone, badges)}
+func cardLike(label, key, tone string, fs []baseline.Field, text string, width int, lk look) string {
+	lines := []string{headLine(label, key, tone)}
 	lines = append(lines, fieldLines(fs, true, lk, width, "  ")...)
 	if text != "" {
 		lines = append(lines, "  "+stDim.Render(one(text)))
@@ -207,11 +200,11 @@ func cardLike(label, key, tone string, badges []string, fs []baseline.Field, tex
 }
 
 // viewRecord draws record@1 outside a lens that places it: a card with
-// its key, tone, badges, fields and text, and its dates when it has a
+// its key, tone, fields and text, and its dates when it has a
 // span.
 func viewRecord(it tui.Item[vocab.RecordV1]) string {
 	p := it.Props
-	s := cardLike(it.Block.Name(), p.Key, vocab.DecorTone(it.Block.Decor), p.Badges, p.Fields, p.Text, it.Width, recordLook(it.Block, p))
+	s := cardLike(it.Block.Name(), p.Key, vocab.DecorTone(it.Block.Decor), p.Fields, p.Text, it.Width, recordLook(it.Block, p))
 	if p.Span != nil {
 		s += "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
 	}

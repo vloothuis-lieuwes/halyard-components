@@ -111,7 +111,6 @@ export interface BlockProps {
   known: boolean;
   key: string;
   tone: Tone;
-  badges: string[];
   fields: Field[];
   text: string;
   markdown: string;
@@ -337,7 +336,6 @@ export function blockProps(b: Block): BlockProps {
     known: false,
     key: "",
     tone: "neutral",
-    badges: [],
     fields: [],
     text: "",
     markdown: "",
@@ -363,7 +361,6 @@ export function blockProps(b: Block): BlockProps {
         known: r.ok,
         key: v.key,
         tone: decorTone(b.decor),
-        badges: v.badges,
         fields: v.fields,
         text: v.text,
         span: v.span ?? null,

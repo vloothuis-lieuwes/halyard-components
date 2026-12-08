@@ -842,11 +842,6 @@ public enum Components: Vocabulary {
             "record@1": {
               "doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
               "props": {
-                "badges": {
-                  "type": "list<string>",
-                  "default": [],
-                  "doc": "Short facts shown beside the label, such as a type or a claim."
-                },
                 "fieldLinks": {
                   "type": "list<fieldlink>",
                   "default": [],
@@ -2057,8 +2052,6 @@ public enum Components: Vocabulary {
     public struct RecordV1: BlockProps, Equatable {
         public static let typeName = "halyard-components.record@1"
         public static var vocabulary: Manifest { Components.manifest }
-        /// Short facts shown beside the label, such as a type or a claim.
-        public var badges: [String]
         /// Addresses of field values, such as a website. At most one per field. The value is still in fields.
         public var fieldLinks: [Components.Fieldlink]
         /// Several values of one field, each drawn as a tag in place of the value text, in order. The value still holds the labels.
@@ -2080,7 +2073,6 @@ public enum Components: Vocabulary {
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
-            self.badges = values["badges"].list.map { Optional($0).string }
             self.fieldLinks = values["fieldLinks"].list.map { Components.Fieldlink(Optional($0).object) }
             self.fieldTags = values["fieldTags"].list.map { Components.Fieldtag(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }

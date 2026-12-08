@@ -128,7 +128,6 @@ function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement):
           <span class="hy-tone-dot" aria-hidden="true"></span>
           ${toneMark(hp.tone)}
           ${hp.key ? html`<span class="hy-key">${hp.key}</span>` : nothing}
-          ${hp.badges.map((b) => html`<span class="hy-badge">${b}</span>`)}
         </div>
         <h2 class="hy-item-title">${nameOf(header)}</h2>
         ${hp.fields.length

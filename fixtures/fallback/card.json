@@ -1,14 +1,14 @@
 {
   "name": "card",
-  "outline": "- Fix login\n  Key: T-1\n  Priority: high\n  > Login fails on Safari.\n",
-  "declared": "- Fix login\n  Priority: high\n  > Login fails on Safari.\n",
+  "outline": "- Fix login\n  Key: T-1\n  Kind: bug\n  Priority: high\n  > Login fails on Safari.\n",
+  "declared": "- Fix login\n  Kind: bug\n  Priority: high\n  > Login fails on Safari.\n",
   "page": {
     "halyard": "2.0",
     "path": "/card",
     "title": "card",
     "position": "p1",
     "blocks": [
-      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login", "props": {"badges": ["bug"], "fields": [{"field": "priority", "label": "Priority", "value": "high"}], "key": "T-1", "text": "Login fails on Safari."}, "class": "open", "v": {"status": "s1"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}, {"name": "halyard-components.thumb@1", "props": {"path": "/files/T-1/screenshot.png"}}]}
+      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login", "props": {"fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "priority", "label": "Priority", "value": "high"}], "key": "T-1", "text": "Login fails on Safari."}, "class": "open", "v": {"status": "s1"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}, {"name": "halyard-components.thumb@1", "props": {"path": "/files/T-1/screenshot.png"}}]}
     ]
   }
 }

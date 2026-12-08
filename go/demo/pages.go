@@ -311,8 +311,8 @@ func (s *store) card(t *Ticket, group string, cl classes) halyard.Block {
 		c.Edit = []string{"priority"}
 	}
 	return halyard.Block{ID: t.ID, Type: vocab.TypeRecordV1, Label: t.Title, Class: cl.id(c), V: t.versions(), Decor: toneDecor(t),
-		Props: vocab.RecordV1{Key: t.ID, Badges: []string{t.Kind, t.Effort},
-			Fields: []baseline.Field{field("priority", "Priority", t.Priority), field("", "Effort", t.Effort)}}.Encode()}
+		Props: vocab.RecordV1{Key: t.ID,
+			Fields: []baseline.Field{field("kind", "Kind", t.Kind), field("priority", "Priority", t.Priority), field("", "Effort", t.Effort)}}.Encode()}
 }
 
 func (s *store) timeline(path string) *halyard.Page {
@@ -405,7 +405,7 @@ func (s *store) table(path string) *halyard.Page {
 			}
 			g.Children = append(g.Children, blockNode(halyard.Block{ID: t.ID, Type: vocab.TypeRecordV1, Label: t.Title,
 				Class: cl.id(c), V: t.versions(), Decor: toneDecor(t),
-				Props: vocab.RecordV1{Key: t.ID, Badges: []string{}, Fields: []baseline.Field{
+				Props: vocab.RecordV1{Key: t.ID, Fields: []baseline.Field{
 					field("status", "Status", t.Status), field("priority", "Priority", t.Priority),
 					field("effort", "Effort", t.Effort), field("kind", "Kind", t.Kind)}}.Encode()}))
 		}
@@ -436,7 +436,7 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 	root := &halyard.Node{}
 	root.Children = append(root.Children, blockNode(halyard.Block{ID: "header", Type: vocab.TypeRecordV1, Label: t.Title,
 		Class: "header", V: t.versions(), Decor: append(surface(vocab.SurfaceV1VariantCard, vocab.SurfaceV1ToneNeutral), toneDecor(t)...),
-		Props: vocab.RecordV1{Key: t.ID, Badges: []string{t.Kind},
+		Props: vocab.RecordV1{Key: t.ID,
 			Fields: []baseline.Field{field("status", "Status", statusName[t.Status]), field("priority", "Priority", t.Priority),
 				field("effort", "Effort", t.Effort), field("kind", "Kind", t.Kind), field("", "Planned", dates(t))}}.Encode()}))
 	about := markupNode(halyard.Markup{ID: "sec:about", Kind: vocab.TypeSection, Label: "About"})
@@ -500,7 +500,7 @@ func forward(t *Ticket) string {
 // ticket id: a ticket is never both a dependency and a dependant.
 func relatedRow(o *Ticket) halyard.Block {
 	return halyard.Block{ID: o.ID, Type: vocab.TypeRecordV1, Label: o.Title, Class: "related", Decor: toneDecor(o),
-		Props: vocab.RecordV1{Key: o.ID, Badges: []string{},
+		Props: vocab.RecordV1{Key: o.ID,
 			Fields: []baseline.Field{field("", "Status", statusName[o.Status]), field("", "Planned", dates(o))}}.Encode()}
 }
 

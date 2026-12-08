@@ -344,7 +344,7 @@ export interface CardOptions {
 
 /**
  * Draws one block of the card family (entry, record, text)
- * with its tone, badges, fields, text and actions. The first navigation
+ * with its tone, fields, text and actions. The first navigation
  * action is the title link, so cmd-click opens a new tab.
  */
 export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {}): TemplateResult {
@@ -395,7 +395,6 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
       ${thumbnail(view, p.thumb)}
       ${toneMark(p.tone)}
       ${url ? html`<a class="hy-title hy-title-link" href=${url} @click=${follow}>${label}</a>` : html`<span class="hy-title">${label}</span>`}
-      ${p.badges.map((b) => html`<span class="hy-badge">${b}</span>`)}
       ${opts.menu && actions.length
         ? html`<details class="hy-menu">
             <summary class="hy-menu-button" aria-haspopup="true" aria-label=${t("actionsFor", label)} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>

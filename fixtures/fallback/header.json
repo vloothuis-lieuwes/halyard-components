@@ -1,14 +1,14 @@
 {
   "name": "header",
-  "outline": "- Ticket T-4\n  Key: T-4\n  Owner: Ann\n  > The head.\n",
-  "declared": "- Ticket T-4\n  Owner: Ann\n  > The head.\n",
+  "outline": "- Ticket T-4\n  Key: T-4\n  Kind: epic\n  Owner: Ann\n  > The head.\n",
+  "declared": "- Ticket T-4\n  Kind: epic\n  Owner: Ann\n  > The head.\n",
   "page": {
     "halyard": "2.0",
     "path": "/header",
     "title": "header",
     "position": "p1",
     "blocks": [
-      {"id": "T-4", "type": "halyard-components.record@1", "label": "Ticket T-4", "props": {"badges": ["epic"], "fields": [{"field": "", "label": "Owner", "value": "Ann"}], "key": "T-4", "text": "The head."}}
+      {"id": "T-4", "type": "halyard-components.record@1", "label": "Ticket T-4", "props": {"fields": [{"field": "kind", "label": "Kind", "value": "epic"}, {"field": "", "label": "Owner", "value": "Ann"}], "key": "T-4", "text": "The head."}}
     ]
   }
 }

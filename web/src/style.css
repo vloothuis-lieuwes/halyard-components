@@ -190,6 +190,7 @@
 .hy-thumb[hidden] { display: none; }
 .hy-row th[scope="row"] .hy-thumb { margin-right: 8px; }
 .hy-key { font: 10px var(--hy-mono); color: var(--rl-color-text-muted); letter-spacing: .02em; }
+/* The shell's connection badge (shell.css). */
 .hy-badge { display: inline-flex; align-items: center; padding: 1px var(--rl-space-2); border-radius: var(--rl-radius-sm); font-size: var(--rl-font-size-xs); font-weight: var(--rl-font-weight-medium); line-height: 18px; background: var(--rl-tag-grey-bg); color: var(--rl-tag-grey-fg); }
 .hy-tone-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--hy-tone, var(--hyc-t-neutral-strong)); }
 .hy-block .hy-tone-dot, .hy-row .hy-tone-dot { display: none; }
@@ -383,7 +384,6 @@ tr.hy-row.hy-chosen, tr.hy-row.hy-selected { background: var(--rl-color-bg-selec
 tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -2px; }
 .hy-row th[scope="row"] { font-weight: var(--rl-font-weight-normal); color: var(--rl-color-text); white-space: nowrap; max-width: 640px; overflow: hidden; text-overflow: ellipsis; }
 .hy-row th[scope="row"] .hy-key { margin-right: 8px; }
-.hy-row th[scope="row"] .hy-badge { margin-left: 6px; }
 .hy-row-actions { text-align: right; white-space: nowrap; padding-right: var(--hy-gutter) !important; }
 .hy-row .hy-row-actions .hy-actions { visibility: hidden; }
 .hy-row:hover .hy-row-actions .hy-actions, .hy-row:focus-within .hy-row-actions .hy-actions, .hy-row.hy-selected .hy-row-actions .hy-actions { visibility: visible; }

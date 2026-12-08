@@ -253,9 +253,6 @@ func (m *Model) cardLines(id string, w int) []string {
 		key = id
 	}
 	l1 := toneDot(bp.Tone) + " " + key
-	if bs := bp.Badges; len(bs) > 0 {
-		l1 += stDim.Render(" " + strings.Join(bs, " "))
-	}
 	var fields []string
 	for _, f := range bp.Fields {
 		if f.Value != "" {

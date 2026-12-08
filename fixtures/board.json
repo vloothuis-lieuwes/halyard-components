@@ -9,7 +9,7 @@
     "position": "p7",
     "lens": "halyard-components.board@1",
     "blocks": [
-      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "T-1", "badges": ["bug", "m"], "fields": [{"field": "priority", "label": "Priority", "value": "high"}]}, "class": "open", "v": {"status": "s1", "priority": "p1"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
+      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "T-1", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "effort", "label": "Effort", "value": "m"}, {"field": "priority", "label": "Priority", "value": "high"}]}, "class": "open", "v": {"status": "s1", "priority": "p1"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
       {"id": "T-2", "type": "halyard-components.record@1", "label": "Write docs", "props": {"key": "T-2", "fields": [{"field": "priority", "label": "Priority", "value": "low"}]}, "class": "open", "v": {"status": "s2", "priority": "p2"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
       {"id": "T-3", "type": "halyard-components.record@1", "label": "Ship v1", "props": {"key": "T-3", "fields": [{"field": "priority", "label": "Priority", "value": "high"}]}, "class": "closed", "v": {"status": "s3", "priority": "p3"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]}
     ],

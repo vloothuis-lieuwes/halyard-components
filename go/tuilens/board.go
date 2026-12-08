@@ -436,18 +436,17 @@ func (b *board) laneLines(ln blane, w, h int, st tui.LensState) []string {
 	return out
 }
 
-// card draws a card in three lines: key and badges, label, fields.
+// card draws a card in three lines: key, label, fields.
 func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	k := cardKey{c.ID, w, c.ID == b.focus, st.Marked[c.ID]}
 	if out, ok := b.cards[k]; ok {
 		return out
 	}
 	var key, tone, text string
-	var badges []string
 	var fields string
 	if c.Type == vocab.TypeRecordV1 {
 		p, _, _ := vocab.DecodeRecordV1(c.Props)
-		key, tone, badges, text = p.Key, vocab.DecorTone(c.Decor), p.Badges, p.Text
+		key, tone, text = p.Key, vocab.DecorTone(c.Decor), p.Text
 		fields = fieldsLine(p.Fields, false, recordLook(c, p))
 	} else {
 		fields = fieldsLine(rowFields(c), false, look{})
@@ -461,12 +460,6 @@ func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	}
 	if key != "" {
 		l1 += " " + stKey.Render(one(key))
-	}
-	for i, bd := range badges {
-		if i == 4 {
-			break
-		}
-		l1 += " " + stDim.Render(one(bd))
 	}
 	l2 := " " + c.Name()
 	l3 := " " + fields

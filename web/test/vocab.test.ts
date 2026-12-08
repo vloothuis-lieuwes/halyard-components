@@ -51,14 +51,14 @@ describe("props", () => {
       id: "c",
       type: "halyard-components.record@1",
       label: "C",
-      props: encodeRecordV1({ key: "T-1", badges: ["a"], fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldLinks: [], fieldTags: [], markers: [], href: "" }),
+      props: encodeRecordV1({ key: "T-1", fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldLinks: [], fieldTags: [], markers: [], href: "" }),
       decor: [
         { name: T.tone, props: { tone: "success" } },
         { name: T.looks, props: { looks: [{ key: "f", color: { slot: 4, of: 6 }, tone: "neutral" }] } },
       ],
     };
     const p = blockProps(card);
-    expect(p).toMatchObject({ type: T.record, known: true, key: "T-1", tone: "success", badges: ["a"] });
+    expect(p).toMatchObject({ type: T.record, known: true, key: "T-1", tone: "success" });
     expect(p.fields).toMatchObject([{ label: "L", value: "v" }]);
     expect(p.looks).toEqual({ f: { slot: 4 } });
     // The first entry for a key counts, even when its swatch is out of range (slot 0).

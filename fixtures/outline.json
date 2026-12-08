@@ -9,7 +9,7 @@
     "position": "p1",
     "blocks": [
       {"id": "n1", "type": "halyard.entry@1", "label": "Welcome", "props": {"text": "Start here."}},
-      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login", "props": {"badges": ["bug"], "fields": [{"field": "priority", "label": "Priority", "value": "high"}, {"label": "Owner", "value": ""}]}, "class": "c1", "v": {"priority": "a1"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]},
+      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login", "props": {"fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "priority", "label": "Priority", "value": "high"}, {"label": "Owner", "value": ""}]}, "class": "c1", "v": {"priority": "a1"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]},
       {"id": "T-2", "type": "halyard.entry@1", "label": "Write docs", "props": {"text": "Guide for new users", "fields": [{"label": "Status", "value": "ready"}]}}
     ],
     "markup": [

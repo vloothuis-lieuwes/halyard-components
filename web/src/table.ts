@@ -286,7 +286,6 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
         ${toneMark(p.tone)}
         ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
         ${url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${nameOf(b)}</a>` : html`<span>${nameOf(b)}</span>`}
-        ${p.badges.map((x) => html`<span class="hy-badge">${x}</span>`)}
         ${problemsAbout(view.problems, b.id).filter((x) => !(x.path === "/values/value" && editable(b))).map((x) => html`<span class="hy-block-problem" role="alert">${x.detail || x.code}</span>`)}
       </th>
       ${cols.map((c, i) => html`<td class="hy-align--${c.align}" data-field=${c.field}>${cell(b, p, c, row, i)}</td>`)}

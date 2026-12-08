@@ -278,19 +278,6 @@ struct FieldLines<P>: View {
     }
 }
 
-/// Badges as chips.
-struct Badges: View {
-    let badges: [String]
-
-    var body: some View {
-        if !badges.isEmpty {
-            HStack(spacing: 4) {
-                ForEach(Array(badges.prefix(8).enumerated()), id: \.offset) { _, b in Chip(text: b) }
-            }
-        }
-    }
-}
-
 /// The context menu entries for a block's actions; actions that share
 /// `props.menu` form one submenu (section 15).
 struct ActionItems: View {

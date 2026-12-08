@@ -20,7 +20,6 @@ type BlockProps struct {
 	Known    bool
 	Key      string
 	Tone     string
-	Badges   []string
 	Fields   []baseline.Field
 	Text     string
 	Markdown string
@@ -41,7 +40,7 @@ func DecodeBlock(b *halyard.Block) BlockProps {
 		out.Fields, out.Text, out.Problems, out.Known = v.Fields, v.Text, ps, ok
 	case TypeRecordV1:
 		v, ps, ok := DecodeRecordV1(props)
-		out.Key, out.Badges, out.Fields, out.Text, out.Span = v.Key, v.Badges, v.Fields, v.Text, v.Span
+		out.Key, out.Fields, out.Text, out.Span = v.Key, v.Fields, v.Text, v.Span
 		out.Problems, out.Known = ps, ok
 	case TypeTextV1:
 		v, ps, ok := DecodeTextV1(props)
