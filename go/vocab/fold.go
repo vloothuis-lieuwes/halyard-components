@@ -14,7 +14,7 @@ type Fold struct {
 }
 
 // PartFolds returns the fold of each of nodes, the children of one node. A
-// labelled part@1 whose subtree holds no input block can fold. It has a
+// labelled group@1 whose subtree holds no input block can fold. It has a
 // twisty when it, or another part among nodes that can fold, has
 // `collapsed` set. A part that holds an input never folds and its
 // `collapsed` is ignored, because core 6.5 lets no prop hide an input whose
@@ -24,10 +24,10 @@ func PartFolds(nodes []*halyard.Node) []Fold {
 	can := make([]bool, len(nodes))
 	someClosed := false
 	for i, n := range nodes {
-		if n == nil || n.Markup == nil || n.Markup.Kind != TypePartV1 || n.Markup.Label == "" || holdsInput(n) {
+		if n == nil || n.Markup == nil || n.Markup.Kind != TypeGroupV1 || n.Markup.Label == "" || holdsInput(n) {
 			continue
 		}
-		p, _, _ := DecodePartV1(map[string]any(n.Markup.Props))
+		p, _, _ := DecodeGroupV1(map[string]any(n.Markup.Props))
 		can[i], out[i].Collapsed = true, p.Collapsed
 		someClosed = someClosed || p.Collapsed
 	}

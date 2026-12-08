@@ -47,9 +47,6 @@ func (m *Model) blockTitleLine(b *halyard.Block) string {
 		line += stDim.Render(k) + " "
 	}
 	line += blockLabel(b)
-	if bs := props(b).Badges; len(bs) > 0 {
-		line += stDim.Render("  [" + strings.Join(bs, "] [") + "]")
-	}
 	if m.isPending(b.ID) {
 		line += stPending.Render("  ⋯ sending")
 	}

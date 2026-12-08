@@ -26,6 +26,14 @@ func CheckLens(p *halyard.Page) (ok bool, code string) {
 			return false, halyard.CodeInvalid
 		}
 	}
+	if n := len(Lead(root)); n > 0 {
+		sub := *p
+		sub.Blocks, sub.Markup = halyard.Flatten(&halyard.Node{Children: root.Children[n:]})
+		p = &sub
+		if root, err = halyard.Tree(p); err != nil {
+			return false, halyard.CodeInvalid
+		}
+	}
 	if tabs := rootTabs(root); tabs != nil && isLens(p.Lens) {
 		return checkTabs(p, tabs)
 	}
@@ -50,6 +58,27 @@ func withoutPageForms(p *halyard.Page, root *halyard.Node) (*halyard.Page, bool)
 	return &sub, true
 }
 
+// LeadTypes are the block types a page may lead with: at the root, before
+// the body, in every lens (vocabulary 15). The lead is not part of the lens
+// shape.
+var LeadTypes = []string{TypeTextV1, TypeStepsV1, TypePresenceV1, TypePlacesV1}
+
+// Lead returns the lead of root: its first children that are blocks of a
+// lead type, skipping page forms.
+func Lead(root *halyard.Node) []*halyard.Node {
+	var out []*halyard.Node
+	for _, c := range root.Children {
+		if IsPageForm(c) {
+			continue
+		}
+		if !isBlock(c, LeadTypes...) {
+			break
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
 // IsPageForm reports whether root child n is a page form (section 1).
 func IsPageForm(n *halyard.Node) bool { return n.Markup != nil && halyard.IsForm(n.Markup) }
 
@@ -70,7 +99,7 @@ func rootTabs(root *halyard.Node) []*halyard.Node {
 // isLens reports whether name is a lens this vocabulary defines.
 func isLens(name string) bool {
 	switch name {
-	case TypeBoardV1, TypeTimelineV1, TypeItemV1, TypeTableV1, TypeMenuV1, TypeCalendarV1, TypeDashboardV1, TypeThreadV1:
+	case TypeBoardV1, TypeTimelineV1, TypeItemV1, TypeTableV1, TypeNavV1, TypeCalendarV1, TypeDashboardV1, TypeThreadV1:
 		return true
 	}
 	return false
@@ -105,8 +134,8 @@ func checkShape(p *halyard.Page, root *halyard.Node) (bool, string) {
 		problem = checkItem(p)
 	case TypeTableV1:
 		problem = checkTable(p)
-	case TypeMenuV1:
-		problem = checkMenu(root)
+	case TypeNavV1:
+		problem = checkNav(root)
 	case TypeCalendarV1:
 		problem = checkCalendar(p)
 	case TypeDashboardV1:
@@ -120,24 +149,66 @@ func checkShape(p *halyard.Page, root *halyard.Node) (bool, string) {
 	return true, CheckOK
 }
 
+// checkBoard: every root child is a group@1. When one holds a group the
+// board has swimlanes, and then every root group holds only groups that
+// hold blocks only. Otherwise every root group holds blocks only.
 func checkBoard(root *halyard.Node) string {
+	swim := Swimlanes(root)
 	for _, c := range root.Children {
-		switch {
-		case isKind(c, TypeLaneV1):
+		if !isKind(c, TypeGroupV1) {
+			return BoardShape
+		}
+		if !swim {
 			if !laneOK(c) {
 				return BoardShape
 			}
-		case isKind(c, TypeGroupV1):
-			for _, l := range c.Children {
-				if !isKind(l, TypeLaneV1) || !laneOK(l) {
-					return BoardShape
-				}
+			continue
+		}
+		for _, l := range c.Children {
+			if !isKind(l, TypeGroupV1) || !laneOK(l) {
+				return BoardShape
 			}
-		default:
-			return BoardShape
 		}
 	}
 	return ""
+}
+
+// Swimlanes reports whether a board's root groups are swimlanes: some root
+// group@1 holds a group@1.
+func Swimlanes(root *halyard.Node) bool {
+	for _, c := range root.Children {
+		if !isKind(c, TypeGroupV1) {
+			continue
+		}
+		for _, l := range c.Children {
+			if isKind(l, TypeGroupV1) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// BoardLanes returns the lanes of a board in order: the root groups, or on
+// a board with swimlanes the groups inside them.
+func BoardLanes(root *halyard.Node) []*halyard.Node {
+	var out []*halyard.Node
+	swim := Swimlanes(root)
+	for _, c := range root.Children {
+		if !isKind(c, TypeGroupV1) {
+			continue
+		}
+		if !swim {
+			out = append(out, c)
+			continue
+		}
+		for _, l := range c.Children {
+			if isKind(l, TypeGroupV1) {
+				out = append(out, l)
+			}
+		}
+	}
+	return out
 }
 
 func isKind(n *halyard.Node, kind string) bool {
@@ -159,7 +230,7 @@ func checkTimeline(p *halyard.Page) string {
 		if b.Type == TypeEntry {
 			continue
 		}
-		if !(b.Type == TypeBarV1) {
+		if !(b.Type == TypeRecordV1) {
 			return TimelineShape
 		}
 		if _, ok := BlockPeriod(b); !ok {
@@ -173,7 +244,7 @@ func checkItem(p *halyard.Page) string {
 	if p.Subject == "" || len(p.Blocks) == 0 {
 		return ItemShape
 	}
-	if t := p.Blocks[0].Type; !(t == TypeHeaderV1) && !(t == TypeEntry) {
+	if t := p.Blocks[0].Type; !(t == TypeRecordV1) && !(t == TypeEntry) {
 		return ItemShape
 	}
 	return ""
@@ -184,7 +255,7 @@ func checkTable(p *halyard.Page) string {
 		return TableShape
 	}
 	for _, b := range p.Blocks {
-		if !(b.Type == TypeRowV1) && !(b.Type == TypeEntry) {
+		if !(b.Type == TypeRecordV1) && !(b.Type == TypeEntry) {
 			return TableShape
 		}
 	}
@@ -214,24 +285,33 @@ func holds(n *halyard.Node, types ...string) bool {
 	return true
 }
 
-func checkMenu(root *halyard.Node) string {
-	sections := false
+// MaxNavDepth is how deep group@1 markup may nest inside a section of a
+// nav@1 page: entries indent at most this many levels.
+const MaxNavDepth = 3
+
+// checkNav: places@1 and presence@1 blocks may come first; then every root
+// child is a group@1 or section@1 holding entries (navEntries).
+func checkNav(root *halyard.Node) string {
 	for _, c := range root.Children {
-		switch {
-		case isBlock(c, TypeSwitchV1, TypeAvatarsV1):
-			if sections {
-				return MenuShape
-			}
-		case isKind(c, TypePartV1) || isKind(c, TypeSection):
-			sections = true
-			if !holds(c, TypeMenuitemV1, TypeEntry) {
-				return MenuShape
-			}
-		default:
-			return MenuShape
+		if !(isKind(c, TypeGroupV1) || isKind(c, TypeSection)) || !navEntries(c, 0) {
+			return NavShape
 		}
 	}
 	return ""
+}
+
+// navEntries reports whether every child of n is a record@1 or entry@1
+// block, or a group@1 at most MaxNavDepth deep that holds entries.
+func navEntries(n *halyard.Node, depth int) bool {
+	for _, c := range n.Children {
+		if isBlock(c, TypeRecordV1, TypeEntry) {
+			continue
+		}
+		if !isKind(c, TypeGroupV1) || depth >= MaxNavDepth || !navEntries(c, depth+1) {
+			return false
+		}
+	}
+	return true
 }
 
 func checkCalendar(p *halyard.Page) string {
@@ -251,7 +331,7 @@ func checkCalendar(p *halyard.Page) string {
 
 func checkDashboard(root *halyard.Node) string {
 	for _, c := range root.Children {
-		if !isKind(c, TypeTileV1) || !holds(c, TypeMetricV1, TypeChartV1, TypeRowV1, TypeEntry) {
+		if !isKind(c, TypeGroupV1) || !holds(c, TypeMetricV1, TypeChartV1, TypeRecordV1, TypeEntry) {
 			return DashboardShape
 		}
 	}
@@ -259,16 +339,8 @@ func checkDashboard(root *halyard.Node) string {
 }
 
 func checkThread(root *halyard.Node) string {
-	lead := true
 	for _, c := range root.Children {
-		if !isBlock(c, TypeStepsV1) {
-			lead = false
-		}
 		switch {
-		case isBlock(c, TypeStepsV1):
-			if !lead {
-				return ThreadShape
-			}
 		case isBlock(c, TypeMessageV1, TypeEntry):
 		case isKind(c, TypeGroupV1) || isKind(c, TypeSection):
 			if !holds(c, TypeMessageV1, TypeEntry) {

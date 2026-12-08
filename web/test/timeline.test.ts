@@ -36,8 +36,8 @@ describe("halyard-components.timeline@1", () => {
 
   it("paints a bar with its palette colour", async () => {
     const page = fixturePage("timeline.json");
-    const bar = page.blocks.find((b) => b.type === "halyard-components.bar@1")!;
-    bar.props = { ...(bar.props as object), color: { slot: 3, of: 4 } };
+    const bar = page.blocks.find((b) => b.type === "halyard-components.record@1")!;
+    bar.decor = [{ name: "halyard-components.color@1", props: { color: { slot: 3, of: 4 } } }];
     const { app } = await mount(page, undefined, setup);
     expect([...app.querySelector(`.hy-tl-bar[data-hy-bar="${bar.id}"]`)!.classList]).toEqual(expect.arrayContaining(["hy-slotted", "hyc-s3"]));
   });
@@ -88,7 +88,7 @@ describe("halyard-components.timeline@1", () => {
     page.actions!.push({
       id: "resize",
       label: "Resize",
-      scope: { level: "gesture", gesture: "drag", target: { type: "halyard-components.bar@1" } },
+      scope: { level: "gesture", gesture: "drag", target: { type: "halyard-components.record@1" } },
       touches: ["end"],
       kind: "submit",
       props: { drag: { axis: "time", mode: "end" } },

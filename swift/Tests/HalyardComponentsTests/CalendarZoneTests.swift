@@ -19,7 +19,7 @@ private func span(_ start: String, _ end: String, _ cal: Calendar) -> SpanRange 
 
 private func event(_ id: ID, _ r: SpanRange) -> CalendarEvent {
     CalendarEvent(block: try! decodeJSON(Block.self, from: Data(#"{"id":"\#(id.string)","type":"x"}"#.utf8)),
-        props: Components.BarV1.decode(["span": .object(["start": .string("2026-01-01"), "end": .string("2026-01-01")])])!, range: r)
+        props: Components.RecordV1.decode(["span": .object(["start": .string("2026-01-01"), "end": .string("2026-01-01")])])!, range: r)
 }
 
 private let ams = zone("Europe/Amsterdam")

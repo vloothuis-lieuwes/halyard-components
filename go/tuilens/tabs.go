@@ -16,8 +16,9 @@ import (
 // children only. < and > switch tabs. Other pages pass through.
 type tabbed struct {
 	env    tui.LensEnv
-	text   bool // draws the page's header and footer Markdown
+	text   bool // draws the page's lead and footer (vocabulary 15)
 	inner  tui.LensView
+	lead   []*halyard.Block
 	tabs   []*halyard.Markup
 	open   string // the user's choice
 	active string
@@ -30,8 +31,9 @@ func withTabs(open func(tui.LensEnv) tui.LensView) func(tui.LensEnv) tui.LensVie
 	return func(env tui.LensEnv) tui.LensView { return &tabbed{env: env, inner: open(env)} }
 }
 
-// withText is withTabs that also draws the page props header and footer,
-// Markdown above and below the lens (vocabulary 15).
+// withText is withTabs that also draws the page's lead blocks above the
+// lens and its footer Markdown below (vocabulary 15). The inner lens gets
+// the page without the lead.
 func withText(open func(tui.LensEnv) tui.LensView) func(tui.LensEnv) tui.LensView {
 	return func(env tui.LensEnv) tui.LensView { return &tabbed{env: env, text: true, inner: open(env)} }
 }
@@ -75,6 +77,21 @@ func tabsOf(p *halyard.Page) ([]*halyard.Node, *halyard.Node) {
 
 func (t *tabbed) SetPage(p *tui.LensPage) {
 	t.full = p
+	t.lead = nil
+	if t.text {
+		if root, err := halyard.Tree(p.Page); err == nil {
+			if lead := vocab.Lead(root); len(lead) > 0 {
+				ids := map[string]bool{}
+				for _, n := range lead {
+					t.lead = append(t.lead, n.Block)
+					ids[n.Block.ID] = true
+				}
+				if rest, err := withoutBlocks(p, ids); err == nil {
+					p = rest
+				}
+			}
+		}
+	}
 	nodes, _ := tabsOf(p.Page)
 	if nodes == nil {
 		t.tabs, t.active = nil, ""
@@ -160,7 +177,7 @@ func (t *tabbed) View(width, height int, st tui.LensState) string {
 	if !t.text || t.full == nil {
 		return t.tabView(width, height, st)
 	}
-	head := pageText(t.full.Page, "header", width, height/4)
+	head := t.leadLines(width, height/4)
 	t.above = len(head)
 	foot := pageText(t.full.Page, "footer", width, height/6)
 	inner := max(3, height-len(head)-len(foot))
@@ -235,4 +252,36 @@ func (t *tabbed) Activate() (bool, tea.Cmd) {
 		return a.Activate()
 	}
 	return false, nil
+}
+
+// leadLines draws the lead blocks in at most most lines.
+func (t *tabbed) leadLines(width, most int) []string {
+	var out []string
+	for _, b := range t.lead {
+		out = append(out, wrapHanging(tui.Clip(t.env.Renderers.DrawBlock(b, width, false), 64<<10), width)...)
+	}
+	if most > 0 && len(out) > most {
+		out = append(out[:most-1], stDim.Render("…"))
+	}
+	return out
+}
+
+// withoutBlocks is p without the blocks in ids.
+func withoutBlocks(p *tui.LensPage, ids map[string]bool) (*tui.LensPage, error) {
+	cut := func(pg *halyard.Page) *halyard.Page {
+		out := halyard.Clone(pg)
+		out.Blocks = out.Blocks[:0]
+		for _, b := range pg.Blocks {
+			if !ids[b.ID] {
+				out.Blocks = append(out.Blocks, b)
+			}
+		}
+		return out
+	}
+	page, raw := cut(p.Page), cut(p.Raw)
+	res, err := halyard.NewResolver(page)
+	if err != nil {
+		return nil, err
+	}
+	return &tui.LensPage{Page: page, Res: res, Raw: raw, Problems: p.Problems}, nil
 }

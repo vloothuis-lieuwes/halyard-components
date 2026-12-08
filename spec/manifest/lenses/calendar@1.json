@@ -1,5 +1,5 @@
 {
-  "doc": "A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
+  "doc": "A calendar of record@1 blocks with a span. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
   "props": {
     "view": {
       "type": "enum",
@@ -16,11 +16,6 @@
       "doc": "An ISO date inside the period to show first. Empty: today.",
       "default": ""
     },
-    "header": {
-      "type": "string",
-      "default": "",
-      "doc": "Markdown shown above the lens. Empty: none."
-    },
     "footer": {
       "type": "string",
       "default": "",
@@ -28,6 +23,6 @@
     }
   },
   "blocks": [
-    "halyard-components.bar@1"
+    "halyard-components.record@1"
   ]
 }

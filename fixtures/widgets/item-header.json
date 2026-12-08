@@ -2,9 +2,9 @@
   "name": "Detail header",
   "group": "item",
   "status": "covered",
-  "covers": "Components: item@1 with header@1, avatars@1; page and block actions with keys.",
+  "covers": "Components: item@1 with a header record@1, presence@1; page and block actions with keys.",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Viewing\n  - ! halyard-components.avatars@1: Viewing now\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Viewing\n  - ! halyard-components.presence@1: Viewing now\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-header",
@@ -13,8 +13,8 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["bug"], "fieldLooks": [{"field": "status", "color": {"slot": 1, "of": 8}}], "fields": [{"field": "owner", "label": "Owner", "value": "Platform team"}, {"field": "status", "label": "Status", "value": "In progress"}]}, "class": "h", "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card"}}]},
-      {"id": "online", "type": "halyard-components.avatars@1", "label": "Viewing now", "props": {"people": [{"name": "Ann de Vries"}, {"name": "Bas Kok"}]}, "class": "auto"}
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "owner", "label": "Owner", "value": "Platform team"}, {"field": "status", "label": "Status", "value": "In progress"}]}, "class": "h", "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card"}}, {"name": "halyard-components.looks@1", "props": {"looks": [{"key": "status", "color": {"slot": 1, "of": 8}}]}}]},
+      {"id": "online", "type": "halyard-components.presence@1", "label": "Viewing now", "props": {"people": [{"name": "Ann de Vries"}, {"name": "Bas Kok"}]}, "class": "auto"}
     ],
     "markup": [
       {"id": "s:who", "kind": "halyard.section@1", "label": "Viewing", "start": "online", "end": "online"}
@@ -27,6 +27,9 @@
       {"id": "next", "kind": "open", "label": "Next", "scope": {"level": "page"}, "to": "/w/item-body", "key": "n"},
       {"id": "face", "kind": "open", "label": "Plan view", "scope": {"level": "page"}, "to": "/w/item-fields"}
     ],
-    "classes": {"auto": {"actions": ["title", "fav"]}, "h": {"actions": ["title", "fav"]}}
+    "classes": {
+      "auto": {"actions": ["title", "fav"]},
+      "h": {"actions": ["title", "fav"]}
+    }
   }
 }

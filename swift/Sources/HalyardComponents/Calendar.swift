@@ -2,12 +2,14 @@ import Halyard
 import HalyardUI
 import SwiftUI
 
-/// One calendar event: a bar with a valid span.
+/// One calendar event: a record@1 with a valid span.
 struct CalendarEvent: Identifiable {
     let block: Block
-    let props: Components.BarV1
+    let props: Components.RecordV1
     let range: SpanRange
     var id: ID { block.id }
+    /// The record's decorations read in place (vocabulary 8).
+    var decor: RecordDecor { RecordDecor(block) }
 }
 
 /// The user's calendar in the app's time zone: the shell's `timeZone`, or
@@ -30,7 +32,8 @@ func inZone(_ f: Date.FormatStyle, _ cal: Calendar) -> Date.FormatStyle {
 /// The events of a calendar page. Blocks without a valid span are left out.
 func calendarEvents(_ root: TreeNode, calendar cal: Calendar = .current) -> [CalendarEvent] {
     allBlocks(root).compactMap { b in
-        guard let p = Components.BarV1.decode(b.props), let r = SpanRange(p.span, calendar: cal) else { return nil }
+        guard b.type == recordType, let p = Components.RecordV1.decode(b.props), let s = p.span, let r = SpanRange(s, calendar: cal)
+        else { return nil }
         return CalendarEvent(block: b, props: p, range: r)
     }
 }
@@ -212,7 +215,7 @@ struct EventChip<P>: View {
                 Text(event.range.start, format: inZone(.dateTime.hour().minute(), zoneCalendar(timeZone)))
                     .font(.caption2).foregroundStyle(.secondary)
             }
-            ToneIcon(tone: event.props.tone.rawValue).font(.caption2)
+            ToneIcon(tone: event.decor.tone).font(.caption2)
             Text(verbatim: event.block.name).font(.caption2).lineLimit(1)
         }
         .padding(.horizontal, 4)
@@ -227,7 +230,7 @@ struct EventChip<P>: View {
         .modifier(DraggableIf(on: item.dragAction(event.id) != nil, id: event.id.string))
     }
 
-    private var color: Color { barColor(tone: event.props.tone.rawValue, color: event.props.color, palette) }
+    private var color: Color { barColor(tone: event.decor.tone, color: event.decor.color, palette) }
 }
 
 struct DraggableIf: ViewModifier {

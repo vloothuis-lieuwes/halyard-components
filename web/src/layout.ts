@@ -59,12 +59,6 @@ export function gridColumns(raw: unknown, width: number, unit: "px" | "columns" 
   return Math.max(1, Math.min(want, Math.floor(width / MIN_CELL[unit])));
 }
 
-/** Whether a split of this width draws its parts side by side. */
-export function splitSideBySide(width: number, unit: "px" | "columns" = "px"): boolean {
-  const c = classOf(width, unit);
-  return c === "expanded" || c === "wide";
-}
-
 /**
  * Slot widths along a row: width shared by the weights. Uses only the
  * parent's width and the weights, never the children's content.
@@ -85,8 +79,8 @@ export interface LayoutDecor {
   readonly props?: unknown;
 }
 
-const WEIGHT = "halyard-components.weight@1";
-const SPAN = "halyard-components.span@1";
+const WEIGHT = "halyard-components.grow@1";
+const SPAN = "halyard-components.colspan@1";
 
 function decorProp(decor: readonly LayoutDecor[] | undefined, name: string, prop: string): unknown {
   const p = decor?.find((x) => x.name === name)?.props;
@@ -94,13 +88,13 @@ function decorProp(decor: readonly LayoutDecor[] | undefined, name: string, prop
   return (p as Record<string, unknown>)[prop];
 }
 
-/** The weight@1 share of a child: 1 to 12, else 1. */
+/** The grow@1 share of a child: 1 to 12, else 1. */
 export function weightOf(decor: readonly LayoutDecor[] | undefined): number {
   const g = decorProp(decor, WEIGHT, "grow");
   return isCount(g) ? g : 1;
 }
 
-/** The span@1 columns of a grid child for class cls, before clamping to the grid. */
+/** The colspan@1 columns of a grid child for class cls, before clamping to the grid. */
 export function spanOf(decor: readonly LayoutDecor[] | undefined, cls: SizeClass): number {
   return countFor(decorProp(decor, SPAN, "cols"), cls);
 }

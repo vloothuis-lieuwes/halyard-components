@@ -22,7 +22,7 @@ export const MAX_SLOTS = 12;
 /** The most steps on a scale (vocabulary 2.2). */
 export const MAX_STEPS = 9;
 /** The fieldLooks entries a client reads per block (vocabulary 13). */
-export const MAX_FIELD_LOOKS = 50;
+export const MAX_LOOKS = 200;
 
 /** The tones (vocabulary 2.2), one list for every tone prop. */
 export const TONES = ["neutral", "info", "active", "waiting", "success", "warning", "danger"] as const;

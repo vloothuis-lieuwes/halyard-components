@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: text@1 markdown; the block's edit action (props.icon edit, vocabulary 5.4) is a pen in the block's top-right corner and opens the editor form as a task; other block actions stay buttons under the text.",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Description\n  - ! halyard-components.text@1: Description\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Description\n  - ! halyard-components.text@1: Description\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-body",
@@ -13,13 +13,15 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
       {"id": "body", "type": "halyard-components.text@1", "label": "Description", "class": "body", "props": {"text": "1 of 2 done. Keep the refresh token. Reproduce.", "markdown": "**1 of 2 done**\n\n- [ ] Keep the refresh token\n- [x] Reproduce"}}
     ],
     "markup": [
       {"id": "s:b", "kind": "halyard.section@1", "label": "Description", "start": "body", "end": "body"}
     ],
-    "classes": {"body": {"actions": ["edit", "comment"]}},
+    "classes": {
+      "body": {"actions": ["edit", "comment"]}
+    },
     "actions": [
       {"id": "edit", "kind": "open", "label": "Edit description", "scope": {"level": "block", "target": "body"}, "to": "/w/input-markdown", "intent": "task", "key": "b", "props": {"icon": "edit"}},
       {"id": "comment", "kind": "submit", "label": "Comment", "scope": {"level": "block", "target": "body"}}

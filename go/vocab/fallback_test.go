@@ -203,24 +203,6 @@ func TestFallbackKeepsFixtureTrees(t *testing.T) {
 	}
 }
 
-// TestFallbackPrefersRow checks the intermediate step: a client that draws
-// row@1 but not card@1 gets a row with the same key, fields and text.
-func TestFallbackPrefersRow(t *testing.T) {
-	caps, _ := manifest.NewCaps(vocab.TypeRowV1)
-	p := &halyard.Page{Halyard: halyard.Version, Path: "/b", Position: "p", Blocks: []halyard.Block{{
-		ID: "T-1", Type: vocab.TypeCardV1, Label: "Fix",
-		Props: vocab.CardV1{Key: "T-1", Text: "x", Thumb: "/files/T-1/a.png", Category: &vocab.Category{Axis: "status", Value: "ready"}}.Encode(),
-	}}}
-	out := fallBack(t, strict(vocab.Fallbacks), caps, p)
-	r := vocab.DecodeBlock(&out.Blocks[0])
-	if out.Blocks[0].Type != vocab.TypeRowV1 || r.Key != "T-1" || r.Text != "x" {
-		t.Errorf("got %s %+v", out.Blocks[0].Type, r)
-	}
-	if row, _, _ := vocab.DecodeRowV1(out.Blocks[0].Props); row.Thumb != "/files/T-1/a.png" {
-		t.Errorf("row thumb = %q, want the card's", row.Thumb)
-	}
-}
-
 func rewriteFallback(t *testing.T, path string, fx *fallbackFixture) {
 	t.Helper()
 	var buf bytes.Buffer
@@ -238,7 +220,7 @@ func rewriteFallback(t *testing.T, path string, fx *fallbackFixture) {
 // Code fallbacks read props built by a generated Encode, which holds typed
 // Go values, the same as props decoded from JSON.
 func TestFallbackReadsEncodedProps(t *testing.T) {
-	props := vocab.LogV1{Lines: []string{"one", "two"}, Dropped: 3, Done: true}.Encode()
+	props := vocab.LogV1{Lines: []string{"one", "two"}, Dropped: 3, State: vocab.LogV1StateSucceeded}.Encode()
 	var mapFn func(context.Context, halyard.FallbackItem) (string, halyard.Props, error)
 	for _, f := range vocab.Fallbacks {
 		if f.From == vocab.TypeLogV1 {
@@ -253,6 +235,15 @@ func TestFallbackReadsEncodedProps(t *testing.T) {
 	if !strings.Contains(e.Text, "two") || !strings.Contains(e.Text, "3 earlier") {
 		t.Fatalf("log fallback text = %q", e.Text)
 	}
+	if len(e.Fields) != 1 || e.Fields[0].Value != "succeeded" {
+		t.Fatalf("log fallback status = %+v", e.Fields)
+	}
+	for state, want := range map[string]string{vocab.LogV1StateFailed: "failed", vocab.LogV1StateRunning: "running", "bogus": "running"} {
+		_, out, _ := mapFn(context.Background(), halyard.FallbackItem{Type: vocab.TypeLogV1, Label: "Job", Props: halyard.Props{"state": state}})
+		if e, _, _ := baseline.DecodeEntryV1(out); len(e.Fields) != 1 || e.Fields[0].Value != want {
+			t.Errorf("state %q: %+v, want %q", state, e.Fields, want)
+		}
+	}
 }
 
 type langKey struct{}
@@ -263,7 +254,7 @@ func dutch(ctx context.Context) vocab.Labels {
 	if ctx.Value(langKey{}) != "nl" {
 		return vocab.Labels{}
 	}
-	return vocab.Labels{Key: "Sleutel", Count: "Aantal", Current: "Huidig", Running: "bezig",
+	return vocab.Labels{Key: "Sleutel", Current: "Huidig", Running: "bezig",
 		EarlierLines: func(n int64) string { return "(" + strconv.FormatInt(n, 10) + " eerdere regels)" }}
 }
 
@@ -274,9 +265,8 @@ func TestFallbacksWithLabels(t *testing.T) {
 	caps := baselineCaps(t)
 	page := func() *halyard.Page {
 		return &halyard.Page{Halyard: halyard.Version, Path: "/x", Position: "p", Blocks: []halyard.Block{
-			{ID: "c", Type: vocab.TypeCardV1, Label: "Fix", Props: vocab.CardV1{Key: "T-1"}.Encode()},
-			{ID: "m", Type: vocab.TypeMenuitemV1, Label: "Inbox", Props: vocab.MenuitemV1{Badge: 3}.Encode()},
-			{ID: "s", Type: vocab.TypeSwitchV1, Label: "Space", Props: vocab.SwitchV1{
+			{ID: "c", Type: vocab.TypeRecordV1, Label: "Fix", Props: vocab.RecordV1{Key: "T-1"}.Encode()},
+			{ID: "s", Type: vocab.TypePlacesV1, Label: "Space", Props: vocab.PlacesV1{
 				Options: []vocab.Option{{Label: "Home", Path: "/home"}}, Selected: 0}.Encode()},
 			{ID: "l", Type: vocab.TypeLogV1, Label: "Job", Props: vocab.LogV1{Lines: []string{"a"}, Dropped: 2}.Encode()},
 		}}
@@ -298,14 +288,14 @@ func TestFallbacksWithLabels(t *testing.T) {
 		return sb.String()
 	}
 	nl := context.WithValue(context.Background(), langKey{}, "nl")
-	en := "Key=T-1;|Count=3;|Current=Home;Home=/home;|Status=running;(2 earlier lines)\na|"
+	en := "Key=T-1;|Current=Home;Home=/home;|Status=running;(2 earlier lines)\na|"
 	for _, c := range []struct {
 		name string
 		ctx  context.Context
 		code []halyard.CodeFallback
 		want string
 	}{
-		{"dutch", nl, vocab.FallbacksWith(dutch), "Sleutel=T-1;|Aantal=3;|Huidig=Home;Home=/home;|Status=bezig;(2 eerdere regels)\na|"},
+		{"dutch", nl, vocab.FallbacksWith(dutch), "Sleutel=T-1;|Huidig=Home;Home=/home;|Status=bezig;(2 eerdere regels)\na|"},
 		{"empty labels are English", context.Background(), vocab.FallbacksWith(dutch), en},
 		{"Fallbacks are English", nl, vocab.Fallbacks, en},
 	} {

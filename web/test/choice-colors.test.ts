@@ -21,11 +21,11 @@ describe("choice colour tokens", () => {
 
   it("map a value to the slot token of its first entry, out of range to slot 0, no swatch and other values to none", () => {
     const colors = [
-      { value: "open", color: { slot: 2, of: 5 } },
-      { value: "open", color: { slot: 3, of: 5 } },
-      { value: "odd", color: { slot: 13, of: 5 } },
-      { value: "big", color: { slot: 2, of: 13 } },
-      { value: "bare" },
+      { key: "open", color: { slot: 2, of: 5 } },
+      { key: "open", color: { slot: 3, of: 5 } },
+      { key: "odd", color: { slot: 13, of: 5 } },
+      { key: "big", color: { slot: 2, of: 13 } },
+      { key: "bare" },
     ] as never;
     expect(choiceToken(colors, "open")).toBe("hyc-s2");
     expect(choiceToken(colors, "odd")).toBe("hyc-s0");
@@ -35,16 +35,16 @@ describe("choice colour tokens", () => {
   });
 
   it("read at most 200 entries", () => {
-    const colors = Array.from({ length: 201 }, (_, i) => ({ value: `v${i}`, color: { slot: 7, of: 8 } })) as never;
+    const colors = Array.from({ length: 201 }, (_, i) => ({ key: `v${i}`, color: { slot: 7, of: 8 } })) as never;
     expect(choiceToken(colors, "v199")).toBe("hyc-s7");
     expect(choiceToken(colors, "v200")).toBeNull();
   });
 });
 
-describe("choice-colors@1", () => {
+describe("looks@1 on an input", () => {
   it("is claimed in caps and draws no box", () => {
     const r = registerComponents(new Renderers());
-    expect(r.caps).toContain(T.choiceColors);
+    expect(r.caps).toContain(T.looks);
   });
 
   it("colours the chosen value and follows a pick", async () => {
@@ -70,7 +70,7 @@ describe("choice-colors@1", () => {
   it("ignores an entry for a value the choices do not have", async () => {
     const page = fixturePage("widgets/input-choice-colors.json");
     page.blocks[1]!.props!["value"] = "gone";
-    page.blocks[1]!.decor = [{ name: T.choiceColors, props: { colors: [{ value: "gone", color: { slot: 8, of: 8 } }] } }];
+    page.blocks[1]!.decor = [{ name: T.looks, props: { colors: [{ key: "gone", color: { slot: 8, of: 8 } }] } }];
     const { app } = await mount(page);
     const status = app.querySelector<HTMLSelectElement>('select[data-hy-input="in:status"]')!;
     expect(status.classList.contains("hy-choice-colored")).toBe(false);
@@ -80,7 +80,7 @@ describe("choice-colors@1", () => {
   it("colours nothing for a value without an entry", async () => {
     const page = fixturePage("widgets/input-choice-colors.json");
     page.blocks[1]!.props!["value"] = "open";
-    page.blocks[1]!.decor = [{ name: T.choiceColors, props: { colors: [{ value: "done", color: { slot: 7, of: 8 } }] } }];
+    page.blocks[1]!.decor = [{ name: T.looks, props: { colors: [{ key: "done", color: { slot: 7, of: 8 } }] } }];
     const { app } = await mount(page);
     const status = app.querySelector<HTMLSelectElement>('select[data-hy-input="in:status"]')!;
     expect(status.classList.contains("hy-choice-colored")).toBe(false);

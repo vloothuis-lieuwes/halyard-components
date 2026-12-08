@@ -50,7 +50,7 @@ func NavigateOf(p *halyard.Page) NavOffer {
 	return o
 }
 
-// NavEntry is one entry of the contents: a labelled section@1 or part@1.
+// NavEntry is one entry of the contents: a labelled section@1 or group@1.
 type NavEntry struct {
 	ID    string
 	Label string
@@ -151,7 +151,7 @@ func (b *navBuilder) walk(parent *halyard.Node, level int, sc scope) {
 			if t := b.open(parent, tabs); t != nil {
 				b.walk(t, level, sc)
 			}
-		case (n.Markup.Kind == TypeSection || n.Markup.Kind == TypePartV1) && strings.TrimSpace(n.Markup.Label) != "":
+		case (n.Markup.Kind == TypeSection || n.Markup.Kind == TypeGroupV1) && strings.TrimSpace(n.Markup.Label) != "":
 			inner := sc
 			inner.id, inner.label = n.Markup.ID, strings.TrimSpace(n.Markup.Label)
 			next := level

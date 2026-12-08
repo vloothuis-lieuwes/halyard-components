@@ -59,11 +59,11 @@ describe("counting", () => {
     expect(m.changes[0]!.text).toBe("support");
   });
 
-  it("skips blank labels, groups, forms, layout and closed tabs", () => {
+  it("skips blank labels, forms, layout and closed tabs; counts groups", () => {
     const root: N = {
       children: [
         mk(".section@1", "blank", "  ", diff("d0", "equal", "a", "delete", "b", "insert", "c", "equal", "d", "insert", "e")),
-        mk("-components.stack@1", "layout", "", mk("-components.part@1", "p", "Part", diff("d1", "equal", "same"))),
+        mk("-components.stack@1", "layout", "", mk("-components.group@1", "p", "Part", diff("d1", "equal", "same"))),
         mk("-components.group@1", "g", "Group"),
         mk(".form@1", "f", "Form"),
         mk("-components.tab@1", "ta", "A", mk(".section@1", "sa", "In A", diff("da", "insert", "x"))),
@@ -73,6 +73,7 @@ describe("counting", () => {
     const m = buildNav(root as never, (tabs) => tabs[1] as never);
     expect(m.entries.map((e) => [e.id, e.level, e.changed])).toEqual([
       ["p", 0, false],
+      ["g", 0, false],
       ["sb", 0, true],
     ]);
     expect(m.changes.map((c) => c.block)).toEqual(["d0", "d0", "db"]);
@@ -97,7 +98,7 @@ describe("counting", () => {
   it("counts a page at every hunk limit in bounded time", () => {
     const ops: string[] = [];
     for (let i = 0; i < MAX_HUNKS / 2; i++) ops.push("insert", "\u2028x<b>", "equal", " ");
-    const kids = Array.from({ length: 300 }, () => mk(".section@1", "s", "S", mk("-components.part@1", "p", "P", diff("d", ...ops))));
+    const kids = Array.from({ length: 300 }, () => mk(".section@1", "s", "S", mk("-components.group@1", "p", "P", diff("d", ...ops))));
     const start = performance.now();
     const m = buildNav({ children: kids } as never, first);
     expect(performance.now() - start).toBeLessThan(5000);

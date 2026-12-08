@@ -13,7 +13,7 @@ const text = (el: Element | null | undefined): string => (el?.textContent ?? "")
 const fold = (app: Element, id: string): HTMLButtonElement | null => app.querySelector<HTMLButtonElement>(`[data-hy-markup="${id}"] button.hy-fold`);
 const shows = (app: Element, block: string): boolean => app.querySelector(`[data-hy-block="${block}"]`) !== null;
 
-describe("collapsed part@1", () => {
+describe("collapsed group@1", () => {
   it("draws closed parts as a heading with a twisty button and hides their children", async () => {
     const { app } = await mount(fixturePage("widgets/item-nested-tree.json"));
     const design = fold(app, "n:design")!;
@@ -83,7 +83,7 @@ describe("collapsed part@1", () => {
     const page: Page = fixturePage("widgets/item-accordion.json");
     page.blocks.push({ id: "in:note", type: "halyard.input@1", label: "Note", props: { name: "note", input: "text" } });
     page.markup!.push(
-      { id: "p:note", kind: "halyard-components.part@1", label: "Notes", start: "in:note", end: "in:note", props: { collapsed: true } },
+      { id: "p:note", kind: "halyard-components.group@1", label: "Notes", start: "in:note", end: "in:note", props: { collapsed: true } },
       { id: "f:note", kind: "halyard.form@1", label: "Add a note", parent: "p:note", start: "in:note", end: "in:note" },
     );
     page.actions = [{ id: "save", kind: "submit", label: "Save", weight: "main", scope: { level: "markup", target: "f:note" } }];
@@ -102,8 +102,8 @@ describe("collapsed part@1", () => {
 
   it("partFolds: a closed part gives its sibling parts a twisty; inputs and layout never fold", () => {
     const page = fixturePage("widgets/item-accordion.json");
-    page.markup!.push({ id: "p:bad", kind: "halyard-components.part@1", label: "Bad", parent: "p:history", start: "h1", end: "h1", props: { collapsed: "yes" } });
-    page.markup!.push({ id: "p:layout", kind: "halyard-components.part@1", parent: "p:history", start: "h2", end: "h2", props: { collapsed: true } });
+    page.markup!.push({ id: "p:bad", kind: "halyard-components.group@1", label: "Bad", parent: "p:history", start: "h1", end: "h1", props: { collapsed: "yes" } });
+    page.markup!.push({ id: "p:layout", kind: "halyard-components.group@1", parent: "p:history", start: "h2", end: "h2", props: { collapsed: true } });
     const root = tree(page);
     const ctx = root.children[1]!;
     expect(partFolds(ctx.children)).toEqual([

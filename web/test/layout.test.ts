@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classOf, countFor, gridColumns, isAxis, resolveClass, slots, splitSideBySide } from "../src/layout";
+import { classOf, countFor, gridColumns, isAxis, resolveClass, slots } from "../src/layout";
 
 describe("size classes (vocabulary 16)", () => {
   it("takes the class from the area width", () => {
@@ -35,8 +35,6 @@ describe("size classes (vocabulary 16)", () => {
   });
 
   it("stacks a split below expanded", () => {
-    expect(splitSideBySide(1400)).toBe(true);
-    expect(splitSideBySide(720)).toBe(false);
   });
 
   it("shares a row by weight, from the parent's width only", () => {

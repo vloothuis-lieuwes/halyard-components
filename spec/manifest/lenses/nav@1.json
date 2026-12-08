@@ -1,0 +1,11 @@
+{
+  "doc": "Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
+  "blocks": [
+    "halyard-components.record@1",
+    "halyard-components.places@1",
+    "halyard-components.presence@1"
+  ],
+  "markup": [
+    "halyard-components.group@1"
+  ]
+}

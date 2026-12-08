@@ -1,7 +1,7 @@
 {
   "name": "table",
   "check": "ok",
-  "outline": "# ! halyard-components.group@1: Ready\n  - ! halyard-components.row@1: Fix login\n  - ! halyard-components.row@1: Write docs\n# ! halyard-components.group@1: Done\n  - ! halyard-components.row@1: Ship v1\n",
+  "outline": "# ! halyard-components.group@1: Ready\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Write docs\n# ! halyard-components.group@1: Done\n  - ! halyard-components.record@1: Ship v1\n",
   "page": {
     "halyard": "2.0",
     "path": "/table",
@@ -10,16 +10,16 @@
     "lens": "halyard-components.table@1",
     "props": {"columns": [{"field": "status", "label": "Status"}, {"field": "priority", "label": "Priority"}, {"field": "effort", "label": "Effort", "align": "end"}]},
     "blocks": [
-      {"id": "T-1", "type": "halyard-components.row@1", "label": "Fix login", "props": {"tone": "waiting", "fields": [{"field": "status", "label": "Status", "value": "ready"}, {"field": "priority", "label": "Priority", "value": "high"}, {"field": "effort", "label": "Effort", "value": "m"}]}, "class": "r", "v": {"priority": "p1"}},
-      {"id": "T-2", "type": "halyard-components.row@1", "label": "Write docs", "props": {"tone": "waiting", "fields": [{"field": "status", "label": "Status", "value": "ready"}, {"field": "priority", "label": "Priority", "value": "low"}, {"field": "effort", "label": "Effort", "value": "s"}]}, "class": "r", "v": {"priority": "p2"}},
-      {"id": "T-3", "type": "halyard-components.row@1", "label": "Ship v1", "props": {"tone": "success", "fields": [{"field": "status", "label": "Status", "value": "done"}, {"field": "priority", "label": "Priority", "value": "high"}, {"field": "effort", "label": "Effort", "value": "xl"}]}}
+      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login", "props": {"fields": [{"field": "status", "label": "Status", "value": "ready"}, {"field": "priority", "label": "Priority", "value": "high"}, {"field": "effort", "label": "Effort", "value": "m"}]}, "class": "r", "v": {"priority": "p1"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
+      {"id": "T-2", "type": "halyard-components.record@1", "label": "Write docs", "props": {"fields": [{"field": "status", "label": "Status", "value": "ready"}, {"field": "priority", "label": "Priority", "value": "low"}, {"field": "effort", "label": "Effort", "value": "s"}]}, "class": "r", "v": {"priority": "p2"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
+      {"id": "T-3", "type": "halyard-components.record@1", "label": "Ship v1", "props": {"fields": [{"field": "status", "label": "Status", "value": "done"}, {"field": "priority", "label": "Priority", "value": "high"}, {"field": "effort", "label": "Effort", "value": "xl"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]}
     ],
     "markup": [
       {"id": "g:ready", "kind": "halyard-components.group@1", "label": "Ready", "start": "T-1", "end": "T-2", "props": {"count": 2}},
       {"id": "g:done", "kind": "halyard-components.group@1", "label": "Done", "start": "T-3", "end": "T-3", "props": {"count": 1}}
     ],
     "actions": [
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/item/{id}"},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/item/{id}"},
       {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority"}, "touches": ["priority"], "optimistic": "set"}
     ],
     "classes": {

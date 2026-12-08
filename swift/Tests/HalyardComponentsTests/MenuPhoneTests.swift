@@ -5,14 +5,18 @@ import Testing
 @testable import HalyardComponents
 @testable import HalyardUI
 
-private func entry(_ id: String, main: Bool = true, level: Double = 0, href: String = "") -> TreeNode {
-    var props: Props = ["level": .number(level), "href": .string(href)]
-    if main { props["weight"] = .string("main") }
-    return TreeNode(block: Block(id: ID(stringLiteral: id), type: "halyard-components.menuitem@1", label: id, props: props))
+private func entry(_ id: String, pin: Bool = true, href: String = "", type: String = "halyard-components.record@1") -> TreeNode {
+    var b = Block(id: ID(stringLiteral: id), type: type, label: id, props: ["href": .string(href)])
+    if pin { b.decor = [Decoration(name: "halyard-components.pin@1", props: [:])] }
+    return TreeNode(block: b)
 }
 
 private func section(_ entries: [TreeNode]) -> TreeNode {
-    TreeNode(markup: Markup(id: "s", kind: "halyard-components.section@1", label: "S"), children: entries)
+    TreeNode(markup: Markup(id: "s", kind: "halyard.section@1", label: "S"), children: entries)
+}
+
+private func group(_ entries: [TreeNode]) -> TreeNode {
+    TreeNode(markup: Markup(id: "g", kind: "halyard-components.group@1", label: "G"), children: entries)
 }
 
 /// Each entry opens /<id>; "region", "task", "bad" and "same" break a rule.
@@ -26,12 +30,31 @@ private func nav(_ b: Block) -> (action: Action, path: String)? {
     return (a, path)
 }
 
-@Test func mainEntriesFollowTheRule() {
-    let root = TreeNode(children: [section([
-        entry("plain", main: false), entry("a"), entry("nested", level: 1), entry("link", href: "https://x.example"),
-        entry("none"), entry("region"), entry("task"), entry("bad"), entry("same1"), entry("same2"), entry("b"),
-    ])])
+@Test func pinnedEntriesFollowTheRule() {
+    let root = TreeNode(children: [
+        entry("lead"),
+        section([
+            entry("plain", pin: false), entry("a"), group([entry("nested")]), entry("link", href: "https://x.example"),
+            entry("none"), entry("region"), entry("task"), entry("bad"), entry("entry", type: "halyard.entry@1"),
+            entry("same1"), entry("same2"), entry("b"),
+        ]),
+    ])
     #expect(menuMains(root, nav: nav).map(\.path) == ["/a", "/same", "/b"])
+}
+
+@Test func navRowsIndentNestedGroups() {
+    let inner = TreeNode(markup: Markup(id: "g2", kind: "halyard-components.group@1"), children: [entry("c")])
+    let s = section([entry("a"), TreeNode(markup: Markup(id: "g1", kind: "halyard-components.group@1", label: "Sub"), children: [entry("b"), inner])])
+    #expect(navRows(s).map { "\($0.id.string):\($0.level)" } == ["a:0", "g1:0", "b:1", "c:2"])
+}
+
+@Test func badgesAreTheNonEmptyFieldValues() {
+    let field = { (k: String, v: String) in JSONValue.object(["field": .string(k), "label": .string(k), "value": .string(v)]) }
+    let p = Components.RecordV1.decode(["fields": .array([field("open", "4"), field("none", ""), field("late", "1 overdue")])])
+    #expect(entryBadges(p).map(\.value) == ["4", "1 overdue"])
+    let looks = [Components.Look(["key": .string("late"), "tone": .string("danger")])]
+    #expect(badgeTone(looks, "late", entry: "info") == "danger")
+    #expect(badgeTone(looks, "open", entry: "info") == "info")
 }
 
 @Test func atMostThreeMainEntries() {

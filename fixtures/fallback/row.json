@@ -8,23 +8,7 @@
     "title": "row",
     "position": "p1",
     "blocks": [
-      {
-        "id": "T-3",
-        "type": "halyard-components.row@1",
-        "label": "Ship v1",
-        "props": {
-          "fields": [
-            {
-              "field": "status",
-              "label": "Status",
-              "value": "done"
-            }
-          ],
-          "key": "T-3",
-          "text": "Released.",
-          "thumb": "/files/T-3/screenshot.png"
-        }
-      }
+      {"id": "T-3", "type": "halyard-components.record@1", "label": "Ship v1", "props": {"fields": [{"field": "status", "label": "Status", "value": "done"}], "key": "T-3", "text": "Released."}, "decor": [{"name": "halyard-components.thumb@1", "props": {"path": "/files/T-3/screenshot.png"}}]}
     ]
   }
 }

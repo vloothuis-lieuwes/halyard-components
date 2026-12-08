@@ -7,7 +7,7 @@ import { claimedActions, sortInput } from "./claims";
 import { isQuickAdd, submitForm, applyQuery, type PageForm } from "./forms";
 import { decorClasses, decorations } from "./decor";
 import { plainClick } from "@sourcehaven/halyard/lit";
-import { defineOnce, StateElement } from "./draw";
+import { defineOnce, StateElement, splitLead } from "./draw";
 import { initialValue, ordered, startDrag, upperHalf } from "./lensparts";
 import { toolbarForms } from "./filters";
 import { tabbedBody } from "./tabs-view";
@@ -65,7 +65,7 @@ function linesOf(root: TreeNode): Line[] {
 }
 
 /**
- * The `halyard-components.table@1` lens: rows (row@1 or entry@1) under the page's `columns`
+ * The `halyard-components.table@1` lens: rows (record@1 or entry@1) under the page's `columns`
  * prop, with optional group headings. The title is a real link to the
  * row's first navigation action. With bulk actions on the page, rows have
  * checkboxes. When a drop action with a `before` input applies, rows have
@@ -286,7 +286,6 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
         ${toneMark(p.tone)}
         ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
         ${url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${nameOf(b)}</a>` : html`<span>${nameOf(b)}</span>`}
-        ${p.badges.map((x) => html`<span class="hy-badge">${x}</span>`)}
         ${problemsAbout(view.problems, b.id).filter((x) => !(x.path === "/values/value" && editable(b))).map((x) => html`<span class="hy-block-problem" role="alert">${x.detail || x.code}</span>`)}
       </th>
       ${cols.map((c, i) => html`<td class="hy-align--${c.align}" data-field=${c.field}>${cell(b, p, c, row, i)}</td>`)}
@@ -339,11 +338,12 @@ export function registerTable(r: Renderers): void {
     (it) => {
       const view = viewOf(it.host);
       const fields = (columns(view.page) ?? []).map((c) => c.field);
-      const { root, forms, head } = toolbarForms(view, it.root, isQuickAdd, ["title", ...fields]);
+      const { root: body, lead } = splitLead(view, it.root);
+      const { root, forms, head } = toolbarForms(view, body, isQuickAdd, ["title", ...fields]);
       return lensFrame(
         view,
         T.table,
-        html`${head}${tabbedBody(view, root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
+        html`${lead}${head}${tabbedBody(view, root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.table, page) },

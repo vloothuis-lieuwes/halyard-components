@@ -41,11 +41,11 @@ func strictInstant(_ s: String, calendar cal: Calendar = .current) -> (date: Dat
     return i.allDay && isoDay(i.date, calendar: cal) != s ? nil : i
 }
 
-/// The plan of a bar (vocabulary 2): nil without a valid span, when the
+/// The plan of a record (vocabulary 2): nil without a valid span, when the
 /// plan is not a valid span, or when one has dates and the other
 /// date-times. The plan's progress is ignored.
-func barPlan(_ p: Components.BarV1, calendar cal: Calendar = .current) -> SpanRange? {
-    guard let span = SpanRange(p.span, calendar: cal), let plan = p.plan,
+func barPlan(_ p: Components.RecordV1, calendar cal: Calendar = .current) -> SpanRange? {
+    guard let s = p.span, let span = SpanRange(s, calendar: cal), let plan = p.plan,
         strictInstant(plan.start, calendar: cal) != nil, strictInstant(plan.end, calendar: cal) != nil,
         let r = SpanRange(plan, calendar: cal), r.allDay == span.allDay
     else { return nil }
@@ -53,7 +53,7 @@ func barPlan(_ p: Components.BarV1, calendar cal: Calendar = .current) -> SpanRa
 }
 
 /// The markers a client draws: of the first 20, those whose at is a date or date-time.
-func barMarkers(_ p: Components.BarV1, calendar cal: Calendar = .current) -> [TimelineMarker] {
+func barMarkers(_ p: Components.RecordV1, calendar cal: Calendar = .current) -> [TimelineMarker] {
     p.markers.prefix(maxMarkers).compactMap { m in
         guard let i = strictInstant(m.at, calendar: cal) else { return nil }
         let at = i.allDay ? cal.date(byAdding: .day, value: 1, to: i.date) ?? i.date : i.date
@@ -67,13 +67,14 @@ func timelineRows(_ root: TreeNode) -> [TimelineRow] {
     func walk(_ node: TreeNode, _ depth: Int) {
         for c in node.children {
             if let b = c.block {
-                let p = Components.BarV1.decode(b.props)
-                out.append(TimelineRow(id: b.id, label: b.name, key: p?.key ?? "", tone: p?.tone.rawValue ?? "neutral",
-                    span: p.flatMap { SpanRange($0.span) }, progress: p?.span.progress ?? -1, depth: depth, block: b,
-                    plan: p.flatMap { barPlan($0) }, markers: p.map { barMarkers($0) } ?? [], color: p?.color))
+                let p = b.type == recordType ? Components.RecordV1.decode(b.props) : nil
+                let d = p == nil ? RecordDecor() : RecordDecor(b)
+                out.append(TimelineRow(id: b.id, label: b.name, key: p?.key ?? "", tone: d.tone,
+                    span: p?.span.flatMap { SpanRange($0) }, progress: p?.span?.progress ?? -1, depth: depth, block: b,
+                    plan: p.flatMap { barPlan($0) }, markers: p.map { barMarkers($0) } ?? [], color: d.color))
             } else if let m = c.markup {
                 let g = Components.GroupV1.decode(m.props)
-                out.append(TimelineRow(id: m.id, label: m.name, key: "", tone: g?.tone.rawValue ?? "neutral",
+                out.append(TimelineRow(id: m.id, label: m.name, key: "", tone: decorTone(m.decor),
                     span: g?.span.flatMap(SpanRange.init), progress: g?.span?.progress ?? -1, depth: depth, block: nil))
                 walk(c, depth + 1)
             }
@@ -277,7 +278,7 @@ struct BarTrack: View {
     private func tip(_ shownX: CGFloat, _ shownW: CGFloat) -> String {
         var lines = [row.label]
         if let plan = row.plan {
-            let raw = (row.block.flatMap { Components.BarV1.decode($0.props)?.plan }).map { ($0.start, $0.end) } ?? ("", "")
+            let raw = (row.block.flatMap { Components.RecordV1.decode($0.props)?.plan }).map { ($0.start, $0.end) } ?? ("", "")
             lines.append(strings.planned(raw.0, raw.1))
             let before = Int(((xPosition(plan.start, origin: origin, dayWidth: dayWidth) - shownX) / dayWidth).rounded())
             let after = Int(((shownX + shownW - xPosition(plan.end, origin: origin, dayWidth: dayWidth)) / dayWidth).rounded())

@@ -43,7 +43,7 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
 @MainActor @Test func aCardDropOnALaneSubmitsTheMove() async throws {
     let (item, client) = try await lensItem("board.json", Components.BoardV1.self)
     let card = try #require(item.page.blocks.first)
-    let lanes = (item.page.markup ?? []).filter { $0.kind == "halyard-components.lane@1" }
+    let lanes = laneMarkup(item.page)
     let target = try #require(lanes.first { item.canDrop(card.id, on: $0.id) && $0.start != card.id })
     #expect(item.drop(card.id, on: target.id, before: ""))
     try await settle(client, count: 1)
@@ -92,7 +92,7 @@ func lensItem<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Page) -
 }
 
 @MainActor @Test func externalEntriesAskFirstAndOnlyForWebAddresses() async throws {
-    let (item, _) = try await lensItem("menu.json", Components.MenuV1.self)
+    let (item, _) = try await lensItem("menu.json", Components.NavV1.self)
     for bad in ["javascript:alert(1)", "//evil.example", "/\\evil.example", "file:///etc/passwd", "mailto:a@example.org",
                 "data:text/html,x", "", "relative/path", "/a\u{2028}b"] {
         item.openExternal(bad)

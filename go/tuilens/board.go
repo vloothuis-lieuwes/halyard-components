@@ -38,7 +38,7 @@ type brow struct {
 
 type blane struct {
 	m     *halyard.Markup
-	props vocab.LaneV1
+	props vocab.GroupV1
 	cards []*halyard.Block
 }
 
@@ -61,7 +61,7 @@ func (b *board) SetPage(p *tui.LensPage) {
 			if l.Markup == nil || l.Markup.Kind == baseline.TypeFormV1 {
 				continue
 			}
-			lp, _, _ := vocab.DecodeLaneV1(l.Markup.Props)
+			lp, _, _ := vocab.DecodeGroupV1(l.Markup.Props)
 			ln := blane{m: l.Markup, props: lp}
 			for _, c := range l.Children {
 				if c.Block != nil {
@@ -74,14 +74,7 @@ func (b *board) SetPage(p *tui.LensPage) {
 	}
 	b.forms = vocab.BoardLaneForms(p.Res)
 	root := b.root()
-	grouped := false
-	for _, c := range root.Children {
-		if c.Markup == nil || c.Markup.Kind != baseline.TypeFormV1 {
-			grouped = isKind(c, vocab.TypeGroupV1)
-			break
-		}
-	}
-	if grouped {
+	if vocab.Swimlanes(root) {
 		for _, g := range root.Children {
 			if isKind(g, vocab.TypeGroupV1) {
 				b.rows = append(b.rows, brow{group: g.Markup, lanes: lanes(g)})
@@ -390,8 +383,8 @@ func (b *board) laneLines(ln blane, w, h int, st tui.LensState) []string {
 		count = int64(len(ln.cards))
 	}
 	title += fmt.Sprintf(" (%d)", count)
-	if ln.props.Tone != "" && ln.props.Tone != vocab.ToneNeutral {
-		title = toneDot(ln.props.Tone) + " " + title
+	if tone := vocab.DecorTone(ln.m.Decor); tone != vocab.ToneNeutral {
+		title = toneDot(tone) + " " + title
 	}
 	head := stBold.Render(title)
 	if ln.props.Collapsed {
@@ -443,19 +436,18 @@ func (b *board) laneLines(ln blane, w, h int, st tui.LensState) []string {
 	return out
 }
 
-// card draws a card in three lines: key and badges, label, fields.
+// card draws a card in three lines: key, label, fields.
 func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	k := cardKey{c.ID, w, c.ID == b.focus, st.Marked[c.ID]}
 	if out, ok := b.cards[k]; ok {
 		return out
 	}
 	var key, tone, text string
-	var badges []string
 	var fields string
-	if c.Type == vocab.TypeCardV1 {
-		p, _, _ := vocab.DecodeCardV1(c.Props)
-		key, tone, badges, text = p.Key, p.Tone, p.Badges, p.Text
-		fields = fieldsLine(p.Fields, false, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
+	if c.Type == vocab.TypeRecordV1 {
+		p, _, _ := vocab.DecodeRecordV1(c.Props)
+		key, tone, text = p.Key, vocab.DecorTone(c.Decor), p.Text
+		fields = fieldsLine(p.Fields, false, recordLook(c, p))
 	} else {
 		fields = fieldsLine(rowFields(c), false, look{})
 	}
@@ -468,12 +460,6 @@ func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	}
 	if key != "" {
 		l1 += " " + stKey.Render(one(key))
-	}
-	for i, bd := range badges {
-		if i == 4 {
-			break
-		}
-		l1 += " " + stDim.Render(one(bd))
 	}
 	l2 := " " + c.Name()
 	l3 := " " + fields

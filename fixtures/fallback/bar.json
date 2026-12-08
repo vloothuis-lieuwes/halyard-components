@@ -8,37 +8,7 @@
     "title": "bar",
     "position": "p1",
     "blocks": [
-      {
-        "id": "T-2",
-        "type": "halyard-components.bar@1",
-        "label": "Write docs",
-        "props": {
-          "color": {"slot": 1, "of": 8},
-          "fields": [
-            {
-              "field": "",
-              "label": "Dates",
-              "value": "5 to 9 Jan"
-            }
-          ],
-          "key": "T-2",
-          "markers": [
-            {
-              "at": "2026-01-08",
-              "label": "Commit",
-              "tone": "warning"
-            }
-          ],
-          "plan": {
-            "start": "2026-01-05",
-            "end": "2026-01-08"
-          },
-          "span": {
-            "end": "2026-01-09",
-            "start": "2026-01-05"
-          }
-        }
-      }
+      {"id": "T-2", "type": "halyard-components.record@1", "label": "Write docs", "props": {"fields": [{"field": "", "label": "Dates", "value": "5 to 9 Jan"}], "key": "T-2", "markers": [{"at": "2026-01-08", "label": "Commit", "tone": "warning"}], "plan": {"start": "2026-01-05", "end": "2026-01-08"}, "span": {"end": "2026-01-09", "start": "2026-01-05"}}, "decor": [{"name": "halyard-components.color@1", "props": {"color": {"slot": 1, "of": 8}}}]}
     ]
   }
 }

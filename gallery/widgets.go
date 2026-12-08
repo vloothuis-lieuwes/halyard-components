@@ -148,14 +148,15 @@ func indexPage(ws []widgetStory) *halyard.Page {
 			}
 			st := widgetStatuses[w.Status]
 			id := strings.TrimPrefix(w.Name, "w-")
-			blocks = append(blocks, m{"id": id, "type": vocab.TypeRowV1,
+			blocks = append(blocks, m{"id": id, "type": vocab.TypeRecordV1,
 				"label": strings.TrimSuffix(w.Title, " ("+strings.ToLower(st.label)+")"),
 				"props": m{
 					"fields": []m{
 						{"field": "status", "label": "Status", "value": st.label},
 						{"field": "covers", "label": "Halyard", "value": w.covers}},
-					"fieldLooks": []m{{"field": "status", "tone": st.tone}},
-				}})
+				},
+				"decor": []m{{"name": vocab.TypeLooksV1, "props": m{"looks": []m{{"key": "status", "tone": st.tone}}}}},
+			})
 			if first == "" {
 				first = id
 			}
@@ -175,7 +176,7 @@ func indexPage(ws []widgetStory) *halyard.Page {
 		},
 		"blocks": blocks, "markup": markup,
 		"actions": []m{{"id": "open", "kind": "open", "label": "Open",
-			"scope": m{"level": "block", "target": m{"type": vocab.TypeRowV1}}, "to": widgetIndex + "/{id}"}},
+			"scope": m{"level": "block", "target": m{"type": vocab.TypeRecordV1}}, "to": widgetIndex + "/{id}"}},
 	}
 	b, err := json.Marshal(page)
 	if err != nil {

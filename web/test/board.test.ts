@@ -1,4 +1,5 @@
 import type { Action, Page } from "@sourcehaven/halyard";
+import { T } from "../src/vocab";
 import type { HalyardAppElement } from "@sourcehaven/halyard/lit/app";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerBoard } from "../src/board";
@@ -32,7 +33,7 @@ describe("halyard-components.board@1", () => {
     const t1 = app.querySelector('[data-hy-block="T-1"]')!;
     expect(t1.querySelector('[data-field="priority"] [data-action="priority"]')).not.toBeNull();
     expect(app.querySelector('[data-hy-block="T-3"] [data-field="priority"] [data-action="priority"]')).toBeNull();
-    expect([...t1.querySelectorAll(".hy-badge")].map((b) => b.textContent?.trim())).toEqual(["bug", "m"]);
+    expect([...t1.querySelectorAll(".hy-field dd")].map((b) => b.textContent?.trim()).slice(0, 2)).toEqual(["bug", "m"]);
   });
 
   it("draws a page form the toolbar cannot draw above the lanes as a form and keeps the board (vocabulary 1)", async () => {
@@ -55,6 +56,14 @@ describe("halyard-components.board@1", () => {
     const { app } = await show(fixturePage("board-swimlanes.json"));
     expect(app.querySelectorAll(".hy-swim")).toHaveLength(3);
     expect(app.querySelector('[data-hy-group="group:low"] [data-hy-lane="lane:low:doing"] [data-hy-block="T-2"]')).not.toBeNull();
+  });
+
+  it("offers markup actions on lanes only, not on swimlane headings", async () => {
+    const page = fixturePage("board-swimlanes.json");
+    page.actions!.push({ id: "more", kind: "open", label: "Show all", to: "/all", scope: { level: "markup", target: { kind: T.group } } } as never);
+    const { app } = await show(page);
+    expect(app.querySelector('.hy-mhead[data-hy-markup="group:low"] [data-action="more"]')).toBeNull();
+    expect(app.querySelector('.hy-mhead[data-hy-markup="lane:low:doing"] [data-action="more"]')).not.toBeNull();
   });
 
   it("wraps the whole lane, heading included, in its surface", async () => {
@@ -96,7 +105,7 @@ describe("halyard-components.board@1", () => {
 
   it("draws coloured field values as tags", async () => {
     const page = fixturePage("board.json");
-    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldLooks: [{ field: "priority", color: { slot: 2, of: 3 } }] };
+    page.blocks[0]!.decor = [{ name: T.looks, props: { looks: [{ key: "priority", color: { slot: 2, of: 3 } }] } }];
     const { app } = await show(page);
     const tag = app.querySelector('[data-hy-block="T-1"] [data-field="priority"] .hy-tag')!;
     expect(tag.classList).toContain("hyc-s2");

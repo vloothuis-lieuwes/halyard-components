@@ -1,10 +1,10 @@
-import { dropZones, isBulkDrop, nameOf, type Action, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { dropZones, isBulkDrop, nameOf, type Action, type Block, type Markup, type Page, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
 import { decorations } from "./decor";
-import { defineOnce, drawBlock, StateElement } from "./draw";
+import { defineOnce, drawBlock, StateElement, splitLead } from "./draw";
 import { ordered, startCardDrag, upperHalf } from "./lensparts";
 import { toolbarForms } from "./filters";
 import { isLaneForm, laneForms, pageForms, type LaneForms } from "./forms";
@@ -12,7 +12,7 @@ import "./laneadd";
 import { tabbedBody } from "./tabs-view";
 import { chooseBox, decorBox, icon, lensFrame, markupHead, toneMark } from "./ui";
 import { gestureOf, PageIndex, viewOf, type ViewContext } from "./view";
-import { CHECK_OK, checkLens, decodeBoardV1, markupProps, T } from "./vocab";
+import { CHECK_OK, checkLens, decodeBoardV1, markupProps, swimlanes, T } from "./vocab";
 import { t } from "./i18n";
 
 /** The state of a board: the drag in progress and the lanes the user opened. */
@@ -45,19 +45,17 @@ interface Row {
   lanes: TreeNode[];
 }
 
-/** Lanes by swimlane: a group's lanes in one row, consecutive lanes outside groups in another. */
+/** The lanes of a board page, also inside tabs: the group@1 markup that holds no group@1 (vocabulary 1). */
+function laneMarkup(page: Page): Markup[] {
+  const groups = (page.markup ?? []).filter((m) => m.kind === T.group);
+  const parents = new Set(groups.map((m) => m.parent ?? ""));
+  return groups.filter((m) => !parents.has(m.id));
+}
+
+/** Lanes by swimlane: each swimlane's lanes in one row, or all lanes in one row (vocabulary 1). */
 function rowsOf(root: TreeNode): Row[] {
-  const out: Row[] = [];
-  for (const n of root.children) {
-    if (n.markup && n.markup.kind === T.group) {
-      out.push({ group: n, lanes: n.children });
-      continue;
-    }
-    const last = out[out.length - 1];
-    if (last && !last.group) last.lanes.push(n);
-    else out.push({ group: null, lanes: [n] });
-  }
-  return out;
+  if (!swimlanes(root)) return [{ group: null, lanes: root.children }];
+  return root.children.filter((n) => n.markup?.kind === T.group).map((n) => ({ group: n, lanes: n.children }));
 }
 
 const decor = (n: TreeNode | null) => (n?.markup ? decorations("markup", n.markup.kind, n.markup.decor) : []);
@@ -85,8 +83,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
   const drops = (page.actions ?? []).filter((a) => gestureOf(a) === "drop");
 
   // Collapsed lanes: the user's choice per lane holds until the server changes the prop.
-  for (const m of page.markup ?? []) {
-    if (m.kind !== T.lane) continue;
+  for (const m of laneMarkup(page)) {
     const c = markupProps(m).collapsed;
     if (el.seen[m.id] !== undefined && el.seen[m.id] !== c) delete el.opened[m.id];
     el.seen[m.id] = c;
@@ -254,7 +251,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
       decorBox(
         decor(row.group),
         html`<section class="hy-swim" data-hy-group=${row.group?.markup?.id ?? nothing}>
-          ${row.group?.markup ? markupHead(view, row.group.markup, { shown: cards(row.group).length, level: 2 }) : nothing}
+          ${row.group?.markup ? markupHead(view, row.group.markup, { shown: cards(row.group).length, level: 2, actions: false }) : nothing}
           <div class="hy-lanes">${row.lanes.map((l) => decorBox(decor(l), collapsed(l) ? strip(l) : lane(l, !!row.group)))}${i === 0 ? addColumn : nothing}</div>
         </section>`,
       ),
@@ -269,13 +266,14 @@ export function registerBoard(r: Renderers): void {
     decodeBoardV1,
     (it) => {
       const view = viewOf(it.host);
-      const lanes = new Set((view.page.markup ?? []).filter((m) => m.kind === T.lane).map((m) => m.id));
+      const lanes = new Set(laneMarkup(view.page).map((m) => m.id));
       const lf = laneForms(pageForms(view.resolver, it.root), lanes);
-      const { root, head } = toolbarForms(view, it.root, (f) => isLaneForm(lf, f));
+      const { root: body, lead } = splitLead(view, it.root);
+      const { root, head } = toolbarForms(view, body, (f) => isLaneForm(lf, f));
       return lensFrame(
         view,
         T.board,
-        html`${head}${tabbedBody(view, root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el, lf)}></hyc-board>`)}`,
+        html`${lead}${head}${tabbedBody(view, root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el, lf)}></hyc-board>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.board, page) },

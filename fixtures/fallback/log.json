@@ -8,19 +8,7 @@
     "title": "log",
     "position": "p1",
     "blocks": [
-      {
-        "id": "job",
-        "type": "halyard-components.log@1",
-        "label": "Build",
-        "props": {
-          "done": false,
-          "dropped": 3,
-          "lines": [
-            "compile",
-            "test"
-          ]
-        }
-      }
+      {"id": "job", "type": "halyard-components.log@1", "label": "Build", "props": {"dropped": 3, "lines": ["compile", "test"]}}
     ]
   }
 }

@@ -8,7 +8,7 @@ import { claimedActions, isPeriodStep } from "./claims";
 import { applyQuery, formCaption, isPeriodForm, pageForms } from "./forms";
 import { toolbarForms } from "./filters";
 import { tabbedBody } from "./tabs-view";
-import { drawBlock } from "./draw";
+import { drawBlock, splitLead } from "./draw";
 import { decorations, decorClasses } from "./decor";
 import { colorClass, fieldText } from "./format";
 import { icon, lensFrame, markupHead, toneMark } from "./ui";
@@ -41,7 +41,7 @@ function rowsOf(root: TreeNode): Row[] {
         out.push({ kind: "group", markup: c.markup, span: markupPeriod(c.markup), depth });
         walk(c, depth + 1);
       } else if (c.block) {
-        const span = c.block.type === T.bar ? blockPeriod(c.block) : null;
+        const span = c.block.type === T.record ? blockPeriod(c.block) : null;
         out.push(span ? { kind: "bar", block: c.block, span, plan: barPlan(c.block), markers: barMarkers(c.block), depth } : { kind: "entry", block: c.block, depth });
       }
     }
@@ -377,8 +377,9 @@ export function registerTimeline(r: Renderers): void {
     decodeTimelineV1,
     (it) => {
       const view = viewOf(it.host);
-      const { root, head } = toolbarForms(view, it.root, isPeriodForm);
-      return lensFrame(view, T.timeline, html`${head}${tabbedBody(view, root, (node) => html`<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
+      const { root: body, lead } = splitLead(view, it.root);
+      const { root, head } = toolbarForms(view, body, isPeriodForm);
+      return lensFrame(view, T.timeline, html`${lead}${head}${tabbedBody(view, root, (node) => html`<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.timeline, page) },
   );

@@ -2,9 +2,9 @@
   "name": "Planned window and markers",
   "group": "timeline",
   "status": "built",
-  "covers": "Components: plan and markers on bar@1 (vocabulary 2), in a timeline@1.",
+  "covers": "Components: plan and markers on record@1 (vocabulary 2), in a timeline@1.",
   "check": "ok",
-  "outline": "# ! halyard-components.group@1: Login revamp\n  - ! halyard-components.bar@1: Design\n  - ! halyard-components.bar@1: Build\n  - ! halyard-components.bar@1: Test\n  - ! halyard-components.bar@1: Release\nlink ! halyard-components.depends@1: Design -> Build\nlink ! halyard-components.depends@1: Build -> Release\n",
+  "outline": "# ! halyard-components.group@1: Login revamp\n  - ! halyard-components.record@1: Design\n  - ! halyard-components.record@1: Build\n  - ! halyard-components.record@1: Test\n  - ! halyard-components.record@1: Release\nlink ! halyard-components.depends@1: Design -> Build\nlink ! halyard-components.depends@1: Build -> Release\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/timeline-plan",
@@ -12,10 +12,10 @@
     "position": "p1",
     "lens": "halyard-components.timeline@1",
     "blocks": [
-      {"id": "B-1", "type": "halyard-components.bar@1", "label": "Design", "props": {"key": "TKT-30", "tone": "success", "fields": [{"label": "Dates", "value": "Dec 1 to Dec 3"}, {"label": "Planned", "value": "Dec 1 to Dec 3"}], "span": {"start": "2026-12-01", "end": "2026-12-03", "progress": 1}, "plan": {"start": "2026-12-01", "end": "2026-12-03"}}, "class": "plan"},
-      {"id": "B-2", "type": "halyard-components.bar@1", "label": "Build", "props": {"key": "TKT-31", "tone": "active", "fields": [{"label": "Dates", "value": "Dec 4 to Dec 10"}, {"label": "Planned", "value": "Dec 4 to Dec 8"}, {"label": "Commit", "value": "Dec 9"}], "span": {"start": "2026-12-04", "end": "2026-12-10", "progress": 0.4}, "plan": {"start": "2026-12-04", "end": "2026-12-08"}, "markers": [{"at": "2026-12-09", "label": "Commit", "tone": "warning"}]}, "class": "plan"},
-      {"id": "B-3", "type": "halyard-components.bar@1", "label": "Test", "props": {"key": "TKT-32", "tone": "waiting", "fields": [{"label": "Dates", "value": "Dec 9 to Dec 14"}, {"label": "Planned", "value": "Dec 11 to Dec 15"}, {"label": "Commit", "value": "Dec 16"}], "span": {"start": "2026-12-09", "end": "2026-12-14", "progress": 0}, "plan": {"start": "2026-12-11", "end": "2026-12-15"}, "markers": [{"at": "2026-12-16", "label": "Commit", "tone": "warning"}]}, "class": "plan"},
-      {"id": "B-4", "type": "halyard-components.bar@1", "label": "Release", "props": {"key": "TKT-33", "tone": "neutral", "fields": [{"label": "Dates", "value": "Dec 15 to Dec 17"}, {"label": "Go-live", "value": "Dec 17"}], "span": {"start": "2026-12-15", "end": "2026-12-17", "progress": -1}, "markers": [{"at": "2026-12-17", "label": "Go-live", "tone": "active"}]}, "class": "plan"}
+      {"id": "B-1", "type": "halyard-components.record@1", "label": "Design", "props": {"key": "TKT-30", "fields": [{"label": "Dates", "value": "Dec 1 to Dec 3"}, {"label": "Planned", "value": "Dec 1 to Dec 3"}], "span": {"start": "2026-12-01", "end": "2026-12-03", "progress": 1}, "plan": {"start": "2026-12-01", "end": "2026-12-03"}}, "class": "plan", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]},
+      {"id": "B-2", "type": "halyard-components.record@1", "label": "Build", "props": {"key": "TKT-31", "fields": [{"label": "Dates", "value": "Dec 4 to Dec 10"}, {"label": "Planned", "value": "Dec 4 to Dec 8"}, {"label": "Commit", "value": "Dec 9"}], "span": {"start": "2026-12-04", "end": "2026-12-10", "progress": 0.4}, "plan": {"start": "2026-12-04", "end": "2026-12-08"}, "markers": [{"at": "2026-12-09", "label": "Commit", "tone": "warning"}]}, "class": "plan", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}]},
+      {"id": "B-3", "type": "halyard-components.record@1", "label": "Test", "props": {"key": "TKT-32", "fields": [{"label": "Dates", "value": "Dec 9 to Dec 14"}, {"label": "Planned", "value": "Dec 11 to Dec 15"}, {"label": "Commit", "value": "Dec 16"}], "span": {"start": "2026-12-09", "end": "2026-12-14", "progress": 0}, "plan": {"start": "2026-12-11", "end": "2026-12-15"}, "markers": [{"at": "2026-12-16", "label": "Commit", "tone": "warning"}]}, "class": "plan", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
+      {"id": "B-4", "type": "halyard-components.record@1", "label": "Release", "props": {"key": "TKT-33", "fields": [{"label": "Dates", "value": "Dec 15 to Dec 17"}, {"label": "Go-live", "value": "Dec 17"}], "span": {"start": "2026-12-15", "end": "2026-12-17", "progress": -1}, "markers": [{"at": "2026-12-17", "label": "Go-live", "tone": "active"}]}, "class": "plan"}
     ],
     "markup": [
       {"id": "g:core", "kind": "halyard-components.group@1", "label": "Login revamp", "start": "B-1", "end": "B-4", "props": {"count": 4, "span": {"start": "2026-12-01", "end": "2026-12-17", "progress": 0.4}}}
@@ -25,8 +25,10 @@
       {"id": "d2", "kind": "halyard-components.depends@1", "from": "B-2", "to": "B-4"}
     ],
     "actions": [
-      {"id": "drag", "kind": "submit", "label": "Reschedule", "scope": {"level": "gesture", "target": {"type": "halyard-components.bar@1"}, "gesture": "drag"}, "touches": ["start", "end"], "optimistic": "span", "props": {"drag": {"mode": "move"}}}
+      {"id": "drag", "kind": "submit", "label": "Reschedule", "scope": {"level": "gesture", "target": {"type": "halyard-components.record@1"}, "gesture": "drag"}, "touches": ["start", "end"], "optimistic": "span", "props": {"drag": {"mode": "move"}}}
     ],
-    "classes": {"plan": {"actions": ["drag"]}}
+    "classes": {
+      "plan": {"actions": ["drag"]}
+    }
   }
 }

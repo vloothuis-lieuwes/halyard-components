@@ -106,7 +106,7 @@ func (v *itemLens) Keys() []tui.KeyHint {
 }
 
 func (v *menuLens) Keys() []tui.KeyHint {
-	if rb := v.rawBlock(v.l.selected()); rb != nil && rb.Type == vocab.TypeSwitchV1 {
+	if rb := v.rawBlock(v.l.selected()); rb != nil && rb.Type == vocab.TypePlacesV1 {
 		return append([]tui.KeyHint{hint("switch", "h", "l")}, v.listLens.Keys()...)
 	}
 	return v.listLens.Keys()

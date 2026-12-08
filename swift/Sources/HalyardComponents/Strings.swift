@@ -3,7 +3,7 @@ import HalyardUI
 /// A text the renderers write themselves. Server text is never translated.
 /// Texts the core client also writes, such as "None", come from its table.
 enum CMsg: CaseIterable, Sendable {
-    case edited, agent, finished, running, files, name, zoomIn, zoomOut, downloadFailed, otherKind
+    case edited, agent, finished, failed, running, files, name, zoomIn, zoomOut, downloadFailed, otherKind
     case sort, filter, previous, next, today, scale, mailPrompt, mailOpen
     case stepDone, stepCurrent, stepNext, marker
     case enterNumber, title
@@ -12,7 +12,7 @@ enum CMsg: CaseIterable, Sendable {
 
 let componentTables: [String: [CMsg: String]] = [
     "en": [
-        .edited: "edited", .agent: " (agent)", .finished: "Done", .running: "Running", .files: "Files", .name: "Name",
+        .edited: "edited", .agent: " (agent)", .finished: "Done", .failed: "Failed", .running: "Running", .files: "Files", .name: "Name",
         .zoomIn: "Zoom in", .zoomOut: "Zoom out", .downloadFailed: "The download failed.",
         .otherKind: "Not available with the current selection: it holds another kind of item.",
         .sort: "Sort", .filter: "Filter", .previous: "Previous", .next: "Next", .today: "Today", .scale: "Scale",
@@ -23,7 +23,7 @@ let componentTables: [String: [CMsg: String]] = [
         .noChanges: "No changes", .incomplete: "(incomplete)", .listIncomplete: "The list is incomplete.", .changed: "changed",
     ],
     "nl": [
-        .edited: "bewerkt", .agent: " (agent)", .finished: "Klaar", .running: "Bezig", .files: "Bestanden", .name: "Naam",
+        .edited: "bewerkt", .agent: " (agent)", .finished: "Klaar", .failed: "Mislukt", .running: "Bezig", .files: "Bestanden", .name: "Naam",
         .zoomIn: "Inzoomen", .zoomOut: "Uitzoomen", .downloadFailed: "Downloaden mislukt.",
         .otherKind: "Niet beschikbaar met deze keuze: daarin zit een ander soort item.",
         .sort: "Sorteren", .filter: "Filter", .previous: "Vorige", .next: "Volgende", .today: "Vandaag", .scale: "Schaal",

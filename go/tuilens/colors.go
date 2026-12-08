@@ -308,24 +308,25 @@ func scaleValue(value string, sc vocab.Scale) string {
 	return lipgloss.NewStyle().Background(lipgloss.Color(p.BG)).Foreground(lipgloss.Color(p.FG)).Render(" " + value + " ")
 }
 
-// choiceColor is the colour that choice-colors@1 gives a value of a choice
-// input (core 20.5): the swatch of the first entry for value among the
-// first vocab.MaxChoiceColors, drawn as its slot. An entry without a
+// choiceColor is the colour that looks@1 gives a value of a choice input
+// (core 20.5): the swatch of the first entry for value among the first
+// vocab.MaxLooks, drawn as its slot. Tones and scales do not apply to an
+// input (vocabulary 8.1). An entry without a
 // swatch gives no colour, and one of the wrong form is skipped. Core asks
 // once per choice, so it walks the list up to the limit rather than decode
 // it again on each call. Without exact colours, or with the safe palette
 // in 16 colours, the value is drawn plain.
 func choiceColor(props map[string]any, value string) (tui.TagColor, bool) {
-	list, _ := props["colors"].([]any)
+	list, _ := props["looks"].([]any)
 	for i, e := range list {
-		if i == vocab.MaxChoiceColors {
+		if i == vocab.MaxLooks {
 			break
 		}
 		m, _ := e.(map[string]any)
-		if v, ok := m["value"].(string); !ok || v != value {
+		if v, ok := m["key"].(string); !ok || v != value {
 			continue
 		}
-		c := vocab.ChoicecolorFromValue(m)
+		c := vocab.LookFromValue(m)
 		d := disp()
 		if c.Color == nil || !d.colour() || (d.basic() && d.Palette == palette.Safe) {
 			return tui.TagColor{}, false

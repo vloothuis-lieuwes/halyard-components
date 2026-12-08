@@ -13,7 +13,7 @@ const setup: MountOptions = { setup: (app) => registerTimeline(app.renderers) };
 const DAY_W = 28;
 
 function bar(props: Record<string, unknown>): Block {
-  return { id: "b", type: T.bar, label: "Build", props: { span: { start: "2026-12-04", end: "2026-12-10" }, ...props } };
+  return { id: "b", type: T.record, label: "Build", props: { span: { start: "2026-12-04", end: "2026-12-10" }, ...props } };
 }
 
 function pointer(el: Element, type: string, clientX: number): void {
@@ -37,7 +37,7 @@ describe("bar plan and markers", () => {
     expect(barPlan(bar({ plan: { start: "2026-12-08", end: "2026-12-04" } }))).toBeNull();
     expect(barPlan(bar({ plan: { start: "2026-02-30", end: "2026-03-04" } }))).toBeNull();
     expect(barPlan(bar({ plan: { start: "2026-12-04T09:00:00Z", end: "2026-12-04T17:00:00Z" } }))).toBeNull();
-    expect(barPlan({ ...bar({ plan: { start: "2026-12-04", end: "2026-12-08" } }), type: T.row })).toBeNull();
+    expect(barPlan({ id: "r", type: T.record, label: "R", props: { plan: { start: "2026-12-04", end: "2026-12-08" } } })).toBeNull();
   });
 
   it("places markers at the end of their day, drops bad dates and keeps the first 20", () => {

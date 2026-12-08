@@ -35,7 +35,7 @@ export function navigateOf(page: Pick<Page, "lens" | "props">): NavOffer {
   return offer;
 }
 
-/** One entry of the contents: a labelled section@1 or part@1. */
+/** One entry of the contents: a labelled section@1 or group@1. */
 export interface NavEntry {
   id: string;
   label: string;
@@ -115,7 +115,7 @@ export function buildNav(root: TreeNode, open: OpenTab): NavModel {
         continue;
       }
       const label = mk?.label?.trim() ?? "";
-      if (mk && (mk.kind === T.section || mk.kind === T.part) && label) {
+      if (mk && (mk.kind === T.section || mk.kind === T.group) && label) {
         const inner: Scope = { entries: [...sc.entries], id: mk.id, label };
         if (level < 2) {
           if (m.entries.length < MAX_ENTRIES) {

@@ -1,10 +1,10 @@
 {
-  "doc": "How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields.",
+  "doc": "How one part of an item looks: a recognition colour, a tone or a place on a scale.",
   "members": {
-    "field": {
+    "key": {
       "type": "string",
       "role": "core",
-      "doc": "The key of the field (halyard.field field) it applies to."
+      "doc": "The part it applies to: a field key or a choice value."
     },
     "color": {
       "type": "swatch",

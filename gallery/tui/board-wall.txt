@@ -3,9 +3,9 @@ board: a wall layout with lane│ Board
  (AD) Ann de Vries · (BK) Bas…│ Doing (2)                                  │▸ ✓ Done (31)
                               │ 11 points                                  │96 points
  WORK                         │ ───────────────────────────────────────────│───────────────────────────────────────────
-  ▣ Inbox                    3│ ▲ TKT-12 bug                               │  collapsed
+  ▣ Inbox                    3│ ▲ TKT-12                                   │  collapsed
   ★ Next action               │  Fix login                                 │
-  # Bugs                   ▲ 5│  3                                         │
+  # Bugs                   ▲ 5│  bug · 3                                   │
 ▎ ▥ Board                     │ ◐ TKT-3                                    │
   ═ Gantt                     │  Auth service                              │
   ▦ Calendar                  │  8                                         │

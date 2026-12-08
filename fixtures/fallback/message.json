@@ -8,27 +8,7 @@
     "title": "message",
     "position": "p1",
     "blocks": [
-      {
-        "id": "m1",
-        "type": "halyard-components.message@1",
-        "label": "Comment",
-        "props": {
-          "at": "2026-01-05T10:00:00Z",
-          "author": "Ann",
-          "edited": true,
-          "reactions": [
-            {
-              "count": 2,
-              "label": "+1"
-            },
-            {
-              "count": 1,
-              "label": "eyes"
-            }
-          ],
-          "text": "Looks good."
-        }
-      }
+      {"id": "m1", "type": "halyard-components.message@1", "label": "Comment", "props": {"at": "2026-01-05T10:00:00Z", "author": {"name": "Ann"}, "edited": true, "reactions": [{"count": 2, "label": "+1"}, {"count": 1, "label": "eyes"}], "text": "Looks good."}}
     ]
   }
 }

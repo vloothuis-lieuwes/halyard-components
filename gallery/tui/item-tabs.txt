@@ -1,7 +1,7 @@
 item: an entity page with rela│ TKT-12
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ▲ TKT-12 Fix login [bug] [release 4.2]
-                              │ ▌   Status: doing · Owner: Bas Kok · Due: 2026-11-28
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ▲ TKT-12 Fix login
+                              │ ▌   Kind: bug · Release: release 4.2 · Status: doing · Owner: Bas Kok · Due: 2026-11-28
  WORK                         │
   ▣ Inbox                    3│   About
   ★ Next action               │     (AD) Ann de Vries

@@ -2,10 +2,9 @@ import Halyard
 import HalyardUI
 import SwiftUI
 
-/// The prefix that marks a menu entry current (section 11.1): `current`, or
-/// the path of its first navigation action without the query.
-func currentPrefix(_ props: Components.MenuitemV1?, navigation: String?) -> String {
-    if let c = props?.current, !c.isEmpty { return c }
+/// The prefix that marks a nav entry current (section 11.1): the path of
+/// its first navigation action without the query.
+func currentPrefix(navigation: String?) -> String {
     guard let n = navigation else { return "" }
     return n.firstIndex(of: "?").map { String(n[..<$0]) } ?? n
 }
@@ -30,22 +29,29 @@ func hasHeading(label: String, actions: Int) -> Bool {
     !label.isEmpty || actions > 0
 }
 
-/// The entries of a menu a phone keeps in reach (section 11.1): those with
-/// weight `main`, level 0 and no `href`, whose first navigation action has no
-/// `region` and no `intent` `task`, at most 3 in menu order. nav gives an
-/// entry's first navigation action and its path.
+/// The entries of a nav page a phone keeps in reach (section 11.1): the
+/// record@1 entries with pin@1 at the top level of a root section or group,
+/// with no `href`, whose first navigation action has no `region` and no
+/// `intent` `task`, at most 3 in page order with distinct valid paths. nav
+/// gives an entry's first navigation action and its path.
 func menuMains(_ root: TreeNode, nav: (Block) -> (action: Action, path: String)?)
-    -> [(block: Block, props: Components.MenuitemV1, path: String)]
+    -> [(block: Block, props: Components.RecordV1, path: String)]
 {
-    var out: [(block: Block, props: Components.MenuitemV1, path: String)] = []
-    for b in allBlocks(root) where b.type == "halyard-components.menuitem@1" && out.count < PhoneTabs.maxMain {
-        guard let p = Components.MenuitemV1.decode(b.props), p.weight == .main, p.level == 0, p.href.isEmpty,
+    var out: [(block: Block, props: Components.RecordV1, path: String)] = []
+    let top = root.children.filter { $0.markup != nil }.flatMap { blocks($0) }
+    for b in top where b.type == recordType && out.count < PhoneTabs.maxMain {
+        guard decorPin(b.decor), let p = Components.RecordV1.decode(b.props), p.href.isEmpty,
             let n = nav(b), n.action.region == nil, n.action.intent != "task", validPath(n.path),
             !out.contains(where: { $0.path == n.path })
         else { continue }
         out.append((b, p, n.path))
     }
     return out
+}
+
+/// The badge text of a nav entry: the non-empty values of its fields (section 11.1).
+func entryBadges(_ p: Components.RecordV1?) -> [Baseline.Field] {
+    (p?.fields ?? []).filter { !$0.value.isEmpty }
 }
 
 /// The page actions of a menu a phone offers as quick actions (section
@@ -56,21 +62,21 @@ func menuQuickActions(_ actions: [Action], path: (Action) -> String?) -> [PhoneA
     }.prefix(PhoneTabs.maxActions).map { $0 }
 }
 
-/// What a menu gives a phone's tab bar (section 17.1): its main entries,
-/// its switcher and its quick actions.
+/// What a nav page gives a phone's tab bar (section 17.1): its pinned
+/// entries, its places@1 switcher and its quick actions.
 @MainActor
-func menuPhoneTabs(_ item: LensItem<Components.MenuV1>) -> PhoneTabs {
+func menuPhoneTabs(_ item: LensItem<Components.NavV1>) -> PhoneTabs {
     let mains = menuMains(item.root) { b in
         item.primaryAction(b.id).flatMap { a in item.path(of: a, subject: b.id).map { (a, $0) } }
     }
     let tabs = mains.map { m in
-        PhoneTab(id: m.block.id.string, label: m.block.name, symbol: symbol(m.props.icon) ?? "circle",
-            badge: m.props.badge < 0 ? nil : (m.props.badgeLabel.isEmpty ? "\(m.props.badge)" : m.props.badgeLabel),
-            path: m.path)
+        let badges = entryBadges(m.props).map(\.value)
+        return PhoneTab(id: m.block.id.string, label: m.block.name, symbol: symbol(decorIcon(m.block.decor)) ?? "circle",
+            badge: badges.isEmpty ? nil : badges.joined(separator: " "), path: m.path)
     }
     var switcher: PhoneSwitcher?
-    if let b = blocks(item.root).first(where: { $0.type == "halyard-components.switch@1" }),
-        let p = Components.SwitchV1.decode(b.props)
+    if let b = blocks(item.root).first(where: { $0.type == Components.PlacesV1.typeName }),
+        let p = Components.PlacesV1.decode(b.props)
     {
         let options = p.options.prefix(50).enumerated().filter { validPath($0.element.path) }.map { i, o in
             PhoneOption(label: o.label, path: o.path, selected: i == p.selected)
@@ -82,11 +88,12 @@ func menuPhoneTabs(_ item: LensItem<Components.MenuV1>) -> PhoneTabs {
     return PhoneTabs(main: tabs, switcher: switcher, actions: actions)
 }
 
-/// menu@1: the sidebar. The switcher and presence on top, then headed lists
-/// of entries with icons and badges. Selecting an entry runs its first
-/// navigation action, which from the sidebar region replaces the stack.
+/// nav@1: the sidebar. The lead (places@1 and presence@1) on top, then
+/// headed lists of entries with icons and badges; a nested group@1 indents
+/// its entries. Selecting an entry runs its first navigation action, which
+/// from the sidebar region replaces the stack.
 struct MenuLens: View {
-    let item: LensItem<Components.MenuV1>
+    let item: LensItem<Components.NavV1>
     @Environment(\.halyardCurrentPath) private var path
     /// The page shows in a phone's Menu tab: the switcher is in the title
     /// menu and headed sections fold.
@@ -95,12 +102,12 @@ struct MenuLens: View {
     @SceneStorage("halyard-components.menu.open") private var opened = ""
 
     var body: some View {
-        let top = blocks(item.root).filter { !tabbed || $0.type != "halyard-components.switch@1" }
+        let top = blocks(item.root).filter { !tabbed || $0.type != Components.PlacesV1.typeName }
         let sections = item.root.children.filter { $0.markup != nil }
         let entries: [(id: ID, prefix: String)] = allBlocks(item.root).compactMap { b in
-            guard b.type == "halyard-components.menuitem@1" else { return nil }
+            guard b.type == recordType else { return nil }
             let nav = item.primaryAction(b.id).flatMap { item.path(of: $0, subject: b.id) }
-            return (b.id, currentPrefix(Components.MenuitemV1.decode(b.props), navigation: nav))
+            return (b.id, currentPrefix(navigation: nav))
         }
         let current = currentEntry(entries, path: path)
         List {
@@ -116,8 +123,15 @@ struct MenuLens: View {
                 }
             }
             ForEach(sections, id: \.markup!.id) { s in
-                let rows = ForEach(allBlocks(s)) { b in
-                    MenuRow(item: item, block: b, current: b.id == current).reviewTarget(b.id)
+                let rows = ForEach(navRows(s), id: \.id) { r in
+                    if let b = r.node.block {
+                        MenuRow(item: item, block: b, level: r.level, current: b.id == current).reviewTarget(b.id)
+                    } else if let m = r.node.markup {
+                        // A nested group's label is a sub-heading; without one it only indents.
+                        Text(verbatim: m.name).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            .padding(.leading, CGFloat(r.level) * 16 + 28)
+                            .reviewTarget(m.id)
+                    }
                 }
                 let label = s.markup!.label ?? ""
                 let actions = item.markupActions(s.markup!.id)
@@ -162,6 +176,25 @@ struct MenuLens: View {
     }
 }
 
+/// The rows of a nav section in order: its entries, and for each nested
+/// group@1 its sub-heading when labelled, then its entries one level
+/// deeper, at most maxNavDepth levels (section 11.1).
+func navRows(_ section: TreeNode) -> [(id: ID, node: TreeNode, level: Int)] {
+    var out: [(id: ID, node: TreeNode, level: Int)] = []
+    func walk(_ n: TreeNode, _ level: Int) {
+        for c in n.children {
+            if let b = c.block {
+                out.append((b.id, c, level))
+            } else if let m = c.markup, m.kind == groupType, level < maxNavDepth {
+                if !(m.label ?? "").isEmpty { out.append((m.id, c, level)) }
+                walk(c, level + 1)
+            }
+        }
+    }
+    walk(section, 0)
+    return out
+}
+
 /// The ids in a stored list of open sections.
 func openSections(_ raw: String) -> Set<String> {
     Set(raw.split(separator: "\n").map(String.init))
@@ -185,23 +218,29 @@ private struct MenuListStyle: ViewModifier {
 }
 #endif
 
-/// One sidebar entry: icon, label and badge; the current one is marked.
+/// One sidebar entry: icon, label and badges; the current one is marked.
+/// A record's non-empty field values are its badges, each coloured by the
+/// looks@1 tone of its field key or the entry's tone@1 (section 11.1).
 struct MenuRow: View {
-    let item: LensItem<Components.MenuV1>
+    let item: LensItem<Components.NavV1>
     let block: Block
+    var level = 0
     let current: Bool
 
     var body: some View {
-        let props = Components.MenuitemV1.decode(block.props)
+        let props = block.type == recordType ? Components.RecordV1.decode(block.props) : nil
+        let tone = decorTone(block.decor)
+        let looks = decorLooks(block.decor)
         let actions = item.blockActions(block.id)
         let primary = item.primaryAction(block.id)
+        // href is honoured on a nav page only (section 15).
         let href = props?.href ?? ""
         Button {
             // An external entry shows its address and opens it only if the user agrees (section 15).
             if !href.isEmpty { item.openExternal(href) } else if let primary { item.perform(primary, subject: block.id) }
         } label: {
             HStack(spacing: 8) {
-                if let s = props.flatMap({ symbol($0.icon) }) {
+                if let s = symbol(decorIcon(block.decor)) {
                     Image(systemName: s).frame(width: 20).foregroundStyle(current ? Color.accentColor : .secondary)
                 } else {
                     Color.clear.frame(width: 20, height: 1)
@@ -211,15 +250,13 @@ struct MenuRow: View {
                     Image(systemName: "arrow.up.right.square").font(.caption).foregroundStyle(.tertiary)
                 }
                 Spacer(minLength: 4)
-                if let badge = props?.badge, badge >= 0 {
-                    HStack(spacing: 4) {
-                        if props?.tone != .neutral { ToneDot(tone: props?.tone.rawValue ?? "neutral") }
-                        Text(verbatim: props?.badgeLabel.isEmpty == false ? props!.badgeLabel : "\(badge)").font(.caption).monospacedDigit().foregroundStyle(.secondary)
-                    }
+                if tone != "neutral" { ToneDot(tone: tone) }
+                ForEach(Array(entryBadges(props).enumerated()), id: \.offset) { _, f in
+                    NavBadge(field: f, tone: badgeTone(looks, f.field, entry: tone))
                 }
             }
             .contentShape(Rectangle())
-            .padding(.leading, CGFloat(min(max(props?.level ?? 0, 0), 3)) * 16)
+            .padding(.leading, CGFloat(min(max(level, 0), maxNavDepth)) * 16)
         }
         .buttonStyle(.plain)
         .listRowBackground(current ? Color.accentColor.opacity(0.15) : nil)
@@ -227,5 +264,26 @@ struct MenuRow: View {
         .contextMenu {
             ActionItems(actions: actions.filter { $0.id != primary?.id }) { item.perform($0, subject: block.id) }
         }
+    }
+}
+
+/// The tone of a nav badge: the looks@1 tone of its field key, else the
+/// entry's tone@1.
+func badgeTone(_ looks: [Components.Look], _ field: String, entry: String) -> String {
+    let own = lookTone(looks, field)
+    return own != "neutral" ? own : entry
+}
+
+/// One badge of a nav entry: the field value, coloured by its tone. Its
+/// accessible name is "label: value".
+struct NavBadge: View {
+    @Environment(\.halyardPalette) private var palette
+    let field: Baseline.Field
+    let tone: String
+
+    var body: some View {
+        Text(verbatim: field.value).font(.caption).monospacedDigit()
+            .foregroundStyle(tone == "neutral" ? Color.secondary : palette.tone(tone).text)
+            .accessibilityLabel(Text(verbatim: field.label.isEmpty ? field.value : "\(field.label): \(field.value)"))
     }
 }

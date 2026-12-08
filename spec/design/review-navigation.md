@@ -9,7 +9,7 @@ in its `diff@1` blocks ("Wijziging 3 van 22"). This design adds one
 offers. Each client draws them in its own chrome and builds them from the
 page it already holds.
 
-It also depends on the layout kinds of section 16 (`split@1`, `stack@1`,
+It also depends on the layout kinds of section 16 (`stack@1`,
 `grid@1`) being drawn in their wide form. Today every client draws them
 as one column (`web/src/register.ts`, "drawn in their narrow form for
 now"). Section 4 covers that work.
@@ -124,7 +124,7 @@ how much work they do.
 ## 4. Layout kinds in their wide form
 
 The mock puts the review card and the contents list beside the document.
-This needs `split@1` drawn as section 16 already describes: the main area
+This needs a `stack@1` whose axis is `row` from `expanded` up: the main area
 beside the aside when the area is `expanded` or `wide`, stacked below
 that. Web, Swift and the terminal do not do this yet. The same work
 draws `stack@1` with `axis: row` and `grid@1` in their wide forms. This
@@ -153,4 +153,4 @@ One design review by a fresh agent, on the block-based draft. Changes:
 - Terminal keys use the `g` prefix instead of bare `n`.
 - Added the cut-diff case, label spoofing and key clashes to the threat
   model.
-- Added section 4: `split@1` is not drawn side by side on any client yet.
+- Added section 4: a main area beside an aside is not drawn side by side on any client yet.

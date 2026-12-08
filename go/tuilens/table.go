@@ -81,19 +81,19 @@ func (t *table) rows() []item {
 	return items
 }
 
-// rowKey returns the key and tone of a row@1 block.
+// rowKey returns the key and tone of a record@1 block.
 func rowKey(b *halyard.Block) (key, tone string) {
-	if b.Type == vocab.TypeRowV1 {
-		p, _, _ := vocab.DecodeRowV1(b.Props)
-		return one(p.Key), p.Tone
+	if b.Type == vocab.TypeRecordV1 {
+		p, _, _ := vocab.DecodeRecordV1(b.Props)
+		return one(p.Key), vocab.DecorTone(b.Decor)
 	}
 	return "", ""
 }
 
-// rowFields returns the fields of a row@1 or entry@1 block.
+// rowFields returns the fields of a record@1 or entry@1 block.
 func rowFields(b *halyard.Block) []baseline.Field {
-	if b.Type == vocab.TypeRowV1 {
-		p, _, _ := vocab.DecodeRowV1(b.Props)
+	if b.Type == vocab.TypeRecordV1 {
+		p, _, _ := vocab.DecodeRecordV1(b.Props)
 		return p.Fields
 	}
 	p, _, _ := baseline.DecodeEntryV1(b.Props)
@@ -133,9 +133,8 @@ func (g *grid) measure(blk *halyard.Block) {
 	fs := rowFields(blk)
 	key, _ := rowKey(blk)
 	var lk look
-	if blk.Type == vocab.TypeRowV1 {
-		p, _, _ := vocab.DecodeRowV1(blk.Props)
-		lk = look{looks: p.FieldLooks}
+	if blk.Type == vocab.TypeRecordV1 {
+		lk = look{looks: vocab.DecorLooks(blk.Decor)}
 	}
 	g.widths[0] = max(g.widths[0], min(60, lipgloss.Width(key)+1+lipgloss.Width(blk.Name())))
 	for i, col := range g.cols {
@@ -197,9 +196,9 @@ func (g *grid) line(b *halyard.Block, width int, marked, problem, sel bool, curs
 	fs := rowFields(b)
 	tone := ""
 	var lk look
-	if b.Type == vocab.TypeRowV1 {
-		p, _, _ := vocab.DecodeRowV1(b.Props)
-		tone, lk = p.Tone, look{p.FieldLooks, p.FieldLinks, p.FieldTags}
+	if b.Type == vocab.TypeRecordV1 {
+		p, _, _ := vocab.DecodeRecordV1(b.Props)
+		tone, lk = vocab.DecorTone(b.Decor), recordLook(b, p)
 	}
 	key, _ := rowKey(b)
 	title := b.Name()

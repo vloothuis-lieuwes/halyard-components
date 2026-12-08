@@ -89,7 +89,7 @@ const zoned = (timeZone?: string): FakeServer => {
 const lateEvent = (view: string, anchor: string) => {
   const page = fixturePage("calendar.json");
   page.props = { view, anchor };
-  page.blocks.push({ id: "LATE", type: "halyard-components.bar@1", label: "Late call", props: { span: { start: "2026-12-05T22:30:00Z", end: "2026-12-05T23:45:00Z" } } });
+  page.blocks.push({ id: "LATE", type: "halyard-components.record@1", label: "Late call", props: { span: { start: "2026-12-05T22:30:00Z", end: "2026-12-05T23:45:00Z" } } });
   return page;
 };
 
@@ -125,7 +125,7 @@ describe("calendar lens in the shell's time zone", () => {
     process.env.TZ = "UTC";
     const page = fixturePage("calendar.json");
     page.props = { view: "month", anchor: "2026-10-01" };
-    page.blocks.push({ id: "SAT", type: "halyard-components.bar@1", label: "Standup", props: { span: { start: "2026-10-24T09:00:00+02:00", end: "2026-10-24T09:15:00+02:00" } }, class: "plan", v: { start: "d1", end: "d1" } } as never);
+    page.blocks.push({ id: "SAT", type: "halyard-components.record@1", label: "Standup", props: { span: { start: "2026-10-24T09:00:00+02:00", end: "2026-10-24T09:15:00+02:00" } }, class: "plan", v: { start: "d1", end: "d1" } } as never);
     const { app, server } = await mount(page, zoned(AMS), setup);
     const ev = app.querySelector('[data-day="2026-10-24"] [data-hy-block="SAT"]')!;
     const fire = (el: Element, type: string) => {

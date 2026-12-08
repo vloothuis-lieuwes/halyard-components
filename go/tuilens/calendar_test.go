@@ -54,7 +54,7 @@ func calendarPage(t *testing.T, view, anchor string, spans map[string][2]string)
 	p.Props = halyard.Props{"view": view, "anchor": anchor}
 	for id, s := range spans {
 		props := halyard.Props{"span": map[string]any{"start": s[0], "end": s[1]}}
-		p.Blocks = append(p.Blocks, halyard.Block{ID: id, Type: "halyard-components.bar@1", Label: id, Props: props})
+		p.Blocks = append(p.Blocks, halyard.Block{ID: id, Type: "halyard-components.record@1", Label: id, Props: props})
 	}
 	return &p
 }

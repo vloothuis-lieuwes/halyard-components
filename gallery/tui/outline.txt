@@ -6,8 +6,8 @@ outline: no lens, baseline typ│ Inbox                                         
 ▎ ▣ Inbox                    3│   To do
   ★ Next action               │
   # Bugs                   ▲ 5│     Urgent
-  ▥ Board                     │     ▌ ▲ Fix login [bug] ›
-  ═ Gantt                     │     ▌   Priority: high
+  ▥ Board                     │     ▌ ▲ Fix login ›
+  ═ Gantt                     │     ▌   Kind: bug · Priority: high
   ▦ Calendar                  │     Write docs
   ◫ Dashboard                 │       Status: ready
                               │       Guide for new users

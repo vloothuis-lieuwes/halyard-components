@@ -194,7 +194,7 @@ describe("inline edit (vocabulary 5.2)", () => {
 
   it("a boolean sends true or false on each toggle", async () => {
     const page = rows();
-    page.actions!.push({ id: "set-paid", kind: "submit", label: "Paid", scope: { level: "field", target: { type: "halyard-components.row@1" }, field: "paid" }, props: { edit: { input: "boolean", choices: [{ value: "true", label: "Yes" }, { value: "false", label: "No" }] } } } as Action);
+    page.actions!.push({ id: "set-paid", kind: "submit", label: "Paid", scope: { level: "field", target: { type: "halyard-components.record@1" }, field: "paid" }, props: { edit: { input: "boolean", choices: [{ value: "true", label: "Yes" }, { value: "false", label: "No" }] } } } as Action);
     (page.props!["columns"] as object[]).push({ field: "paid", label: "Paid" });
     (page.blocks[0]!.props!["fields"] as object[]).push({ field: "paid", label: "Paid", value: "Yes" });
     page.classes!["l"]!.edit!.push("paid");

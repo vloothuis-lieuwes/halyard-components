@@ -5,8 +5,8 @@ import Testing
 @testable import Halyard
 @testable import HalyardComponents
 
-private func weight(_ g: Double) -> [Decoration] { [Decoration(name: "halyard-components.weight@1", props: ["grow": .number(g)])] }
-private func span(_ cols: JSONValue) -> [Decoration] { [Decoration(name: "halyard-components.span@1", props: ["cols": cols])] }
+private func weight(_ g: Double) -> [Decoration] { [Decoration(name: "halyard-components.grow@1", props: ["grow": .number(g)])] }
+private func span(_ cols: JSONValue) -> [Decoration] { [Decoration(name: "halyard-components.colspan@1", props: ["cols": cols])] }
 private func perClass(_ v: [String: Double]) -> JSONValue { .object(v.mapValues { .number($0) }) }
 
 @Test func sizeClassComesFromWidth() {
@@ -33,14 +33,6 @@ private func perClass(_ v: [String: Double]) -> JSONValue { .object(v.mapValues 
     #expect(planLayout(.stack, props: nil, width: 1400, children: kids) == .column(3))
 }
 
-@Test func splitStacksBelowExpanded() {
-    let kids: [[Decoration]?] = [weight(2), nil, weight(13)]
-    #expect(planLayout(.split, props: nil, width: 839, children: kids) == .column(3))
-    let wide = planLayout(.split, props: nil, width: 840, children: kids)
-    #expect(wide.tracks == [2, 1])
-    #expect(wide.cells == [LayoutCell(column: 0, row: 0, rowSpan: 2), LayoutCell(column: 1, row: 0), LayoutCell(column: 1, row: 1)])
-}
-
 @Test func gridFillsRowByRowWithClampedSpans() {
     let props: Props = ["cols": perClass(["compact": 1, "expanded": 4])]
     let kids: [[Decoration]?] = [span(perClass(["medium": 3])), nil, nil, span(.number(12)), weight(4)]
@@ -65,10 +57,9 @@ private func perClass(_ v: [String: Double]) -> JSONValue { .object(v.mapValues 
     let f = cellFrames(grid, width: 416, spacing: 16) { i, _ in [40, 30, 50][i] }
     #expect(f.rects == [CGRect(x: 0, y: 0, width: 416, height: 40), CGRect(x: 0, y: 56, width: 200, height: 30), CGRect(x: 216, y: 56, width: 200, height: 50)])
     #expect(f.size == CGSize(width: 416, height: 106))
-    let split = planLayout(.split, props: nil, width: 916, children: [weight(2), nil, nil])
-    let s = cellFrames(split, width: 916, spacing: 16) { i, _ in [300, 100, 100][i] }
-    #expect(s.rects.map(\.minX) == [0, 616, 616])
-    #expect(s.rects.map(\.minY) == [0, 0, 116])
+    let stack = planLayout(.stack, props: ["axis": .string("row")], width: 916, children: [weight(2), nil])
+    let s = cellFrames(stack, width: 916, spacing: 16) { i, _ in [300, 100][i] }
+    #expect(s.rects.map(\.minX) == [0, 616])
     #expect(s.rects[0].width == 600)
     #expect(s.size.height == 300)
 }
@@ -77,13 +68,13 @@ private func perClass(_ v: [String: Double]) -> JSONValue { .object(v.mapValues 
     let props: Props = ["cols": .number(4)]
     #expect(planLayout(.grid, props: props, width: .infinity, children: [nil, nil]) == .column(2))
     #expect(planLayout(.grid, props: props, width: .nan, children: [nil]) == .column(1))
-    #expect(planLayout(.split, props: nil, width: .infinity, children: [nil, nil]) == .column(2))
+    #expect(planLayout(.stack, props: ["axis": .string("row")], width: .infinity, children: [nil, nil]) == .column(2))
     #expect(planLayout(.grid, props: props, width: 1e300, children: [nil]).tracks.count == 4)
     #expect(planLayout(.grid, props: ["cols": .number(12)], width: 1e300, children: [nil]).tracks.count == 12)
 }
 
 @Test func manyChildrenStayFast() {
-    let kids = [[Decoration]?](repeating: [Decoration(name: "halyard-components.span@1", props: ["cols": .number(2)])], count: 100_000)
+    let kids = [[Decoration]?](repeating: [Decoration(name: "halyard-components.colspan@1", props: ["cols": .number(2)])], count: 100_000)
     let start = Date()
     let p = planLayout(.grid, props: ["cols": .number(3)], width: 1000, children: kids)
     #expect(p.cells.count == 100_000)

@@ -1,7 +1,7 @@
 {
   "name": "board with a card outside any lane",
   "check": "board_shape",
-  "outline": "- ! halyard-components.card@1: Stray card\n# ! halyard-components.lane@1: Ready\n  - ! halyard-components.card@1: Fix login\n",
+  "outline": "- ! halyard-components.record@1: Stray card\n# ! halyard-components.group@1: Ready\n  - ! halyard-components.record@1: Fix login\n",
   "page": {
     "halyard": "2.0",
     "path": "/board",
@@ -9,11 +9,11 @@
     "position": "p1",
     "lens": "halyard-components.board@1",
     "blocks": [
-      {"id": "X", "type": "halyard-components.card@1", "label": "Stray card"},
-      {"id": "T-1", "type": "halyard-components.card@1", "label": "Fix login"}
+      {"id": "X", "type": "halyard-components.record@1", "label": "Stray card"},
+      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login"}
     ],
     "markup": [
-      {"id": "lane:ready", "kind": "halyard-components.lane@1", "label": "Ready", "start": "T-1", "end": "T-1"}
+      {"id": "lane:ready", "kind": "halyard-components.group@1", "label": "Ready", "start": "T-1", "end": "T-1"}
     ]
   }
 }

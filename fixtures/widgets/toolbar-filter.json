@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: the toolbar form of table@1, board@1, timeline@1 (vocabulary 5.1).",
   "check": "ok",
-  "outline": "# Filter\n  - Search: login\n  - Status: ready\n  - Mine\n  - Sort: due\n- ! halyard-components.row@1: Fix login\n",
+  "outline": "# Filter\n  - Search: login\n  - Status: ready\n  - Mine\n  - Sort: due\n- ! halyard-components.record@1: Fix login\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/toolbar-filter",
@@ -17,7 +17,7 @@
       {"id": "in:status", "type": "halyard.input@1", "label": "Status", "props": {"name": "status", "input": "multichoice", "values": ["ready"], "choices": [{"value": "ready", "label": "Ready"}, {"value": "doing", "label": "Doing"}]}},
       {"id": "in:mine", "type": "halyard.input@1", "label": "Mine", "props": {"name": "mine", "input": "boolean"}},
       {"id": "in:sort", "type": "halyard.input@1", "label": "Sort", "props": {"name": "sort", "input": "choice", "value": "due", "choices": [{"value": "due", "label": "Due"}, {"value": "-due", "label": "Due, latest"}]}},
-      {"id": "TKT-12", "type": "halyard-components.row@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldLooks": [{"field": "status", "color": {"slot": 0, "of": 8}}], "fields": [{"field": "status", "label": "Status", "value": "Ready"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}, "class": "t"}
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "status", "label": "Status", "value": "Ready"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}, "class": "t", "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "status", "color": {"slot": 0, "of": 8}}]}}]}
     ],
     "markup": [
       {"id": "form:q", "kind": "halyard.form@1", "label": "Filter", "start": "in:q", "end": "in:sort"}
@@ -25,6 +25,8 @@
     "actions": [
       {"id": "q", "kind": "open", "label": "Filter", "scope": {"level": "markup", "target": "form:q"}, "to": "/w/toolbar-filter"}
     ],
-    "classes": {"t": {}}
+    "classes": {
+      "t": {}
+    }
   }
 }

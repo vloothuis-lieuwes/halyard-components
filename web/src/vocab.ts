@@ -1,37 +1,34 @@
 import { baseline, BASELINE_FORM, BASELINE_INPUT, Catalog, parseTypeName, clone, tree, flatten, InvalidPage, type Action, type Block, type Field, type Markup, type OptimisticKinds, type Page, type Submit, type TreeNode, validPath } from "@sourcehaven/halyard";
 import {
-  decodeBarV1,
   decodeCalendarV1,
-  decodeCardV1,
+  decodeColorV1,
   decodeGroupV1,
-  decodeHeaderV1,
-  decodeLaneV1,
+  decodeLooksV1,
+  decodeRecordV1,
   decodeTabV1,
-  decodeTileV1,
-  decodePartV1,
-  decodeRowV1,
   decodeTableV1,
   decodeTextV1,
+  decodeThumbV1,
+  decodeIconV1,
+  decodeToneV1,
   manifest,
   names,
-  type Category,
-  type Choicecolor,
   type Column,
   type Drag,
   type Edit,
   type Fieldlink,
-  type Fieldlook,
   type Fieldtag,
+  type Look,
   type Marker,
   type Scale,
   type Span,
 } from "./vocab.gen";
-import { knownTone, MAX_FIELD_LOOKS, slotOf, slotToken, stepOf, type Tone } from "./palette";
+import { knownTone, MAX_LOOKS, slotOf, slotToken, stepOf, type Tone } from "./palette";
 
 export * from "./vocab.gen";
-export { knownTone, MAX_FIELD_LOOKS, MAX_SLOTS, MAX_STEPS, slotOf, slotToken, stepOf, toneToken, TONES, type Tone } from "./palette";
+export { knownTone, MAX_LOOKS, MAX_SLOTS, MAX_STEPS, slotOf, slotToken, stepOf, toneToken, TONES, type Tone } from "./palette";
 
-/** Returns the name part of a type name, for CSS classes: `card` for `halyard-components.card@1`. */
+/** Returns the name part of a type name, for CSS classes: `record` for `halyard-components.record@1`. */
 export function typeClass(name: string): string {
   return parseTypeName(name)?.name ?? "unknown";
 }
@@ -48,38 +45,35 @@ export const T = {
   timeline: "halyard-components.timeline@1",
   item: "halyard-components.item@1",
   table: "halyard-components.table@1",
-  menu: "halyard-components.menu@1",
+  nav: "halyard-components.nav@1",
   calendar: "halyard-components.calendar@1",
   dashboard: "halyard-components.dashboard@1",
   thread: "halyard-components.thread@1",
-  card: "halyard-components.card@1",
-  bar: "halyard-components.bar@1",
-  row: "halyard-components.row@1",
-  header: "halyard-components.header@1",
+  record: "halyard-components.record@1",
   text: "halyard-components.text@1",
-  menuitem: "halyard-components.menuitem@1",
-  switch: "halyard-components.switch@1",
+  icon: "halyard-components.icon@1",
+  pin: "halyard-components.pin@1",
+  places: "halyard-components.places@1",
   metric: "halyard-components.metric@1",
   chart: "halyard-components.chart@1",
   message: "halyard-components.message@1",
   diff: "halyard-components.diff@1",
   log: "halyard-components.log@1",
   flow: "halyard-components.flow@1",
-  avatars: "halyard-components.avatars@1",
+  presence: "halyard-components.presence@1",
   steps: "halyard-components.steps@1",
-  lane: "halyard-components.lane@1",
   group: "halyard-components.group@1",
-  part: "halyard-components.part@1",
   tab: "halyard-components.tab@1",
-  tile: "halyard-components.tile@1",
   stack: "halyard-components.stack@1",
   grid: "halyard-components.grid@1",
-  split: "halyard-components.split@1",
   surface: "halyard-components.surface@1",
   shade: "halyard-components.shade@1",
-  span: "halyard-components.span@1",
-  weight: "halyard-components.weight@1",
-  choiceColors: "halyard-components.choice-colors@1",
+  colspan: "halyard-components.colspan@1",
+  grow: "halyard-components.grow@1",
+  tone: "halyard-components.tone@1",
+  color: "halyard-components.color@1",
+  thumb: "halyard-components.thumb@1",
+  looks: "halyard-components.looks@1",
   depends: "halyard-components.depends@1",
   download: "halyard-components.download@1",
   entry: "halyard.entry@1",
@@ -91,7 +85,7 @@ export const T = {
 } as const satisfies Record<string, (typeof names)[number] | (typeof baseline.names)[number]>;
 
 /** The lenses this vocabulary defines. */
-const LENSES: ReadonlySet<string> = new Set([T.board, T.timeline, T.item, T.table, T.menu, T.calendar, T.dashboard, T.thread]);
+const LENSES: ReadonlySet<string> = new Set([T.board, T.timeline, T.item, T.table, T.nav, T.calendar, T.dashboard, T.thread]);
 
 /** Drag modes of the action props key `drag`. */
 export type DragMode = Drag["mode"];
@@ -104,7 +98,7 @@ export type ShapeCode =
   | "timeline_shape"
   | "item_shape"
   | "table_shape"
-  | "menu_shape"
+  | "nav_shape"
   | "calendar_shape"
   | "dashboard_shape"
   | "thread_shape";
@@ -117,21 +111,19 @@ export interface BlockProps {
   known: boolean;
   key: string;
   tone: Tone;
-  badges: string[];
   fields: Field[];
   text: string;
   markdown: string;
   span: Span | null;
-  category: Category | null;
-  /** Field key to how its value looks (`fieldLooks`, vocabulary 2): a slot, a tone or a scale. */
+  /** Field key to how its value looks (looks@1, vocabulary 8.1): a slot, a tone or a scale. */
   looks: Record<string, ValueLook>;
-  /** `halyard-components.bar@1` `color`: the slot of the whole bar, or null when the server sent no swatch. */
+  /** color@1: the slot of the whole item, or null when the server sent no swatch. */
   color: number | null;
   /** Field key to its allowed link (`fieldLinks`, vocabulary 2). */
   links: Record<string, FieldLink>;
   /** Field key to the tags drawn in place of its value (`fieldTags`, vocabulary 2). */
   tags: Record<string, FieldTag[]>;
-  /** `thumb` of a card or row when it is an allowed server path, else "" (vocabulary 2). */
+  /** thumb@1 of a record when it is an allowed server path, else "" (vocabulary 2). */
   thumb: string;
 }
 
@@ -251,7 +243,7 @@ export function sentSlot(props: unknown): number | null {
  * neutral wins over a scale with a step, which wins over a swatch. An entry
  * with none of them draws nothing.
  */
-export function valueLook(e: Fieldlook): ValueLook {
+export function valueLook(e: Look): ValueLook {
   const tone = knownTone(e.tone);
   if (tone !== "neutral") return { tone };
   const s = e.scale;
@@ -260,14 +252,37 @@ export function valueLook(e: Fieldlook): ValueLook {
   return {};
 }
 
-/** Field key to its look: the first entry for each field among the first MAX_FIELD_LOOKS counts (vocabulary 2). */
-function lookMap(list: readonly Fieldlook[] | undefined): Record<string, ValueLook> {
+/** Key to its look: the first entry for each key among the first MAX_LOOKS counts (vocabulary 8.1). */
+export function lookMap(list: readonly Look[] | undefined): Record<string, ValueLook> {
   const out: Record<string, ValueLook> = Object.create(null) as Record<string, ValueLook>;
-  for (const e of (list ?? []).slice(0, MAX_FIELD_LOOKS)) {
-    if (!e.field || Object.prototype.hasOwnProperty.call(out, e.field)) continue;
-    out[e.field] = valueLook(e);
+  for (const e of (list ?? []).slice(0, MAX_LOOKS)) {
+    if (!e.key || Object.prototype.hasOwnProperty.call(out, e.key)) continue;
+    out[e.key] = valueLook(e);
   }
   return out;
+}
+
+/** The props of the first decoration named name in decor, or undefined. */
+function decorProps(decor: Block["decor"], name: string): unknown {
+  return (decor ?? []).find((d) => d.name === name)?.props;
+}
+
+/** The tone of the first tone@1 in decor, or neutral. */
+export function decorTone(decor: Block["decor"]): Tone {
+  const p = decorProps(decor, T.tone);
+  return p === undefined ? "neutral" : knownTone(decodeToneV1(p).value.tone);
+}
+
+/** The name of the first icon@1 in decor, or "". */
+export function decorIcon(decor: Block["decor"]): string {
+  const p = decorProps(decor, T.icon);
+  return p === undefined ? "" : decodeIconV1(p).value.name;
+}
+
+/** The looks of the first looks@1 in decor. */
+export function decorLooks(decor: Block["decor"]): Look[] {
+  const p = decorProps(decor, T.looks);
+  return p === undefined ? [] : decodeLooksV1(p).value.looks;
 }
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -296,22 +311,20 @@ export function choiceColors(props: unknown, input: string): Record<string, numb
   return out;
 }
 
-/** The most choice colours a client reads from one choice-colors@1 (vocabulary 13). */
-export const MAX_CHOICE_COLORS = 200;
-
 /**
- * The colour token that choice-colors@1 gives value (core 20.5):
- * `hyc-s<slot>` for the swatch of the first entry for value among the
- * first {@link MAX_CHOICE_COLORS}, or null when it has none or the entry
- * has no swatch. A swatch out of range is slot 0, the neutral grey. The
- * palette stylesheet defines `--hyc-s<slot>-bg` and `--hyc-s<slot>-fg` in
- * every mode, which the core hook reads.
+ * The colour token that looks@1 gives the choice value of an input (core
+ * 20.5): `hyc-s<slot>` for the swatch of the first entry for value among
+ * the first {@link MAX_LOOKS}, or null when it has none or the entry has no
+ * swatch. A tone or a scale does not apply to an input (vocabulary 8.1). A
+ * swatch out of range is slot 0, the neutral grey. The palette stylesheet
+ * defines `--hyc-s<slot>-bg` and `--hyc-s<slot>-fg` in every mode, which
+ * the core hook reads.
  */
-export function choiceToken(colors: readonly Choicecolor[], value: string): string | null {
-  const n = Math.min(colors.length, MAX_CHOICE_COLORS);
+export function choiceToken(looks: readonly Look[], value: string): string | null {
+  const n = Math.min(looks.length, MAX_LOOKS);
   for (let i = 0; i < n; i++) {
-    const c = colors[i]!;
-    if (c.value === value) return c.color ? slotToken(slotOf(c.color)) : null;
+    const c = looks[i]!;
+    if (c.key === value) return c.color ? slotToken(slotOf(c.color)) : null;
   }
   return null;
 }
@@ -323,12 +336,10 @@ export function blockProps(b: Block): BlockProps {
     known: false,
     key: "",
     tone: "neutral",
-    badges: [],
     fields: [],
     text: "",
     markdown: "",
     span: null,
-    category: null,
     looks: {},
     color: null,
     links: {},
@@ -340,25 +351,25 @@ export function blockProps(b: Block): BlockProps {
       const r = baseline.decodeEntryV1(b.props);
       return { ...out, known: r.ok, fields: r.value.fields, text: r.value.text };
     }
-    case T.card: {
-      const r = decodeCardV1(b.props);
+    case T.record: {
+      const r = decodeRecordV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null, looks: lookMap(v.fieldLooks), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags), thumb: thumbPath(v.thumb) };
-    }
-    case T.bar: {
-      const r = decodeBarV1(b.props);
-      const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), fields: v.fields, text: v.text, span: r.ok ? v.span : null, looks: lookMap(v.fieldLooks), color: v.color ? slotOf(v.color) : null, links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
-    }
-    case T.row: {
-      const r = decodeRowV1(b.props);
-      const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), badges: v.badges, fields: v.fields, text: v.text, looks: lookMap(v.fieldLooks), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags), thumb: thumbPath(v.thumb) };
-    }
-    case T.header: {
-      const r = decodeHeaderV1(b.props);
-      const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), badges: v.badges, fields: v.fields, text: v.text, looks: lookMap(v.fieldLooks), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
+      const color = decorProps(b.decor, T.color);
+      const thumb = decorProps(b.decor, T.thumb);
+      return {
+        ...out,
+        known: r.ok,
+        key: v.key,
+        tone: decorTone(b.decor),
+        fields: v.fields,
+        text: v.text,
+        span: v.span ?? null,
+        looks: lookMap(decorLooks(b.decor)),
+        color: color === undefined ? null : sentSlot(decodeColorV1(color).value),
+        links: linkMap(v.fieldLinks),
+        tags: tagMap(v.fieldTags),
+        thumb: thumb === undefined ? "" : thumbPath(decodeThumbV1(thumb).value.path),
+      };
     }
     case T.text: {
       const r = decodeTextV1(b.props);
@@ -378,37 +389,26 @@ export interface MarkupProps {
   /** Items the user may see, or -1 when unknown. */
   count: number;
   span: Span | null;
-  /** Lane: the server's formatted summary, or "". */
+  /** Group: the server's formatted summary, or "". */
   summary: string;
-  /** Lane and part: drawn collapsed until the user opens it. For a part, see partFold. */
+  /** Group: the server suggests it closed until the user opens it. On an item page, see partFolds. */
   collapsed: boolean;
 }
 
 /** Decodes the props of m against its kind. */
 export function markupProps(m: Markup): MarkupProps {
-  const out: MarkupProps = { type: m.kind, known: false, tone: "neutral", count: -1, span: null, summary: "", collapsed: false };
+  const out: MarkupProps = { type: m.kind, known: false, tone: decorTone(m.decor), count: -1, span: null, summary: "", collapsed: false };
   switch (out.type) {
     case T.section:
       return { ...out, known: baseline.decodeSectionV1(m.props).ok };
-    case T.lane: {
-      const r = decodeLaneV1(m.props);
-      return { ...out, known: r.ok, tone: knownTone(r.value.tone), count: r.value.count, summary: r.value.summary, collapsed: r.value.collapsed };
-    }
     case T.tab: {
       const r = decodeTabV1(m.props);
       return { ...out, known: r.ok, count: r.value.count };
     }
-    case T.tile: {
-      const r = decodeTileV1(m.props);
-      return { ...out, known: r.ok, tone: knownTone(r.value.tone) };
-    }
     case T.group: {
       const r = decodeGroupV1(m.props);
-      return { ...out, known: r.ok, tone: knownTone(r.value.tone), count: r.value.count, span: r.value.span ?? null };
-    }
-    case T.part: {
-      const r = decodePartV1(m.props);
-      return { ...out, known: r.ok, count: r.value.count, collapsed: r.value.collapsed };
+      const v = r.value;
+      return { ...out, known: r.ok, count: v.count, span: v.span ?? null, summary: v.summary, collapsed: v.collapsed };
     }
   }
   return out;
@@ -463,9 +463,9 @@ export const MAX_MARKERS = 20;
  * date-times. The plan's progress is ignored.
  */
 export function barPlan(b: Block): Period | null {
-  if (b.type !== T.bar) return null;
-  const r = decodeBarV1(b.props);
-  const span = r.ok ? period(r.value.span) : null;
+  if (b.type !== T.record) return null;
+  const r = decodeRecordV1(b.props);
+  const span = r.ok && r.value.span ? period(r.value.span) : null;
   const plan = span && r.value.plan ? period({ ...r.value.plan, progress: -1 }) : null;
   return plan && span && plan.dateOnly === span.dateOnly ? plan : null;
 }
@@ -478,8 +478,8 @@ export interface PlacedMarker extends Marker {
 
 /** Returns the markers of a bar a client draws: of the first MAX_MARKERS, those whose `at` is an ISO date or date-time (vocabulary 2). */
 export function barMarkers(b: Block): PlacedMarker[] {
-  if (b.type !== T.bar) return [];
-  const r = decodeBarV1(b.props);
+  if (b.type !== T.record) return [];
+  const r = decodeRecordV1(b.props);
   if (!r.ok) return [];
   const out: PlacedMarker[] = [];
   for (const m of r.value.markers.slice(0, MAX_MARKERS)) {
@@ -591,50 +591,61 @@ export function knownLens(name: string | undefined): boolean {
 const isKind = (n: TreeNode, kind: string): boolean => !!n.markup && n.markup.kind === kind;
 const laneOK = (n: TreeNode): boolean => n.children.every((c) => !c.markup);
 
+/** Whether a board's root groups are swimlanes: some root group@1 holds a group@1 (vocabulary 1). */
+export function swimlanes(root: TreeNode): boolean {
+  return root.children.some((c) => isKind(c, T.group) && c.children.some((l) => isKind(l, T.group)));
+}
+
+/** The lanes of a board in order: the root groups, or on a board with swimlanes the groups inside them. */
+export function boardLanes(root: TreeNode): TreeNode[] {
+  const roots = root.children.filter((c) => isKind(c, T.group));
+  return swimlanes(root) ? roots.flatMap((s) => s.children.filter((l) => isKind(l, T.group))) : roots;
+}
+
+/**
+ * Every root child is a group@1. When one holds a group the board has
+ * swimlanes, and then every root group holds only groups that hold blocks
+ * only. Otherwise every root group holds blocks only.
+ */
 function checkBoard(root: TreeNode): ShapeCode | null {
+  const swim = swimlanes(root);
   for (const c of root.children) {
-    if (isKind(c, T.lane)) {
-      if (!laneOK(c)) return "board_shape";
-    } else if (isKind(c, T.group)) {
-      if (!c.children.every((l) => isKind(l, T.lane) && laneOK(l))) return "board_shape";
-    } else {
-      return "board_shape";
-    }
+    if (!isKind(c, T.group)) return "board_shape";
+    if (swim ? !c.children.every((l) => isKind(l, T.group) && laneOK(l)) : !laneOK(c)) return "board_shape";
   }
   return null;
 }
 
 function checkTimeline(page: Page): ShapeCode | null {
-  const ok = page.blocks.every((b) => b.type === T.entry || (b.type === T.bar && blockPeriod(b)));
+  const ok = page.blocks.every((b) => b.type === T.entry || (b.type === T.record && blockPeriod(b)));
   return ok ? null : "timeline_shape";
 }
 
 function checkItem(page: Page): ShapeCode | null {
   const t = page.blocks[0]?.type ?? "";
-  return page.subject && (t === T.header || t === T.entry) ? null : "item_shape";
+  return page.subject && (t === T.record || t === T.entry) ? null : "item_shape";
 }
 
 function checkTable(page: Page): ShapeCode | null {
-  const ok = columns(page) && page.blocks.every((b) => b.type === T.row || b.type === T.entry);
+  const ok = columns(page) && page.blocks.every((b) => b.type === T.record || b.type === T.entry);
   return ok ? null : "table_shape";
 }
 
 const isBlock = (n: TreeNode, ...types: string[]): boolean => !!n.block && types.some((t) => n.block!.type === t);
 const holds = (n: TreeNode, ...types: string[]): boolean => n.children.every((c) => isBlock(c, ...types));
 
-function checkMenu(root: TreeNode): ShapeCode | null {
-  let sections = false;
-  for (const c of root.children) {
-    if (isBlock(c, T.switch, T.avatars)) {
-      if (sections) return "menu_shape";
-    } else if (isKind(c, T.part) || isKind(c, T.section)) {
-      sections = true;
-      if (!holds(c, T.menuitem, T.entry)) return "menu_shape";
-    } else {
-      return "menu_shape";
-    }
-  }
-  return null;
+/** How deep group@1 markup may nest inside a section of a nav@1 page: entries indent at most this many levels. */
+export const MAX_NAV_DEPTH = 3;
+
+/** Whether every child of n is a record@1 or entry@1, or a group@1 at most MAX_NAV_DEPTH deep that holds entries. */
+function navEntries(n: TreeNode, depth: number): boolean {
+  return n.children.every((c) => isBlock(c, T.record, T.entry) || (isKind(c, T.group) && depth < MAX_NAV_DEPTH && navEntries(c, depth + 1)));
+}
+
+/** Every root child after the lead is a group@1 or section@1 holding entries. */
+function checkNav(root: TreeNode): ShapeCode | null {
+  const ok = root.children.every((c) => (isKind(c, T.group) || isKind(c, T.section)) && navEntries(c, 0));
+  return ok ? null : "nav_shape";
 }
 
 function checkCalendar(page: Page): ShapeCode | null {
@@ -645,18 +656,39 @@ function checkCalendar(page: Page): ShapeCode | null {
 }
 
 function checkDashboard(root: TreeNode): ShapeCode | null {
-  const ok = root.children.every((c) => isKind(c, T.tile) && holds(c, T.metric, T.chart, T.row, T.entry));
+  const ok = root.children.every((c) => isKind(c, T.group) && holds(c, T.metric, T.chart, T.record, T.entry));
   return ok ? null : "dashboard_shape";
 }
 
 function checkThread(root: TreeNode): ShapeCode | null {
-  // steps@1 blocks may come first, at the root, before the first message or group.
-  const lead = root.children.findIndex((c) => !isBlock(c, T.steps));
-  const rest = lead < 0 ? [] : root.children.slice(lead);
-  const ok = rest.every(
+  const ok = root.children.every(
     (c) => isBlock(c, T.message, T.entry) || ((isKind(c, T.group) || isKind(c, T.section)) && holds(c, T.message, T.entry)),
   );
   return ok ? null : "thread_shape";
+}
+
+/** The block types a page may lead with, at the root before the body, in every lens (vocabulary 15). */
+export const LEAD_TYPES: readonly string[] = [T.text, T.steps, T.presence, T.places];
+
+/**
+ * The lead of root: its first children that are blocks of a lead type,
+ * skipping page forms. They come before the body in every lens and are not
+ * part of its shape.
+ */
+export function leadOf(root: TreeNode): TreeNode[] {
+  const out: TreeNode[] = [];
+  for (const c of root.children) {
+    if (isPageForm(c)) continue;
+    if (!c.block || !LEAD_TYPES.includes(c.block.type)) break;
+    out.push(c);
+  }
+  return out;
+}
+
+/** root without its lead. */
+export function withoutLead(root: TreeNode): TreeNode {
+  const lead = new Set(leadOf(root));
+  return lead.size ? { ...root, children: root.children.filter((c) => !lead.has(c)) } : root;
 }
 
 /**
@@ -664,7 +696,7 @@ function checkThread(root: TreeNode): ShapeCode | null {
  * first problem code. A page without a lens, or with a lens this vocabulary
  * does not define, passes. An invalid page returns the core validation code.
  */
-/** How the item lens draws a part (vocabulary 2, `collapsed`). */
+/** How the item lens draws a group (vocabulary 2, `collapsed`). */
 export interface Fold {
   /** The part has a twisty. */
   foldable: boolean;
@@ -674,16 +706,16 @@ export interface Fold {
 
 /**
  * Returns the fold of each of nodes, the children of one node. A labelled
- * `halyard-components.part@1` whose subtree holds no input block can fold. It has a
- * twisty when it, or another part among nodes that can fold, has
- * `collapsed` set. A part that holds an input never folds and its
+ * `halyard-components.group@1` whose subtree holds no input block can fold. It has a
+ * twisty when it, or another group among nodes that can fold, has
+ * `collapsed` set. A group that holds an input never folds and its
  * `collapsed` is ignored, because core 6.5 lets no prop hide an input whose
- * value is sent. A part without a label is layout (core 4.6).
+ * value is sent. A group without a label is layout (core 4.6).
  */
 export function partFolds(nodes: TreeNode[]): Fold[] {
   const out = nodes.map((n): Fold & { can: boolean } => {
-    if (!n.markup || n.markup.kind !== T.part || !n.markup.label || holdsInput(n)) return { can: false, foldable: false, collapsed: false };
-    return { can: true, foldable: false, collapsed: decodePartV1(n.markup.props).value.collapsed };
+    if (!n.markup || n.markup.kind !== T.group || !n.markup.label || holdsInput(n)) return { can: false, foldable: false, collapsed: false };
+    return { can: true, foldable: false, collapsed: decodeGroupV1(n.markup.props).value.collapsed };
   });
   const someClosed = out.some((f) => f.can && f.collapsed);
   return out.map((f) => ({ foldable: f.can && someClosed, collapsed: f.collapsed }));
@@ -709,6 +741,12 @@ export function checkLens(page: Page): string {
     page = { ...page, ...flatten({ children: root.children.filter((c) => !isPageForm(c)) }) };
     root = tree(page);
   }
+  // Lead blocks are not part of the lens shape either (vocabulary 15).
+  const lead = leadOf(root).length;
+  if (lead > 0) {
+    page = { ...page, ...flatten({ children: root.children.slice(lead) }) };
+    root = tree(page);
+  }
   const lens = page.lens ?? "";
   const tabs = root.children.length > 0 && root.children.every((c) => isKind(c, T.tab));
   if (tabs && LENSES.has(lens)) {
@@ -730,7 +768,7 @@ function checkShape(page: Page, root: TreeNode): string {
     [T.timeline]: () => checkTimeline(page),
     [T.item]: () => checkItem(page),
     [T.table]: () => checkTable(page),
-    [T.menu]: () => checkMenu(root),
+    [T.nav]: () => checkNav(root),
     [T.calendar]: () => checkCalendar(page),
     [T.dashboard]: () => checkDashboard(root),
     [T.thread]: () => checkThread(root),
@@ -754,4 +792,18 @@ export function effectiveLens(page: Page, renders: (name: string) => boolean = (
   if (!page.lens || !knownLens(lens) || !renders(lens)) return { lens: "", problem: "" };
   const code = checkLens(page);
   return code === CHECK_OK ? { lens, problem: "" } : { lens: "", problem: code };
+}
+
+/** The form a client draws a chart@1 in (vocabulary 11.3). */
+export type ChartForm = "bar" | "stacked" | "pie" | "line";
+
+/**
+ * The form for a chart's `shows` and its number of series: bars to
+ * compare, a line for a trend, and for parts a pie of one series or
+ * stacked bars of more. An unknown value compares.
+ */
+export function chartForm(shows: string, series: number): ChartForm {
+  if (shows === "trend") return "line";
+  if (shows === "parts") return series <= 1 ? "pie" : "stacked";
+  return "bar";
 }

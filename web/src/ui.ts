@@ -343,8 +343,8 @@ export interface CardOptions {
 }
 
 /**
- * Draws one block of the card family (entry, card, bar, row, header, text)
- * with its tone, badges, fields, text and actions. The first navigation
+ * Draws one block of the card family (entry, record, text)
+ * with its tone, fields, text and actions. The first navigation
  * action is the title link, so cmd-click opens a new tab.
  */
 export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {}): TemplateResult {
@@ -395,7 +395,6 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
       ${thumbnail(view, p.thumb)}
       ${toneMark(p.tone)}
       ${url ? html`<a class="hy-title hy-title-link" href=${url} @click=${follow}>${label}</a>` : html`<span class="hy-title">${label}</span>`}
-      ${p.badges.map((b) => html`<span class="hy-badge">${b}</span>`)}
       ${opts.menu && actions.length
         ? html`<details class="hy-menu">
             <summary class="hy-menu-button" aria-haspopup="true" aria-label=${t("actionsFor", label)} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
@@ -469,7 +468,11 @@ export interface Fold {
   toggle: () => void;
 }
 
-export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number; level?: number; supported?: boolean; fold?: Fold } = {}): TemplateResult {
+export function markupHead(
+  view: ViewContext,
+  m: Markup,
+  opts: { shown?: number; level?: number; supported?: boolean; fold?: Fold; actions?: boolean } = {},
+): TemplateResult {
   // Markup without a label is layout (core 4): no heading, no group, no actions.
   if (!m.label) return html``;
   const mp = markupProps(m);
@@ -492,7 +495,7 @@ export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number;
     ${total !== null ? html`<span class="hy-count" aria-label=${t("items", total)}>${total}</span>` : nothing}
     ${more ? html`<span class="hy-more">${t("moreCount", more)}</span>` : nothing}
     ${mp.summary ? html`<span class="hy-lane-summary">${mp.summary}</span>` : nothing}
-    ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, name)}
+    ${opts.actions === false ? nothing : actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, name)}
     ${problems.map((p) => html`<span class="hy-block-problem" role="alert">${p.detail || p.code}</span>`)}
   </div>`;
 }
@@ -555,7 +558,7 @@ export function linkList(view: ViewContext, subject = "", title = msg("links")):
 }
 
 /** The types a lens draws as cards (blockCard). */
-export const CARD_TYPES: ReadonlySet<string> = new Set([T.entry, T.card, T.bar, T.row, T.header, T.text]);
+export const CARD_TYPES: ReadonlySet<string> = new Set([T.entry, T.record, T.text]);
 
 /** The control of one download link, named after its `to` block, with a note when the last try failed. */
 function downloadButton(view: ViewContext, l: Link): TemplateResult {
@@ -585,21 +588,18 @@ export async function download(view: ViewContext, l: Link): Promise<void> {
   view.update();
 }
 
-/** The lenses whose page has view text (vocabulary 15). */
+/** The lenses whose page has a footer (vocabulary 15). */
 const VIEW_TEXT: readonly string[] = [T.board, T.timeline, T.calendar, T.table, T.dashboard];
 
 /**
- * The frame of a lens: the page's view text (vocabulary 15) as Markdown
- * above and below, the bulk bar, and the page's refusals and warnings.
+ * The frame of a lens: the page's refusals and warnings, the bulk bar, and
+ * the page's footer (vocabulary 15) as Markdown below.
  * Every lens draws its body inside it.
  */
 export function lensFrame(view: ViewContext, lens: string, body: TemplateResult): TemplateResult {
-  const p = (view.page.props ?? {}) as { header?: unknown; footer?: unknown };
-  const text = VIEW_TEXT.includes(lens);
-  const header = text && typeof p.header === "string" ? p.header : "";
-  const footer = text && typeof p.footer === "string" ? p.footer : "";
+  const p = (view.page.props ?? {}) as { footer?: unknown };
+  const footer = VIEW_TEXT.includes(lens) && typeof p.footer === "string" ? p.footer : "";
   return html`<div class="hy-lens hy-lens--${typeClass(lens)}">
-    ${header ? html`<div class="hy-view-text hy-view-text--header">${markdown(view, header)}</div>` : nothing}
     ${view.host.notices()}
     ${view.host.bulkBar()}
     ${body}

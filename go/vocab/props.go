@@ -20,42 +20,27 @@ type BlockProps struct {
 	Known    bool
 	Key      string
 	Tone     string
-	Badges   []string
 	Fields   []baseline.Field
 	Text     string
 	Markdown string
-	// Span is set for a bar.
+	// Span is set for a record that has one.
 	Span *Span
-	// Category is set for a card that has one.
-	Category *Category
+	// Looks are the looks@1 of the block (vocabulary 8.1).
+	Looks    []Look
 	Problems []manifest.Problem
 }
 
 // DecodeBlock decodes the props of b against its type.
 func DecodeBlock(b *halyard.Block) BlockProps {
-	out := BlockProps{Type: b.Type, Tone: ToneNeutral}
+	out := BlockProps{Type: b.Type, Tone: DecorTone(b.Decor), Looks: DecorLooks(b.Decor)}
 	props := map[string]any(b.Props)
 	switch out.Type {
 	case TypeEntry:
 		v, ps, ok := baseline.DecodeEntryV1(props)
 		out.Fields, out.Text, out.Problems, out.Known = v.Fields, v.Text, ps, ok
-	case TypeCardV1:
-		v, ps, ok := DecodeCardV1(props)
-		out.Key, out.Tone, out.Badges, out.Fields, out.Text, out.Category = v.Key, v.Tone, v.Badges, v.Fields, v.Text, v.Category
-		out.Problems, out.Known = ps, ok
-	case TypeBarV1:
-		v, ps, ok := DecodeBarV1(props)
-		out.Key, out.Tone, out.Fields, out.Text, out.Problems, out.Known = v.Key, v.Tone, v.Fields, v.Text, ps, ok
-		if ok {
-			out.Span = &v.Span
-		}
-	case TypeRowV1:
-		v, ps, ok := DecodeRowV1(props)
-		out.Key, out.Tone, out.Badges, out.Fields, out.Text = v.Key, v.Tone, v.Badges, v.Fields, v.Text
-		out.Problems, out.Known = ps, ok
-	case TypeHeaderV1:
-		v, ps, ok := DecodeHeaderV1(props)
-		out.Key, out.Tone, out.Badges, out.Fields, out.Text = v.Key, v.Tone, v.Badges, v.Fields, v.Text
+	case TypeRecordV1:
+		v, ps, ok := DecodeRecordV1(props)
+		out.Key, out.Fields, out.Text, out.Span = v.Key, v.Fields, v.Text, v.Span
 		out.Problems, out.Known = ps, ok
 	case TypeTextV1:
 		v, ps, ok := DecodeTextV1(props)
@@ -82,20 +67,14 @@ type MarkupProps struct {
 
 // DecodeMarkup decodes the props of m against its kind.
 func DecodeMarkup(m *halyard.Markup) MarkupProps {
-	out := MarkupProps{Type: m.Kind, Tone: ToneNeutral, Count: -1}
+	out := MarkupProps{Type: m.Kind, Tone: DecorTone(m.Decor), Count: -1}
 	props := map[string]any(m.Props)
 	switch out.Type {
 	case TypeSection:
 		_, out.Problems, out.Known = baseline.DecodeSectionV1(props)
-	case TypeLaneV1:
-		v, ps, ok := DecodeLaneV1(props)
-		out.Tone, out.Count, out.Problems, out.Known = v.Tone, v.Count, ps, ok
 	case TypeGroupV1:
 		v, ps, ok := DecodeGroupV1(props)
-		out.Tone, out.Count, out.Span, out.Problems, out.Known = v.Tone, v.Count, v.Span, ps, ok
-	case TypePartV1:
-		v, ps, ok := DecodePartV1(props)
-		out.Count, out.Problems, out.Known = v.Count, ps, ok
+		out.Count, out.Span, out.Problems, out.Known = v.Count, v.Span, ps, ok
 	}
 	return out
 }

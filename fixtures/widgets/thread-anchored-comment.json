@@ -4,7 +4,7 @@
   "status": "built",
   "covers": "Core: block marks, the quote gesture and mark actions (3.1, 6.4). Components: marks drawn on text@1 Markdown (vocabulary 12.2).",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: Description\n# Comments\n  - ! halyard-components.message@1: Ann de Vries\n  - ! halyard-components.message@1: Bas Kok\n  - ! halyard-components.message@1: Cor Smit\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: Description\n# Comments\n  - ! halyard-components.message@1: Ann de Vries\n  - ! halyard-components.message@1: Bas Kok\n  - ! halyard-components.message@1: Cor Smit\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/thread-anchored-comment",
@@ -13,142 +13,27 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {
-        "id": "header",
-        "type": "halyard-components.header@1",
-        "label": "Fix login after session expiry",
-        "props": {
-          "key": "TKT-12"
-        }
-      },
-      {
-        "id": "body",
-        "type": "halyard-components.text@1",
-        "label": "Description",
-        "class": "body",
-        "props": {
-          "text": "Users are **logged out** when the session expires.\n\nSteps to reproduce:\n\n- Sign in on the web app\n- Wait 30 minutes, then reload the page",
-          "markdown": "Users are **logged out** when the session expires.\n\nSteps to reproduce:\n\n- Sign in on the web app\n- Wait 30 minutes, then reload the page"
-        },
-        "marks": [
-          {
-            "id": "cm:1",
-            "start": 12,
-            "end": 22,
-            "label": "Comment by Ann de Vries",
-            "class": "own"
-          },
-          {
-            "id": "cm:2",
-            "start": 100,
-            "end": 115,
-            "label": "Comment by Bas Kok"
-          }
-        ]
-      },
-      {
-        "id": "c1",
-        "type": "halyard-components.message@1",
-        "label": "Ann de Vries",
-        "props": {
-          "author": "Ann de Vries",
-          "at": "2026-12-02T10:14:00Z",
-          "text": "On 'logged out': is this only on mobile?"
-        }
-      },
-      {
-        "id": "c2",
-        "type": "halyard-components.message@1",
-        "label": "Bas Kok",
-        "props": {
-          "author": "Bas Kok",
-          "at": "2026-12-02T11:02:00Z",
-          "text": "On 'Wait 30 minutes': 20 minutes is enough."
-        }
-      },
-      {
-        "id": "c3",
-        "type": "halyard-components.message@1",
-        "label": "Cor Smit",
-        "props": {
-          "author": "Cor Smit",
-          "at": "2026-12-03T08:00:00Z",
-          "text": "Detached: on 'clear the cookies', which the description no longer has.",
-          "tone": "warning"
-        }
-      }
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "body", "type": "halyard-components.text@1", "label": "Description", "class": "body", "props": {"text": "Users are **logged out** when the session expires.\n\nSteps to reproduce:\n\n- Sign in on the web app\n- Wait 30 minutes, then reload the page", "markdown": "Users are **logged out** when the session expires.\n\nSteps to reproduce:\n\n- Sign in on the web app\n- Wait 30 minutes, then reload the page"}, "marks": [{"id": "cm:1", "start": 12, "end": 22, "label": "Comment by Ann de Vries", "class": "own"}, {"id": "cm:2", "start": 100, "end": 115, "label": "Comment by Bas Kok"}]},
+      {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": {"name": "Ann de Vries"}, "at": "2026-12-02T10:14:00Z", "text": "On 'logged out': is this only on mobile?"}},
+      {"id": "c2", "type": "halyard-components.message@1", "label": "Bas Kok", "props": {"author": {"name": "Bas Kok"}, "at": "2026-12-02T11:02:00Z", "text": "On 'Wait 30 minutes': 20 minutes is enough."}},
+      {"id": "c3", "type": "halyard-components.message@1", "label": "Cor Smit", "props": {"author": {"name": "Cor Smit"}, "at": "2026-12-03T08:00:00Z", "text": "Detached: on 'clear the cookies', which the description no longer has."}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]}
     ],
     "markup": [
-      {
-        "id": "s:about",
-        "kind": "halyard.section@1",
-        "label": "About",
-        "start": "body",
-        "end": "body"
-      },
-      {
-        "id": "s:comments",
-        "kind": "halyard.section@1",
-        "label": "Comments",
-        "start": "c1",
-        "end": "c3"
-      }
+      {"id": "s:about", "kind": "halyard.section@1", "label": "About", "start": "body", "end": "body"},
+      {"id": "s:comments", "kind": "halyard.section@1", "label": "Comments", "start": "c1", "end": "c3"}
     ],
     "actions": [
-      {
-        "id": "comment",
-        "kind": "submit",
-        "label": "Comment",
-        "scope": {
-          "level": "gesture",
-          "gesture": "quote",
-          "target": "body"
-        },
-        "touches": [
-          "text"
-        ]
-      },
-      {
-        "id": "thread",
-        "kind": "open",
-        "label": "Open the thread",
-        "scope": {
-          "level": "mark",
-          "target": "body"
-        },
-        "to": "/w/thread-comments",
-        "region": "insp"
-      },
-      {
-        "id": "resolve",
-        "kind": "submit",
-        "label": "Resolve",
-        "scope": {
-          "level": "mark",
-          "target": "body"
-        }
-      }
+      {"id": "comment", "kind": "submit", "label": "Comment", "scope": {"level": "gesture", "gesture": "quote", "target": "body"}, "touches": ["text"]},
+      {"id": "thread", "kind": "open", "label": "Open the thread", "scope": {"level": "mark", "target": "body"}, "to": "/w/thread-comments", "region": "insp"},
+      {"id": "resolve", "kind": "submit", "label": "Resolve", "scope": {"level": "mark", "target": "body"}}
     ],
     "classes": {
-      "body": {
-        "actions": [
-          "comment"
-        ]
-      },
-      "own": {
-        "actions": [
-          "resolve"
-        ]
-      }
+      "body": {"actions": ["comment"]},
+      "own": {"actions": ["resolve"]}
     },
     "regions": [
-      {
-        "id": "insp",
-        "type": "halyard-components.inspector@1",
-        "props": {
-          "label": "Comments"
-        }
-      }
+      {"id": "insp", "type": "halyard-components.inspector@1", "props": {"label": "Comments"}}
     ]
   }
 }

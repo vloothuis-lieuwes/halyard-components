@@ -8,68 +8,15 @@
     "title": "markup",
     "position": "p1",
     "blocks": [
-      {
-        "id": "a",
-        "type": "halyard.entry@1",
-        "label": "A"
-      },
-      {
-        "id": "b",
-        "type": "halyard.entry@1",
-        "label": "B"
-      },
-      {
-        "id": "c",
-        "type": "halyard.entry@1",
-        "label": "C"
-      },
-      {
-        "id": "d",
-        "type": "halyard.entry@1",
-        "label": "D"
-      }
+      {"id": "a", "type": "halyard.entry@1", "label": "A"},
+      {"id": "b", "type": "halyard.entry@1", "label": "B"},
+      {"id": "c", "type": "halyard.entry@1", "label": "C"},
+      {"id": "d", "type": "halyard.entry@1", "label": "D"}
     ],
     "markup": [
-      {
-        "id": "split",
-        "kind": "halyard-components.split@1",
-        "start": "a",
-        "end": "d"
-      },
-      {
-        "id": "main",
-        "kind": "halyard-components.stack@1",
-        "parent": "split",
-        "start": "a",
-        "end": "b",
-        "props": {
-          "axis": {
-            "medium": "row",
-            "slim": "column"
-          }
-        },
-        "decor": [
-          {
-            "name": "halyard-components.weight@1",
-            "props": {
-              "grow": 2
-            }
-          }
-        ]
-      },
-      {
-        "id": "grid",
-        "kind": "halyard-components.grid@1",
-        "parent": "split",
-        "start": "c",
-        "end": "d",
-        "props": {
-          "cols": {
-            "narrow": 1,
-            "wide": 2
-          }
-        }
-      }
+      {"id": "split", "kind": "halyard-components.stack@1", "start": "a", "end": "d"},
+      {"id": "main", "kind": "halyard-components.stack@1", "parent": "split", "start": "a", "end": "b", "props": {"axis": {"medium": "row", "slim": "column"}}, "decor": [{"name": "halyard-components.grow@1", "props": {"grow": 2}}]},
+      {"id": "grid", "kind": "halyard-components.grid@1", "parent": "split", "start": "c", "end": "d", "props": {"cols": {"narrow": 1, "wide": 2}}}
     ]
   }
 }

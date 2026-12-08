@@ -48,7 +48,7 @@ func laneForms(_ forms: [PageForm], lanes: Set<ID>, blocks: [Block]) -> LaneForm
 extension LensItem {
     /// The lane forms of this board page, from its root's page forms.
     func laneFormList() -> LaneForms {
-        let lanes = Set((page.markup ?? []).filter { $0.kind == "halyard-components.lane@1" }.map(\.id))
+        let lanes = Set(laneMarkup(page).map(\.id))
         return laneForms(pageFormList(), lanes: lanes, blocks: page.blocks)
     }
 }
@@ -101,4 +101,12 @@ struct AddColumn<P>: View {
         .frame(width: 240, alignment: .leading)
         .padding(.top, 4)
     }
+}
+
+/// The lanes of a board page, also inside tabs: the group@1 markup that
+/// holds no group@1 (vocabulary 1).
+func laneMarkup(_ page: Page) -> [Markup] {
+    let groups = (page.markup ?? []).filter { $0.kind == groupType }
+    let parents = Set(groups.compactMap(\.parent))
+    return groups.filter { !parents.contains($0.id) }
 }

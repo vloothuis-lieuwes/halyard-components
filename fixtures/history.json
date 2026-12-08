@@ -1,7 +1,7 @@
 {
   "name": "item: the history of a document as server diffs",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Release notes\n# Version 3, 3 December 2026\n  - ! halyard-components.diff@1: Body, by Ann de Vries\n  - ! halyard-components.diff@1: Status, by Ann de Vries\n# Version 2, 1 December 2026\n  - ! halyard-components.diff@1: Title, by Bas Kok\n",
+  "outline": "- ! halyard-components.record@1: Release notes\n# Version 3, 3 December 2026\n  - ! halyard-components.diff@1: Body, by Ann de Vries\n  - ! halyard-components.diff@1: Status, by Ann de Vries\n# Version 2, 1 December 2026\n  - ! halyard-components.diff@1: Title, by Bas Kok\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/eng/e/DOC-3/history",
@@ -10,7 +10,7 @@
     "position": "p70",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Release notes", "props": {"key": "DOC-3", "fields": [{"label": "Versions", "value": "3"}]}},
+      {"id": "header", "type": "halyard-components.record@1", "label": "Release notes", "props": {"key": "DOC-3", "fields": [{"label": "Versions", "value": "3"}]}},
       {"id": "v3", "type": "halyard-components.diff@1", "label": "Body, by Ann de Vries", "props": {"format": "markdown", "hunks": [{"op": "equal", "text": "## 4.2\n\n- Faster boards\n"}, {"op": "delete", "text": "- Login fix\n"}, {"op": "insert", "text": "- Login stays valid after the session expires\n"}]}},
       {"id": "v3:status", "type": "halyard-components.diff@1", "label": "Status, by Ann de Vries", "props": {"hunks": [{"op": "delete", "text": "draft"}, {"op": "insert", "text": "review"}]}},
       {"id": "v2", "type": "halyard-components.diff@1", "label": "Title, by Bas Kok", "props": {"hunks": [{"op": "equal", "text": "Release "}, {"op": "insert", "text": "notes"}]}}

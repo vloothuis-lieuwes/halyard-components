@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: chart@1 kind: bar with the counts in fields.",
   "check": "ok",
-  "outline": "# ! halyard-components.tile@1: By status\n  - ! halyard-components.chart@1: Tickets by status\n",
+  "outline": "# ! halyard-components.group@1: By status\n  - ! halyard-components.chart@1: Tickets by status\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/dashboard-breakdown",
@@ -13,10 +13,10 @@
     "lens": "halyard-components.dashboard@1",
     "props": {"columns": 2},
     "blocks": [
-      {"id": "c:b", "type": "halyard-components.chart@1", "label": "Tickets by status", "props": {"kind": "bar", "series": [{"label": "Tickets", "points": [{"x": "Ready", "y": 9}, {"x": "Doing", "y": 4}, {"x": "Review", "y": 2}, {"x": "Done", "y": 21}]}], "fields": [{"label": "Ready", "value": "9"}, {"label": "Doing", "value": "4"}, {"label": "Review", "value": "2"}, {"label": "Done", "value": "21"}]}}
+      {"id": "c:b", "type": "halyard-components.chart@1", "label": "Tickets by status", "props": {"series": [{"label": "Tickets", "points": [{"x": "Ready", "y": 9}, {"x": "Doing", "y": 4}, {"x": "Review", "y": 2}, {"x": "Done", "y": 21}]}], "fields": [{"label": "Ready", "value": "9"}, {"label": "Doing", "value": "4"}, {"label": "Review", "value": "2"}, {"label": "Done", "value": "21"}]}}
     ],
     "markup": [
-      {"id": "t:b", "kind": "halyard-components.tile@1", "label": "By status", "start": "c:b", "end": "c:b", "props": {"width": 2}}
+      {"id": "t:b", "kind": "halyard-components.group@1", "label": "By status", "start": "c:b", "end": "c:b", "props": {}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": 2}}]}
     ]
   }
 }

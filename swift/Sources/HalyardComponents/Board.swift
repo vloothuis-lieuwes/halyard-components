@@ -2,7 +2,7 @@ import Halyard
 import HalyardUI
 import SwiftUI
 
-/// board@1: lanes of cards, optionally in swimlane groups, as columns or a
+/// board@1: lanes of cards, optionally in swimlanes, as columns or a
 /// wall. Cards drag between lanes (the drop gesture, with `before` when it
 /// orders by hand); every drag also has its menu twin in the card menu.
 /// Dragging a selected card drags the selection (spec 6.8): a lane shows
@@ -13,11 +13,13 @@ struct BoardLens: View {
     let item: LensItem<Components.BoardV1>
     var forms = LaneForms()
     @State private var userCollapsed: [ID: Bool] = [:]
-    @State private var closedGroups: Set<ID> = []
+    /// The swimlanes the user opened or closed, by id.
+    @State private var swimOpen: [ID: Bool] = [:]
     @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
-        let groups = item.root.children.filter { $0.markup.map { $0.kind == "halyard-components.group@1" } ?? false }
+        // Root groups that hold groups are swimlanes; else every root group is a lane (vocabulary 1).
+        let groups = swimlanes(item.root) ? lanes(item.root) : []
         Group {
             if !groups.isEmpty {
                 ScrollView(.vertical) {
@@ -54,7 +56,7 @@ struct BoardLens: View {
     }
 
     private func lanes(_ node: TreeNode) -> [TreeNode] {
-        node.children.filter { $0.markup.map { $0.kind == "halyard-components.lane@1" } ?? false }
+        node.children.filter { $0.markup.map { $0.kind == groupType } ?? false }
     }
 
     private func quickAdd(_ lane: TreeNode) -> LaneForm? {
@@ -63,7 +65,7 @@ struct BoardLens: View {
 
     private func binding(_ lane: TreeNode) -> Binding<Bool> {
         let id = lane.markup!.id
-        let initial = Components.LaneV1.decode(lane.markup?.props)?.collapsed ?? false
+        let initial = Components.GroupV1.decode(lane.markup?.props)?.collapsed ?? false
         return Binding(get: { userCollapsed[id] ?? initial }, set: { userCollapsed[id] = $0 })
     }
 
@@ -71,24 +73,23 @@ struct BoardLens: View {
     private func swimlane(_ g: TreeNode, first: Bool) -> some View {
         let m = g.markup!
         let props = Components.GroupV1.decode(m.props)
-        let open = !closedGroups.contains(m.id)
+        // The server suggests the first state; the user's choice is kept.
+        let open = swimOpen[m.id] ?? !(props?.collapsed ?? false)
         VStack(alignment: .leading, spacing: 8) {
+            // A swimlane heading draws no actions, as on the web.
             Button {
-                if open { closedGroups.insert(m.id) } else { closedGroups.remove(m.id) }
+                swimOpen[m.id] = !open
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: open ? "chevron.down" : "chevron.right").font(.caption)
-                    ToneDot(tone: props?.tone.rawValue ?? "neutral")
+                    ToneDot(tone: decorTone(m.decor))
                     Text(verbatim: m.name).font(.headline)
                     if let c = props?.count, c >= 0 { Text(verbatim: "\(c)").foregroundStyle(.secondary) }
+                    if let s = props?.summary, !s.isEmpty { Text(verbatim: s).font(.caption).foregroundStyle(.secondary) }
                 }
             }
             .buttonStyle(.plain)
             .reviewTarget(m.id)
-            .overlay(alignment: .trailing) {
-                let actions = item.markupActions(m.id)
-                if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id).offset(x: 32) }
-            }
             if open {
                 ScrollView(.horizontal) {
                     HStack(alignment: .top, spacing: 16) {
@@ -117,7 +118,8 @@ struct LaneView: View {
 
     var body: some View {
         let m = lane.markup!
-        let props = Components.LaneV1.decode(m.props)
+        let props = Components.GroupV1.decode(m.props)
+        let tone = decorTone(m.decor)
         let cards = blocks(lane)
         Group {
             if collapsed {
@@ -125,7 +127,7 @@ struct LaneView: View {
                     Button { collapsed = false } label: { Image(systemName: "chevron.right") }
                         .buttonStyle(.borderless)
                         .accessibilityLabel(Text(verbatim: strings.open(m.name)))
-                    ToneDot(tone: props?.tone.rawValue ?? "neutral")
+                    ToneDot(tone: tone)
                     Text(verbatim: m.name).font(.headline).fixedSize().rotationEffect(.degrees(90)).frame(width: 24, height: 120)
                     Text(verbatim: count(props, cards.count)).font(.caption).foregroundStyle(.secondary)
                     if let s = props?.summary, !s.isEmpty { Text(verbatim: s).font(.caption2).foregroundStyle(.secondary) }
@@ -135,7 +137,7 @@ struct LaneView: View {
                 .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
             } else {
                 VStack(alignment: .leading, spacing: 8) {
-                    header(m, props, cards.count)
+                    header(m, props, tone, cards.count)
                     if scrolls {
                         ScrollView(.vertical) { list(cards, m, props) }
                     } else {
@@ -160,14 +162,14 @@ struct LaneView: View {
         } isTargeted: { targeted = $0 }
     }
 
-    private func count(_ p: Components.LaneV1?, _ shown: Int) -> String {
+    private func count(_ p: Components.GroupV1?, _ shown: Int) -> String {
         guard let c = p?.count, c >= 0 else { return "\(shown)" }
         return "\(c)"
     }
 
-    private func header(_ m: Markup, _ p: Components.LaneV1?, _ shown: Int) -> some View {
+    private func header(_ m: Markup, _ p: Components.GroupV1?, _ tone: String, _ shown: Int) -> some View {
         HStack(spacing: 6) {
-            ToneDot(tone: p?.tone.rawValue ?? "neutral")
+            ToneDot(tone: tone)
             Text(verbatim: m.name).font(.headline)
             Text(verbatim: count(p, shown)).foregroundStyle(.secondary)
             if let s = p?.summary, !s.isEmpty { Text(verbatim: s).font(.caption).foregroundStyle(.secondary) }
@@ -181,7 +183,7 @@ struct LaneView: View {
         .padding(.horizontal, 4)
     }
 
-    private func list(_ cards: [Block], _ m: Markup, _ p: Components.LaneV1?) -> some View {
+    private func list(_ cards: [Block], _ m: Markup, _ p: Components.GroupV1?) -> some View {
         LazyVStack(alignment: .leading, spacing: 8) {
             ForEach(cards) { card in
                 CardShell(item: item, block: card, lane: m.id).reviewTarget(card.id)
@@ -207,6 +209,7 @@ struct CardShell: View {
     var body: some View {
         let actions = item.blockActions(block.id)
         item.content(for: block)
+            .environment(\.recordRole, .card)
             .padding(12)
             .background(.background, in: RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(item.highlighted == block.id ? Color.accentColor : Color.secondary.opacity(0.25)))

@@ -32,22 +32,22 @@ func TestFieldLookPrecedence(t *testing.T) {
 	f := baseline.Field{Field: "due", Label: "Due", Value: "Friday"}
 	cases := []struct {
 		name  string
-		looks []vocab.Fieldlook
+		looks []vocab.Look
 		want  string // plain text
 		bg    string // a background the value must have, or ""
 	}{
-		{"tone wins", []vocab.Fieldlook{{Field: "due", Tone: vocab.ToneWarning, Scale: scale, Color: sw(1, 2)}}, "▲ Friday", ""},
-		{"scale over swatch", []vocab.Fieldlook{{Field: "due", Tone: vocab.ToneNeutral, Scale: scale, Color: sw(1, 2)}}, " Friday ", func() string {
+		{"tone wins", []vocab.Look{{Key: "due", Tone: vocab.ToneWarning, Scale: scale, Color: sw(1, 2)}}, "▲ Friday", ""},
+		{"scale over swatch", []vocab.Look{{Key: "due", Tone: vocab.ToneNeutral, Scale: scale, Color: sw(1, 2)}}, " Friday ", func() string {
 			p, _ := palette.Scale(palette.Standard, palette.Dark, 2, 3, "success", "neutral", "danger")
 			return p.BG
 		}()},
-		{"swatch", []vocab.Fieldlook{{Field: "due", Color: sw(2, 4)}}, " Friday ", palette.Slot(palette.Standard, palette.Dark, 2).BG},
-		{"scale out of range falls to swatch", []vocab.Fieldlook{{Field: "due", Scale: &vocab.Scale{Step: 4, Of: 3}, Color: sw(2, 4)}}, " Friday ", palette.Slot(palette.Standard, palette.Dark, 2).BG},
-		{"swatch out of range is grey", []vocab.Fieldlook{{Field: "due", Color: sw(13, 4)}}, " Friday ", palette.Slot(palette.Standard, palette.Dark, 0).BG},
-		{"slot without of is grey", []vocab.Fieldlook{{Field: "due", Color: sw(3, 0)}}, " Friday ", palette.Slot(palette.Standard, palette.Dark, 0).BG},
-		{"unknown tone is neutral", []vocab.Fieldlook{{Field: "due", Tone: "attention"}}, "Friday", ""},
-		{"first entry counts", []vocab.Fieldlook{{Field: "due", Tone: vocab.ToneDanger}, {Field: "due", Tone: vocab.ToneSuccess}}, "✗ Friday", ""},
-		{"other field", []vocab.Fieldlook{{Field: "other", Tone: vocab.ToneDanger}}, "Friday", ""},
+		{"swatch", []vocab.Look{{Key: "due", Color: sw(2, 4)}}, " Friday ", palette.Slot(palette.Standard, palette.Dark, 2).BG},
+		{"scale out of range falls to swatch", []vocab.Look{{Key: "due", Scale: &vocab.Scale{Step: 4, Of: 3}, Color: sw(2, 4)}}, " Friday ", palette.Slot(palette.Standard, palette.Dark, 2).BG},
+		{"swatch out of range is grey", []vocab.Look{{Key: "due", Color: sw(13, 4)}}, " Friday ", palette.Slot(palette.Standard, palette.Dark, 0).BG},
+		{"slot without of is grey", []vocab.Look{{Key: "due", Color: sw(3, 0)}}, " Friday ", palette.Slot(palette.Standard, palette.Dark, 0).BG},
+		{"unknown tone is neutral", []vocab.Look{{Key: "due", Tone: "attention"}}, "Friday", ""},
+		{"first entry counts", []vocab.Look{{Key: "due", Tone: vocab.ToneDanger}, {Key: "due", Tone: vocab.ToneSuccess}}, "✗ Friday", ""},
+		{"other field", []vocab.Look{{Key: "other", Tone: vocab.ToneDanger}}, "Friday", ""},
 	}
 	for _, c := range cases {
 		got := look{looks: c.looks}.value(f)
@@ -58,10 +58,10 @@ func TestFieldLookPrecedence(t *testing.T) {
 			t.Errorf("%s: %q lacks background %s", c.name, got, c.bg)
 		}
 	}
-	// Past MaxFieldLooks entries nothing counts.
-	many := make([]vocab.Fieldlook, vocab.MaxFieldLooks)
+	// Past MaxLooks entries nothing counts.
+	many := make([]vocab.Look, vocab.MaxLooks)
 	for i := range many {
-		many[i].Field = "x"
+		many[i].Key = "x"
 	}
 	many = append(many, vocab.ToneLook("due", vocab.ToneDanger))
 	if got := ansi.Strip(look{looks: many}.value(f)); got != "Friday" {
@@ -69,7 +69,7 @@ func TestFieldLookPrecedence(t *testing.T) {
 	}
 
 	lk := look{
-		looks: []vocab.Fieldlook{vocab.ToneLook("due", vocab.ToneDanger)},
+		looks: []vocab.Look{vocab.ToneLook("due", vocab.ToneDanger)},
 		links: []vocab.Fieldlink{{Field: "due", Href: "https://x.example"}},
 	}
 	if got := ansi.Strip(lk.value(f)); got != "✗ Friday <https://x.example>" {
@@ -138,12 +138,12 @@ func TestSlotShapes(t *testing.T) {
 func TestNoColour(t *testing.T) {
 	withDisplay(t, Display{Profile: colorprofile.ASCII})
 	f := baseline.Field{Field: "f", Value: "high"}
-	cases := map[string]vocab.Fieldlook{
+	cases := map[string]vocab.Look{
 		"▲ high": vocab.ToneLook("f", vocab.ToneWarning),
 		"high":   vocab.ScaleLooks("f", 3, vocab.ToneSuccess, vocab.ToneNeutral, vocab.ToneDanger, []int{3})[0],
 	}
 	for want, l := range cases {
-		if got := (look{looks: []vocab.Fieldlook{l}}).value(f); got != want {
+		if got := (look{looks: []vocab.Look{l}}).value(f); got != want {
 			t.Errorf("%q, want %q", got, want)
 		}
 	}

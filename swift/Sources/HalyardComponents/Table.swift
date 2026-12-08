@@ -5,8 +5,10 @@ import SwiftUI
 /// One table row: the block and its cells by column field.
 struct TableRowModel: Identifiable {
     let block: Block
-    let props: Components.RowV1?
+    let props: Components.RecordV1?
     var id: ID { block.id }
+    /// The record's decorations read in place (vocabulary 8).
+    var decor: RecordDecor { props == nil ? RecordDecor() : RecordDecor(block) }
 
     func cell(_ field: String) -> Baseline.Field? {
         if let f = props?.fields.first(where: { $0.field == field }) { return f }
@@ -38,7 +40,7 @@ func tableGroups(_ root: TreeNode) -> [TableGroup] {
     ["title"] + item.props.columns.map(\.field)
 }
 
-private func rowModel(_ b: Block) -> TableRowModel { TableRowModel(block: b, props: Components.RowV1.decode(b.props)) }
+private func rowModel(_ b: Block) -> TableRowModel { TableRowModel(block: b, props: Components.RecordV1.decode(b.props)) }
 
 /// table@1: a macOS `Table` with a column per page column; on a narrow
 /// screen a list whose rows condense the columns under the label.
@@ -78,11 +80,10 @@ struct WideTable: View {
         Table(of: TableRowModel.self, selection: selection) {
             TableColumn(strings(.name)) { (row: TableRowModel) in
                 HStack(spacing: 6) {
-                    ToneDot(tone: row.props?.tone.rawValue ?? "neutral")
+                    ToneDot(tone: row.decor.tone)
                     KeyText(key: row.props?.key ?? "")
-                    Thumb(path: row.props?.thumb ?? "")
+                    Thumb(path: row.decor.thumb)
                     Text(verbatim: row.block.name).lineLimit(1)
-                    Badges(badges: row.props?.badges ?? [])
                 }
                 .reviewTarget(row.id)
             }
@@ -145,8 +146,8 @@ struct Cell: View {
         if let a = item.fieldActions(row.id, column.field).first, let e = actionEdit(a) {
             InlineEditCell(item: item, row: row, column: column, action: a, edit: e)
         } else if let f = row.cell(column.field) {
-            if let b = item.blockItem(row.block, as: Components.RowV1.self) {
-                FieldValue(item: b, field: f, chip: false, look: fieldLook(looks: row.props?.fieldLooks ?? [], links: row.props?.fieldLinks ?? [], tags: row.props?.fieldTags ?? [], field: f.field))
+            if let b = item.blockItem(row.block, as: Components.RecordV1.self) {
+                FieldValue(item: b, field: f, chip: false, look: fieldLook(looks: row.decor.looks, links: row.props?.fieldLinks ?? [], tags: row.props?.fieldTags ?? [], field: f.field))
             } else {
                 Text(verbatim: f.value)
             }
@@ -164,9 +165,10 @@ struct GroupHeading<P>: View {
     var body: some View {
         let p = Components.GroupV1.decode(markup.props)
         HStack(spacing: 6) {
-            ToneDot(tone: p?.tone.rawValue ?? "neutral")
+            ToneDot(tone: decorTone(markup.decor))
             Text(verbatim: markup.name)
             if let c = p?.count, c >= 0 { Text(verbatim: "\(c)").foregroundStyle(.secondary) }
+            if let s = p?.summary, !s.isEmpty { Text(verbatim: s).font(.caption).foregroundStyle(.secondary) }
             if let c = p?.count, c > shown { Text(verbatim: strings.more(c - shown)).font(.caption).foregroundStyle(.secondary) }
             Spacer()
             let actions = item.markupActions(markup.id)
@@ -224,9 +226,9 @@ struct CondensedRow: View {
         let primary = item.primaryAction(row.id)
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                ToneDot(tone: row.props?.tone.rawValue ?? "neutral")
+                ToneDot(tone: row.decor.tone)
                 KeyText(key: row.props?.key ?? "")
-                Thumb(path: row.props?.thumb ?? "")
+                Thumb(path: row.decor.thumb)
                 Text(verbatim: row.block.name).lineLimit(2)
                 Spacer(minLength: 4)
                 if primary != nil, !item.isSelecting {

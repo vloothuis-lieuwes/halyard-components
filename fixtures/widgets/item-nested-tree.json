@@ -2,9 +2,9 @@
   "name": "Nested tree",
   "group": "item",
   "status": "built",
-  "covers": "Components: nested part@1 with collapsed and count (vocabulary 2), row@1 per node, in an item@1.",
+  "covers": "Components: nested group@1 with collapsed and count (vocabulary 2), record@1 per node, in an item@1.",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Login revamp\n# Work breakdown\n  # ! halyard-components.part@1: Design\n    - ! halyard-components.row@1: Design\n  # ! halyard-components.part@1: Build\n    - ! halyard-components.row@1: Build\n    # ! halyard-components.part@1: Backend\n      - ! halyard-components.row@1: Backend\n      - ! halyard-components.row@1: Token refresh endpoint\n    # ! halyard-components.part@1: Frontend\n      - ! halyard-components.row@1: Frontend\n      - ! halyard-components.row@1: New login form\n  # ! halyard-components.part@1: Release\n    - ! halyard-components.row@1: Release\n",
+  "outline": "- ! halyard-components.record@1: Login revamp\n# Work breakdown\n  # ! halyard-components.group@1: Design\n    - ! halyard-components.record@1: Design\n  # ! halyard-components.group@1: Build\n    - ! halyard-components.record@1: Build\n    # ! halyard-components.group@1: Backend\n      - ! halyard-components.record@1: Backend\n      - ! halyard-components.record@1: Token refresh endpoint\n    # ! halyard-components.group@1: Frontend\n      - ! halyard-components.record@1: Frontend\n      - ! halyard-components.record@1: New login form\n  # ! halyard-components.group@1: Release\n    - ! halyard-components.record@1: Release\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-nested-tree",
@@ -13,25 +13,28 @@
     "subject": "EPIC-4",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Login revamp", "props": {"key": "EPIC-4", "fieldLooks": [{"field": "status", "color": {"slot": 1, "of": 8}}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "owner", "label": "Owner", "value": "Ann de Vries"}, {"field": "due", "label": "Due", "value": "Mar 31, 2027", "kind": "date", "raw": "2027-03-31"}]}},
-      {"id": "LR-2", "type": "halyard-components.row@1", "label": "Design", "props": {"key": "LR-2", "tone": "success", "fields": [{"field": "status", "label": "Status", "value": "Done"}, {"field": "owner", "label": "Owner", "value": "Ann de Vries"}]}},
-      {"id": "LR-3", "type": "halyard-components.row@1", "label": "Build", "props": {"key": "LR-3", "tone": "active", "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "owner", "label": "Owner", "value": "Bas Kok"}]}},
-      {"id": "LR-5", "type": "halyard-components.row@1", "label": "Backend", "props": {"key": "LR-5", "tone": "active", "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "owner", "label": "Owner", "value": "Bas Kok"}]}},
-      {"id": "LR-7", "type": "halyard-components.row@1", "label": "Token refresh endpoint", "props": {"key": "LR-7", "tone": "success", "fields": [{"field": "status", "label": "Status", "value": "Done"}]}},
-      {"id": "LR-6", "type": "halyard-components.row@1", "label": "Frontend", "props": {"key": "LR-6", "fields": [{"field": "status", "label": "Status", "value": "Ready"}, {"field": "owner", "label": "Owner", "value": "Cor Smit"}]}},
-      {"id": "LR-8", "type": "halyard-components.row@1", "label": "New login form", "props": {"key": "LR-8", "fields": [{"field": "status", "label": "Status", "value": "Ready"}]}},
-      {"id": "LR-4", "type": "halyard-components.row@1", "label": "Release", "props": {"key": "LR-4", "fields": [{"field": "status", "label": "Status", "value": "To do"}, {"field": "owner", "label": "Owner", "value": "Ann de Vries"}]}}
+      {"id": "header", "type": "halyard-components.record@1", "label": "Login revamp", "props": {"key": "EPIC-4", "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "owner", "label": "Owner", "value": "Ann de Vries"}, {"field": "due", "label": "Due", "value": "Mar 31, 2027", "kind": "date", "raw": "2027-03-31"}]}, "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "status", "color": {"slot": 1, "of": 8}}]}}]},
+      {"id": "LR-2", "type": "halyard-components.record@1", "label": "Design", "props": {"key": "LR-2", "fields": [{"field": "status", "label": "Status", "value": "Done"}, {"field": "owner", "label": "Owner", "value": "Ann de Vries"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}], "class": "related"},
+      {"id": "LR-3", "type": "halyard-components.record@1", "label": "Build", "props": {"key": "LR-3", "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "owner", "label": "Owner", "value": "Bas Kok"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}], "class": "related"},
+      {"id": "LR-5", "type": "halyard-components.record@1", "label": "Backend", "props": {"key": "LR-5", "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "owner", "label": "Owner", "value": "Bas Kok"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}], "class": "related"},
+      {"id": "LR-7", "type": "halyard-components.record@1", "label": "Token refresh endpoint", "props": {"key": "LR-7", "fields": [{"field": "status", "label": "Status", "value": "Done"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}], "class": "related"},
+      {"id": "LR-6", "type": "halyard-components.record@1", "label": "Frontend", "props": {"key": "LR-6", "fields": [{"field": "status", "label": "Status", "value": "Ready"}, {"field": "owner", "label": "Owner", "value": "Cor Smit"}]}, "class": "related"},
+      {"id": "LR-8", "type": "halyard-components.record@1", "label": "New login form", "props": {"key": "LR-8", "fields": [{"field": "status", "label": "Status", "value": "Ready"}]}, "class": "related"},
+      {"id": "LR-4", "type": "halyard-components.record@1", "label": "Release", "props": {"key": "LR-4", "fields": [{"field": "status", "label": "Status", "value": "To do"}, {"field": "owner", "label": "Owner", "value": "Ann de Vries"}]}, "class": "related"}
     ],
     "markup": [
       {"id": "s:tree", "kind": "halyard.section@1", "label": "Work breakdown", "start": "LR-2", "end": "LR-4"},
-      {"id": "n:design", "kind": "halyard-components.part@1", "label": "Design", "parent": "s:tree", "start": "LR-2", "end": "LR-2", "props": {"collapsed": true, "count": 1}},
-      {"id": "n:build", "kind": "halyard-components.part@1", "label": "Build", "parent": "s:tree", "start": "LR-3", "end": "LR-8", "props": {"count": 7}},
-      {"id": "n:backend", "kind": "halyard-components.part@1", "label": "Backend", "parent": "n:build", "start": "LR-5", "end": "LR-7", "props": {"count": 2}},
-      {"id": "n:frontend", "kind": "halyard-components.part@1", "label": "Frontend", "parent": "n:build", "start": "LR-6", "end": "LR-8", "props": {"collapsed": true, "count": 2}},
-      {"id": "n:release", "kind": "halyard-components.part@1", "label": "Release", "parent": "s:tree", "start": "LR-4", "end": "LR-4", "props": {"collapsed": true, "count": 1}}
+      {"id": "n:design", "kind": "halyard-components.group@1", "label": "Design", "parent": "s:tree", "start": "LR-2", "end": "LR-2", "props": {"collapsed": true, "count": 1}},
+      {"id": "n:build", "kind": "halyard-components.group@1", "label": "Build", "parent": "s:tree", "start": "LR-3", "end": "LR-8", "props": {"count": 7}},
+      {"id": "n:backend", "kind": "halyard-components.group@1", "label": "Backend", "parent": "n:build", "start": "LR-5", "end": "LR-7", "props": {"count": 2}},
+      {"id": "n:frontend", "kind": "halyard-components.group@1", "label": "Frontend", "parent": "n:build", "start": "LR-6", "end": "LR-8", "props": {"collapsed": true, "count": 2}},
+      {"id": "n:release", "kind": "halyard-components.group@1", "label": "Release", "parent": "s:tree", "start": "LR-4", "end": "LR-4", "props": {"collapsed": true, "count": 1}}
     ],
     "actions": [
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/w/item-header"}
-    ]
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"class": "related"}}, "to": "/w/item-header"}
+    ],
+    "classes": {
+      "related": {}
+    }
   }
 }

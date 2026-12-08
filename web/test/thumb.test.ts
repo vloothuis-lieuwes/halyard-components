@@ -1,4 +1,4 @@
-import type { Page } from "@sourcehaven/halyard";
+import type { Block, Page } from "@sourcehaven/halyard";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerBoard } from "../src/board";
 import { registerTable } from "../src/table";
@@ -34,20 +34,19 @@ describe("thumbPath", () => {
     for (const bad of [...HOSTILE, 42, null, undefined, {}]) expect(thumbPath(bad), JSON.stringify(bad)).toBe("");
   });
 
-  it("is read from cards and rows only", () => {
-    const of = (type: string) => blockProps({ id: "b", type, label: "B", props: { thumb: "/files/b.png" } }).thumb;
-    expect(of("halyard-components.card@1")).toBe("/files/b.png");
-    expect(of("halyard-components.row@1")).toBe("/files/b.png");
-    expect(of("halyard-components.header@1")).toBe("");
-    expect(of("halyard-components.bar@1")).toBe("");
-    expect(of("halyard.entry@1")).toBe("");
+  it("is read from thumb@1 on a record only", () => {
+    const thumb = [{ name: "halyard-components.thumb@1", props: { path: "/files/b.png" } }];
+    const of = (type: string, props: Block["props"], decor?: Block["decor"]) => blockProps({ id: "b", type, label: "B", props, decor }).thumb;
+    expect(of("halyard-components.record@1", {}, thumb)).toBe("/files/b.png");
+    expect(of("halyard-components.record@1", { thumb: "/files/b.png" })).toBe("");
+    expect(of("halyard.entry@1", {}, thumb)).toBe("");
   });
 });
 
 function withThumbs(name: string, thumbs: string[]): Page {
   const page = fixturePage(name);
   page.blocks.forEach((b, i) => {
-    b.props = { ...(b.props as object), thumb: thumbs[i] ?? "" };
+    if (thumbs[i]) b.decor = [...(b.decor ?? []), { name: "halyard-components.thumb@1", props: { path: thumbs[i] } }];
   });
   return page;
 }

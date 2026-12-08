@@ -40,10 +40,10 @@ function click(el: Element, init: MouseEventInit = {}): MouseEvent {
 
 const text = (el: Element | null | undefined): string => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
 
-describe("halyard-components.menu@1", () => {
+describe("halyard-components.nav@1", () => {
   it("draws the lens with every outline title and claims the page actions", async () => {
     const { app } = await mount(fixturePage("menu.json"), server(), opts());
-    expect(app.querySelector(".hy-lens--menu nav.hy-menu-lens")).not.toBeNull();
+    expect(app.querySelector(".hy-lens--nav nav.hy-menu-lens")).not.toBeNull();
     const all = text(app);
     expect(app.querySelector(".hy-switch-button")?.getAttribute("aria-label")).toBe("Space: Engineering");
     for (const t of ["Space", "Online", "Work", "Inbox", "Next action", "Open work", "TKT-12 Fix login", "More", "Settings"]) expect(all).toContain(t);
@@ -51,19 +51,23 @@ describe("halyard-components.menu@1", () => {
     expect(app.querySelector(".hy-menu-actions [data-action='new']")).not.toBeNull();
   });
 
-  it("falls back to the list for a menu item at the root", async () => {
+  it("falls back to the list for an entry at the root", async () => {
     const { app } = await mount(fixturePage("menu-item-at-root.json"), server(), opts());
     expect(app.querySelector(".hy-menu-lens")).toBeNull();
     expect(text(app)).toContain("Inbox");
   });
 
-  it("draws the badge label in place of the count", async () => {
+  it("draws the record's field values as badges, coloured by looks@1 per field", async () => {
     const page = fixturePage("menu.json");
-    page.blocks.find((b) => b.id === "bugs")!.props!.badgeLabel = "5 te laat";
+    const bugs = page.blocks.find((b) => b.id === "bugs")!;
+    bugs.props = { fields: [{ field: "late", label: "Late", value: "5 te laat" }, { field: "new", label: "New", value: "" }, { field: "mine", label: "Mine", value: "2" }] };
+    bugs.decor = [{ name: T.looks, props: { looks: [{ key: "mine", tone: "info" }] } }];
     const { app } = await mount(page, server(), opts());
-    const badge = app.querySelector('a[data-hy-block="bugs"] .hy-nav-badge')!;
-    expect(text(badge)).toBe("5 te laat");
-    expect(badge.getAttribute("aria-label")).toBe("5 te laat");
+    const badges = [...app.querySelectorAll('a[data-hy-block="bugs"] .hy-nav-badge')];
+    expect(badges.map(text)).toEqual(["5 te laat", "2"]);
+    expect(badges[0]!.getAttribute("aria-label")).toBe("Late: 5 te laat");
+    expect(badges[1]!.classList).toContain("hy-tone--info");
+    expect(app.querySelector('a[data-hy-block="bugs"]')!.classList).toContain("hy-tone--neutral");
   });
 
   it("draws entries as real links with badges and marks the longest matching prefix", async () => {
@@ -102,7 +106,7 @@ describe("halyard-components.menu@1", () => {
 
   it("names the switch once when its label is the current option", async () => {
     const page = fixturePage("menu.json");
-    const sw = page.blocks.find((b) => b.type === T.switch)!;
+    const sw = page.blocks.find((b) => b.type === T.places)!;
     sw.label = "Engineering";
     const { app } = await mount(page, server(), opts());
     const button = app.querySelector<HTMLButtonElement>(".hy-switch-button")!;
@@ -223,13 +227,15 @@ describe("halyard-components.menu@1", () => {
     expect(s.submits.map((x) => [x.action, x.subject])).toEqual([["pin", "inbox"]]);
   });
 
-  it("draws external entries as browser links and indents by level", async () => {
+  it("draws external entries as browser links and indents by nested groups", async () => {
     const page = fixturePage("menu.json");
-    const items = page.blocks.filter((b) => b.type === "halyard-components.menuitem@1");
-    items[0]!.props = { ...(items[0]!.props as object), href: "https://docs.other.example/x", level: 0 };
-    items[1]!.props = { ...(items[1]!.props as object), href: "/help?x=1#top", level: 2 };
-    items[2]!.props = { ...(items[2]!.props as object), href: "javascript:alert(1)", level: 9 };
+    const items = page.blocks.filter((b) => b.type === T.record);
+    items[0]!.props = { ...(items[0]!.props as object), href: "https://docs.other.example/x" };
+    items[1]!.props = { ...(items[1]!.props as object), href: "/help?x=1#top" };
+    items[2]!.props = { ...(items[2]!.props as object), href: "javascript:alert(1)" };
     items[3]!.props = { ...(items[3]!.props as object), href: `${location.origin}/docs?a=1` };
+    const id = items[1]!.id;
+    page.markup!.splice(1, 0, { id: "g1", kind: T.group, parent: "p:work", start: id, end: id }, { id: "g2", kind: T.group, label: "Sub", parent: "g1", start: id, end: id });
     const s = server();
     const { app } = await mount(page, s, opts());
     const a = (id: string): HTMLAnchorElement => app.querySelector<HTMLAnchorElement>(`a[data-hy-block="${id}"]`)!;
@@ -242,9 +248,10 @@ describe("halyard-components.menu@1", () => {
     expect(a1.getAttribute("target")).toBeNull();
     expect(a1.getAttribute("data-level")).toBe("2");
     expect(a1.getAttribute("style")).toContain("32px");
+    expect(app.querySelector('[data-hy-markup="g2"] .hy-menu-sub-head')!.textContent).toBe("Sub");
     const a2 = a(items[2]!.id);
     expect(a2.getAttribute("href")).not.toContain("javascript");
-    expect(a2.getAttribute("data-level")).toBe("3");
+    expect(a2.getAttribute("data-level")).toBeNull();
     expect(a(items[3]!.id).getAttribute("href")).toBe("/docs?a=1");
     // An external entry is left to the browser: no Halyard navigation.
     window.addEventListener("click", (e) => e.preventDefault(), { once: true });

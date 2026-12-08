@@ -1,10 +1,10 @@
 {
-  "name": "Lease badge",
+  "name": "Lease field",
   "group": "values",
   "status": "covered",
-  "covers": "Components: badges on card@1, row@1 and header@1.",
+  "covers": "Components: a claim field on record@1 as a card, a row and the header.",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: About\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: About\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-lease",
@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["Claimed by Bas Kok (Claude Code)"]}},
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "claim", "label": "Claim", "value": "Claimed by Bas Kok (Claude Code)"}]}},
       {"id": "t", "type": "halyard-components.text@1", "label": "About", "props": {"text": "The ticket is claimed while an agent works on it."}}
     ],
     "markup": [

@@ -1,7 +1,7 @@
 {
   "name": "board: a wall layout with lane summaries, a collapsed lane and manual order",
   "check": "ok",
-  "outline": "# ! halyard-components.lane@1: Doing\n  - ! halyard-components.card@1: Fix login\n  - ! halyard-components.card@1: Auth service\n# ! halyard-components.lane@1: Done\n  - ! halyard-components.card@1: Onboarding\n",
+  "outline": "# ! halyard-components.group@1: Doing\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Auth service\n# ! halyard-components.group@1: Done\n  - ! halyard-components.record@1: Onboarding\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/eng/board?layout=wall",
@@ -10,17 +10,17 @@
     "lens": "halyard-components.board@1",
     "props": {"layout": "wall"},
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "TKT-12", "tone": "warning", "badges": ["bug"], "fields": [{"field": "estimate", "label": "Estimate", "value": "3"}], "category": {"axis": "status", "value": "doing"}}, "class": "c"},
-      {"id": "TKT-3", "type": "halyard-components.card@1", "label": "Auth service", "props": {"key": "TKT-3", "tone": "active", "fields": [{"field": "estimate", "label": "Estimate", "value": "8"}], "category": {"axis": "status", "value": "doing"}}, "class": "c"},
-      {"id": "TKT-1", "type": "halyard-components.card@1", "label": "Onboarding", "props": {"key": "TKT-1", "tone": "success", "fields": [{"field": "estimate", "label": "Estimate", "value": "5"}], "category": {"axis": "status", "value": "done"}}, "class": "c"}
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "estimate", "label": "Estimate", "value": "3"}]}, "class": "c", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]},
+      {"id": "TKT-3", "type": "halyard-components.record@1", "label": "Auth service", "props": {"key": "TKT-3", "fields": [{"field": "estimate", "label": "Estimate", "value": "8"}]}, "class": "c", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}]},
+      {"id": "TKT-1", "type": "halyard-components.record@1", "label": "Onboarding", "props": {"key": "TKT-1", "fields": [{"field": "estimate", "label": "Estimate", "value": "5"}]}, "class": "c", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]}
     ],
     "markup": [
-      {"id": "lane:doing", "kind": "halyard-components.lane@1", "label": "Doing", "start": "TKT-12", "end": "TKT-3", "props": {"count": 2, "summary": "11 points"}},
-      {"id": "lane:done", "kind": "halyard-components.lane@1", "label": "Done", "start": "TKT-1", "end": "TKT-1", "props": {"count": 31, "tone": "success", "summary": "96 points", "collapsed": true}}
+      {"id": "lane:doing", "kind": "halyard-components.group@1", "label": "Doing", "start": "TKT-12", "end": "TKT-3", "props": {"count": 2, "summary": "11 points"}},
+      {"id": "lane:done", "kind": "halyard-components.group@1", "label": "Done", "start": "TKT-1", "end": "TKT-1", "props": {"count": 31, "summary": "96 points", "collapsed": true}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]}
     ],
     "actions": [
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.card@1"}}, "to": "/s/eng/e/{id}"},
-      {"id": "move", "kind": "submit", "label": "Move", "help": "Move to a lane, before a card", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "halyard-components.lane@1"}}, "touches": ["status", "rank"], "optimistic": "move", "props": {"order": "manual"}}
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/s/eng/e/{id}"},
+      {"id": "move", "kind": "submit", "label": "Move", "help": "Move to a lane, before a card", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "halyard-components.group@1"}}, "touches": ["status", "rank"], "optimistic": "move", "props": {"order": "manual"}}
     ],
     "classes": {
       "c": {"drop": ["*"]}

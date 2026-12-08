@@ -63,35 +63,6 @@ export const manifest: Manifest = {
         }
       }
     },
-    "category": {
-      "doc": "The value a card has on the axis a board's lanes follow, such as its status.",
-      "members": {
-        "axis": {
-          "type": "string",
-          "role": "core",
-          "doc": "The axis name, such as status."
-        },
-        "value": {
-          "type": "string",
-          "default": "",
-          "doc": "The card's value on the axis, such as ready."
-        }
-      }
-    },
-    "choicecolor": {
-      "doc": "A colour for one value of a choice input (choice-colors@1). Presentation only.",
-      "members": {
-        "color": {
-          "type": "swatch",
-          "doc": "A recognition colour. Presentation only."
-        },
-        "value": {
-          "type": "string",
-          "role": "core",
-          "doc": "The value of a choice of the input (core choice value) that it colours."
-        }
-      }
-    },
     "cols": {
       "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
       "members": {
@@ -239,38 +210,6 @@ export const manifest: Manifest = {
         }
       }
     },
-    "fieldlook": {
-      "doc": "How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields.",
-      "members": {
-        "color": {
-          "type": "swatch",
-          "doc": "A recognition colour."
-        },
-        "field": {
-          "type": "string",
-          "role": "core",
-          "doc": "The key of the field (halyard.field field) it applies to."
-        },
-        "scale": {
-          "type": "scale",
-          "doc": "A place on a scale. Wins over color."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A state. A tone other than neutral wins over scale and color."
-        }
-      }
-    },
     "fieldtag": {
       "doc": "One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.",
       "members": {
@@ -310,6 +249,38 @@ export const manifest: Manifest = {
         }
       }
     },
+    "look": {
+      "doc": "How one part of an item looks: a recognition colour, a tone or a place on a scale.",
+      "members": {
+        "color": {
+          "type": "swatch",
+          "doc": "A recognition colour."
+        },
+        "key": {
+          "type": "string",
+          "role": "core",
+          "doc": "The part it applies to: a field key or a choice value."
+        },
+        "scale": {
+          "type": "scale",
+          "doc": "A place on a scale. Wins over color."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A state. A tone other than neutral wins over scale and color."
+        }
+      }
+    },
     "marker": {
       "doc": "A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.",
       "members": {
@@ -340,12 +311,8 @@ export const manifest: Manifest = {
       }
     },
     "node": {
-      "doc": "A node of a flow@1.",
+      "doc": "A node of a flow@1. Colour it with looks@1 on the flow, keyed by the node id.",
       "members": {
-        "color": {
-          "type": "swatch",
-          "doc": "A recognition colour for the whole item. Presentation only."
-        },
         "id": {
           "type": "string",
           "role": "core",
@@ -355,25 +322,11 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "What the user sees."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         }
       }
     },
     "option": {
-      "doc": "One choice of a switch@1.",
+      "doc": "One choice of a places@1.",
       "members": {
         "label": {
           "type": "string",
@@ -388,7 +341,7 @@ export const manifest: Manifest = {
       }
     },
     "person": {
-      "doc": "A person shown by avatars@1.",
+      "doc": "A person: who is present (presence@1) or who wrote a message (message@1).",
       "members": {
         "agent": {
           "type": "boolean",
@@ -500,7 +453,7 @@ export const manifest: Manifest = {
       }
     },
     "series": {
-      "doc": "One data series of a chart@1.",
+      "doc": "One data series of a chart@1. Colour it with looks@1 on the chart, keyed by the series label.",
       "members": {
         "label": {
           "type": "string",
@@ -511,20 +464,6 @@ export const manifest: Manifest = {
           "type": "list<point>",
           "default": [],
           "doc": "The values, in order. At most 1000."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         }
       }
     },
@@ -591,255 +530,6 @@ export const manifest: Manifest = {
     }
   },
   "blocks": {
-    "avatars@1": {
-      "doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
-      "props": {
-        "people": {
-          "type": "list<person>",
-          "default": [],
-          "doc": "At most 50."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.entry@1",
-          "props": {
-            "fields": {
-              "each": "/props/people",
-              "to": {
-                "object": {
-                  "label": {
-                    "value": "Person"
-                  },
-                  "value": {
-                    "from": "/name"
-                  }
-                }
-              }
-            }
-          },
-          "doc": "One Person field per person. Go servers write the names as text instead."
-        }
-      ]
-    },
-    "bar@1": {
-      "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
-      "props": {
-        "color": {
-          "type": "swatch",
-          "doc": "A recognition colour for the whole item. Presentation only."
-        },
-        "fieldLinks": {
-          "type": "list<fieldlink>",
-          "default": [],
-          "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
-        },
-        "fieldLooks": {
-          "type": "list<fieldlook>",
-          "default": [],
-          "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
-        },
-        "fieldTags": {
-          "type": "list<fieldtag>",
-          "default": [],
-          "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
-        },
-        "fields": {
-          "type": "list<halyard.field>",
-          "default": [],
-          "doc": "Labelled values. Servers repeat the dates here."
-        },
-        "key": {
-          "type": "string",
-          "default": "",
-          "doc": "A short identifier shown next to the label."
-        },
-        "markers": {
-          "type": "list<marker>",
-          "default": [],
-          "doc": "Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields."
-        },
-        "plan": {
-          "type": "span",
-          "doc": "The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields."
-        },
-        "span": {
-          "type": "span",
-          "role": "core",
-          "doc": "When the work happens."
-        },
-        "text": {
-          "type": "string",
-          "default": "",
-          "doc": "Plain text."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard-components.row@1",
-          "props": {
-            "fieldLinks": {
-              "from": "/props/fieldLinks"
-            },
-            "fieldLooks": {
-              "from": "/props/fieldLooks"
-            },
-            "fieldTags": {
-              "from": "/props/fieldTags"
-            },
-            "fields": {
-              "from": "/props/fields"
-            },
-            "key": {
-              "from": "/props/key"
-            },
-            "text": {
-              "from": "/props/text"
-            },
-            "tone": {
-              "from": "/props/tone"
-            }
-          },
-          "doc": "A plain row with the same key, tone, badges, fields and text. The span, plan, markers and colour are left out; the dates are in a field."
-        },
-        {
-          "to": "halyard.entry@1",
-          "props": {
-            "fields": {
-              "from": "/props/fields"
-            },
-            "text": {
-              "from": "/props/text"
-            }
-          },
-          "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
-        }
-      ]
-    },
-    "card@1": {
-      "doc": "A card on a board. Fallback: entry@1 with the same fields and text.",
-      "props": {
-        "badges": {
-          "type": "list<string>",
-          "default": [],
-          "doc": "Short tags."
-        },
-        "category": {
-          "type": "category",
-          "doc": "Where the card sits on the board's lane axis."
-        },
-        "fieldLinks": {
-          "type": "list<fieldlink>",
-          "default": [],
-          "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
-        },
-        "fieldLooks": {
-          "type": "list<fieldlook>",
-          "default": [],
-          "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
-        },
-        "fieldTags": {
-          "type": "list<fieldtag>",
-          "default": [],
-          "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
-        },
-        "fields": {
-          "type": "list<halyard.field>",
-          "default": [],
-          "doc": "Labelled values, in display order."
-        },
-        "key": {
-          "type": "string",
-          "default": "",
-          "doc": "A short identifier shown next to the label, such as TKT-12."
-        },
-        "text": {
-          "type": "string",
-          "default": "",
-          "doc": "Plain text under the label."
-        },
-        "thumb": {
-          "type": "string",
-          "default": "",
-          "doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard-components.row@1",
-          "props": {
-            "badges": {
-              "from": "/props/badges"
-            },
-            "fieldLinks": {
-              "from": "/props/fieldLinks"
-            },
-            "fieldLooks": {
-              "from": "/props/fieldLooks"
-            },
-            "fieldTags": {
-              "from": "/props/fieldTags"
-            },
-            "fields": {
-              "from": "/props/fields"
-            },
-            "key": {
-              "from": "/props/key"
-            },
-            "text": {
-              "from": "/props/text"
-            },
-            "thumb": {
-              "from": "/props/thumb"
-            },
-            "tone": {
-              "from": "/props/tone"
-            }
-          },
-          "doc": "A plain row with the same key, tone, badges, fields, text and thumbnail. The category is left out."
-        },
-        {
-          "to": "halyard.entry@1",
-          "props": {
-            "fields": {
-              "from": "/props/fields"
-            },
-            "text": {
-              "from": "/props/text"
-            }
-          },
-          "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
-        }
-      ]
-    },
     "chart@1": {
       "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
       "props": {
@@ -848,21 +538,20 @@ export const manifest: Manifest = {
           "default": [],
           "doc": "Labelled values, in display order."
         },
-        "kind": {
-          "type": "enum",
-          "default": "bar",
-          "values": [
-            "bar",
-            "stacked",
-            "pie",
-            "line"
-          ],
-          "doc": "How to draw the series."
-        },
         "series": {
           "type": "list<series>",
           "default": [],
           "doc": "The data. At most 32 series."
+        },
+        "shows": {
+          "type": "enum",
+          "default": "compare",
+          "values": [
+            "compare",
+            "parts",
+            "trend"
+          ],
+          "doc": "What the chart says about the data. compare: values side by side. parts: shares of a whole. trend: change over the x values in order. The client picks the native form: for example bars for compare, a pie for parts of one series and stacked bars for parts of more, a line for trend."
         },
         "unit": {
           "type": "string",
@@ -958,112 +647,9 @@ export const manifest: Manifest = {
         }
       ]
     },
-    "header@1": {
-      "doc": "The head of an item page. Fallback: entry@1.",
-      "props": {
-        "badges": {
-          "type": "list<string>",
-          "default": [],
-          "doc": "Short tags."
-        },
-        "fieldLinks": {
-          "type": "list<fieldlink>",
-          "default": [],
-          "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
-        },
-        "fieldLooks": {
-          "type": "list<fieldlook>",
-          "default": [],
-          "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
-        },
-        "fieldTags": {
-          "type": "list<fieldtag>",
-          "default": [],
-          "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
-        },
-        "fields": {
-          "type": "list<halyard.field>",
-          "default": [],
-          "doc": "Labelled values, in display order."
-        },
-        "key": {
-          "type": "string",
-          "default": "",
-          "doc": "A short identifier shown next to the label."
-        },
-        "text": {
-          "type": "string",
-          "default": "",
-          "doc": "Plain text."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard-components.row@1",
-          "props": {
-            "badges": {
-              "from": "/props/badges"
-            },
-            "fieldLinks": {
-              "from": "/props/fieldLinks"
-            },
-            "fieldLooks": {
-              "from": "/props/fieldLooks"
-            },
-            "fieldTags": {
-              "from": "/props/fieldTags"
-            },
-            "fields": {
-              "from": "/props/fields"
-            },
-            "key": {
-              "from": "/props/key"
-            },
-            "text": {
-              "from": "/props/text"
-            },
-            "tone": {
-              "from": "/props/tone"
-            }
-          },
-          "doc": "A plain row with the same key, tone, badges, fields and text."
-        },
-        {
-          "to": "halyard.entry@1",
-          "props": {
-            "fields": {
-              "from": "/props/fields"
-            },
-            "text": {
-              "from": "/props/text"
-            }
-          },
-          "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
-        }
-      ]
-    },
     "log@1": {
-      "doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
+      "doc": "Output of a running or finished job and where the job is. Fallback: entry@1 with the lines as text.",
       "props": {
-        "done": {
-          "type": "boolean",
-          "default": false,
-          "doc": "True when the job has ended."
-        },
         "dropped": {
           "type": "integer",
           "default": 0,
@@ -1074,19 +660,15 @@ export const manifest: Manifest = {
           "default": [],
           "doc": "The last output lines, oldest first. At most 1000."
         },
-        "tone": {
+        "state": {
           "type": "enum",
-          "default": "neutral",
+          "default": "running",
           "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
+            "running",
+            "succeeded",
+            "failed"
           ],
-          "doc": "A colour or symbol hint."
+          "doc": "Where the job is: running, or ended with success or failure."
         }
       },
       "fallback": [
@@ -1111,70 +693,6 @@ export const manifest: Manifest = {
         }
       ]
     },
-    "menuitem@1": {
-      "doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
-      "props": {
-        "badge": {
-          "type": "integer",
-          "default": -1,
-          "doc": "A count shown at the end. -1: none."
-        },
-        "badgeLabel": {
-          "type": "string",
-          "default": "",
-          "doc": "The badge text in place of the count, such as \"2 te laat\". Shown only when badge is 0 or more. Empty: the count."
-        },
-        "current": {
-          "type": "string",
-          "default": "",
-          "doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
-        },
-        "href": {
-          "type": "string",
-          "default": "",
-          "doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
-        },
-        "icon": {
-          "type": "string",
-          "default": "",
-          "doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
-        },
-        "level": {
-          "type": "integer",
-          "default": 0,
-          "doc": "Indent level, 0 to 3, for nested entries."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        },
-        "weight": {
-          "type": "enum",
-          "default": "other",
-          "values": [
-            "other",
-            "main"
-          ],
-          "doc": "main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.entry@1",
-          "doc": "The label. Go servers add a Count field when the badge is 0 or more."
-        }
-      ]
-    },
     "message@1": {
       "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
       "props": {
@@ -1184,7 +702,7 @@ export const manifest: Manifest = {
           "doc": "When, as an ISO 8601 date-time."
         },
         "author": {
-          "type": "string",
+          "type": "person",
           "role": "core",
           "doc": "Who wrote it."
         },
@@ -1207,20 +725,6 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Plain text for the outline."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         }
       },
       "fallback": [
@@ -1228,7 +732,7 @@ export const manifest: Manifest = {
           "to": "halyard.entry@1",
           "props": {
             "text": {
-              "template": "{/props/author}: {/props/text}"
+              "template": "{/props/author/name}: {/props/text}"
             }
           },
           "doc": "The author and the text. Go servers write Author, At and Reactions fields and mark an edited message."
@@ -1242,20 +746,6 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Change against a reference, formatted, such as +3."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         },
         "unit": {
           "type": "string",
@@ -1280,62 +770,118 @@ export const manifest: Manifest = {
         }
       ]
     },
-    "row@1": {
-      "doc": "A table row, or a related item on an item page. Fallback: entry@1.",
+    "places@1": {
+      "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
       "props": {
-        "badges": {
-          "type": "list<string>",
+        "options": {
+          "type": "list<option>",
           "default": [],
-          "doc": "Short tags."
+          "doc": "The choices, in order. At most 50."
         },
+        "selected": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Index of the current option. -1: none."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/options",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/label"
+                  },
+                  "value": {
+                    "from": "/path"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per option: its label and path. Go servers add a Current field first."
+        }
+      ]
+    },
+    "presence@1": {
+      "doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
+      "props": {
+        "people": {
+          "type": "list<person>",
+          "default": [],
+          "doc": "At most 50."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/people",
+              "to": {
+                "object": {
+                  "label": {
+                    "value": "Person"
+                  },
+                  "value": {
+                    "from": "/name"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One Person field per person. Go servers write the names as text instead."
+        }
+      ]
+    },
+    "record@1": {
+      "doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
+      "props": {
         "fieldLinks": {
           "type": "list<fieldlink>",
           "default": [],
-          "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
-        },
-        "fieldLooks": {
-          "type": "list<fieldlook>",
-          "default": [],
-          "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
+          "doc": "Addresses of field values, such as a website. At most one per field. The value is still in fields."
         },
         "fieldTags": {
           "type": "list<fieldtag>",
           "default": [],
-          "doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
+          "doc": "Several values of one field, each drawn as a tag in place of the value text, in order. The value still holds the labels."
         },
         "fields": {
           "type": "list<halyard.field>",
           "default": [],
-          "doc": "Labelled values. A table fills its cells from them."
+          "doc": "Labelled values."
+        },
+        "href": {
+          "type": "string",
+          "default": "",
+          "doc": "On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none."
         },
         "key": {
           "type": "string",
           "default": "",
           "doc": "A short identifier shown next to the label."
         },
+        "markers": {
+          "type": "list<marker>",
+          "default": [],
+          "doc": "Moments on the item's row on a timeline, such as a commit date. At most 20."
+        },
+        "plan": {
+          "type": "span",
+          "doc": "The planned window, drawn faint behind the item on a timeline; the part outside it is drawn as overrun (vocabulary 2). progress is ignored."
+        },
+        "span": {
+          "type": "span",
+          "doc": "When the item happens, for a timeline or calendar. Servers also put the dates in fields."
+        },
         "text": {
           "type": "string",
           "default": "",
           "doc": "Plain text."
-        },
-        "thumb": {
-          "type": "string",
-          "default": "",
-          "doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
         }
       },
       "fallback": [
@@ -1389,42 +935,6 @@ export const manifest: Manifest = {
         }
       ]
     },
-    "switch@1": {
-      "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
-      "props": {
-        "options": {
-          "type": "list<option>",
-          "default": [],
-          "doc": "The choices, in order. At most 50."
-        },
-        "selected": {
-          "type": "integer",
-          "default": -1,
-          "doc": "Index of the current option. -1: none."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.entry@1",
-          "props": {
-            "fields": {
-              "each": "/props/options",
-              "to": {
-                "object": {
-                  "label": {
-                    "from": "/label"
-                  },
-                  "value": {
-                    "from": "/path"
-                  }
-                }
-              }
-            }
-          },
-          "doc": "One field per option: its label and path. Go servers add a Current field first."
-        }
-      ]
-    },
     "text@1": {
       "doc": "A piece of text. Fallback: entry@1 with text.",
       "props": {
@@ -1469,106 +979,32 @@ export const manifest: Manifest = {
       ]
     },
     "group@1": {
-      "doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
+      "doc": "Items that belong together under a label. The lens decides how it looks: a column or swimlane on a board, a group on a timeline or table, a sub-heading in an item section, a card on a dashboard. Colour it with tone@1; on a dashboard its width is colspan@1. Fallback: section@1.",
       "props": {
+        "collapsed": {
+          "type": "boolean",
+          "default": false,
+          "doc": "The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block."
+        },
         "count": {
           "type": "integer",
           "default": -1,
-          "doc": "Items in the group the user may see. -1: unknown."
+          "doc": "Items in the group the user may see, also those not on the page. -1: unknown."
         },
         "span": {
           "type": "span",
           "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
         },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.section@1",
-          "doc": "A section with the same label."
-        }
-      ]
-    },
-    "lane@1": {
-      "doc": "A board column. Fallback: section@1.",
-      "props": {
-        "collapsed": {
-          "type": "boolean",
-          "default": false,
-          "doc": "Draw the lane collapsed until the user opens it."
-        },
-        "count": {
-          "type": "integer",
-          "default": -1,
-          "doc": "Items in the lane the user may see, also those not on the page. -1: unknown."
-        },
         "summary": {
           "type": "string",
           "default": "",
-          "doc": "A formatted summary of the lane, such as a sum, computed by the server."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
+          "doc": "A formatted summary of the group, such as a sum, computed by the server."
         }
       },
       "fallback": [
         {
           "to": "halyard.section@1",
           "doc": "A section with the same label."
-        }
-      ]
-    },
-    "part@1": {
-      "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
-      "props": {
-        "collapsed": {
-          "type": "boolean",
-          "default": false,
-          "doc": "Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block."
-        },
-        "count": {
-          "type": "integer",
-          "default": -1,
-          "doc": "Items in the part the user may see, also those not on the page. -1: unknown."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.section@1",
-          "doc": "A section with the same label."
-        }
-      ]
-    },
-    "split@1": {
-      "doc": "Layout: a main area and an aside, side by side when the area is expanded or wide, stacked in block order below expanded. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
-      "fallback": [
-        {
-          "to": "halyard.section@1",
-          "doc": "A section without a label: layout markup, so the children show in block order."
         }
       ]
     },
@@ -1599,36 +1035,6 @@ export const manifest: Manifest = {
           "type": "boolean",
           "default": false,
           "doc": "The tab shown first. At most one sibling sets it; none: the first."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.section@1",
-          "doc": "A section with the same label."
-        }
-      ]
-    },
-    "tile@1": {
-      "doc": "A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.",
-      "props": {
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        },
-        "width": {
-          "type": "integer",
-          "default": 1,
-          "doc": "Grid columns it spans, 1 to 4."
         }
       },
       "fallback": [
@@ -1679,17 +1085,12 @@ export const manifest: Manifest = {
   },
   "lenses": {
     "board@1": {
-      "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
+      "doc": "Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape.",
       "props": {
         "footer": {
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
         },
         "layout": {
           "type": "enum",
@@ -1702,15 +1103,14 @@ export const manifest: Manifest = {
         }
       },
       "blocks": [
-        "halyard-components.card@1"
+        "halyard-components.record@1"
       ],
       "markup": [
-        "halyard-components.lane@1",
         "halyard-components.group@1"
       ]
     },
     "calendar@1": {
-      "doc": "A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
+      "doc": "A calendar of record@1 blocks with a span. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
       "props": {
         "anchor": {
           "type": "string",
@@ -1721,11 +1121,6 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
         },
         "view": {
           "type": "enum",
@@ -1739,11 +1134,11 @@ export const manifest: Manifest = {
         }
       },
       "blocks": [
-        "halyard-components.bar@1"
+        "halyard-components.record@1"
       ]
     },
     "dashboard@1": {
-      "doc": "A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks.",
+      "doc": "A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1.",
       "props": {
         "columns": {
           "type": "integer",
@@ -1754,24 +1149,19 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the tiles. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
         }
       },
       "blocks": [
         "halyard-components.metric@1",
         "halyard-components.chart@1",
-        "halyard-components.row@1"
+        "halyard-components.record@1"
       ],
       "markup": [
-        "halyard-components.tile@1"
+        "halyard-components.group@1"
       ]
     },
     "item@1": {
-      "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
+      "doc": "A detail page. Page.subject is set and the first block is a record@1 or an entry@1, drawn as the head. Sections hold text and related items.",
       "props": {
         "navigate": {
           "type": "list<string>",
@@ -1780,34 +1170,33 @@ export const manifest: Manifest = {
         }
       },
       "blocks": [
-        "halyard-components.header@1",
+        "halyard-components.record@1",
         "halyard-components.text@1",
-        "halyard-components.row@1",
         "halyard-components.message@1",
         "halyard-components.diff@1",
-        "halyard-components.avatars@1"
+        "halyard-components.presence@1"
       ],
       "markup": [
-        "halyard-components.part@1",
+        "halyard-components.group@1",
         "halyard-components.tab@1"
       ],
       "links": [
         "halyard-components.download@1"
       ]
     },
-    "menu@1": {
-      "doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+    "nav@1": {
+      "doc": "Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
       "blocks": [
-        "halyard-components.menuitem@1",
-        "halyard-components.switch@1",
-        "halyard-components.avatars@1"
+        "halyard-components.record@1",
+        "halyard-components.places@1",
+        "halyard-components.presence@1"
       ],
       "markup": [
-        "halyard-components.part@1"
+        "halyard-components.group@1"
       ]
     },
     "table@1": {
-      "doc": "A table of rows, optionally in groups. Every block is a row@1 or an entry@1.",
+      "doc": "A table of rows, optionally in groups. Every block is a record@1 or an entry@1.",
       "props": {
         "columns": {
           "type": "list<column>",
@@ -1818,15 +1207,10 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
         }
       },
       "blocks": [
-        "halyard-components.row@1"
+        "halyard-components.record@1"
       ],
       "markup": [
         "halyard-components.group@1"
@@ -1842,21 +1226,16 @@ export const manifest: Manifest = {
       ]
     },
     "timeline@1": {
-      "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
+      "doc": "A time axis with bars, group summary bars and depends arrows. Every block is an entry@1 or a record@1 with a valid span.",
       "props": {
         "footer": {
           "type": "string",
           "default": "",
           "doc": "Markdown shown below the lens. Empty: none."
-        },
-        "header": {
-          "type": "string",
-          "default": "",
-          "doc": "Markdown shown above the lens. Empty: none."
         }
       },
       "blocks": [
-        "halyard-components.bar@1"
+        "halyard-components.record@1"
       ],
       "markup": [
         "halyard-components.group@1"
@@ -1867,17 +1246,67 @@ export const manifest: Manifest = {
     }
   },
   "decorations": {
-    "choice-colors@1": {
-      "doc": "Colours for the values of a choice input. The client draws the chosen value in its colour, as a coloured tag (core 20.5). The label, the list and the keys stay the core control's. Presentation only: a client may ignore it.",
+    "color@1": {
+      "doc": "A recognition colour for the whole item, such as the colour of a bar or an event. It has no meaning and no order (vocabulary 2.1).",
       "props": {
-        "colors": {
-          "type": "list<choicecolor>",
-          "default": [],
-          "doc": "A colour per choice value, at most 200. The first entry for a value counts. An entry for a value the choices do not have is ignored."
+        "color": {
+          "type": "swatch",
+          "doc": "The colour."
+        }
+      }
+    },
+    "colspan@1": {
+      "doc": "The columns an item spans: a direct child of grid@1 layout markup, or a root group@1 of a dashboard@1. Elsewhere a client drops it. A dashboard, whose grid has a fixed column count, reads the value for the wide class and clamps it to its columns.",
+      "props": {
+        "cols": {
+          "type": "cols",
+          "doc": "Columns per size class, 1 to 12, at most the grid's columns. Absent: one column."
+        }
+      }
+    },
+    "grow@1": {
+      "doc": "The share of the main axis a child of a stack@1 takes, relative to its siblings. Applies only to a direct child of stack@1 layout markup; elsewhere a client drops it.",
+      "props": {
+        "grow": {
+          "type": "integer",
+          "default": 1,
+          "doc": "The share, 1 to 12. Other values read as 1."
+        }
+      }
+    },
+    "icon@1": {
+      "doc": "A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.",
+      "props": {
+        "name": {
+          "type": "string",
+          "default": "",
+          "doc": "An icon name from the vocabulary icon set, such as inbox."
         }
       },
       "appliesTo": [
-        "halyard.input@1"
+        "halyard-components.record@1"
+      ]
+    },
+    "looks@1": {
+      "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
+      "props": {
+        "looks": {
+          "type": "list<look>",
+          "default": [],
+          "doc": "At most 200. The first entry for a key counts."
+        }
+      },
+      "appliesTo": [
+        "halyard-components.record@1",
+        "halyard.input@1",
+        "halyard-components.flow@1",
+        "halyard-components.chart@1"
+      ]
+    },
+    "pin@1": {
+      "doc": "Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.",
+      "appliesTo": [
+        "halyard-components.record@1"
       ]
     },
     "shade@1": {
@@ -1896,15 +1325,6 @@ export const manifest: Manifest = {
             "danger"
           ],
           "doc": "The tint, as the vocabulary's tones."
-        }
-      }
-    },
-    "span@1": {
-      "doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
-      "props": {
-        "cols": {
-          "type": "cols",
-          "doc": "Columns per size class, 1 to 12, at most the grid's columns. Absent: one column."
         }
       }
     },
@@ -1948,13 +1368,35 @@ export const manifest: Manifest = {
         }
       }
     },
-    "weight@1": {
-      "doc": "The share of the main axis a child of a stack@1 or split@1 takes, relative to its siblings. Applies only to a direct child of stack@1 or split@1 layout markup; elsewhere a client drops it.",
+    "thumb@1": {
+      "doc": "A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).",
       "props": {
-        "grow": {
-          "type": "integer",
-          "default": 1,
-          "doc": "The share, 1 to 12. Other values read as 1."
+        "path": {
+          "type": "string",
+          "default": "",
+          "doc": "A server path such as /files/DOC-8/floor.png. A client ignores any other value."
+        }
+      },
+      "appliesTo": [
+        "halyard-components.record@1"
+      ]
+    },
+    "tone@1": {
+      "doc": "A state drawn as a colour and an icon beside the item's label, such as danger for a blocked item. The state must also be in the label or a field: a client may ignore this. A client drops it on layout markup.",
+      "props": {
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "The state (vocabulary 2.2). neutral draws nothing."
         }
       }
     }
@@ -1980,10 +1422,10 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.avatars@1", "halyard-components.bar@1", "halyard-components.card@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.header@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.row@1", "halyard-components.steps@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.lane@1", "halyard-components.part@1", "halyard-components.split@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.tile@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.choice-colors@1", "halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
+export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.pin@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
-export const decorations = ["halyard-components.choice-colors@1", "halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1"] as const;
+export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.pin@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1"] as const;
 
 /** Struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class. */
 export interface Axes {
@@ -1997,22 +1439,6 @@ export interface Axes {
   slim: "unset" | "column" | "row";
   /** The direction when the area is wide. unset: not sent. */
   wide: "unset" | "column" | "row";
-}
-
-/** Struct category. The value a card has on the axis a board's lanes follow, such as its status. */
-export interface Category {
-  /** The axis name, such as status. */
-  axis: string;
-  /** The card's value on the axis, such as ready. */
-  value: string;
-}
-
-/** Struct choicecolor. A colour for one value of a choice input (choice-colors@1). Presentation only. */
-export interface Choicecolor {
-  /** A recognition colour. Presentation only. */
-  color?: Swatch;
-  /** The value of a choice of the input (core choice value) that it colours. */
-  value: string;
 }
 
 /** Struct cols. A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class. */
@@ -2079,18 +1505,6 @@ export interface Fieldlink {
   href: string;
 }
 
-/** Struct fieldlook. How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields. */
-export interface Fieldlook {
-  /** A recognition colour. */
-  color?: Swatch;
-  /** The key of the field (halyard.field field) it applies to. */
-  field: string;
-  /** A place on a scale. Wins over color. */
-  scale?: Scale;
-  /** A state. A tone other than neutral wins over scale and color. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-}
-
 /** Struct fieldtag. One coloured tag in the value of a field, such as one value of a multi-select. Presentation only. */
 export interface Fieldtag {
   /** A recognition colour. Presentation only. */
@@ -2109,6 +1523,18 @@ export interface Hunk {
   text: string;
 }
 
+/** Struct look. How one part of an item looks: a recognition colour, a tone or a place on a scale. */
+export interface Look {
+  /** A recognition colour. */
+  color?: Swatch;
+  /** The part it applies to: a field key or a choice value. */
+  key: string;
+  /** A place on a scale. Wins over color. */
+  scale?: Scale;
+  /** A state. A tone other than neutral wins over scale and color. */
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+}
+
 /** Struct marker. A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields. */
 export interface Marker {
   /** An ISO 8601 date or date-time, in the same form as span. A client draws no marker for any other value. */
@@ -2119,19 +1545,15 @@ export interface Marker {
   tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
-/** Struct node. A node of a flow@1. */
+/** Struct node. A node of a flow@1. Colour it with looks@1 on the flow, keyed by the node id. */
 export interface Node {
-  /** A recognition colour for the whole item. Presentation only. */
-  color?: Swatch;
   /** Unique within the block. */
   id: string;
   /** What the user sees. */
   label: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
-/** Struct option. One choice of a switch@1. */
+/** Struct option. One choice of a places@1. */
 export interface Option {
   /** What the user sees. */
   label: string;
@@ -2139,7 +1561,7 @@ export interface Option {
   path: string;
 }
 
-/** Struct person. A person shown by avatars@1. */
+/** Struct person. A person: who is present (presence@1) or who wrote a message (message@1). */
 export interface Person {
   /** True for an automated agent. */
   agent: boolean;
@@ -2181,14 +1603,12 @@ export interface Scale {
   via: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
-/** Struct series. One data series of a chart@1. */
+/** Struct series. One data series of a chart@1. Colour it with looks@1 on the chart, keyed by the series label. */
 export interface Series {
   /** The series name. */
   label: string;
   /** The values, in order. At most 1000. */
   points: Point[];
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Struct span. A time span. ISO 8601 dates or date-times. For dates, end is inclusive. */
@@ -2219,100 +1639,14 @@ export interface Swatch {
   slot: number;
 }
 
-/** The props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text. */
-export interface AvatarsV1 {
-  /** At most 50. */
-  people: Person[];
-}
-
-/** Decodes the props of block avatars@1. */
-export function decodeAvatarsV1(props: unknown): DecodeResult<AvatarsV1> {
-  return decodeProps<AvatarsV1>(manifest, "block", "avatars@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeAvatarsV1(v: AvatarsV1): Record<string, unknown> {
-  return encodeProps(manifest, "block", "avatars@1", v);
-}
-
-/** The props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field. */
-export interface BarV1 {
-  /** A recognition colour for the whole item. Presentation only. */
-  color?: Swatch;
-  /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
-  fieldLinks: Fieldlink[];
-  /** How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields. */
-  fieldLooks: Fieldlook[];
-  /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
-  fieldTags: Fieldtag[];
-  /** Labelled values. Servers repeat the dates here. */
-  fields: Field[];
-  /** A short identifier shown next to the label. */
-  key: string;
-  /** Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields. */
-  markers: Marker[];
-  /** The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields. */
-  plan?: Span;
-  /** When the work happens. */
-  span: Span;
-  /** Plain text. */
-  text: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-}
-
-/** Decodes the props of block bar@1. */
-export function decodeBarV1(props: unknown): DecodeResult<BarV1> {
-  return decodeProps<BarV1>(manifest, "block", "bar@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeBarV1(v: BarV1): Record<string, unknown> {
-  return encodeProps(manifest, "block", "bar@1", v);
-}
-
-/** The props of block card@1. A card on a board. Fallback: entry@1 with the same fields and text. */
-export interface CardV1 {
-  /** Short tags. */
-  badges: string[];
-  /** Where the card sits on the board's lane axis. */
-  category?: Category;
-  /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
-  fieldLinks: Fieldlink[];
-  /** How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields. */
-  fieldLooks: Fieldlook[];
-  /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
-  fieldTags: Fieldtag[];
-  /** Labelled values, in display order. */
-  fields: Field[];
-  /** A short identifier shown next to the label, such as TKT-12. */
-  key: string;
-  /** Plain text under the label. */
-  text: string;
-  /** A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only. */
-  thumb: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-}
-
-/** Decodes the props of block card@1. */
-export function decodeCardV1(props: unknown): DecodeResult<CardV1> {
-  return decodeProps<CardV1>(manifest, "block", "card@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeCardV1(v: CardV1): Record<string, unknown> {
-  return encodeProps(manifest, "block", "card@1", v);
-}
-
 /** The props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields. */
 export interface ChartV1 {
   /** Labelled values, in display order. */
   fields: Field[];
-  /** How to draw the series. */
-  kind: "bar" | "stacked" | "pie" | "line";
   /** The data. At most 32 series. */
   series: Series[];
+  /** What the chart says about the data. compare: values side by side. parts: shares of a whole. trend: change over the x values in order. The client picks the native form: for example bars for compare, a pie for parts of one series and stacked bars for parts of more, a line for trend. */
+  shows: "compare" | "parts" | "trend";
   /** Unit of y. */
   unit: string;
 }
@@ -2365,46 +1699,14 @@ export function encodeFlowV1(v: FlowV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "flow@1", v);
 }
 
-/** The props of block header@1. The head of an item page. Fallback: entry@1. */
-export interface HeaderV1 {
-  /** Short tags. */
-  badges: string[];
-  /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
-  fieldLinks: Fieldlink[];
-  /** How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields. */
-  fieldLooks: Fieldlook[];
-  /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
-  fieldTags: Fieldtag[];
-  /** Labelled values, in display order. */
-  fields: Field[];
-  /** A short identifier shown next to the label. */
-  key: string;
-  /** Plain text. */
-  text: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-}
-
-/** Decodes the props of block header@1. */
-export function decodeHeaderV1(props: unknown): DecodeResult<HeaderV1> {
-  return decodeProps<HeaderV1>(manifest, "block", "header@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeHeaderV1(v: HeaderV1): Record<string, unknown> {
-  return encodeProps(manifest, "block", "header@1", v);
-}
-
-/** The props of block log@1. Output of a running or finished job. Fallback: entry@1 with the lines as text. */
+/** The props of block log@1. Output of a running or finished job and where the job is. Fallback: entry@1 with the lines as text. */
 export interface LogV1 {
-  /** True when the job has ended. */
-  done: boolean;
   /** Lines before the window that are not sent. */
   dropped: number;
   /** The last output lines, oldest first. At most 1000. */
   lines: string[];
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+  /** Where the job is: running, or ended with success or failure. */
+  state: "running" | "succeeded" | "failed";
 }
 
 /** Decodes the props of block log@1. */
@@ -2417,42 +1719,12 @@ export function encodeLogV1(v: LogV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "log@1", v);
 }
 
-/** The props of block menuitem@1. A sidebar entry. Its first navigation action opens it. Fallback: entry@1. */
-export interface MenuitemV1 {
-  /** A count shown at the end. -1: none. */
-  badge: number;
-  /** The badge text in place of the count, such as "2 te laat". Shown only when badge is 0 or more. Empty: the count. */
-  badgeLabel: string;
-  /** A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to. */
-  current: string;
-  /** An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none. */
-  href: string;
-  /** A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon. */
-  icon: string;
-  /** Indent level, 0 to 3, for nested entries. */
-  level: number;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-  /** main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none. */
-  weight: "other" | "main";
-}
-
-/** Decodes the props of block menuitem@1. */
-export function decodeMenuitemV1(props: unknown): DecodeResult<MenuitemV1> {
-  return decodeProps<MenuitemV1>(manifest, "block", "menuitem@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeMenuitemV1(v: MenuitemV1): Record<string, unknown> {
-  return encodeProps(manifest, "block", "menuitem@1", v);
-}
-
 /** The props of block message@1. A message in a thread, such as a comment. Fallback: entry@1 with the text. */
 export interface MessageV1 {
   /** When, as an ISO 8601 date-time. */
   at: string;
   /** Who wrote it. */
-  author: string;
+  author: Person;
   /** True when changed after posting. */
   edited: boolean;
   /** Markdown source. Raw HTML is never rendered. */
@@ -2461,8 +1733,6 @@ export interface MessageV1 {
   reactions: Reaction[];
   /** Plain text for the outline. */
   text: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of block message@1. */
@@ -2479,8 +1749,6 @@ export function encodeMessageV1(v: MessageV1): Record<string, unknown> {
 export interface MetricV1 {
   /** Change against a reference, formatted, such as +3. */
   delta: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
   /** Unit after the value. */
   unit: string;
   /** The formatted value. */
@@ -2497,36 +1765,70 @@ export function encodeMetricV1(v: MetricV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "metric@1", v);
 }
 
-/** The props of block row@1. A table row, or a related item on an item page. Fallback: entry@1. */
-export interface RowV1 {
-  /** Short tags. */
-  badges: string[];
-  /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
-  fieldLinks: Fieldlink[];
-  /** How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields. */
-  fieldLooks: Fieldlook[];
-  /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
-  fieldTags: Fieldtag[];
-  /** Labelled values. A table fills its cells from them. */
-  fields: Field[];
-  /** A short identifier shown next to the label. */
-  key: string;
-  /** Plain text. */
-  text: string;
-  /** A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only. */
-  thumb: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+/** The props of block places@1. A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options. */
+export interface PlacesV1 {
+  /** The choices, in order. At most 50. */
+  options: Option[];
+  /** Index of the current option. -1: none. */
+  selected: number;
 }
 
-/** Decodes the props of block row@1. */
-export function decodeRowV1(props: unknown): DecodeResult<RowV1> {
-  return decodeProps<RowV1>(manifest, "block", "row@1", props)!;
+/** Decodes the props of block places@1. */
+export function decodePlacesV1(props: unknown): DecodeResult<PlacesV1> {
+  return decodeProps<PlacesV1>(manifest, "block", "places@1", props)!;
 }
 
 /** Returns the props of v, writing every member. */
-export function encodeRowV1(v: RowV1): Record<string, unknown> {
-  return encodeProps(manifest, "block", "row@1", v);
+export function encodePlacesV1(v: PlacesV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "places@1", v);
+}
+
+/** The props of block presence@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text. */
+export interface PresenceV1 {
+  /** At most 50. */
+  people: Person[];
+}
+
+/** Decodes the props of block presence@1. */
+export function decodePresenceV1(props: unknown): DecodeResult<PresenceV1> {
+  return decodeProps<PresenceV1>(manifest, "block", "presence@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodePresenceV1(v: PresenceV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "presence@1", v);
+}
+
+/** The props of block record@1. An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1. */
+export interface RecordV1 {
+  /** Addresses of field values, such as a website. At most one per field. The value is still in fields. */
+  fieldLinks: Fieldlink[];
+  /** Several values of one field, each drawn as a tag in place of the value text, in order. The value still holds the labels. */
+  fieldTags: Fieldtag[];
+  /** Labelled values. */
+  fields: Field[];
+  /** On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none. */
+  href: string;
+  /** A short identifier shown next to the label. */
+  key: string;
+  /** Moments on the item's row on a timeline, such as a commit date. At most 20. */
+  markers: Marker[];
+  /** The planned window, drawn faint behind the item on a timeline; the part outside it is drawn as overrun (vocabulary 2). progress is ignored. */
+  plan?: Span;
+  /** When the item happens, for a timeline or calendar. Servers also put the dates in fields. */
+  span?: Span;
+  /** Plain text. */
+  text: string;
+}
+
+/** Decodes the props of block record@1. */
+export function decodeRecordV1(props: unknown): DecodeResult<RecordV1> {
+  return decodeProps<RecordV1>(manifest, "block", "record@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeRecordV1(v: RecordV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "record@1", v);
 }
 
 /** The props of block steps@1. Steps in order, such as the states of a session or the pages of a wizard, the current one marked. Fallback: entry@1 with a field per step. */
@@ -2545,24 +1847,6 @@ export function decodeStepsV1(props: unknown): DecodeResult<StepsV1> {
 /** Returns the props of v, writing every member. */
 export function encodeStepsV1(v: StepsV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "steps@1", v);
-}
-
-/** The props of block switch@1. A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options. */
-export interface SwitchV1 {
-  /** The choices, in order. At most 50. */
-  options: Option[];
-  /** Index of the current option. -1: none. */
-  selected: number;
-}
-
-/** Decodes the props of block switch@1. */
-export function decodeSwitchV1(props: unknown): DecodeResult<SwitchV1> {
-  return decodeProps<SwitchV1>(manifest, "block", "switch@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeSwitchV1(v: SwitchV1): Record<string, unknown> {
-  return encodeProps(manifest, "block", "switch@1", v);
 }
 
 /** The props of block text@1. A piece of text. Fallback: entry@1 with text. */
@@ -2599,14 +1883,16 @@ export function encodeGridV1(v: GridV1): Record<string, unknown> {
   return encodeProps(manifest, "markup", "grid@1", v);
 }
 
-/** The props of markup group@1. A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1. */
+/** The props of markup group@1. Items that belong together under a label. The lens decides how it looks: a column or swimlane on a board, a group on a timeline or table, a sub-heading in an item section, a card on a dashboard. Colour it with tone@1; on a dashboard its width is colspan@1. Fallback: section@1. */
 export interface GroupV1 {
-  /** Items in the group the user may see. -1: unknown. */
+  /** The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block. */
+  collapsed: boolean;
+  /** Items in the group the user may see, also those not on the page. -1: unknown. */
   count: number;
   /** On a timeline: the summary span of the group, computed by the server over what the user may see. */
   span?: Span;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+  /** A formatted summary of the group, such as a sum, computed by the server. */
+  summary: string;
 }
 
 /** Decodes the props of markup group@1. */
@@ -2617,60 +1903,6 @@ export function decodeGroupV1(props: unknown): DecodeResult<GroupV1> {
 /** Returns the props of v, writing every member. */
 export function encodeGroupV1(v: GroupV1): Record<string, unknown> {
   return encodeProps(manifest, "markup", "group@1", v);
-}
-
-/** The props of markup lane@1. A board column. Fallback: section@1. */
-export interface LaneV1 {
-  /** Draw the lane collapsed until the user opens it. */
-  collapsed: boolean;
-  /** Items in the lane the user may see, also those not on the page. -1: unknown. */
-  count: number;
-  /** A formatted summary of the lane, such as a sum, computed by the server. */
-  summary: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-}
-
-/** Decodes the props of markup lane@1. */
-export function decodeLaneV1(props: unknown): DecodeResult<LaneV1> {
-  return decodeProps<LaneV1>(manifest, "markup", "lane@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeLaneV1(v: LaneV1): Record<string, unknown> {
-  return encodeProps(manifest, "markup", "lane@1", v);
-}
-
-/** The props of markup part@1. A sub-heading inside a section of an item page. Fallback: section@1. */
-export interface PartV1 {
-  /** Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block. */
-  collapsed: boolean;
-  /** Items in the part the user may see, also those not on the page. -1: unknown. */
-  count: number;
-}
-
-/** Decodes the props of markup part@1. */
-export function decodePartV1(props: unknown): DecodeResult<PartV1> {
-  return decodeProps<PartV1>(manifest, "markup", "part@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodePartV1(v: PartV1): Record<string, unknown> {
-  return encodeProps(manifest, "markup", "part@1", v);
-}
-
-/** The props of markup split@1. Layout: a main area and an aside, side by side when the area is expanded or wide, stacked in block order below expanded. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1. */
-export interface SplitV1 {
-}
-
-/** Decodes the props of markup split@1. */
-export function decodeSplitV1(props: unknown): DecodeResult<SplitV1> {
-  return decodeProps<SplitV1>(manifest, "markup", "split@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeSplitV1(v: SplitV1): Record<string, unknown> {
-  return encodeProps(manifest, "markup", "split@1", v);
 }
 
 /** The props of markup stack@1. Layout: children one after another along axis. Use it without a label. Fallback: section@1. */
@@ -2707,24 +1939,6 @@ export function encodeTabV1(v: TabV1): Record<string, unknown> {
   return encodeProps(manifest, "markup", "tab@1", v);
 }
 
-/** The props of markup tile@1. A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1. */
-export interface TileV1 {
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-  /** Grid columns it spans, 1 to 4. */
-  width: number;
-}
-
-/** Decodes the props of markup tile@1. */
-export function decodeTileV1(props: unknown): DecodeResult<TileV1> {
-  return decodeProps<TileV1>(manifest, "markup", "tile@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeTileV1(v: TileV1): Record<string, unknown> {
-  return encodeProps(manifest, "markup", "tile@1", v);
-}
-
 /** The props of link depends@1. The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends. */
 export interface DependsV1 {
 }
@@ -2757,12 +1971,10 @@ export function encodeDownloadV1(v: DownloadV1): Record<string, unknown> {
   return encodeProps(manifest, "link", "download@1", v);
 }
 
-/** The props of lens board@1. Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only. */
+/** The props of lens board@1. Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape. */
 export interface BoardV1 {
   /** Markdown shown below the lens. Empty: none. */
   footer: string;
-  /** Markdown shown above the lens. Empty: none. */
-  header: string;
   /** columns: lanes side by side. wall: lanes wrap as a grid of panels. */
   layout: "columns" | "wall";
 }
@@ -2777,14 +1989,12 @@ export function encodeBoardV1(v: BoardV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "board@1", v);
 }
 
-/** The props of lens calendar@1. A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them. */
+/** The props of lens calendar@1. A calendar of record@1 blocks with a span. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them. */
 export interface CalendarV1 {
   /** An ISO date inside the period to show first. Empty: today. */
   anchor: string;
   /** Markdown shown below the lens. Empty: none. */
   footer: string;
-  /** Markdown shown above the lens. Empty: none. */
-  header: string;
   /** The initial view. */
   view: "month" | "week" | "day";
 }
@@ -2799,14 +2009,12 @@ export function encodeCalendarV1(v: CalendarV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "calendar@1", v);
 }
 
-/** The props of lens dashboard@1. A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks. */
+/** The props of lens dashboard@1. A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1. */
 export interface DashboardV1 {
   /** Grid columns, 1 to 4. */
   columns: number;
   /** Markdown shown below the tiles. Empty: none. */
   footer: string;
-  /** Markdown shown above the tiles, such as the dashboard's description. Empty: none. */
-  header: string;
 }
 
 /** Decodes the props of lens dashboard@1. */
@@ -2819,7 +2027,7 @@ export function encodeDashboardV1(v: DashboardV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "dashboard@1", v);
 }
 
-/** The props of lens item@1. A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items. */
+/** The props of lens item@1. A detail page. Page.subject is set and the first block is a record@1 or an entry@1, drawn as the head. Sections hold text and related items. */
 export interface ItemV1 {
   /** The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none. */
   navigate: string[];
@@ -2835,28 +2043,26 @@ export function encodeItemV1(v: ItemV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "item@1", v);
 }
 
-/** The props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first. */
-export interface MenuV1 {
+/** The props of lens nav@1. Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it. */
+export interface NavV1 {
 }
 
-/** Decodes the props of lens menu@1. */
-export function decodeMenuV1(props: unknown): DecodeResult<MenuV1> {
-  return decodeProps<MenuV1>(manifest, "lens", "menu@1", props)!;
+/** Decodes the props of lens nav@1. */
+export function decodeNavV1(props: unknown): DecodeResult<NavV1> {
+  return decodeProps<NavV1>(manifest, "lens", "nav@1", props)!;
 }
 
 /** Returns the props of v, writing every member. */
-export function encodeMenuV1(v: MenuV1): Record<string, unknown> {
-  return encodeProps(manifest, "lens", "menu@1", v);
+export function encodeNavV1(v: NavV1): Record<string, unknown> {
+  return encodeProps(manifest, "lens", "nav@1", v);
 }
 
-/** The props of lens table@1. A table of rows, optionally in groups. Every block is a row@1 or an entry@1. */
+/** The props of lens table@1. A table of rows, optionally in groups. Every block is a record@1 or an entry@1. */
 export interface TableV1 {
   /** The columns. A table needs at least one. */
   columns: Column[];
   /** Markdown shown below the lens. Empty: none. */
   footer: string;
-  /** Markdown shown above the lens. Empty: none. */
-  header: string;
 }
 
 /** Decodes the props of lens table@1. */
@@ -2883,12 +2089,10 @@ export function encodeThreadV1(v: ThreadV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "thread@1", v);
 }
 
-/** The props of lens timeline@1. A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1. */
+/** The props of lens timeline@1. A time axis with bars, group summary bars and depends arrows. Every block is an entry@1 or a record@1 with a valid span. */
 export interface TimelineV1 {
   /** Markdown shown below the lens. Empty: none. */
   footer: string;
-  /** Markdown shown above the lens. Empty: none. */
-  header: string;
 }
 
 /** Decodes the props of lens timeline@1. */
@@ -2901,20 +2105,98 @@ export function encodeTimelineV1(v: TimelineV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "timeline@1", v);
 }
 
-/** The props of decoration choice-colors@1. Colours for the values of a choice input. The client draws the chosen value in its colour, as a coloured tag (core 20.5). The label, the list and the keys stay the core control's. Presentation only: a client may ignore it. */
-export interface ChoiceColorsV1 {
-  /** A colour per choice value, at most 200. The first entry for a value counts. An entry for a value the choices do not have is ignored. */
-  colors: Choicecolor[];
+/** The props of decoration color@1. A recognition colour for the whole item, such as the colour of a bar or an event. It has no meaning and no order (vocabulary 2.1). */
+export interface ColorV1 {
+  /** The colour. */
+  color?: Swatch;
 }
 
-/** Decodes the props of decoration choice-colors@1. */
-export function decodeChoiceColorsV1(props: unknown): DecodeResult<ChoiceColorsV1> {
-  return decodeProps<ChoiceColorsV1>(manifest, "decoration", "choice-colors@1", props)!;
+/** Decodes the props of decoration color@1. */
+export function decodeColorV1(props: unknown): DecodeResult<ColorV1> {
+  return decodeProps<ColorV1>(manifest, "decoration", "color@1", props)!;
 }
 
 /** Returns the props of v, writing every member. */
-export function encodeChoiceColorsV1(v: ChoiceColorsV1): Record<string, unknown> {
-  return encodeProps(manifest, "decoration", "choice-colors@1", v);
+export function encodeColorV1(v: ColorV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "color@1", v);
+}
+
+/** The props of decoration colspan@1. The columns an item spans: a direct child of grid@1 layout markup, or a root group@1 of a dashboard@1. Elsewhere a client drops it. A dashboard, whose grid has a fixed column count, reads the value for the wide class and clamps it to its columns. */
+export interface ColspanV1 {
+  /** Columns per size class, 1 to 12, at most the grid's columns. Absent: one column. */
+  cols?: Cols;
+}
+
+/** Decodes the props of decoration colspan@1. */
+export function decodeColspanV1(props: unknown): DecodeResult<ColspanV1> {
+  return decodeProps<ColspanV1>(manifest, "decoration", "colspan@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeColspanV1(v: ColspanV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "colspan@1", v);
+}
+
+/** The props of decoration grow@1. The share of the main axis a child of a stack@1 takes, relative to its siblings. Applies only to a direct child of stack@1 layout markup; elsewhere a client drops it. */
+export interface GrowV1 {
+  /** The share, 1 to 12. Other values read as 1. */
+  grow: number;
+}
+
+/** Decodes the props of decoration grow@1. */
+export function decodeGrowV1(props: unknown): DecodeResult<GrowV1> {
+  return decodeProps<GrowV1>(manifest, "decoration", "grow@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeGrowV1(v: GrowV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "grow@1", v);
+}
+
+/** The props of decoration icon@1. A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none. */
+export interface IconV1 {
+  /** An icon name from the vocabulary icon set, such as inbox. */
+  name: string;
+}
+
+/** Decodes the props of decoration icon@1. */
+export function decodeIconV1(props: unknown): DecodeResult<IconV1> {
+  return decodeProps<IconV1>(manifest, "decoration", "icon@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeIconV1(v: IconV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "icon@1", v);
+}
+
+/** The props of decoration looks@1. How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1). */
+export interface LooksV1 {
+  /** At most 200. The first entry for a key counts. */
+  looks: Look[];
+}
+
+/** Decodes the props of decoration looks@1. */
+export function decodeLooksV1(props: unknown): DecodeResult<LooksV1> {
+  return decodeProps<LooksV1>(manifest, "decoration", "looks@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeLooksV1(v: LooksV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "looks@1", v);
+}
+
+/** The props of decoration pin@1. Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped. */
+export interface PinV1 {
+}
+
+/** Decodes the props of decoration pin@1. */
+export function decodePinV1(props: unknown): DecodeResult<PinV1> {
+  return decodeProps<PinV1>(manifest, "decoration", "pin@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodePinV1(v: PinV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "pin@1", v);
 }
 
 /** The props of decoration shade@1. A tint over the item, for emphasis. It colours the background of the block box or the markup region. */
@@ -2931,22 +2213,6 @@ export function decodeShadeV1(props: unknown): DecodeResult<ShadeV1> {
 /** Returns the props of v, writing every member. */
 export function encodeShadeV1(v: ShadeV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "shade@1", v);
-}
-
-/** The props of decoration span@1. The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it. */
-export interface SpanV1 {
-  /** Columns per size class, 1 to 12, at most the grid's columns. Absent: one column. */
-  cols?: Cols;
-}
-
-/** Decodes the props of decoration span@1. */
-export function decodeSpanV1(props: unknown): DecodeResult<SpanV1> {
-  return decodeProps<SpanV1>(manifest, "decoration", "span@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeSpanV1(v: SpanV1): Record<string, unknown> {
-  return encodeProps(manifest, "decoration", "span@1", v);
 }
 
 /** The props of decoration surface@1. A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included. */
@@ -2969,20 +2235,36 @@ export function encodeSurfaceV1(v: SurfaceV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "surface@1", v);
 }
 
-/** The props of decoration weight@1. The share of the main axis a child of a stack@1 or split@1 takes, relative to its siblings. Applies only to a direct child of stack@1 or split@1 layout markup; elsewhere a client drops it. */
-export interface WeightV1 {
-  /** The share, 1 to 12. Other values read as 1. */
-  grow: number;
+/** The props of decoration thumb@1. A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2). */
+export interface ThumbV1 {
+  /** A server path such as /files/DOC-8/floor.png. A client ignores any other value. */
+  path: string;
 }
 
-/** Decodes the props of decoration weight@1. */
-export function decodeWeightV1(props: unknown): DecodeResult<WeightV1> {
-  return decodeProps<WeightV1>(manifest, "decoration", "weight@1", props)!;
+/** Decodes the props of decoration thumb@1. */
+export function decodeThumbV1(props: unknown): DecodeResult<ThumbV1> {
+  return decodeProps<ThumbV1>(manifest, "decoration", "thumb@1", props)!;
 }
 
 /** Returns the props of v, writing every member. */
-export function encodeWeightV1(v: WeightV1): Record<string, unknown> {
-  return encodeProps(manifest, "decoration", "weight@1", v);
+export function encodeThumbV1(v: ThumbV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "thumb@1", v);
+}
+
+/** The props of decoration tone@1. A state drawn as a colour and an icon beside the item's label, such as danger for a blocked item. The state must also be in the label or a field: a client may ignore this. A client drops it on layout markup. */
+export interface ToneV1 {
+  /** The state (vocabulary 2.2). neutral draws nothing. */
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+}
+
+/** Decodes the props of decoration tone@1. */
+export function decodeToneV1(props: unknown): DecodeResult<ToneV1> {
+  return decodeProps<ToneV1>(manifest, "decoration", "tone@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeToneV1(v: ToneV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "tone@1", v);
 }
 
 /** The props of region flyout@1. A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen, while it holds a page (placement overlay); its region entries carry no path. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset). The flyout closes when the screen changes (transient). */

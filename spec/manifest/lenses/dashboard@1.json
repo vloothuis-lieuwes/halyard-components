@@ -1,15 +1,10 @@
 {
-  "doc": "A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks.",
+  "doc": "A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1.",
   "props": {
     "columns": {
       "type": "integer",
       "doc": "Grid columns, 1 to 4.",
       "default": 3
-    },
-    "header": {
-      "type": "string",
-      "default": "",
-      "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
     },
     "footer": {
       "type": "string",
@@ -20,9 +15,9 @@
   "blocks": [
     "halyard-components.metric@1",
     "halyard-components.chart@1",
-    "halyard-components.row@1"
+    "halyard-components.record@1"
   ],
   "markup": [
-    "halyard-components.tile@1"
+    "halyard-components.group@1"
   ]
 }

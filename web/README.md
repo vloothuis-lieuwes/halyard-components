@@ -76,18 +76,18 @@ registry, so the server sends nothing this client does not draw.
 
 | Module | Types |
 |---|---|
-| `register.ts` | The card family (`entry`, `card`, `bar`, `row`, `header`, `text`), markup headings, `depends` and `download` links, `surface` and `shade` decorations. |
-| `board.ts` | `board@1` with `lane@1` and `group@1`: drag and drop onto allowed lanes, manual order, wall layout, collapsed lanes, bulk choice. |
-| `table.ts` | `table@1` with `row@1`: columns, sortable headers, quick add, select-all, manual order, cell field actions. |
-| `item.ts` | `item@1`: header, sections and parts, click-to-edit fields, related links and downloads. |
+| `register.ts` | The card family (`entry`, `record`, `text`), markup headings (`section`, `group`, `tab`, `stack`, `grid`), `depends` and `download` links, layout and `surface` decorations. |
+| `board.ts` | `board@1` with `group@1` lanes: drag and drop onto allowed lanes, manual order, wall layout, collapsed lanes, bulk choice. |
+| `table.ts` | `table@1` with `record@1` rows: columns, sortable headers, quick add, select-all, manual order, cell field actions. |
+| `item.ts` | `item@1`: the lead record, sections and groups, click-to-edit fields, related links and downloads. |
 | `tabs-view.ts` | `tab@1` and tabbed pages: a tab bar and the open tab; choosing a closed tab runs its navigation action. |
 | `timeline.ts` | `timeline@1`: bars on a day axis, drag to move and resize, zoom, `depends` arrows, a detail pane. |
 | `calendar-view.ts` | `calendar@1`: month, week and day views, period controls, drag to a day or a 15-minute slot. |
-| `dashboard.ts` | `dashboard@1` with `tile@1`: a grid of tiles, rows as a compact table, a corner link. |
-| `menu-view.ts` | `menu@1`, `menuitem@1`, `switch@1`: the sidebar menu with the active entry, external entries and the space switcher. |
+| `dashboard.ts` | `dashboard@1` with `group@1` tiles: a grid of tiles, records as a compact table, a corner link. |
+| `menu-view.ts` | `nav@1` with nested `group@1` and `record@1` entries: the sidebar with the active entry, external entries and the space switcher. |
 | `thread.ts` | `thread@1` and `message@1`: messages with Markdown and reactions, and a composer. |
 | `mdeditor.ts` | The control of `longtext` inputs with `format: markdown` and of the composer (Milkdown, `milkdown.ts`), with the toolbar of `mdtoolbar.ts` and `mdcommands.ts`. |
-| `blocks.ts` | `metric@1`, `chart@1`, `diff@1`, `log@1`, `flow@1`, `avatars@1`. |
+| `blocks.ts` | `metric@1`, `chart@1`, `diff@1`, `log@1`, `flow@1`, `presence@1`, `steps@1`, `places@1`, and the `icon@1` decoration. |
 
 Renderers share a `ViewContext` (`view.ts`) over the client's renderer
 host: the page, its resolver and index, problems, selection, pending state,

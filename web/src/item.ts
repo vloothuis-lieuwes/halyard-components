@@ -5,7 +5,7 @@ import { claimedActions } from "./claims";
 import { splitForms } from "./forms";
 import { decorations } from "./decor";
 import { markdown } from "./markdown";
-import { defineOnce, drawBlock, StateElement } from "./draw";
+import { defineOnce, drawBlock, StateElement, splitLead } from "./draw";
 import { segments } from "./tabs";
 import { tabBar, tabbedBody } from "./tabs-view";
 import { actionBar, decorBox, editActionOf, editCorner, fieldControls, lensFrame, linkList, markupHead, toneMark } from "./ui";
@@ -111,7 +111,7 @@ function itemNodes(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
   });
 }
 
-/** The `halyard-components.item@1` lens over one tree: a header (header@1 or entry@1), then sections of fields and text, then related items. */
+/** The `halyard-components.item@1` lens over one tree: a header (the first record@1 or entry@1 after the lead), then sections of fields and text, then related items. */
 function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement): TemplateResult {
   const header = PageIndex.blocksIn(root)[0]!;
   const hp = blockProps(header);
@@ -128,7 +128,6 @@ function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement):
           <span class="hy-tone-dot" aria-hidden="true"></span>
           ${toneMark(hp.tone)}
           ${hp.key ? html`<span class="hy-key">${hp.key}</span>` : nothing}
-          ${hp.badges.map((b) => html`<span class="hy-badge">${b}</span>`)}
         </div>
         <h2 class="hy-item-title">${nameOf(header)}</h2>
         ${hp.fields.length
@@ -160,7 +159,8 @@ export function registerItem(r: Renderers): void {
     decodeItemV1,
     (it) => {
       const view = viewOf(it.host);
-      const { root, forms } = splitForms(view, it.root, () => false);
+      const { root: body, lead } = splitLead(view, it.root);
+      const { root, forms } = splitForms(view, body, () => false);
       const offer = navigateOf(view.page);
       const draw = (el: ItemElement) => {
         const body = tabbedBody(view, root, (node) => item(r, view, node, el));
@@ -168,7 +168,7 @@ export function registerItem(r: Renderers): void {
         el.nav.root = root;
         return el.nav.active ? navFrame(el.nav, body) : body;
       };
-      return lensFrame(view, T.item, html`${forms}<hyc-item .draw=${draw}></hyc-item>`);
+      return lensFrame(view, T.item, html`${lead}${forms}<hyc-item .draw=${draw}></hyc-item>`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.item, page) },
   );

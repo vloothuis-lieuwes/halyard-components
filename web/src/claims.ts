@@ -63,7 +63,7 @@ export function claimedActions(lens: string, page: Page): Set<string> {
       const forms = formsOf(page);
       return new Set(acts.filter((a) => isPeriodStep(a, page, forms)).map((a) => a.id));
     }
-    case T.menu:
+    case T.nav:
       return new Set(acts.map((a) => a.id));
   }
   return new Set();

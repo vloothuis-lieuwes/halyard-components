@@ -2,7 +2,7 @@ import Foundation
 import Halyard
 
 private let lenses: Set<String> = [
-    "halyard-components.board@1", "halyard-components.timeline@1", "halyard-components.item@1", "halyard-components.table@1", "halyard-components.menu@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.thread@1",
+    "halyard-components.board@1", "halyard-components.timeline@1", "halyard-components.item@1", "halyard-components.table@1", "halyard-components.nav@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.thread@1",
 ]
 
 private func kind(_ n: TreeNode, _ name: String) -> Bool { n.markup.map { $0.kind == name } ?? false }
@@ -27,6 +27,15 @@ func checkLens(_ page: Page, _ root: TreeNode, _ lens: String) -> String? {
         guard let r = try? tree(page) else { return "invalid" }
         root = r
     }
+    // Lead blocks are not part of the lens shape either (vocabulary 15).
+    let lead = leadOf(root).count
+    if lead > 0 {
+        let flat = flatten(TreeNode(children: Array(root.children.dropFirst(lead))))
+        page.blocks = flat.blocks
+        page.markup = flat.markup
+        guard let r = try? tree(page) else { return "invalid" }
+        root = r
+    }
     if lenses.contains(lens), !root.children.isEmpty, root.children.allSatisfy({ kind($0, "halyard-components.tab@1") }) {
         for t in root.children {
             var sub = page
@@ -41,39 +50,67 @@ func checkLens(_ page: Page, _ root: TreeNode, _ lens: String) -> String? {
     return checkShape(page, root, lens)
 }
 
+/// The block types a page may lead with, at the root before the body, in
+/// every lens (vocabulary 15).
+let leadTypes = ["halyard-components.text@1", "halyard-components.steps@1", "halyard-components.presence@1", "halyard-components.places@1"]
+
+/// The lead of root: its first children that are blocks of a lead type,
+/// skipping page forms. They come before the body in every lens and are
+/// not part of its shape.
+func leadOf(_ root: TreeNode) -> [TreeNode] {
+    var out: [TreeNode] = []
+    for c in root.children {
+        if isPageForm(c) { continue }
+        guard isBlock(c, leadTypes) else { break }
+        out.append(c)
+    }
+    return out
+}
+
+/// How deep group@1 markup may nest inside a section of a nav@1 page:
+/// entries indent at most this many levels (vocabulary 11.1).
+let maxNavDepth = 3
+
+/// Whether a board's root groups are swimlanes: some root group@1 holds a
+/// group@1 (vocabulary 1).
+func swimlanes(_ root: TreeNode) -> Bool {
+    root.children.contains { kind($0, groupType) && $0.children.contains { kind($0, groupType) } }
+}
+
+/// The lanes of a board in order: the root groups, or on a board with
+/// swimlanes the groups inside them.
+func boardLanes(_ root: TreeNode) -> [TreeNode] {
+    let roots = root.children.filter { kind($0, groupType) }
+    return swimlanes(root) ? roots.flatMap { $0.children.filter { kind($0, groupType) } } : roots
+}
+
+/// The group@1 markup kind.
+let groupType = "halyard-components.group@1"
+/// The record@1 block type.
+let recordType = "halyard-components.record@1"
+
 private func checkShape(_ p: Page, _ root: TreeNode, _ lens: String) -> String? {
     switch lens {
     case "halyard-components.board@1":
+        // Every root child is a group@1. With swimlanes every root group holds
+        // only groups that hold blocks only; otherwise every root group holds
+        // blocks only.
+        let swim = swimlanes(root)
+        let laneOK = { (n: TreeNode) in !n.children.contains { $0.markup != nil } }
         for c in root.children {
-            if kind(c, "halyard-components.lane@1") {
-                if c.children.contains(where: { $0.markup != nil }) { return "board_shape" }
-            } else if kind(c, "halyard-components.group@1") {
-                for l in c.children where !kind(l, "halyard-components.lane@1") || l.children.contains(where: { $0.markup != nil }) {
-                    return "board_shape"
-                }
-            } else {
-                return "board_shape"
-            }
+            guard kind(c, groupType) else { return "board_shape" }
+            if swim ? !c.children.allSatisfy({ kind($0, groupType) && laneOK($0) }) : !laneOK(c) { return "board_shape" }
         }
     case "halyard-components.timeline@1":
         if !barsOK(p) { return "timeline_shape" }
     case "halyard-components.item@1":
-        guard !(p.subject ?? "").isEmpty, let first = p.blocks.first, type(first, "halyard-components.header@1", "halyard.entry@1") else { return "item_shape" }
+        guard !(p.subject ?? "").isEmpty, let first = p.blocks.first, type(first, recordType, "halyard.entry@1") else { return "item_shape" }
     case "halyard-components.table@1":
         let columns = p.props?["columns"]?.arrayValue ?? []
-        if columns.isEmpty || !p.blocks.allSatisfy({ type($0, "halyard-components.row@1", "halyard.entry@1") }) { return "table_shape" }
-    case "halyard-components.menu@1":
-        var sections = false
-        for c in root.children {
-            if isBlock(c, ["halyard-components.switch@1", "halyard-components.avatars@1"]) {
-                if sections { return "menu_shape" }
-            } else if kind(c, "halyard-components.part@1") || kind(c, "halyard.section@1") {
-                sections = true
-                if !holds(c, ["halyard-components.menuitem@1", "halyard.entry@1"]) { return "menu_shape" }
-            } else {
-                return "menu_shape"
-            }
-        }
+        if columns.isEmpty || !p.blocks.allSatisfy({ type($0, recordType, "halyard.entry@1") }) { return "table_shape" }
+    case "halyard-components.nav@1":
+        // Every root child after the lead is a group@1 or section@1 holding entries.
+        if !root.children.allSatisfy({ (kind($0, groupType) || kind($0, "halyard.section@1")) && navEntries($0, 0) }) { return "nav_shape" }
     case "halyard-components.calendar@1":
         if !(p.markup ?? []).isEmpty { return "calendar_shape" }
         if let anchor = p.props?["anchor"]?.stringValue, !anchor.isEmpty, parseInstant(anchor)?.allDay != true {
@@ -81,12 +118,11 @@ private func checkShape(_ p: Page, _ root: TreeNode, _ lens: String) -> String? 
         }
         if !barsOK(p) { return "calendar_shape" }
     case "halyard-components.dashboard@1":
-        for c in root.children where !kind(c, "halyard-components.tile@1") || !holds(c, ["halyard-components.metric@1", "halyard-components.chart@1", "halyard-components.row@1", "halyard.entry@1"]) {
+        for c in root.children where !kind(c, groupType) || !holds(c, ["halyard-components.metric@1", "halyard-components.chart@1", recordType, "halyard.entry@1"]) {
             return "dashboard_shape"
         }
     case "halyard-components.thread@1":
-        // steps@1 blocks may come first, at the root, before the first message or group.
-        for c in root.children.drop(while: { isBlock($0, ["halyard-components.steps@1"]) }) {
+        for c in root.children {
             if isBlock(c, ["halyard-components.message@1", "halyard.entry@1"]) { continue }
             if (kind(c, "halyard-components.group@1") || kind(c, "halyard.section@1")) && holds(c, ["halyard-components.message@1", "halyard.entry@1"]) { continue }
             return "thread_shape"
@@ -96,11 +132,19 @@ private func checkShape(_ p: Page, _ root: TreeNode, _ lens: String) -> String? 
     return nil
 }
 
-/// Every block is an entry@1 or a bar@1 with a valid span.
+/// Whether every child of n is a record@1 or entry@1, or a group@1 at most
+/// maxNavDepth deep that holds entries.
+private func navEntries(_ n: TreeNode, _ depth: Int) -> Bool {
+    n.children.allSatisfy { c in
+        isBlock(c, [recordType, "halyard.entry@1"]) || (kind(c, groupType) && depth < maxNavDepth && navEntries(c, depth + 1))
+    }
+}
+
+/// Every block is an entry@1 or a record@1 with a valid span.
 private func barsOK(_ p: Page) -> Bool {
     p.blocks.allSatisfy { b in
         if type(b, "halyard.entry@1") { return true }
-        guard type(b, "halyard-components.bar@1"), let span = b.props?["span"]?.objectValue else { return false }
+        guard type(b, recordType), let span = b.props?["span"]?.objectValue else { return false }
         return validSpan(Components.Span(span))
     }
 }

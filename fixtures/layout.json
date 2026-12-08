@@ -1,7 +1,7 @@
 {
   "name": "layout",
   "check": "ok",
-  "outline": "# Review request\n  - Owner: Ada\n  - Team: Platform\n  - Version: 2.4\n  - Due date\n  - Description\n- ! halyard-components.card@1: What changed\n- ! halyard-components.card@1: Reviewers\n- ! halyard-components.card@1: Checks\n",
+  "outline": "# Review request\n  - Owner: Ada\n  - Team: Platform\n  - Version: 2.4\n  - Due date\n  - Description\n- ! halyard-components.record@1: What changed\n- ! halyard-components.record@1: Reviewers\n- ! halyard-components.record@1: Checks\n",
   "page": {
     "halyard": "2.0",
     "path": "/layout",
@@ -12,20 +12,16 @@
       {"id": "in:team", "type": "halyard.input@1", "label": "Team", "props": {"name": "team", "value": "Platform"}},
       {"id": "in:version", "type": "halyard.input@1", "label": "Version", "props": {"name": "version", "value": "2.4"}},
       {"id": "in:due", "type": "halyard.input@1", "label": "Due date", "props": {"name": "due", "input": "date"}},
-      {"id": "in:desc", "type": "halyard.input@1", "label": "Description", "props": {"name": "description", "input": "longtext"},
-        "decor": [{"name": "halyard-components.span@1", "props": {"cols": {"medium": 2, "expanded": 4}}}]},
-      {"id": "e:changes", "type": "halyard-components.card@1", "label": "What changed", "props": {"text": "Sessions now expire after eight hours. Expired sessions redirect to the login page."},
-        "decor": [{"name": "halyard-components.weight@1", "props": {"grow": 2}}]},
-      {"id": "e:reviewers", "type": "halyard-components.card@1", "label": "Reviewers", "props": {"text": "Grace, Linus"}},
-      {"id": "e:checks", "type": "halyard-components.card@1", "label": "Checks", "props": {"text": "All 14 passed"}}
+      {"id": "in:desc", "type": "halyard.input@1", "label": "Description", "props": {"name": "description", "input": "longtext"}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": {"medium": 2, "expanded": 4}}}]},
+      {"id": "e:changes", "type": "halyard-components.record@1", "label": "What changed", "props": {"text": "Sessions now expire after eight hours. Expired sessions redirect to the login page."}, "decor": [{"name": "halyard-components.grow@1", "props": {"grow": 2}}]},
+      {"id": "e:reviewers", "type": "halyard-components.record@1", "label": "Reviewers", "props": {"text": "Grace, Linus"}},
+      {"id": "e:checks", "type": "halyard-components.record@1", "label": "Checks", "props": {"text": "All 14 passed"}}
     ],
     "markup": [
       {"id": "form:review", "kind": "halyard.form@1", "label": "Review request", "start": "in:owner", "end": "in:desc"},
-      {"id": "grid:fields", "kind": "halyard-components.grid@1", "parent": "form:review", "start": "in:owner", "end": "in:desc",
-        "props": {"cols": {"compact": 1, "medium": 2, "expanded": 4}}},
-      {"id": "split:body", "kind": "halyard-components.split@1", "start": "e:changes", "end": "e:checks"},
-      {"id": "stack:aside", "kind": "halyard-components.stack@1", "parent": "split:body", "start": "e:reviewers", "end": "e:checks",
-        "props": {"axis": {"slim": "column", "medium": "row"}}}
+      {"id": "grid:fields", "kind": "halyard-components.grid@1", "parent": "form:review", "start": "in:owner", "end": "in:desc", "props": {"cols": {"compact": 1, "medium": 2, "expanded": 4}}},
+      {"id": "stack:body", "kind": "halyard-components.stack@1", "start": "e:changes", "end": "e:checks", "props": {"axis": {"slim": "column", "expanded": "row"}}},
+      {"id": "stack:aside", "kind": "halyard-components.stack@1", "parent": "stack:body", "start": "e:reviewers", "end": "e:checks", "props": {"axis": {"slim": "column", "medium": "row"}}}
     ],
     "actions": [
       {"id": "request", "kind": "submit", "label": "Request review", "scope": {"level": "markup", "target": "form:review"}, "weight": "main"}

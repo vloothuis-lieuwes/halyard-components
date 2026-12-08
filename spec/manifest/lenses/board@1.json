@@ -1,10 +1,9 @@
 {
-  "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
+  "doc": "Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape.",
   "blocks": [
-    "halyard-components.card@1"
+    "halyard-components.record@1"
   ],
   "markup": [
-    "halyard-components.lane@1",
     "halyard-components.group@1"
   ],
   "props": {
@@ -16,11 +15,6 @@
         "wall"
       ],
       "default": "columns"
-    },
-    "header": {
-      "type": "string",
-      "default": "",
-      "doc": "Markdown shown above the lens. Empty: none."
     },
     "footer": {
       "type": "string",

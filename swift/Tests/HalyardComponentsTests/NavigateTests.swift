@@ -42,8 +42,8 @@ private func first(_ tabs: [TreeNode]) -> TreeNode? { tabs.first }
 @Test func navSkipsBlankLabelsLayoutAndClosedTabs() {
     let root = TreeNode(children: [
         mk("halyard.section@1", "blank", "  ", diff("d0", "equal", "a", "delete", "b", "insert", "c", "equal", "d", "insert", "e")),
-        mk("halyard-components.stack@1", "layout", "", mk("halyard-components.part@1", "p", "Part", diff("d1", "equal", "same"))),
-        mk("halyard-components.group@1", "g", "Group"),
+        mk("halyard-components.stack@1", "layout", "", mk("halyard-components.group@1", "p", "Part", diff("d1", "equal", "same"))),
+        mk("halyard-components.grid@1", "g", "Grid"),
         mk("halyard.form@1", "f", "Form"),
         mk("halyard-components.tab@1", "ta", "A", mk("halyard.section@1", "sa", "In A", diff("da", "insert", "x"))),
         mk("halyard-components.tab@1", "tb", "B", mk("halyard.section@1", "sb", "In B", diff("db", "delete", "y"))),
@@ -116,7 +116,7 @@ private func first(_ tabs: [TreeNode]) -> TreeNode? { tabs.first }
     for _ in 0..<(maxDiffHunks / 2) { ops += ["insert", "\u{2028}x<b>", "equal", " "] }
     let hunks = stride(from: 0, to: ops.count, by: 2).map { JSONValue.object(["op": .string(ops[$0]), "text": .string(ops[$0 + 1])]) }
     let d = TreeNode(block: Block(id: "d", type: "halyard-components.diff@1", props: ["hunks": .array(hunks)]))
-    let kids = (0..<300).map { _ in mk("halyard.section@1", "s", "S", mk("halyard-components.part@1", "p", "P", d)) }
+    let kids = (0..<300).map { _ in mk("halyard.section@1", "s", "S", mk("halyard-components.group@1", "p", "P", d)) }
     let start = ContinuousClock.now
     let m = buildNav(TreeNode(children: kids), open: first)
     #expect(ContinuousClock.now - start < .seconds(10))

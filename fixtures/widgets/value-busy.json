@@ -2,9 +2,9 @@
   "name": "Busy indicator",
   "group": "values",
   "status": "covered",
-  "covers": "Components: tone: active and badges on the card or row.",
+  "covers": "Components: tone@1 active and a status field on a record@1.",
   "check": "ok",
-  "outline": "# ! halyard-components.lane@1: Doing\n  - ! halyard-components.card@1: Fix login\n  - ! halyard-components.card@1: Rate limiter\n",
+  "outline": "# ! halyard-components.group@1: Doing\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-busy",
@@ -12,11 +12,11 @@
     "position": "p1",
     "lens": "halyard-components.board@1",
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "TKT-12", "tone": "active", "badges": ["Planning · 3h", "+1"]}},
-      {"id": "TKT-14", "type": "halyard-components.card@1", "label": "Rate limiter", "props": {"key": "TKT-14"}}
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "phase", "label": "Phase", "value": "Planning · 3h"}, {"field": "", "label": "More", "value": "+1"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}]},
+      {"id": "TKT-14", "type": "halyard-components.record@1", "label": "Rate limiter", "props": {"key": "TKT-14"}}
     ],
     "markup": [
-      {"id": "l:doing", "kind": "halyard-components.lane@1", "label": "Doing", "start": "TKT-12", "end": "TKT-14", "props": {"count": 2}}
+      {"id": "l:doing", "kind": "halyard-components.group@1", "label": "Doing", "start": "TKT-12", "end": "TKT-14", "props": {"count": 2}}
     ]
   }
 }

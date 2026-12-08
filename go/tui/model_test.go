@@ -130,7 +130,7 @@ func TestFrames(t *testing.T) {
 	if n := len(f.fetched); n != 2 || m.title("T-2") != "Write docs" {
 		t.Fatalf("reload: %d fetches, title %s", n, m.title("T-2"))
 	}
-	ghost := halyard.Block{ID: "nope", Type: "halyard-components.card@1"}
+	ghost := halyard.Block{ID: "nope", Type: "halyard-components.record@1"}
 	drain(m, func() tea.Msg {
 		return frameMsg{m.gen, &halyard.Frame{Position: "p10", Base: m.confirmed.Position, Patch: &halyard.Patch{Blocks: []halyard.Block{ghost}}}}
 	})
@@ -580,7 +580,7 @@ func TestPendingSubmitsStackInOrder(t *testing.T) {
 
 func TestCapsListTheRegistry(t *testing.T) {
 	c := Caps()
-	for _, name := range []string{"halyard-components.board@1", "halyard-components.card@1", "halyard.entry@1", "halyard.section@1", "halyard-components.depends@1"} {
+	for _, name := range []string{"halyard-components.board@1", "halyard-components.record@1", "halyard.entry@1", "halyard.section@1", "halyard-components.depends@1"} {
 		if !c.Has(name) {
 			t.Errorf("caps lack %s", name)
 		}

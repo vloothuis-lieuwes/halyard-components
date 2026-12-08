@@ -68,35 +68,6 @@ const manifestJSON = `{
 				}
 			}
 		},
-		"category": {
-			"doc": "The value a card has on the axis a board's lanes follow, such as its status.",
-			"members": {
-				"axis": {
-					"type": "string",
-					"role": "core",
-					"doc": "The axis name, such as status."
-				},
-				"value": {
-					"type": "string",
-					"default": "",
-					"doc": "The card's value on the axis, such as ready."
-				}
-			}
-		},
-		"choicecolor": {
-			"doc": "A colour for one value of a choice input (choice-colors@1). Presentation only.",
-			"members": {
-				"color": {
-					"type": "swatch",
-					"doc": "A recognition colour. Presentation only."
-				},
-				"value": {
-					"type": "string",
-					"role": "core",
-					"doc": "The value of a choice of the input (core choice value) that it colours."
-				}
-			}
-		},
 		"cols": {
 			"doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
 			"members": {
@@ -244,38 +215,6 @@ const manifestJSON = `{
 				}
 			}
 		},
-		"fieldlook": {
-			"doc": "How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields.",
-			"members": {
-				"color": {
-					"type": "swatch",
-					"doc": "A recognition colour."
-				},
-				"field": {
-					"type": "string",
-					"role": "core",
-					"doc": "The key of the field (halyard.field field) it applies to."
-				},
-				"scale": {
-					"type": "scale",
-					"doc": "A place on a scale. Wins over color."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A state. A tone other than neutral wins over scale and color."
-				}
-			}
-		},
 		"fieldtag": {
 			"doc": "One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.",
 			"members": {
@@ -315,6 +254,38 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"look": {
+			"doc": "How one part of an item looks: a recognition colour, a tone or a place on a scale.",
+			"members": {
+				"color": {
+					"type": "swatch",
+					"doc": "A recognition colour."
+				},
+				"key": {
+					"type": "string",
+					"role": "core",
+					"doc": "The part it applies to: a field key or a choice value."
+				},
+				"scale": {
+					"type": "scale",
+					"doc": "A place on a scale. Wins over color."
+				},
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"info",
+						"active",
+						"waiting",
+						"success",
+						"warning",
+						"danger"
+					],
+					"doc": "A state. A tone other than neutral wins over scale and color."
+				}
+			}
+		},
 		"marker": {
 			"doc": "A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.",
 			"members": {
@@ -345,12 +316,8 @@ const manifestJSON = `{
 			}
 		},
 		"node": {
-			"doc": "A node of a flow@1.",
+			"doc": "A node of a flow@1. Colour it with looks@1 on the flow, keyed by the node id.",
 			"members": {
-				"color": {
-					"type": "swatch",
-					"doc": "A recognition colour for the whole item. Presentation only."
-				},
 				"id": {
 					"type": "string",
 					"role": "core",
@@ -360,25 +327,11 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "What the user sees."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
 				}
 			}
 		},
 		"option": {
-			"doc": "One choice of a switch@1.",
+			"doc": "One choice of a places@1.",
 			"members": {
 				"label": {
 					"type": "string",
@@ -393,7 +346,7 @@ const manifestJSON = `{
 			}
 		},
 		"person": {
-			"doc": "A person shown by avatars@1.",
+			"doc": "A person: who is present (presence@1) or who wrote a message (message@1).",
 			"members": {
 				"agent": {
 					"type": "boolean",
@@ -505,7 +458,7 @@ const manifestJSON = `{
 			}
 		},
 		"series": {
-			"doc": "One data series of a chart@1.",
+			"doc": "One data series of a chart@1. Colour it with looks@1 on the chart, keyed by the series label.",
 			"members": {
 				"label": {
 					"type": "string",
@@ -516,20 +469,6 @@ const manifestJSON = `{
 					"type": "list<point>",
 					"default": [],
 					"doc": "The values, in order. At most 1000."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
 				}
 			}
 		},
@@ -596,255 +535,6 @@ const manifestJSON = `{
 		}
 	},
 	"blocks": {
-		"avatars@1": {
-			"doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
-			"props": {
-				"people": {
-					"type": "list<person>",
-					"default": [],
-					"doc": "At most 50."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.entry@1",
-					"props": {
-						"fields": {
-							"each": "/props/people",
-							"to": {
-								"object": {
-									"label": {
-										"value": "Person"
-									},
-									"value": {
-										"from": "/name"
-									}
-								}
-							}
-						}
-					},
-					"doc": "One Person field per person. Go servers write the names as text instead."
-				}
-			]
-		},
-		"bar@1": {
-			"doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
-			"props": {
-				"color": {
-					"type": "swatch",
-					"doc": "A recognition colour for the whole item. Presentation only."
-				},
-				"fieldLinks": {
-					"type": "list<fieldlink>",
-					"default": [],
-					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
-				},
-				"fieldLooks": {
-					"type": "list<fieldlook>",
-					"default": [],
-					"doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
-				},
-				"fieldTags": {
-					"type": "list<fieldtag>",
-					"default": [],
-					"doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
-				},
-				"fields": {
-					"type": "list<halyard.field>",
-					"default": [],
-					"doc": "Labelled values. Servers repeat the dates here."
-				},
-				"key": {
-					"type": "string",
-					"default": "",
-					"doc": "A short identifier shown next to the label."
-				},
-				"markers": {
-					"type": "list<marker>",
-					"default": [],
-					"doc": "Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields."
-				},
-				"plan": {
-					"type": "span",
-					"doc": "The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields."
-				},
-				"span": {
-					"type": "span",
-					"role": "core",
-					"doc": "When the work happens."
-				},
-				"text": {
-					"type": "string",
-					"default": "",
-					"doc": "Plain text."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard-components.row@1",
-					"props": {
-						"fieldLinks": {
-							"from": "/props/fieldLinks"
-						},
-						"fieldLooks": {
-							"from": "/props/fieldLooks"
-						},
-						"fieldTags": {
-							"from": "/props/fieldTags"
-						},
-						"fields": {
-							"from": "/props/fields"
-						},
-						"key": {
-							"from": "/props/key"
-						},
-						"text": {
-							"from": "/props/text"
-						},
-						"tone": {
-							"from": "/props/tone"
-						}
-					},
-					"doc": "A plain row with the same key, tone, badges, fields and text. The span, plan, markers and colour are left out; the dates are in a field."
-				},
-				{
-					"to": "halyard.entry@1",
-					"props": {
-						"fields": {
-							"from": "/props/fields"
-						},
-						"text": {
-							"from": "/props/text"
-						}
-					},
-					"doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
-				}
-			]
-		},
-		"card@1": {
-			"doc": "A card on a board. Fallback: entry@1 with the same fields and text.",
-			"props": {
-				"badges": {
-					"type": "list<string>",
-					"default": [],
-					"doc": "Short tags."
-				},
-				"category": {
-					"type": "category",
-					"doc": "Where the card sits on the board's lane axis."
-				},
-				"fieldLinks": {
-					"type": "list<fieldlink>",
-					"default": [],
-					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
-				},
-				"fieldLooks": {
-					"type": "list<fieldlook>",
-					"default": [],
-					"doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
-				},
-				"fieldTags": {
-					"type": "list<fieldtag>",
-					"default": [],
-					"doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
-				},
-				"fields": {
-					"type": "list<halyard.field>",
-					"default": [],
-					"doc": "Labelled values, in display order."
-				},
-				"key": {
-					"type": "string",
-					"default": "",
-					"doc": "A short identifier shown next to the label, such as TKT-12."
-				},
-				"text": {
-					"type": "string",
-					"default": "",
-					"doc": "Plain text under the label."
-				},
-				"thumb": {
-					"type": "string",
-					"default": "",
-					"doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard-components.row@1",
-					"props": {
-						"badges": {
-							"from": "/props/badges"
-						},
-						"fieldLinks": {
-							"from": "/props/fieldLinks"
-						},
-						"fieldLooks": {
-							"from": "/props/fieldLooks"
-						},
-						"fieldTags": {
-							"from": "/props/fieldTags"
-						},
-						"fields": {
-							"from": "/props/fields"
-						},
-						"key": {
-							"from": "/props/key"
-						},
-						"text": {
-							"from": "/props/text"
-						},
-						"thumb": {
-							"from": "/props/thumb"
-						},
-						"tone": {
-							"from": "/props/tone"
-						}
-					},
-					"doc": "A plain row with the same key, tone, badges, fields, text and thumbnail. The category is left out."
-				},
-				{
-					"to": "halyard.entry@1",
-					"props": {
-						"fields": {
-							"from": "/props/fields"
-						},
-						"text": {
-							"from": "/props/text"
-						}
-					},
-					"doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
-				}
-			]
-		},
 		"chart@1": {
 			"doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
 			"props": {
@@ -853,21 +543,20 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "Labelled values, in display order."
 				},
-				"kind": {
-					"type": "enum",
-					"default": "bar",
-					"values": [
-						"bar",
-						"stacked",
-						"pie",
-						"line"
-					],
-					"doc": "How to draw the series."
-				},
 				"series": {
 					"type": "list<series>",
 					"default": [],
 					"doc": "The data. At most 32 series."
+				},
+				"shows": {
+					"type": "enum",
+					"default": "compare",
+					"values": [
+						"compare",
+						"parts",
+						"trend"
+					],
+					"doc": "What the chart says about the data. compare: values side by side. parts: shares of a whole. trend: change over the x values in order. The client picks the native form: for example bars for compare, a pie for parts of one series and stacked bars for parts of more, a line for trend."
 				},
 				"unit": {
 					"type": "string",
@@ -963,112 +652,9 @@ const manifestJSON = `{
 				}
 			]
 		},
-		"header@1": {
-			"doc": "The head of an item page. Fallback: entry@1.",
-			"props": {
-				"badges": {
-					"type": "list<string>",
-					"default": [],
-					"doc": "Short tags."
-				},
-				"fieldLinks": {
-					"type": "list<fieldlink>",
-					"default": [],
-					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
-				},
-				"fieldLooks": {
-					"type": "list<fieldlook>",
-					"default": [],
-					"doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
-				},
-				"fieldTags": {
-					"type": "list<fieldtag>",
-					"default": [],
-					"doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
-				},
-				"fields": {
-					"type": "list<halyard.field>",
-					"default": [],
-					"doc": "Labelled values, in display order."
-				},
-				"key": {
-					"type": "string",
-					"default": "",
-					"doc": "A short identifier shown next to the label."
-				},
-				"text": {
-					"type": "string",
-					"default": "",
-					"doc": "Plain text."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard-components.row@1",
-					"props": {
-						"badges": {
-							"from": "/props/badges"
-						},
-						"fieldLinks": {
-							"from": "/props/fieldLinks"
-						},
-						"fieldLooks": {
-							"from": "/props/fieldLooks"
-						},
-						"fieldTags": {
-							"from": "/props/fieldTags"
-						},
-						"fields": {
-							"from": "/props/fields"
-						},
-						"key": {
-							"from": "/props/key"
-						},
-						"text": {
-							"from": "/props/text"
-						},
-						"tone": {
-							"from": "/props/tone"
-						}
-					},
-					"doc": "A plain row with the same key, tone, badges, fields and text."
-				},
-				{
-					"to": "halyard.entry@1",
-					"props": {
-						"fields": {
-							"from": "/props/fields"
-						},
-						"text": {
-							"from": "/props/text"
-						}
-					},
-					"doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
-				}
-			]
-		},
 		"log@1": {
-			"doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
+			"doc": "Output of a running or finished job and where the job is. Fallback: entry@1 with the lines as text.",
 			"props": {
-				"done": {
-					"type": "boolean",
-					"default": false,
-					"doc": "True when the job has ended."
-				},
 				"dropped": {
 					"type": "integer",
 					"default": 0,
@@ -1079,19 +665,15 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "The last output lines, oldest first. At most 1000."
 				},
-				"tone": {
+				"state": {
 					"type": "enum",
-					"default": "neutral",
+					"default": "running",
 					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
+						"running",
+						"succeeded",
+						"failed"
 					],
-					"doc": "A colour or symbol hint."
+					"doc": "Where the job is: running, or ended with success or failure."
 				}
 			},
 			"fallback": [
@@ -1116,70 +698,6 @@ const manifestJSON = `{
 				}
 			]
 		},
-		"menuitem@1": {
-			"doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
-			"props": {
-				"badge": {
-					"type": "integer",
-					"default": -1,
-					"doc": "A count shown at the end. -1: none."
-				},
-				"badgeLabel": {
-					"type": "string",
-					"default": "",
-					"doc": "The badge text in place of the count, such as \"2 te laat\". Shown only when badge is 0 or more. Empty: the count."
-				},
-				"current": {
-					"type": "string",
-					"default": "",
-					"doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
-				},
-				"href": {
-					"type": "string",
-					"default": "",
-					"doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
-				},
-				"icon": {
-					"type": "string",
-					"default": "",
-					"doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
-				},
-				"level": {
-					"type": "integer",
-					"default": 0,
-					"doc": "Indent level, 0 to 3, for nested entries."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
-				},
-				"weight": {
-					"type": "enum",
-					"default": "other",
-					"values": [
-						"other",
-						"main"
-					],
-					"doc": "main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.entry@1",
-					"doc": "The label. Go servers add a Count field when the badge is 0 or more."
-				}
-			]
-		},
 		"message@1": {
 			"doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
 			"props": {
@@ -1189,7 +707,7 @@ const manifestJSON = `{
 					"doc": "When, as an ISO 8601 date-time."
 				},
 				"author": {
-					"type": "string",
+					"type": "person",
 					"role": "core",
 					"doc": "Who wrote it."
 				},
@@ -1212,20 +730,6 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "Plain text for the outline."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
 				}
 			},
 			"fallback": [
@@ -1233,7 +737,7 @@ const manifestJSON = `{
 					"to": "halyard.entry@1",
 					"props": {
 						"text": {
-							"template": "{/props/author}: {/props/text}"
+							"template": "{/props/author/name}: {/props/text}"
 						}
 					},
 					"doc": "The author and the text. Go servers write Author, At and Reactions fields and mark an edited message."
@@ -1247,20 +751,6 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "Change against a reference, formatted, such as +3."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
 				},
 				"unit": {
 					"type": "string",
@@ -1285,62 +775,118 @@ const manifestJSON = `{
 				}
 			]
 		},
-		"row@1": {
-			"doc": "A table row, or a related item on an item page. Fallback: entry@1.",
+		"places@1": {
+			"doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
 			"props": {
-				"badges": {
-					"type": "list<string>",
+				"options": {
+					"type": "list<option>",
 					"default": [],
-					"doc": "Short tags."
+					"doc": "The choices, in order. At most 50."
 				},
+				"selected": {
+					"type": "integer",
+					"default": -1,
+					"doc": "Index of the current option. -1: none."
+				}
+			},
+			"fallback": [
+				{
+					"to": "halyard.entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/options",
+							"to": {
+								"object": {
+									"label": {
+										"from": "/label"
+									},
+									"value": {
+										"from": "/path"
+									}
+								}
+							}
+						}
+					},
+					"doc": "One field per option: its label and path. Go servers add a Current field first."
+				}
+			]
+		},
+		"presence@1": {
+			"doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
+			"props": {
+				"people": {
+					"type": "list<person>",
+					"default": [],
+					"doc": "At most 50."
+				}
+			},
+			"fallback": [
+				{
+					"to": "halyard.entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/people",
+							"to": {
+								"object": {
+									"label": {
+										"value": "Person"
+									},
+									"value": {
+										"from": "/name"
+									}
+								}
+							}
+						}
+					},
+					"doc": "One Person field per person. Go servers write the names as text instead."
+				}
+			]
+		},
+		"record@1": {
+			"doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
+			"props": {
 				"fieldLinks": {
 					"type": "list<fieldlink>",
 					"default": [],
-					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
-				},
-				"fieldLooks": {
-					"type": "list<fieldlook>",
-					"default": [],
-					"doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
+					"doc": "Addresses of field values, such as a website. At most one per field. The value is still in fields."
 				},
 				"fieldTags": {
 					"type": "list<fieldtag>",
 					"default": [],
-					"doc": "Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels."
+					"doc": "Several values of one field, each drawn as a tag in place of the value text, in order. The value still holds the labels."
 				},
 				"fields": {
 					"type": "list<halyard.field>",
 					"default": [],
-					"doc": "Labelled values. A table fills its cells from them."
+					"doc": "Labelled values."
+				},
+				"href": {
+					"type": "string",
+					"default": "",
+					"doc": "On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none."
 				},
 				"key": {
 					"type": "string",
 					"default": "",
 					"doc": "A short identifier shown next to the label."
 				},
+				"markers": {
+					"type": "list<marker>",
+					"default": [],
+					"doc": "Moments on the item's row on a timeline, such as a commit date. At most 20."
+				},
+				"plan": {
+					"type": "span",
+					"doc": "The planned window, drawn faint behind the item on a timeline; the part outside it is drawn as overrun (vocabulary 2). progress is ignored."
+				},
+				"span": {
+					"type": "span",
+					"doc": "When the item happens, for a timeline or calendar. Servers also put the dates in fields."
+				},
 				"text": {
 					"type": "string",
 					"default": "",
 					"doc": "Plain text."
-				},
-				"thumb": {
-					"type": "string",
-					"default": "",
-					"doc": "A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
 				}
 			},
 			"fallback": [
@@ -1394,42 +940,6 @@ const manifestJSON = `{
 				}
 			]
 		},
-		"switch@1": {
-			"doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
-			"props": {
-				"options": {
-					"type": "list<option>",
-					"default": [],
-					"doc": "The choices, in order. At most 50."
-				},
-				"selected": {
-					"type": "integer",
-					"default": -1,
-					"doc": "Index of the current option. -1: none."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.entry@1",
-					"props": {
-						"fields": {
-							"each": "/props/options",
-							"to": {
-								"object": {
-									"label": {
-										"from": "/label"
-									},
-									"value": {
-										"from": "/path"
-									}
-								}
-							}
-						}
-					},
-					"doc": "One field per option: its label and path. Go servers add a Current field first."
-				}
-			]
-		},
 		"text@1": {
 			"doc": "A piece of text. Fallback: entry@1 with text.",
 			"props": {
@@ -1474,106 +984,32 @@ const manifestJSON = `{
 			]
 		},
 		"group@1": {
-			"doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
+			"doc": "Items that belong together under a label. The lens decides how it looks: a column or swimlane on a board, a group on a timeline or table, a sub-heading in an item section, a card on a dashboard. Colour it with tone@1; on a dashboard its width is colspan@1. Fallback: section@1.",
 			"props": {
+				"collapsed": {
+					"type": "boolean",
+					"default": false,
+					"doc": "The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block."
+				},
 				"count": {
 					"type": "integer",
 					"default": -1,
-					"doc": "Items in the group the user may see. -1: unknown."
+					"doc": "Items in the group the user may see, also those not on the page. -1: unknown."
 				},
 				"span": {
 					"type": "span",
 					"doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
 				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.section@1",
-					"doc": "A section with the same label."
-				}
-			]
-		},
-		"lane@1": {
-			"doc": "A board column. Fallback: section@1.",
-			"props": {
-				"collapsed": {
-					"type": "boolean",
-					"default": false,
-					"doc": "Draw the lane collapsed until the user opens it."
-				},
-				"count": {
-					"type": "integer",
-					"default": -1,
-					"doc": "Items in the lane the user may see, also those not on the page. -1: unknown."
-				},
 				"summary": {
 					"type": "string",
 					"default": "",
-					"doc": "A formatted summary of the lane, such as a sum, computed by the server."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
+					"doc": "A formatted summary of the group, such as a sum, computed by the server."
 				}
 			},
 			"fallback": [
 				{
 					"to": "halyard.section@1",
 					"doc": "A section with the same label."
-				}
-			]
-		},
-		"part@1": {
-			"doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
-			"props": {
-				"collapsed": {
-					"type": "boolean",
-					"default": false,
-					"doc": "Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block."
-				},
-				"count": {
-					"type": "integer",
-					"default": -1,
-					"doc": "Items in the part the user may see, also those not on the page. -1: unknown."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.section@1",
-					"doc": "A section with the same label."
-				}
-			]
-		},
-		"split@1": {
-			"doc": "Layout: a main area and an aside, side by side when the area is expanded or wide, stacked in block order below expanded. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.",
-			"fallback": [
-				{
-					"to": "halyard.section@1",
-					"doc": "A section without a label: layout markup, so the children show in block order."
 				}
 			]
 		},
@@ -1604,36 +1040,6 @@ const manifestJSON = `{
 					"type": "boolean",
 					"default": false,
 					"doc": "The tab shown first. At most one sibling sets it; none: the first."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.section@1",
-					"doc": "A section with the same label."
-				}
-			]
-		},
-		"tile@1": {
-			"doc": "A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.",
-			"props": {
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
-				},
-				"width": {
-					"type": "integer",
-					"default": 1,
-					"doc": "Grid columns it spans, 1 to 4."
 				}
 			},
 			"fallback": [
@@ -1684,17 +1090,12 @@ const manifestJSON = `{
 	},
 	"lenses": {
 		"board@1": {
-			"doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
+			"doc": "Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape.",
 			"props": {
 				"footer": {
 					"type": "string",
 					"default": "",
 					"doc": "Markdown shown below the lens. Empty: none."
-				},
-				"header": {
-					"type": "string",
-					"default": "",
-					"doc": "Markdown shown above the lens. Empty: none."
 				},
 				"layout": {
 					"type": "enum",
@@ -1707,15 +1108,14 @@ const manifestJSON = `{
 				}
 			},
 			"blocks": [
-				"halyard-components.card@1"
+				"halyard-components.record@1"
 			],
 			"markup": [
-				"halyard-components.lane@1",
 				"halyard-components.group@1"
 			]
 		},
 		"calendar@1": {
-			"doc": "A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
+			"doc": "A calendar of record@1 blocks with a span. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
 			"props": {
 				"anchor": {
 					"type": "string",
@@ -1726,11 +1126,6 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "Markdown shown below the lens. Empty: none."
-				},
-				"header": {
-					"type": "string",
-					"default": "",
-					"doc": "Markdown shown above the lens. Empty: none."
 				},
 				"view": {
 					"type": "enum",
@@ -1744,11 +1139,11 @@ const manifestJSON = `{
 				}
 			},
 			"blocks": [
-				"halyard-components.bar@1"
+				"halyard-components.record@1"
 			]
 		},
 		"dashboard@1": {
-			"doc": "A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks.",
+			"doc": "A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1.",
 			"props": {
 				"columns": {
 					"type": "integer",
@@ -1759,24 +1154,19 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "Markdown shown below the tiles. Empty: none."
-				},
-				"header": {
-					"type": "string",
-					"default": "",
-					"doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
 				}
 			},
 			"blocks": [
 				"halyard-components.metric@1",
 				"halyard-components.chart@1",
-				"halyard-components.row@1"
+				"halyard-components.record@1"
 			],
 			"markup": [
-				"halyard-components.tile@1"
+				"halyard-components.group@1"
 			]
 		},
 		"item@1": {
-			"doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
+			"doc": "A detail page. Page.subject is set and the first block is a record@1 or an entry@1, drawn as the head. Sections hold text and related items.",
 			"props": {
 				"navigate": {
 					"type": "list<string>",
@@ -1785,34 +1175,33 @@ const manifestJSON = `{
 				}
 			},
 			"blocks": [
-				"halyard-components.header@1",
+				"halyard-components.record@1",
 				"halyard-components.text@1",
-				"halyard-components.row@1",
 				"halyard-components.message@1",
 				"halyard-components.diff@1",
-				"halyard-components.avatars@1"
+				"halyard-components.presence@1"
 			],
 			"markup": [
-				"halyard-components.part@1",
+				"halyard-components.group@1",
 				"halyard-components.tab@1"
 			],
 			"links": [
 				"halyard-components.download@1"
 			]
 		},
-		"menu@1": {
-			"doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+		"nav@1": {
+			"doc": "Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
 			"blocks": [
-				"halyard-components.menuitem@1",
-				"halyard-components.switch@1",
-				"halyard-components.avatars@1"
+				"halyard-components.record@1",
+				"halyard-components.places@1",
+				"halyard-components.presence@1"
 			],
 			"markup": [
-				"halyard-components.part@1"
+				"halyard-components.group@1"
 			]
 		},
 		"table@1": {
-			"doc": "A table of rows, optionally in groups. Every block is a row@1 or an entry@1.",
+			"doc": "A table of rows, optionally in groups. Every block is a record@1 or an entry@1.",
 			"props": {
 				"columns": {
 					"type": "list<column>",
@@ -1823,15 +1212,10 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "Markdown shown below the lens. Empty: none."
-				},
-				"header": {
-					"type": "string",
-					"default": "",
-					"doc": "Markdown shown above the lens. Empty: none."
 				}
 			},
 			"blocks": [
-				"halyard-components.row@1"
+				"halyard-components.record@1"
 			],
 			"markup": [
 				"halyard-components.group@1"
@@ -1847,21 +1231,16 @@ const manifestJSON = `{
 			]
 		},
 		"timeline@1": {
-			"doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
+			"doc": "A time axis with bars, group summary bars and depends arrows. Every block is an entry@1 or a record@1 with a valid span.",
 			"props": {
 				"footer": {
 					"type": "string",
 					"default": "",
 					"doc": "Markdown shown below the lens. Empty: none."
-				},
-				"header": {
-					"type": "string",
-					"default": "",
-					"doc": "Markdown shown above the lens. Empty: none."
 				}
 			},
 			"blocks": [
-				"halyard-components.bar@1"
+				"halyard-components.record@1"
 			],
 			"markup": [
 				"halyard-components.group@1"
@@ -1872,17 +1251,67 @@ const manifestJSON = `{
 		}
 	},
 	"decorations": {
-		"choice-colors@1": {
-			"doc": "Colours for the values of a choice input. The client draws the chosen value in its colour, as a coloured tag (core 20.5). The label, the list and the keys stay the core control's. Presentation only: a client may ignore it.",
+		"color@1": {
+			"doc": "A recognition colour for the whole item, such as the colour of a bar or an event. It has no meaning and no order (vocabulary 2.1).",
 			"props": {
-				"colors": {
-					"type": "list<choicecolor>",
-					"default": [],
-					"doc": "A colour per choice value, at most 200. The first entry for a value counts. An entry for a value the choices do not have is ignored."
+				"color": {
+					"type": "swatch",
+					"doc": "The colour."
+				}
+			}
+		},
+		"colspan@1": {
+			"doc": "The columns an item spans: a direct child of grid@1 layout markup, or a root group@1 of a dashboard@1. Elsewhere a client drops it. A dashboard, whose grid has a fixed column count, reads the value for the wide class and clamps it to its columns.",
+			"props": {
+				"cols": {
+					"type": "cols",
+					"doc": "Columns per size class, 1 to 12, at most the grid's columns. Absent: one column."
+				}
+			}
+		},
+		"grow@1": {
+			"doc": "The share of the main axis a child of a stack@1 takes, relative to its siblings. Applies only to a direct child of stack@1 layout markup; elsewhere a client drops it.",
+			"props": {
+				"grow": {
+					"type": "integer",
+					"default": 1,
+					"doc": "The share, 1 to 12. Other values read as 1."
+				}
+			}
+		},
+		"icon@1": {
+			"doc": "A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.",
+			"props": {
+				"name": {
+					"type": "string",
+					"default": "",
+					"doc": "An icon name from the vocabulary icon set, such as inbox."
 				}
 			},
 			"appliesTo": [
-				"halyard.input@1"
+				"halyard-components.record@1"
+			]
+		},
+		"looks@1": {
+			"doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
+			"props": {
+				"looks": {
+					"type": "list<look>",
+					"default": [],
+					"doc": "At most 200. The first entry for a key counts."
+				}
+			},
+			"appliesTo": [
+				"halyard-components.record@1",
+				"halyard.input@1",
+				"halyard-components.flow@1",
+				"halyard-components.chart@1"
+			]
+		},
+		"pin@1": {
+			"doc": "Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.",
+			"appliesTo": [
+				"halyard-components.record@1"
 			]
 		},
 		"shade@1": {
@@ -1901,15 +1330,6 @@ const manifestJSON = `{
 						"danger"
 					],
 					"doc": "The tint, as the vocabulary's tones."
-				}
-			}
-		},
-		"span@1": {
-			"doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
-			"props": {
-				"cols": {
-					"type": "cols",
-					"doc": "Columns per size class, 1 to 12, at most the grid's columns. Absent: one column."
 				}
 			}
 		},
@@ -1953,13 +1373,35 @@ const manifestJSON = `{
 				}
 			}
 		},
-		"weight@1": {
-			"doc": "The share of the main axis a child of a stack@1 or split@1 takes, relative to its siblings. Applies only to a direct child of stack@1 or split@1 layout markup; elsewhere a client drops it.",
+		"thumb@1": {
+			"doc": "A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).",
 			"props": {
-				"grow": {
-					"type": "integer",
-					"default": 1,
-					"doc": "The share, 1 to 12. Other values read as 1."
+				"path": {
+					"type": "string",
+					"default": "",
+					"doc": "A server path such as /files/DOC-8/floor.png. A client ignores any other value."
+				}
+			},
+			"appliesTo": [
+				"halyard-components.record@1"
+			]
+		},
+		"tone@1": {
+			"doc": "A state drawn as a colour and an icon beside the item's label, such as danger for a blocked item. The state must also be in the label or a field: a client may ignore this. A client drops it on layout markup.",
+			"props": {
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"info",
+						"active",
+						"waiting",
+						"success",
+						"warning",
+						"danger"
+					],
+					"doc": "The state (vocabulary 2.2). neutral draws nothing."
 				}
 			}
 		}
@@ -1989,55 +1431,52 @@ var Manifest = manifest.MustParse([]byte(manifestJSON))
 
 // Type names of vocabulary halyard-components.
 const (
-	TypeAvatarsV1      = "halyard-components.avatars@1"
-	TypeBarV1          = "halyard-components.bar@1"
-	TypeCardV1         = "halyard-components.card@1"
-	TypeChartV1        = "halyard-components.chart@1"
-	TypeDiffV1         = "halyard-components.diff@1"
-	TypeFlowV1         = "halyard-components.flow@1"
-	TypeHeaderV1       = "halyard-components.header@1"
-	TypeLogV1          = "halyard-components.log@1"
-	TypeMenuitemV1     = "halyard-components.menuitem@1"
-	TypeMessageV1      = "halyard-components.message@1"
-	TypeMetricV1       = "halyard-components.metric@1"
-	TypeRowV1          = "halyard-components.row@1"
-	TypeStepsV1        = "halyard-components.steps@1"
-	TypeSwitchV1       = "halyard-components.switch@1"
-	TypeTextV1         = "halyard-components.text@1"
-	TypeGridV1         = "halyard-components.grid@1"
-	TypeGroupV1        = "halyard-components.group@1"
-	TypeLaneV1         = "halyard-components.lane@1"
-	TypePartV1         = "halyard-components.part@1"
-	TypeSplitV1        = "halyard-components.split@1"
-	TypeStackV1        = "halyard-components.stack@1"
-	TypeTabV1          = "halyard-components.tab@1"
-	TypeTileV1         = "halyard-components.tile@1"
-	TypeDependsV1      = "halyard-components.depends@1"
-	TypeDownloadV1     = "halyard-components.download@1"
-	TypeBoardV1        = "halyard-components.board@1"
-	TypeCalendarV1     = "halyard-components.calendar@1"
-	TypeDashboardV1    = "halyard-components.dashboard@1"
-	TypeItemV1         = "halyard-components.item@1"
-	TypeMenuV1         = "halyard-components.menu@1"
-	TypeTableV1        = "halyard-components.table@1"
-	TypeThreadV1       = "halyard-components.thread@1"
-	TypeTimelineV1     = "halyard-components.timeline@1"
-	TypeChoiceColorsV1 = "halyard-components.choice-colors@1"
-	TypeShadeV1        = "halyard-components.shade@1"
-	TypeSpanV1         = "halyard-components.span@1"
-	TypeSurfaceV1      = "halyard-components.surface@1"
-	TypeWeightV1       = "halyard-components.weight@1"
-	TypeFlyoutV1       = "halyard-components.flyout@1"
-	TypeInspectorV1    = "halyard-components.inspector@1"
-	TypeSidebarV1      = "halyard-components.sidebar@1"
+	TypeChartV1     = "halyard-components.chart@1"
+	TypeDiffV1      = "halyard-components.diff@1"
+	TypeFlowV1      = "halyard-components.flow@1"
+	TypeLogV1       = "halyard-components.log@1"
+	TypeMessageV1   = "halyard-components.message@1"
+	TypeMetricV1    = "halyard-components.metric@1"
+	TypePlacesV1    = "halyard-components.places@1"
+	TypePresenceV1  = "halyard-components.presence@1"
+	TypeRecordV1    = "halyard-components.record@1"
+	TypeStepsV1     = "halyard-components.steps@1"
+	TypeTextV1      = "halyard-components.text@1"
+	TypeGridV1      = "halyard-components.grid@1"
+	TypeGroupV1     = "halyard-components.group@1"
+	TypeStackV1     = "halyard-components.stack@1"
+	TypeTabV1       = "halyard-components.tab@1"
+	TypeDependsV1   = "halyard-components.depends@1"
+	TypeDownloadV1  = "halyard-components.download@1"
+	TypeBoardV1     = "halyard-components.board@1"
+	TypeCalendarV1  = "halyard-components.calendar@1"
+	TypeDashboardV1 = "halyard-components.dashboard@1"
+	TypeItemV1      = "halyard-components.item@1"
+	TypeNavV1       = "halyard-components.nav@1"
+	TypeTableV1     = "halyard-components.table@1"
+	TypeThreadV1    = "halyard-components.thread@1"
+	TypeTimelineV1  = "halyard-components.timeline@1"
+	TypeColorV1     = "halyard-components.color@1"
+	TypeColspanV1   = "halyard-components.colspan@1"
+	TypeGrowV1      = "halyard-components.grow@1"
+	TypeIconV1      = "halyard-components.icon@1"
+	TypeLooksV1     = "halyard-components.looks@1"
+	TypePinV1       = "halyard-components.pin@1"
+	TypeShadeV1     = "halyard-components.shade@1"
+	TypeSurfaceV1   = "halyard-components.surface@1"
+	TypeThumbV1     = "halyard-components.thumb@1"
+	TypeToneV1      = "halyard-components.tone@1"
+	TypeFlyoutV1    = "halyard-components.flyout@1"
+	TypeInspectorV1 = "halyard-components.inspector@1"
+	TypeSidebarV1   = "halyard-components.sidebar@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeHeaderV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRowV1, TypeStepsV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeSplitV1, TypeStackV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeChoiceColorsV1, TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
+var Names = []string{TypeChartV1, TypeDiffV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypePinV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
-var Decorations = []string{TypeChoiceColorsV1, TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1}
+var Decorations = []string{TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypePinV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1}
 
 // Axes is struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.
 type Axes struct {
@@ -2092,60 +1531,6 @@ func (v Axes) Encode() map[string]any {
 		"medium":   manifest.EnumOr(v.Medium, "unset"),
 		"slim":     manifest.EnumOr(v.Slim, "unset"),
 		"wide":     manifest.EnumOr(v.Wide, "unset"),
-	}
-	return m
-}
-
-// Category is struct category. The value a card has on the axis a board's lanes follow, such as its status.
-type Category struct {
-	// The axis name, such as status.
-	Axis string `json:"axis"`
-	// The card's value on the axis, such as ready.
-	Value string `json:"value"`
-}
-
-// CategoryFromValue converts a decoded category.
-func CategoryFromValue(v any) Category {
-	m := manifest.Object(v)
-	return Category{
-		Axis:  manifest.String(m["axis"]),
-		Value: manifest.String(m["value"]),
-	}
-}
-
-// Encode returns v as JSON values, writing every member.
-func (v Category) Encode() map[string]any {
-	m := map[string]any{
-		"axis":  v.Axis,
-		"value": v.Value,
-	}
-	return m
-}
-
-// Choicecolor is struct choicecolor. A colour for one value of a choice input (choice-colors@1). Presentation only.
-type Choicecolor struct {
-	// A recognition colour. Presentation only.
-	Color *Swatch `json:"color,omitempty"`
-	// The value of a choice of the input (core choice value) that it colours.
-	Value string `json:"value"`
-}
-
-// ChoicecolorFromValue converts a decoded choicecolor.
-func ChoicecolorFromValue(v any) Choicecolor {
-	m := manifest.Object(v)
-	return Choicecolor{
-		Color: manifest.Optional(m["color"], SwatchFromValue),
-		Value: manifest.String(m["value"]),
-	}
-}
-
-// Encode returns v as JSON values, writing every member.
-func (v Choicecolor) Encode() map[string]any {
-	m := map[string]any{
-		"value": v.Value,
-	}
-	if v.Color != nil {
-		m["color"] = v.Color.Encode()
 	}
 	return m
 }
@@ -2361,55 +1746,6 @@ func (v Fieldlink) Encode() map[string]any {
 	return m
 }
 
-// Fieldlook is struct fieldlook. How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields.
-type Fieldlook struct {
-	// A recognition colour.
-	Color *Swatch `json:"color,omitempty"`
-	// The key of the field (halyard.field field) it applies to.
-	Field string `json:"field"`
-	// A place on a scale. Wins over color.
-	Scale *Scale `json:"scale,omitempty"`
-	// A state. A tone other than neutral wins over scale and color.
-	Tone string `json:"tone"`
-}
-
-// Enum values of Fieldlook.
-const (
-	FieldlookToneNeutral = "neutral"
-	FieldlookToneInfo    = "info"
-	FieldlookToneActive  = "active"
-	FieldlookToneWaiting = "waiting"
-	FieldlookToneSuccess = "success"
-	FieldlookToneWarning = "warning"
-	FieldlookToneDanger  = "danger"
-)
-
-// FieldlookFromValue converts a decoded fieldlook.
-func FieldlookFromValue(v any) Fieldlook {
-	m := manifest.Object(v)
-	return Fieldlook{
-		Color: manifest.Optional(m["color"], SwatchFromValue),
-		Field: manifest.String(m["field"]),
-		Scale: manifest.Optional(m["scale"], ScaleFromValue),
-		Tone:  manifest.String(m["tone"]),
-	}
-}
-
-// Encode returns v as JSON values, writing every member.
-func (v Fieldlook) Encode() map[string]any {
-	m := map[string]any{
-		"field": v.Field,
-		"tone":  manifest.EnumOr(v.Tone, "neutral"),
-	}
-	if v.Color != nil {
-		m["color"] = v.Color.Encode()
-	}
-	if v.Scale != nil {
-		m["scale"] = v.Scale.Encode()
-	}
-	return m
-}
-
 // Fieldtag is struct fieldtag. One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.
 type Fieldtag struct {
 	// A recognition colour. Presentation only.
@@ -2475,6 +1811,55 @@ func (v Hunk) Encode() map[string]any {
 	return m
 }
 
+// Look is struct look. How one part of an item looks: a recognition colour, a tone or a place on a scale.
+type Look struct {
+	// A recognition colour.
+	Color *Swatch `json:"color,omitempty"`
+	// The part it applies to: a field key or a choice value.
+	Key string `json:"key"`
+	// A place on a scale. Wins over color.
+	Scale *Scale `json:"scale,omitempty"`
+	// A state. A tone other than neutral wins over scale and color.
+	Tone string `json:"tone"`
+}
+
+// Enum values of Look.
+const (
+	LookToneNeutral = "neutral"
+	LookToneInfo    = "info"
+	LookToneActive  = "active"
+	LookToneWaiting = "waiting"
+	LookToneSuccess = "success"
+	LookToneWarning = "warning"
+	LookToneDanger  = "danger"
+)
+
+// LookFromValue converts a decoded look.
+func LookFromValue(v any) Look {
+	m := manifest.Object(v)
+	return Look{
+		Color: manifest.Optional(m["color"], SwatchFromValue),
+		Key:   manifest.String(m["key"]),
+		Scale: manifest.Optional(m["scale"], ScaleFromValue),
+		Tone:  manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Look) Encode() map[string]any {
+	m := map[string]any{
+		"key":  v.Key,
+		"tone": manifest.EnumOr(v.Tone, "neutral"),
+	}
+	if v.Color != nil {
+		m["color"] = v.Color.Encode()
+	}
+	if v.Scale != nil {
+		m["scale"] = v.Scale.Encode()
+	}
+	return m
+}
+
 // Marker is struct marker. A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.
 type Marker struct {
 	// An ISO 8601 date or date-time, in the same form as span. A client draws no marker for any other value.
@@ -2516,37 +1901,20 @@ func (v Marker) Encode() map[string]any {
 	return m
 }
 
-// Node is struct node. A node of a flow@1.
+// Node is struct node. A node of a flow@1. Colour it with looks@1 on the flow, keyed by the node id.
 type Node struct {
-	// A recognition colour for the whole item. Presentation only.
-	Color *Swatch `json:"color,omitempty"`
 	// Unique within the block.
 	Id string `json:"id"`
 	// What the user sees.
 	Label string `json:"label"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
 }
-
-// Enum values of Node.
-const (
-	NodeToneNeutral = "neutral"
-	NodeToneInfo    = "info"
-	NodeToneActive  = "active"
-	NodeToneWaiting = "waiting"
-	NodeToneSuccess = "success"
-	NodeToneWarning = "warning"
-	NodeToneDanger  = "danger"
-)
 
 // NodeFromValue converts a decoded node.
 func NodeFromValue(v any) Node {
 	m := manifest.Object(v)
 	return Node{
-		Color: manifest.Optional(m["color"], SwatchFromValue),
 		Id:    manifest.String(m["id"]),
 		Label: manifest.String(m["label"]),
-		Tone:  manifest.String(m["tone"]),
 	}
 }
 
@@ -2555,15 +1923,11 @@ func (v Node) Encode() map[string]any {
 	m := map[string]any{
 		"id":    v.Id,
 		"label": v.Label,
-		"tone":  manifest.EnumOr(v.Tone, "neutral"),
-	}
-	if v.Color != nil {
-		m["color"] = v.Color.Encode()
 	}
 	return m
 }
 
-// Option is struct option. One choice of a switch@1.
+// Option is struct option. One choice of a places@1.
 type Option struct {
 	// What the user sees.
 	Label string `json:"label"`
@@ -2589,7 +1953,7 @@ func (v Option) Encode() map[string]any {
 	return m
 }
 
-// Person is struct person. A person shown by avatars@1.
+// Person is struct person. A person: who is present (presence@1) or who wrote a message (message@1).
 type Person struct {
 	// True for an automated agent.
 	Agent bool `json:"agent"`
@@ -2738,26 +2102,13 @@ func (v Scale) Encode() map[string]any {
 	return m
 }
 
-// Series is struct series. One data series of a chart@1.
+// Series is struct series. One data series of a chart@1. Colour it with looks@1 on the chart, keyed by the series label.
 type Series struct {
 	// The series name.
 	Label string `json:"label"`
 	// The values, in order. At most 1000.
 	Points []Point `json:"points"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
 }
-
-// Enum values of Series.
-const (
-	SeriesToneNeutral = "neutral"
-	SeriesToneInfo    = "info"
-	SeriesToneActive  = "active"
-	SeriesToneWaiting = "waiting"
-	SeriesToneSuccess = "success"
-	SeriesToneWarning = "warning"
-	SeriesToneDanger  = "danger"
-)
 
 // SeriesFromValue converts a decoded series.
 func SeriesFromValue(v any) Series {
@@ -2765,7 +2116,6 @@ func SeriesFromValue(v any) Series {
 	return Series{
 		Label:  manifest.String(m["label"]),
 		Points: manifest.List(m["points"], PointFromValue),
-		Tone:   manifest.String(m["tone"]),
 	}
 }
 
@@ -2774,7 +2124,6 @@ func (v Series) Encode() map[string]any {
 	m := map[string]any{
 		"label":  v.Label,
 		"points": manifest.ListValue(v.Points, Point.Encode),
-		"tone":   manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -2873,212 +2222,23 @@ func (v Swatch) Encode() map[string]any {
 	return m
 }
 
-// AvatarsV1 holds the props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text.
-type AvatarsV1 struct {
-	// At most 50.
-	People []Person `json:"people"`
-}
-
-// DecodeAvatarsV1 decodes the props of block avatars@1. ok is false when a
-// core prop is missing or bad.
-func DecodeAvatarsV1(props map[string]any) (v AvatarsV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindBlock, TypeAvatarsV1, props)
-	return avatarsV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func avatarsV1FromValue(v any) AvatarsV1 {
-	m := manifest.Object(v)
-	return AvatarsV1{
-		People: manifest.List(m["people"], PersonFromValue),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v AvatarsV1) Encode() map[string]any {
-	m := map[string]any{
-		"people": manifest.ListValue(v.People, Person.Encode),
-	}
-	return m
-}
-
-// BarV1 holds the props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field.
-type BarV1 struct {
-	// A recognition colour for the whole item. Presentation only.
-	Color *Swatch `json:"color,omitempty"`
-	// Links on field values. At most one per field. Presentation only: the value is still in fields.
-	FieldLinks []Fieldlink `json:"fieldLinks"`
-	// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
-	FieldLooks []Fieldlook `json:"fieldLooks"`
-	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
-	FieldTags []Fieldtag `json:"fieldTags"`
-	// Labelled values. Servers repeat the dates here.
-	Fields []baseline.Field `json:"fields"`
-	// A short identifier shown next to the label.
-	Key string `json:"key"`
-	// Marks at dates on the bar's row, such as a commit date. At most 20. Presentation only: the dates are also in fields.
-	Markers []Marker `json:"markers"`
-	// The planned window, drawn faint behind the bar; the part of the bar outside it is drawn as overrun (vocabulary 2). progress is ignored. Presentation only: the dates are also in fields.
-	Plan *Span `json:"plan,omitempty"`
-	// When the work happens.
-	Span Span `json:"span"`
-	// Plain text.
-	Text string `json:"text"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
-}
-
-// Enum values of BarV1.
-const (
-	BarV1ToneNeutral = "neutral"
-	BarV1ToneInfo    = "info"
-	BarV1ToneActive  = "active"
-	BarV1ToneWaiting = "waiting"
-	BarV1ToneSuccess = "success"
-	BarV1ToneWarning = "warning"
-	BarV1ToneDanger  = "danger"
-)
-
-// DecodeBarV1 decodes the props of block bar@1. ok is false when a
-// core prop is missing or bad.
-func DecodeBarV1(props map[string]any) (v BarV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindBlock, TypeBarV1, props)
-	return barV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func barV1FromValue(v any) BarV1 {
-	m := manifest.Object(v)
-	return BarV1{
-		Color:      manifest.Optional(m["color"], SwatchFromValue),
-		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
-		FieldLooks: manifest.List(m["fieldLooks"], FieldlookFromValue),
-		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
-		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:        manifest.String(m["key"]),
-		Markers:    manifest.List(m["markers"], MarkerFromValue),
-		Plan:       manifest.Optional(m["plan"], SpanFromValue),
-		Span:       SpanFromValue(m["span"]),
-		Text:       manifest.String(m["text"]),
-		Tone:       manifest.String(m["tone"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v BarV1) Encode() map[string]any {
-	m := map[string]any{
-		"fieldLinks": manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
-		"fieldLooks": manifest.ListValue(v.FieldLooks, Fieldlook.Encode),
-		"fieldTags":  manifest.ListValue(v.FieldTags, Fieldtag.Encode),
-		"fields":     manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":        v.Key,
-		"markers":    manifest.ListValue(v.Markers, Marker.Encode),
-		"span":       v.Span.Encode(),
-		"text":       v.Text,
-		"tone":       manifest.EnumOr(v.Tone, "neutral"),
-	}
-	if v.Color != nil {
-		m["color"] = v.Color.Encode()
-	}
-	if v.Plan != nil {
-		m["plan"] = v.Plan.Encode()
-	}
-	return m
-}
-
-// CardV1 holds the props of block card@1. A card on a board. Fallback: entry@1 with the same fields and text.
-type CardV1 struct {
-	// Short tags.
-	Badges []string `json:"badges"`
-	// Where the card sits on the board's lane axis.
-	Category *Category `json:"category,omitempty"`
-	// Links on field values. At most one per field. Presentation only: the value is still in fields.
-	FieldLinks []Fieldlink `json:"fieldLinks"`
-	// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
-	FieldLooks []Fieldlook `json:"fieldLooks"`
-	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
-	FieldTags []Fieldtag `json:"fieldTags"`
-	// Labelled values, in display order.
-	Fields []baseline.Field `json:"fields"`
-	// A short identifier shown next to the label, such as TKT-12.
-	Key string `json:"key"`
-	// Plain text under the label.
-	Text string `json:"text"`
-	// A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only.
-	Thumb string `json:"thumb"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
-}
-
-// Enum values of CardV1.
-const (
-	CardV1ToneNeutral = "neutral"
-	CardV1ToneInfo    = "info"
-	CardV1ToneActive  = "active"
-	CardV1ToneWaiting = "waiting"
-	CardV1ToneSuccess = "success"
-	CardV1ToneWarning = "warning"
-	CardV1ToneDanger  = "danger"
-)
-
-// DecodeCardV1 decodes the props of block card@1. ok is false when a
-// core prop is missing or bad.
-func DecodeCardV1(props map[string]any) (v CardV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindBlock, TypeCardV1, props)
-	return cardV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func cardV1FromValue(v any) CardV1 {
-	m := manifest.Object(v)
-	return CardV1{
-		Badges:     manifest.List(m["badges"], manifest.String),
-		Category:   manifest.Optional(m["category"], CategoryFromValue),
-		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
-		FieldLooks: manifest.List(m["fieldLooks"], FieldlookFromValue),
-		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
-		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:        manifest.String(m["key"]),
-		Text:       manifest.String(m["text"]),
-		Thumb:      manifest.String(m["thumb"]),
-		Tone:       manifest.String(m["tone"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v CardV1) Encode() map[string]any {
-	m := map[string]any{
-		"badges":     manifest.ListValue(v.Badges, manifest.Self[string]),
-		"fieldLinks": manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
-		"fieldLooks": manifest.ListValue(v.FieldLooks, Fieldlook.Encode),
-		"fieldTags":  manifest.ListValue(v.FieldTags, Fieldtag.Encode),
-		"fields":     manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":        v.Key,
-		"text":       v.Text,
-		"thumb":      v.Thumb,
-		"tone":       manifest.EnumOr(v.Tone, "neutral"),
-	}
-	if v.Category != nil {
-		m["category"] = v.Category.Encode()
-	}
-	return m
-}
-
 // ChartV1 holds the props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.
 type ChartV1 struct {
 	// Labelled values, in display order.
 	Fields []baseline.Field `json:"fields"`
-	// How to draw the series.
-	Kind string `json:"kind"`
 	// The data. At most 32 series.
 	Series []Series `json:"series"`
+	// What the chart says about the data. compare: values side by side. parts: shares of a whole. trend: change over the x values in order. The client picks the native form: for example bars for compare, a pie for parts of one series and stacked bars for parts of more, a line for trend.
+	Shows string `json:"shows"`
 	// Unit of y.
 	Unit string `json:"unit"`
 }
 
 // Enum values of ChartV1.
 const (
-	ChartV1KindBar     = "bar"
-	ChartV1KindStacked = "stacked"
-	ChartV1KindPie     = "pie"
-	ChartV1KindLine    = "line"
+	ChartV1ShowsCompare = "compare"
+	ChartV1ShowsParts   = "parts"
+	ChartV1ShowsTrend   = "trend"
 )
 
 // DecodeChartV1 decodes the props of block chart@1. ok is false when a
@@ -3092,8 +2252,8 @@ func chartV1FromValue(v any) ChartV1 {
 	m := manifest.Object(v)
 	return ChartV1{
 		Fields: manifest.List(m["fields"], baseline.FieldFromValue),
-		Kind:   manifest.String(m["kind"]),
 		Series: manifest.List(m["series"], SeriesFromValue),
+		Shows:  manifest.String(m["shows"]),
 		Unit:   manifest.String(m["unit"]),
 	}
 }
@@ -3102,8 +2262,8 @@ func chartV1FromValue(v any) ChartV1 {
 func (v ChartV1) Encode() map[string]any {
 	m := map[string]any{
 		"fields": manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"kind":   manifest.EnumOr(v.Kind, "bar"),
 		"series": manifest.ListValue(v.Series, Series.Encode),
+		"shows":  manifest.EnumOr(v.Shows, "compare"),
 		"unit":   v.Unit,
 	}
 	return m
@@ -3183,94 +2343,21 @@ func (v FlowV1) Encode() map[string]any {
 	return m
 }
 
-// HeaderV1 holds the props of block header@1. The head of an item page. Fallback: entry@1.
-type HeaderV1 struct {
-	// Short tags.
-	Badges []string `json:"badges"`
-	// Links on field values. At most one per field. Presentation only: the value is still in fields.
-	FieldLinks []Fieldlink `json:"fieldLinks"`
-	// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
-	FieldLooks []Fieldlook `json:"fieldLooks"`
-	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
-	FieldTags []Fieldtag `json:"fieldTags"`
-	// Labelled values, in display order.
-	Fields []baseline.Field `json:"fields"`
-	// A short identifier shown next to the label.
-	Key string `json:"key"`
-	// Plain text.
-	Text string `json:"text"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
-}
-
-// Enum values of HeaderV1.
-const (
-	HeaderV1ToneNeutral = "neutral"
-	HeaderV1ToneInfo    = "info"
-	HeaderV1ToneActive  = "active"
-	HeaderV1ToneWaiting = "waiting"
-	HeaderV1ToneSuccess = "success"
-	HeaderV1ToneWarning = "warning"
-	HeaderV1ToneDanger  = "danger"
-)
-
-// DecodeHeaderV1 decodes the props of block header@1. ok is false when a
-// core prop is missing or bad.
-func DecodeHeaderV1(props map[string]any) (v HeaderV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindBlock, TypeHeaderV1, props)
-	return headerV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func headerV1FromValue(v any) HeaderV1 {
-	m := manifest.Object(v)
-	return HeaderV1{
-		Badges:     manifest.List(m["badges"], manifest.String),
-		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
-		FieldLooks: manifest.List(m["fieldLooks"], FieldlookFromValue),
-		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
-		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:        manifest.String(m["key"]),
-		Text:       manifest.String(m["text"]),
-		Tone:       manifest.String(m["tone"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v HeaderV1) Encode() map[string]any {
-	m := map[string]any{
-		"badges":     manifest.ListValue(v.Badges, manifest.Self[string]),
-		"fieldLinks": manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
-		"fieldLooks": manifest.ListValue(v.FieldLooks, Fieldlook.Encode),
-		"fieldTags":  manifest.ListValue(v.FieldTags, Fieldtag.Encode),
-		"fields":     manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":        v.Key,
-		"text":       v.Text,
-		"tone":       manifest.EnumOr(v.Tone, "neutral"),
-	}
-	return m
-}
-
-// LogV1 holds the props of block log@1. Output of a running or finished job. Fallback: entry@1 with the lines as text.
+// LogV1 holds the props of block log@1. Output of a running or finished job and where the job is. Fallback: entry@1 with the lines as text.
 type LogV1 struct {
-	// True when the job has ended.
-	Done bool `json:"done"`
 	// Lines before the window that are not sent.
 	Dropped int64 `json:"dropped"`
 	// The last output lines, oldest first. At most 1000.
 	Lines []string `json:"lines"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
+	// Where the job is: running, or ended with success or failure.
+	State string `json:"state"`
 }
 
 // Enum values of LogV1.
 const (
-	LogV1ToneNeutral = "neutral"
-	LogV1ToneInfo    = "info"
-	LogV1ToneActive  = "active"
-	LogV1ToneWaiting = "waiting"
-	LogV1ToneSuccess = "success"
-	LogV1ToneWarning = "warning"
-	LogV1ToneDanger  = "danger"
+	LogV1StateRunning   = "running"
+	LogV1StateSucceeded = "succeeded"
+	LogV1StateFailed    = "failed"
 )
 
 // DecodeLogV1 decodes the props of block log@1. ok is false when a
@@ -3283,89 +2370,18 @@ func DecodeLogV1(props map[string]any) (v LogV1, problems []manifest.Problem, ok
 func logV1FromValue(v any) LogV1 {
 	m := manifest.Object(v)
 	return LogV1{
-		Done:    manifest.Bool(m["done"]),
 		Dropped: manifest.Int(m["dropped"]),
 		Lines:   manifest.List(m["lines"], manifest.String),
-		Tone:    manifest.String(m["tone"]),
+		State:   manifest.String(m["state"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v LogV1) Encode() map[string]any {
 	m := map[string]any{
-		"done":    v.Done,
 		"dropped": v.Dropped,
 		"lines":   manifest.ListValue(v.Lines, manifest.Self[string]),
-		"tone":    manifest.EnumOr(v.Tone, "neutral"),
-	}
-	return m
-}
-
-// MenuitemV1 holds the props of block menuitem@1. A sidebar entry. Its first navigation action opens it. Fallback: entry@1.
-type MenuitemV1 struct {
-	// A count shown at the end. -1: none.
-	Badge int64 `json:"badge"`
-	// The badge text in place of the count, such as "2 te laat". Shown only when badge is 0 or more. Empty: the count.
-	BadgeLabel string `json:"badgeLabel"`
-	// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
-	Current string `json:"current"`
-	// An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
-	Href string `json:"href"`
-	// A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon.
-	Icon string `json:"icon"`
-	// Indent level, 0 to 3, for nested entries.
-	Level int64 `json:"level"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
-	// main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none.
-	Weight string `json:"weight"`
-}
-
-// Enum values of MenuitemV1.
-const (
-	MenuitemV1ToneNeutral = "neutral"
-	MenuitemV1ToneInfo    = "info"
-	MenuitemV1ToneActive  = "active"
-	MenuitemV1ToneWaiting = "waiting"
-	MenuitemV1ToneSuccess = "success"
-	MenuitemV1ToneWarning = "warning"
-	MenuitemV1ToneDanger  = "danger"
-	MenuitemV1WeightOther = "other"
-	MenuitemV1WeightMain  = "main"
-)
-
-// DecodeMenuitemV1 decodes the props of block menuitem@1. ok is false when a
-// core prop is missing or bad.
-func DecodeMenuitemV1(props map[string]any) (v MenuitemV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindBlock, TypeMenuitemV1, props)
-	return menuitemV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func menuitemV1FromValue(v any) MenuitemV1 {
-	m := manifest.Object(v)
-	return MenuitemV1{
-		Badge:      manifest.Int(m["badge"]),
-		BadgeLabel: manifest.String(m["badgeLabel"]),
-		Current:    manifest.String(m["current"]),
-		Href:       manifest.String(m["href"]),
-		Icon:       manifest.String(m["icon"]),
-		Level:      manifest.Int(m["level"]),
-		Tone:       manifest.String(m["tone"]),
-		Weight:     manifest.String(m["weight"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v MenuitemV1) Encode() map[string]any {
-	m := map[string]any{
-		"badge":      v.Badge,
-		"badgeLabel": v.BadgeLabel,
-		"current":    v.Current,
-		"href":       v.Href,
-		"icon":       v.Icon,
-		"level":      v.Level,
-		"tone":       manifest.EnumOr(v.Tone, "neutral"),
-		"weight":     manifest.EnumOr(v.Weight, "other"),
+		"state":   manifest.EnumOr(v.State, "running"),
 	}
 	return m
 }
@@ -3375,7 +2391,7 @@ type MessageV1 struct {
 	// When, as an ISO 8601 date-time.
 	At string `json:"at"`
 	// Who wrote it.
-	Author string `json:"author"`
+	Author Person `json:"author"`
 	// True when changed after posting.
 	Edited bool `json:"edited"`
 	// Markdown source. Raw HTML is never rendered.
@@ -3384,20 +2400,7 @@ type MessageV1 struct {
 	Reactions []Reaction `json:"reactions"`
 	// Plain text for the outline.
 	Text string `json:"text"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
 }
-
-// Enum values of MessageV1.
-const (
-	MessageV1ToneNeutral = "neutral"
-	MessageV1ToneInfo    = "info"
-	MessageV1ToneActive  = "active"
-	MessageV1ToneWaiting = "waiting"
-	MessageV1ToneSuccess = "success"
-	MessageV1ToneWarning = "warning"
-	MessageV1ToneDanger  = "danger"
-)
 
 // DecodeMessageV1 decodes the props of block message@1. ok is false when a
 // core prop is missing or bad.
@@ -3410,12 +2413,11 @@ func messageV1FromValue(v any) MessageV1 {
 	m := manifest.Object(v)
 	return MessageV1{
 		At:        manifest.String(m["at"]),
-		Author:    manifest.String(m["author"]),
+		Author:    PersonFromValue(m["author"]),
 		Edited:    manifest.Bool(m["edited"]),
 		Markdown:  manifest.String(m["markdown"]),
 		Reactions: manifest.List(m["reactions"], ReactionFromValue),
 		Text:      manifest.String(m["text"]),
-		Tone:      manifest.String(m["tone"]),
 	}
 }
 
@@ -3423,12 +2425,11 @@ func messageV1FromValue(v any) MessageV1 {
 func (v MessageV1) Encode() map[string]any {
 	m := map[string]any{
 		"at":        v.At,
-		"author":    v.Author,
+		"author":    v.Author.Encode(),
 		"edited":    v.Edited,
 		"markdown":  v.Markdown,
 		"reactions": manifest.ListValue(v.Reactions, Reaction.Encode),
 		"text":      v.Text,
-		"tone":      manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -3437,24 +2438,11 @@ func (v MessageV1) Encode() map[string]any {
 type MetricV1 struct {
 	// Change against a reference, formatted, such as +3.
 	Delta string `json:"delta"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
 	// Unit after the value.
 	Unit string `json:"unit"`
 	// The formatted value.
 	Value string `json:"value"`
 }
-
-// Enum values of MetricV1.
-const (
-	MetricV1ToneNeutral = "neutral"
-	MetricV1ToneInfo    = "info"
-	MetricV1ToneActive  = "active"
-	MetricV1ToneWaiting = "waiting"
-	MetricV1ToneSuccess = "success"
-	MetricV1ToneWarning = "warning"
-	MetricV1ToneDanger  = "danger"
-)
 
 // DecodeMetricV1 decodes the props of block metric@1. ok is false when a
 // core prop is missing or bad.
@@ -3467,7 +2455,6 @@ func metricV1FromValue(v any) MetricV1 {
 	m := manifest.Object(v)
 	return MetricV1{
 		Delta: manifest.String(m["delta"]),
-		Tone:  manifest.String(m["tone"]),
 		Unit:  manifest.String(m["unit"]),
 		Value: manifest.String(m["value"]),
 	}
@@ -3477,80 +2464,132 @@ func metricV1FromValue(v any) MetricV1 {
 func (v MetricV1) Encode() map[string]any {
 	m := map[string]any{
 		"delta": v.Delta,
-		"tone":  manifest.EnumOr(v.Tone, "neutral"),
 		"unit":  v.Unit,
 		"value": v.Value,
 	}
 	return m
 }
 
-// RowV1 holds the props of block row@1. A table row, or a related item on an item page. Fallback: entry@1.
-type RowV1 struct {
-	// Short tags.
-	Badges []string `json:"badges"`
-	// Links on field values. At most one per field. Presentation only: the value is still in fields.
-	FieldLinks []Fieldlink `json:"fieldLinks"`
-	// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
-	FieldLooks []Fieldlook `json:"fieldLooks"`
-	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
-	FieldTags []Fieldtag `json:"fieldTags"`
-	// Labelled values. A table fills its cells from them.
-	Fields []baseline.Field `json:"fields"`
-	// A short identifier shown next to the label.
-	Key string `json:"key"`
-	// Plain text.
-	Text string `json:"text"`
-	// A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only.
-	Thumb string `json:"thumb"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
+// PlacesV1 holds the props of block places@1. A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.
+type PlacesV1 struct {
+	// The choices, in order. At most 50.
+	Options []Option `json:"options"`
+	// Index of the current option. -1: none.
+	Selected int64 `json:"selected"`
 }
 
-// Enum values of RowV1.
-const (
-	RowV1ToneNeutral = "neutral"
-	RowV1ToneInfo    = "info"
-	RowV1ToneActive  = "active"
-	RowV1ToneWaiting = "waiting"
-	RowV1ToneSuccess = "success"
-	RowV1ToneWarning = "warning"
-	RowV1ToneDanger  = "danger"
-)
-
-// DecodeRowV1 decodes the props of block row@1. ok is false when a
+// DecodePlacesV1 decodes the props of block places@1. ok is false when a
 // core prop is missing or bad.
-func DecodeRowV1(props map[string]any) (v RowV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindBlock, TypeRowV1, props)
-	return rowV1FromValue(r.Value), r.Problems, r.OK
+func DecodePlacesV1(props map[string]any) (v PlacesV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypePlacesV1, props)
+	return placesV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func rowV1FromValue(v any) RowV1 {
+func placesV1FromValue(v any) PlacesV1 {
 	m := manifest.Object(v)
-	return RowV1{
-		Badges:     manifest.List(m["badges"], manifest.String),
-		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
-		FieldLooks: manifest.List(m["fieldLooks"], FieldlookFromValue),
-		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
-		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:        manifest.String(m["key"]),
-		Text:       manifest.String(m["text"]),
-		Thumb:      manifest.String(m["thumb"]),
-		Tone:       manifest.String(m["tone"]),
+	return PlacesV1{
+		Options:  manifest.List(m["options"], OptionFromValue),
+		Selected: manifest.Int(m["selected"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
-func (v RowV1) Encode() map[string]any {
+func (v PlacesV1) Encode() map[string]any {
 	m := map[string]any{
-		"badges":     manifest.ListValue(v.Badges, manifest.Self[string]),
+		"options":  manifest.ListValue(v.Options, Option.Encode),
+		"selected": v.Selected,
+	}
+	return m
+}
+
+// PresenceV1 holds the props of block presence@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text.
+type PresenceV1 struct {
+	// At most 50.
+	People []Person `json:"people"`
+}
+
+// DecodePresenceV1 decodes the props of block presence@1. ok is false when a
+// core prop is missing or bad.
+func DecodePresenceV1(props map[string]any) (v PresenceV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypePresenceV1, props)
+	return presenceV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func presenceV1FromValue(v any) PresenceV1 {
+	m := manifest.Object(v)
+	return PresenceV1{
+		People: manifest.List(m["people"], PersonFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v PresenceV1) Encode() map[string]any {
+	m := map[string]any{
+		"people": manifest.ListValue(v.People, Person.Encode),
+	}
+	return m
+}
+
+// RecordV1 holds the props of block record@1. An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1.
+type RecordV1 struct {
+	// Addresses of field values, such as a website. At most one per field. The value is still in fields.
+	FieldLinks []Fieldlink `json:"fieldLinks"`
+	// Several values of one field, each drawn as a tag in place of the value text, in order. The value still holds the labels.
+	FieldTags []Fieldtag `json:"fieldTags"`
+	// Labelled values.
+	Fields []baseline.Field `json:"fields"`
+	// On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none.
+	Href string `json:"href"`
+	// A short identifier shown next to the label.
+	Key string `json:"key"`
+	// Moments on the item's row on a timeline, such as a commit date. At most 20.
+	Markers []Marker `json:"markers"`
+	// The planned window, drawn faint behind the item on a timeline; the part outside it is drawn as overrun (vocabulary 2). progress is ignored.
+	Plan *Span `json:"plan,omitempty"`
+	// When the item happens, for a timeline or calendar. Servers also put the dates in fields.
+	Span *Span `json:"span,omitempty"`
+	// Plain text.
+	Text string `json:"text"`
+}
+
+// DecodeRecordV1 decodes the props of block record@1. ok is false when a
+// core prop is missing or bad.
+func DecodeRecordV1(props map[string]any) (v RecordV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeRecordV1, props)
+	return recordV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func recordV1FromValue(v any) RecordV1 {
+	m := manifest.Object(v)
+	return RecordV1{
+		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
+		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
+		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
+		Href:       manifest.String(m["href"]),
+		Key:        manifest.String(m["key"]),
+		Markers:    manifest.List(m["markers"], MarkerFromValue),
+		Plan:       manifest.Optional(m["plan"], SpanFromValue),
+		Span:       manifest.Optional(m["span"], SpanFromValue),
+		Text:       manifest.String(m["text"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v RecordV1) Encode() map[string]any {
+	m := map[string]any{
 		"fieldLinks": manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
-		"fieldLooks": manifest.ListValue(v.FieldLooks, Fieldlook.Encode),
 		"fieldTags":  manifest.ListValue(v.FieldTags, Fieldtag.Encode),
 		"fields":     manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"href":       v.Href,
 		"key":        v.Key,
+		"markers":    manifest.ListValue(v.Markers, Marker.Encode),
 		"text":       v.Text,
-		"thumb":      v.Thumb,
-		"tone":       manifest.EnumOr(v.Tone, "neutral"),
+	}
+	if v.Plan != nil {
+		m["plan"] = v.Plan.Encode()
+	}
+	if v.Span != nil {
+		m["span"] = v.Span.Encode()
 	}
 	return m
 }
@@ -3583,38 +2622,6 @@ func (v StepsV1) Encode() map[string]any {
 	m := map[string]any{
 		"numbered": v.Numbered,
 		"steps":    manifest.ListValue(v.Steps, Step.Encode),
-	}
-	return m
-}
-
-// SwitchV1 holds the props of block switch@1. A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.
-type SwitchV1 struct {
-	// The choices, in order. At most 50.
-	Options []Option `json:"options"`
-	// Index of the current option. -1: none.
-	Selected int64 `json:"selected"`
-}
-
-// DecodeSwitchV1 decodes the props of block switch@1. ok is false when a
-// core prop is missing or bad.
-func DecodeSwitchV1(props map[string]any) (v SwitchV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindBlock, TypeSwitchV1, props)
-	return switchV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func switchV1FromValue(v any) SwitchV1 {
-	m := manifest.Object(v)
-	return SwitchV1{
-		Options:  manifest.List(m["options"], OptionFromValue),
-		Selected: manifest.Int(m["selected"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v SwitchV1) Encode() map[string]any {
-	m := map[string]any{
-		"options":  manifest.ListValue(v.Options, Option.Encode),
-		"selected": v.Selected,
 	}
 	return m
 }
@@ -3680,26 +2687,17 @@ func (v GridV1) Encode() map[string]any {
 	return m
 }
 
-// GroupV1 holds the props of markup group@1. A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.
+// GroupV1 holds the props of markup group@1. Items that belong together under a label. The lens decides how it looks: a column or swimlane on a board, a group on a timeline or table, a sub-heading in an item section, a card on a dashboard. Colour it with tone@1; on a dashboard its width is colspan@1. Fallback: section@1.
 type GroupV1 struct {
-	// Items in the group the user may see. -1: unknown.
+	// The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block.
+	Collapsed bool `json:"collapsed"`
+	// Items in the group the user may see, also those not on the page. -1: unknown.
 	Count int64 `json:"count"`
 	// On a timeline: the summary span of the group, computed by the server over what the user may see.
 	Span *Span `json:"span,omitempty"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
+	// A formatted summary of the group, such as a sum, computed by the server.
+	Summary string `json:"summary"`
 }
-
-// Enum values of GroupV1.
-const (
-	GroupV1ToneNeutral = "neutral"
-	GroupV1ToneInfo    = "info"
-	GroupV1ToneActive  = "active"
-	GroupV1ToneWaiting = "waiting"
-	GroupV1ToneSuccess = "success"
-	GroupV1ToneWarning = "warning"
-	GroupV1ToneDanger  = "danger"
-)
 
 // DecodeGroupV1 decodes the props of markup group@1. ok is false when a
 // core prop is missing or bad.
@@ -3711,125 +2709,23 @@ func DecodeGroupV1(props map[string]any) (v GroupV1, problems []manifest.Problem
 func groupV1FromValue(v any) GroupV1 {
 	m := manifest.Object(v)
 	return GroupV1{
-		Count: manifest.Int(m["count"]),
-		Span:  manifest.Optional(m["span"], SpanFromValue),
-		Tone:  manifest.String(m["tone"]),
+		Collapsed: manifest.Bool(m["collapsed"]),
+		Count:     manifest.Int(m["count"]),
+		Span:      manifest.Optional(m["span"], SpanFromValue),
+		Summary:   manifest.String(m["summary"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v GroupV1) Encode() map[string]any {
 	m := map[string]any{
-		"count": v.Count,
-		"tone":  manifest.EnumOr(v.Tone, "neutral"),
+		"collapsed": v.Collapsed,
+		"count":     v.Count,
+		"summary":   v.Summary,
 	}
 	if v.Span != nil {
 		m["span"] = v.Span.Encode()
 	}
-	return m
-}
-
-// LaneV1 holds the props of markup lane@1. A board column. Fallback: section@1.
-type LaneV1 struct {
-	// Draw the lane collapsed until the user opens it.
-	Collapsed bool `json:"collapsed"`
-	// Items in the lane the user may see, also those not on the page. -1: unknown.
-	Count int64 `json:"count"`
-	// A formatted summary of the lane, such as a sum, computed by the server.
-	Summary string `json:"summary"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
-}
-
-// Enum values of LaneV1.
-const (
-	LaneV1ToneNeutral = "neutral"
-	LaneV1ToneInfo    = "info"
-	LaneV1ToneActive  = "active"
-	LaneV1ToneWaiting = "waiting"
-	LaneV1ToneSuccess = "success"
-	LaneV1ToneWarning = "warning"
-	LaneV1ToneDanger  = "danger"
-)
-
-// DecodeLaneV1 decodes the props of markup lane@1. ok is false when a
-// core prop is missing or bad.
-func DecodeLaneV1(props map[string]any) (v LaneV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindMarkup, TypeLaneV1, props)
-	return laneV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func laneV1FromValue(v any) LaneV1 {
-	m := manifest.Object(v)
-	return LaneV1{
-		Collapsed: manifest.Bool(m["collapsed"]),
-		Count:     manifest.Int(m["count"]),
-		Summary:   manifest.String(m["summary"]),
-		Tone:      manifest.String(m["tone"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v LaneV1) Encode() map[string]any {
-	m := map[string]any{
-		"collapsed": v.Collapsed,
-		"count":     v.Count,
-		"summary":   v.Summary,
-		"tone":      manifest.EnumOr(v.Tone, "neutral"),
-	}
-	return m
-}
-
-// PartV1 holds the props of markup part@1. A sub-heading inside a section of an item page. Fallback: section@1.
-type PartV1 struct {
-	// Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block.
-	Collapsed bool `json:"collapsed"`
-	// Items in the part the user may see, also those not on the page. -1: unknown.
-	Count int64 `json:"count"`
-}
-
-// DecodePartV1 decodes the props of markup part@1. ok is false when a
-// core prop is missing or bad.
-func DecodePartV1(props map[string]any) (v PartV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindMarkup, TypePartV1, props)
-	return partV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func partV1FromValue(v any) PartV1 {
-	m := manifest.Object(v)
-	return PartV1{
-		Collapsed: manifest.Bool(m["collapsed"]),
-		Count:     manifest.Int(m["count"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v PartV1) Encode() map[string]any {
-	m := map[string]any{
-		"collapsed": v.Collapsed,
-		"count":     v.Count,
-	}
-	return m
-}
-
-// SplitV1 holds the props of markup split@1. Layout: a main area and an aside, side by side when the area is expanded or wide, stacked in block order below expanded. The first child is the main area, the others the aside. Use it without a label. Fallback: section@1.
-type SplitV1 struct {
-}
-
-// DecodeSplitV1 decodes the props of markup split@1. ok is false when a
-// core prop is missing or bad.
-func DecodeSplitV1(props map[string]any) (v SplitV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindMarkup, TypeSplitV1, props)
-	return splitV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func splitV1FromValue(_ any) SplitV1 {
-	return SplitV1{}
-}
-
-// Encode returns the props of v, writing every member.
-func (v SplitV1) Encode() map[string]any {
-	m := map[string]any{}
 	return m
 }
 
@@ -3894,49 +2790,6 @@ func (v TabV1) Encode() map[string]any {
 	return m
 }
 
-// TileV1 holds the props of markup tile@1. A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.
-type TileV1 struct {
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
-	// Grid columns it spans, 1 to 4.
-	Width int64 `json:"width"`
-}
-
-// Enum values of TileV1.
-const (
-	TileV1ToneNeutral = "neutral"
-	TileV1ToneInfo    = "info"
-	TileV1ToneActive  = "active"
-	TileV1ToneWaiting = "waiting"
-	TileV1ToneSuccess = "success"
-	TileV1ToneWarning = "warning"
-	TileV1ToneDanger  = "danger"
-)
-
-// DecodeTileV1 decodes the props of markup tile@1. ok is false when a
-// core prop is missing or bad.
-func DecodeTileV1(props map[string]any) (v TileV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindMarkup, TypeTileV1, props)
-	return tileV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func tileV1FromValue(v any) TileV1 {
-	m := manifest.Object(v)
-	return TileV1{
-		Tone:  manifest.String(m["tone"]),
-		Width: manifest.Int(m["width"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v TileV1) Encode() map[string]any {
-	m := map[string]any{
-		"tone":  manifest.EnumOr(v.Tone, "neutral"),
-		"width": v.Width,
-	}
-	return m
-}
-
 // DependsV1 holds the props of link depends@1. The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.
 type DependsV1 struct {
 }
@@ -3990,12 +2843,10 @@ func (v DownloadV1) Encode() map[string]any {
 	return m
 }
 
-// BoardV1 holds the props of lens board@1. Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.
+// BoardV1 holds the props of lens board@1. Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape.
 type BoardV1 struct {
 	// Markdown shown below the lens. Empty: none.
 	Footer string `json:"footer"`
-	// Markdown shown above the lens. Empty: none.
-	Header string `json:"header"`
 	// columns: lanes side by side. wall: lanes wrap as a grid of panels.
 	Layout string `json:"layout"`
 }
@@ -4017,7 +2868,6 @@ func boardV1FromValue(v any) BoardV1 {
 	m := manifest.Object(v)
 	return BoardV1{
 		Footer: manifest.String(m["footer"]),
-		Header: manifest.String(m["header"]),
 		Layout: manifest.String(m["layout"]),
 	}
 }
@@ -4026,20 +2876,17 @@ func boardV1FromValue(v any) BoardV1 {
 func (v BoardV1) Encode() map[string]any {
 	m := map[string]any{
 		"footer": v.Footer,
-		"header": v.Header,
 		"layout": manifest.EnumOr(v.Layout, "columns"),
 	}
 	return m
 }
 
-// CalendarV1 holds the props of lens calendar@1. A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.
+// CalendarV1 holds the props of lens calendar@1. A calendar of record@1 blocks with a span. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.
 type CalendarV1 struct {
 	// An ISO date inside the period to show first. Empty: today.
 	Anchor string `json:"anchor"`
 	// Markdown shown below the lens. Empty: none.
 	Footer string `json:"footer"`
-	// Markdown shown above the lens. Empty: none.
-	Header string `json:"header"`
 	// The initial view.
 	View string `json:"view"`
 }
@@ -4063,7 +2910,6 @@ func calendarV1FromValue(v any) CalendarV1 {
 	return CalendarV1{
 		Anchor: manifest.String(m["anchor"]),
 		Footer: manifest.String(m["footer"]),
-		Header: manifest.String(m["header"]),
 		View:   manifest.String(m["view"]),
 	}
 }
@@ -4073,20 +2919,17 @@ func (v CalendarV1) Encode() map[string]any {
 	m := map[string]any{
 		"anchor": v.Anchor,
 		"footer": v.Footer,
-		"header": v.Header,
 		"view":   manifest.EnumOr(v.View, "month"),
 	}
 	return m
 }
 
-// DashboardV1 holds the props of lens dashboard@1. A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks.
+// DashboardV1 holds the props of lens dashboard@1. A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1.
 type DashboardV1 struct {
 	// Grid columns, 1 to 4.
 	Columns int64 `json:"columns"`
 	// Markdown shown below the tiles. Empty: none.
 	Footer string `json:"footer"`
-	// Markdown shown above the tiles, such as the dashboard's description. Empty: none.
-	Header string `json:"header"`
 }
 
 // DecodeDashboardV1 decodes the props of lens dashboard@1. ok is false when a
@@ -4101,7 +2944,6 @@ func dashboardV1FromValue(v any) DashboardV1 {
 	return DashboardV1{
 		Columns: manifest.Int(m["columns"]),
 		Footer:  manifest.String(m["footer"]),
-		Header:  manifest.String(m["header"]),
 	}
 }
 
@@ -4110,12 +2952,11 @@ func (v DashboardV1) Encode() map[string]any {
 	m := map[string]any{
 		"columns": v.Columns,
 		"footer":  v.Footer,
-		"header":  v.Header,
 	}
 	return m
 }
 
-// ItemV1 holds the props of lens item@1. A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.
+// ItemV1 holds the props of lens item@1. A detail page. Page.subject is set and the first block is a record@1 or an entry@1, drawn as the head. Sections hold text and related items.
 type ItemV1 struct {
 	// The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none.
 	Navigate []string `json:"navigate"`
@@ -4143,35 +2984,33 @@ func (v ItemV1) Encode() map[string]any {
 	return m
 }
 
-// MenuV1 holds the props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.
-type MenuV1 struct {
+// NavV1 holds the props of lens nav@1. Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.
+type NavV1 struct {
 }
 
-// DecodeMenuV1 decodes the props of lens menu@1. ok is false when a
+// DecodeNavV1 decodes the props of lens nav@1. ok is false when a
 // core prop is missing or bad.
-func DecodeMenuV1(props map[string]any) (v MenuV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindLens, TypeMenuV1, props)
-	return menuV1FromValue(r.Value), r.Problems, r.OK
+func DecodeNavV1(props map[string]any) (v NavV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindLens, TypeNavV1, props)
+	return navV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func menuV1FromValue(_ any) MenuV1 {
-	return MenuV1{}
+func navV1FromValue(_ any) NavV1 {
+	return NavV1{}
 }
 
 // Encode returns the props of v, writing every member.
-func (v MenuV1) Encode() map[string]any {
+func (v NavV1) Encode() map[string]any {
 	m := map[string]any{}
 	return m
 }
 
-// TableV1 holds the props of lens table@1. A table of rows, optionally in groups. Every block is a row@1 or an entry@1.
+// TableV1 holds the props of lens table@1. A table of rows, optionally in groups. Every block is a record@1 or an entry@1.
 type TableV1 struct {
 	// The columns. A table needs at least one.
 	Columns []Column `json:"columns"`
 	// Markdown shown below the lens. Empty: none.
 	Footer string `json:"footer"`
-	// Markdown shown above the lens. Empty: none.
-	Header string `json:"header"`
 }
 
 // DecodeTableV1 decodes the props of lens table@1. ok is false when a
@@ -4186,7 +3025,6 @@ func tableV1FromValue(v any) TableV1 {
 	return TableV1{
 		Columns: manifest.List(m["columns"], ColumnFromValue),
 		Footer:  manifest.String(m["footer"]),
-		Header:  manifest.String(m["header"]),
 	}
 }
 
@@ -4195,7 +3033,6 @@ func (v TableV1) Encode() map[string]any {
 	m := map[string]any{
 		"columns": manifest.ListValue(v.Columns, Column.Encode),
 		"footer":  v.Footer,
-		"header":  v.Header,
 	}
 	return m
 }
@@ -4221,12 +3058,10 @@ func (v ThreadV1) Encode() map[string]any {
 	return m
 }
 
-// TimelineV1 holds the props of lens timeline@1. A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.
+// TimelineV1 holds the props of lens timeline@1. A time axis with bars, group summary bars and depends arrows. Every block is an entry@1 or a record@1 with a valid span.
 type TimelineV1 struct {
 	// Markdown shown below the lens. Empty: none.
 	Footer string `json:"footer"`
-	// Markdown shown above the lens. Empty: none.
-	Header string `json:"header"`
 }
 
 // DecodeTimelineV1 decodes the props of lens timeline@1. ok is false when a
@@ -4240,7 +3075,6 @@ func timelineV1FromValue(v any) TimelineV1 {
 	m := manifest.Object(v)
 	return TimelineV1{
 		Footer: manifest.String(m["footer"]),
-		Header: manifest.String(m["header"]),
 	}
 }
 
@@ -4248,36 +3082,170 @@ func timelineV1FromValue(v any) TimelineV1 {
 func (v TimelineV1) Encode() map[string]any {
 	m := map[string]any{
 		"footer": v.Footer,
-		"header": v.Header,
 	}
 	return m
 }
 
-// ChoiceColorsV1 holds the props of decoration choice-colors@1. Colours for the values of a choice input. The client draws the chosen value in its colour, as a coloured tag (core 20.5). The label, the list and the keys stay the core control's. Presentation only: a client may ignore it.
-type ChoiceColorsV1 struct {
-	// A colour per choice value, at most 200. The first entry for a value counts. An entry for a value the choices do not have is ignored.
-	Colors []Choicecolor `json:"colors"`
+// ColorV1 holds the props of decoration color@1. A recognition colour for the whole item, such as the colour of a bar or an event. It has no meaning and no order (vocabulary 2.1).
+type ColorV1 struct {
+	// The colour.
+	Color *Swatch `json:"color,omitempty"`
 }
 
-// DecodeChoiceColorsV1 decodes the props of decoration choice-colors@1. ok is false when a
+// DecodeColorV1 decodes the props of decoration color@1. ok is false when a
 // core prop is missing or bad.
-func DecodeChoiceColorsV1(props map[string]any) (v ChoiceColorsV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindDecoration, TypeChoiceColorsV1, props)
-	return choiceColorsV1FromValue(r.Value), r.Problems, r.OK
+func DecodeColorV1(props map[string]any) (v ColorV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeColorV1, props)
+	return colorV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func choiceColorsV1FromValue(v any) ChoiceColorsV1 {
+func colorV1FromValue(v any) ColorV1 {
 	m := manifest.Object(v)
-	return ChoiceColorsV1{
-		Colors: manifest.List(m["colors"], ChoicecolorFromValue),
+	return ColorV1{
+		Color: manifest.Optional(m["color"], SwatchFromValue),
 	}
 }
 
 // Encode returns the props of v, writing every member.
-func (v ChoiceColorsV1) Encode() map[string]any {
-	m := map[string]any{
-		"colors": manifest.ListValue(v.Colors, Choicecolor.Encode),
+func (v ColorV1) Encode() map[string]any {
+	m := map[string]any{}
+	if v.Color != nil {
+		m["color"] = v.Color.Encode()
 	}
+	return m
+}
+
+// ColspanV1 holds the props of decoration colspan@1. The columns an item spans: a direct child of grid@1 layout markup, or a root group@1 of a dashboard@1. Elsewhere a client drops it. A dashboard, whose grid has a fixed column count, reads the value for the wide class and clamps it to its columns.
+type ColspanV1 struct {
+	// Columns per size class, 1 to 12, at most the grid's columns. Absent: one column.
+	Cols *Cols `json:"cols,omitempty"`
+}
+
+// DecodeColspanV1 decodes the props of decoration colspan@1. ok is false when a
+// core prop is missing or bad.
+func DecodeColspanV1(props map[string]any) (v ColspanV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeColspanV1, props)
+	return colspanV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func colspanV1FromValue(v any) ColspanV1 {
+	m := manifest.Object(v)
+	return ColspanV1{
+		Cols: manifest.Optional(m["cols"], ColsFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v ColspanV1) Encode() map[string]any {
+	m := map[string]any{}
+	if v.Cols != nil {
+		m["cols"] = v.Cols.Encode()
+	}
+	return m
+}
+
+// GrowV1 holds the props of decoration grow@1. The share of the main axis a child of a stack@1 takes, relative to its siblings. Applies only to a direct child of stack@1 layout markup; elsewhere a client drops it.
+type GrowV1 struct {
+	// The share, 1 to 12. Other values read as 1.
+	Grow int64 `json:"grow"`
+}
+
+// DecodeGrowV1 decodes the props of decoration grow@1. ok is false when a
+// core prop is missing or bad.
+func DecodeGrowV1(props map[string]any) (v GrowV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeGrowV1, props)
+	return growV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func growV1FromValue(v any) GrowV1 {
+	m := manifest.Object(v)
+	return GrowV1{
+		Grow: manifest.Int(m["grow"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v GrowV1) Encode() map[string]any {
+	m := map[string]any{
+		"grow": v.Grow,
+	}
+	return m
+}
+
+// IconV1 holds the props of decoration icon@1. A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.
+type IconV1 struct {
+	// An icon name from the vocabulary icon set, such as inbox.
+	Name string `json:"name"`
+}
+
+// DecodeIconV1 decodes the props of decoration icon@1. ok is false when a
+// core prop is missing or bad.
+func DecodeIconV1(props map[string]any) (v IconV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeIconV1, props)
+	return iconV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func iconV1FromValue(v any) IconV1 {
+	m := manifest.Object(v)
+	return IconV1{
+		Name: manifest.String(m["name"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v IconV1) Encode() map[string]any {
+	m := map[string]any{
+		"name": v.Name,
+	}
+	return m
+}
+
+// LooksV1 holds the props of decoration looks@1. How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1).
+type LooksV1 struct {
+	// At most 200. The first entry for a key counts.
+	Looks []Look `json:"looks"`
+}
+
+// DecodeLooksV1 decodes the props of decoration looks@1. ok is false when a
+// core prop is missing or bad.
+func DecodeLooksV1(props map[string]any) (v LooksV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeLooksV1, props)
+	return looksV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func looksV1FromValue(v any) LooksV1 {
+	m := manifest.Object(v)
+	return LooksV1{
+		Looks: manifest.List(m["looks"], LookFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v LooksV1) Encode() map[string]any {
+	m := map[string]any{
+		"looks": manifest.ListValue(v.Looks, Look.Encode),
+	}
+	return m
+}
+
+// PinV1 holds the props of decoration pin@1. Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.
+type PinV1 struct {
+}
+
+// DecodePinV1 decodes the props of decoration pin@1. ok is false when a
+// core prop is missing or bad.
+func DecodePinV1(props map[string]any) (v PinV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypePinV1, props)
+	return pinV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func pinV1FromValue(_ any) PinV1 {
+	return PinV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v PinV1) Encode() map[string]any {
+	m := map[string]any{}
 	return m
 }
 
@@ -4316,35 +3284,6 @@ func shadeV1FromValue(v any) ShadeV1 {
 func (v ShadeV1) Encode() map[string]any {
 	m := map[string]any{
 		"tone": manifest.EnumOr(v.Tone, "neutral"),
-	}
-	return m
-}
-
-// SpanV1 holds the props of decoration span@1. The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.
-type SpanV1 struct {
-	// Columns per size class, 1 to 12, at most the grid's columns. Absent: one column.
-	Cols *Cols `json:"cols,omitempty"`
-}
-
-// DecodeSpanV1 decodes the props of decoration span@1. ok is false when a
-// core prop is missing or bad.
-func DecodeSpanV1(props map[string]any) (v SpanV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindDecoration, TypeSpanV1, props)
-	return spanV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func spanV1FromValue(v any) SpanV1 {
-	m := manifest.Object(v)
-	return SpanV1{
-		Cols: manifest.Optional(m["cols"], ColsFromValue),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v SpanV1) Encode() map[string]any {
-	m := map[string]any{}
-	if v.Cols != nil {
-		m["cols"] = v.Cols.Encode()
 	}
 	return m
 }
@@ -4403,30 +3342,69 @@ func (v SurfaceV1) Encode() map[string]any {
 	return m
 }
 
-// WeightV1 holds the props of decoration weight@1. The share of the main axis a child of a stack@1 or split@1 takes, relative to its siblings. Applies only to a direct child of stack@1 or split@1 layout markup; elsewhere a client drops it.
-type WeightV1 struct {
-	// The share, 1 to 12. Other values read as 1.
-	Grow int64 `json:"grow"`
+// ThumbV1 holds the props of decoration thumb@1. A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).
+type ThumbV1 struct {
+	// A server path such as /files/DOC-8/floor.png. A client ignores any other value.
+	Path string `json:"path"`
 }
 
-// DecodeWeightV1 decodes the props of decoration weight@1. ok is false when a
+// DecodeThumbV1 decodes the props of decoration thumb@1. ok is false when a
 // core prop is missing or bad.
-func DecodeWeightV1(props map[string]any) (v WeightV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindDecoration, TypeWeightV1, props)
-	return weightV1FromValue(r.Value), r.Problems, r.OK
+func DecodeThumbV1(props map[string]any) (v ThumbV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeThumbV1, props)
+	return thumbV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func weightV1FromValue(v any) WeightV1 {
+func thumbV1FromValue(v any) ThumbV1 {
 	m := manifest.Object(v)
-	return WeightV1{
-		Grow: manifest.Int(m["grow"]),
+	return ThumbV1{
+		Path: manifest.String(m["path"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
-func (v WeightV1) Encode() map[string]any {
+func (v ThumbV1) Encode() map[string]any {
 	m := map[string]any{
-		"grow": v.Grow,
+		"path": v.Path,
+	}
+	return m
+}
+
+// ToneV1 holds the props of decoration tone@1. A state drawn as a colour and an icon beside the item's label, such as danger for a blocked item. The state must also be in the label or a field: a client may ignore this. A client drops it on layout markup.
+type ToneV1 struct {
+	// The state (vocabulary 2.2). neutral draws nothing.
+	Tone string `json:"tone"`
+}
+
+// Enum values of ToneV1.
+const (
+	ToneV1ToneNeutral = "neutral"
+	ToneV1ToneInfo    = "info"
+	ToneV1ToneActive  = "active"
+	ToneV1ToneWaiting = "waiting"
+	ToneV1ToneSuccess = "success"
+	ToneV1ToneWarning = "warning"
+	ToneV1ToneDanger  = "danger"
+)
+
+// DecodeToneV1 decodes the props of decoration tone@1. ok is false when a
+// core prop is missing or bad.
+func DecodeToneV1(props map[string]any) (v ToneV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeToneV1, props)
+	return toneV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func toneV1FromValue(v any) ToneV1 {
+	m := manifest.Object(v)
+	return ToneV1{
+		Tone: manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v ToneV1) Encode() map[string]any {
+	m := map[string]any{
+		"tone": manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }

@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Core: halyard.field with kind: instant.",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Times\n  - Times\n    Created: Dec 2, 2026, 10:14 AM\n    Updated: Dec 4, 2026, 8:00 AM\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Times\n  - Times\n    Created: Dec 2, 2026, 10:14 AM\n    Updated: Dec 4, 2026, 8:00 AM\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-datetime",
@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
       {"id": "t", "type": "halyard.entry@1", "label": "Times", "props": {"fields": [{"field": "created", "label": "Created", "value": "Dec 2, 2026, 10:14 AM", "kind": "instant", "raw": "2026-12-02T10:14:00Z"}, {"field": "updated", "label": "Updated", "value": "Dec 4, 2026, 8:00 AM", "kind": "instant", "raw": "2026-12-04T08:00:00Z"}]}}
     ],
     "markup": [

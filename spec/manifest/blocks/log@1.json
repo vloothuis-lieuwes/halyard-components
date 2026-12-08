@@ -1,5 +1,5 @@
 {
-  "doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
+  "doc": "Output of a running or finished job and where the job is. Fallback: entry@1 with the lines as text.",
   "props": {
     "lines": {
       "type": "list<string>",
@@ -11,24 +11,15 @@
       "doc": "Lines before the window that are not sent.",
       "default": 0
     },
-    "done": {
-      "type": "boolean",
-      "doc": "True when the job has ended.",
-      "default": false
-    },
-    "tone": {
+    "state": {
       "type": "enum",
       "values": [
-        "neutral",
-        "info",
-        "active",
-        "waiting",
-        "success",
-        "warning",
-        "danger"
+        "running",
+        "succeeded",
+        "failed"
       ],
-      "default": "neutral",
-      "doc": "A colour or symbol hint."
+      "default": "running",
+      "doc": "Where the job is: running, or ended with success or failure."
     }
   },
   "fallback": [

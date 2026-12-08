@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: item@1 sections; core autosave form (6.5.4).",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Properties\n  # Properties\n    - Priority: high\n    - Due: 2026-12-10\n    - Estimate: 5\n# System\n  - System\n    Created: Dec 2, 2026, 10:14 AM\n    Id: TKT-12\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Properties\n  # Properties\n    - Priority: high\n    - Due: 2026-12-10\n    - Estimate: 5\n# System\n  - System\n    Created: Dec 2, 2026, 10:14 AM\n    Id: TKT-12\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-fields",
@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
       {"id": "in:prio", "type": "halyard.input@1", "label": "Priority", "props": {"name": "priority", "input": "choice", "value": "high", "choices": [{"value": "low", "label": "Low"}, {"value": "high", "label": "High"}]}},
       {"id": "in:due", "type": "halyard.input@1", "label": "Due", "props": {"name": "due", "input": "date", "value": "2026-12-10"}},
       {"id": "in:est", "type": "halyard.input@1", "label": "Estimate", "props": {"name": "estimate", "input": "number", "value": "5"}},

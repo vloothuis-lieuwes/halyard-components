@@ -29,15 +29,15 @@ func withDisplay(t *testing.T, d Display) {
 func TestChoiceColor(t *testing.T) {
 	r := tui.NewRenderers()
 	Register(r, WithDisplay(testDisplay))
-	if !r.Caps().Has(vocab.TypeChoiceColorsV1) {
-		t.Fatal("caps miss choice-colors@1")
+	if !r.Caps().Has(vocab.TypeLooksV1) {
+		t.Fatal("caps miss looks@1")
 	}
-	d, _ := vocab.ChoiceColors([]vocab.Choicecolor{
-		{Value: "open", Color: &vocab.Swatch{Slot: 1, Of: 3}},
-		{Value: "open", Color: &vocab.Swatch{Slot: 2, Of: 3}},
-		{Value: "late", Color: &vocab.Swatch{Slot: 13, Of: 3}},
+	d, _ := vocab.Looks([]vocab.Look{
+		{Key: "open", Color: &vocab.Swatch{Slot: 1, Of: 3}},
+		{Key: "open", Color: &vocab.Swatch{Slot: 2, Of: 3}},
+		{Key: "late", Color: &vocab.Swatch{Slot: 13, Of: 3}},
 	})
-	d.Props["colors"] = append(d.Props["colors"].([]any), map[string]any{"value": "odd", "color": "chartreuse"}, 42)
+	d.Props["looks"] = append(d.Props["looks"].([]any), map[string]any{"key": "odd", "color": "chartreuse"}, 42)
 	// Core hands the hook the props as DecorFor decodes them.
 	ds := halyard.DecorFor(vocab.Catalog, r.Caps(), manifest.KindBlock, "halyard.input@1", []halyard.Decoration{d})
 	if len(ds) != 1 {
@@ -60,10 +60,10 @@ func TestChoiceColor(t *testing.T) {
 	if _, ok := choiceColor(props, "done"); ok {
 		t.Error("value without an entry got a colour")
 	}
-	if _, ok := choiceColor(map[string]any{"colors": "x"}, "open"); ok {
+	if _, ok := choiceColor(map[string]any{"looks": "x"}, "open"); ok {
 		t.Error("bad props gave a colour")
 	}
-	if c, ok := choiceColor(map[string]any{"colors": []any{42, map[string]any{"value": 1}, map[string]any{"value": "open", "color": map[string]any{"slot": int64(3), "of": int64(4)}}}}, "open"); !ok || c != slot(3) {
+	if c, ok := choiceColor(map[string]any{"looks": []any{42, map[string]any{"key": 1}, map[string]any{"key": "open", "color": map[string]any{"slot": int64(3), "of": int64(4)}}}}, "open"); !ok || c != slot(3) {
 		t.Errorf("entries of the wrong type: %v %v", c, ok)
 	}
 
@@ -81,14 +81,14 @@ func TestChoiceColor(t *testing.T) {
 }
 
 // Core asks the hook once per choice. With a list far over the limit and
-// many choices, the hook reads only the first MaxChoiceColors entries.
+// many choices, the hook reads only the first MaxLooks entries.
 func TestChoiceColorWorstCase(t *testing.T) {
 	list := make([]any, 100_000)
 	for i := range list {
-		list[i] = map[string]any{"value": "v" + strconv.Itoa(i), "color": map[string]any{"slot": int64(7), "of": int64(8)}}
+		list[i] = map[string]any{"key": "v" + strconv.Itoa(i), "color": map[string]any{"slot": int64(7), "of": int64(8)}}
 	}
-	props := map[string]any{"colors": list}
-	if _, ok := choiceColor(props, "v"+strconv.Itoa(vocab.MaxChoiceColors)); ok {
+	props := map[string]any{"looks": list}
+	if _, ok := choiceColor(props, "v"+strconv.Itoa(vocab.MaxLooks)); ok {
 		t.Error("entry past the limit gave a colour")
 	}
 	start := time.Now()

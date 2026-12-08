@@ -1,7 +1,7 @@
 {
   "name": "item: an entity page with relation tabs, comments and a download",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login\n# About\n  - ! halyard-components.avatars@1: Also here\n  - ! halyard-components.text@1: Description\n# ! halyard-components.tab@1: Depends on\n  - ! halyard-components.row@1: Session refresh\n  - ! halyard-components.row@1: Auth service\n# ! halyard-components.tab@1: Blocks\n# ! halyard-components.tab@1: Comments\n  - ! halyard-components.message@1: Ann de Vries\n  - ! halyard-components.message@1: Bas Kok\n# ! halyard-components.tab@1: Attachments\n  - login.log\n    Size: 14 KB\n    Added by: Ann de Vries\nlink ! halyard-components.download@1: Fix login -> login.log\n",
+  "outline": "- ! halyard-components.record@1: Fix login\n# About\n  - ! halyard-components.presence@1: Also here\n  - ! halyard-components.text@1: Description\n# ! halyard-components.tab@1: Depends on\n  - ! halyard-components.record@1: Session refresh\n  - ! halyard-components.record@1: Auth service\n# ! halyard-components.tab@1: Blocks\n# ! halyard-components.tab@1: Comments\n  - ! halyard-components.message@1: Ann de Vries\n  - ! halyard-components.message@1: Bas Kok\n# ! halyard-components.tab@1: Attachments\n  - login.log\n    Size: 14 KB\n    Added by: Ann de Vries\nlink ! halyard-components.download@1: Fix login -> login.log\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/eng/e/TKT-12",
@@ -10,13 +10,13 @@
     "position": "p60",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login", "props": {"key": "TKT-12", "tone": "warning", "badges": ["bug", "release 4.2"], "fields": [{"field": "status", "label": "Status", "value": "doing"}, {"field": "owner", "label": "Owner", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "2026-11-28"}]}, "class": "h", "v": {"status": "s4", "owner": "o2", "due": "d1"}},
-      {"id": "viewers", "type": "halyard-components.avatars@1", "label": "Also here", "props": {"people": [{"name": "Ann de Vries", "detail": "web"}]}},
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "release", "label": "Release", "value": "release 4.2"}, {"field": "status", "label": "Status", "value": "doing"}, {"field": "owner", "label": "Owner", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "2026-11-28"}]}, "class": "h", "v": {"status": "s4", "owner": "o2", "due": "d1"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]},
+      {"id": "viewers", "type": "halyard-components.presence@1", "label": "Also here", "props": {"people": [{"name": "Ann de Vries", "detail": "web"}]}},
       {"id": "body", "type": "halyard-components.text@1", "label": "Description", "props": {"text": "Users are logged out when the session expires. Steps in the attached log.", "markdown": "Users are logged out when the session expires.\n\nSteps in the [attached log](/s/eng/e/TKT-12/files/login.log). Design: ![flow](/s/eng/files/flow.png)"}},
-      {"id": "TKT-9", "type": "halyard-components.row@1", "label": "Session refresh", "props": {"key": "TKT-9", "tone": "success", "fields": [{"label": "Status", "value": "done"}]}},
-      {"id": "TKT-3", "type": "halyard-components.row@1", "label": "Auth service", "props": {"key": "TKT-3", "tone": "active", "fields": [{"label": "Status", "value": "doing"}]}},
-      {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "at": "2026-12-02T10:14:00+01:00", "text": "Login fails after the session expires."}},
-      {"id": "c2", "type": "halyard-components.message@1", "label": "Bas Kok", "props": {"author": "Bas Kok", "at": "2026-12-02T11:02:00+01:00", "text": "Reproduced.", "edited": true}},
+      {"id": "TKT-9", "type": "halyard-components.record@1", "label": "Session refresh", "props": {"key": "TKT-9", "fields": [{"label": "Status", "value": "done"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}], "class": "related"},
+      {"id": "TKT-3", "type": "halyard-components.record@1", "label": "Auth service", "props": {"key": "TKT-3", "fields": [{"label": "Status", "value": "doing"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}], "class": "related"},
+      {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": {"name": "Ann de Vries"}, "at": "2026-12-02T10:14:00+01:00", "text": "Login fails after the session expires."}},
+      {"id": "c2", "type": "halyard-components.message@1", "label": "Bas Kok", "props": {"author": {"name": "Bas Kok"}, "at": "2026-12-02T11:02:00+01:00", "text": "Reproduced.", "edited": true}},
       {"id": "f:log", "type": "halyard.entry@1", "label": "login.log", "props": {"fields": [{"label": "Size", "value": "14 KB"}, {"label": "Added by", "value": "Ann de Vries"}]}}
     ],
     "markup": [
@@ -33,11 +33,12 @@
       {"id": "comments", "kind": "open", "label": "All comments", "scope": {"level": "markup", "target": "tab:comments"}, "to": "/s/eng/e/TKT-12/comments"},
       {"id": "adddep", "kind": "submit", "label": "Add dependency", "scope": {"level": "markup", "target": "tab:deps"}},
       {"id": "status", "kind": "submit", "label": "Change status", "key": "s", "scope": {"level": "field", "field": "status", "target": "header"}, "touches": ["status"], "optimistic": "set"},
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/s/eng/e/{id}"},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"class": "related"}}, "to": "/s/eng/e/{id}"},
       {"id": "history", "kind": "open", "label": "History", "scope": {"level": "page"}, "key": "h", "to": "/s/eng/e/TKT-12/history"}
     ],
     "classes": {
-      "h": {"edit": ["status"]}
+      "h": {"edit": ["status"]},
+      "related": {}
     }
   }
 }

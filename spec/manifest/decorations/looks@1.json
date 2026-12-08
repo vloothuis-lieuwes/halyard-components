@@ -1,0 +1,16 @@
+{
+  "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
+  "appliesTo": [
+    "halyard-components.record@1",
+    "halyard.input@1",
+    "halyard-components.flow@1",
+    "halyard-components.chart@1"
+  ],
+  "props": {
+    "looks": {
+      "type": "list<look>",
+      "default": [],
+      "doc": "At most 200. The first entry for a key counts."
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "name": "item",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login\n# About\n  - ! halyard-components.text@1: Description\n# Related\n  # ! halyard-components.part@1: Depends on\n    - ! halyard-components.row@1: Write docs\n  # ! halyard-components.part@1: Blocks\n",
+  "outline": "- ! halyard-components.record@1: Fix login\n# About\n  - ! halyard-components.text@1: Description\n# Related\n  # ! halyard-components.group@1: Depends on\n    - ! halyard-components.record@1: Write docs\n  # ! halyard-components.group@1: Blocks\n",
   "page": {
     "halyard": "2.0",
     "path": "/item/T-1",
@@ -10,15 +10,15 @@
     "position": "p9",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login", "props": {"key": "T-1", "tone": "waiting", "badges": ["bug"], "fields": [{"field": "status", "label": "Status", "value": "ready"}, {"field": "priority", "label": "Priority", "value": "high"}]}, "class": "h", "v": {"status": "s1", "priority": "p1"}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card"}}]},
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "T-1", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "status", "label": "Status", "value": "ready"}, {"field": "priority", "label": "Priority", "value": "high"}]}, "class": "h", "v": {"status": "s1", "priority": "p1"}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card"}}, {"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
       {"id": "desc", "type": "halyard-components.text@1", "label": "Description", "props": {"text": "Users cannot log in.", "markdown": "Users **cannot** log in."}},
-      {"id": "dep:T-2", "type": "halyard-components.row@1", "label": "Write docs", "props": {"key": "T-2", "tone": "success", "fields": [{"label": "Status", "value": "done"}]}}
+      {"id": "dep:T-2", "type": "halyard-components.record@1", "label": "Write docs", "props": {"key": "T-2", "fields": [{"label": "Status", "value": "done"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}], "class": "related"}
     ],
     "markup": [
       {"id": "sec:about", "kind": "halyard.section@1", "label": "About", "start": "desc", "end": "desc"},
       {"id": "sec:related", "kind": "halyard.section@1", "label": "Related", "start": "dep:T-2", "end": "dep:T-2"},
-      {"id": "part:deps", "kind": "halyard-components.part@1", "label": "Depends on", "parent": "sec:related", "start": "dep:T-2", "end": "dep:T-2"},
-      {"id": "part:blocks", "kind": "halyard-components.part@1", "label": "Blocks", "parent": "sec:related"}
+      {"id": "part:deps", "kind": "halyard-components.group@1", "label": "Depends on", "parent": "sec:related", "start": "dep:T-2", "end": "dep:T-2"},
+      {"id": "part:blocks", "kind": "halyard-components.group@1", "label": "Blocks", "parent": "sec:related"}
     ],
     "actions": [
       {"id": "board", "kind": "open", "label": "Board", "scope": {"level": "page"}, "key": "b", "to": "/board"},
@@ -26,10 +26,11 @@
       {"id": "start", "kind": "submit", "label": "Start", "weight": "main", "key": "1", "scope": {"level": "block", "target": "header"}, "touches": ["status"]},
       {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": "header"}, "touches": ["priority"], "optimistic": "set"},
       {"id": "adddep", "kind": "submit", "label": "Add dependant", "key": "a", "scope": {"level": "markup", "target": "part:blocks"}},
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/item/{props.key}"}
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"class": "related"}}, "to": "/item/{props.key}"}
     ],
     "classes": {
-      "h": {"actions": ["start"], "edit": ["priority"]}
+      "h": {"actions": ["start"], "edit": ["priority"]},
+      "related": {}
     }
   }
 }

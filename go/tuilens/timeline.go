@@ -89,8 +89,9 @@ func (t *timeline) rows() []item {
 					grow(f, to)
 				}
 				m := c.Markup
+				tone := vocab.DecorTone(m.Decor)
 				items = append(items, item{id: m.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
-					return []string{t.line(stBold.Render(strings.Repeat(" ", depth)+"▸ ")+groupTone(gp.Tone)+stBold.Render(m.Name()), span, gp.Tone, nil, true, w, sel)}
+					return []string{t.line(stBold.Render(strings.Repeat(" ", depth)+"▸ ")+groupTone(tone)+stBold.Render(m.Name()), span, tone, nil, true, w, sel)}
 				}})
 				walk(c, depth+1)
 				continue
@@ -100,9 +101,9 @@ func (t *timeline) rows() []item {
 			var marks []vocab.PlacedMarker
 			tone, key := "", ""
 			var color *vocab.Swatch
-			if blk.Type == vocab.TypeBarV1 {
-				p, _, _ := vocab.DecodeBarV1(blk.Props)
-				span, tone, key, color = &p.Span, p.Tone, p.Key, p.Color
+			if blk.Type == vocab.TypeRecordV1 {
+				p, _, _ := vocab.DecodeRecordV1(blk.Props)
+				span, tone, key, color = p.Span, vocab.DecorTone(blk.Decor), p.Key, vocab.DecorColor(blk.Decor)
 				if f, to, ok := spanDays(span); ok {
 					grow(f, to)
 					if _, ok := vocab.BarPlan(p); ok {

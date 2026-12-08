@@ -44,26 +44,19 @@ func icon(name string) string {
 	return " "
 }
 
-// headLine is "● KEY label  badges" for card-like blocks.
-func headLine(label, key, tone string, badges []string) string {
+// headLine is "● KEY label" for card-like blocks.
+func headLine(label, key, tone string) string {
 	s := toneDot(tone) + " "
 	if key != "" {
 		s += stKey.Render(one(key)) + " "
 	}
-	s += stBold.Render(label)
-	for i, b := range badges {
-		if i == 8 {
-			break
-		}
-		s += " " + stDim.Render("["+one(b)+"]")
-	}
-	return s
+	return s + stBold.Render(label)
 }
 
 // look holds the presentation props of field values: looks, links and
 // tags (vocabulary 2).
 type look struct {
-	looks []vocab.Fieldlook
+	looks []vocab.Look
 	links []vocab.Fieldlink
 	tags  []vocab.Fieldtag
 }
@@ -72,7 +65,7 @@ type look struct {
 // and colour, a scale step's colours or a swatch's tag. A field without a
 // look draws v as it is.
 func (lk look) styled(key, v string) string {
-	l, kind := vocab.FieldLookOf(lk.looks, key)
+	l, kind := vocab.LookOf(lk.looks, key)
 	switch kind {
 	case vocab.LookTone:
 		return toneLabel(l.Tone, v)
@@ -197,8 +190,8 @@ func fieldParts(fs []baseline.Field, labels bool, lk look) []string {
 	return parts
 }
 
-func cardLike(label, key, tone string, badges []string, fs []baseline.Field, text string, width int, lk look) string {
-	lines := []string{headLine(label, key, tone, badges)}
+func cardLike(label, key, tone string, fs []baseline.Field, text string, width int, lk look) string {
+	lines := []string{headLine(label, key, tone)}
 	lines = append(lines, fieldLines(fs, true, lk, width, "  ")...)
 	if text != "" {
 		lines = append(lines, "  "+stDim.Render(one(text)))
@@ -206,25 +199,22 @@ func cardLike(label, key, tone string, badges []string, fs []baseline.Field, tex
 	return strings.Join(lines, "\n")
 }
 
-func viewCard(it tui.Item[vocab.CardV1]) string {
+// viewRecord draws record@1 outside a lens that places it: a card with
+// its key, tone, fields and text, and its dates when it has a
+// span.
+func viewRecord(it tui.Item[vocab.RecordV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
+	s := cardLike(it.Block.Name(), p.Key, vocab.DecorTone(it.Block.Decor), p.Fields, p.Text, it.Width, recordLook(it.Block, p))
+	if p.Span != nil {
+		s += "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
+	}
+	return s
 }
 
-func viewRow(it tui.Item[vocab.RowV1]) string {
-	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
-}
-
-func viewHeader(it tui.Item[vocab.HeaderV1]) string {
-	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
-}
-
-func viewBar(it tui.Item[vocab.BarV1]) string {
-	p := it.Props
-	s := cardLike(it.Block.Name(), p.Key, p.Tone, nil, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
-	return s + "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
+// recordLook returns the field looks of record b: its looks@1, its links
+// and its tags.
+func recordLook(b *halyard.Block, p vocab.RecordV1) look {
+	return look{vocab.DecorLooks(b.Decor), p.FieldLinks, p.FieldTags}
 }
 
 // viewText draws text@1: Markdown, or plain text. Marks are underlined
@@ -241,23 +231,34 @@ func viewText(it tui.Item[vocab.TextV1]) string {
 	return tui.Marked(tui.Clip(it.Props.Text, 16<<10), marks)
 }
 
-func viewMenuitem(it tui.Item[vocab.MenuitemV1]) string {
-	return menuLine(it.Block.Name(), it.Props, it.Width, false)
+// navEntry is what a nav@1 entry shows besides its label: its icon@1,
+// its badge (the record's field values) and its tone@1.
+type navEntry struct {
+	icon, badge, tone string
+}
+
+// navEntryOf reads a record of a nav@1 page.
+func navEntryOf(b *halyard.Block) navEntry {
+	p, _, _ := vocab.DecodeRecordV1(b.Props)
+	var vals []string
+	for _, f := range p.Fields {
+		if f.Value != "" {
+			vals = append(vals, one(f.Value))
+		}
+	}
+	return navEntry{icon: vocab.DecorIcon(b.Decor), badge: strings.Join(vals, " · "), tone: vocab.DecorTone(b.Decor)}
 }
 
 // menuLine draws a sidebar entry: icon, label, then the badge at the end.
-func menuLine(label string, p vocab.MenuitemV1, width int, current bool) string {
-	badge, text := "", fmt.Sprint(p.Badge)
-	if p.BadgeLabel != "" {
-		text = one(p.BadgeLabel)
-	}
-	if p.Badge >= 0 {
-		if i := toneIcon(p.Tone); i != "" {
+func menuLine(label string, p navEntry, width int, current bool) string {
+	badge, text := "", p.badge
+	if text != "" {
+		if i := toneIcon(p.tone); i != "" {
 			text = i + " " + text
 		}
-		badge = toneColor(p.Tone).Render(text)
+		badge = toneColor(p.tone).Render(text)
 	}
-	left := icon(p.Icon) + " " + label
+	left := icon(p.icon) + " " + label
 	if current {
 		left = stCurrent.Render(left)
 	}
@@ -268,11 +269,11 @@ func menuLine(label string, p vocab.MenuitemV1, width int, current bool) string 
 	return fit(left, max(1, width-bw-1)) + " " + badge
 }
 
-func viewSwitch(it tui.Item[vocab.SwitchV1]) string {
+func viewPlaces(it tui.Item[vocab.PlacesV1]) string {
 	return switchLine(it.Block.Name(), it.Props)
 }
 
-func switchLine(label string, p vocab.SwitchV1) string {
+func switchLine(label string, p vocab.PlacesV1) string {
 	cur := label
 	if p.Selected >= 0 && int(p.Selected) < len(p.Options) && p.Selected < maxOptions {
 		cur = one(p.Options[p.Selected].Label)
@@ -282,7 +283,8 @@ func switchLine(label string, p vocab.SwitchV1) string {
 
 func viewMetric(it tui.Item[vocab.MetricV1]) string {
 	p := it.Props
-	c := toneColor(p.Tone)
+	tone := vocab.DecorTone(it.Block.Decor)
+	c := toneColor(tone)
 	s := c.Bold(true).Render(one(p.Value))
 	if p.Unit != "" {
 		s += " " + stDim.Render(one(p.Unit))
@@ -291,24 +293,27 @@ func viewMetric(it tui.Item[vocab.MetricV1]) string {
 		s += "  " + c.Render(one(p.Delta))
 	}
 	head := stDim.Render(it.Block.Name())
-	if i := toneIcon(p.Tone); i != "" {
-		head = toneDot(p.Tone) + " " + head
+	if i := toneIcon(tone); i != "" {
+		head = toneDot(tone) + " " + head
 	}
 	return head + "\n" + s
 }
 
 func viewMessage(it tui.Item[vocab.MessageV1]) string {
-	return strings.Join(messageLines(it.Block.Name(), it.Props, it.Width), "\n")
+	return strings.Join(messageLines(it.Block.Name(), it.Props, vocab.DecorTone(it.Block.Decor), it.Width), "\n")
 }
 
-func messageLines(label string, p vocab.MessageV1, width int) []string {
-	author := one(p.Author)
+func messageLines(label string, p vocab.MessageV1, tone string, width int) []string {
+	author := one(p.Author.Name)
 	if author == "" {
 		author = label
 	}
-	head := toneColor(p.Tone).Bold(true).Render(author) + stDim.Render("  "+one(p.At))
-	if i := toneIcon(p.Tone); i != "" {
-		head = toneDot(p.Tone) + " " + head
+	if p.Author.Agent {
+		author += stDim.Render(" (agent)")
+	}
+	head := toneColor(tone).Bold(true).Render(author) + stDim.Render("  "+one(p.At))
+	if i := toneIcon(tone); i != "" {
+		head = toneDot(tone) + " " + head
 	}
 	if p.Edited {
 		head += stDim.Render(" (edited)")
@@ -385,9 +390,14 @@ func viewLog(it tui.Item[vocab.LogV1]) string {
 }
 
 func logLines(label string, p vocab.LogV1, width int) []string {
-	head := toneDot(p.Tone) + " " + stBold.Render(label)
-	if !p.Done {
-		head += stDim.Render("  running…")
+	head := stBold.Render(label)
+	switch p.State {
+	case vocab.LogV1StateSucceeded:
+		head = toneDot(vocab.ToneSuccess) + " " + head
+	case vocab.LogV1StateFailed:
+		head = toneDot(vocab.ToneDanger) + " " + head + stDim.Render("  failed")
+	default:
+		head = toneDot(vocab.ToneActive) + " " + head + stDim.Render("  running…")
 	}
 	out := []string{head}
 	if p.Dropped > 0 {
@@ -404,11 +414,11 @@ func logLines(label string, p vocab.LogV1, width int) []string {
 	return out
 }
 
-func viewAvatars(it tui.Item[vocab.AvatarsV1]) string {
+func viewPresence(it tui.Item[vocab.PresenceV1]) string {
 	return avatarsLine(it.Props, it.Width)
 }
 
-func avatarsLine(p vocab.AvatarsV1, width int) string {
+func avatarsLine(p vocab.PresenceV1, width int) string {
 	var parts []string
 	for i, pp := range p.People {
 		if i == maxPeople {
@@ -520,25 +530,11 @@ func markupTitle(it tui.MarkupItem, count int64, tone string) string {
 	return s
 }
 
-func viewLane(it tui.MarkupItem) string {
-	p, _, _ := vocab.DecodeLaneV1(it.Markup.Props)
-	s := markupTitle(it, p.Count, p.Tone)
-	if p.Summary != "" {
-		s += "  " + stDim.Render(one(p.Summary))
-	}
-	return s
-}
-
 func viewGroup(it tui.MarkupItem) string {
 	p, _, _ := vocab.DecodeGroupV1(it.Markup.Props)
-	return markupTitle(it, p.Count, p.Tone)
-}
-
-func viewPart(it tui.MarkupItem) string {
-	p, _, _ := vocab.DecodePartV1(it.Markup.Props)
-	s := stBold.Render(it.Markup.Name())
-	if p.Count >= 0 {
-		s += stDim.Render(fmt.Sprintf(" (%d)", p.Count))
+	s := markupTitle(it, p.Count, vocab.DecorTone(it.Markup.Decor))
+	if p.Summary != "" {
+		s += "  " + stDim.Render(one(p.Summary))
 	}
 	return s
 }
@@ -546,11 +542,6 @@ func viewPart(it tui.MarkupItem) string {
 func viewTab(it tui.MarkupItem) string {
 	p, _, _ := vocab.DecodeTabV1(it.Markup.Props)
 	return "▸ " + markupTitle(it, p.Count, "")
-}
-
-func viewTile(it tui.MarkupItem) string {
-	p, _, _ := vocab.DecodeTileV1(it.Markup.Props)
-	return markupTitle(it, -1, p.Tone)
 }
 
 func viewDepends(it tui.LinkItem) string {

@@ -41,7 +41,7 @@ import Testing
     #expect(currentEntry(entries, path: "/s/eng/board/x") == "b")
     #expect(currentEntry(entries, path: "/s/eng/boards") == "a")
     #expect(currentEntry(entries, path: "/s/other") == nil)
-    #expect(currentPrefix(nil, navigation: "/list?q=1") == "/list")
+    #expect(currentPrefix(navigation: "/list?q=1") == "/list")
 }
 
 @Test func unlabelledMenuSectionsHaveNoHeader() {
@@ -92,11 +92,13 @@ import Testing
 /// default, and a bad core member makes the typed props nil, so the view
 /// falls back.
 @Test func wrongTypesDecodeToDefaultsOrNothing() throws {
-    let dash = try #require(Components.DashboardV1.decode(["columns": .string("x"), "header": .number(1), "footer": .array([])]))
-    #expect(dash.columns == 3 && dash.header.isEmpty && dash.footer.isEmpty)
+    let dash = try #require(Components.DashboardV1.decode(["columns": .string("x"), "footer": .array([])]))
+    #expect(dash.columns == 3 && dash.footer.isEmpty)
     let flow = try #require(Components.FlowV1.decode(["nodes": .string("x"), "edges": .number(1)]))
     #expect(flow.nodes.isEmpty && flow.edges.isEmpty)
-    #expect(Components.BarV1.decode(["span": .string("2026-12-01")]) == nil)
+    #expect(try #require(Components.RecordV1.decode(["span": .string("2026-12-01")])).span == nil)
+    let log = try #require(Components.LogV1.decode(["state": .string("exploded")]))
+    #expect(log.state == .running && logTone(log.state) == .active)
     #expect(Components.MetricV1.decode(["value": .object([:])]) == nil)
     #expect(SpanRange(Components.Span(["start": .number(1), "end": .bool(true)])) == nil)
 }
@@ -226,14 +228,14 @@ import Testing
     func link(_ f: String, _ h: String) -> Components.Fieldlink {
         Components.Fieldlink(["field": .string(f), "href": .string(h)])
     }
-    let looks = [Components.Fieldlook(["field": .string("l"), "color": sw(7)]),
-                 Components.Fieldlook(["field": .string("ok"), "tone": .string("warning")])]
+    let looks = [Components.Look(["key": .string("l"), "color": sw(7)]),
+                 Components.Look(["key": .string("ok"), "tone": .string("warning")])]
     let links = [link("site", "javascript:alert(1)"), link("site", "https://acme.example"), link("l", "https://acme.example"), link("ok", "https://acme.example")]
     let tags = [tag("l", "auth", sw(1)), tag("l", ""), tag("l", "x", sw(40))] + (0...5).map { tag("many", "t\($0)") }
     let l = fieldLook(looks: looks, links: links, tags: tags, field: "l")
     #expect(l.tags.map(\.label) == ["auth", "x"])
     #expect(l.tags.map { $0.color.map(Palette.slot(of:)) } == [1, 0])
-    // fieldTags win over fieldLooks.
+    // fieldTags win over looks@1.
     #expect(l.link == nil && l.look == nil)
     #expect(fieldLook(looks: looks, links: links, tags: tags, field: "many").tags.isEmpty)
     #expect(fieldLook(looks: looks, links: links, tags: tags, field: "site").link == nil)
@@ -243,11 +245,35 @@ import Testing
     #expect(fieldLook(looks: looks, links: links, tags: tags, field: "").link == nil)
 }
 
-@Test func thumbDecodes() {
-    let row = Components.RowV1.decode(["thumb": .string("https://evil.example/a.png")])
-    #expect(row?.thumb == "https://evil.example/a.png")
-    let card = Components.CardV1.decode([:])
-    #expect(card?.thumb == "")
+@Test func recordDecorationsAreReadInPlace() {
+    var b = Block(id: "r", type: "halyard-components.record@1", label: "R")
+    #expect(RecordDecor(b).tone == "neutral" && RecordDecor(b).thumb == "" && RecordDecor(b).color == nil)
+    b.decor = [
+        Decoration(name: "halyard-components.tone@1", props: ["tone": .string("danger")]),
+        Decoration(name: "halyard-components.tone@1", props: ["tone": .string("info")]),
+        Decoration(name: "halyard-components.thumb@1", props: ["path": .string("https://evil.example/a.png")]),
+        Decoration(name: "halyard-components.color@1", props: ["color": .object(["slot": .number(3), "of": .number(8)])]),
+        Decoration(name: "halyard-components.looks@1", props: ["looks": .array([.object(["key": .string("f"), "tone": .string("success")])])]),
+        Decoration(name: "halyard-components.icon@1", props: ["name": .string("inbox")]),
+    ]
+    let d = RecordDecor(b)
+    // The first decoration of a name counts.
+    #expect(d.tone == "danger")
+    // The thumb is read as sent; Thumb loads only a server path.
+    #expect(d.thumb == "https://evil.example/a.png" && thumbPath(d.thumb) == nil)
+    #expect(d.color?.slot == 3)
+    #expect(valueLook(d.looks, "f") == .tone(.success))
+    #expect(decorIcon(b.decor) == "inbox" && !decorPin(b.decor))
+    #expect(decorTone([Decoration(name: "halyard-components.tone@1", props: ["tone": .string("loud")])]) == "neutral")
+}
+
+@Test func chartFormFollowsShowsAndSeries() {
+    #expect(chartForm(.trend, series: 3) == .line)
+    #expect(chartForm(.parts, series: 1) == .pie)
+    #expect(chartForm(.parts, series: 0) == .pie)
+    #expect(chartForm(.parts, series: 2) == .stacked)
+    #expect(chartForm(.compare, series: 2) == .bar)
+    #expect(Components.ChartV1.decode(["shows": .string("pie")])?.shows == .compare)
 }
 
 @Test func stepsMarkStateNumberAndSafePaths() throws {
@@ -276,11 +302,11 @@ import Testing
     #expect(stepRows(many).count == 50)
 }
 
-private func bar(_ props: [String: Any]) throws -> Components.BarV1 {
+private func bar(_ props: [String: Any]) throws -> Components.RecordV1 {
     var all: [String: Any] = ["span": ["start": "2026-12-04", "end": "2026-12-10"]]
     all.merge(props) { _, b in b }
     let data = try JSONSerialization.data(withJSONObject: all)
-    return try #require(Components.BarV1.decode(try JSONDecoder().decode(Props.self, from: data)))
+    return try #require(Components.RecordV1.decode(try JSONDecoder().decode(Props.self, from: data)))
 }
 
 @Test func barPlanNeedsAValidSpanOfTheSameKind() throws {
@@ -334,13 +360,13 @@ private func bar(_ props: [String: Any]) throws -> Components.BarV1 {
     #expect(try folds(f.page, "s:tree") == ["closed", "open", "closed"])
     let build = try #require(find(root, "n:build"))
     #expect(blockCount(build) == 5)
-    #expect(Components.PartV1.decode(build.markup?.props)?.count == 7)
+    #expect(Components.GroupV1.decode(build.markup?.props)?.count == 7)
     #expect(partFolds(root.children).allSatisfy { !$0.foldable })
 
     // A closed part that holds an input draws open with no twisty (core 6.5).
     var page = f.page
     page.blocks.append(Block(id: "in", type: "halyard.input@1", label: "Note", props: ["name": .string("note")]))
-    var m = Markup(id: "p:in", kind: "halyard-components.part@1", label: "Note")
+    var m = Markup(id: "p:in", kind: "halyard-components.group@1", label: "Note")
     m.start = "in"
     m.end = "in"
     m.props = ["collapsed": .bool(true)]
@@ -352,7 +378,7 @@ private func bar(_ props: [String: Any]) throws -> Components.BarV1 {
     page.markup = markup + [w, m]
     #expect(try folds(page, "p:wrap") == ["-"])
     // Without the input it folds; without a label it is layout.
-    page.blocks[page.blocks.count - 1] = Block(id: "in", type: "halyard-components.row@1", label: "Note")
+    page.blocks[page.blocks.count - 1] = Block(id: "in", type: "halyard-components.record@1", label: "Note")
     #expect(try folds(page, "p:wrap") == ["closed"])
     m.label = nil
     page.markup = markup + [w, m]
@@ -373,7 +399,7 @@ private func bar(_ props: [String: Any]) throws -> Components.BarV1 {
     let json = """
     {"halyard": "2.1", "path": "/x", "position": "p", "title": "T", "lens": "halyard-components.item@1",
      "blocks": [
-       {"id": "e", "type": "halyard-components.header@1", "label": "Entity"},
+       {"id": "e", "type": "halyard-components.record@1", "label": "Entity"},
        {"id": "export:pdf", "type": "halyard.entry@1", "label": "Export as pdf"},
        {"id": "loose", "type": "halyard.entry@1", "label": "Loose file"}
      ],

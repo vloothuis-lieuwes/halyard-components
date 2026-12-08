@@ -12,10 +12,10 @@ import (
 func spanPage() *halyard.Page {
 	return &halyard.Page{Halyard: "2.0", Path: "/t", Title: "T", Position: "p1",
 		Blocks: []halyard.Block{
-			{ID: "A", Type: vocab.TypeBarV1, Props: halyard.Props{"fields": []any{
+			{ID: "A", Type: vocab.TypeRecordV1, Props: halyard.Props{"fields": []any{
 				map[string]any{"field": "priority", "label": "Priority", "value": "high"}},
 				"span": map[string]any{"start": "2026-12-01", "end": "2026-12-04", "progress": 0.5}}},
-			{ID: "N", Type: vocab.TypeCardV1},
+			{ID: "N", Type: vocab.TypeRecordV1},
 		},
 		Actions: []halyard.Action{
 			{ID: "drag", Label: "Drag", Kind: halyard.KindSubmit, Optimistic: vocab.OptimisticSpan,

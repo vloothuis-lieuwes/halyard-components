@@ -34,18 +34,9 @@ func (lf LaneForms) IDs() []string {
 func BoardLaneForms(r *halyard.Resolver) LaneForms {
 	out := LaneForms{ByLane: map[string]string{}}
 	lanes := map[string]bool{}
-	var walk func(n *halyard.Node)
-	walk = func(n *halyard.Node) {
-		for _, c := range n.Children {
-			if c.Markup != nil {
-				if c.Markup.Kind == TypeLaneV1 {
-					lanes[c.Markup.ID] = true
-				}
-				walk(c)
-			}
-		}
+	for _, l := range BoardLanes(r.Root()) {
+		lanes[l.Markup.ID] = true
 	}
-	walk(r.Root())
 	for _, c := range r.Root().Children {
 		if c.Markup == nil || c.Markup.Kind != baseline.TypeFormV1 {
 			continue

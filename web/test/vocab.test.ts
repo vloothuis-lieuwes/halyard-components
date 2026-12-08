@@ -8,7 +8,7 @@ import {
   checkLens,
   columns,
   effectiveLens,
-  encodeCardV1,
+  encodeRecordV1,
   markupProps,
   names,
   OPTIMISTIC_KINDS,
@@ -36,12 +36,12 @@ describe("fixtures", () => {
 
 describe("catalog", () => {
   it("lists the vocabulary types and caps", () => {
-    expect(names).toContain(T.card);
+    expect(names).toContain(T.record);
     expect(CATALOG.kind(T.board)).toBe("lens");
-    expect(CATALOG.kind(T.lane)).toBe("markup");
-    expect(CATALOG.caps()).toEqual(expect.arrayContaining([T.board, T.card, T.depends]));
+    expect(CATALOG.kind(T.group)).toBe("markup");
+    expect(CATALOG.caps()).toEqual(expect.arrayContaining([T.board, T.record, T.depends]));
     expect(CATALOG.caps()).not.toContain(T.entry);
-    expect(typeClass("halyard-components.card@1")).toBe("card");
+    expect(typeClass("halyard-components.record@1")).toBe("record");
   });
 });
 
@@ -49,25 +49,34 @@ describe("props", () => {
   it("decodes block props by type", () => {
     const card: Block = {
       id: "c",
-      type: "halyard-components.card@1",
+      type: "halyard-components.record@1",
       label: "C",
-      props: encodeCardV1({ key: "T-1", tone: "success", badges: ["a"], fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldLooks: [{ field: "f", color: { slot: 4, of: 6 }, tone: "neutral" }], fieldLinks: [], fieldTags: [], thumb: "" }),
+      props: encodeRecordV1({ key: "T-1", fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldLinks: [], fieldTags: [], markers: [], href: "" }),
+      decor: [
+        { name: T.tone, props: { tone: "success" } },
+        { name: T.looks, props: { looks: [{ key: "f", color: { slot: 4, of: 6 }, tone: "neutral" }] } },
+      ],
     };
     const p = blockProps(card);
-    expect(p).toMatchObject({ type: T.card, known: true, key: "T-1", tone: "success", badges: ["a"] });
+    expect(p).toMatchObject({ type: T.record, known: true, key: "T-1", tone: "success" });
     expect(p.fields).toMatchObject([{ label: "L", value: "v" }]);
     expect(p.looks).toEqual({ f: { slot: 4 } });
-    // The first entry for a field counts, even when its swatch is out of range (slot 0).
-    expect(blockProps({ ...card, props: { fieldLooks: [{ field: "f", color: { slot: 20, of: 4 } }, { field: "f", tone: "danger" }] } }).looks).toEqual({ f: { slot: 0 } });
-    expect(blockProps({ ...card, props: { tone: "attention" } }).tone).toBe("neutral");
-    expect(blockProps({ ...card, props: { tone: "purple" } }).tone).toBe("neutral");
+    // The first entry for a key counts, even when its swatch is out of range (slot 0).
+    const looks = (list: unknown[]) => [{ name: T.looks, props: { looks: list } }];
+    expect(blockProps({ ...card, decor: looks([{ key: "f", color: { slot: 20, of: 4 } }, { key: "f", tone: "danger" }]) }).looks).toEqual({ f: { slot: 0 } });
+    expect(blockProps({ ...card, decor: [{ name: T.tone, props: { tone: "attention" } }] }).tone).toBe("neutral");
+    expect(blockProps({ ...card, decor: [{ name: T.tone, props: { tone: "purple" } }] }).tone).toBe("neutral");
+    // Only the first tone@1 counts; a tone prop on the record is ignored.
+    expect(blockProps({ ...card, decor: [{ name: T.tone, props: { tone: "danger" } }, { name: T.tone, props: { tone: "info" } }] }).tone).toBe("danger");
+    expect(blockProps({ ...card, decor: [], props: { tone: "danger" } }).tone).toBe("neutral");
     expect(blockProps({ id: "e", type: "halyard.entry@1", label: "E", props: { text: "hi" } })).toMatchObject({ known: true, text: "hi" });
     expect(blockProps({ id: "x", type: "halyard-components.gantt@1", label: "X" }).known).toBe(false);
   });
 
   it("decodes markup props by kind", () => {
-    const m: Markup = { id: "l", kind: "halyard-components.lane@1", label: "L", start: "a", end: "a", props: { tone: "active", count: 3 } };
-    expect(markupProps(m)).toMatchObject({ type: T.lane, known: true, tone: "active", count: 3 });
+    const m: Markup = { id: "l", kind: "halyard-components.group@1", label: "L", start: "a", end: "a", props: { count: 3, summary: "€ 4" }, decor: [{ name: T.tone, props: { tone: "active" } }] };
+    expect(markupProps(m)).toMatchObject({ type: T.group, known: true, tone: "active", count: 3, summary: "€ 4" });
+    expect(markupProps({ ...m, decor: [], props: { tone: "active" } }).tone).toBe("neutral");
     expect(markupProps({ ...m, props: {} }).count).toBe(-1);
     expect(markupProps({ ...m, kind: "halyard.section@1", props: {} }).known).toBe(true);
     expect(markupProps({ ...m, kind: "halyard-components.swim@1" }).known).toBe(false);
@@ -85,7 +94,7 @@ describe("props", () => {
     expect(period({ start: "2026-02-30", end: "2026-03-01", progress: -1 })).toBeNull();
     expect(period({ start: "2026-12-01", end: "2026-12-02", progress: 2 })).toBeNull();
     expect(period({ start: "2026-12-01T10:00:00Z", end: "2026-12-01T12:00:00+01:00", progress: -1 })?.dateOnly).toBe(false);
-    const b: Block = { id: "x", type: "halyard-components.bar@1", label: "X", props: { span: { start: "x", end: "y" } } };
+    const b: Block = { id: "x", type: "halyard-components.record@1", label: "X", props: { span: { start: "x", end: "y" } } };
     expect(blockPeriod(b)).toBeNull();
   });
 
@@ -185,19 +194,24 @@ describe("shape check of the rela lenses", () => {
     markup,
     props,
   });
-  const bar = (id: string, start: string, end: string) => b(id, T.bar, { span: { start, end } });
+  const bar = (id: string, start: string, end: string) => b(id, T.record, { span: { start, end } });
   const msg = (id: string) => b(id, T.message, { author: "Ann" });
   const metric = b("m", T.metric, { value: "5" });
   const cases: [string, Page, string][] = [
     [
-      "menu",
-      page(T.menu, [b("sw", T.switch), b("who", T.avatars), b("a", T.menuitem), b("b", T.entry)], [m("p", T.part, "a", "a"), m("s", T.section, "b", "b")]),
+      "nav",
+      page(T.nav, [b("sw", T.places), b("who", T.presence), b("a", T.record), b("b", T.entry)], [m("p", T.group, "a", "a"), m("s", T.section, "b", "b")]),
       "ok",
     ],
-    ["menu item at root", page(T.menu, [b("a", T.menuitem)]), "menu_shape"],
-    ["menu switch after sections", page(T.menu, [b("a", T.menuitem), b("sw", T.switch)], [m("p", T.part, "a", "a")]), "menu_shape"],
-    ["menu nested markup", page(T.menu, [b("a", T.menuitem)], [m("p", T.part, "a", "a"), m("q", T.part, "a", "a", "p")]), "menu_shape"],
-    ["menu card in part", page(T.menu, [b("a", T.card)], [m("p", T.part, "a", "a")]), "menu_shape"],
+    ["nav entry at root", page(T.nav, [b("a", T.record)]), "nav_shape"],
+    ["nav switch after sections", page(T.nav, [b("a", T.record), b("sw", T.places)], [m("p", T.group, "a", "a")]), "nav_shape"],
+    ["nav nested group indents", page(T.nav, [b("a", T.record)], [m("p", T.group, "a", "a"), m("q", T.group, "a", "a", "p")]), "ok"],
+    [
+      "nav too deep",
+      page(T.nav, [b("a", T.record)], [m("p", T.group, "a", "a"), m("q1", T.group, "a", "a", "p"), m("q2", T.group, "a", "a", "q1"), m("q3", T.group, "a", "a", "q2"), m("q4", T.group, "a", "a", "q3")]),
+      "nav_shape",
+    ],
+    ["nav metric in group", page(T.nav, [metric], [m("p", T.group, "m", "m")]), "nav_shape"],
     [
       "calendar",
       page(T.calendar, [bar("a", "2026-12-01", "2026-12-03"), bar("b", "2026-12-04T09:00:00Z", "2026-12-04T10:00:00Z"), b("c", T.entry)], [], {
@@ -211,17 +225,39 @@ describe("shape check of the rela lenses", () => {
     ["calendar with markup", page(T.calendar, [bar("a", "2026-12-01", "2026-12-01")], [m("g", T.group, "a", "a")]), "calendar_shape"],
     [
       "dashboard",
-      page(T.dashboard, [metric, b("c", T.chart), b("r", T.row), b("e", T.entry)], [m("t1", T.tile, "m", "m"), m("t2", T.tile, "c", "e")]),
+      page(T.dashboard, [metric, b("c", T.chart), b("r", T.record), b("e", T.entry)], [m("t1", T.group, "m", "m"), m("t2", T.group, "c", "e")]),
       "ok",
     ],
+    ["board lanes", page(T.board, [b("a", T.record), b("c", T.record)], [m("l1", T.group, "a", "a"), m("l2", T.group, "c", "c")]), "ok"],
+    ["board swimlanes", page(T.board, [b("a", T.record)], [m("s", T.group, "a", "a"), m("l", T.group, "a", "a", "s")]), "ok"],
+    [
+      "board mix of lanes and swimlanes",
+      page(T.board, [b("a", T.record), b("c", T.record)], [m("l1", T.group, "a", "a"), m("s", T.group, "c", "c"), m("l2", T.group, "c", "c", "s")]),
+      "board_shape",
+    ],
+    [
+      "board three levels",
+      page(T.board, [b("a", T.record)], [m("s", T.group, "a", "a"), m("l", T.group, "a", "a", "s"), m("x", T.group, "a", "a", "l")]),
+      "board_shape",
+    ],
+    ["board block at root", page(T.board, [b("a", T.record)]), "board_shape"],
     ["dashboard block outside tile", page(T.dashboard, [metric]), "dashboard_shape"],
     ["dashboard section", page(T.dashboard, [metric], [m("s", T.section, "m", "m")]), "dashboard_shape"],
-    ["dashboard message in tile", page(T.dashboard, [msg("x")], [m("t", T.tile, "x", "x")]), "dashboard_shape"],
+    ["dashboard message in tile", page(T.dashboard, [msg("x")], [m("t", T.group, "x", "x")]), "dashboard_shape"],
     ["thread", page(T.thread, [msg("a"), msg("b"), b("c", T.entry)], [m("d", T.group, "b", "c")]), "ok"],
     ["thread steps first", page(T.thread, [b("s", T.steps), b("t", T.steps), msg("a"), msg("b")], [m("d", T.group, "b", "b")]), "ok"],
     ["thread steps after a message", page(T.thread, [msg("a"), b("s", T.steps)]), "thread_shape"],
     ["thread steps in a group", page(T.thread, [b("s", T.steps), msg("a")], [m("d", T.group, "s", "a")]), "thread_shape"],
-    ["thread row", page(T.thread, [b("a", T.row)]), "thread_shape"],
+    ["thread row", page(T.thread, [b("a", T.record)]), "thread_shape"],
+    ["board lead", page(T.board, [b("x", T.text), b("s", T.steps), b("w", T.presence), b("a", T.record)], [m("l", T.group, "a", "a")]), "ok"],
+    ["board text after the body", page(T.board, [b("a", T.record), b("x", T.text)], [m("l", T.group, "a", "a")]), "board_shape"],
+    ["board metric in the lead", page(T.board, [metric, b("a", T.record)], [m("l", T.group, "a", "a")]), "board_shape"],
+    ["table lead", page(T.table, [b("x", T.text), b("a", T.record)], [], { columns: [{ field: "f", label: "F" }] }), "ok"],
+    ["timeline lead", page(T.timeline, [b("p", T.places), bar("a", "2026-12-01", "2026-12-02")]), "ok"],
+    ["item header after the lead", { ...page(T.item, [b("x", T.text), b("a", T.record)]), subject: "a" }, "ok"],
+    ["item text only", { ...page(T.item, [b("x", T.text)]), subject: "x" }, "item_shape"],
+    ["dashboard lead", page(T.dashboard, [b("x", T.text), metric], [m("g", T.group, "m", "m")]), "ok"],
+    ["thread text first", page(T.thread, [b("x", T.text), msg("a")]), "ok"],
     ["thread nested group", page(T.thread, [msg("a")], [m("d", T.group, "a", "a"), m("e", T.group, "a", "a", "d")]), "thread_shape"],
   ];
   it.each(cases)("%s", (_name, p, want) => {
@@ -232,15 +268,15 @@ describe("shape check of the rela lenses", () => {
 describe("tabbed pages", () => {
   const tabbed = (inner: object[]) => ({
     halyard: "2.0", lens: "halyard-components.board@1",
-    blocks: [{ id: "c1", type: "halyard-components.card@1", label: "One" }, { id: "c2", type: "halyard-components.card@1", label: "Two" }],
+    blocks: [{ id: "c1", type: "halyard-components.record@1", label: "One" }, { id: "c2", type: "halyard-components.record@1", label: "Two" }],
     markup: inner,
   });
   it("checks each tab's children with the lens", () => {
     const page = tabbed([
       { id: "t1", kind: "halyard-components.tab@1", start: "c1", end: "c1", label: "A" },
-      { id: "l1", kind: "halyard-components.lane@1", axis: "column", start: "c1", end: "c1", label: "Todo", parent: "t1" },
+      { id: "l1", kind: "halyard-components.group@1", axis: "column", start: "c1", end: "c1", label: "Todo", parent: "t1" },
       { id: "t2", kind: "halyard-components.tab@1", start: "c2", end: "c2", label: "B" },
-      { id: "l2", kind: "halyard-components.lane@1", axis: "column", start: "c2", end: "c2", label: "Done", parent: "t2" },
+      { id: "l2", kind: "halyard-components.group@1", axis: "column", start: "c2", end: "c2", label: "Done", parent: "t2" },
     ]);
     expect(checkLens(page as never)).toBe("ok");
   });

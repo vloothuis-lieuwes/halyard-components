@@ -14,13 +14,13 @@ func (m *Model) viewItem() ([]string, int) {
 	var lines []string
 	focus := 0
 	root := m.res.Root()
-	for _, c := range root.Children {
+	for i, c := range root.Children {
 		id := nodeID(c)
 		if id == m.focus {
 			focus = len(lines)
 		}
 		switch {
-		case c.Block != nil && c.Block.Type == vocab.TypeHeaderV1:
+		case i == 0 && c.Block != nil && c.Block.Type == vocab.TypeRecordV1:
 			lines = append(lines, m.headerLines(c.Block)...)
 		case c.Block != nil:
 			lines = append(lines, m.itemBlockLines(c.Block, "")...)
@@ -34,9 +34,6 @@ func (m *Model) viewItem() ([]string, int) {
 func (m *Model) headerLines(b *halyard.Block) []string {
 	sel := b.ID == m.focus
 	t := toneDot(props(b).Tone) + " " + stBold.Render(strings.TrimSpace(props(b).Key+"  "+blockLabel(b)))
-	if bs := props(b).Badges; len(bs) > 0 {
-		t += stDim.Render("  [" + strings.Join(bs, "] [") + "]")
-	}
 	if m.isPending(b.ID) {
 		t += stPending.Render("  ⋯ sending")
 	}
@@ -66,7 +63,7 @@ func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) 
 	id := nodeID(n)
 	title := markupLabel(n.Markup)
 	var head string
-	if n.Markup.Kind == vocab.TypePartV1 {
+	if n.Markup.Kind == vocab.TypeGroupV1 {
 		head = ind + "── " + title + countText(n.Markup, -1)
 	} else {
 		head = ind + "━━ " + strings.ToUpper(title) + " " + strings.Repeat("━", max(m.width-ansi.StringWidth(ind+title)-5, 0))
@@ -89,7 +86,7 @@ func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) 
 		}
 		lines = append(lines, m.itemBlockLines(c.Block, ind+"  ")...)
 	}
-	if !(n.Markup.Kind == vocab.TypePartV1) {
+	if n.Markup.Kind != vocab.TypeGroupV1 {
 		lines = append(lines, "")
 	}
 	return lines

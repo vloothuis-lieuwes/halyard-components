@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { T } from "../src/vocab";
 import type { Action, Page } from "@sourcehaven/halyard";
 import type { FileTransport } from "@sourcehaven/halyard/lit";
 import { afterEach, describe, expect, it } from "vitest";
@@ -49,7 +50,7 @@ describe("halyard-components.item@1", () => {
 
   it("draws coloured header fields as tags", async () => {
     const page = fixturePage("item.json");
-    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldLooks: [{ field: "status", tone: "success" }] };
+    page.blocks[0]!.decor = [...(page.blocks[0]!.decor ?? []), { name: T.looks, props: { looks: [{ key: "status", tone: "success" }] } }];
     const { app } = await show(page);
     const tag = app.querySelector('.hy-item-header [data-field="status"] .hy-tag')!;
     expect(tag.classList).toContain("hyc-t-success");

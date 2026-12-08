@@ -1,7 +1,7 @@
 {
   "name": "dashboard with a metric outside a tile",
   "check": "dashboard_shape",
-  "outline": "- ! halyard-components.metric@1: Open bugs\n# ! halyard-components.tile@1: Work in progress\n  - ! halyard-components.metric@1: In progress\n",
+  "outline": "- ! halyard-components.metric@1: Open bugs\n# ! halyard-components.group@1: Work in progress\n  - ! halyard-components.metric@1: In progress\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/eng/dashboard",
@@ -13,7 +13,7 @@
       {"id": "m:wip", "type": "halyard-components.metric@1", "label": "In progress", "props": {"value": "12"}}
     ],
     "markup": [
-      {"id": "t:wip", "kind": "halyard-components.tile@1", "label": "Work in progress", "start": "m:wip", "end": "m:wip"}
+      {"id": "t:wip", "kind": "halyard-components.group@1", "label": "Work in progress", "start": "m:wip", "end": "m:wip"}
     ]
   }
 }

@@ -4,7 +4,7 @@
   "status": "built",
   "covers": "Components: text@1 markdown with a block action of kind submit and props.tick (vocabulary 5.3); task items as vocabulary 12.1 counts them.",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Description\n  - ! halyard-components.text@1: Description\n# Acceptance criteria\n  - ! halyard-components.text@1: Acceptance criteria\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Description\n  - ! halyard-components.text@1: Description\n# Acceptance criteria\n  - ! halyard-components.text@1: Acceptance criteria\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-task-ticks",
@@ -13,87 +13,20 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {
-        "id": "header",
-        "type": "halyard-components.header@1",
-        "label": "Fix login after session expiry",
-        "props": {
-          "key": "TKT-12",
-          "badges": [
-            "In progress"
-          ]
-        }
-      },
-      {
-        "id": "body",
-        "type": "halyard-components.text@1",
-        "label": "Description",
-        "class": "body",
-        "props": {
-          "text": "Users are logged out when the access token expires. Done: Reproduce on staging; Store it in the keychain. To do: Keep the refresh token; Refresh before expiry; Add a test for an expired session.",
-          "markdown": "Users are logged out when the access token expires.\n\n- [x] Reproduce on staging\n- [ ] Keep the refresh token\n  - [x] Store it in the keychain\n  - [ ] Refresh before expiry\n- [ ] Add a test for an expired session"
-        }
-      },
-      {
-        "id": "criteria",
-        "type": "halyard-components.text@1",
-        "label": "Acceptance criteria",
-        "props": {
-          "text": "Done: A session survives a token refresh. To do: An expired refresh token opens the login page.",
-          "markdown": "- [x] A session survives a token refresh\n- [ ] An expired refresh token opens the login page"
-        }
-      }
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "status", "label": "Status", "value": "In progress"}]}},
+      {"id": "body", "type": "halyard-components.text@1", "label": "Description", "class": "body", "props": {"text": "Users are logged out when the access token expires. Done: Reproduce on staging; Store it in the keychain. To do: Keep the refresh token; Refresh before expiry; Add a test for an expired session.", "markdown": "Users are logged out when the access token expires.\n\n- [x] Reproduce on staging\n- [ ] Keep the refresh token\n  - [x] Store it in the keychain\n  - [ ] Refresh before expiry\n- [ ] Add a test for an expired session"}},
+      {"id": "criteria", "type": "halyard-components.text@1", "label": "Acceptance criteria", "props": {"text": "Done: A session survives a token refresh. To do: An expired refresh token opens the login page.", "markdown": "- [x] A session survives a token refresh\n- [ ] An expired refresh token opens the login page"}}
     ],
     "markup": [
-      {
-        "id": "s:body",
-        "kind": "halyard.section@1",
-        "label": "Description",
-        "start": "body",
-        "end": "body"
-      },
-      {
-        "id": "s:criteria",
-        "kind": "halyard.section@1",
-        "label": "Acceptance criteria",
-        "start": "criteria",
-        "end": "criteria"
-      }
+      {"id": "s:body", "kind": "halyard.section@1", "label": "Description", "start": "body", "end": "body"},
+      {"id": "s:criteria", "kind": "halyard.section@1", "label": "Acceptance criteria", "start": "criteria", "end": "criteria"}
     ],
     "classes": {
-      "body": {
-        "actions": [
-          "tick"
-        ]
-      }
+      "body": {"actions": ["tick"]}
     },
     "actions": [
-      {
-        "id": "tick",
-        "kind": "submit",
-        "label": "Tick a task",
-        "help": "Tick or untick a task in the description",
-        "scope": {
-          "level": "block",
-          "target": {
-            "type": "halyard-components.text@1"
-          }
-        },
-        "props": {
-          "tick": true
-        }
-      },
-      {
-        "id": "edit",
-        "kind": "open",
-        "label": "Edit description",
-        "scope": {
-          "level": "block",
-          "target": "body"
-        },
-        "to": "/w/input-markdown",
-        "intent": "task"
-      }
+      {"id": "tick", "kind": "submit", "label": "Tick a task", "help": "Tick or untick a task in the description", "scope": {"level": "block", "target": {"type": "halyard-components.text@1"}}, "props": {"tick": true}},
+      {"id": "edit", "kind": "open", "label": "Edit description", "scope": {"level": "block", "target": "body"}, "to": "/w/input-markdown", "intent": "task"}
     ]
   }
 }

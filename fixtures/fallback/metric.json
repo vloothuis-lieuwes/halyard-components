@@ -8,17 +8,7 @@
     "title": "metric",
     "position": "p1",
     "blocks": [
-      {
-        "id": "lead",
-        "type": "halyard-components.metric@1",
-        "label": "Lead time",
-        "props": {
-          "delta": "-0.6",
-          "tone": "success",
-          "unit": "days",
-          "value": "3.4"
-        }
-      }
+      {"id": "lead", "type": "halyard-components.metric@1", "label": "Lead time", "props": {"delta": "-0.6", "unit": "days", "value": "3.4"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]}
     ]
   }
 }

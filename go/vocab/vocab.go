@@ -27,13 +27,13 @@ const (
 
 // Tones (vocabulary 2.2). Every type with a tone prop uses these values.
 const (
-	ToneNeutral = CardV1ToneNeutral
-	ToneInfo    = CardV1ToneInfo
-	ToneActive  = CardV1ToneActive
-	ToneWaiting = CardV1ToneWaiting
-	ToneSuccess = CardV1ToneSuccess
-	ToneWarning = CardV1ToneWarning
-	ToneDanger  = CardV1ToneDanger
+	ToneNeutral = ToneV1ToneNeutral
+	ToneInfo    = ToneV1ToneInfo
+	ToneActive  = ToneV1ToneActive
+	ToneWaiting = ToneV1ToneWaiting
+	ToneSuccess = ToneV1ToneSuccess
+	ToneWarning = ToneV1ToneWarning
+	ToneDanger  = ToneV1ToneDanger
 )
 
 // Tones lists every tone, in the order of vocabulary 2.2.
@@ -52,7 +52,7 @@ const (
 	TimelineShape  = "timeline_shape"
 	ItemShape      = "item_shape"
 	TableShape     = "table_shape"
-	MenuShape      = "menu_shape"
+	NavShape       = "nav_shape"
 	CalendarShape  = "calendar_shape"
 	DashboardShape = "dashboard_shape"
 	ThreadShape    = "thread_shape"

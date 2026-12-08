@@ -1,5 +1,5 @@
 {
-  "doc": "A person shown by avatars@1.",
+  "doc": "A person: who is present (presence@1) or who wrote a message (message@1).",
   "members": {
     "name": {
       "type": "string",

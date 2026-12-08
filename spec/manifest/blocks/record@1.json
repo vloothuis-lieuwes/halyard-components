@@ -1,0 +1,62 @@
+{
+  "doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
+  "props": {
+    "key": {
+      "type": "string",
+      "default": "",
+      "doc": "A short identifier shown next to the label."
+    },
+    "fields": {
+      "type": "list<halyard.field>",
+      "default": [],
+      "doc": "Labelled values."
+    },
+    "text": {
+      "type": "string",
+      "default": "",
+      "doc": "Plain text."
+    },
+    "span": {
+      "type": "span",
+      "doc": "When the item happens, for a timeline or calendar. Servers also put the dates in fields."
+    },
+    "plan": {
+      "type": "span",
+      "doc": "The planned window, drawn faint behind the item on a timeline; the part outside it is drawn as overrun (vocabulary 2). progress is ignored."
+    },
+    "markers": {
+      "type": "list<marker>",
+      "default": [],
+      "doc": "Moments on the item's row on a timeline, such as a commit date. At most 20."
+    },
+    "fieldLinks": {
+      "type": "list<fieldlink>",
+      "default": [],
+      "doc": "Addresses of field values, such as a website. At most one per field. The value is still in fields."
+    },
+    "fieldTags": {
+      "type": "list<fieldtag>",
+      "default": [],
+      "doc": "Several values of one field, each drawn as a tag in place of the value text, in order. The value still holds the labels."
+    },
+    "href": {
+      "type": "string",
+      "default": "",
+      "doc": "On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none."
+    }
+  },
+  "fallback": [
+    {
+      "to": "halyard.entry@1",
+      "props": {
+        "fields": {
+          "from": "/props/fields"
+        },
+        "text": {
+          "from": "/props/text"
+        }
+      },
+      "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+    }
+  ]
+}

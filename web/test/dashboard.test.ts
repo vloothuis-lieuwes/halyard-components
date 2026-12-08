@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { T } from "../src/vocab";
 import { registerDashboard } from "../src/dashboard";
 import { fixturePage } from "./fixtures";
 import { mount, settle, type MountOptions } from "./harness";
@@ -33,9 +34,9 @@ describe("halyard-components.dashboard@1", () => {
     const { app, server } = await mount(fixturePage("dashboard.json"), undefined, setup);
     const rows = [...app.querySelectorAll('[data-hy-markup="t:overdue"] .hy-tile-table tbody tr')];
     expect(rows).toHaveLength(2);
-    expect([...app.querySelectorAll('[data-hy-markup="t:overdue"] .hy-tile-table thead th')].map((t) => t.textContent)).toEqual(["Title", "Due"]);
+    expect([...app.querySelectorAll('[data-hy-markup="t:overdue"] .hy-tile-table thead th')].map((t) => t.textContent)).toEqual(["Title", "Kind", "Due"]);
     expect(rows[0]!.querySelector(".hy-tile-link")!.textContent).toBe("Fix login");
-    expect(rows[0]!.querySelector("td .hy-field-value")!.textContent).toBe("2026-11-28");
+    expect([...rows[0]!.querySelectorAll("td .hy-field-value")].map((v) => v.textContent)).toEqual(["bug", "2026-11-28"]);
     expect(app.querySelector('[data-hy-markup="t:status"] [data-hy-block="c:status"]')).not.toBeNull();
     // Memory routing has no URLs, so the arrow is a button; with routing it is a link (see below).
     const arrow = app.querySelector('[data-hy-markup="t:bugs"] .hy-tile-open') as HTMLElement;
@@ -66,11 +67,12 @@ describe("halyard-components.dashboard@1", () => {
     expect(app.querySelector('[data-hy-block="TKT-12"] a.hy-tile-link')!.getAttribute("href")).toContain("/s/eng/e/TKT-12");
   });
 
-  it("draws the dashboard header text", async () => {
+  it("draws a text@1 lead above the tiles", async () => {
     const page = fixturePage("dashboard.json");
-    page.props = { ...(page.props ?? {}), header: "Overview of **everything**." };
+    page.blocks.unshift({ id: "lead", type: T.text, props: { text: "Overview of everything.", markdown: "Overview of **everything**." } });
     const { app } = await mount(page, undefined, setup);
-    expect(app.querySelector(".hy-view-text--header strong")!.textContent).toBe("everything");
+    expect(app.querySelector(".hy-lens-lead strong")!.textContent).toBe("everything");
+    expect(app.querySelector(".hy-dashboard [data-hy-block=lead]")).toBeNull();
   });
 });
 
@@ -146,7 +148,7 @@ describe("halyard-components.dashboard@1 tile table cells", () => {
     const page = matrix();
     page.actions = [
       ...(page.actions ?? []).filter((a) => !a.id.startsWith("cell:")),
-      { id: "recount", kind: "submit", label: "Recount", scope: { level: "field", field: "ready", target: { type: "halyard-components.row@1" } } },
+      { id: "recount", kind: "submit", label: "Recount", scope: { level: "field", field: "ready", target: { type: "halyard-components.record@1" } } },
     ];
     const { app } = await mount(page, undefined, setup);
     expect(cell(app, "high", "ready").querySelector('.hy-field-edit[data-action="recount"]')).not.toBeNull();

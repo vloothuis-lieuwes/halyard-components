@@ -1,13 +1,13 @@
 Search view                   │ Search
  ◂ Engineering ▸              │ / Search  (none)
  (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
-                              │ ▌ Search: login
- WORK                         │   [ Search ]
-  ▣ Inbox                    3│   ● TKT-12 Fix login ›
-  ★ Next action               │     Type: Ticket · Owner: Platform
-  # Bugs                   ▲ 5│   ● EPC-2 Login revamp ›
-  ▥ Board                     │     Type: Epic · Owner: Platform
-  ═ Gantt                     │
+                              │   2 results
+ WORK                         │ ▌ Search: login
+  ▣ Inbox                    3│   [ Search ]
+  ★ Next action               │   ● TKT-12 Fix login ›
+  # Bugs                   ▲ 5│     Type: Ticket · Owner: Platform
+  ▥ Board                     │   ● EPC-2 Login revamp ›
+  ═ Gantt                     │     Type: Epic · Owner: Platform
   ▦ Calendar                  │
   ◫ Dashboard                 │
                               │

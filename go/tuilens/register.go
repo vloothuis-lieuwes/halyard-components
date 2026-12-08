@@ -12,8 +12,11 @@ import (
 
 // Register adds the vocabulary and every lens, block view, markup header,
 // link kind and region type of this package to r. Of the decorations it
-// claims only choice-colors@1, which colours the chosen value of a choice
-// input (core 20.5); the terminal draws no other.
+// claims only looks@1, which colours the chosen value of a choice input
+// (core 20.5) and the fields of a record. The views also read tone@1 and
+// icon@1 from a block's decor, but the core library has no way yet to
+// claim a decoration a view draws itself, so a server that follows the
+// caps (core 20.2) drops them.
 //
 // Register also sets how colours are drawn for every view of the package:
 // the display of WithDisplay, else the one DetectDisplay finds on the
@@ -36,27 +39,20 @@ func Register(r *tui.Renderers, opts ...Option) {
 
 	r.Vocabulary(vocab.Manifest)
 
-	tui.Block(r, vocab.TypeCardV1, vocab.DecodeCardV1, viewCard)
-	tui.Block(r, vocab.TypeRowV1, vocab.DecodeRowV1, viewRow)
-	tui.Block(r, vocab.TypeHeaderV1, vocab.DecodeHeaderV1, viewHeader)
-	tui.Block(r, vocab.TypeBarV1, vocab.DecodeBarV1, viewBar)
+	tui.Block(r, vocab.TypeRecordV1, vocab.DecodeRecordV1, viewRecord)
 	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText, tui.WithPassage(textPassage))
-	tui.Block(r, vocab.TypeMenuitemV1, vocab.DecodeMenuitemV1, viewMenuitem)
-	tui.Block(r, vocab.TypeSwitchV1, vocab.DecodeSwitchV1, viewSwitch)
+	tui.Block(r, vocab.TypePlacesV1, vocab.DecodePlacesV1, viewPlaces)
 	tui.Block(r, vocab.TypeMetricV1, vocab.DecodeMetricV1, viewMetric)
 	tui.Block(r, vocab.TypeChartV1, vocab.DecodeChartV1, viewChart)
 	tui.Block(r, vocab.TypeMessageV1, vocab.DecodeMessageV1, viewMessage)
 	tui.Block(r, vocab.TypeDiffV1, vocab.DecodeDiffV1, viewDiff)
 	tui.Block(r, vocab.TypeLogV1, vocab.DecodeLogV1, viewLog)
 	tui.Block(r, vocab.TypeFlowV1, vocab.DecodeFlowV1, viewFlow)
-	tui.Block(r, vocab.TypeAvatarsV1, vocab.DecodeAvatarsV1, viewAvatars)
+	tui.Block(r, vocab.TypePresenceV1, vocab.DecodePresenceV1, viewPresence)
 	tui.Block(r, vocab.TypeStepsV1, vocab.DecodeStepsV1, viewSteps)
 
-	tui.Markup(r, vocab.TypeLaneV1, viewLane)
 	tui.Markup(r, vocab.TypeGroupV1, viewGroup)
-	tui.Markup(r, vocab.TypePartV1, viewPart)
 	tui.Markup(r, vocab.TypeTabV1, viewTab)
-	tui.Markup(r, vocab.TypeTileV1, viewTile)
 
 	tui.Link(r, vocab.TypeDependsV1, viewDepends)
 	tui.Link(r, vocab.TypeDownloadV1, viewDownload)
@@ -68,7 +64,7 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Region(r, vocab.TypeFlyoutV1, tui.Overlay, halyard.RegionReset, tui.RegionPages(2), tui.Transient())
 	tui.Region(r, vocab.TypeInspectorV1, tui.Trailing, halyard.RegionPush)
 
-	tui.ChoiceColor(r, vocab.TypeChoiceColorsV1, choiceColor)
+	tui.ChoiceColor(r, vocab.TypeLooksV1, choiceColor)
 
 	// App input types (vocabulary 18).
 	tui.Input(r, vocab.InputColor, tui.InputControl{Placeholder: "#rrggbb", Swatch: func(v string) (string, bool) {
@@ -96,9 +92,9 @@ var lenses = map[string]func(tui.LensEnv) tui.LensView{
 	vocab.TypeTableV1:     withText(newTable),
 	vocab.TypeTimelineV1:  withText(newTimeline),
 	vocab.TypeItemV1:      newItem,
-	vocab.TypeMenuV1:      newMenu,
+	vocab.TypeNavV1:       newMenu,
 	vocab.TypeCalendarV1:  withText(newCalendar),
-	vocab.TypeDashboardV1: withTabs(newDashboard),
+	vocab.TypeDashboardV1: withText(newDashboard),
 	vocab.TypeThreadV1:    withTabs(newThread),
 }
 

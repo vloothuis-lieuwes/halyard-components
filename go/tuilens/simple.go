@@ -1,6 +1,7 @@
 package tuilens
 
 import (
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -30,8 +31,8 @@ func newThread(env tui.LensEnv) tui.LensView {
 				}
 				continue
 			}
-			if c.Block.Type == vocab.TypeStepsV1 {
-				// Steps come first, such as the session's states (vocabulary 11.4).
+			if slices.Contains(vocab.LeadTypes, c.Block.Type) {
+				// The lead comes first, such as the session's steps (vocabulary 15).
 				items = append(items, t.blockItem(c.Block, ""), blank())
 				continue
 			}
@@ -48,7 +49,7 @@ func (b *base) messageItem(blk *halyard.Block) item {
 		return b.blockItem(blk, "")
 	}
 	return item{id: blk.ID, selectable: true, draw: func(w int, sel, marked bool) []string {
-		lines := messageLines(blk.Name(), p, w-4)
+		lines := messageLines(blk.Name(), p, vocab.DecorTone(blk.Decor), w-4)
 		out := make([]string, 0, len(lines)+1)
 		for i, l := range lines {
 			g := "  "

@@ -1,7 +1,7 @@
 {
   "name": "board",
   "check": "ok",
-  "outline": "# ! halyard-components.lane@1: Ready\n  - ! halyard-components.card@1: Fix login\n  - ! halyard-components.card@1: Write docs\n# ! halyard-components.lane@1: Doing\n# ! halyard-components.lane@1: Done\n  - ! halyard-components.card@1: Ship v1\n",
+  "outline": "# ! halyard-components.group@1: Ready\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Write docs\n# ! halyard-components.group@1: Doing\n# ! halyard-components.group@1: Done\n  - ! halyard-components.record@1: Ship v1\n",
   "page": {
     "halyard": "2.0",
     "path": "/board",
@@ -9,22 +9,22 @@
     "position": "p7",
     "lens": "halyard-components.board@1",
     "blocks": [
-      {"id": "T-1", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "T-1", "tone": "waiting", "badges": ["bug", "m"], "fields": [{"field": "priority", "label": "Priority", "value": "high"}], "category": {"axis": "status", "value": "ready"}}, "class": "open", "v": {"status": "s1", "priority": "p1"}},
-      {"id": "T-2", "type": "halyard-components.card@1", "label": "Write docs", "props": {"key": "T-2", "tone": "waiting", "fields": [{"field": "priority", "label": "Priority", "value": "low"}], "category": {"axis": "status", "value": "ready"}}, "class": "open", "v": {"status": "s2", "priority": "p2"}},
-      {"id": "T-3", "type": "halyard-components.card@1", "label": "Ship v1", "props": {"key": "T-3", "tone": "success", "fields": [{"field": "priority", "label": "Priority", "value": "high"}], "category": {"axis": "status", "value": "done"}}, "class": "closed", "v": {"status": "s3", "priority": "p3"}}
+      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "T-1", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "effort", "label": "Effort", "value": "m"}, {"field": "priority", "label": "Priority", "value": "high"}]}, "class": "open", "v": {"status": "s1", "priority": "p1"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
+      {"id": "T-2", "type": "halyard-components.record@1", "label": "Write docs", "props": {"key": "T-2", "fields": [{"field": "priority", "label": "Priority", "value": "low"}]}, "class": "open", "v": {"status": "s2", "priority": "p2"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
+      {"id": "T-3", "type": "halyard-components.record@1", "label": "Ship v1", "props": {"key": "T-3", "fields": [{"field": "priority", "label": "Priority", "value": "high"}]}, "class": "closed", "v": {"status": "s3", "priority": "p3"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]}
     ],
     "markup": [
-      {"id": "lane:ready", "kind": "halyard-components.lane@1", "label": "Ready", "start": "T-1", "end": "T-2", "props": {"count": 5}},
-      {"id": "lane:doing", "kind": "halyard-components.lane@1", "label": "Doing", "at": "T-3", "props": {"count": 0}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "well", "tone": "danger"}}]},
-      {"id": "lane:done", "kind": "halyard-components.lane@1", "label": "Done", "start": "T-3", "end": "T-3", "props": {"count": 1, "tone": "success"}}
+      {"id": "lane:ready", "kind": "halyard-components.group@1", "label": "Ready", "start": "T-1", "end": "T-2", "props": {"count": 5}},
+      {"id": "lane:doing", "kind": "halyard-components.group@1", "label": "Doing", "at": "T-3", "props": {"count": 0}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "well", "tone": "danger"}}]},
+      {"id": "lane:done", "kind": "halyard-components.group@1", "label": "Done", "start": "T-3", "end": "T-3", "props": {"count": 1}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]}
     ],
     "actions": [
       {"id": "create", "kind": "open", "label": "Create ticket", "weight": "main", "scope": {"level": "page"}, "key": "n", "to": "/board/new", "intent": "task", "prefetch": "intent"},
-      {"id": "add", "kind": "submit", "label": "Add card", "scope": {"level": "markup", "target": {"kind": "halyard-components.lane@1"}}, "key": "a"},
-      {"id": "more", "kind": "open", "label": "Show all", "scope": {"level": "markup", "target": {"kind": "halyard-components.lane@1"}}, "to": "/board?limit=1000"},
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.card@1"}}, "key": "o", "to": "/item/{id}"},
-      {"id": "move", "kind": "submit", "label": "Move", "help": "Move to another lane", "weight": "main", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "halyard-components.lane@1"}}, "touches": ["status"], "optimistic": "move"},
-      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": {"type": "halyard-components.card@1"}}, "touches": ["priority"], "optimistic": "set"}
+      {"id": "add", "kind": "submit", "label": "Add card", "scope": {"level": "markup", "target": {"kind": "halyard-components.group@1"}}, "key": "a"},
+      {"id": "more", "kind": "open", "label": "Show all", "scope": {"level": "markup", "target": {"kind": "halyard-components.group@1"}}, "to": "/board?limit=1000"},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "key": "o", "to": "/item/{id}"},
+      {"id": "move", "kind": "submit", "label": "Move", "help": "Move to another lane", "weight": "main", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "halyard-components.group@1"}}, "touches": ["status"], "optimistic": "move"},
+      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": {"type": "halyard-components.record@1"}}, "touches": ["priority"], "optimistic": "set"}
     ],
     "classes": {
       "open": {"edit": ["priority"], "drop": ["lane:doing", "lane:done"]},

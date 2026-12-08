@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Core: halyard.field with kind: money, raw and currency.",
   "check": "ok",
-  "outline": "- ! halyard-components.row@1: Hosting December\n- ! halyard-components.row@1: Support plan\n- ! halyard-components.row@1: Credit note\n",
+  "outline": "- ! halyard-components.record@1: Hosting December\n- ! halyard-components.record@1: Support plan\n- ! halyard-components.record@1: Credit note\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-money",
@@ -13,9 +13,9 @@
     "lens": "halyard-components.table@1",
     "props": {"columns": [{"field": "amount", "label": "Amount", "align": "end"}, {"field": "vat", "label": "VAT", "align": "end"}]},
     "blocks": [
-      {"id": "INV-201", "type": "halyard-components.row@1", "label": "Hosting December", "props": {"key": "INV-201", "fields": [{"field": "amount", "label": "Amount", "value": "€ 3,500.00", "kind": "money", "raw": "3500.00", "currency": "EUR"}, {"field": "vat", "label": "VAT", "value": "€ 735.00", "kind": "money", "raw": "735.00", "currency": "EUR"}]}},
-      {"id": "INV-202", "type": "halyard-components.row@1", "label": "Support plan", "props": {"key": "INV-202", "fields": [{"field": "amount", "label": "Amount", "value": "$ 1,200.00", "kind": "money", "raw": "1200.00", "currency": "USD"}, {"field": "vat", "label": "VAT", "value": "$ 0.00", "kind": "money", "raw": "0.00", "currency": "USD"}]}},
-      {"id": "INV-203", "type": "halyard-components.row@1", "label": "Credit note", "props": {"key": "INV-203", "fields": [{"field": "amount", "label": "Amount", "value": "-€ 150.00", "kind": "money", "raw": "-150.00", "currency": "EUR"}, {"field": "vat", "label": "VAT", "value": "-€ 31.50", "kind": "money", "raw": "-31.50", "currency": "EUR"}]}}
+      {"id": "INV-201", "type": "halyard-components.record@1", "label": "Hosting December", "props": {"key": "INV-201", "fields": [{"field": "amount", "label": "Amount", "value": "€ 3,500.00", "kind": "money", "raw": "3500.00", "currency": "EUR"}, {"field": "vat", "label": "VAT", "value": "€ 735.00", "kind": "money", "raw": "735.00", "currency": "EUR"}]}},
+      {"id": "INV-202", "type": "halyard-components.record@1", "label": "Support plan", "props": {"key": "INV-202", "fields": [{"field": "amount", "label": "Amount", "value": "$ 1,200.00", "kind": "money", "raw": "1200.00", "currency": "USD"}, {"field": "vat", "label": "VAT", "value": "$ 0.00", "kind": "money", "raw": "0.00", "currency": "USD"}]}},
+      {"id": "INV-203", "type": "halyard-components.record@1", "label": "Credit note", "props": {"key": "INV-203", "fields": [{"field": "amount", "label": "Amount", "value": "-€ 150.00", "kind": "money", "raw": "-150.00", "currency": "EUR"}, {"field": "vat", "label": "VAT", "value": "-€ 31.50", "kind": "money", "raw": "-31.50", "currency": "EUR"}]}}
     ]
   }
 }

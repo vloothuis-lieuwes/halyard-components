@@ -2,7 +2,7 @@ import Halyard
 import HalyardUI
 import SwiftUI
 
-/// The thumbnail of a card or table row (`thumb`, vocabulary 2): the image
+/// The thumbnail of a record (thumb@1, vocabulary 8): the image
 /// at a server path, 32 by 32 before the label, fetched with the user's
 /// credentials by HalyardUI's `ServerImage`, which loads only paths that
 /// pass the core path rules. Nothing shows while it loads or when it fails.
@@ -23,7 +23,7 @@ struct Thumb: View {
     }
 }
 
-/// The longest `thumb` a client loads, in UTF-8 bytes (vocabulary 13).
+/// The longest thumb@1 path a client loads, in UTF-8 bytes (vocabulary 13).
 let maxThumb = 2048
 
 /// thumb when it is a path a client may load (vocabulary 2), else nil: it
@@ -39,31 +39,87 @@ func thumbPath(_ thumb: String) -> String? {
     return thumb
 }
 
-/// A board card: thumbnail, key, label, text, fields as `label: value` and badges.
-struct CardView: View {
-    let item: BlockItem<Components.CardV1>
+/// How a lens draws a record@1 (vocabulary 2): a card on a board, a row in
+/// a list, the head of an item page, a bar outside a timeline or calendar.
+/// auto draws a record with a valid span as a bar, else as a row.
+enum RecordRole: Sendable {
+    case auto, card, row, header, bar
+}
+
+extension EnvironmentValues {
+    /// How a record@1 below draws; set by the lens that places it.
+    @Entry var recordRole: RecordRole = .auto
+}
+
+/// The decorations a record@1 reads in place (vocabulary 8): tone@1,
+/// color@1, thumb@1 and looks@1.
+struct RecordDecor {
+    var tone = "neutral"
+    var color: Components.Swatch?
+    var thumb = ""
+    var looks: [Components.Look] = []
+
+    init(_ block: Block) {
+        tone = decorTone(block.decor)
+        color = decorColor(block.decor)
+        thumb = decorThumb(block.decor)
+        looks = decorLooks(block.decor)
+    }
+
+    init() {}
+}
+
+/// A record@1, drawn in the role its lens gives it.
+struct RecordView: View {
+    @Environment(\.recordRole) private var role
+    let item: BlockItem<Components.RecordV1>
+
+    var body: some View {
+        let d = RecordDecor(item.block)
+        switch role {
+        case .card: RecordCard(item: item, decor: d)
+        case .row: RecordRow(item: item, decor: d)
+        case .header: RecordHeader(item: item, decor: d)
+        case .bar: RecordBar(item: item, decor: d)
+        case .auto:
+            if let span = item.props.span, validSpan(span) {
+                RecordBar(item: item, decor: d)
+            } else {
+                RecordRow(item: item, decor: d)
+            }
+        }
+    }
+}
+
+/// A board card: thumbnail, key, label, text, and fields as `label: value`.
+struct RecordCard: View {
+    let item: BlockItem<Components.RecordV1>
+    let decor: RecordDecor
 
     var body: some View {
         let p = item.props
         VStack(alignment: .leading, spacing: 6) {
-            KeyText(key: p.key)
+            HStack(spacing: 6) {
+                ToneIcon(tone: decor.tone)
+                KeyText(key: p.key)
+            }
             HStack(alignment: .top, spacing: 8) {
-                Thumb(path: p.thumb)
+                Thumb(path: decor.thumb)
                 Text(verbatim: item.label).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
             }
             if !p.text.isEmpty {
                 Text(verbatim: p.text).font(.caption).foregroundStyle(.secondary).lineLimit(3)
             }
-            FieldLines(item: item, fields: p.fields, looks: p.fieldLooks, links: p.fieldLinks, tags: p.fieldTags)
-            Badges(badges: p.badges)
+            FieldLines(item: item, fields: p.fields, looks: decor.looks, links: p.fieldLinks, tags: p.fieldTags)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// A row outside a table, such as a related item: tone, key, label and fields.
-struct RowView: View {
-    let item: BlockItem<Components.RowV1>
+/// A record in a list, such as a related item: tone, thumbnail, key, label and fields.
+struct RecordRow: View {
+    let item: BlockItem<Components.RecordV1>
+    let decor: RecordDecor
 
     var body: some View {
         // One line when it fits, else the fields under the label (narrow tiles, phones).
@@ -82,7 +138,8 @@ struct RowView: View {
 
     private var title: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            ToneDot(tone: item.props.tone.rawValue)
+            ToneDot(tone: decor.tone)
+            Thumb(path: decor.thumb)
             KeyText(key: item.props.key)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: item.label).lineLimit(2)
@@ -94,32 +151,34 @@ struct RowView: View {
     @ViewBuilder private var fields: some View {
         let p = item.props
         ForEach(Array(p.fields.prefix(4).enumerated()), id: \.offset) { _, f in
-            FieldValue(item: item, field: f, look: fieldLook(looks: p.fieldLooks, links: p.fieldLinks, tags: p.fieldTags, field: f.field))
+            FieldValue(item: item, field: f, look: fieldLook(looks: decor.looks, links: p.fieldLinks, tags: p.fieldTags, field: f.field))
         }
-        Badges(badges: p.badges)
     }
 }
 
-/// The head of an item page: key, title, badges and fields with inline edits.
-struct HeaderView: View {
-    let item: BlockItem<Components.HeaderV1>
+/// The head of an item page: key, title and fields with inline edits.
+struct RecordHeader: View {
+    let item: BlockItem<Components.RecordV1>
+    let decor: RecordDecor
 
     var body: some View {
         let p = item.props
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                ToneDot(tone: p.tone.rawValue)
+                ToneDot(tone: decor.tone)
                 KeyText(key: p.key)
-                Badges(badges: p.badges)
             }
-            Text(verbatim: item.label).font(.title2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .top, spacing: 8) {
+                Thumb(path: decor.thumb)
+                Text(verbatim: item.label).font(.title2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            }
             if !p.text.isEmpty { Text(verbatim: p.text).foregroundStyle(.secondary) }
             if !p.fields.isEmpty {
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
                     ForEach(Array(p.fields.enumerated()), id: \.offset) { _, f in
                         GridRow {
                             Text(verbatim: f.label).foregroundStyle(.secondary)
-                            EditableField(item: item, field: f, look: fieldLook(looks: p.fieldLooks, links: p.fieldLinks, tags: p.fieldTags, field: f.field))
+                            EditableField(item: item, field: f, look: fieldLook(looks: decor.looks, links: p.fieldLinks, tags: p.fieldTags, field: f.field))
                         }
                     }
                 }
@@ -206,21 +265,23 @@ struct TextBlockView: View {
     }
 }
 
-/// A bar outside a timeline or calendar: label, dates and fields.
-struct BarView: View {
+/// A record with a span outside a timeline or calendar: its colour, tone,
+/// key, label and fields.
+struct RecordBar: View {
     @Environment(\.halyardPalette) private var palette
-    let item: BlockItem<Components.BarV1>
+    let item: BlockItem<Components.RecordV1>
+    let decor: RecordDecor
 
     var body: some View {
         let p = item.props
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            RoundedRectangle(cornerRadius: 2).fill(barColor(tone: p.tone.rawValue, color: p.color, palette)).frame(width: 4, height: 16)
-            ToneIcon(tone: p.tone.rawValue)
+            RoundedRectangle(cornerRadius: 2).fill(barColor(tone: decor.tone, color: decor.color, palette)).frame(width: 4, height: 16)
+            ToneIcon(tone: decor.tone)
             KeyText(key: p.key)
             Text(verbatim: item.label)
             Spacer()
             ForEach(Array(p.fields.enumerated()), id: \.offset) { _, f in
-                let look = fieldLook(looks: p.fieldLooks, links: p.fieldLinks, tags: p.fieldTags, field: f.field)
+                let look = fieldLook(looks: decor.looks, links: p.fieldLinks, tags: p.fieldTags, field: f.field)
                 if look.look != nil || look.link != nil || !look.tags.isEmpty {
                     FieldValue(item: item, field: f, chip: false, look: look).font(.caption)
                 } else {
@@ -238,16 +299,17 @@ struct MetricView: View {
 
     var body: some View {
         let p = item.props
+        let tone = Tone(decorTone(item.block.decor))
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: item.label).font(.caption).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                ToneIcon(tone: p.tone.rawValue).font(.title3)
+                ToneIcon(tone: tone.rawValue).font(.title3)
                 Text(verbatim: p.value).font(.system(size: 30, weight: .semibold, design: .rounded))
-                    .foregroundStyle(p.tone == .neutral ? Color.primary : palette.tone(p.tone.rawValue).text)
+                    .foregroundStyle(tone == .neutral ? Color.primary : palette.tone(tone).text)
                 if !p.unit.isEmpty { Text(verbatim: p.unit).foregroundStyle(.secondary) }
                 if !p.delta.isEmpty {
                     Text(verbatim: p.delta).font(.caption.weight(.medium))
-                        .foregroundStyle(p.tone == .neutral ? Color.secondary : palette.tone(p.tone.rawValue).text)
+                        .foregroundStyle(tone == .neutral ? Color.secondary : palette.tone(tone).text)
                 }
             }
         }
@@ -263,12 +325,14 @@ struct MessageView: View {
 
     var body: some View {
         let p = item.props
+        let tone = Tone(decorTone(item.block.decor))
+        let author = p.author.name.isEmpty ? (item.block.label ?? "") : p.author.name
         HStack(alignment: .top, spacing: 10) {
-            Initials(name: p.author, agent: false).frame(width: 30, height: 30)
+            Initials(name: author, agent: p.author.agent).frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    ToneIcon(tone: p.tone.rawValue)
-                    Text(verbatim: p.author).font(.subheadline.weight(.semibold))
+                    ToneIcon(tone: tone.rawValue)
+                    Text(verbatim: author + (p.author.agent ? strings(.agent) : "")).font(.subheadline.weight(.semibold))
                     if let at = parseInstant(p.at)?.date {
                         TimelineView(.everyMinute) { _ in
                             Text(verbatim: relativeTime(at, locale: strings.locale)).font(.caption).foregroundStyle(.secondary)
@@ -277,7 +341,7 @@ struct MessageView: View {
                     if p.edited { Text(verbatim: strings(.edited)).font(.caption).foregroundStyle(.tertiary) }
                 }
                 RichText(text: p.text, markdown: p.markdown)
-                    .foregroundStyle(p.tone == .neutral ? Color.primary : palette.tone(p.tone.rawValue).text)
+                    .foregroundStyle(tone == .neutral ? Color.primary : palette.tone(tone).text)
                 if !p.reactions.isEmpty {
                     HStack(spacing: 4) {
                         ForEach(Array(p.reactions.enumerated()), id: \.offset) { _, r in
@@ -346,12 +410,15 @@ struct LogView: View {
         let p = item.props
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                ToneIcon(tone: p.tone.rawValue)
+                ToneIcon(tone: logTone(p.state).rawValue)
                 Text(verbatim: item.label).font(.subheadline.weight(.medium))
                 Spacer()
-                if p.done {
+                switch p.state {
+                case .succeeded:
                     Label(strings(.finished), systemImage: "checkmark.circle").font(.caption).foregroundStyle(palette.tone(.success).text)
-                } else {
+                case .failed:
+                    Label(strings(.failed), systemImage: "xmark.octagon").font(.caption).foregroundStyle(palette.tone(.danger).text)
+                case .running:
                     ProgressView().controlSize(.small)
                     Text(verbatim: strings(.running)).font(.caption).foregroundStyle(.secondary)
                 }
@@ -381,15 +448,24 @@ struct LogView: View {
     }
 }
 
+/// The tone of a log's state: active while running, success or danger when ended.
+func logTone(_ state: Components.LogV1.StateValue) -> Tone {
+    switch state {
+    case .running: .active
+    case .succeeded: .success
+    case .failed: .danger
+    }
+}
+
 /// A log line without control characters, so no terminal colours show.
 func plainLine(_ s: String) -> String {
     String(String.UnicodeScalarView(s.unicodeScalars.filter { $0 == "\t" || !($0.value < 0x20 || (0x7f...0x9f).contains($0.value)) }))
 }
 
-/// People present, as initials; the rest as a count.
-struct AvatarsView: View {
+/// presence@1: people present, as initials; the rest as a count.
+struct PresenceView: View {
     @Environment(\.halyardStrings) private var strings
-    let item: BlockItem<Components.AvatarsV1>
+    let item: BlockItem<Components.PresenceV1>
     var limit = 6
 
     var body: some View {
@@ -433,9 +509,9 @@ struct Initials: View {
     }
 }
 
-/// A choice between places: a menu that opens the chosen path as a new stack bottom.
-struct SwitchView: View {
-    let item: BlockItem<Components.SwitchV1>
+/// places@1: a choice between places, a menu that opens the chosen path as a new stack bottom.
+struct PlacesView: View {
+    let item: BlockItem<Components.PlacesV1>
     let reset: (String) -> Void
 
     var body: some View {

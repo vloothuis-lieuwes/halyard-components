@@ -1,4 +1,5 @@
 import type { Page } from "@sourcehaven/halyard";
+import { chartForm } from "../src/vocab";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hue, registerBlocks } from "../src/blocks";
 import { categories, niceMax, sankey } from "../src/chart";
@@ -50,7 +51,7 @@ describe("halyard-components.chart@1", () => {
     expect(app.querySelectorAll('[data-hy-block="c:flow"] circle')).toHaveLength(4);
     // SVG parts are SVG elements, not HTML.
     expect(app.querySelector('[data-hy-block="c:flow"] circle')!.namespaceURI).toBe("http://www.w3.org/2000/svg");
-    expect(categories([{ label: "a", tone: "neutral", points: [{ x: "b", y: 1 }, { x: "a", y: 2 }] }])).toEqual(["b", "a"]);
+    expect(categories([{ label: "a", points: [{ x: "b", y: 1 }, { x: "a", y: 2 }] }])).toEqual(["b", "a"]);
     expect(niceMax(37)).toEqual({ max: 40, step: 10 });
   });
 
@@ -58,7 +59,7 @@ describe("halyard-components.chart@1", () => {
     const page = fixturePage("dashboard.json");
     const c = page.blocks.find((b) => b.id === "c:status")!;
     c.label = "Status";
-    c.props = { ...(c.props as object), kind: "bar", series: [{ label: "Tickets", tone: "neutral", points: [{ x: "Ready", y: 4 }, { x: "Done", y: 8 }] }] };
+    c.props = { ...(c.props as object), shows: "compare", series: [{ label: "Tickets", points: [{ x: "Ready", y: 4 }, { x: "Done", y: 8 }] }] };
     const app = await show(page);
     const rows = [...app.querySelectorAll('[data-hy-block="c:status"] .hy-bar-row')];
     expect(rows.map(text)).toEqual(["Ready4", "Done8"]);
@@ -69,8 +70,8 @@ describe("halyard-components.chart@1", () => {
 
   it("draws a pie of the first series, leaving out slices of 0 or less", async () => {
     const page = withBlock("halyard-components.chart@1", {
-      kind: "pie",
-      series: [{ label: "S", tone: "neutral", points: [{ x: "a", y: 3 }, { x: "b", y: 0 }, { x: "c", y: 1 }] }],
+      shows: "parts",
+      series: [{ label: "S", points: [{ x: "a", y: 3 }, { x: "b", y: 0 }, { x: "c", y: 1 }] }],
     });
     const app = await show(page);
     const fig = app.querySelector('[data-hy-block="x"]')!;
@@ -80,22 +81,30 @@ describe("halyard-components.chart@1", () => {
 
   it("draws at most 32 series and 1000 points per series", async () => {
     const many = withBlock("halyard-components.chart@1", {
-      kind: "bar",
-      series: Array.from({ length: 40 }, (_, i) => ({ label: `s${i}`, tone: "neutral", points: [{ x: "a", y: i + 1 }] })),
+      shows: "compare",
+      series: Array.from({ length: 40 }, (_, i) => ({ label: `s${i}`, points: [{ x: "a", y: i + 1 }] })),
     });
     const app = await show(many);
     expect(app.querySelectorAll('[data-hy-block="x"] rect.hy-chart-bar')).toHaveLength(32);
     document.body.innerHTML = "";
     const long = withBlock("halyard-components.chart@1", {
-      kind: "line",
-      series: [{ label: "s", tone: "neutral", points: Array.from({ length: 1200 }, (_, i) => ({ x: `x${i}`, y: i })) }],
+      shows: "trend",
+      series: [{ label: "s", points: Array.from({ length: 1200 }, (_, i) => ({ x: `x${i}`, y: i })) }],
     });
     const app2 = await show(long);
     expect(app2.querySelectorAll('[data-hy-block="x"] circle')).toHaveLength(1000);
   });
 
+  it("picks the form from what the chart shows", () => {
+    expect(chartForm("compare", 3)).toBe("bar");
+    expect(chartForm("trend", 1)).toBe("line");
+    expect(chartForm("parts", 1)).toBe("pie");
+    expect(chartForm("parts", 2)).toBe("stacked");
+    expect(chartForm("radar", 2)).toBe("bar");
+  });
+
   it("keeps the fields as text for screen readers", async () => {
-    const app = await show(withBlock("halyard-components.chart@1", { kind: "bar", series: [], fields: [{ label: "Total", value: "12" }] }));
+    const app = await show(withBlock("halyard-components.chart@1", { shows: "compare", series: [], fields: [{ label: "Total", value: "12" }] }));
     expect(text(app.querySelector('[data-hy-block="x"] dl.hy-visually-hidden'))).toBe("Total12");
   });
 });
@@ -206,10 +215,20 @@ describe("halyard-components.log@1", () => {
     expect(app.querySelector(".hy-log-running")).not.toBeNull();
     expect(cleanLine("\u001b[31mred\u001b[0m\u0007 ok‮")).toBe("red ok");
     document.body.innerHTML = "";
-    const app2 = await show(withBlock("halyard-components.log@1", { done: true, lines: ["\u001b[31mred\u001b[0m\u0007 ok", "two"] }, "l"));
+    const app2 = await show(withBlock("halyard-components.log@1", { state: "succeeded", lines: ["\u001b[31mred\u001b[0m\u0007 ok", "two"] }, "l"));
     const pre = app2.querySelector('[data-hy-block="l"] pre.hy-log-body')!;
     expect(pre.textContent).toBe("red ok\ntwo\n");
     expect(text(app2.querySelector('[data-hy-block="l"] .hy-log-done'))).toBe("Finished");
+    expect(app2.querySelector('[data-hy-block="l"]')!.classList).toContain("hy-tone--success");
+  });
+
+  it("shows a failed job, and an unknown state as running", async () => {
+    const app = await show(withBlock("halyard-components.log@1", { state: "failed", lines: ["boom"] }, "l"));
+    expect(text(app.querySelector('[data-hy-block="l"] .hy-log-done'))).toBe("Failed");
+    expect(app.querySelector('[data-hy-block="l"]')!.classList).toContain("hy-tone--danger");
+    document.body.innerHTML = "";
+    const app2 = await show(withBlock("halyard-components.log@1", { state: "paused", lines: ["x"] }, "l"));
+    expect(app2.querySelector('[data-hy-block="l"] .hy-log-running')).not.toBeNull();
   });
 
   it("draws the first 1000 lines", async () => {
@@ -263,7 +282,7 @@ describe("halyard-components.flow@1", () => {
   });
 
   it("lays out a sankey by longest path and drops cycles and bad edges", () => {
-    const n = (id: string) => ({ id, label: id, tone: "neutral" as const, color: { slot: 0, of: 0 } });
+    const n = (id: string) => ({ id, label: id });
     const out = sankey([n("a"), n("b"), n("c")], [
       { from: "a", to: "b", value: 3 },
       { from: "b", to: "c", value: 2 },
@@ -276,10 +295,10 @@ describe("halyard-components.flow@1", () => {
   });
 });
 
-describe("halyard-components.avatars@1", () => {
+describe("halyard-components.presence@1", () => {
   it("shows six people and a count of the rest, at most 50", async () => {
     const people = Array.from({ length: 60 }, (_, i) => ({ name: `Person ${i}` }));
-    const app = await show(withBlock("halyard-components.avatars@1", { people }, "a"));
+    const app = await show(withBlock("halyard-components.presence@1", { people }, "a"));
     const av = [...app.querySelectorAll('[data-hy-block="a"] .hy-avatar')];
     expect(av).toHaveLength(7);
     expect(text(av[6])).toBe("+44");

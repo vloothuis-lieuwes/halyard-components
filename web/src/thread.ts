@@ -12,7 +12,7 @@ import "./mdeditor";
 import type { MdControl } from "./mdeditor";
 import { actionBar, lensFrame, markupHead, SAVING_MS, toneMark } from "./ui";
 import { viewOf, type ViewContext } from "./view";
-import { CHECK_OK, checkLens, decodeMessageV1, decodeThreadV1, T, type MessageV1 } from "./vocab";
+import { CHECK_OK, checkLens, decodeMessageV1, decodeThreadV1, decorTone, T, type MessageV1, leadOf } from "./vocab";
 import { t } from "./i18n";
 import { msg } from "@sourcehaven/halyard/lit";
 
@@ -30,10 +30,9 @@ export function registerThread(r: Renderers): void {
       const draw = (b: Block): unknown => drawBlock(viewOf(it.host), b);
       const composer = pageForms(view.resolver, it.root).find(isComposer);
       const { root, forms } = splitForms(view, it.root, (f) => f.id === composer?.id);
-      // Leading steps@1 blocks, such as the session's states, stay above the conversation (vocabulary 11.4).
-      const at = root.children.findIndex((n) => n.block?.type !== T.steps);
-      const lead = at < 0 ? root.children : root.children.slice(0, at);
-      const nodes = at < 0 ? [] : root.children.slice(at);
+      // The lead, such as the session's steps, stays above the conversation (vocabulary 15).
+      const lead = leadOf(root);
+      const nodes = root.children.slice(lead.length);
       const content = html`${repeat(
         nodes,
         (n) => n.block?.id ?? n.markup?.id ?? "",
@@ -71,13 +70,14 @@ const CLOSE_MENU = {
 /** A `halyard-components.message@1`: author, time, the Markdown (or text), an edited mark and reaction chips. Its actions are in a message menu. */
 function message(view: ViewContext, block: Block, p: MessageV1): TemplateResult {
   const actions = view.resolver.blockActions(block.id);
-  const author = p.author || block.label || "";
-  return html`<article class="hy-message hy-tone--${p.tone} ${view.selected === block.id ? "hy-selected" : ""}" tabindex="0"
+  const author = p.author.name || block.label || "";
+  const tone = decorTone(block.decor);
+  return html`<article class="hy-message hy-tone--${tone} ${view.selected === block.id ? "hy-selected" : ""}" tabindex="0"
     data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
     <span class="hy-avatar" aria-hidden="true">${initials(author)}</span>
     <div class="hy-message-main">
       <header class="hy-message-head">
-        ${toneMark(p.tone)}<span class="hy-message-author">${author}</span>
+        ${toneMark(tone)}<span class="hy-message-author">${author}</span>${p.author.agent ? html` <span class="hy-message-agent">${t("automated")}</span>` : nothing}
         ${p.at ? html`<time class="hy-message-at" datetime=${p.at} title=${p.at}>${formatAt(p.at)}</time>` : nothing}
         ${p.edited ? html`<span class="hy-message-edited">${t("edited")}</span>` : nothing}
         ${actions.length

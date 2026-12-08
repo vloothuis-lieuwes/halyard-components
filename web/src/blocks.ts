@@ -10,16 +10,20 @@ import { slotStrong, toneIcon } from "./palette";
 import { actionBar, toneMark, toneMarkSvg } from "./ui";
 import { viewOf, type ViewContext } from "./view";
 import {
-  decodeAvatarsV1,
+  chartForm,
   decodeChartV1,
   decodeDiffV1,
   decodeFlowV1,
   decodeLogV1,
   decodeMetricV1,
+  decodePresenceV1,
   decodeStepsV1,
-  sentSlot,
+  decorLooks,
+  decorTone,
+  lookMap,
   T,
-  type AvatarsV1,
+  type ValueLook,
+  type PresenceV1,
   type ChartV1,
   type DiffV1,
   type FlowV1,
@@ -42,17 +46,19 @@ export function registerBlocks(r: Renderers): void {
   r.block(T.diff, decodeDiffV1, (it) => diff(viewOf(it.host), it.block, it.props));
   r.block(T.log, decodeLogV1, (it) => log(viewOf(it.host), it.block, it.props));
   r.block(T.flow, decodeFlowV1, (it) => flow(viewOf(it.host), it.block, it.props));
-  r.block(T.avatars, decodeAvatarsV1, (it) => avatars(it.block, it.props));
+  r.block(T.presence, decodePresenceV1, (it) => avatars(it.block, it.props));
   r.block(T.steps, decodeStepsV1, (it) => steps(viewOf(it.host), it.block, it.props));
 }
 
-/** The label of the `halyard-components.tile@1` that holds block id, at any depth, or "". A block label that repeats it is left out, as in the SPA. */
+/** On a dashboard, the label of the root group@1 (the card) that holds block id, or "". A block label that repeats it is left out, as in the SPA. */
 function tileTitle(view: ViewContext, id: string): string {
-  for (const a of view.index.ancestors(id)) {
-    const m = view.index.markup.get(a);
-    if (m && m.kind === T.tile) return nameOf(m);
-  }
-  return "";
+  if (view.page.lens !== T.dashboard) return "";
+  const m = view.index
+    .ancestors(id)
+    .map((a) => view.index.markup.get(a))
+    .filter((x) => x?.kind === T.group)
+    .at(-1);
+  return m ? nameOf(m) : "";
 }
 
 /** Fields as text for screen readers. */
@@ -65,10 +71,11 @@ function hiddenFields(fields: Field[]): TemplateResult | typeof nothing {
 /** A `halyard-components.metric@1`: the value large, the unit after it and the delta beside it, all as the server formatted them. */
 function metric(view: ViewContext, block: Block, p: MetricV1): TemplateResult {
   const label = nameOf(block);
-  return html`<div class="hy-metric hy-tone--${p.tone}" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
+  const tone = decorTone(block.decor);
+  return html`<div class="hy-metric hy-tone--${tone}" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
     ${label !== tileTitle(view, block.id) ? html`<div class="hy-metric-label">${label}</div>` : nothing}
     <div class="hy-metric-line">
-      ${toneMark(p.tone)}
+      ${toneMark(tone)}
       <span class="hy-metric-value">${p.value}</span>
       ${p.unit ? html`<span class="hy-metric-unit">${p.unit}</span>` : nothing}
       ${p.delta ? html`<span class="hy-metric-delta">${p.delta}</span>` : nothing}
@@ -98,9 +105,18 @@ const short = (x: string): string => (x.length > 10 ? x.slice(0, 9) + "…" : x)
 function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
   const label = nameOf(block);
   const series = capSeries(p.series);
+  const kind = chartForm(p.shows, series.length);
+  // looks@1 keyed by series label: a tone, or a swatch slot (vocabulary 8.1).
+  const looks = lookMap(decorLooks(block.decor));
+  const lookOfSeries = (s: { label: string }): ValueLook => (Object.prototype.hasOwnProperty.call(looks, s.label) ? looks[s.label]! : {});
+  const toneOfSeries = (s: { label: string }): string => lookOfSeries(s).tone ?? "neutral";
+  const seriesColor = (s: { label: string }, i: number): string => {
+    const l = lookOfSeries(s);
+    return l.tone ? colorOf(l.tone, i) : l.slot !== undefined ? slotStrong(l.slot) : colorOf("neutral", i);
+  };
   const xs = categories(series);
   let m = 0;
-  if (p.kind === "stacked") {
+  if (kind === "stacked") {
     for (const x of xs) m = Math.max(m, series.reduce((s, ser) => s + Math.max(0, valueAt(ser, x) ?? 0), 0));
   } else for (const s of series) for (const pt of s.points) if (Number.isFinite(pt.y)) m = Math.max(m, pt.y);
   const yMax = niceMax(m);
@@ -110,7 +126,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
   const band = PLOT_W / Math.max(1, xs.length);
   const bx = (i: number): number => L + i * band;
 
-  const barList = p.kind === "bar" && series.length === 1;
+  const barList = kind === "bar" && series.length === 1;
   const pie = (): { d: string; fill: string; label: string; v: number }[] => {
     const s = series[0];
     if (!s) return [];
@@ -123,23 +139,23 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
       return { d: slicePath(R, a0, a), fill: colorOf("neutral", i), label: pt.x, v: pt.y };
     });
   };
-  const slices = p.kind === "pie" ? pie() : [];
+  const slices = kind === "pie" ? pie() : [];
   const legend =
-    p.kind === "pie"
+    kind === "pie"
       ? slices.map((s) => ({ label: `${s.label} (${s.v})`, color: s.fill, tone: "neutral" }))
-      : series.map((s, i) => ({ label: s.label, color: colorOf(s.tone, i), tone: s.tone as string }));
+      : series.map((s, i) => ({ label: s.label, color: seriesColor(s, i), tone: toneOfSeries(s) }));
 
   const bars = (): SVGTemplateResult[] => {
     const out: SVGTemplateResult[] = [];
     const rect = (x: number, top: number, w: number, h: number, fill: string, title: string): SVGTemplateResult =>
       svg`<rect class="hy-chart-bar" x=${x} y=${top} width=${w} height=${Math.max(0, h)} fill=${fill} rx="2"><title>${title}</title></rect>`;
     xs.forEach((x, i) => {
-      if (p.kind === "stacked") {
+      if (kind === "stacked") {
         let acc = 0;
         series.forEach((s, si) => {
           const v = Math.max(0, valueAt(s, x) ?? 0);
           if (!v) return;
-          out.push(rect(bx(i) + band * 0.2, y(acc + v), band * 0.6, y(acc) - y(acc + v), colorOf(s.tone, si), `${s.label}, ${x}: ${v}`));
+          out.push(rect(bx(i) + band * 0.2, y(acc + v), band * 0.6, y(acc) - y(acc + v), seriesColor(s, si), `${s.label}, ${x}: ${v}`));
           acc += v;
         });
       } else {
@@ -147,7 +163,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
         series.forEach((s, si) => {
           const v = valueAt(s, x);
           if (v === null) return;
-          out.push(rect(bx(i) + band * 0.15 + si * w, y(v), Math.max(1, w - 1), y(0) - y(v), colorOf(s.tone, si), `${s.label}, ${x}: ${v}`));
+          out.push(rect(bx(i) + band * 0.15 + si * w, y(v), Math.max(1, w - 1), y(0) - y(v), seriesColor(s, si), `${s.label}, ${x}: ${v}`));
         });
       }
     });
@@ -156,7 +172,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
 
   const lines = (): SVGTemplateResult[] =>
     series.map((s, si) => {
-      const color = colorOf(s.tone, si);
+      const color = seriesColor(s, si);
       const pts = s.points
         .map((pt) => ({ i: xs.indexOf(pt.x), v: pt.y, x: pt.x }))
         .filter((q) => q.i >= 0 && Number.isFinite(q.v))
@@ -171,7 +187,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
   const listRows = (): TemplateResult[] => {
     const s = series[0]!;
     const max = Math.max(0, ...s.points.map((pt) => (Number.isFinite(pt.y) ? pt.y : 0)));
-    const color = colorOf(s.tone, 0);
+    const color = seriesColor(s, 0);
     return s.points.map((pt) => {
       const pct = max > 0 && Number.isFinite(pt.y) ? Math.max(0, (pt.y / max) * 100) : 0;
       return html`<li class="hy-bar-row">
@@ -183,7 +199,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
   let body: TemplateResult;
   if (barList) {
     body = html`<ul class="hy-bar-list" aria-label=${label}>${listRows()}</ul>`;
-  } else if (p.kind === "pie") {
+  } else if (kind === "pie") {
     body = html`<svg class="hy-chart-svg hy-chart-pie" viewBox=${`0 0 ${2 * R} ${2 * R}`} role="img" aria-label=${label}>
       ${slices.map((s) => svg`<path d=${s.d} fill=${s.fill} stroke="var(--rl-color-bg)" stroke-width="1"><title>${s.label}: ${s.v}</title></path>`)}
     </svg>`;
@@ -199,13 +215,13 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
       <g class="hy-chart-x">
         ${xs.map((x, i) => svg`<text x=${bx(i) + band / 2} y=${H - 8} text-anchor="middle">${short(x)}</text>`)}
       </g>
-      ${p.kind === "line" ? lines() : bars()}
+      ${kind === "line" ? lines() : bars()}
     </svg>`;
   }
-  return html`<figure class="hy-chart" tabindex="0" data-hy-block=${block.id} data-kind=${p.kind} @focus=${() => view.select(block.id)}>
+  return html`<figure class="hy-chart" tabindex="0" data-hy-block=${block.id} data-kind=${kind} @focus=${() => view.select(block.id)}>
     ${label !== tileTitle(view, block.id) ? html`<figcaption class="hy-chart-label">${label}</figcaption>` : nothing}
     ${body}
-    ${!barList && (legend.length > 1 || p.kind === "pie")
+    ${!barList && (legend.length > 1 || kind === "pie")
       ? html`<ul class="hy-chart-legend">
           ${legend.map((l) => html`<li><span class="hy-chart-swatch" style=${`background: ${l.color}`}></span>${toneMark(l.tone, 12)}${l.label}</li>`)}
         </ul>`
@@ -258,19 +274,23 @@ function changeHunks(hunks: DiffV1["hunks"]): TemplateResult[] {
 }
 
 /**
- * A `halyard-components.log@1`: job output in a fixed-width face, a note for dropped lines, a
- * running mark, and the view kept at the end when the user was there. At
+ * A `halyard-components.log@1`: job output in a fixed-width face, a note for dropped lines, the
+ * job's state (a running mark, finished or failed), and the view kept at
+ * the end when the user was there. At
  * most 1000 lines, cleaned of control characters (vocabulary 11.6, 13).
  */
 function log(view: ViewContext, block: Block, p: LogV1): TemplateResult {
   const lines = p.lines.slice(0, LIMITS.lines).map(cleanLine);
   const content = html`${p.dropped > 0 ? html`<span class="hy-log-dropped">${p.dropped} earlier lines not shown\n</span>` : nothing}${lines.map((l) => `${l}\n`)}`;
-  return html`<figure class="hy-log hy-tone--${p.tone}" data-hy-block=${block.id} tabindex="0" @focus=${() => view.select(block.id)}>
+  const tone = p.state === "succeeded" ? "success" : p.state === "failed" ? "danger" : "active";
+  return html`<figure class="hy-log hy-tone--${tone}" data-hy-block=${block.id} data-state=${p.state} tabindex="0" @focus=${() => view.select(block.id)}>
     <figcaption class="hy-log-head">
-      ${toneMark(p.tone)}<span class="hy-log-label">${nameOf(block)}</span>
-      ${p.done
+      ${toneMark(tone)}<span class="hy-log-label">${nameOf(block)}</span>
+      ${p.state === "succeeded"
         ? html`<span class="hy-log-done">${t("finished")}</span>`
-        : html`<span class="hy-log-running" role="status"><span class="hy-spinner" aria-hidden="true"></span>${t("running")}</span>`}
+        : p.state === "failed"
+          ? html`<span class="hy-log-done">${t("failed")}</span>`
+          : html`<span class="hy-log-running" role="status"><span class="hy-spinner" aria-hidden="true"></span>${t("running")}</span>`}
     </figcaption>
     <hyc-follow .kind=${"log"} .content=${content}></hyc-follow>
   </figure>`;
@@ -296,10 +316,13 @@ function flow(view: ViewContext, block: Block, p: FlowV1): TemplateResult {
     const esc = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(id) : id.replace(/["\\]/g, "\\$&");
     document.querySelector<HTMLElement>(`[data-hy-block="${esc}"]`)?.focus();
   };
-  // A node `color` swatch (vocabulary 2.1) paints it with its slot; otherwise the tone or slot i + 1.
-  const fill = (id: string, tone: string, i: number): string => {
-    const slot = sentSlot(byId.get(id));
-    return slot !== null ? slotStrong(slot) : colorOf(tone, i);
+  // looks@1 keyed by node id (vocabulary 8.1): a tone other than neutral, else a swatch slot, else slot i + 1.
+  const looks = lookMap(decorLooks(block.decor));
+  const lookOfNode = (id: string): ValueLook => (Object.prototype.hasOwnProperty.call(looks, id) ? looks[id]! : {});
+  const toneOf = (id: string): string => lookOfNode(id).tone ?? "neutral";
+  const fill = (id: string, i: number): string => {
+    const l = lookOfNode(id);
+    return l.tone ? colorOf(l.tone, i) : l.slot !== undefined ? slotStrong(l.slot) : colorOf("neutral", i);
   };
   // A node with a tone other than neutral has its icon between the bar and the label.
   const mark = (tone: string): number => (toneIcon(tone) ? 14 : 0);
@@ -319,9 +342,9 @@ function flow(view: ViewContext, block: Block, p: FlowV1): TemplateResult {
           const cls = ["hy-flow-node", link ? "hy-flow-node--link" : "", view.selected === n.id ? "hy-selected" : ""].filter(Boolean).join(" ");
           return svg`<g class=${cls} data-node=${n.id} tabindex=${link ? "0" : nothing} role=${link ? "button" : nothing}
             @click=${() => pick(n.id)} @keydown=${(e: KeyboardEvent) => e.key === "Enter" && pick(n.id)}>
-            <rect x=${n.x} y=${n.y} width=${NW} height=${n.h} fill=${fill(n.id, n.tone, i)} rx="2"><title>${n.label}</title></rect>
-            <text x=${n.col === 0 ? n.x - 4 - mark(n.tone) : n.x + NW + 4 + mark(n.tone)} y=${n.y + n.h / 2 + 4} text-anchor=${n.col === 0 ? "end" : "start"} class="hy-flow-label">${n.label}</text>
-            ${toneMarkSvg(n.tone, n.col === 0 ? n.x - 16 : n.x + NW + 4, n.y + n.h / 2 - 6)}
+            <rect x=${n.x} y=${n.y} width=${NW} height=${n.h} fill=${fill(n.id, i)} rx="2"><title>${n.label}</title></rect>
+            <text x=${n.col === 0 ? n.x - 4 - mark(toneOf(n.id)) : n.x + NW + 4 + mark(toneOf(n.id))} y=${n.y + n.h / 2 + 4} text-anchor=${n.col === 0 ? "end" : "start"} class="hy-flow-label">${n.label}</text>
+            ${toneMarkSvg(toneOf(n.id), n.col === 0 ? n.x - 16 : n.x + NW + 4, n.y + n.h / 2 - 6)}
           </g>`;
         })}
       </g>
@@ -336,11 +359,11 @@ export function hue(s: string): number {
 }
 
 /**
- * An `halyard-components.avatars@1`: initials of the people present; name and detail on hover
+ * A `halyard-components.presence@1`: initials of the people present; name and detail on hover
  * or focus; agents marked. At most 50 people count (vocabulary 13); the
  * first six show, then a count of the rest.
  */
-function avatars(block: Block, p: AvatarsV1, max = AVATARS_SHOWN): TemplateResult {
+function avatars(block: Block, p: PresenceV1, max = AVATARS_SHOWN): TemplateResult {
   const people = p.people.slice(0, LIMITS.people);
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;

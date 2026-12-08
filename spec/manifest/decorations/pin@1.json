@@ -1,0 +1,7 @@
+{
+  "doc": "Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.",
+  "appliesTo": [
+    "halyard-components.record@1"
+  ],
+  "props": {}
+}

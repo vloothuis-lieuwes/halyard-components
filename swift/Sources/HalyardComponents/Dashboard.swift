@@ -4,7 +4,8 @@ import HalyardUI
 import SwiftUI
 
 /// Packs tiles into grid rows (section 11.3): in page order, each tile spans
-/// its width clamped to the grid, and a tile that does not fit starts a new row.
+/// its colspan@1 columns clamped to the grid, and a tile that does not fit
+/// starts a new row.
 func packTiles(_ widths: [Int], columns: Int) -> [[(index: Int, span: Int)]] {
     let cols = min(max(columns, 1), 4)
     var rows: [[(index: Int, span: Int)]] = []
@@ -24,15 +25,17 @@ func packTiles(_ widths: [Int], columns: Int) -> [[(index: Int, span: Int)]] {
     return rows
 }
 
-/// dashboard@1: a grid of tiles holding metrics, charts and rows.
+/// dashboard@1: a grid of tiles, the root group@1 markup, holding metrics,
+/// charts and records.
 struct DashboardLens: View {
     let item: LensItem<Components.DashboardV1>
     @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
-        let tiles = item.root.children.filter { isKind($0.markup, "halyard-components.tile@1") }
+        let tiles = item.root.children.filter { isKind($0.markup, groupType) }
         let columns = size == .compact ? 1 : min(max(item.props.columns, 1), 4)
-        let widths = tiles.map { Components.TileV1.decode($0.markup?.props)?.width ?? 1 }
+        // The grid has a fixed column count, so a tile reads its colspan@1 for the wide class.
+        let widths = tiles.map { spanOf($0.markup?.decor, .wide) }
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 ForEach(Array(packTiles(widths, columns: columns).enumerated()), id: \.offset) { _, row in
@@ -74,10 +77,10 @@ struct TileView: View {
 
     var body: some View {
         let m = node.markup!
-        let p = Components.TileV1.decode(m.props)
+        let tone = decorTone(m.decor)
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                if p?.tone != .neutral { ToneDot(tone: p?.tone.rawValue ?? "neutral") }
+                if tone != "neutral" { ToneDot(tone: tone) }
                 Text(verbatim: m.name).font(.headline)
                 Spacer()
                 let actions = item.markupActions(m.id)
@@ -89,11 +92,12 @@ struct TileView: View {
                 ViewThatFits(in: .horizontal) {
                     TileTable(item: item, rows: bs, columns: columns)
                     VStack(alignment: .leading, spacing: 6) { ForEach(bs) { b in item.view(for: b) } }
+                        .environment(\.recordRole, .row)
                 }
             } else {
                 ForEach(bs) { b in
-                    if b.type == "halyard-components.row@1" || b.type == "halyard.entry@1" {
-                        item.view(for: b)
+                    if b.type == recordType || b.type == "halyard.entry@1" {
+                        item.view(for: b).environment(\.recordRole, .row)
                     } else {
                         item.content(for: b)
                     }
@@ -115,17 +119,17 @@ struct TileColumn: Equatable {
 }
 
 /// The columns of a tile table (section 11.3): when every block is a
-/// row@1, one per field key in the order the keys first appear, headed by
+/// record@1, one per field key in the order the keys first appear, headed by
 /// that field's label (else its key), at most 50 (section 13). A field
 /// without a key, or whose value equals the row label, is not a column.
-/// Nil when there are no blocks or one is not a row@1.
+/// Nil when there are no blocks or one is not a record@1.
 func tileColumns(_ blocks: [Block]) -> [TileColumn]? {
     guard !blocks.isEmpty else { return nil }
     var out: [TileColumn] = []
     var seen = Set<String>()
     for b in blocks {
-        guard b.type == "halyard-components.row@1" else { return nil }
-        for f in Components.RowV1.decode(b.props)?.fields ?? [] where !f.field.isEmpty && f.value != b.name && out.count < 50 {
+        guard b.type == recordType else { return nil }
+        for f in Components.RecordV1.decode(b.props)?.fields ?? [] where !f.field.isEmpty && f.value != b.name && out.count < 50 {
             if seen.insert(f.field).inserted { out.append(TileColumn(field: f.field, label: f.label.isEmpty ? f.field : f.label)) }
         }
     }
@@ -173,9 +177,9 @@ struct TileTable: View {
     }
 
     @ViewBuilder private func cell(_ b: Block, _ c: TileColumn) -> some View {
-        let p = Components.RowV1.decode(b.props)
-        if let row = item.blockItem(b, as: Components.RowV1.self), let p, let f = p.fields.first(where: { $0.field == c.field }) {
-            FieldValue(item: row, field: f, chip: false, look: fieldLook(looks: p.fieldLooks, links: p.fieldLinks, tags: p.fieldTags, field: f.field),
+        let p = Components.RecordV1.decode(b.props)
+        if let row = item.blockItem(b, as: Components.RecordV1.self), let p, let f = p.fields.first(where: { $0.field == c.field }) {
+            FieldValue(item: row, field: f, chip: false, look: fieldLook(looks: decorLooks(b.decor), links: p.fieldLinks, tags: p.fieldTags, field: f.field),
                 name: "\(b.name), \(c.label): \(f.value)")
         } else {
             Text(verbatim: "")
@@ -196,7 +200,7 @@ struct ChartView: View {
             if series.isEmpty || series.allSatisfy({ $0.points.isEmpty }) {
                 FieldLines(item: item, fields: p.fields)
             } else {
-                chart(p.kind, series, p.unit)
+                chart(chartForm(p.shows, series: series.count), series, p.unit)
                     .frame(minHeight: 180)
                     .accessibilityLabel(Text(verbatim: item.label))
                     .accessibilityValue(Text(verbatim: p.fields.map { "\($0.label) \($0.value)" }.joined(separator: ", ")))
@@ -205,7 +209,7 @@ struct ChartView: View {
     }
 
     @ViewBuilder
-    private func chart(_ kind: Components.ChartV1.KindValue, _ series: [Components.Series], _ unit: String) -> some View {
+    private func chart(_ kind: ChartForm, _ series: [Components.Series], _ unit: String) -> some View {
         let order = xOrder(series)
         switch kind {
         case .pie:
@@ -228,7 +232,7 @@ struct ChartView: View {
             }
             .chartXScale(domain: order)
             .chartForegroundStyleScale(domain: series.map(\.label), range: seriesColors(series))
-            .chartLegend(position: .bottom) { SeriesLegend(series: series) }
+            .chartLegend(position: .bottom) { SeriesLegend(series: series, looks: looks) }
         case .bar, .stacked:
             Chart {
                 ForEach(Array(series.enumerated()), id: \.offset) { _, s in
@@ -246,7 +250,7 @@ struct ChartView: View {
             }
             .chartXScale(domain: order)
             .chartForegroundStyleScale(domain: series.map(\.label), range: seriesColors(series))
-            .chartLegend(position: .bottom) { SeriesLegend(series: series) }
+            .chartLegend(position: .bottom) { SeriesLegend(series: series, looks: looks) }
         }
     }
 
@@ -256,8 +260,11 @@ struct ChartView: View {
         return points.map(\.x).filter { seen.insert($0).inserted }
     }
 
+    /// looks@1 keyed by series label (vocabulary 8).
+    private var looks: [Components.Look] { decorLooks(item.block.decor) }
+
     private func seriesColors(_ series: [Components.Series]) -> [Color] {
-        series.enumerated().map { i, s in palette.series(i, tone: s.tone.rawValue) }
+        series.enumerated().map { i, s in seriesColor(looks, s.label, i, palette) }
     }
 
     /// The x values in first-seen order across series.
@@ -269,18 +276,51 @@ struct ChartView: View {
     }
 }
 
+/// The form a client draws a chart@1 in (vocabulary 11.3).
+enum ChartForm: Equatable {
+    case bar, stacked, pie, line
+}
+
+/// The form for a chart's `shows` and its number of series: bars to
+/// compare, a line for a trend, and for parts a pie of one series or
+/// stacked bars of more.
+func chartForm(_ shows: Components.ChartV1.ShowsValue, series: Int) -> ChartForm {
+    switch shows {
+    case .trend: .line
+    case .parts: series <= 1 ? .pie : .stacked
+    case .compare: .bar
+    }
+}
+
+/// The tone looks@1 gives a series or node by key, or neutral (vocabulary 8).
+func lookTone(_ looks: [Components.Look], _ key: String) -> String {
+    if case .tone(let t) = valueLook(looks, key) { return t.rawValue }
+    return "neutral"
+}
+
+/// The colour of series i with label key: its looks@1 tone when not
+/// neutral, else its swatch, else slot i + 1.
+func seriesColor(_ looks: [Components.Look], _ key: String, _ i: Int, _ palette: Palette) -> Color {
+    switch valueLook(looks, key) {
+    case .tone(let t): palette.tone(t).mark
+    case .swatch(let c): palette.swatch(c)?.mark ?? palette.series(i, tone: "neutral")
+    default: palette.series(i, tone: "neutral")
+    }
+}
+
 /// A chart legend: each series' colour, its tone icon unless neutral, and
 /// its name.
 struct SeriesLegend: View {
     @Environment(\.halyardPalette) private var palette
     let series: [Components.Series]
+    let looks: [Components.Look]
 
     var body: some View {
         HStack(spacing: 12) {
             ForEach(Array(series.enumerated()), id: \.offset) { i, s in
                 HStack(spacing: 4) {
-                    Circle().fill(palette.series(i, tone: s.tone.rawValue)).frame(width: 8, height: 8)
-                    ToneIcon(tone: s.tone.rawValue)
+                    Circle().fill(seriesColor(looks, s.label, i, palette)).frame(width: 8, height: 8)
+                    ToneIcon(tone: lookTone(looks, s.label))
                     Text(verbatim: s.label)
                 }
             }

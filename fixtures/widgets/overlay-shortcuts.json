@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Core: action key hints; the client lists them in its help.",
   "check": "ok",
-  "outline": "- ! halyard-components.row@1: Fix login\n",
+  "outline": "- ! halyard-components.record@1: Fix login\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/overlay-shortcuts",
@@ -13,13 +13,15 @@
     "lens": "halyard-components.table@1",
     "props": {"columns": [{"field": "status", "label": "Status"}, {"field": "assignee", "label": "Assignee"}, {"field": "due", "label": "Due"}]},
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.row@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldLooks": [{"field": "status", "color": {"slot": 1, "of": 8}}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}, "class": "t"}
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}, "class": "t", "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "status", "color": {"slot": 1, "of": 8}}]}}]}
     ],
     "actions": [
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/w/item-header", "key": "o"},
-      {"id": "edit", "kind": "submit", "label": "Edit", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "key": "e"},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/item-header", "key": "o"},
+      {"id": "edit", "kind": "submit", "label": "Edit", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "key": "e"},
       {"id": "new", "kind": "open", "label": "New", "scope": {"level": "page"}, "to": "/w/overlay-modal", "key": "n", "intent": "task", "weight": "main"}
     ],
-    "classes": {"t": {"actions": ["edit"]}}
+    "classes": {
+      "t": {"actions": ["edit"]}
+    }
   }
 }

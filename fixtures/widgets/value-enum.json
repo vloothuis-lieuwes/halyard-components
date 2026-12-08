@@ -2,9 +2,9 @@
   "name": "Enum tag",
   "group": "values",
   "status": "covered",
-  "covers": "Components: fieldLooks on row@1, card@1, header@1, bar@1.",
+  "covers": "Components: looks@1 on record@1 as a row, a card, the header and a bar.",
   "check": "ok",
-  "outline": "- ! halyard-components.row@1: Fix login\n- ! halyard-components.row@1: Rate limiter\n- ! halyard-components.row@1: Audit log\n",
+  "outline": "- ! halyard-components.record@1: Fix login\n- ! halyard-components.record@1: Rate limiter\n- ! halyard-components.record@1: Audit log\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-enum",
@@ -13,9 +13,9 @@
     "lens": "halyard-components.table@1",
     "props": {"columns": [{"field": "priority", "label": "Priority"}, {"field": "type", "label": "Type"}]},
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.row@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldLooks": [{"field": "priority", "color": {"slot": 8, "of": 8}}, {"field": "type", "color": {"slot": 2, "of": 8}}], "fields": [{"field": "priority", "label": "Priority", "value": "High"}, {"field": "type", "label": "Type", "value": "Bug"}]}},
-      {"id": "TKT-14", "type": "halyard-components.row@1", "label": "Rate limiter", "props": {"key": "TKT-14", "fieldLooks": [{"field": "priority", "color": {"slot": 2, "of": 8}}, {"field": "type", "color": {"slot": 1, "of": 8}}], "fields": [{"field": "priority", "label": "Priority", "value": "Medium"}, {"field": "type", "label": "Type", "value": "Feature"}]}},
-      {"id": "TKT-15", "type": "halyard-components.row@1", "label": "Audit log", "props": {"key": "TKT-15", "fieldLooks": [{"field": "priority", "color": {"slot": 0, "of": 8}}, {"field": "type", "color": {"slot": 4, "of": 8}}], "fields": [{"field": "priority", "label": "Priority", "value": "Low"}, {"field": "type", "label": "Type", "value": "Chore"}]}}
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "priority", "label": "Priority", "value": "High"}, {"field": "type", "label": "Type", "value": "Bug"}]}, "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "priority", "color": {"slot": 8, "of": 8}}, {"key": "type", "color": {"slot": 2, "of": 8}}]}}]},
+      {"id": "TKT-14", "type": "halyard-components.record@1", "label": "Rate limiter", "props": {"key": "TKT-14", "fields": [{"field": "priority", "label": "Priority", "value": "Medium"}, {"field": "type", "label": "Type", "value": "Feature"}]}, "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "priority", "color": {"slot": 2, "of": 8}}, {"key": "type", "color": {"slot": 1, "of": 8}}]}}]},
+      {"id": "TKT-15", "type": "halyard-components.record@1", "label": "Audit log", "props": {"key": "TKT-15", "fields": [{"field": "priority", "label": "Priority", "value": "Low"}, {"field": "type", "label": "Type", "value": "Chore"}]}, "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "priority", "color": {"slot": 0, "of": 8}}, {"key": "type", "color": {"slot": 4, "of": 8}}]}}]}
     ]
   }
 }

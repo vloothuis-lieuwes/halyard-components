@@ -5,8 +5,8 @@ import SwiftUI
 import UIKit
 #endif
 
-// The layout kinds of vocabulary 16: stack@1, grid@1 and split@1, with
-// the weight@1 and span@1 decorations of their children. The class comes
+// The layout kinds of vocabulary 16: stack@1 and grid@1, with the grow@1
+// and colspan@1 decorations of their children. The class comes
 // from the width the markup is drawn in, never from the screen or the
 // server. Nothing here reorders children: cells are in block order and
 // rows fill in reading order.
@@ -58,25 +58,25 @@ private func decorProp(_ decor: [Decoration]?, _ name: String, _ prop: String) -
     decor?.first { $0.name == name }?.props?[prop]
 }
 
-/// The weight@1 share of a child: 1 to 12, else 1.
+/// The grow@1 share of a child: 1 to 12, else 1.
 func weightOf(_ decor: [Decoration]?) -> Int {
-    decorProp(decor, "halyard-components.weight@1", "grow").flatMap(layoutCount) ?? 1
+    decorProp(decor, Components.GrowV1.typeName, "grow").flatMap(layoutCount) ?? 1
 }
 
-/// The span@1 columns of a grid child for class c, before clamping.
+/// The colspan@1 columns of a grid child, or of a dashboard group, for
+/// class c, before clamping.
 func spanOf(_ decor: [Decoration]?, _ c: SizeClass) -> Int {
-    countFor(decorProp(decor, "halyard-components.span@1", "cols"), c)
+    countFor(decorProp(decor, Components.ColspanV1.typeName, "cols"), c)
 }
 
 /// The layout kinds.
-enum LayoutKind: Equatable { case stack, grid, split }
+enum LayoutKind: Equatable { case stack, grid }
 
 /// Where one child goes: 0-based column and row, and the tracks it covers.
 struct LayoutCell: Equatable {
     var column: Int
     var row: Int
     var span = 1
-    var rowSpan = 1
 }
 
 /// A layout for one width: the share of each column track and a cell per
@@ -103,13 +103,6 @@ func planLayout(_ kind: LayoutKind, props: Props?, width: CGFloat, minCell: CGFl
     case .stack:
         guard n > 1, resolveClass(props?["axis"], cls, layoutAxis) == "row" else { return .column(n) }
         return LayoutPlan(tracks: children.map(weightOf), cells: (0..<n).map { LayoutCell(column: $0, row: 0) })
-    case .split:
-        guard n > 1, cls >= .expanded else { return .column(n) }
-        // The aside is one column; its share is the largest weight in it.
-        let aside = children.dropFirst().map(weightOf).max() ?? 1
-        var cells = [LayoutCell(column: 0, row: 0, rowSpan: n - 1)]
-        cells += (1..<n).map { LayoutCell(column: 1, row: $0 - 1) }
-        return LayoutPlan(tracks: [weightOf(children[0]), aside], cells: cells)
     case .grid:
         let fit = Int(min(12, max(1, ((width + spacing) / max(1, minCell + spacing)).rounded(.down))))
         let cols = max(1, min(countFor(props?["cols"], cls), fit))
@@ -200,15 +193,11 @@ func cellFrames(_ plan: LayoutPlan, width: CGFloat, spacing: CGFloat, height: (I
     var xs: [CGFloat] = []
     var x: CGFloat = 0
     for w in widths { xs.append(x); x += w + spacing }
-    let rows = plan.cells.map { $0.row + $0.rowSpan }.max() ?? 0
+    let rows = plan.cells.map { $0.row + 1 }.max() ?? 0
     var heights = Array(repeating: CGFloat(0), count: rows)
     let cw = plan.cells.map { c in widths[c.column..<(c.column + c.span)].reduce(0, +) + spacing * CGFloat(c.span - 1) }
     let ch = cw.indices.map { height($0, cw[$0]) }
-    for (i, c) in plan.cells.enumerated() where c.rowSpan == 1 { heights[c.row] = max(heights[c.row], ch[i]) }
-    for (i, c) in plan.cells.enumerated() where c.rowSpan > 1 {
-        let have = heights[c.row..<(c.row + c.rowSpan)].reduce(0, +) + spacing * CGFloat(c.rowSpan - 1)
-        if ch[i] > have { heights[c.row + c.rowSpan - 1] += ch[i] - have }
-    }
+    for (i, c) in plan.cells.enumerated() { heights[c.row] = max(heights[c.row], ch[i]) }
     var ys: [CGFloat] = []
     var y: CGFloat = 0
     for h in heights { ys.append(y); y += h + spacing }

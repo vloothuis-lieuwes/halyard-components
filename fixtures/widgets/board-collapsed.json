@@ -2,9 +2,9 @@
   "name": "Collapsed column",
   "group": "board",
   "status": "covered",
-  "covers": "Components: lane@1 collapsed.",
+  "covers": "Components: group@1 lane collapsed.",
   "check": "ok",
-  "outline": "# ! halyard-components.lane@1: Ready\n  - ! halyard-components.card@1: Fix login\n# ! halyard-components.lane@1: Won't do\n  - ! halyard-components.card@1: Old export\n",
+  "outline": "# ! halyard-components.group@1: Ready\n  - ! halyard-components.record@1: Fix login\n# ! halyard-components.group@1: Won't do\n  - ! halyard-components.record@1: Old export\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/board-collapsed",
@@ -12,12 +12,12 @@
     "position": "p1",
     "lens": "halyard-components.board@1",
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "TKT-12"}},
-      {"id": "TKT-3", "type": "halyard-components.card@1", "label": "Old export", "props": {"key": "TKT-3"}}
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12"}},
+      {"id": "TKT-3", "type": "halyard-components.record@1", "label": "Old export", "props": {"key": "TKT-3"}}
     ],
     "markup": [
-      {"id": "l:ready", "kind": "halyard-components.lane@1", "label": "Ready", "start": "TKT-12", "end": "TKT-12", "props": {"count": 1}},
-      {"id": "l:wont", "kind": "halyard-components.lane@1", "label": "Won't do", "start": "TKT-3", "end": "TKT-3", "props": {"count": 14, "collapsed": true}}
+      {"id": "l:ready", "kind": "halyard-components.group@1", "label": "Ready", "start": "TKT-12", "end": "TKT-12", "props": {"count": 1}},
+      {"id": "l:wont", "kind": "halyard-components.group@1", "label": "Won't do", "start": "TKT-3", "end": "TKT-3", "props": {"count": 14, "collapsed": true}}
     ]
   }
 }
