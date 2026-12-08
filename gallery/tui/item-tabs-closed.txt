@@ -1,0 +1,36 @@
+Item page of tabs whose closed│ TKT-9 Fix login
+ ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Bas…│    Overview   History   Files   ←/→
+                              │   ────────────────────────────────────────────────────────────────────────────────────
+ WORK                         │ ▌ ● TKT-9 Fix login
+  ▣ Inbox                    3│ ▌   Status: open
+  ★ Next action               │   The login form rejects valid passwords.
+  # Bugs                   ▲ 5│
+  ▥ Board                     │
+  ═ Gantt                     │
+  ▦ Calendar                  │
+  ◫ Dashboard                 │
+                              │
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │
+  ▢ DOC-3 Release notes       │
+                              │
+ MORE                         │
+  ⌕ Search                    │
+  ⚙ Settings                  │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+● static  r reload · enter open · h/l tab · esc back · tab pane · q quit · ? help

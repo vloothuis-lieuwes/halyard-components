@@ -286,4 +286,17 @@ describe("tabbed pages", () => {
     ]);
     expect(checkLens(page as never)).toBe("board_shape");
   });
+  it("skips empty closed tabs", () => {
+    const item = (blocks: object[], markup: object[]) => ({ halyard: "2.0", lens: "halyard-components.item@1", subject: "T-1", blocks, markup });
+    const filled = item([{ id: "h", type: "halyard-components.record@1", label: "Fix login" }], [
+      { id: "t1", kind: "halyard-components.tab@1", start: "h", end: "h", label: "Overview" },
+      { id: "t2", kind: "halyard-components.tab@1", label: "History" },
+    ]);
+    expect(checkLens(filled as never)).toBe("ok");
+    const empty = item([], [
+      { id: "t1", kind: "halyard-components.tab@1", label: "Overview" },
+      { id: "t2", kind: "halyard-components.tab@1", label: "History" },
+    ]);
+    expect(checkLens(empty as never)).toBe("item_shape");
+  });
 });
