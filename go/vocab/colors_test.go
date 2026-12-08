@@ -101,3 +101,15 @@ func TestScaleLooks(t *testing.T) {
 		t.Errorf("ScaleLooks = %+v", ls)
 	}
 }
+
+func TestChartForm(t *testing.T) {
+	for _, c := range []struct {
+		shows string
+		n     int
+		want  string
+	}{{"compare", 3, ChartBars}, {"trend", 1, ChartLine}, {"parts", 1, ChartPie}, {"parts", 2, ChartStacked}, {"radar", 2, ChartBars}} {
+		if got := ChartForm(c.shows, c.n); got != c.want {
+			t.Errorf("ChartForm(%q, %d) = %q, want %q", c.shows, c.n, got, c.want)
+		}
+	}
+}

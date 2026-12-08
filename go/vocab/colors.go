@@ -123,3 +123,27 @@ func ScaleLooks(key string, of int, from, via, to string, steps []int) []Look {
 	}
 	return out
 }
+
+// Chart forms a client may draw (vocabulary 11.3).
+const (
+	ChartBars    = "bar"
+	ChartStacked = "stacked"
+	ChartPie     = "pie"
+	ChartLine    = "line"
+)
+
+// ChartForm returns the form to draw a chart@1 in for its `shows` and its
+// number of series: bars to compare, a line for a trend, and for parts a
+// pie of one series or stacked bars of more. An unknown value compares.
+func ChartForm(shows string, series int) string {
+	switch shows {
+	case ChartV1ShowsTrend:
+		return ChartLine
+	case ChartV1ShowsParts:
+		if series <= 1 {
+			return ChartPie
+		}
+		return ChartStacked
+	}
+	return ChartBars
+}

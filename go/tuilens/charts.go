@@ -59,12 +59,12 @@ func chartLines(label string, p vocab.ChartV1, decor []halyard.Decoration, width
 	if len(series) == 0 {
 		return append(out, fieldLines(p.Fields, true, look{}, width, "  ")...)
 	}
-	switch p.Kind {
-	case vocab.ChartV1KindLine:
+	switch vocab.ChartForm(p.Shows, len(series)) {
+	case vocab.ChartLine:
 		return append(out, lineChart(series, tones, width)...)
-	case vocab.ChartV1KindPie:
+	case vocab.ChartPie:
 		return append(out, pieChart(series[0], width)...)
-	case vocab.ChartV1KindStacked:
+	case vocab.ChartStacked:
 		return append(out, stackedChart(series, tones, width)...)
 	}
 	return append(out, barChart(series, tones, width)...)

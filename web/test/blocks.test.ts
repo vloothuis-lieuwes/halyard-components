@@ -1,4 +1,5 @@
 import type { Page } from "@sourcehaven/halyard";
+import { chartForm } from "../src/vocab";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hue, registerBlocks } from "../src/blocks";
 import { categories, niceMax, sankey } from "../src/chart";
@@ -58,7 +59,7 @@ describe("halyard-components.chart@1", () => {
     const page = fixturePage("dashboard.json");
     const c = page.blocks.find((b) => b.id === "c:status")!;
     c.label = "Status";
-    c.props = { ...(c.props as object), kind: "bar", series: [{ label: "Tickets", tone: "neutral", points: [{ x: "Ready", y: 4 }, { x: "Done", y: 8 }] }] };
+    c.props = { ...(c.props as object), shows: "compare", series: [{ label: "Tickets", points: [{ x: "Ready", y: 4 }, { x: "Done", y: 8 }] }] };
     const app = await show(page);
     const rows = [...app.querySelectorAll('[data-hy-block="c:status"] .hy-bar-row')];
     expect(rows.map(text)).toEqual(["Ready4", "Done8"]);
@@ -69,8 +70,8 @@ describe("halyard-components.chart@1", () => {
 
   it("draws a pie of the first series, leaving out slices of 0 or less", async () => {
     const page = withBlock("halyard-components.chart@1", {
-      kind: "pie",
-      series: [{ label: "S", tone: "neutral", points: [{ x: "a", y: 3 }, { x: "b", y: 0 }, { x: "c", y: 1 }] }],
+      shows: "parts",
+      series: [{ label: "S", points: [{ x: "a", y: 3 }, { x: "b", y: 0 }, { x: "c", y: 1 }] }],
     });
     const app = await show(page);
     const fig = app.querySelector('[data-hy-block="x"]')!;
@@ -80,22 +81,30 @@ describe("halyard-components.chart@1", () => {
 
   it("draws at most 32 series and 1000 points per series", async () => {
     const many = withBlock("halyard-components.chart@1", {
-      kind: "bar",
-      series: Array.from({ length: 40 }, (_, i) => ({ label: `s${i}`, tone: "neutral", points: [{ x: "a", y: i + 1 }] })),
+      shows: "compare",
+      series: Array.from({ length: 40 }, (_, i) => ({ label: `s${i}`, points: [{ x: "a", y: i + 1 }] })),
     });
     const app = await show(many);
     expect(app.querySelectorAll('[data-hy-block="x"] rect.hy-chart-bar')).toHaveLength(32);
     document.body.innerHTML = "";
     const long = withBlock("halyard-components.chart@1", {
-      kind: "line",
-      series: [{ label: "s", tone: "neutral", points: Array.from({ length: 1200 }, (_, i) => ({ x: `x${i}`, y: i })) }],
+      shows: "trend",
+      series: [{ label: "s", points: Array.from({ length: 1200 }, (_, i) => ({ x: `x${i}`, y: i })) }],
     });
     const app2 = await show(long);
     expect(app2.querySelectorAll('[data-hy-block="x"] circle')).toHaveLength(1000);
   });
 
+  it("picks the form from what the chart shows", () => {
+    expect(chartForm("compare", 3)).toBe("bar");
+    expect(chartForm("trend", 1)).toBe("line");
+    expect(chartForm("parts", 1)).toBe("pie");
+    expect(chartForm("parts", 2)).toBe("stacked");
+    expect(chartForm("radar", 2)).toBe("bar");
+  });
+
   it("keeps the fields as text for screen readers", async () => {
-    const app = await show(withBlock("halyard-components.chart@1", { kind: "bar", series: [], fields: [{ label: "Total", value: "12" }] }));
+    const app = await show(withBlock("halyard-components.chart@1", { shows: "compare", series: [], fields: [{ label: "Total", value: "12" }] }));
     expect(text(app.querySelector('[data-hy-block="x"] dl.hy-visually-hidden'))).toBe("Total12");
   });
 });

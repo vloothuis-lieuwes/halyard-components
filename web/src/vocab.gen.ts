@@ -538,21 +538,20 @@ export const manifest: Manifest = {
           "default": [],
           "doc": "Labelled values, in display order."
         },
-        "kind": {
-          "type": "enum",
-          "default": "bar",
-          "values": [
-            "bar",
-            "stacked",
-            "pie",
-            "line"
-          ],
-          "doc": "How to draw the series."
-        },
         "series": {
           "type": "list<series>",
           "default": [],
           "doc": "The data. At most 32 series."
+        },
+        "shows": {
+          "type": "enum",
+          "default": "compare",
+          "values": [
+            "compare",
+            "parts",
+            "trend"
+          ],
+          "doc": "What the chart says about the data. compare: values side by side. parts: shares of a whole. trend: change over the x values in order. The client picks the native form: for example bars for compare, a pie for parts of one series and stacked bars for parts of more, a line for trend."
         },
         "unit": {
           "type": "string",
@@ -1674,10 +1673,10 @@ export interface Swatch {
 export interface ChartV1 {
   /** Labelled values, in display order. */
   fields: Field[];
-  /** How to draw the series. */
-  kind: "bar" | "stacked" | "pie" | "line";
   /** The data. At most 32 series. */
   series: Series[];
+  /** What the chart says about the data. compare: values side by side. parts: shares of a whole. trend: change over the x values in order. The client picks the native form: for example bars for compare, a pie for parts of one series and stacked bars for parts of more, a line for trend. */
+  shows: "compare" | "parts" | "trend";
   /** Unit of y. */
   unit: string;
 }

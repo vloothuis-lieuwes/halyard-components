@@ -779,3 +779,17 @@ export function effectiveLens(page: Page, renders: (name: string) => boolean = (
   const code = checkLens(page);
   return code === CHECK_OK ? { lens, problem: "" } : { lens: "", problem: code };
 }
+
+/** The form a client draws a chart@1 in (vocabulary 11.3). */
+export type ChartForm = "bar" | "stacked" | "pie" | "line";
+
+/**
+ * The form for a chart's `shows` and its number of series: bars to
+ * compare, a line for a trend, and for parts a pie of one series or
+ * stacked bars of more. An unknown value compares.
+ */
+export function chartForm(shows: string, series: number): ChartForm {
+  if (shows === "trend") return "line";
+  if (shows === "parts") return series <= 1 ? "pie" : "stacked";
+  return "bar";
+}

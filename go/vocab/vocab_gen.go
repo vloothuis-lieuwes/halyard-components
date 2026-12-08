@@ -543,21 +543,20 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "Labelled values, in display order."
 				},
-				"kind": {
-					"type": "enum",
-					"default": "bar",
-					"values": [
-						"bar",
-						"stacked",
-						"pie",
-						"line"
-					],
-					"doc": "How to draw the series."
-				},
 				"series": {
 					"type": "list<series>",
 					"default": [],
 					"doc": "The data. At most 32 series."
+				},
+				"shows": {
+					"type": "enum",
+					"default": "compare",
+					"values": [
+						"compare",
+						"parts",
+						"trend"
+					],
+					"doc": "What the chart says about the data. compare: values side by side. parts: shares of a whole. trend: change over the x values in order. The client picks the native form: for example bars for compare, a pie for parts of one series and stacked bars for parts of more, a line for trend."
 				},
 				"unit": {
 					"type": "string",
@@ -2257,20 +2256,19 @@ func (v Swatch) Encode() map[string]any {
 type ChartV1 struct {
 	// Labelled values, in display order.
 	Fields []baseline.Field `json:"fields"`
-	// How to draw the series.
-	Kind string `json:"kind"`
 	// The data. At most 32 series.
 	Series []Series `json:"series"`
+	// What the chart says about the data. compare: values side by side. parts: shares of a whole. trend: change over the x values in order. The client picks the native form: for example bars for compare, a pie for parts of one series and stacked bars for parts of more, a line for trend.
+	Shows string `json:"shows"`
 	// Unit of y.
 	Unit string `json:"unit"`
 }
 
 // Enum values of ChartV1.
 const (
-	ChartV1KindBar     = "bar"
-	ChartV1KindStacked = "stacked"
-	ChartV1KindPie     = "pie"
-	ChartV1KindLine    = "line"
+	ChartV1ShowsCompare = "compare"
+	ChartV1ShowsParts   = "parts"
+	ChartV1ShowsTrend   = "trend"
 )
 
 // DecodeChartV1 decodes the props of block chart@1. ok is false when a
@@ -2284,8 +2282,8 @@ func chartV1FromValue(v any) ChartV1 {
 	m := manifest.Object(v)
 	return ChartV1{
 		Fields: manifest.List(m["fields"], baseline.FieldFromValue),
-		Kind:   manifest.String(m["kind"]),
 		Series: manifest.List(m["series"], SeriesFromValue),
+		Shows:  manifest.String(m["shows"]),
 		Unit:   manifest.String(m["unit"]),
 	}
 }
@@ -2294,8 +2292,8 @@ func chartV1FromValue(v any) ChartV1 {
 func (v ChartV1) Encode() map[string]any {
 	m := map[string]any{
 		"fields": manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"kind":   manifest.EnumOr(v.Kind, "bar"),
 		"series": manifest.ListValue(v.Series, Series.Encode),
+		"shows":  manifest.EnumOr(v.Shows, "compare"),
 		"unit":   v.Unit,
 	}
 	return m

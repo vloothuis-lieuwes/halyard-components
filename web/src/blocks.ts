@@ -10,6 +10,7 @@ import { slotStrong, toneIcon } from "./palette";
 import { actionBar, toneMark, toneMarkSvg } from "./ui";
 import { viewOf, type ViewContext } from "./view";
 import {
+  chartForm,
   decodeChartV1,
   decodeDiffV1,
   decodeFlowV1,
@@ -104,6 +105,7 @@ const short = (x: string): string => (x.length > 10 ? x.slice(0, 9) + "…" : x)
 function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
   const label = nameOf(block);
   const series = capSeries(p.series);
+  const kind = chartForm(p.shows, series.length);
   // looks@1 keyed by series label: a tone, or a swatch slot (vocabulary 8.1).
   const looks = lookMap(decorLooks(block.decor));
   const lookOfSeries = (s: { label: string }): ValueLook => (Object.prototype.hasOwnProperty.call(looks, s.label) ? looks[s.label]! : {});
@@ -114,7 +116,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
   };
   const xs = categories(series);
   let m = 0;
-  if (p.kind === "stacked") {
+  if (kind === "stacked") {
     for (const x of xs) m = Math.max(m, series.reduce((s, ser) => s + Math.max(0, valueAt(ser, x) ?? 0), 0));
   } else for (const s of series) for (const pt of s.points) if (Number.isFinite(pt.y)) m = Math.max(m, pt.y);
   const yMax = niceMax(m);
@@ -124,7 +126,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
   const band = PLOT_W / Math.max(1, xs.length);
   const bx = (i: number): number => L + i * band;
 
-  const barList = p.kind === "bar" && series.length === 1;
+  const barList = kind === "bar" && series.length === 1;
   const pie = (): { d: string; fill: string; label: string; v: number }[] => {
     const s = series[0];
     if (!s) return [];
@@ -137,9 +139,9 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
       return { d: slicePath(R, a0, a), fill: colorOf("neutral", i), label: pt.x, v: pt.y };
     });
   };
-  const slices = p.kind === "pie" ? pie() : [];
+  const slices = kind === "pie" ? pie() : [];
   const legend =
-    p.kind === "pie"
+    kind === "pie"
       ? slices.map((s) => ({ label: `${s.label} (${s.v})`, color: s.fill, tone: "neutral" }))
       : series.map((s, i) => ({ label: s.label, color: seriesColor(s, i), tone: toneOfSeries(s) }));
 
@@ -148,7 +150,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
     const rect = (x: number, top: number, w: number, h: number, fill: string, title: string): SVGTemplateResult =>
       svg`<rect class="hy-chart-bar" x=${x} y=${top} width=${w} height=${Math.max(0, h)} fill=${fill} rx="2"><title>${title}</title></rect>`;
     xs.forEach((x, i) => {
-      if (p.kind === "stacked") {
+      if (kind === "stacked") {
         let acc = 0;
         series.forEach((s, si) => {
           const v = Math.max(0, valueAt(s, x) ?? 0);
@@ -197,7 +199,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
   let body: TemplateResult;
   if (barList) {
     body = html`<ul class="hy-bar-list" aria-label=${label}>${listRows()}</ul>`;
-  } else if (p.kind === "pie") {
+  } else if (kind === "pie") {
     body = html`<svg class="hy-chart-svg hy-chart-pie" viewBox=${`0 0 ${2 * R} ${2 * R}`} role="img" aria-label=${label}>
       ${slices.map((s) => svg`<path d=${s.d} fill=${s.fill} stroke="var(--rl-color-bg)" stroke-width="1"><title>${s.label}: ${s.v}</title></path>`)}
     </svg>`;
@@ -213,13 +215,13 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
       <g class="hy-chart-x">
         ${xs.map((x, i) => svg`<text x=${bx(i) + band / 2} y=${H - 8} text-anchor="middle">${short(x)}</text>`)}
       </g>
-      ${p.kind === "line" ? lines() : bars()}
+      ${kind === "line" ? lines() : bars()}
     </svg>`;
   }
-  return html`<figure class="hy-chart" tabindex="0" data-hy-block=${block.id} data-kind=${p.kind} @focus=${() => view.select(block.id)}>
+  return html`<figure class="hy-chart" tabindex="0" data-hy-block=${block.id} data-kind=${kind} @focus=${() => view.select(block.id)}>
     ${label !== tileTitle(view, block.id) ? html`<figcaption class="hy-chart-label">${label}</figcaption>` : nothing}
     ${body}
-    ${!barList && (legend.length > 1 || p.kind === "pie")
+    ${!barList && (legend.length > 1 || kind === "pie")
       ? html`<ul class="hy-chart-legend">
           ${legend.map((l) => html`<li><span class="hy-chart-swatch" style=${`background: ${l.color}`}></span>${toneMark(l.tone, 12)}${l.label}</li>`)}
         </ul>`

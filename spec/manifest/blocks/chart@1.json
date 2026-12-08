@@ -1,16 +1,15 @@
 {
   "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
   "props": {
-    "kind": {
+    "shows": {
       "type": "enum",
-      "doc": "How to draw the series.",
+      "doc": "What the chart says about the data. compare: values side by side. parts: shares of a whole. trend: change over the x values in order. The client picks the native form: for example bars for compare, a pie for parts of one series and stacked bars for parts of more, a line for trend.",
       "values": [
-        "bar",
-        "stacked",
-        "pie",
-        "line"
+        "compare",
+        "parts",
+        "trend"
       ],
-      "default": "bar"
+      "default": "compare"
     },
     "series": {
       "type": "list<series>",
