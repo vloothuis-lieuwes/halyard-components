@@ -1,28 +1,24 @@
 {
-  "doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
+  "doc": "Items that belong together under a label. The lens decides how it looks: a column or swimlane on a board, a group on a timeline or table, a sub-heading in an item section, a card on a dashboard. Colour it with tone@1; on a dashboard its width is colspan@1. Fallback: section@1.",
   "props": {
     "count": {
       "type": "integer",
       "default": -1,
-      "doc": "Items in the group the user may see. -1: unknown."
+      "doc": "Items in the group the user may see, also those not on the page. -1: unknown."
     },
-    "tone": {
-      "type": "enum",
-      "values": [
-        "neutral",
-        "info",
-        "active",
-        "waiting",
-        "success",
-        "warning",
-        "danger"
-      ],
-      "default": "neutral",
-      "doc": "A colour or symbol hint."
+    "summary": {
+      "type": "string",
+      "doc": "A formatted summary of the group, such as a sum, computed by the server.",
+      "default": ""
     },
     "span": {
       "type": "span",
       "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
+    },
+    "collapsed": {
+      "type": "boolean",
+      "doc": "The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block.",
+      "default": false
     }
   },
   "fallback": [

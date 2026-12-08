@@ -4,7 +4,7 @@
   "status": "built",
   "covers": "Components: board@1 add-column form (vocabulary 5.1): a page form with one text input and a submit form action with props.lane set to the empty string.",
   "check": "ok",
-  "outline": "# ! halyard-components.lane@1: Ready\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n# ! halyard-components.lane@1: Doing\n  - ! halyard-components.record@1: Audit log\n# ! halyard-components.lane@1: Done\n  - ! halyard-components.record@1: Session store\n# Add a card to Ready\n  - Add a card…\n# Add a card to Doing\n  - Add a card…\n# Add a card to Done\n  - Add a card…\n# Name of the new column\n  - Column name…\n",
+  "outline": "# ! halyard-components.group@1: Ready\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n# ! halyard-components.group@1: Doing\n  - ! halyard-components.record@1: Audit log\n# ! halyard-components.group@1: Done\n  - ! halyard-components.record@1: Session store\n# Add a card to Ready\n  - Add a card…\n# Add a card to Doing\n  - Add a card…\n# Add a card to Done\n  - Add a card…\n# Name of the new column\n  - Column name…\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/board-add-column",
@@ -22,16 +22,16 @@
       {"id": "in:column", "type": "halyard.input@1", "label": "Column name…", "props": {"name": "name", "input": "text", "required": true}}
     ],
     "markup": [
-      {"id": "l:ready", "kind": "halyard-components.lane@1", "label": "Ready", "start": "TKT-12", "end": "TKT-14", "props": {"count": 2}},
-      {"id": "l:doing", "kind": "halyard-components.lane@1", "label": "Doing", "start": "TKT-15", "end": "TKT-15", "props": {"count": 1, "tone": "active"}},
-      {"id": "l:done", "kind": "halyard-components.lane@1", "label": "Done", "start": "TKT-9", "end": "TKT-9", "props": {"count": 1, "tone": "success"}},
+      {"id": "l:ready", "kind": "halyard-components.group@1", "label": "Ready", "start": "TKT-12", "end": "TKT-14", "props": {"count": 2}},
+      {"id": "l:doing", "kind": "halyard-components.group@1", "label": "Doing", "start": "TKT-15", "end": "TKT-15", "props": {"count": 1}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}]},
+      {"id": "l:done", "kind": "halyard-components.group@1", "label": "Done", "start": "TKT-9", "end": "TKT-9", "props": {"count": 1}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]},
       {"id": "form:add:ready", "kind": "halyard.form@1", "label": "Add a card to Ready", "start": "in:add:ready", "end": "in:add:ready"},
       {"id": "form:add:doing", "kind": "halyard.form@1", "label": "Add a card to Doing", "start": "in:add:doing", "end": "in:add:doing"},
       {"id": "form:add:done", "kind": "halyard.form@1", "label": "Add a card to Done", "start": "in:add:done", "end": "in:add:done"},
       {"id": "form:column", "kind": "halyard.form@1", "label": "Name of the new column", "start": "in:column", "end": "in:column"}
     ],
     "actions": [
-      {"id": "move", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"kind": "halyard-components.lane@1"}, "gesture": "drop"}, "touches": ["status"], "optimistic": "move"},
+      {"id": "move", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"kind": "halyard-components.group@1"}, "gesture": "drop"}, "touches": ["status"], "optimistic": "move"},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/item-header"},
       {"id": "add:ready", "kind": "submit", "label": "Add card", "weight": "main", "scope": {"level": "markup", "target": "form:add:ready"}, "props": {"lane": "l:ready"}},
       {"id": "add:doing", "kind": "submit", "label": "Add card", "weight": "main", "scope": {"level": "markup", "target": "form:add:doing"}, "props": {"lane": "l:doing"}},

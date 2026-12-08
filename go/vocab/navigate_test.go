@@ -97,7 +97,7 @@ func TestBuildNavCounting(t *testing.T) {
 	tabB := node(vocab.TypeTabV1, "tb", "B", node(vocab.TypeSection, "sb", "In B", diffNode("db", "delete", "y")))
 	root := &halyard.Node{Children: []*halyard.Node{
 		node(vocab.TypeSection, "blank", "  ", diffNode("d0", "equal", "a", "delete", "b", "insert", "c", "equal", "d", "insert", "e")),
-		node(vocab.TypeStackV1, "layout", "", node(vocab.TypePartV1, "p", "Part", diffNode("d1", "equal", "same"))),
+		node(vocab.TypeStackV1, "layout", "", node(vocab.TypeGroupV1, "p", "Part", diffNode("d1", "equal", "same"))),
 		node(vocab.TypeGroupV1, "g", "Group"),
 		node("halyard.form@1", "f", "Form"),
 		tabA, tabB,
@@ -108,12 +108,12 @@ func TestBuildNavCounting(t *testing.T) {
 	for _, e := range m.Entries {
 		ids = append(ids, e.ID)
 	}
-	// A blank label, groups, forms, layout and tabs add no entry; the
-	// layout's part counts at the root level; only the open tab counts.
-	if want := []string{"p", "sb"}; !reflect.DeepEqual(ids, want) {
+	// A blank label, forms, layout and tabs add no entry; the layout's
+	// group counts at the root level; only the open tab counts.
+	if want := []string{"p", "g", "sb"}; !reflect.DeepEqual(ids, want) {
 		t.Errorf("entries = %v, want %v", ids, want)
 	}
-	if m.Entries[0].Level != 0 || m.Entries[0].Changed || !m.Entries[1].Changed {
+	if m.Entries[0].Level != 0 || m.Entries[0].Changed || m.Entries[1].Changed || !m.Entries[2].Changed {
 		t.Errorf("entries: %+v", m.Entries)
 	}
 	var runs []string
@@ -186,7 +186,7 @@ func TestBuildNavWorstCase(t *testing.T) {
 	}
 	var kids []*halyard.Node
 	for range 300 {
-		kids = append(kids, node(vocab.TypeSection, "s", "S", node(vocab.TypePartV1, "p", "P", diffNode("d", ops...))))
+		kids = append(kids, node(vocab.TypeSection, "s", "S", node(vocab.TypeGroupV1, "p", "P", diffNode("d", ops...))))
 	}
 	start := time.Now()
 	m := vocab.BuildNav(&halyard.Node{Children: kids}, nil)

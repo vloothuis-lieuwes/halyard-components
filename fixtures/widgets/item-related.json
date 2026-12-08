@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: row@1 in part@1, related@1 links, a markup action.",
   "check": "ok",
-  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Related\n  # ! halyard-components.part@1: Subtasks\n    - ! halyard-components.record@1: Write test\n    - ! halyard-components.record@1: Update docs\n  # ! halyard-components.part@1: Mentioned by\n    - ! halyard-components.record@1: Release notes\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Related\n  # ! halyard-components.group@1: Subtasks\n    - ! halyard-components.record@1: Write test\n    - ! halyard-components.record@1: Update docs\n  # ! halyard-components.group@1: Mentioned by\n    - ! halyard-components.record@1: Release notes\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-related",
@@ -20,8 +20,8 @@
     ],
     "markup": [
       {"id": "s:r", "kind": "halyard.section@1", "label": "Related", "start": "TKT-13", "end": "DOC-3"},
-      {"id": "p:sub", "kind": "halyard-components.part@1", "label": "Subtasks", "parent": "s:r", "start": "TKT-13", "end": "TKT-16"},
-      {"id": "p:ment", "kind": "halyard-components.part@1", "label": "Mentioned by", "parent": "s:r", "start": "DOC-3", "end": "DOC-3"}
+      {"id": "p:sub", "kind": "halyard-components.group@1", "label": "Subtasks", "parent": "s:r", "start": "TKT-13", "end": "TKT-16"},
+      {"id": "p:ment", "kind": "halyard-components.group@1", "label": "Mentioned by", "parent": "s:r", "start": "DOC-3", "end": "DOC-3"}
     ],
     "actions": [
       {"id": "new", "kind": "open", "label": "+ New subtask", "scope": {"level": "markup", "target": "p:sub"}, "to": "/w/overlay-modal", "intent": "task"},

@@ -28,6 +28,8 @@
       {"id": "edit", "kind": "submit", "label": "Edit", "scope": {"level": "block", "target": {"type": "halyard-components.message@1"}}},
       {"id": "delete", "kind": "submit", "label": "Delete", "scope": {"level": "block", "target": {"type": "halyard-components.message@1"}}, "weight": "danger", "confirm": "Delete this comment?"}
     ],
-    "classes": {"auto": {"actions": ["resolve", "edit", "delete"]}}
+    "classes": {
+      "auto": {"actions": ["resolve", "edit", "delete"]}
+    }
   }
 }

@@ -66,7 +66,7 @@ func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) 
 	id := nodeID(n)
 	title := markupLabel(n.Markup)
 	var head string
-	if n.Markup.Kind == vocab.TypePartV1 {
+	if n.Markup.Kind == vocab.TypeGroupV1 {
 		head = ind + "── " + title + countText(n.Markup, -1)
 	} else {
 		head = ind + "━━ " + strings.ToUpper(title) + " " + strings.Repeat("━", max(m.width-ansi.StringWidth(ind+title)-5, 0))
@@ -89,7 +89,7 @@ func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) 
 		}
 		lines = append(lines, m.itemBlockLines(c.Block, ind+"  ")...)
 	}
-	if !(n.Markup.Kind == vocab.TypePartV1) {
+	if n.Markup.Kind != vocab.TypeGroupV1 {
 		lines = append(lines, "")
 	}
 	return lines

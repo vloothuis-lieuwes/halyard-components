@@ -49,11 +49,8 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Block(r, vocab.TypeAvatarsV1, vocab.DecodeAvatarsV1, viewAvatars)
 	tui.Block(r, vocab.TypeStepsV1, vocab.DecodeStepsV1, viewSteps)
 
-	tui.Markup(r, vocab.TypeLaneV1, viewLane)
 	tui.Markup(r, vocab.TypeGroupV1, viewGroup)
-	tui.Markup(r, vocab.TypePartV1, viewPart)
 	tui.Markup(r, vocab.TypeTabV1, viewTab)
-	tui.Markup(r, vocab.TypeTileV1, viewTile)
 
 	tui.Link(r, vocab.TypeDependsV1, viewDepends)
 	tui.Link(r, vocab.TypeDownloadV1, viewDownload)

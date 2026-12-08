@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: card@1 in a part@1 on an item page.",
   "check": "ok",
-  "outline": "- ! halyard-components.record@1: Login revamp\n# Tickets\n  # ! halyard-components.part@1: Tickets\n    - ! halyard-components.record@1: Fix login\n    - ! halyard-components.record@1: Session store\n",
+  "outline": "- ! halyard-components.record@1: Login revamp\n# Tickets\n  # ! halyard-components.group@1: Tickets\n    - ! halyard-components.record@1: Fix login\n    - ! halyard-components.record@1: Session store\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-cards",
@@ -19,7 +19,7 @@
     ],
     "markup": [
       {"id": "s:c", "kind": "halyard.section@1", "label": "Tickets", "start": "TKT-12", "end": "TKT-9"},
-      {"id": "p:c", "kind": "halyard-components.part@1", "label": "Tickets", "parent": "s:c", "start": "TKT-12", "end": "TKT-9"}
+      {"id": "p:c", "kind": "halyard-components.group@1", "label": "Tickets", "parent": "s:c", "start": "TKT-12", "end": "TKT-9"}
     ],
     "actions": [
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"class": "related"}}, "to": "/w/item-header"}

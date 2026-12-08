@@ -1,7 +1,7 @@
 {
   "name": "menu: the sidebar of a space",
   "check": "ok",
-  "outline": "- ! halyard-components.switch@1: Space\n- ! halyard-components.avatars@1: Online\n# ! halyard-components.part@1: Work\n  - ! halyard-components.menuitem@1: Inbox\n  - ! halyard-components.menuitem@1: Next action\n  - ! halyard-components.menuitem@1: Bugs\n  - ! halyard-components.menuitem@1: Board\n  - ! halyard-components.menuitem@1: Gantt\n  - ! halyard-components.menuitem@1: Calendar\n  - ! halyard-components.menuitem@1: Dashboard\n# ! halyard-components.part@1: Open work\n  - ! halyard-components.menuitem@1: TKT-12 Fix login\n  - ! halyard-components.menuitem@1: DOC-3 Release notes\n# More\n  - ! halyard-components.menuitem@1: Search\n  - ! halyard-components.menuitem@1: Settings\n",
+  "outline": "- ! halyard-components.switch@1: Space\n- ! halyard-components.avatars@1: Online\n# ! halyard-components.group@1: Work\n  - ! halyard-components.menuitem@1: Inbox\n  - ! halyard-components.menuitem@1: Next action\n  - ! halyard-components.menuitem@1: Bugs\n  - ! halyard-components.menuitem@1: Board\n  - ! halyard-components.menuitem@1: Gantt\n  - ! halyard-components.menuitem@1: Calendar\n  - ! halyard-components.menuitem@1: Dashboard\n# ! halyard-components.group@1: Open work\n  - ! halyard-components.menuitem@1: TKT-12 Fix login\n  - ! halyard-components.menuitem@1: DOC-3 Release notes\n# More\n  - ! halyard-components.menuitem@1: Search\n  - ! halyard-components.menuitem@1: Settings\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/eng/_side",
@@ -24,8 +24,8 @@
       {"id": "settings", "type": "halyard-components.menuitem@1", "label": "Settings", "props": {"icon": "settings", "current": "/settings"}}
     ],
     "markup": [
-      {"id": "p:work", "kind": "halyard-components.part@1", "label": "Work", "start": "inbox", "end": "dashboard"},
-      {"id": "p:open", "kind": "halyard-components.part@1", "label": "Open work", "start": "open:TKT-12", "end": "open:DOC-3"},
+      {"id": "p:work", "kind": "halyard-components.group@1", "label": "Work", "start": "inbox", "end": "dashboard"},
+      {"id": "p:open", "kind": "halyard-components.group@1", "label": "Open work", "start": "open:TKT-12", "end": "open:DOC-3"},
       {"id": "s:more", "kind": "halyard.section@1", "label": "More", "start": "search", "end": "settings"}
     ],
     "actions": [

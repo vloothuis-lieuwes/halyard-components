@@ -238,7 +238,7 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-mhead::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--hy-tone, transparent); }
 .hy-mhead.hy-tone--neutral::before { display: none; }
 .hy-mhead:not(.hy-tone--neutral)::before { display: none; }
-.hy-mhead--lane.hy-tone--neutral::before { display: block; background: var(--hyc-t-neutral-strong); }
+.hy-lane-head .hy-mhead.hy-tone--neutral::before { display: block; background: var(--hyc-t-neutral-strong); }
 .hy-count { font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); font-variant-numeric: tabular-nums; }
 .hy-more { font-size: var(--rl-font-size-sm); color: var(--hy-muted); }
 .hy-lane-summary { flex-basis: 100%; font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); font-variant-numeric: tabular-nums; }

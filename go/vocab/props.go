@@ -27,7 +27,7 @@ type BlockProps struct {
 	// Span is set for a record that has one.
 	Span *Span
 	// Looks are the looks@1 of the block (vocabulary 8.1).
-	Looks []Look
+	Looks    []Look
 	Problems []manifest.Problem
 }
 
@@ -68,20 +68,14 @@ type MarkupProps struct {
 
 // DecodeMarkup decodes the props of m against its kind.
 func DecodeMarkup(m *halyard.Markup) MarkupProps {
-	out := MarkupProps{Type: m.Kind, Tone: ToneNeutral, Count: -1}
+	out := MarkupProps{Type: m.Kind, Tone: DecorTone(m.Decor), Count: -1}
 	props := map[string]any(m.Props)
 	switch out.Type {
 	case TypeSection:
 		_, out.Problems, out.Known = baseline.DecodeSectionV1(props)
-	case TypeLaneV1:
-		v, ps, ok := DecodeLaneV1(props)
-		out.Tone, out.Count, out.Problems, out.Known = v.Tone, v.Count, ps, ok
 	case TypeGroupV1:
 		v, ps, ok := DecodeGroupV1(props)
-		out.Tone, out.Count, out.Span, out.Problems, out.Known = v.Tone, v.Count, v.Span, ps, ok
-	case TypePartV1:
-		v, ps, ok := DecodePartV1(props)
-		out.Count, out.Problems, out.Known = v.Count, ps, ok
+		out.Count, out.Span, out.Problems, out.Known = v.Count, v.Span, ps, ok
 	}
 	return out
 }

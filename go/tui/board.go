@@ -38,7 +38,7 @@ func (m *Model) grid() []brow {
 		return cols
 	}
 	root := m.res.Root()
-	if len(root.Children) > 0 && root.Children[0].Markup.Kind == vocab.TypeGroupV1 {
+	if vocab.Swimlanes(root) {
 		var rows []brow
 		for _, g := range root.Children {
 			rows = append(rows, brow{id: nodeID(g), cols: lanes(g)})

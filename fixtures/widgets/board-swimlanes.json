@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: group@1 rows holding lane@1.",
   "check": "ok",
-  "outline": "# ! halyard-components.group@1: Ann de Vries\n  # ! halyard-components.lane@1: Ready\n    - ! halyard-components.record@1: Fix login\n  # ! halyard-components.lane@1: Doing\n    - ! halyard-components.record@1: Audit log\n# ! halyard-components.group@1: Bas Kok\n  # ! halyard-components.lane@1: Ready\n    - ! halyard-components.record@1: Rate limiter\n  # ! halyard-components.lane@1: Doing\n",
+  "outline": "# ! halyard-components.group@1: Ann de Vries\n  # ! halyard-components.group@1: Ready\n    - ! halyard-components.record@1: Fix login\n  # ! halyard-components.group@1: Doing\n    - ! halyard-components.record@1: Audit log\n# ! halyard-components.group@1: Bas Kok\n  # ! halyard-components.group@1: Ready\n    - ! halyard-components.record@1: Rate limiter\n  # ! halyard-components.group@1: Doing\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/board-swimlanes",
@@ -18,14 +18,14 @@
     ],
     "markup": [
       {"id": "g:ann", "kind": "halyard-components.group@1", "label": "Ann de Vries", "start": "TKT-12", "end": "TKT-15", "props": {"count": 2}},
-      {"id": "l:ann:ready", "kind": "halyard-components.lane@1", "label": "Ready", "parent": "g:ann", "start": "TKT-12", "end": "TKT-12"},
-      {"id": "l:ann:doing", "kind": "halyard-components.lane@1", "label": "Doing", "parent": "g:ann", "start": "TKT-15", "end": "TKT-15"},
+      {"id": "l:ann:ready", "kind": "halyard-components.group@1", "label": "Ready", "parent": "g:ann", "start": "TKT-12", "end": "TKT-12"},
+      {"id": "l:ann:doing", "kind": "halyard-components.group@1", "label": "Doing", "parent": "g:ann", "start": "TKT-15", "end": "TKT-15"},
       {"id": "g:bas", "kind": "halyard-components.group@1", "label": "Bas Kok", "start": "TKT-14", "end": "TKT-14", "props": {"count": 1}},
-      {"id": "l:bas:ready", "kind": "halyard-components.lane@1", "label": "Ready", "parent": "g:bas", "start": "TKT-14", "end": "TKT-14"},
-      {"id": "l:bas:doing", "kind": "halyard-components.lane@1", "label": "Doing", "parent": "g:bas"}
+      {"id": "l:bas:ready", "kind": "halyard-components.group@1", "label": "Ready", "parent": "g:bas", "start": "TKT-14", "end": "TKT-14"},
+      {"id": "l:bas:doing", "kind": "halyard-components.group@1", "label": "Doing", "parent": "g:bas"}
     ],
     "actions": [
-      {"id": "move", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"kind": "halyard-components.lane@1"}, "gesture": "drop"}, "touches": ["status", "assignee"], "optimistic": "move"}
+      {"id": "move", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"kind": "halyard-components.group@1"}, "gesture": "drop"}, "touches": ["status", "assignee"], "optimistic": "move"}
     ],
     "classes": {
       "auto": {"actions": ["move"], "drop": ["*"]}

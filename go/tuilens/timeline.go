@@ -89,8 +89,9 @@ func (t *timeline) rows() []item {
 					grow(f, to)
 				}
 				m := c.Markup
+				tone := vocab.DecorTone(m.Decor)
 				items = append(items, item{id: m.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
-					return []string{t.line(stBold.Render(strings.Repeat(" ", depth)+"▸ ")+groupTone(gp.Tone)+stBold.Render(m.Name()), span, gp.Tone, nil, true, w, sel)}
+					return []string{t.line(stBold.Render(strings.Repeat(" ", depth)+"▸ ")+groupTone(tone)+stBold.Render(m.Name()), span, tone, nil, true, w, sel)}
 				}})
 				walk(c, depth+1)
 				continue

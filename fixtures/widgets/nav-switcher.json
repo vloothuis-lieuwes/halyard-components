@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: switch@1 at the top of a menu@1; a page form for the date.",
   "check": "ok",
-  "outline": "- ! halyard-components.switch@1: Space\n- ! halyard-components.switch@1: World\n# ! halyard-components.part@1: Work\n  - ! halyard-components.menuitem@1: Home\n",
+  "outline": "- ! halyard-components.switch@1: Space\n- ! halyard-components.switch@1: World\n# ! halyard-components.group@1: Work\n  - ! halyard-components.menuitem@1: Home\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/nav-switcher",
@@ -17,7 +17,7 @@
       {"id": "home", "type": "halyard-components.menuitem@1", "label": "Home", "props": {"icon": "home"}}
     ],
     "markup": [
-      {"id": "p:work", "kind": "halyard-components.part@1", "label": "Work", "start": "home", "end": "home"}
+      {"id": "p:work", "kind": "halyard-components.group@1", "label": "Work", "start": "home", "end": "home"}
     ],
     "actions": [
       {"id": "go:home", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "home"}, "to": "/w/nav-sidebar"}

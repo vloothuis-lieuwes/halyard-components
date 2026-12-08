@@ -90,7 +90,7 @@ func (v *itemLens) walk(n *halyard.Node, parent string, depth int, items []item)
 				delete(v.folds, c.Markup.ID)
 				items = append(items, v.markupItem(c.Markup, depth, ind))
 				items = v.walk(c, c.Markup.ID, depth+1, items)
-				if isKind(c, vocab.TypePartV1) {
+				if isKind(c, vocab.TypeGroupV1) {
 					items = v.more(c, ind, items)
 				}
 				continue
@@ -155,7 +155,7 @@ func (v *itemLens) setFold(id string, prop, closed bool) {
 // more adds a dim row "+N more" under the children of a part whose count
 // is larger than the blocks it holds on the page.
 func (v *itemLens) more(n *halyard.Node, ind string, items []item) []item {
-	p, _, _ := vocab.DecodePartV1(n.Markup.Props)
+	p, _, _ := vocab.DecodeGroupV1(n.Markup.Props)
 	shown := int64(countBlocks(n))
 	if p.Count <= shown {
 		return items

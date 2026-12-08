@@ -15,7 +15,7 @@ import (
 var drawn = []string{
 	vocab.TypeBoardV1, vocab.TypeTimelineV1, vocab.TypeTableV1, vocab.TypeItemV1,
 	vocab.TypeRecordV1, vocab.TypeTextV1,
-	vocab.TypeLaneV1, vocab.TypeGroupV1, vocab.TypePartV1,
+	vocab.TypeGroupV1,
 	vocab.TypeDependsV1,
 	vocab.TypeSurfaceV1,
 }

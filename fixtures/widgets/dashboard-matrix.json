@@ -4,7 +4,7 @@
   "status": "built",
   "covers": "Components: row@1 blocks in a tile@1 (a tile table) with counts as fields and fieldLooks scales (neutral to info, count bands) as the shade; an open field action per column with the filtered path, applied where the row class lists the field in edit, drawn as the cell value (vocabulary 5, 11.3).",
   "check": "ok",
-  "outline": "# ! halyard-components.tile@1: Priority by status\n  - ! halyard-components.record@1: High\n  - ! halyard-components.record@1: Medium\n  - ! halyard-components.record@1: Low\n# ! halyard-components.tile@1: Open bugs\n  - ! halyard-components.metric@1: Open bugs\n",
+  "outline": "# ! halyard-components.group@1: Priority by status\n  - ! halyard-components.record@1: High\n  - ! halyard-components.record@1: Medium\n  - ! halyard-components.record@1: Low\n# ! halyard-components.group@1: Open bugs\n  - ! halyard-components.metric@1: Open bugs\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/dashboard-matrix",
@@ -19,8 +19,8 @@
       {"id": "m:open", "type": "halyard-components.metric@1", "label": "Open bugs", "props": {"value": "17", "delta": "+3", "tone": "warning"}}
     ],
     "markup": [
-      {"id": "t:matrix", "kind": "halyard-components.tile@1", "label": "Priority by status", "start": "high", "end": "low", "props": {"width": 2}},
-      {"id": "t:open", "kind": "halyard-components.tile@1", "label": "Open bugs", "start": "m:open", "end": "m:open"}
+      {"id": "t:matrix", "kind": "halyard-components.group@1", "label": "Priority by status", "start": "high", "end": "low", "props": {}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": 2}}]},
+      {"id": "t:open", "kind": "halyard-components.group@1", "label": "Open bugs", "start": "m:open", "end": "m:open"}
     ],
     "actions": [
       {"id": "list", "kind": "open", "label": "Open list", "scope": {"level": "markup", "target": "t:matrix"}, "to": "/w/table-grouped"},

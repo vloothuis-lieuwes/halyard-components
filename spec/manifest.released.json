@@ -1108,91 +1108,26 @@
       ]
     },
     "group@1": {
-      "doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
+      "doc": "Items that belong together under a label. The lens decides how it looks: a column or swimlane on a board, a group on a timeline or table, a sub-heading in an item section, a card on a dashboard. Colour it with tone@1; on a dashboard its width is colspan@1. Fallback: section@1.",
       "props": {
+        "collapsed": {
+          "type": "boolean",
+          "default": false,
+          "doc": "The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block."
+        },
         "count": {
           "type": "integer",
           "default": -1,
-          "doc": "Items in the group the user may see. -1: unknown."
+          "doc": "Items in the group the user may see, also those not on the page. -1: unknown."
         },
         "span": {
           "type": "span",
           "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
         },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.section@1",
-          "doc": "A section with the same label."
-        }
-      ]
-    },
-    "lane@1": {
-      "doc": "A board column. Fallback: section@1.",
-      "props": {
-        "collapsed": {
-          "type": "boolean",
-          "default": false,
-          "doc": "Draw the lane collapsed until the user opens it."
-        },
-        "count": {
-          "type": "integer",
-          "default": -1,
-          "doc": "Items in the lane the user may see, also those not on the page. -1: unknown."
-        },
         "summary": {
           "type": "string",
           "default": "",
-          "doc": "A formatted summary of the lane, such as a sum, computed by the server."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.section@1",
-          "doc": "A section with the same label."
-        }
-      ]
-    },
-    "part@1": {
-      "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
-      "props": {
-        "collapsed": {
-          "type": "boolean",
-          "default": false,
-          "doc": "Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block."
-        },
-        "count": {
-          "type": "integer",
-          "default": -1,
-          "doc": "Items in the part the user may see, also those not on the page. -1: unknown."
+          "doc": "A formatted summary of the group, such as a sum, computed by the server."
         }
       },
       "fallback": [
@@ -1229,36 +1164,6 @@
           "type": "boolean",
           "default": false,
           "doc": "The tab shown first. At most one sibling sets it; none: the first."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.section@1",
-          "doc": "A section with the same label."
-        }
-      ]
-    },
-    "tile@1": {
-      "doc": "A dashboard card. Its blocks, when all are record@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.",
-      "props": {
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        },
-        "width": {
-          "type": "integer",
-          "default": 1,
-          "doc": "Grid columns it spans, 1 to 4."
         }
       },
       "fallback": [
@@ -1309,7 +1214,7 @@
   },
   "lenses": {
     "board@1": {
-      "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
+      "doc": "Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape.",
       "props": {
         "footer": {
           "type": "string",
@@ -1335,7 +1240,6 @@
         "halyard-components.record@1"
       ],
       "markup": [
-        "halyard-components.lane@1",
         "halyard-components.group@1"
       ]
     },
@@ -1373,7 +1277,7 @@
       ]
     },
     "dashboard@1": {
-      "doc": "A grid of tile@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks.",
+      "doc": "A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1.",
       "props": {
         "columns": {
           "type": "integer",
@@ -1397,7 +1301,7 @@
         "halyard-components.record@1"
       ],
       "markup": [
-        "halyard-components.tile@1"
+        "halyard-components.group@1"
       ]
     },
     "item@1": {
@@ -1417,7 +1321,7 @@
         "halyard-components.avatars@1"
       ],
       "markup": [
-        "halyard-components.part@1",
+        "halyard-components.group@1",
         "halyard-components.tab@1"
       ],
       "links": [
@@ -1425,14 +1329,14 @@
       ]
     },
     "menu@1": {
-      "doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+      "doc": "A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
       "blocks": [
         "halyard-components.menuitem@1",
         "halyard-components.switch@1",
         "halyard-components.avatars@1"
       ],
       "markup": [
-        "halyard-components.part@1"
+        "halyard-components.group@1"
       ]
     },
     "table@1": {
@@ -1506,7 +1410,7 @@
       }
     },
     "colspan@1": {
-      "doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
+      "doc": "The columns an item spans: a direct child of grid@1 layout markup, or a root group@1 of a dashboard@1. Elsewhere a client drops it. A dashboard, whose grid has a fixed column count, reads the value for the wide class and clamps it to its columns.",
       "props": {
         "cols": {
           "type": "cols",

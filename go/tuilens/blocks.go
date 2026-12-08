@@ -517,25 +517,11 @@ func markupTitle(it tui.MarkupItem, count int64, tone string) string {
 	return s
 }
 
-func viewLane(it tui.MarkupItem) string {
-	p, _, _ := vocab.DecodeLaneV1(it.Markup.Props)
-	s := markupTitle(it, p.Count, p.Tone)
-	if p.Summary != "" {
-		s += "  " + stDim.Render(one(p.Summary))
-	}
-	return s
-}
-
 func viewGroup(it tui.MarkupItem) string {
 	p, _, _ := vocab.DecodeGroupV1(it.Markup.Props)
-	return markupTitle(it, p.Count, p.Tone)
-}
-
-func viewPart(it tui.MarkupItem) string {
-	p, _, _ := vocab.DecodePartV1(it.Markup.Props)
-	s := stBold.Render(it.Markup.Name())
-	if p.Count >= 0 {
-		s += stDim.Render(fmt.Sprintf(" (%d)", p.Count))
+	s := markupTitle(it, p.Count, vocab.DecorTone(it.Markup.Decor))
+	if p.Summary != "" {
+		s += "  " + stDim.Render(one(p.Summary))
 	}
 	return s
 }
@@ -543,11 +529,6 @@ func viewPart(it tui.MarkupItem) string {
 func viewTab(it tui.MarkupItem) string {
 	p, _, _ := vocab.DecodeTabV1(it.Markup.Props)
 	return "▸ " + markupTitle(it, p.Count, "")
-}
-
-func viewTile(it tui.MarkupItem) string {
-	p, _, _ := vocab.DecodeTileV1(it.Markup.Props)
-	return markupTitle(it, -1, p.Tone)
 }
 
 func viewDepends(it tui.LinkItem) string {

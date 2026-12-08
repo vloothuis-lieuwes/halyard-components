@@ -1,7 +1,7 @@
 {
   "name": "menu with an entry outside a section",
   "check": "menu_shape",
-  "outline": "- ! halyard-components.menuitem@1: Inbox\n# ! halyard-components.part@1: Work\n  - ! halyard-components.menuitem@1: Board\n",
+  "outline": "- ! halyard-components.menuitem@1: Inbox\n# ! halyard-components.group@1: Work\n  - ! halyard-components.menuitem@1: Board\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/eng/_side",
@@ -13,7 +13,7 @@
       {"id": "board", "type": "halyard-components.menuitem@1", "label": "Board", "props": {"icon": "board"}}
     ],
     "markup": [
-      {"id": "p:work", "kind": "halyard-components.part@1", "label": "Work", "start": "board", "end": "board"}
+      {"id": "p:work", "kind": "halyard-components.group@1", "label": "Work", "start": "board", "end": "board"}
     ]
   }
 }

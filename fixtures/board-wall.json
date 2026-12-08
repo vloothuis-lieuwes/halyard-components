@@ -1,7 +1,7 @@
 {
   "name": "board: a wall layout with lane summaries, a collapsed lane and manual order",
   "check": "ok",
-  "outline": "# ! halyard-components.lane@1: Doing\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Auth service\n# ! halyard-components.lane@1: Done\n  - ! halyard-components.record@1: Onboarding\n",
+  "outline": "# ! halyard-components.group@1: Doing\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Auth service\n# ! halyard-components.group@1: Done\n  - ! halyard-components.record@1: Onboarding\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/eng/board?layout=wall",
@@ -15,12 +15,12 @@
       {"id": "TKT-1", "type": "halyard-components.record@1", "label": "Onboarding", "props": {"key": "TKT-1", "fields": [{"field": "estimate", "label": "Estimate", "value": "5"}]}, "class": "c", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]}
     ],
     "markup": [
-      {"id": "lane:doing", "kind": "halyard-components.lane@1", "label": "Doing", "start": "TKT-12", "end": "TKT-3", "props": {"count": 2, "summary": "11 points"}},
-      {"id": "lane:done", "kind": "halyard-components.lane@1", "label": "Done", "start": "TKT-1", "end": "TKT-1", "props": {"count": 31, "tone": "success", "summary": "96 points", "collapsed": true}}
+      {"id": "lane:doing", "kind": "halyard-components.group@1", "label": "Doing", "start": "TKT-12", "end": "TKT-3", "props": {"count": 2, "summary": "11 points"}},
+      {"id": "lane:done", "kind": "halyard-components.group@1", "label": "Done", "start": "TKT-1", "end": "TKT-1", "props": {"count": 31, "summary": "96 points", "collapsed": true}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]}
     ],
     "actions": [
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/s/eng/e/{id}"},
-      {"id": "move", "kind": "submit", "label": "Move", "help": "Move to a lane, before a card", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "halyard-components.lane@1"}}, "touches": ["status", "rank"], "optimistic": "move", "props": {"order": "manual"}}
+      {"id": "move", "kind": "submit", "label": "Move", "help": "Move to a lane, before a card", "key": "m", "scope": {"level": "gesture", "gesture": "drop", "target": {"kind": "halyard-components.group@1"}}, "touches": ["status", "rank"], "optimistic": "move", "props": {"order": "manual"}}
     ],
     "classes": {
       "c": {"drop": ["*"]}

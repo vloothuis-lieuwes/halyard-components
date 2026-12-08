@@ -1,5 +1,5 @@
 {
-  "doc": "A grid of tile@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks.",
+  "doc": "A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1.",
   "props": {
     "columns": {
       "type": "integer",
@@ -23,6 +23,6 @@
     "halyard-components.record@1"
   ],
   "markup": [
-    "halyard-components.tile@1"
+    "halyard-components.group@1"
   ]
 }

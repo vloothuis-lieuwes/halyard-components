@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: menu@1 with part@1 and menuitem@1 (icon, badge, tone, level, current).",
   "check": "ok",
-  "outline": "# ! halyard-components.part@1: Work\n  - ! halyard-components.menuitem@1: Inbox\n  - ! halyard-components.menuitem@1: Bugs\n  - ! halyard-components.menuitem@1: Board\n  - ! halyard-components.menuitem@1: Platform\n# ! halyard-components.part@1: Piles\n  - ! halyard-components.menuitem@1: Favourites\n",
+  "outline": "# ! halyard-components.group@1: Work\n  - ! halyard-components.menuitem@1: Inbox\n  - ! halyard-components.menuitem@1: Bugs\n  - ! halyard-components.menuitem@1: Board\n  - ! halyard-components.menuitem@1: Platform\n# ! halyard-components.group@1: Piles\n  - ! halyard-components.menuitem@1: Favourites\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/nav-sidebar",
@@ -19,8 +19,8 @@
       {"id": "fav", "type": "halyard-components.menuitem@1", "label": "Favourites", "props": {"icon": "star", "badge": 2}}
     ],
     "markup": [
-      {"id": "p:work", "kind": "halyard-components.part@1", "label": "Work", "start": "inbox", "end": "sub"},
-      {"id": "p:piles", "kind": "halyard-components.part@1", "label": "Piles", "start": "fav", "end": "fav"}
+      {"id": "p:work", "kind": "halyard-components.group@1", "label": "Work", "start": "inbox", "end": "sub"},
+      {"id": "p:piles", "kind": "halyard-components.group@1", "label": "Piles", "start": "fav", "end": "fav"}
     ],
     "actions": [
       {"id": "go:inbox", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "inbox"}, "to": "/w/thread-inbox"},

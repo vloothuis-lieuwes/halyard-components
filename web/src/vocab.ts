@@ -3,12 +3,9 @@ import {
   decodeCalendarV1,
   decodeColorV1,
   decodeGroupV1,
-  decodeLaneV1,
   decodeLooksV1,
   decodeRecordV1,
   decodeTabV1,
-  decodeTileV1,
-  decodePartV1,
   decodeTableV1,
   decodeTextV1,
   decodeThumbV1,
@@ -63,11 +60,8 @@ export const T = {
   flow: "halyard-components.flow@1",
   avatars: "halyard-components.avatars@1",
   steps: "halyard-components.steps@1",
-  lane: "halyard-components.lane@1",
   group: "halyard-components.group@1",
-  part: "halyard-components.part@1",
   tab: "halyard-components.tab@1",
-  tile: "halyard-components.tile@1",
   stack: "halyard-components.stack@1",
   grid: "halyard-components.grid@1",
   surface: "halyard-components.surface@1",
@@ -390,37 +384,26 @@ export interface MarkupProps {
   /** Items the user may see, or -1 when unknown. */
   count: number;
   span: Span | null;
-  /** Lane: the server's formatted summary, or "". */
+  /** Group: the server's formatted summary, or "". */
   summary: string;
-  /** Lane and part: drawn collapsed until the user opens it. For a part, see partFold. */
+  /** Group: the server suggests it closed until the user opens it. On an item page, see partFolds. */
   collapsed: boolean;
 }
 
 /** Decodes the props of m against its kind. */
 export function markupProps(m: Markup): MarkupProps {
-  const out: MarkupProps = { type: m.kind, known: false, tone: "neutral", count: -1, span: null, summary: "", collapsed: false };
+  const out: MarkupProps = { type: m.kind, known: false, tone: decorTone(m.decor), count: -1, span: null, summary: "", collapsed: false };
   switch (out.type) {
     case T.section:
       return { ...out, known: baseline.decodeSectionV1(m.props).ok };
-    case T.lane: {
-      const r = decodeLaneV1(m.props);
-      return { ...out, known: r.ok, tone: knownTone(r.value.tone), count: r.value.count, summary: r.value.summary, collapsed: r.value.collapsed };
-    }
     case T.tab: {
       const r = decodeTabV1(m.props);
       return { ...out, known: r.ok, count: r.value.count };
     }
-    case T.tile: {
-      const r = decodeTileV1(m.props);
-      return { ...out, known: r.ok, tone: knownTone(r.value.tone) };
-    }
     case T.group: {
       const r = decodeGroupV1(m.props);
-      return { ...out, known: r.ok, tone: knownTone(r.value.tone), count: r.value.count, span: r.value.span ?? null };
-    }
-    case T.part: {
-      const r = decodePartV1(m.props);
-      return { ...out, known: r.ok, count: r.value.count, collapsed: r.value.collapsed };
+      const v = r.value;
+      return { ...out, known: r.ok, count: v.count, span: v.span ?? null, summary: v.summary, collapsed: v.collapsed };
     }
   }
   return out;
@@ -603,15 +586,27 @@ export function knownLens(name: string | undefined): boolean {
 const isKind = (n: TreeNode, kind: string): boolean => !!n.markup && n.markup.kind === kind;
 const laneOK = (n: TreeNode): boolean => n.children.every((c) => !c.markup);
 
+/** Whether a board's root groups are swimlanes: some root group@1 holds a group@1 (vocabulary 1). */
+export function swimlanes(root: TreeNode): boolean {
+  return root.children.some((c) => isKind(c, T.group) && c.children.some((l) => isKind(l, T.group)));
+}
+
+/** The lanes of a board in order: the root groups, or on a board with swimlanes the groups inside them. */
+export function boardLanes(root: TreeNode): TreeNode[] {
+  const roots = root.children.filter((c) => isKind(c, T.group));
+  return swimlanes(root) ? roots.flatMap((s) => s.children.filter((l) => isKind(l, T.group))) : roots;
+}
+
+/**
+ * Every root child is a group@1. When one holds a group the board has
+ * swimlanes, and then every root group holds only groups that hold blocks
+ * only. Otherwise every root group holds blocks only.
+ */
 function checkBoard(root: TreeNode): ShapeCode | null {
+  const swim = swimlanes(root);
   for (const c of root.children) {
-    if (isKind(c, T.lane)) {
-      if (!laneOK(c)) return "board_shape";
-    } else if (isKind(c, T.group)) {
-      if (!c.children.every((l) => isKind(l, T.lane) && laneOK(l))) return "board_shape";
-    } else {
-      return "board_shape";
-    }
+    if (!isKind(c, T.group)) return "board_shape";
+    if (swim ? !c.children.every((l) => isKind(l, T.group) && laneOK(l)) : !laneOK(c)) return "board_shape";
   }
   return null;
 }
@@ -639,7 +634,7 @@ function checkMenu(root: TreeNode): ShapeCode | null {
   for (const c of root.children) {
     if (isBlock(c, T.switch, T.avatars)) {
       if (sections) return "menu_shape";
-    } else if (isKind(c, T.part) || isKind(c, T.section)) {
+    } else if (isKind(c, T.group) || isKind(c, T.section)) {
       sections = true;
       if (!holds(c, T.menuitem, T.entry)) return "menu_shape";
     } else {
@@ -657,7 +652,7 @@ function checkCalendar(page: Page): ShapeCode | null {
 }
 
 function checkDashboard(root: TreeNode): ShapeCode | null {
-  const ok = root.children.every((c) => isKind(c, T.tile) && holds(c, T.metric, T.chart, T.record, T.entry));
+  const ok = root.children.every((c) => isKind(c, T.group) && holds(c, T.metric, T.chart, T.record, T.entry));
   return ok ? null : "dashboard_shape";
 }
 
@@ -676,7 +671,7 @@ function checkThread(root: TreeNode): ShapeCode | null {
  * first problem code. A page without a lens, or with a lens this vocabulary
  * does not define, passes. An invalid page returns the core validation code.
  */
-/** How the item lens draws a part (vocabulary 2, `collapsed`). */
+/** How the item lens draws a group (vocabulary 2, `collapsed`). */
 export interface Fold {
   /** The part has a twisty. */
   foldable: boolean;
@@ -686,16 +681,16 @@ export interface Fold {
 
 /**
  * Returns the fold of each of nodes, the children of one node. A labelled
- * `halyard-components.part@1` whose subtree holds no input block can fold. It has a
- * twisty when it, or another part among nodes that can fold, has
- * `collapsed` set. A part that holds an input never folds and its
+ * `halyard-components.group@1` whose subtree holds no input block can fold. It has a
+ * twisty when it, or another group among nodes that can fold, has
+ * `collapsed` set. A group that holds an input never folds and its
  * `collapsed` is ignored, because core 6.5 lets no prop hide an input whose
- * value is sent. A part without a label is layout (core 4.6).
+ * value is sent. A group without a label is layout (core 4.6).
  */
 export function partFolds(nodes: TreeNode[]): Fold[] {
   const out = nodes.map((n): Fold & { can: boolean } => {
-    if (!n.markup || n.markup.kind !== T.part || !n.markup.label || holdsInput(n)) return { can: false, foldable: false, collapsed: false };
-    return { can: true, foldable: false, collapsed: decodePartV1(n.markup.props).value.collapsed };
+    if (!n.markup || n.markup.kind !== T.group || !n.markup.label || holdsInput(n)) return { can: false, foldable: false, collapsed: false };
+    return { can: true, foldable: false, collapsed: decodeGroupV1(n.markup.props).value.collapsed };
   });
   const someClosed = out.some((f) => f.can && f.collapsed);
   return out.map((f) => ({ foldable: f.can && someClosed, collapsed: f.collapsed }));

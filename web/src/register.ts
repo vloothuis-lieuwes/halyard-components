@@ -77,11 +77,8 @@ function registerCards(r: Renderers): void {
 /** Markup kinds in the list layout: a heading with count, summary and actions. Lenses draw them their own way. */
 function registerMarkup(r: Renderers): void {
   r.markup(v.T.section, baseline.decodeSectionV1, (it) => markupHead(viewOf(it.host), it.markup));
-  r.markup(v.T.lane, v.decodeLaneV1, (it) => markupHead(viewOf(it.host), it.markup));
   r.markup(v.T.group, v.decodeGroupV1, (it) => markupHead(viewOf(it.host), it.markup));
-  r.markup(v.T.part, v.decodePartV1, (it) => markupHead(viewOf(it.host), it.markup));
   r.markup(v.T.tab, v.decodeTabV1, (it) => markupHead(viewOf(it.host), it.markup));
-  r.markup(v.T.tile, v.decodeTileV1, (it) => markupHead(viewOf(it.host), it.markup));
   // Layout kinds (vocabulary 16): a header only when labelled. The core
   // library draws the children in block order; place.ts says where each
   // goes, and the stylesheet picks the size class from the container's

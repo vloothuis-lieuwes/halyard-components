@@ -1113,91 +1113,26 @@ export const manifest: Manifest = {
       ]
     },
     "group@1": {
-      "doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
+      "doc": "Items that belong together under a label. The lens decides how it looks: a column or swimlane on a board, a group on a timeline or table, a sub-heading in an item section, a card on a dashboard. Colour it with tone@1; on a dashboard its width is colspan@1. Fallback: section@1.",
       "props": {
+        "collapsed": {
+          "type": "boolean",
+          "default": false,
+          "doc": "The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block."
+        },
         "count": {
           "type": "integer",
           "default": -1,
-          "doc": "Items in the group the user may see. -1: unknown."
+          "doc": "Items in the group the user may see, also those not on the page. -1: unknown."
         },
         "span": {
           "type": "span",
           "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
         },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.section@1",
-          "doc": "A section with the same label."
-        }
-      ]
-    },
-    "lane@1": {
-      "doc": "A board column. Fallback: section@1.",
-      "props": {
-        "collapsed": {
-          "type": "boolean",
-          "default": false,
-          "doc": "Draw the lane collapsed until the user opens it."
-        },
-        "count": {
-          "type": "integer",
-          "default": -1,
-          "doc": "Items in the lane the user may see, also those not on the page. -1: unknown."
-        },
         "summary": {
           "type": "string",
           "default": "",
-          "doc": "A formatted summary of the lane, such as a sum, computed by the server."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.section@1",
-          "doc": "A section with the same label."
-        }
-      ]
-    },
-    "part@1": {
-      "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
-      "props": {
-        "collapsed": {
-          "type": "boolean",
-          "default": false,
-          "doc": "Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block."
-        },
-        "count": {
-          "type": "integer",
-          "default": -1,
-          "doc": "Items in the part the user may see, also those not on the page. -1: unknown."
+          "doc": "A formatted summary of the group, such as a sum, computed by the server."
         }
       },
       "fallback": [
@@ -1234,36 +1169,6 @@ export const manifest: Manifest = {
           "type": "boolean",
           "default": false,
           "doc": "The tab shown first. At most one sibling sets it; none: the first."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.section@1",
-          "doc": "A section with the same label."
-        }
-      ]
-    },
-    "tile@1": {
-      "doc": "A dashboard card. Its blocks, when all are record@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.",
-      "props": {
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        },
-        "width": {
-          "type": "integer",
-          "default": 1,
-          "doc": "Grid columns it spans, 1 to 4."
         }
       },
       "fallback": [
@@ -1314,7 +1219,7 @@ export const manifest: Manifest = {
   },
   "lenses": {
     "board@1": {
-      "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
+      "doc": "Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape.",
       "props": {
         "footer": {
           "type": "string",
@@ -1340,7 +1245,6 @@ export const manifest: Manifest = {
         "halyard-components.record@1"
       ],
       "markup": [
-        "halyard-components.lane@1",
         "halyard-components.group@1"
       ]
     },
@@ -1378,7 +1282,7 @@ export const manifest: Manifest = {
       ]
     },
     "dashboard@1": {
-      "doc": "A grid of tile@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks.",
+      "doc": "A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1.",
       "props": {
         "columns": {
           "type": "integer",
@@ -1402,7 +1306,7 @@ export const manifest: Manifest = {
         "halyard-components.record@1"
       ],
       "markup": [
-        "halyard-components.tile@1"
+        "halyard-components.group@1"
       ]
     },
     "item@1": {
@@ -1422,7 +1326,7 @@ export const manifest: Manifest = {
         "halyard-components.avatars@1"
       ],
       "markup": [
-        "halyard-components.part@1",
+        "halyard-components.group@1",
         "halyard-components.tab@1"
       ],
       "links": [
@@ -1430,14 +1334,14 @@ export const manifest: Manifest = {
       ]
     },
     "menu@1": {
-      "doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+      "doc": "A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
       "blocks": [
         "halyard-components.menuitem@1",
         "halyard-components.switch@1",
         "halyard-components.avatars@1"
       ],
       "markup": [
-        "halyard-components.part@1"
+        "halyard-components.group@1"
       ]
     },
     "table@1": {
@@ -1511,7 +1415,7 @@ export const manifest: Manifest = {
       }
     },
     "colspan@1": {
-      "doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
+      "doc": "The columns an item spans: a direct child of grid@1 layout markup, or a root group@1 of a dashboard@1. Elsewhere a client drops it. A dashboard, whose grid has a fixed column count, reads the value for the wide class and clamps it to its columns.",
       "props": {
         "cols": {
           "type": "cols",
@@ -1656,7 +1560,7 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.avatars@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.lane@1", "halyard-components.part@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.tile@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
+export const names = ["halyard-components.avatars@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1"] as const;
@@ -2159,14 +2063,16 @@ export function encodeGridV1(v: GridV1): Record<string, unknown> {
   return encodeProps(manifest, "markup", "grid@1", v);
 }
 
-/** The props of markup group@1. A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1. */
+/** The props of markup group@1. Items that belong together under a label. The lens decides how it looks: a column or swimlane on a board, a group on a timeline or table, a sub-heading in an item section, a card on a dashboard. Colour it with tone@1; on a dashboard its width is colspan@1. Fallback: section@1. */
 export interface GroupV1 {
-  /** Items in the group the user may see. -1: unknown. */
+  /** The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block. */
+  collapsed: boolean;
+  /** Items in the group the user may see, also those not on the page. -1: unknown. */
   count: number;
   /** On a timeline: the summary span of the group, computed by the server over what the user may see. */
   span?: Span;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+  /** A formatted summary of the group, such as a sum, computed by the server. */
+  summary: string;
 }
 
 /** Decodes the props of markup group@1. */
@@ -2177,46 +2083,6 @@ export function decodeGroupV1(props: unknown): DecodeResult<GroupV1> {
 /** Returns the props of v, writing every member. */
 export function encodeGroupV1(v: GroupV1): Record<string, unknown> {
   return encodeProps(manifest, "markup", "group@1", v);
-}
-
-/** The props of markup lane@1. A board column. Fallback: section@1. */
-export interface LaneV1 {
-  /** Draw the lane collapsed until the user opens it. */
-  collapsed: boolean;
-  /** Items in the lane the user may see, also those not on the page. -1: unknown. */
-  count: number;
-  /** A formatted summary of the lane, such as a sum, computed by the server. */
-  summary: string;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-}
-
-/** Decodes the props of markup lane@1. */
-export function decodeLaneV1(props: unknown): DecodeResult<LaneV1> {
-  return decodeProps<LaneV1>(manifest, "markup", "lane@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeLaneV1(v: LaneV1): Record<string, unknown> {
-  return encodeProps(manifest, "markup", "lane@1", v);
-}
-
-/** The props of markup part@1. A sub-heading inside a section of an item page. Fallback: section@1. */
-export interface PartV1 {
-  /** Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block. */
-  collapsed: boolean;
-  /** Items in the part the user may see, also those not on the page. -1: unknown. */
-  count: number;
-}
-
-/** Decodes the props of markup part@1. */
-export function decodePartV1(props: unknown): DecodeResult<PartV1> {
-  return decodeProps<PartV1>(manifest, "markup", "part@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodePartV1(v: PartV1): Record<string, unknown> {
-  return encodeProps(manifest, "markup", "part@1", v);
 }
 
 /** The props of markup stack@1. Layout: children one after another along axis. Use it without a label. Fallback: section@1. */
@@ -2253,24 +2119,6 @@ export function encodeTabV1(v: TabV1): Record<string, unknown> {
   return encodeProps(manifest, "markup", "tab@1", v);
 }
 
-/** The props of markup tile@1. A dashboard card. Its blocks, when all are record@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1. */
-export interface TileV1 {
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-  /** Grid columns it spans, 1 to 4. */
-  width: number;
-}
-
-/** Decodes the props of markup tile@1. */
-export function decodeTileV1(props: unknown): DecodeResult<TileV1> {
-  return decodeProps<TileV1>(manifest, "markup", "tile@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeTileV1(v: TileV1): Record<string, unknown> {
-  return encodeProps(manifest, "markup", "tile@1", v);
-}
-
 /** The props of link depends@1. The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends. */
 export interface DependsV1 {
 }
@@ -2303,7 +2151,7 @@ export function encodeDownloadV1(v: DownloadV1): Record<string, unknown> {
   return encodeProps(manifest, "link", "download@1", v);
 }
 
-/** The props of lens board@1. Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only. */
+/** The props of lens board@1. Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape. */
 export interface BoardV1 {
   /** Markdown shown below the lens. Empty: none. */
   footer: string;
@@ -2345,7 +2193,7 @@ export function encodeCalendarV1(v: CalendarV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "calendar@1", v);
 }
 
-/** The props of lens dashboard@1. A grid of tile@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks. */
+/** The props of lens dashboard@1. A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1. */
 export interface DashboardV1 {
   /** Grid columns, 1 to 4. */
   columns: number;
@@ -2381,7 +2229,7 @@ export function encodeItemV1(v: ItemV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "item@1", v);
 }
 
-/** The props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first. */
+/** The props of lens menu@1. A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first. */
 export interface MenuV1 {
 }
 
@@ -2463,7 +2311,7 @@ export function encodeColorV1(v: ColorV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "color@1", v);
 }
 
-/** The props of decoration colspan@1. The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it. */
+/** The props of decoration colspan@1. The columns an item spans: a direct child of grid@1 layout markup, or a root group@1 of a dashboard@1. Elsewhere a client drops it. A dashboard, whose grid has a fixed column count, reads the value for the wide class and clamps it to its columns. */
 export interface ColspanV1 {
   /** Columns per size class, 1 to 12, at most the grid's columns. Absent: one column. */
   cols?: Cols;

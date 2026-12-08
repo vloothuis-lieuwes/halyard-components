@@ -9,7 +9,8 @@ import { drawBlock } from "./draw";
 import { actionBar, decorBox, fieldControls, fieldOpenLink, fieldValue, icon, lensFrame, toneMark } from "./ui";
 import { scaleStyle } from "./palette";
 import { firstNavigation, isNavigation, PageIndex, viewOf, type ViewContext } from "./view";
-import { blockProps, CHECK_OK, checkLens, decodeDashboardV1, lookOf, decodeTileV1, T } from "./vocab";
+import { spanOf } from "./layout";
+import { blockProps, CHECK_OK, checkLens, decodeDashboardV1, lookOf, markupProps, T } from "./vocab";
 import { textOf } from "./format";
 import { t } from "./i18n";
 
@@ -21,14 +22,18 @@ interface Tile {
   col: number;
 }
 
-/** Fills tiles row by row: a tile spans `width` columns, clamped to the grid; one that does not fit starts a new row. */
+/**
+ * Fills tiles row by row: a tile spans its colspan@1 columns for the wide
+ * class, as the grid has a fixed column count, clamped to the grid; one
+ * that does not fit starts a new row.
+ */
 function layoutTiles(root: TreeNode, cols: number): Tile[] {
   const out: Tile[] = [];
   let row = 1;
   let col = 1;
   for (const n of root.children) {
     if (!n.markup) continue;
-    const span = Math.min(cols, Math.max(1, decodeTileV1(n.markup.props).value.width || 1));
+    const span = Math.min(cols, spanOf(n.markup.decor, "wide"));
     if (col + span - 1 > cols) {
       row++;
       col = 1;
@@ -150,9 +155,9 @@ function tile(view: ViewContext, t: Tile): TemplateResult {
   return html`<div class="hy-tile-cell" data-grid=${`${t.row}/${t.col}/${t.span}`} style=${styleMap(grid)}>
     ${decorBox(
       decorations("markup", m.kind, m.decor),
-      html`<section class="hy-tile hy-tone--${decodeTileV1(m.props).value.tone}" data-hy-markup=${m.id}>
+      html`<section class="hy-tile hy-tone--${markupProps(m).tone}" data-hy-markup=${m.id}>
         <header class="hy-tile-head">
-          <h2 class="hy-tile-title">${toneMark(decodeTileV1(m.props).value.tone)}${title}</h2>
+          <h2 class="hy-tile-title">${toneMark(markupProps(m).tone)}${title}</h2>
           ${actionBar(view, rest, { subject: m.id }, true, title)}
           ${!open
             ? nothing
@@ -169,7 +174,7 @@ function tile(view: ViewContext, t: Tile): TemplateResult {
 }
 
 /**
- * The `halyard-components.dashboard@1` lens: a grid `columns` wide of `halyard-components.tile@1` cards, filled
+ * The `halyard-components.dashboard@1` lens: a grid `columns` wide of `halyard-components.group@1` cards, filled
  * row by row in page order (vocabulary 11.3). Blocks outside a tile follow
  * the grid.
  */

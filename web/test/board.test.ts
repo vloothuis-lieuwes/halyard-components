@@ -58,6 +58,14 @@ describe("halyard-components.board@1", () => {
     expect(app.querySelector('[data-hy-group="group:low"] [data-hy-lane="lane:low:doing"] [data-hy-block="T-2"]')).not.toBeNull();
   });
 
+  it("offers markup actions on lanes only, not on swimlane headings", async () => {
+    const page = fixturePage("board-swimlanes.json");
+    page.actions!.push({ id: "more", kind: "open", label: "Show all", to: "/all", scope: { level: "markup", target: { kind: T.group } } } as never);
+    const { app } = await show(page);
+    expect(app.querySelector('.hy-mhead[data-hy-markup="group:low"] [data-action="more"]')).toBeNull();
+    expect(app.querySelector('.hy-mhead[data-hy-markup="lane:low:doing"] [data-action="more"]')).not.toBeNull();
+  });
+
   it("wraps the whole lane, heading included, in its surface", async () => {
     const { app } = await show(fixturePage("board.json"));
     const box = app.querySelector('.hy-decor-box[data-hy-decor="halyard-components.surface@1"]')!;

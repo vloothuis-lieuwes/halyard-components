@@ -10,7 +10,7 @@ import (
 
 func TestPartFolds(t *testing.T) {
 	part := func(label string, props halyard.Props, kids ...*halyard.Node) *halyard.Node {
-		return &halyard.Node{Markup: &halyard.Markup{ID: "p", Kind: vocab.TypePartV1, Label: label, Props: props}, Children: kids}
+		return &halyard.Node{Markup: &halyard.Markup{ID: "p", Kind: vocab.TypeGroupV1, Label: label, Props: props}, Children: kids}
 	}
 	block := func(typ string) *halyard.Node { return &halyard.Node{Block: &halyard.Block{ID: "b", Type: typ}} }
 	form := func(kids ...*halyard.Node) *halyard.Node {
@@ -33,7 +33,7 @@ func TestPartFolds(t *testing.T) {
 		{"input in a form in a child part", []*halyard.Node{part("A", closed, part("C", nil, form(row, input))), part("B", closed)}, []vocab.Fold{none, shut}},
 		{"bad prop reads as open", []*halyard.Node{part("A", halyard.Props{"collapsed": "yes"})}, []vocab.Fold{none}},
 		{"no label is layout", []*halyard.Node{part("", closed, row), part("B", nil, row)}, []vocab.Fold{none, none}},
-		{"other kinds", []*halyard.Node{{Markup: &halyard.Markup{ID: "s", Kind: vocab.TypeSection, Label: "S", Props: closed}}, {Markup: &halyard.Markup{ID: "l", Kind: vocab.TypeLaneV1, Label: "L", Props: closed}}, nil}, []vocab.Fold{none, none, none}},
+		{"other kinds", []*halyard.Node{{Markup: &halyard.Markup{ID: "s", Kind: vocab.TypeSection, Label: "S", Props: closed}}, {Markup: &halyard.Markup{ID: "l", Kind: vocab.TypeTabV1, Label: "L", Props: closed}}, nil}, []vocab.Fold{none, none, none}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -47,13 +47,18 @@ func TestPartFolds(t *testing.T) {
 	}
 }
 
-func TestDecodeMarkupPartCount(t *testing.T) {
-	m := halyard.Markup{ID: "p", Kind: vocab.TypePartV1, Props: halyard.Props{"count": 7, "collapsed": true}}
+func TestDecodeMarkupGroupCount(t *testing.T) {
+	m := halyard.Markup{ID: "p", Kind: vocab.TypeGroupV1, Props: halyard.Props{"count": 7, "collapsed": true}}
 	if got := vocab.DecodeMarkup(&m); !got.Known || got.Count != 7 {
 		t.Errorf("got %+v", got)
 	}
 	m.Props = nil
-	if got := vocab.DecodeMarkup(&m); got.Count != -1 {
-		t.Errorf("default count = %d", got.Count)
+	if got := vocab.DecodeMarkup(&m); got.Count != -1 || got.Tone != vocab.ToneNeutral {
+		t.Errorf("default count = %d, tone %q", got.Count, got.Tone)
+	}
+	m.Decor = []halyard.Decoration{{Name: vocab.TypeToneV1, Props: halyard.Props{"tone": "danger"}}}
+	m.Props = halyard.Props{"tone": "info"}
+	if got := vocab.DecodeMarkup(&m); got.Tone != vocab.ToneDanger {
+		t.Errorf("tone = %q, want danger from tone@1", got.Tone)
 	}
 }

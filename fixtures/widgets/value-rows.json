@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: row@1 blocks in a part@1 on an item page.",
   "check": "ok",
-  "outline": "- ! halyard-components.record@1: Invoice INV-204\n# Lines\n  # ! halyard-components.part@1: Invoice lines\n    - ! halyard-components.record@1: Hosting\n    - ! halyard-components.record@1: Backups\n",
+  "outline": "- ! halyard-components.record@1: Invoice INV-204\n# Lines\n  # ! halyard-components.group@1: Invoice lines\n    - ! halyard-components.record@1: Hosting\n    - ! halyard-components.record@1: Backups\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-rows",
@@ -19,7 +19,7 @@
     ],
     "markup": [
       {"id": "s:lines", "kind": "halyard.section@1", "label": "Lines", "start": "l1", "end": "l2"},
-      {"id": "p:lines", "kind": "halyard-components.part@1", "label": "Invoice lines", "parent": "s:lines", "start": "l1", "end": "l2"}
+      {"id": "p:lines", "kind": "halyard-components.group@1", "label": "Invoice lines", "parent": "s:lines", "start": "l1", "end": "l2"}
     ]
   }
 }

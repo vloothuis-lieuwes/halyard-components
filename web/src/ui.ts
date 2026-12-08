@@ -469,7 +469,11 @@ export interface Fold {
   toggle: () => void;
 }
 
-export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number; level?: number; supported?: boolean; fold?: Fold } = {}): TemplateResult {
+export function markupHead(
+  view: ViewContext,
+  m: Markup,
+  opts: { shown?: number; level?: number; supported?: boolean; fold?: Fold; actions?: boolean } = {},
+): TemplateResult {
   // Markup without a label is layout (core 4): no heading, no group, no actions.
   if (!m.label) return html``;
   const mp = markupProps(m);
@@ -492,7 +496,7 @@ export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number;
     ${total !== null ? html`<span class="hy-count" aria-label=${t("items", total)}>${total}</span>` : nothing}
     ${more ? html`<span class="hy-more">${t("moreCount", more)}</span>` : nothing}
     ${mp.summary ? html`<span class="hy-lane-summary">${mp.summary}</span>` : nothing}
-    ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, name)}
+    ${opts.actions === false ? nothing : actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, name)}
     ${problems.map((p) => html`<span class="hy-block-problem" role="alert">${p.detail || p.code}</span>`)}
   </div>`;
 }

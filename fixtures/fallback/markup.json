@@ -8,72 +8,18 @@
     "title": "markup",
     "position": "p1",
     "blocks": [
-      {
-        "id": "a",
-        "type": "halyard.entry@1",
-        "label": "A"
-      },
-      {
-        "id": "b",
-        "type": "halyard.entry@1",
-        "label": "B"
-      },
-      {
-        "id": "c",
-        "type": "halyard.entry@1",
-        "label": "C"
-      },
-      {
-        "id": "d",
-        "type": "halyard.entry@1",
-        "label": "D"
-      },
-      {
-        "id": "e",
-        "type": "halyard.entry@1",
-        "label": "E"
-      }
+      {"id": "a", "type": "halyard.entry@1", "label": "A"},
+      {"id": "b", "type": "halyard.entry@1", "label": "B"},
+      {"id": "c", "type": "halyard.entry@1", "label": "C"},
+      {"id": "d", "type": "halyard.entry@1", "label": "D"},
+      {"id": "e", "type": "halyard.entry@1", "label": "E"}
     ],
     "markup": [
-      {
-        "id": "lane",
-        "kind": "halyard-components.lane@1",
-        "label": "Ready",
-        "at": "a",
-        "props": {
-          "count": 1
-        }
-      },
-      {
-        "id": "group",
-        "kind": "halyard-components.group@1",
-        "label": "Team",
-        "at": "b"
-      },
-      {
-        "id": "part",
-        "kind": "halyard-components.part@1",
-        "label": "Details",
-        "at": "c"
-      },
-      {
-        "id": "tab",
-        "kind": "halyard-components.tab@1",
-        "label": "History",
-        "at": "d",
-        "props": {
-          "open": true
-        }
-      },
-      {
-        "id": "tile",
-        "kind": "halyard-components.tile@1",
-        "label": "Open work",
-        "at": "e",
-        "props": {
-          "width": 2
-        }
-      }
+      {"id": "lane", "kind": "halyard-components.group@1", "label": "Ready", "at": "a", "props": {"count": 1}},
+      {"id": "group", "kind": "halyard-components.group@1", "label": "Team", "at": "b"},
+      {"id": "part", "kind": "halyard-components.group@1", "label": "Details", "at": "c"},
+      {"id": "tab", "kind": "halyard-components.tab@1", "label": "History", "at": "d", "props": {"open": true}},
+      {"id": "tile", "kind": "halyard-components.group@1", "label": "Open work", "at": "e", "props": {}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": 2}}]}
     ]
   }
 }

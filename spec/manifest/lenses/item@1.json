@@ -8,7 +8,7 @@
     "halyard-components.avatars@1"
   ],
   "markup": [
-    "halyard-components.part@1",
+    "halyard-components.group@1",
     "halyard-components.tab@1"
   ],
   "links": [

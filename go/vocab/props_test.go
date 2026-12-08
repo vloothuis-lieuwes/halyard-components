@@ -1,6 +1,7 @@
 package vocab_test
 
 import (
+	"strings"
 	"testing"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
@@ -38,7 +39,7 @@ func TestDecodeBlock(t *testing.T) {
 }
 
 func TestDecodeMarkup(t *testing.T) {
-	lane := vocab.DecodeMarkup(&halyard.Markup{Kind: "halyard-components.lane@1", Props: halyard.Props{"count": 4}})
+	lane := vocab.DecodeMarkup(&halyard.Markup{Kind: "halyard-components.group@1", Props: halyard.Props{"count": 4}})
 	if !lane.Known || lane.Count != 4 {
 		t.Errorf("lane %+v", lane)
 	}
@@ -134,16 +135,44 @@ func TestEffectiveLens(t *testing.T) {
 	}
 }
 
-func TestCheckLensBoardLaneWithMarkup(t *testing.T) {
-	p := &halyard.Page{Lens: "halyard-components.board@1", Blocks: []halyard.Block{{ID: "a", Type: "halyard-components.record@1"}},
+func TestCheckLensBoardDepth(t *testing.T) {
+	g := "halyard-components.group@1"
+	rec := func(id string) halyard.Block { return halyard.Block{ID: id, Type: "halyard-components.record@1"} }
+	p := &halyard.Page{Lens: "halyard-components.board@1", Blocks: []halyard.Block{rec("a")},
 		Markup: []halyard.Markup{
-			{ID: "l", Kind: "halyard-components.lane@1", Start: "a", End: "a"},
-			{ID: "h", Kind: "halyard-components.part@1", Parent: "l", Start: "a", End: "a"},
+			{ID: "s", Kind: g, Start: "a", End: "a"},
+			{ID: "l", Kind: g, Parent: "s", Start: "a", End: "a"},
 		}}
-	if ok, code := vocab.CheckLens(p); ok || code != vocab.BoardShape {
-		t.Errorf("got %v %q", ok, code)
+	if ok, code := vocab.CheckLens(p); !ok {
+		t.Errorf("swimlane board: %q", code)
 	}
-	p.Markup = []halyard.Markup{{ID: "l", Kind: "halyard-components.lane@1", Start: "a", End: "zz"}}
+	// Three levels: a lane may not hold a group.
+	p.Markup = append(p.Markup, halyard.Markup{ID: "x", Kind: g, Parent: "l", Start: "a", End: "a"})
+	if ok, code := vocab.CheckLens(p); ok || code != vocab.BoardShape {
+		t.Errorf("three levels: got %v %q", ok, code)
+	}
+	// A mix: one root group holds blocks, another a group.
+	p.Blocks = []halyard.Block{rec("a"), rec("b")}
+	p.Markup = []halyard.Markup{
+		{ID: "l1", Kind: g, Start: "a", End: "a"},
+		{ID: "s", Kind: g, Start: "b", End: "b"},
+		{ID: "l2", Kind: g, Parent: "s", Start: "b", End: "b"},
+	}
+	if ok, code := vocab.CheckLens(p); ok || code != vocab.BoardShape {
+		t.Errorf("mix: got %v %q", ok, code)
+	}
+	node := func(id string, kids ...*halyard.Node) *halyard.Node {
+		return &halyard.Node{Markup: &halyard.Markup{ID: id, Kind: g}, Children: kids}
+	}
+	var ids []string
+	for _, l := range vocab.BoardLanes(&halyard.Node{Children: []*halyard.Node{node("s1", node("a"), node("b")), node("s2", node("c"))}}) {
+		ids = append(ids, l.Markup.ID)
+	}
+	if strings.Join(ids, " ") != "a b c" {
+		t.Errorf("swimlane lanes %v", ids)
+	}
+	p.Blocks = []halyard.Block{rec("a")}
+	p.Markup = []halyard.Markup{{ID: "l", Kind: "halyard-components.group@1", Start: "a", End: "zz"}}
 	if _, code := vocab.CheckLens(p); code != halyard.ErrUnknownBlock {
 		t.Errorf("invalid page code %q", code)
 	}

@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: board@1 layout: wall; a markup action renames.",
   "check": "ok",
-  "outline": "# ! halyard-components.lane@1: Customer A\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n# ! halyard-components.lane@1: Customer B\n  - ! halyard-components.record@1: Audit log\n# ! halyard-components.lane@1: Customer C\n  - ! halyard-components.record@1: Session store\n# ! halyard-components.lane@1: Unsorted\n  - ! halyard-components.record@1: Release 4.2\n",
+  "outline": "# ! halyard-components.group@1: Customer A\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n# ! halyard-components.group@1: Customer B\n  - ! halyard-components.record@1: Audit log\n# ! halyard-components.group@1: Customer C\n  - ! halyard-components.record@1: Session store\n# ! halyard-components.group@1: Unsorted\n  - ! halyard-components.record@1: Release 4.2\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/board-wall",
@@ -20,13 +20,13 @@
       {"id": "TKT-20", "type": "halyard-components.record@1", "label": "Release 4.2", "props": {"key": "TKT-20"}}
     ],
     "markup": [
-      {"id": "l:a", "kind": "halyard-components.lane@1", "label": "Customer A", "start": "TKT-12", "end": "TKT-14", "props": {"count": 2}},
-      {"id": "l:b", "kind": "halyard-components.lane@1", "label": "Customer B", "start": "TKT-15", "end": "TKT-15", "props": {"count": 1}},
-      {"id": "l:c", "kind": "halyard-components.lane@1", "label": "Customer C", "start": "TKT-9", "end": "TKT-9", "props": {"count": 1}},
-      {"id": "l:d", "kind": "halyard-components.lane@1", "label": "Unsorted", "start": "TKT-20", "end": "TKT-20", "props": {"count": 1}}
+      {"id": "l:a", "kind": "halyard-components.group@1", "label": "Customer A", "start": "TKT-12", "end": "TKT-14", "props": {"count": 2}},
+      {"id": "l:b", "kind": "halyard-components.group@1", "label": "Customer B", "start": "TKT-15", "end": "TKT-15", "props": {"count": 1}},
+      {"id": "l:c", "kind": "halyard-components.group@1", "label": "Customer C", "start": "TKT-9", "end": "TKT-9", "props": {"count": 1}},
+      {"id": "l:d", "kind": "halyard-components.group@1", "label": "Unsorted", "start": "TKT-20", "end": "TKT-20", "props": {"count": 1}}
     ],
     "actions": [
-      {"id": "rename", "kind": "submit", "label": "Rename", "scope": {"level": "markup", "target": {"kind": "halyard-components.lane@1"}}}
+      {"id": "rename", "kind": "submit", "label": "Rename", "scope": {"level": "markup", "target": {"kind": "halyard-components.group@1"}}}
     ]
   }
 }

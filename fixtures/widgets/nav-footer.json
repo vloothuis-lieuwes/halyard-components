@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: menuitem@1 with tone and badgeLabel.",
   "check": "ok",
-  "outline": "# ! halyard-components.part@1: System\n  - ! halyard-components.menuitem@1: main · synced\n  - ! halyard-components.menuitem@1: Conflicts\n  - ! halyard-components.menuitem@1: Settings\n",
+  "outline": "# ! halyard-components.group@1: System\n  - ! halyard-components.menuitem@1: main · synced\n  - ! halyard-components.menuitem@1: Conflicts\n  - ! halyard-components.menuitem@1: Settings\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/nav-footer",
@@ -17,7 +17,7 @@
       {"id": "set", "type": "halyard-components.menuitem@1", "label": "Settings", "props": {"icon": "settings"}}
     ],
     "markup": [
-      {"id": "p:sys", "kind": "halyard-components.part@1", "label": "System", "start": "sync", "end": "set"}
+      {"id": "p:sys", "kind": "halyard-components.group@1", "label": "System", "start": "sync", "end": "set"}
     ],
     "actions": [
       {"id": "go:sync", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "sync"}, "to": "/w/history-changes"},

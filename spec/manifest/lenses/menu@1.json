@@ -1,11 +1,11 @@
 {
-  "doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+  "doc": "A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
   "blocks": [
     "halyard-components.menuitem@1",
     "halyard-components.switch@1",
     "halyard-components.avatars@1"
   ],
   "markup": [
-    "halyard-components.part@1"
+    "halyard-components.group@1"
   ]
 }

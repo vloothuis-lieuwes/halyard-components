@@ -120,24 +120,66 @@ func checkShape(p *halyard.Page, root *halyard.Node) (bool, string) {
 	return true, CheckOK
 }
 
+// checkBoard: every root child is a group@1. When one holds a group the
+// board has swimlanes, and then every root group holds only groups that
+// hold blocks only. Otherwise every root group holds blocks only.
 func checkBoard(root *halyard.Node) string {
+	swim := Swimlanes(root)
 	for _, c := range root.Children {
-		switch {
-		case isKind(c, TypeLaneV1):
+		if !isKind(c, TypeGroupV1) {
+			return BoardShape
+		}
+		if !swim {
 			if !laneOK(c) {
 				return BoardShape
 			}
-		case isKind(c, TypeGroupV1):
-			for _, l := range c.Children {
-				if !isKind(l, TypeLaneV1) || !laneOK(l) {
-					return BoardShape
-				}
+			continue
+		}
+		for _, l := range c.Children {
+			if !isKind(l, TypeGroupV1) || !laneOK(l) {
+				return BoardShape
 			}
-		default:
-			return BoardShape
 		}
 	}
 	return ""
+}
+
+// Swimlanes reports whether a board's root groups are swimlanes: some root
+// group@1 holds a group@1.
+func Swimlanes(root *halyard.Node) bool {
+	for _, c := range root.Children {
+		if !isKind(c, TypeGroupV1) {
+			continue
+		}
+		for _, l := range c.Children {
+			if isKind(l, TypeGroupV1) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// BoardLanes returns the lanes of a board in order: the root groups, or on
+// a board with swimlanes the groups inside them.
+func BoardLanes(root *halyard.Node) []*halyard.Node {
+	var out []*halyard.Node
+	swim := Swimlanes(root)
+	for _, c := range root.Children {
+		if !isKind(c, TypeGroupV1) {
+			continue
+		}
+		if !swim {
+			out = append(out, c)
+			continue
+		}
+		for _, l := range c.Children {
+			if isKind(l, TypeGroupV1) {
+				out = append(out, l)
+			}
+		}
+	}
+	return out
 }
 
 func isKind(n *halyard.Node, kind string) bool {
@@ -222,7 +264,7 @@ func checkMenu(root *halyard.Node) string {
 			if sections {
 				return MenuShape
 			}
-		case isKind(c, TypePartV1) || isKind(c, TypeSection):
+		case isKind(c, TypeGroupV1) || isKind(c, TypeSection):
 			sections = true
 			if !holds(c, TypeMenuitemV1, TypeEntry) {
 				return MenuShape
@@ -251,7 +293,7 @@ func checkCalendar(p *halyard.Page) string {
 
 func checkDashboard(root *halyard.Node) string {
 	for _, c := range root.Children {
-		if !isKind(c, TypeTileV1) || !holds(c, TypeMetricV1, TypeChartV1, TypeRecordV1, TypeEntry) {
+		if !isKind(c, TypeGroupV1) || !holds(c, TypeMetricV1, TypeChartV1, TypeRecordV1, TypeEntry) {
 			return DashboardShape
 		}
 	}

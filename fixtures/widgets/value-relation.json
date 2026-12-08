@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: a field action of kind open drawn as the value (vocabulary 5), related rows in a part@1.",
   "check": "ok",
-  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Related\n  # ! halyard-components.part@1: Blocks\n    - ! halyard-components.record@1: Session store\n    - ! halyard-components.record@1: Release 4.2\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Related\n  # ! halyard-components.group@1: Blocks\n    - ! halyard-components.record@1: Session store\n    - ! halyard-components.record@1: Release 4.2\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-relation",
@@ -19,7 +19,7 @@
     ],
     "markup": [
       {"id": "s:rel", "kind": "halyard.section@1", "label": "Related", "start": "TKT-9", "end": "TKT-20"},
-      {"id": "p:blocks", "kind": "halyard-components.part@1", "label": "Blocks", "parent": "s:rel", "start": "TKT-9", "end": "TKT-20"}
+      {"id": "p:blocks", "kind": "halyard-components.group@1", "label": "Blocks", "parent": "s:rel", "start": "TKT-9", "end": "TKT-20"}
     ],
     "actions": [
       {"id": "go:epic", "kind": "open", "label": "Open epic", "scope": {"level": "field", "target": "header", "field": "epic"}, "to": "/w/item-header"},

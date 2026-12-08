@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: row@1 blocks in a tile@1 (a compact table).",
   "check": "ok",
-  "outline": "# ! halyard-components.tile@1: Overdue\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n",
+  "outline": "# ! halyard-components.group@1: Overdue\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/dashboard-table",
@@ -17,7 +17,7 @@
       {"id": "TKT-14", "type": "halyard-components.record@1", "label": "Rate limiter", "props": {"fields": [{"field": "due", "label": "Due", "value": "Dec 2, 2026", "kind": "date", "raw": "2026-12-02"}, {"field": "assignee", "label": "Assignee", "value": "Ann de Vries"}]}}
     ],
     "markup": [
-      {"id": "t:od", "kind": "halyard-components.tile@1", "label": "Overdue", "start": "TKT-12", "end": "TKT-14", "props": {"width": 2}}
+      {"id": "t:od", "kind": "halyard-components.group@1", "label": "Overdue", "start": "TKT-12", "end": "TKT-14", "props": {}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": 2}}]}
     ],
     "actions": [
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/item-header"}

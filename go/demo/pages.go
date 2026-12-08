@@ -245,14 +245,13 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 				}
 			}
 			total += len(ts)
-			lp := vocab.LaneV1{Count: int64(len(ts)), Tone: vocab.ToneNeutral}
-			if st == "blocked" {
-				lp.Tone = vocab.ToneDanger
-			}
-			lm := halyard.Markup{ID: laneID(g, st), Kind: vocab.TypeLaneV1, Label: statusName[st],
-				Props: lp.Encode()}
+			lm := halyard.Markup{ID: laneID(g, st), Kind: vocab.TypeGroupV1, Label: statusName[st],
+				Props: vocab.GroupV1{Count: int64(len(ts))}.Encode()}
 			if st == "blocked" {
 				lm.Decor = surface(vocab.SurfaceV1VariantWell, vocab.SurfaceV1ToneDanger)
+				if d, ok := vocab.Tone(vocab.ToneDanger); ok {
+					lm.Decor = append(lm.Decor, d)
+				}
 			}
 			lane := markupNode(lm)
 			for i, t := range ts {
@@ -265,7 +264,7 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 			parent.Children = append(parent.Children, lane)
 		}
 		if parent.Markup != nil {
-			parent.Markup.Props = vocab.GroupV1{Count: int64(total), Tone: vocab.ToneNeutral}.Encode()
+			parent.Markup.Props = vocab.GroupV1{Count: int64(total)}.Encode()
 		}
 	}
 	finish(p, root)
@@ -279,12 +278,12 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 			Intent: halyard.IntentTask, Prefetch: halyard.PrefetchIntent, Scope: halyard.Scope{Level: halyard.LevelPage}},
 		{ID: "swim", Kind: halyard.KindOpen, Label: swimLabel, Key: "w", To: swimTo, Scope: halyard.Scope{Level: halyard.LevelPage}},
 		{ID: "add", Label: "Add card", Help: "Create a ticket in this lane", Key: "a", Kind: halyard.KindOpen, To: "/new?lane={id}",
-			Intent: halyard.IntentTask, Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeLaneV1)}},
+			Intent: halyard.IntentTask, Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeGroupV1)}},
 		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}",
 			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRecordV1)}},
 		{ID: "move", Label: "Move", Help: "Move to another lane", Weight: "main", Key: "m", Kind: halyard.KindSubmit,
 			Optimistic: "move", Touches: []string{"status"},
-			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrop, Target: sel("kind", vocab.TypeLaneV1)}},
+			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrop, Target: sel("kind", vocab.TypeGroupV1)}},
 		fieldAction("priority", "Change priority", "p", "priority", sel("type", vocab.TypeRecordV1), "{id}"),
 		// Without a note the server answers needs_input with the page that
 		// asks why (core 7.2).
@@ -297,7 +296,7 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 			more = "/board?swim=priority"
 		}
 		p.Actions = append(p.Actions, halyard.Action{ID: "more", Kind: halyard.KindOpen, Label: "Show all", Key: "+", To: more,
-			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeLaneV1)}})
+			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeGroupV1)}})
 	}
 	return p
 }
@@ -362,7 +361,7 @@ func (s *store) timeline(path string) *halyard.Page {
 		}
 		sum.Progress = done / total
 		gs := sum.Span()
-		g.Markup.Props = vocab.GroupV1{Count: int64(len(ts)), Tone: vocab.ToneNeutral, Span: &gs}.Encode()
+		g.Markup.Props = vocab.GroupV1{Count: int64(len(ts)), Span: &gs}.Encode()
 		root.Children = append(root.Children, g)
 	}
 	finish(p, root)
@@ -398,7 +397,7 @@ func (s *store) table(path string) *halyard.Page {
 			continue
 		}
 		g := markupNode(halyard.Markup{ID: "group:" + st, Kind: vocab.TypeGroupV1, Label: statusName[st],
-			Props: vocab.GroupV1{Count: int64(len(ts)), Tone: vocab.ToneNeutral}.Encode()})
+			Props: vocab.GroupV1{Count: int64(len(ts))}.Encode()})
 		for _, t := range ts {
 			c := halyard.Class{}
 			if t.Status != "done" {
@@ -445,13 +444,13 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 	about.Children = append(about.Children, blockNode(halyard.Block{ID: "desc", Type: vocab.TypeTextV1, Label: "Description",
 		Props: vocab.TextV1{Text: text, Markdown: "*" + t.Kind + "* work of effort **" + t.Effort + "**."}.Encode()}))
 	related := markupNode(halyard.Markup{ID: "sec:related", Kind: vocab.TypeSection, Label: "Related"})
-	deps := markupNode(halyard.Markup{ID: "part:deps", Kind: vocab.TypePartV1, Label: "Depends on"})
+	deps := markupNode(halyard.Markup{ID: "part:deps", Kind: vocab.TypeGroupV1, Label: "Depends on"})
 	for _, d := range t.Deps {
 		if o := s.byID[d]; o != nil {
 			deps.Children = append(deps.Children, blockNode(relatedRow(o)))
 		}
 	}
-	blocks := markupNode(halyard.Markup{ID: "part:blocks", Kind: vocab.TypePartV1, Label: "Blocks"})
+	blocks := markupNode(halyard.Markup{ID: "part:blocks", Kind: vocab.TypeGroupV1, Label: "Blocks"})
 	for _, o := range s.dependants(t.ID) {
 		blocks.Children = append(blocks.Children, blockNode(relatedRow(o)))
 	}

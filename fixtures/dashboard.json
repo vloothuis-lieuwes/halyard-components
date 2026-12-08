@@ -1,7 +1,7 @@
 {
   "name": "dashboard: metrics, a chart and overdue work",
   "check": "ok",
-  "outline": "# Range\n  - Since\n# ! halyard-components.tile@1: Bugs\n  - ! halyard-components.metric@1: Open bugs\n# ! halyard-components.tile@1: Speed\n  - ! halyard-components.metric@1: Cycle time\n# ! halyard-components.tile@1: Work in progress\n  - ! halyard-components.metric@1: In progress\n# ! halyard-components.tile@1: Status\n  - ! halyard-components.chart@1: Tickets by status\n# ! halyard-components.tile@1: Overdue\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rotate keys\n# ! halyard-components.tile@1: Throughput\n  - ! halyard-components.chart@1: Closed per week\n",
+  "outline": "# Range\n  - Since\n# ! halyard-components.group@1: Bugs\n  - ! halyard-components.metric@1: Open bugs\n# ! halyard-components.group@1: Speed\n  - ! halyard-components.metric@1: Cycle time\n# ! halyard-components.group@1: Work in progress\n  - ! halyard-components.metric@1: In progress\n# ! halyard-components.group@1: Status\n  - ! halyard-components.chart@1: Tickets by status\n# ! halyard-components.group@1: Overdue\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rotate keys\n# ! halyard-components.group@1: Throughput\n  - ! halyard-components.chart@1: Closed per week\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/eng/dashboard",
@@ -21,12 +21,12 @@
     ],
     "markup": [
       {"id": "form:range", "kind": "halyard.form@1", "label": "Range", "start": "in:range:since", "end": "in:range:since"},
-      {"id": "t:bugs", "kind": "halyard-components.tile@1", "label": "Bugs", "start": "m:bugs", "end": "m:bugs", "props": {"tone": "warning"}},
-      {"id": "t:cycle", "kind": "halyard-components.tile@1", "label": "Speed", "start": "m:cycle", "end": "m:cycle"},
-      {"id": "t:wip", "kind": "halyard-components.tile@1", "label": "Work in progress", "start": "m:wip", "end": "m:wip"},
-      {"id": "t:status", "kind": "halyard-components.tile@1", "label": "Status", "start": "c:status", "end": "c:status", "props": {"width": 2}},
-      {"id": "t:overdue", "kind": "halyard-components.tile@1", "label": "Overdue", "start": "TKT-12", "end": "TKT-15", "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
-      {"id": "t:flow", "kind": "halyard-components.tile@1", "label": "Throughput", "start": "c:flow", "end": "c:flow", "props": {"width": 3}}
+      {"id": "t:bugs", "kind": "halyard-components.group@1", "label": "Bugs", "start": "m:bugs", "end": "m:bugs", "props": {}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]},
+      {"id": "t:cycle", "kind": "halyard-components.group@1", "label": "Speed", "start": "m:cycle", "end": "m:cycle"},
+      {"id": "t:wip", "kind": "halyard-components.group@1", "label": "Work in progress", "start": "m:wip", "end": "m:wip"},
+      {"id": "t:status", "kind": "halyard-components.group@1", "label": "Status", "start": "c:status", "end": "c:status", "props": {}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": 2}}]},
+      {"id": "t:overdue", "kind": "halyard-components.group@1", "label": "Overdue", "start": "TKT-12", "end": "TKT-15", "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card", "tone": "warning"}}]},
+      {"id": "t:flow", "kind": "halyard-components.group@1", "label": "Throughput", "start": "c:flow", "end": "c:flow", "props": {}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": 3}}]}
     ],
     "actions": [
       {"id": "range", "kind": "open", "label": "Range", "scope": {"level": "markup", "target": "form:range"}, "to": "/s/eng/dashboard"},

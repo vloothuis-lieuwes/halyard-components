@@ -1,7 +1,7 @@
 {
   "name": "item: a long review page with contents and a change stepper",
   "check": "ok",
-  "outline": "- ! halyard-components.record@1: Customer support processing\n# Basic details\n  - ! halyard-components.text@1: About this review\n  # ! halyard-components.part@1: Name of the processing\n    - ! halyard-components.diff@1: Name\n  # ! halyard-components.part@1: Purpose\n    - ! halyard-components.diff@1: Purpose\n# Legal basis\n  - ! halyard-components.text@1: Legal basis\n  - ! halyard-components.diff@1: Basis\n# Retention\n  - ! halyard-components.text@1: Retention\n  - ! halyard-components.diff@1: Retention period\n# Security\n  - ! halyard-components.text@1: Security\n  # ! halyard-components.part@1: Measures\n    - ! halyard-components.diff@1: Measures\n# Recipients\n  # ! halyard-components.part@1: Internal\n    - ! halyard-components.diff@1: Internal recipients\n    # ! halyard-components.part@1: Team leads\n      - ! halyard-components.diff@1: Team leads\n# Notes\n  - ! halyard-components.text@1: Notes\n",
+  "outline": "- ! halyard-components.record@1: Customer support processing\n# Basic details\n  - ! halyard-components.text@1: About this review\n  # ! halyard-components.group@1: Name of the processing\n    - ! halyard-components.diff@1: Name\n  # ! halyard-components.group@1: Purpose\n    - ! halyard-components.diff@1: Purpose\n# Legal basis\n  - ! halyard-components.text@1: Legal basis\n  - ! halyard-components.diff@1: Basis\n# Retention\n  - ! halyard-components.text@1: Retention\n  - ! halyard-components.diff@1: Retention period\n# Security\n  - ! halyard-components.text@1: Security\n  # ! halyard-components.group@1: Measures\n    - ! halyard-components.diff@1: Measures\n# Recipients\n  # ! halyard-components.group@1: Internal\n    - ! halyard-components.diff@1: Internal recipients\n    # ! halyard-components.group@1: Team leads\n      - ! halyard-components.diff@1: Team leads\n# Notes\n  - ! halyard-components.text@1: Notes\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/privacy/e/VW-14/review",
@@ -27,15 +27,15 @@
     ],
     "markup": [
       {"id": "s:basics", "kind": "halyard.section@1", "label": "Basic details", "start": "t:intro", "end": "d:purpose"},
-      {"id": "p:name", "kind": "halyard-components.part@1", "label": "Name of the processing", "parent": "s:basics", "start": "d:name", "end": "d:name"},
-      {"id": "p:purpose", "kind": "halyard-components.part@1", "label": "Purpose", "parent": "s:basics", "start": "d:purpose", "end": "d:purpose"},
+      {"id": "p:name", "kind": "halyard-components.group@1", "label": "Name of the processing", "parent": "s:basics", "start": "d:name", "end": "d:name"},
+      {"id": "p:purpose", "kind": "halyard-components.group@1", "label": "Purpose", "parent": "s:basics", "start": "d:purpose", "end": "d:purpose"},
       {"id": "s:legal", "kind": "halyard.section@1", "label": "Legal basis", "start": "t:legal", "end": "d:legal"},
       {"id": "s:retention", "kind": "halyard.section@1", "label": "Retention", "start": "t:ret", "end": "d:retention"},
       {"id": "s:security", "kind": "halyard.section@1", "label": "Security", "start": "t:sec", "end": "d:sec"},
-      {"id": "p:measures", "kind": "halyard-components.part@1", "label": "Measures", "parent": "s:security", "start": "d:sec", "end": "d:sec", "props": {"collapsed": true}},
+      {"id": "p:measures", "kind": "halyard-components.group@1", "label": "Measures", "parent": "s:security", "start": "d:sec", "end": "d:sec", "props": {"collapsed": true}},
       {"id": "s:recipients", "kind": "halyard.section@1", "label": "Recipients", "start": "d:int", "end": "d:leads"},
-      {"id": "p:internal", "kind": "halyard-components.part@1", "label": "Internal", "parent": "s:recipients", "start": "d:int", "end": "d:leads"},
-      {"id": "p:leads", "kind": "halyard-components.part@1", "label": "Team leads", "parent": "p:internal", "start": "d:leads", "end": "d:leads"},
+      {"id": "p:internal", "kind": "halyard-components.group@1", "label": "Internal", "parent": "s:recipients", "start": "d:int", "end": "d:leads"},
+      {"id": "p:leads", "kind": "halyard-components.group@1", "label": "Team leads", "parent": "p:internal", "start": "d:leads", "end": "d:leads"},
       {"id": "s:notes", "kind": "halyard.section@1", "label": "Notes", "start": "t:notes", "end": "t:notes"}
     ],
     "actions": [

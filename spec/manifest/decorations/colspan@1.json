@@ -1,5 +1,5 @@
 {
-  "doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
+  "doc": "The columns an item spans: a direct child of grid@1 layout markup, or a root group@1 of a dashboard@1. Elsewhere a client drops it. A dashboard, whose grid has a fixed column count, reads the value for the wide class and clamps it to its columns.",
   "props": {
     "cols": {
       "type": "cols",

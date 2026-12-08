@@ -4,7 +4,7 @@
   "status": "built",
   "covers": "Components: fieldLinks on header@1 and row@1 (vocabulary 2).",
   "check": "ok",
-  "outline": "- ! halyard-components.record@1: Acme B.V.\n# People\n  # ! halyard-components.part@1: Contacts\n    - ! halyard-components.record@1: Anna de Vries\n    - ! halyard-components.record@1: Bas Kok\n",
+  "outline": "- ! halyard-components.record@1: Acme B.V.\n# People\n  # ! halyard-components.group@1: Contacts\n    - ! halyard-components.record@1: Anna de Vries\n    - ! halyard-components.record@1: Bas Kok\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-url",
@@ -19,7 +19,7 @@
     ],
     "markup": [
       {"id": "s:people", "kind": "halyard.section@1", "label": "People", "start": "c1", "end": "c2"},
-      {"id": "p:contacts", "kind": "halyard-components.part@1", "label": "Contacts", "parent": "s:people", "start": "c1", "end": "c2"}
+      {"id": "p:contacts", "kind": "halyard-components.group@1", "label": "Contacts", "parent": "s:people", "start": "c1", "end": "c2"}
     ]
   }
 }

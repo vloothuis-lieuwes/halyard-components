@@ -46,13 +46,15 @@ export function registerBlocks(r: Renderers): void {
   r.block(T.steps, decodeStepsV1, (it) => steps(viewOf(it.host), it.block, it.props));
 }
 
-/** The label of the `halyard-components.tile@1` that holds block id, at any depth, or "". A block label that repeats it is left out, as in the SPA. */
+/** On a dashboard, the label of the root group@1 (the card) that holds block id, or "". A block label that repeats it is left out, as in the SPA. */
 function tileTitle(view: ViewContext, id: string): string {
-  for (const a of view.index.ancestors(id)) {
-    const m = view.index.markup.get(a);
-    if (m && m.kind === T.tile) return nameOf(m);
-  }
-  return "";
+  if (view.page.lens !== T.dashboard) return "";
+  const m = view.index
+    .ancestors(id)
+    .map((a) => view.index.markup.get(a))
+    .filter((x) => x?.kind === T.group)
+    .at(-1);
+  return m ? nameOf(m) : "";
 }
 
 /** Fields as text for screen readers. */

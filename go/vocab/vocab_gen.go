@@ -1118,91 +1118,26 @@ const manifestJSON = `{
 			]
 		},
 		"group@1": {
-			"doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
+			"doc": "Items that belong together under a label. The lens decides how it looks: a column or swimlane on a board, a group on a timeline or table, a sub-heading in an item section, a card on a dashboard. Colour it with tone@1; on a dashboard its width is colspan@1. Fallback: section@1.",
 			"props": {
+				"collapsed": {
+					"type": "boolean",
+					"default": false,
+					"doc": "The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block."
+				},
 				"count": {
 					"type": "integer",
 					"default": -1,
-					"doc": "Items in the group the user may see. -1: unknown."
+					"doc": "Items in the group the user may see, also those not on the page. -1: unknown."
 				},
 				"span": {
 					"type": "span",
 					"doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
 				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.section@1",
-					"doc": "A section with the same label."
-				}
-			]
-		},
-		"lane@1": {
-			"doc": "A board column. Fallback: section@1.",
-			"props": {
-				"collapsed": {
-					"type": "boolean",
-					"default": false,
-					"doc": "Draw the lane collapsed until the user opens it."
-				},
-				"count": {
-					"type": "integer",
-					"default": -1,
-					"doc": "Items in the lane the user may see, also those not on the page. -1: unknown."
-				},
 				"summary": {
 					"type": "string",
 					"default": "",
-					"doc": "A formatted summary of the lane, such as a sum, computed by the server."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.section@1",
-					"doc": "A section with the same label."
-				}
-			]
-		},
-		"part@1": {
-			"doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
-			"props": {
-				"collapsed": {
-					"type": "boolean",
-					"default": false,
-					"doc": "Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block."
-				},
-				"count": {
-					"type": "integer",
-					"default": -1,
-					"doc": "Items in the part the user may see, also those not on the page. -1: unknown."
+					"doc": "A formatted summary of the group, such as a sum, computed by the server."
 				}
 			},
 			"fallback": [
@@ -1239,36 +1174,6 @@ const manifestJSON = `{
 					"type": "boolean",
 					"default": false,
 					"doc": "The tab shown first. At most one sibling sets it; none: the first."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.section@1",
-					"doc": "A section with the same label."
-				}
-			]
-		},
-		"tile@1": {
-			"doc": "A dashboard card. Its blocks, when all are record@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.",
-			"props": {
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
-				},
-				"width": {
-					"type": "integer",
-					"default": 1,
-					"doc": "Grid columns it spans, 1 to 4."
 				}
 			},
 			"fallback": [
@@ -1319,7 +1224,7 @@ const manifestJSON = `{
 	},
 	"lenses": {
 		"board@1": {
-			"doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
+			"doc": "Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape.",
 			"props": {
 				"footer": {
 					"type": "string",
@@ -1345,7 +1250,6 @@ const manifestJSON = `{
 				"halyard-components.record@1"
 			],
 			"markup": [
-				"halyard-components.lane@1",
 				"halyard-components.group@1"
 			]
 		},
@@ -1383,7 +1287,7 @@ const manifestJSON = `{
 			]
 		},
 		"dashboard@1": {
-			"doc": "A grid of tile@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks.",
+			"doc": "A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1.",
 			"props": {
 				"columns": {
 					"type": "integer",
@@ -1407,7 +1311,7 @@ const manifestJSON = `{
 				"halyard-components.record@1"
 			],
 			"markup": [
-				"halyard-components.tile@1"
+				"halyard-components.group@1"
 			]
 		},
 		"item@1": {
@@ -1427,7 +1331,7 @@ const manifestJSON = `{
 				"halyard-components.avatars@1"
 			],
 			"markup": [
-				"halyard-components.part@1",
+				"halyard-components.group@1",
 				"halyard-components.tab@1"
 			],
 			"links": [
@@ -1435,14 +1339,14 @@ const manifestJSON = `{
 			]
 		},
 		"menu@1": {
-			"doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+			"doc": "A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
 			"blocks": [
 				"halyard-components.menuitem@1",
 				"halyard-components.switch@1",
 				"halyard-components.avatars@1"
 			],
 			"markup": [
-				"halyard-components.part@1"
+				"halyard-components.group@1"
 			]
 		},
 		"table@1": {
@@ -1516,7 +1420,7 @@ const manifestJSON = `{
 			}
 		},
 		"colspan@1": {
-			"doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
+			"doc": "The columns an item spans: a direct child of grid@1 layout markup, or a root group@1 of a dashboard@1. Elsewhere a client drops it. A dashboard, whose grid has a fixed column count, reads the value for the wide class and clamps it to its columns.",
 			"props": {
 				"cols": {
 					"type": "cols",
@@ -1679,11 +1583,8 @@ const (
 	TypeTextV1      = "halyard-components.text@1"
 	TypeGridV1      = "halyard-components.grid@1"
 	TypeGroupV1     = "halyard-components.group@1"
-	TypeLaneV1      = "halyard-components.lane@1"
-	TypePartV1      = "halyard-components.part@1"
 	TypeStackV1     = "halyard-components.stack@1"
 	TypeTabV1       = "halyard-components.tab@1"
-	TypeTileV1      = "halyard-components.tile@1"
 	TypeDependsV1   = "halyard-components.depends@1"
 	TypeDownloadV1  = "halyard-components.download@1"
 	TypeBoardV1     = "halyard-components.board@1"
@@ -1708,7 +1609,7 @@ const (
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeAvatarsV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRecordV1, TypeStepsV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeStackV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
+var Names = []string{TypeAvatarsV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRecordV1, TypeStepsV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
@@ -3067,26 +2968,17 @@ func (v GridV1) Encode() map[string]any {
 	return m
 }
 
-// GroupV1 holds the props of markup group@1. A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.
+// GroupV1 holds the props of markup group@1. Items that belong together under a label. The lens decides how it looks: a column or swimlane on a board, a group on a timeline or table, a sub-heading in an item section, a card on a dashboard. Colour it with tone@1; on a dashboard its width is colspan@1. Fallback: section@1.
 type GroupV1 struct {
-	// Items in the group the user may see. -1: unknown.
+	// The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block.
+	Collapsed bool `json:"collapsed"`
+	// Items in the group the user may see, also those not on the page. -1: unknown.
 	Count int64 `json:"count"`
 	// On a timeline: the summary span of the group, computed by the server over what the user may see.
 	Span *Span `json:"span,omitempty"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
+	// A formatted summary of the group, such as a sum, computed by the server.
+	Summary string `json:"summary"`
 }
-
-// Enum values of GroupV1.
-const (
-	GroupV1ToneNeutral = "neutral"
-	GroupV1ToneInfo    = "info"
-	GroupV1ToneActive  = "active"
-	GroupV1ToneWaiting = "waiting"
-	GroupV1ToneSuccess = "success"
-	GroupV1ToneWarning = "warning"
-	GroupV1ToneDanger  = "danger"
-)
 
 // DecodeGroupV1 decodes the props of markup group@1. ok is false when a
 // core prop is missing or bad.
@@ -3098,103 +2990,22 @@ func DecodeGroupV1(props map[string]any) (v GroupV1, problems []manifest.Problem
 func groupV1FromValue(v any) GroupV1 {
 	m := manifest.Object(v)
 	return GroupV1{
-		Count: manifest.Int(m["count"]),
-		Span:  manifest.Optional(m["span"], SpanFromValue),
-		Tone:  manifest.String(m["tone"]),
+		Collapsed: manifest.Bool(m["collapsed"]),
+		Count:     manifest.Int(m["count"]),
+		Span:      manifest.Optional(m["span"], SpanFromValue),
+		Summary:   manifest.String(m["summary"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v GroupV1) Encode() map[string]any {
 	m := map[string]any{
-		"count": v.Count,
-		"tone":  manifest.EnumOr(v.Tone, "neutral"),
-	}
-	if v.Span != nil {
-		m["span"] = v.Span.Encode()
-	}
-	return m
-}
-
-// LaneV1 holds the props of markup lane@1. A board column. Fallback: section@1.
-type LaneV1 struct {
-	// Draw the lane collapsed until the user opens it.
-	Collapsed bool `json:"collapsed"`
-	// Items in the lane the user may see, also those not on the page. -1: unknown.
-	Count int64 `json:"count"`
-	// A formatted summary of the lane, such as a sum, computed by the server.
-	Summary string `json:"summary"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
-}
-
-// Enum values of LaneV1.
-const (
-	LaneV1ToneNeutral = "neutral"
-	LaneV1ToneInfo    = "info"
-	LaneV1ToneActive  = "active"
-	LaneV1ToneWaiting = "waiting"
-	LaneV1ToneSuccess = "success"
-	LaneV1ToneWarning = "warning"
-	LaneV1ToneDanger  = "danger"
-)
-
-// DecodeLaneV1 decodes the props of markup lane@1. ok is false when a
-// core prop is missing or bad.
-func DecodeLaneV1(props map[string]any) (v LaneV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindMarkup, TypeLaneV1, props)
-	return laneV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func laneV1FromValue(v any) LaneV1 {
-	m := manifest.Object(v)
-	return LaneV1{
-		Collapsed: manifest.Bool(m["collapsed"]),
-		Count:     manifest.Int(m["count"]),
-		Summary:   manifest.String(m["summary"]),
-		Tone:      manifest.String(m["tone"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v LaneV1) Encode() map[string]any {
-	m := map[string]any{
 		"collapsed": v.Collapsed,
 		"count":     v.Count,
 		"summary":   v.Summary,
-		"tone":      manifest.EnumOr(v.Tone, "neutral"),
 	}
-	return m
-}
-
-// PartV1 holds the props of markup part@1. A sub-heading inside a section of an item page. Fallback: section@1.
-type PartV1 struct {
-	// Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block.
-	Collapsed bool `json:"collapsed"`
-	// Items in the part the user may see, also those not on the page. -1: unknown.
-	Count int64 `json:"count"`
-}
-
-// DecodePartV1 decodes the props of markup part@1. ok is false when a
-// core prop is missing or bad.
-func DecodePartV1(props map[string]any) (v PartV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindMarkup, TypePartV1, props)
-	return partV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func partV1FromValue(v any) PartV1 {
-	m := manifest.Object(v)
-	return PartV1{
-		Collapsed: manifest.Bool(m["collapsed"]),
-		Count:     manifest.Int(m["count"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v PartV1) Encode() map[string]any {
-	m := map[string]any{
-		"collapsed": v.Collapsed,
-		"count":     v.Count,
+	if v.Span != nil {
+		m["span"] = v.Span.Encode()
 	}
 	return m
 }
@@ -3260,49 +3071,6 @@ func (v TabV1) Encode() map[string]any {
 	return m
 }
 
-// TileV1 holds the props of markup tile@1. A dashboard card. Its blocks, when all are record@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.
-type TileV1 struct {
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
-	// Grid columns it spans, 1 to 4.
-	Width int64 `json:"width"`
-}
-
-// Enum values of TileV1.
-const (
-	TileV1ToneNeutral = "neutral"
-	TileV1ToneInfo    = "info"
-	TileV1ToneActive  = "active"
-	TileV1ToneWaiting = "waiting"
-	TileV1ToneSuccess = "success"
-	TileV1ToneWarning = "warning"
-	TileV1ToneDanger  = "danger"
-)
-
-// DecodeTileV1 decodes the props of markup tile@1. ok is false when a
-// core prop is missing or bad.
-func DecodeTileV1(props map[string]any) (v TileV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindMarkup, TypeTileV1, props)
-	return tileV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func tileV1FromValue(v any) TileV1 {
-	m := manifest.Object(v)
-	return TileV1{
-		Tone:  manifest.String(m["tone"]),
-		Width: manifest.Int(m["width"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v TileV1) Encode() map[string]any {
-	m := map[string]any{
-		"tone":  manifest.EnumOr(v.Tone, "neutral"),
-		"width": v.Width,
-	}
-	return m
-}
-
 // DependsV1 holds the props of link depends@1. The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.
 type DependsV1 struct {
 }
@@ -3356,7 +3124,7 @@ func (v DownloadV1) Encode() map[string]any {
 	return m
 }
 
-// BoardV1 holds the props of lens board@1. Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.
+// BoardV1 holds the props of lens board@1. Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape.
 type BoardV1 struct {
 	// Markdown shown below the lens. Empty: none.
 	Footer string `json:"footer"`
@@ -3445,7 +3213,7 @@ func (v CalendarV1) Encode() map[string]any {
 	return m
 }
 
-// DashboardV1 holds the props of lens dashboard@1. A grid of tile@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks.
+// DashboardV1 holds the props of lens dashboard@1. A grid of cards. Root children are group@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks; each group is one card, as wide as its colspan@1.
 type DashboardV1 struct {
 	// Grid columns, 1 to 4.
 	Columns int64 `json:"columns"`
@@ -3509,7 +3277,7 @@ func (v ItemV1) Encode() map[string]any {
 	return m
 }
 
-// MenuV1 holds the props of lens menu@1. A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.
+// MenuV1 holds the props of lens menu@1. A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.
 type MenuV1 struct {
 }
 
@@ -3648,7 +3416,7 @@ func (v ColorV1) Encode() map[string]any {
 	return m
 }
 
-// ColspanV1 holds the props of decoration colspan@1. The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.
+// ColspanV1 holds the props of decoration colspan@1. The columns an item spans: a direct child of grid@1 layout markup, or a root group@1 of a dashboard@1. Elsewhere a client drops it. A dashboard, whose grid has a fixed column count, reads the value for the wide class and clamps it to its columns.
 type ColspanV1 struct {
 	// Columns per size class, 1 to 12, at most the grid's columns. Absent: one column.
 	Cols *Cols `json:"cols,omitempty"`

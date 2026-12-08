@@ -42,14 +42,14 @@
     {"id": "TASK-R36G", "type": "halyard.entry@1", "label": "Taak 31", "props": {"fields": [{"currency": "", "field": "", "kind": "", "label": "Type", "raw": "", "value": "Taak"}, {"currency": "", "field": "status", "kind": "", "label": "Status", "raw": "", "value": "Todo"}], "text": ""}, "class": "t:taak"}
   ],
   "markup": [
-    {"id": "g:AOR-SD01", "kind": "halyard-components.group@1", "label": "Groep 1", "start": "AOR-SD01", "end": "TASK-SD13", "props": {"count": 2, "tone": "neutral"}},
-    {"id": "g:AOR-UZBB", "kind": "halyard-components.group@1", "label": "Groep 2", "start": "AOR-UZBB", "end": "TASK-SD16", "props": {"count": 7, "tone": "neutral"}},
-    {"id": "g:INIT-SD01", "kind": "halyard-components.group@1", "label": "Groep 3", "start": "INIT-SD01", "end": "TASK-ZTOH", "props": {"count": 6, "tone": "neutral"}},
-    {"id": "g:INIT-SD02", "kind": "halyard-components.group@1", "label": "Groep 4", "start": "INIT-SD02", "end": "TASK-SD06", "props": {"count": 3, "tone": "neutral"}},
-    {"id": "g:INIT-SD03", "kind": "halyard-components.group@1", "label": "Groep 5", "start": "INIT-SD03", "end": "TASK-SD08", "props": {"count": 3, "tone": "neutral"}},
-    {"id": "g:INIT-SD04", "kind": "halyard-components.group@1", "label": "Groep 6", "start": "INIT-SD04", "end": "TASK-SD09", "props": {"count": 2, "tone": "neutral"}},
-    {"id": "g:OPDR-SD01", "kind": "halyard-components.group@1", "label": "Groep 7", "start": "OPDR-SD01", "end": "TASK-SD11", "props": {"count": 3, "tone": "neutral"}},
-    {"id": "g:OPDR-SD02", "kind": "halyard-components.group@1", "label": "Groep 8", "start": "OPDR-SD02", "end": "TASK-SD12", "props": {"count": 2, "tone": "neutral"}},
+    {"id": "g:AOR-SD01", "kind": "halyard-components.group@1", "label": "Groep 1", "start": "AOR-SD01", "end": "TASK-SD13", "props": {"count": 2}},
+    {"id": "g:AOR-UZBB", "kind": "halyard-components.group@1", "label": "Groep 2", "start": "AOR-UZBB", "end": "TASK-SD16", "props": {"count": 7}},
+    {"id": "g:INIT-SD01", "kind": "halyard-components.group@1", "label": "Groep 3", "start": "INIT-SD01", "end": "TASK-ZTOH", "props": {"count": 6}},
+    {"id": "g:INIT-SD02", "kind": "halyard-components.group@1", "label": "Groep 4", "start": "INIT-SD02", "end": "TASK-SD06", "props": {"count": 3}},
+    {"id": "g:INIT-SD03", "kind": "halyard-components.group@1", "label": "Groep 5", "start": "INIT-SD03", "end": "TASK-SD08", "props": {"count": 3}},
+    {"id": "g:INIT-SD04", "kind": "halyard-components.group@1", "label": "Groep 6", "start": "INIT-SD04", "end": "TASK-SD09", "props": {"count": 2}},
+    {"id": "g:OPDR-SD01", "kind": "halyard-components.group@1", "label": "Groep 7", "start": "OPDR-SD01", "end": "TASK-SD11", "props": {"count": 3}},
+    {"id": "g:OPDR-SD02", "kind": "halyard-components.group@1", "label": "Groep 8", "start": "OPDR-SD02", "end": "TASK-SD12", "props": {"count": 2}},
     {"id": "form:view", "kind": "halyard.form@1", "label": "Filter", "start": "form:view:q", "end": "form:view:q"},
     {"id": "form:period", "kind": "halyard.form@1", "label": "Periode", "start": "form:period:view", "end": "form:period:anchor"}
   ],

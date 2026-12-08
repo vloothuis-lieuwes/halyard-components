@@ -4,7 +4,7 @@
   "status": "built",
   "covers": "Components: part@1 with collapsed (vocabulary 2) in an item@1.",
   "check": "ok",
-  "outline": "- ! halyard-components.record@1: Renewal Acme Corp 2027\n# Context\n  # ! halyard-components.part@1: Customer\n    - Acme Corp\n      Segment: Enterprise\n      Account manager: Bas Kok\n      Since: Mar 1, 2021\n  # ! halyard-components.part@1: Contract\n    - Contract C-2024-118\n      Plan: Business, 250 seats\n      Value: € 48.000,00\n      Ends: Feb 28, 2027\n  # ! halyard-components.part@1: History\n    - ! halyard-components.record@1: Renewed for one year\n    - ! halyard-components.record@1: Upgraded to Business\n    - ! halyard-components.record@1: First contract signed\n",
+  "outline": "- ! halyard-components.record@1: Renewal Acme Corp 2027\n# Context\n  # ! halyard-components.group@1: Customer\n    - Acme Corp\n      Segment: Enterprise\n      Account manager: Bas Kok\n      Since: Mar 1, 2021\n  # ! halyard-components.group@1: Contract\n    - Contract C-2024-118\n      Plan: Business, 250 seats\n      Value: € 48.000,00\n      Ends: Feb 28, 2027\n  # ! halyard-components.group@1: History\n    - ! halyard-components.record@1: Renewed for one year\n    - ! halyard-components.record@1: Upgraded to Business\n    - ! halyard-components.record@1: First contract signed\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-accordion",
@@ -22,9 +22,9 @@
     ],
     "markup": [
       {"id": "s:ctx", "kind": "halyard.section@1", "label": "Context", "start": "customer", "end": "h3"},
-      {"id": "p:customer", "kind": "halyard-components.part@1", "label": "Customer", "parent": "s:ctx", "start": "customer", "end": "customer"},
-      {"id": "p:contract", "kind": "halyard-components.part@1", "label": "Contract", "parent": "s:ctx", "start": "contract", "end": "contract", "props": {"collapsed": true}},
-      {"id": "p:history", "kind": "halyard-components.part@1", "label": "History", "parent": "s:ctx", "start": "h1", "end": "h3", "props": {"collapsed": true, "count": 3}}
+      {"id": "p:customer", "kind": "halyard-components.group@1", "label": "Customer", "parent": "s:ctx", "start": "customer", "end": "customer"},
+      {"id": "p:contract", "kind": "halyard-components.group@1", "label": "Contract", "parent": "s:ctx", "start": "contract", "end": "contract", "props": {"collapsed": true}},
+      {"id": "p:history", "kind": "halyard-components.group@1", "label": "History", "parent": "s:ctx", "start": "h1", "end": "h3", "props": {"collapsed": true, "count": 3}}
     ]
   }
 }

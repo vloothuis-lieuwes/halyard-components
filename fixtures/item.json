@@ -1,7 +1,7 @@
 {
   "name": "item",
   "check": "ok",
-  "outline": "- ! halyard-components.record@1: Fix login\n# About\n  - ! halyard-components.text@1: Description\n# Related\n  # ! halyard-components.part@1: Depends on\n    - ! halyard-components.record@1: Write docs\n  # ! halyard-components.part@1: Blocks\n",
+  "outline": "- ! halyard-components.record@1: Fix login\n# About\n  - ! halyard-components.text@1: Description\n# Related\n  # ! halyard-components.group@1: Depends on\n    - ! halyard-components.record@1: Write docs\n  # ! halyard-components.group@1: Blocks\n",
   "page": {
     "halyard": "2.0",
     "path": "/item/T-1",
@@ -17,8 +17,8 @@
     "markup": [
       {"id": "sec:about", "kind": "halyard.section@1", "label": "About", "start": "desc", "end": "desc"},
       {"id": "sec:related", "kind": "halyard.section@1", "label": "Related", "start": "dep:T-2", "end": "dep:T-2"},
-      {"id": "part:deps", "kind": "halyard-components.part@1", "label": "Depends on", "parent": "sec:related", "start": "dep:T-2", "end": "dep:T-2"},
-      {"id": "part:blocks", "kind": "halyard-components.part@1", "label": "Blocks", "parent": "sec:related"}
+      {"id": "part:deps", "kind": "halyard-components.group@1", "label": "Depends on", "parent": "sec:related", "start": "dep:T-2", "end": "dep:T-2"},
+      {"id": "part:blocks", "kind": "halyard-components.group@1", "label": "Blocks", "parent": "sec:related"}
     ],
     "actions": [
       {"id": "board", "kind": "open", "label": "Board", "scope": {"level": "page"}, "key": "b", "to": "/board"},
