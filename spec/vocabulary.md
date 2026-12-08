@@ -34,7 +34,7 @@ never information. For example, a record's dates are in its `span` prop
 | `timeline@1` | `record@1` blocks with a valid `span`, optionally inside `group@1` markup. | A time axis with bars, group summary bars and `depends@1` arrows. The client owns zoom and scrolling. |
 | `item@1` | `Page.subject` set. A `record@1` block first, then markup. | A detail page: header, sections of fields and text, related lists and tabs. |
 | `table@1` | `record@1` blocks, optionally inside `group@1` markup. `Page.props.columns` lists the columns. | A table with optional group headings. |
-| `menu@1` | Root children are `group@1` or `section@1` markup holding `menuitem@1` blocks. `switch@1` and `avatars@1` blocks may come first, at the root, before the first section. | A sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
+| `nav@1` | Root children are `group@1` or `section@1` markup holding `record@1` blocks, as entries, and `group@1` markup nested up to 3 levels deep. `switch@1` and `avatars@1` blocks may come first, at the root, before the first section. | A sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
 | `calendar@1` | `record@1` blocks with a valid `span`. No markup. `Page.props.anchor`, when set, is a date. | A month, week or day grid of events (section 11.2). |
 | `dashboard@1` | Root children are `group@1` markup, one card each. A group holds `metric@1`, `chart@1` and `record@1` blocks. | A grid of cards (section 11.3). |
 | `thread@1` | `message@1` blocks, oldest first, optionally inside `group@1` markup, such as one group per day. Groups hold blocks only. `steps@1` blocks may come first, at the root, before the first message or group. | A conversation, oldest message at the top, under its steps (section 11.4). |
@@ -79,7 +79,9 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
 - `key`, `badges`, `fields`, `text` (`record@1`): the facts of the item.
   A client draws them as the lens sees fit. Section 8 describes the
   decorations that add a state, a colour, an image or a look to a record
-  (`tone@1`, `color@1`, `thumb@1`, `looks@1`).
+  (`tone@1`, `color@1`, `thumb@1`, `looks@1`, `icon@1`, `pin@1`).
+- `href` (`record@1`): an address the entry opens, honoured only by the
+  `nav@1` lens (section 15). Every other lens ignores it.
 - `fieldLinks` (`record@1`): a link per
   field key, such as a website, an email address or a record in another
   system. A client draws that field's value as a link to `href`. The
@@ -591,7 +593,7 @@ value of `props.icon`.
 | `timeline@1` | `timeline_shape` | A block is neither `entry@1` nor a `record@1` with a valid `span`. |
 | `item@1` | `item_shape` | No `subject`, or the first block is neither `record@1` nor `entry@1`. |
 | `table@1` | `table_shape` | No `columns`, or a block is neither `record@1` nor `entry@1`. |
-| `menu@1` | `menu_shape` | A root child is neither a `group@1` or `section@1` that holds only `menuitem@1` and `entry@1` blocks, nor a `switch@1` or `avatars@1` block before the first such markup. |
+| `nav@1` | `nav_shape` | A root child is neither a `group@1` or `section@1` that holds only `record@1` and `entry@1` blocks and `group@1` markup, nor a `switch@1` or `avatars@1` block before the first such markup. Or groups nest deeper than 3 levels (`vocab.MaxNavDepth`, `MAX_NAV_DEPTH`). |
 | `calendar@1` | `calendar_shape` | The page has markup other than page forms, `anchor` is set and is not a date, or a block is neither `entry@1` nor a `record@1` with a valid `span`. |
 | `dashboard@1` | `dashboard_shape` | A root child is not a `group@1`, or a group holds markup or a block other than `metric@1`, `chart@1`, `record@1` and `entry@1`. |
 | `thread@1` | `thread_shape` | A root child is neither a `message@1` or `entry@1` block nor a `group@1` or `section@1` that holds only such blocks, and is not a `steps@1` block before the first such child. |
@@ -629,11 +631,10 @@ returns `vocab.Labels` for the request's context.
 
 | Type | Fallback |
 |---|---|
-| A block type | `entry@1` with the same label, a `Key` field when there is a key, the original fields and the text. |
+| A block type | `entry@1` with the same label, a `Key` field when there is a key, the original fields and the text. A `record@1` keeps its fields, so a nav entry's badge shows in the outline, such as `Count: 4`. |
 | `metric@1` | `entry@1` with a `Value` field: the value, the unit after a space, and the delta in brackets, such as `3.4 days (-0.6)`. |
 | `chart@1` | `entry@1` with the chart's fields. |
 | `flow@1` | `entry@1` with the flow's fields. When it has none, one field per edge: the label is the two node labels joined by ` to `, the value is the edge value. |
-| `menuitem@1` | `entry@1` with the label, and a `Count` field when `badge` is 0 or more. |
 | `switch@1` | `entry@1` with a `Current` field holding the selected option's label, then one field per option: the option's label and its path. |
 | `avatars@1` | `entry@1` whose text lists the names, separated by commas, with `(agent)` after an agent. |
 | `message@1` | `entry@1` with an `Author` field, an `At` field when `at` is set, a `Reactions` field such as `+1 2, eyes 1` when there are reactions, and the text. An edited message adds `(edited)` to the text. |
@@ -660,7 +661,7 @@ Decorations that no longer apply are dropped.
 A decoration is presentation only (core 20). A client may always ignore
 one, so a page must make sense without it. `surface@1` and `shade@1`
 apply to every block and every markup kind. So do `tone@1` and `color@1`.
-`thumb@1` applies to `record@1` blocks only. `looks@1` applies to
+`thumb@1` and `icon@1` apply to `record@1` blocks only. `pin@1` applies to `record@1` blocks, and counts on a `nav@1` page only. `looks@1` applies to
 `record@1` and `halyard.input@1` blocks only (section 8.1).
 
 - `surface@1` puts a surface under the item. `variant` is `plain` (no
@@ -695,6 +696,12 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
   - When the image fails to load, the client draws nothing in its place.
   - A client that does not load Markdown images, such as a terminal,
     draws no thumbnail.
+- `icon@1` draws a symbol before the label of a `record@1`, such as a
+  sidebar entry. Its `name` is from the icon set (section 10). A client
+  draws no icon for an unknown name.
+- `pin@1` keeps an entry of a `nav@1` page in reach, such as a tab in a
+  phone tab bar (sections 11.1 and 17.1). It has no props. Elsewhere it
+  is dropped. The web client has no tab bar and does not claim it.
 - `looks@1` says how parts of the item look, by key. Its `looks` is a
   list of `look` structs: a `key`, and a recognition colour (`color`, a
   swatch, section 2.1), a tone (`tone`) or a place on a scale (`scale`,
@@ -717,7 +724,7 @@ What a decoration covers depends on the lens:
 | `item@1` | The header or the block. | The whole section or group. A tab: its panel, not its button. |
 | `table@1` | The row. | The group's heading row. |
 | `timeline@1` | The row's label. | The group's label. |
-| `menu@1` | The entry's row. | The whole section, heading included. |
+| `nav@1` | The entry's row. | The whole section, heading included. |
 | `calendar@1` | The event. | Not used: a calendar has no markup. |
 | `dashboard@1` | The block inside its card. | The whole card. |
 | `thread@1` | The message. | The whole group, heading included. |
@@ -806,7 +813,7 @@ clients run them as well.
 
 ## 10. Icons
 
-`menuitem@1` `icon` names a symbol from this set:
+The `icon@1` decoration `name` names a symbol from this set:
 
 `archive`, `bell`, `board`, `bug`, `calendar`, `chart`, `clock`,
 `dashboard`, `document`, `flow`, `folder`, `home`, `inbox`, `link`,
@@ -821,34 +828,42 @@ does not break readers.
 
 ### 11.1 Sidebar
 
-`menuitem@1` is one sidebar entry: icon, label and, at the end, the
-`badge` count, or `badgeLabel` in its place when that is not empty. A `badge` of -1
-draws no badge. `tone` colours the badge.
+The `nav@1` lens draws a `record@1` as one sidebar entry: icon (`icon@1`),
+label and, at the end, badges. Each non-empty value in the record's
+`fields` is a badge. Its accessible name is "label: value". `looks@1`
+can colour a badge per field key with a tone. The entry's `tone@1`
+colours the entry and its badges.
 Selecting the entry runs its first navigation action: the first block
 action that applies to it, is not a `submit` and has `to`. Its other actions
 go in a context menu.
 
-`current` marks the active entry. The client takes the path of the top
-screen without its query. The entry is current when that path equals the
-prefix, or starts with the prefix followed by `/`. An empty `current`
-uses the `to` of the entry's first navigation action, without its query,
-as the prefix. When several entries match, the longest prefix wins, and
-then the first entry. The client updates the mark on every navigation.
+The current entry is derived, not sent. The client takes the path of the
+top screen without its query. Each entry has the `to` of its first
+navigation action, without its query, as its prefix. An entry is current
+when the path equals the prefix, or starts with the prefix followed by
+`/`. When several entries match, the longest prefix wins, and then the
+first entry. The client updates the mark on every navigation.
 
-`weight: "main"` on a `menuitem@1` says the user needs this destination in
-reach at all times, such as a tab on a phone (17.1). It is the server's
-choice. A client that always shows the whole menu MAY ignore it. A client
-honours at most 3 main entries, in menu order, and ignores the rest. It
+A `group@1` inside a section or group of a `nav@1` page indents its
+entries one level. At most 3 levels are allowed (`vocab.MaxNavDepth`,
+`MAX_NAV_DEPTH`); deeper nesting fails `nav_shape`. A nested group's
+label, when it has one, is a sub-heading. Without a label it only
+indents.
+
+`pin@1` on an entry says the user needs this destination in reach at all
+times, such as a tab on a phone (17.1). It is the server's choice. A
+client that always shows the whole nav page MAY ignore it. A client
+honours at most 3 pinned entries, in page order, and ignores the rest. It
 does not honour an entry that:
 
-- sits in a nested list, not in a top-level section of the menu;
+- sits in a nested group, not at the top level of a section of the page;
 - has an `href` (an external link, 15);
 - has no navigation action, or whose navigation action opens a `region`
   or has `intent: task`;
 - has a path that breaks the core 10.1 path rules, or the same path as an
-  earlier main entry.
+  earlier pinned entry.
 
-An `open` action of the menu page with weight `main`, such as "New task",
+An `open` action of the nav page with weight `main`, such as "New task",
 is a quick action. A phone shows at most 3, with valid paths, on the Home
 tab (17.1).
 
@@ -1265,18 +1280,18 @@ dashboard card to the dashboard's columns.
   actions of one scope that share a `menu` as one menu button, in page
   order, at the place of the first of them. A client that does not group
   draws them as separate actions.
-- **External entries.** A `menuitem@1` with `href` opens that address in
-  the browser (web: same tab for a path of the same origin, a new tab for
+- **External entries.** A `record@1` with the prop `href`, on a `nav@1`
+  page, opens that address in the browser (web: same tab for a path of the same origin, a new tab for
   another origin; native and terminal: the system browser, after showing
   the address and asking). Only `http` and `https` URLs and paths that
   start with exactly one `/` and pass the core 10.1 path rules are
   allowed; a client ignores any other `href`, such as `//host`, `/\host`
-  or `javascript:`. Unlike a Markdown link (section 12), the web client
+  or `javascript:`. Only the `nav@1` lens honours `href`; every other
+  lens ignores it. It is a stopgap until core has an open-url action.
+  Unlike a Markdown link (section 12), the web client
   opens an entry of another origin without asking: the entry comes from
-  the server's own menu, not from user text, and the browser shows its
+  the server's own nav page, not from user text, and the browser shows its
   address as for any link. The server sends no credentials in it.
-- **Indent.** `menuitem@1` `level` indents an entry under the one before
-  it. Clients clamp it to 0 to 3.
 - **View text.** The `header` and `footer` page props of `board@1`,
   `timeline@1`, `calendar@1`, `table@1` and `dashboard@1` are Markdown drawn above and
   below the lens, under the Markdown rules of section 12.
@@ -1383,7 +1398,7 @@ whether it is transient. It claims only the types it registers.
 | `flyout@1` | overlay | reset | 2 | yes | A sheet |
 | `inspector@1` | trailing | push | 1 | no | A sheet behind a button named by `label` |
 
-- `sidebar@1` is app or space navigation, usually a `menu@1` page. It
+- `sidebar@1` is app or space navigation, usually a `nav@1` page. It
   draws only the top page of its region stack.
 - `flyout@1` is a quick look opened from the sidebar. It shows over the
   main screen, beside the sidebar, only while it holds a page, so its
@@ -1410,22 +1425,22 @@ and back control still need runtime support in core.
 ### 17.1 Sidebar on a phone
 
 A phone draws a `sidebar@1` region as the tab bar of core 10. Its page,
-usually a `menu@1`, gives the tabs:
+usually a `nav@1`, gives the tabs:
 
 - Home: the shell `home`. The page's `switch@1` is the title menu of the
   Home tab's first screen, so it never scrolls away. Choosing an option
   resets every tab's stack (core 10).
-- Main: one tab per honoured main entry (11.1), with the entry's label,
-  icon and badge. Its stack starts at the entry's path.
+- Pinned: one tab per honoured `pin@1` entry (11.1), with the entry's
+  label, icon and badges. Its stack starts at the entry's path.
 - Menu: the whole page. The `switch@1` is its title menu too, not a row.
   A section with a heading folds; the client remembers which are open. A
-  section without a heading stays open. The `current` mark (11.1) follows
+  section without a heading stays open. The current entry (11.1) follows
   the Menu tab's own top screen. Choosing an entry pushes its page in the
   Menu tab, so back returns to the menu.
 - Search: when the shell has `search` (core 10.5).
 
 The page's quick actions (11.1) show as a "+" menu on the Home tab. The
-other actions of the page show in the Menu tab's toolbar. Without main
+other actions of the page show in the Menu tab's toolbar. Without pinned
 entries, the tabs are Home, Menu and Search.
 
 ## 18. Input types
