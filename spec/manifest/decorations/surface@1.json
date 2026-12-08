@@ -27,6 +27,8 @@
       "values": [
         "neutral",
         "info",
+        "active",
+        "waiting",
         "success",
         "warning",
         "danger"

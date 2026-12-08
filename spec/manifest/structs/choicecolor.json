@@ -7,23 +7,8 @@
       "doc": "The value of a choice of the input (core choice value) that it colours."
     },
     "color": {
-      "type": "enum",
-      "values": [
-        "gray",
-        "red",
-        "orange",
-        "amber",
-        "yellow",
-        "green",
-        "teal",
-        "blue",
-        "indigo",
-        "violet",
-        "purple",
-        "pink"
-      ],
-      "default": "gray",
-      "doc": "A named palette colour, as in fieldcolor. Clients map names to their own palette."
+      "type": "swatch",
+      "doc": "A recognition colour. Presentation only."
     }
   }
 }

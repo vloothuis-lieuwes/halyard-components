@@ -82,23 +82,8 @@ export const manifest: Manifest = {
       "doc": "A colour for one value of a choice input (choice-colors@1). Presentation only.",
       "members": {
         "color": {
-          "type": "enum",
-          "default": "gray",
-          "values": [
-            "gray",
-            "red",
-            "orange",
-            "amber",
-            "yellow",
-            "green",
-            "teal",
-            "blue",
-            "indigo",
-            "violet",
-            "purple",
-            "pink"
-          ],
-          "doc": "A named palette colour, as in fieldcolor. Clients map names to their own palette."
+          "type": "swatch",
+          "doc": "A recognition colour. Presentation only."
         },
         "value": {
           "type": "string",
@@ -239,35 +224,6 @@ export const manifest: Manifest = {
         }
       }
     },
-    "fieldcolor": {
-      "doc": "A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.",
-      "members": {
-        "color": {
-          "type": "enum",
-          "default": "gray",
-          "values": [
-            "gray",
-            "red",
-            "orange",
-            "amber",
-            "yellow",
-            "green",
-            "teal",
-            "blue",
-            "indigo",
-            "violet",
-            "purple",
-            "pink"
-          ],
-          "doc": "A named palette colour. Clients map names to their own palette."
-        },
-        "field": {
-          "type": "string",
-          "role": "core",
-          "doc": "The key of the field (halyard.field field) whose value it colours."
-        }
-      }
-    },
     "fieldlink": {
       "doc": "A link on the value of one field, such as a website, an email address or a record in another system. Presentation only.",
       "members": {
@@ -283,27 +239,44 @@ export const manifest: Manifest = {
         }
       }
     },
+    "fieldlook": {
+      "doc": "How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields.",
+      "members": {
+        "color": {
+          "type": "swatch",
+          "doc": "A recognition colour."
+        },
+        "field": {
+          "type": "string",
+          "role": "core",
+          "doc": "The key of the field (halyard.field field) it applies to."
+        },
+        "scale": {
+          "type": "scale",
+          "doc": "A place on a scale. Wins over color."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A state. A tone other than neutral wins over scale and color."
+        }
+      }
+    },
     "fieldtag": {
       "doc": "One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.",
       "members": {
         "color": {
-          "type": "enum",
-          "default": "gray",
-          "values": [
-            "gray",
-            "red",
-            "orange",
-            "amber",
-            "yellow",
-            "green",
-            "teal",
-            "blue",
-            "indigo",
-            "violet",
-            "purple",
-            "pink"
-          ],
-          "doc": "A named palette colour, as in fieldcolor."
+          "type": "swatch",
+          "doc": "A recognition colour. Presentation only."
         },
         "field": {
           "type": "string",
@@ -355,10 +328,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -368,23 +343,8 @@ export const manifest: Manifest = {
       "doc": "A node of a flow@1.",
       "members": {
         "color": {
-          "type": "enum",
-          "default": "gray",
-          "values": [
-            "gray",
-            "red",
-            "orange",
-            "amber",
-            "yellow",
-            "green",
-            "teal",
-            "blue",
-            "indigo",
-            "violet",
-            "purple",
-            "pink"
-          ],
-          "doc": "A named palette colour for the whole item. Presentation only."
+          "type": "swatch",
+          "doc": "A recognition colour for the whole item. Presentation only."
         },
         "id": {
           "type": "string",
@@ -401,10 +361,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -480,6 +442,63 @@ export const manifest: Manifest = {
         }
       }
     },
+    "scale": {
+      "doc": "A place on a scale between two tones, such as a cell of a risk matrix. Presentation only (vocabulary 2.2).",
+      "members": {
+        "from": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "The low end: step 1."
+        },
+        "of": {
+          "type": "integer",
+          "default": 0,
+          "doc": "The number of steps, 2 to 9."
+        },
+        "step": {
+          "type": "integer",
+          "default": 0,
+          "doc": "The value's step, 1 to of. 0, or a value out of range, is no colour."
+        },
+        "to": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "The high end: step of."
+        },
+        "via": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A middle point; neutral means none."
+        }
+      }
+    },
     "series": {
       "doc": "One data series of a chart@1.",
       "members": {
@@ -498,10 +517,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -552,6 +573,21 @@ export const manifest: Manifest = {
           "doc": "Where the step stands: done, the current step, a step the current one can lead to next, or a later step."
         }
       }
+    },
+    "swatch": {
+      "doc": "A recognition colour: a slot of the client's own palette. Names no colour. Presentation only (vocabulary 2.1).",
+      "members": {
+        "of": {
+          "type": "integer",
+          "default": 0,
+          "doc": "The number of slots in the set, 1 to 12, not counting slot 0."
+        },
+        "slot": {
+          "type": "integer",
+          "default": 0,
+          "doc": "The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey."
+        }
+      }
     }
   },
   "blocks": {
@@ -590,33 +626,18 @@ export const manifest: Manifest = {
       "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
       "props": {
         "color": {
-          "type": "enum",
-          "default": "gray",
-          "values": [
-            "gray",
-            "red",
-            "orange",
-            "amber",
-            "yellow",
-            "green",
-            "teal",
-            "blue",
-            "indigo",
-            "violet",
-            "purple",
-            "pink"
-          ],
-          "doc": "A named palette colour for the whole item. Presentation only."
-        },
-        "fieldColors": {
-          "type": "list<fieldcolor>",
-          "default": [],
-          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+          "type": "swatch",
+          "doc": "A recognition colour for the whole item. Presentation only."
         },
         "fieldLinks": {
           "type": "list<fieldlink>",
           "default": [],
           "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+        },
+        "fieldLooks": {
+          "type": "list<fieldlook>",
+          "default": [],
+          "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
         },
         "fieldTags": {
           "type": "list<fieldtag>",
@@ -657,10 +678,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -669,11 +692,11 @@ export const manifest: Manifest = {
         {
           "to": "halyard-components.row@1",
           "props": {
-            "fieldColors": {
-              "from": "/props/fieldColors"
-            },
             "fieldLinks": {
               "from": "/props/fieldLinks"
+            },
+            "fieldLooks": {
+              "from": "/props/fieldLooks"
             },
             "fieldTags": {
               "from": "/props/fieldTags"
@@ -719,15 +742,15 @@ export const manifest: Manifest = {
           "type": "category",
           "doc": "Where the card sits on the board's lane axis."
         },
-        "fieldColors": {
-          "type": "list<fieldcolor>",
-          "default": [],
-          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
-        },
         "fieldLinks": {
           "type": "list<fieldlink>",
           "default": [],
           "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+        },
+        "fieldLooks": {
+          "type": "list<fieldlook>",
+          "default": [],
+          "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
         },
         "fieldTags": {
           "type": "list<fieldtag>",
@@ -759,10 +782,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -774,11 +799,11 @@ export const manifest: Manifest = {
             "badges": {
               "from": "/props/badges"
             },
-            "fieldColors": {
-              "from": "/props/fieldColors"
-            },
             "fieldLinks": {
               "from": "/props/fieldLinks"
+            },
+            "fieldLooks": {
+              "from": "/props/fieldLooks"
             },
             "fieldTags": {
               "from": "/props/fieldTags"
@@ -941,15 +966,15 @@ export const manifest: Manifest = {
           "default": [],
           "doc": "Short tags."
         },
-        "fieldColors": {
-          "type": "list<fieldcolor>",
-          "default": [],
-          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
-        },
         "fieldLinks": {
           "type": "list<fieldlink>",
           "default": [],
           "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+        },
+        "fieldLooks": {
+          "type": "list<fieldlook>",
+          "default": [],
+          "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
         },
         "fieldTags": {
           "type": "list<fieldtag>",
@@ -976,10 +1001,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -991,11 +1018,11 @@ export const manifest: Manifest = {
             "badges": {
               "from": "/props/badges"
             },
-            "fieldColors": {
-              "from": "/props/fieldColors"
-            },
             "fieldLinks": {
               "from": "/props/fieldLinks"
+            },
+            "fieldLooks": {
+              "from": "/props/fieldLooks"
             },
             "fieldTags": {
               "from": "/props/fieldTags"
@@ -1052,10 +1079,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -1120,10 +1149,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         },
@@ -1182,10 +1213,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -1215,10 +1248,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         },
@@ -1253,15 +1288,15 @@ export const manifest: Manifest = {
           "default": [],
           "doc": "Short tags."
         },
-        "fieldColors": {
-          "type": "list<fieldcolor>",
-          "default": [],
-          "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
-        },
         "fieldLinks": {
           "type": "list<fieldlink>",
           "default": [],
           "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+        },
+        "fieldLooks": {
+          "type": "list<fieldlook>",
+          "default": [],
+          "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
         },
         "fieldTags": {
           "type": "list<fieldtag>",
@@ -1293,10 +1328,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -1448,10 +1485,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -1486,10 +1525,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         }
@@ -1575,10 +1616,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "A colour or symbol hint."
         },
@@ -1845,10 +1888,12 @@ export const manifest: Manifest = {
           "default": "neutral",
           "values": [
             "neutral",
-            "attention",
+            "info",
             "active",
             "waiting",
-            "done"
+            "success",
+            "warning",
+            "danger"
           ],
           "doc": "The tint, as the vocabulary's tones."
         }
@@ -1883,6 +1928,8 @@ export const manifest: Manifest = {
           "values": [
             "neutral",
             "info",
+            "active",
+            "waiting",
             "success",
             "warning",
             "danger"
@@ -1962,8 +2009,8 @@ export interface Category {
 
 /** Struct choicecolor. A colour for one value of a choice input (choice-colors@1). Presentation only. */
 export interface Choicecolor {
-  /** A named palette colour, as in fieldcolor. Clients map names to their own palette. */
-  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
+  /** A recognition colour. Presentation only. */
+  color?: Swatch;
   /** The value of a choice of the input (core choice value) that it colours. */
   value: string;
 }
@@ -2024,14 +2071,6 @@ export interface Edit {
   step: string;
 }
 
-/** Struct fieldcolor. A colour for the value of one field, such as a status shown as a coloured tag. Presentation only. */
-export interface Fieldcolor {
-  /** A named palette colour. Clients map names to their own palette. */
-  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
-  /** The key of the field (halyard.field field) whose value it colours. */
-  field: string;
-}
-
 /** Struct fieldlink. A link on the value of one field, such as a website, an email address or a record in another system. Presentation only. */
 export interface Fieldlink {
   /** The key of the field (halyard.field field) whose value is the link text. */
@@ -2040,10 +2079,22 @@ export interface Fieldlink {
   href: string;
 }
 
+/** Struct fieldlook. How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields. */
+export interface Fieldlook {
+  /** A recognition colour. */
+  color?: Swatch;
+  /** The key of the field (halyard.field field) it applies to. */
+  field: string;
+  /** A place on a scale. Wins over color. */
+  scale?: Scale;
+  /** A state. A tone other than neutral wins over scale and color. */
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+}
+
 /** Struct fieldtag. One coloured tag in the value of a field, such as one value of a multi-select. Presentation only. */
 export interface Fieldtag {
-  /** A named palette colour, as in fieldcolor. */
-  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
+  /** A recognition colour. Presentation only. */
+  color?: Swatch;
   /** The key of the field (halyard.field field) the tag belongs to. */
   field: string;
   /** The text of the tag. */
@@ -2065,19 +2116,19 @@ export interface Marker {
   /** What the marker means, such as Commit. Shown on hover and to assistive technology. */
   label: string;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Struct node. A node of a flow@1. */
 export interface Node {
-  /** A named palette colour for the whole item. Presentation only. */
-  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
+  /** A recognition colour for the whole item. Presentation only. */
+  color?: Swatch;
   /** Unique within the block. */
   id: string;
   /** What the user sees. */
   label: string;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Struct option. One choice of a switch@1. */
@@ -2116,6 +2167,20 @@ export interface Reaction {
   mine: boolean;
 }
 
+/** Struct scale. A place on a scale between two tones, such as a cell of a risk matrix. Presentation only (vocabulary 2.2). */
+export interface Scale {
+  /** The low end: step 1. */
+  from: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+  /** The number of steps, 2 to 9. */
+  of: number;
+  /** The value's step, 1 to of. 0, or a value out of range, is no colour. */
+  step: number;
+  /** The high end: step of. */
+  to: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+  /** A middle point; neutral means none. */
+  via: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
+}
+
 /** Struct series. One data series of a chart@1. */
 export interface Series {
   /** The series name. */
@@ -2123,7 +2188,7 @@ export interface Series {
   /** The values, in order. At most 1000. */
   points: Point[];
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Struct span. A time span. ISO 8601 dates or date-times. For dates, end is inclusive. */
@@ -2146,6 +2211,14 @@ export interface Step {
   state: "done" | "current" | "next" | "todo";
 }
 
+/** Struct swatch. A recognition colour: a slot of the client's own palette. Names no colour. Presentation only (vocabulary 2.1). */
+export interface Swatch {
+  /** The number of slots in the set, 1 to 12, not counting slot 0. */
+  of: number;
+  /** The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey. */
+  slot: number;
+}
+
 /** The props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text. */
 export interface AvatarsV1 {
   /** At most 50. */
@@ -2164,12 +2237,12 @@ export function encodeAvatarsV1(v: AvatarsV1): Record<string, unknown> {
 
 /** The props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field. */
 export interface BarV1 {
-  /** A named palette colour for the whole item. Presentation only. */
-  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
-  /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
-  fieldColors: Fieldcolor[];
+  /** A recognition colour for the whole item. Presentation only. */
+  color?: Swatch;
   /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
   fieldLinks: Fieldlink[];
+  /** How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields. */
+  fieldLooks: Fieldlook[];
   /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
   fieldTags: Fieldtag[];
   /** Labelled values. Servers repeat the dates here. */
@@ -2185,7 +2258,7 @@ export interface BarV1 {
   /** Plain text. */
   text: string;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of block bar@1. */
@@ -2204,10 +2277,10 @@ export interface CardV1 {
   badges: string[];
   /** Where the card sits on the board's lane axis. */
   category?: Category;
-  /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
-  fieldColors: Fieldcolor[];
   /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
   fieldLinks: Fieldlink[];
+  /** How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields. */
+  fieldLooks: Fieldlook[];
   /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
   fieldTags: Fieldtag[];
   /** Labelled values, in display order. */
@@ -2219,7 +2292,7 @@ export interface CardV1 {
   /** A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only. */
   thumb: string;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of block card@1. */
@@ -2296,10 +2369,10 @@ export function encodeFlowV1(v: FlowV1): Record<string, unknown> {
 export interface HeaderV1 {
   /** Short tags. */
   badges: string[];
-  /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
-  fieldColors: Fieldcolor[];
   /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
   fieldLinks: Fieldlink[];
+  /** How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields. */
+  fieldLooks: Fieldlook[];
   /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
   fieldTags: Fieldtag[];
   /** Labelled values, in display order. */
@@ -2309,7 +2382,7 @@ export interface HeaderV1 {
   /** Plain text. */
   text: string;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of block header@1. */
@@ -2331,7 +2404,7 @@ export interface LogV1 {
   /** The last output lines, oldest first. At most 1000. */
   lines: string[];
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of block log@1. */
@@ -2359,7 +2432,7 @@ export interface MenuitemV1 {
   /** Indent level, 0 to 3, for nested entries. */
   level: number;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
   /** main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none. */
   weight: "other" | "main";
 }
@@ -2389,7 +2462,7 @@ export interface MessageV1 {
   /** Plain text for the outline. */
   text: string;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of block message@1. */
@@ -2407,7 +2480,7 @@ export interface MetricV1 {
   /** Change against a reference, formatted, such as +3. */
   delta: string;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
   /** Unit after the value. */
   unit: string;
   /** The formatted value. */
@@ -2428,10 +2501,10 @@ export function encodeMetricV1(v: MetricV1): Record<string, unknown> {
 export interface RowV1 {
   /** Short tags. */
   badges: string[];
-  /** Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields. */
-  fieldColors: Fieldcolor[];
   /** Links on field values. At most one per field. Presentation only: the value is still in fields. */
   fieldLinks: Fieldlink[];
+  /** How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields. */
+  fieldLooks: Fieldlook[];
   /** Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels. */
   fieldTags: Fieldtag[];
   /** Labelled values. A table fills its cells from them. */
@@ -2443,7 +2516,7 @@ export interface RowV1 {
   /** A server path of a small image drawn before the label, such as /files/DOC-8/floor.png. A client ignores any other value (vocabulary 2). Presentation only. */
   thumb: string;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of block row@1. */
@@ -2533,7 +2606,7 @@ export interface GroupV1 {
   /** On a timeline: the summary span of the group, computed by the server over what the user may see. */
   span?: Span;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of markup group@1. */
@@ -2555,7 +2628,7 @@ export interface LaneV1 {
   /** A formatted summary of the lane, such as a sum, computed by the server. */
   summary: string;
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of markup lane@1. */
@@ -2637,7 +2710,7 @@ export function encodeTabV1(v: TabV1): Record<string, unknown> {
 /** The props of markup tile@1. A dashboard card. Its blocks, when all are row@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1. */
 export interface TileV1 {
   /** A colour or symbol hint. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
   /** Grid columns it spans, 1 to 4. */
   width: number;
 }
@@ -2847,7 +2920,7 @@ export function encodeChoiceColorsV1(v: ChoiceColorsV1): Record<string, unknown>
 /** The props of decoration shade@1. A tint over the item, for emphasis. It colours the background of the block box or the markup region. */
 export interface ShadeV1 {
   /** The tint, as the vocabulary's tones. */
-  tone: "neutral" | "attention" | "active" | "waiting" | "done";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 
 /** Decodes the props of decoration shade@1. */
@@ -2881,7 +2954,7 @@ export interface SurfaceV1 {
   /** The space between the surface's edge and its content. */
   inset: "none" | "sm" | "md" | "lg";
   /** A colour hint for the background and the border. */
-  tone: "neutral" | "info" | "success" | "warning" | "danger";
+  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
   /** plain: no background or border. card: a raised panel. well: a sunken panel. */
   variant: "plain" | "card" | "well";
 }

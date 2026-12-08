@@ -12,23 +12,8 @@
       "doc": "The text of the tag."
     },
     "color": {
-      "type": "enum",
-      "values": [
-        "gray",
-        "red",
-        "orange",
-        "amber",
-        "yellow",
-        "green",
-        "teal",
-        "blue",
-        "indigo",
-        "violet",
-        "purple",
-        "pink"
-      ],
-      "default": "gray",
-      "doc": "A named palette colour, as in fieldcolor."
+      "type": "swatch",
+      "doc": "A recognition colour. Presentation only."
     }
   }
 }

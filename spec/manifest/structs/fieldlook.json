@@ -1,0 +1,32 @@
+{
+  "doc": "How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields.",
+  "members": {
+    "field": {
+      "type": "string",
+      "role": "core",
+      "doc": "The key of the field (halyard.field field) it applies to."
+    },
+    "color": {
+      "type": "swatch",
+      "doc": "A recognition colour."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "active",
+        "waiting",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "neutral",
+      "doc": "A state. A tone other than neutral wins over scale and color."
+    },
+    "scale": {
+      "type": "scale",
+      "doc": "A place on a scale. Wins over color."
+    }
+  }
+}

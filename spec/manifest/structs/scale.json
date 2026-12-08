@@ -1,0 +1,57 @@
+{
+  "doc": "A place on a scale between two tones, such as a cell of a risk matrix. Presentation only (vocabulary 2.2).",
+  "members": {
+    "step": {
+      "type": "integer",
+      "default": 0,
+      "doc": "The value's step, 1 to of. 0, or a value out of range, is no colour."
+    },
+    "of": {
+      "type": "integer",
+      "default": 0,
+      "doc": "The number of steps, 2 to 9."
+    },
+    "from": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "active",
+        "waiting",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "neutral",
+      "doc": "The low end: step 1."
+    },
+    "via": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "active",
+        "waiting",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "neutral",
+      "doc": "A middle point; neutral means none."
+    },
+    "to": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "active",
+        "waiting",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "neutral",
+      "doc": "The high end: step of."
+    }
+  }
+}

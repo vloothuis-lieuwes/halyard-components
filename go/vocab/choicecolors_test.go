@@ -10,9 +10,10 @@ import (
 
 func TestChoiceColors(t *testing.T) {
 	d, ok := ChoiceColors([]Choicecolor{
-		{Value: "open", Color: ChoicecolorColorBlue},
-		{Value: "open", Color: ChoicecolorColorRed},
-		{Value: "done", Color: "chartreuse"},
+		{Value: "open", Color: &Swatch{Slot: 1, Of: 2}},
+		{Value: "open", Color: &Swatch{Slot: 2, Of: 2}},
+		{Value: "skip"},
+		{Value: "done", Color: &Swatch{Slot: 2, Of: 2}},
 	})
 	if !ok || d.Name != TypeChoiceColorsV1 {
 		t.Fatalf("got %v %v", d, ok)
@@ -21,9 +22,8 @@ func TestChoiceColors(t *testing.T) {
 	if !ok || len(problems) > 0 {
 		t.Fatalf("decode: %v %v", problems, ok)
 	}
-	want := []Choicecolor{{Value: "open", Color: "blue"}, {Value: "done", Color: "gray"}}
-	if fmt.Sprint(v.Colors) != fmt.Sprint(want) {
-		t.Errorf("colors = %v, want %v", v.Colors, want)
+	if len(v.Colors) != 2 || v.Colors[0].Value != "open" || v.Colors[0].Color.Slot != 1 || v.Colors[1].Value != "done" || v.Colors[1].Color.Slot != 2 {
+		t.Errorf("colors = %+v", v.Colors)
 	}
 	// The decoration applies to an input block, and only there.
 	caps, err := manifest.NewCaps(TypeChoiceColorsV1)
@@ -44,7 +44,7 @@ func TestChoiceColorsLimits(t *testing.T) {
 	}
 	var many []Choicecolor
 	for i := range MaxChoiceColors + 5 {
-		many = append(many, Choicecolor{Value: fmt.Sprint(i), Color: ChoicecolorColorGreen})
+		many = append(many, Choicecolor{Value: fmt.Sprint(i), Color: &Swatch{Slot: 1, Of: 1}})
 	}
 	d, _ := ChoiceColors(many)
 	if n := len(d.Props["colors"].([]any)); n != MaxChoiceColors {

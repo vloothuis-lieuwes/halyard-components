@@ -84,23 +84,8 @@ public enum Components: Vocabulary {
               "doc": "A colour for one value of a choice input (choice-colors@1). Presentation only.",
               "members": {
                 "color": {
-                  "type": "enum",
-                  "default": "gray",
-                  "values": [
-                    "gray",
-                    "red",
-                    "orange",
-                    "amber",
-                    "yellow",
-                    "green",
-                    "teal",
-                    "blue",
-                    "indigo",
-                    "violet",
-                    "purple",
-                    "pink"
-                  ],
-                  "doc": "A named palette colour, as in fieldcolor. Clients map names to their own palette."
+                  "type": "swatch",
+                  "doc": "A recognition colour. Presentation only."
                 },
                 "value": {
                   "type": "string",
@@ -241,35 +226,6 @@ public enum Components: Vocabulary {
                 }
               }
             },
-            "fieldcolor": {
-              "doc": "A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.",
-              "members": {
-                "color": {
-                  "type": "enum",
-                  "default": "gray",
-                  "values": [
-                    "gray",
-                    "red",
-                    "orange",
-                    "amber",
-                    "yellow",
-                    "green",
-                    "teal",
-                    "blue",
-                    "indigo",
-                    "violet",
-                    "purple",
-                    "pink"
-                  ],
-                  "doc": "A named palette colour. Clients map names to their own palette."
-                },
-                "field": {
-                  "type": "string",
-                  "role": "core",
-                  "doc": "The key of the field (halyard.field field) whose value it colours."
-                }
-              }
-            },
             "fieldlink": {
               "doc": "A link on the value of one field, such as a website, an email address or a record in another system. Presentation only.",
               "members": {
@@ -285,27 +241,44 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "fieldlook": {
+              "doc": "How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields.",
+              "members": {
+                "color": {
+                  "type": "swatch",
+                  "doc": "A recognition colour."
+                },
+                "field": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "The key of the field (halyard.field field) it applies to."
+                },
+                "scale": {
+                  "type": "scale",
+                  "doc": "A place on a scale. Wins over color."
+                },
+                "tone": {
+                  "type": "enum",
+                  "default": "neutral",
+                  "values": [
+                    "neutral",
+                    "info",
+                    "active",
+                    "waiting",
+                    "success",
+                    "warning",
+                    "danger"
+                  ],
+                  "doc": "A state. A tone other than neutral wins over scale and color."
+                }
+              }
+            },
             "fieldtag": {
               "doc": "One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.",
               "members": {
                 "color": {
-                  "type": "enum",
-                  "default": "gray",
-                  "values": [
-                    "gray",
-                    "red",
-                    "orange",
-                    "amber",
-                    "yellow",
-                    "green",
-                    "teal",
-                    "blue",
-                    "indigo",
-                    "violet",
-                    "purple",
-                    "pink"
-                  ],
-                  "doc": "A named palette colour, as in fieldcolor."
+                  "type": "swatch",
+                  "doc": "A recognition colour. Presentation only."
                 },
                 "field": {
                   "type": "string",
@@ -357,10 +330,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -370,23 +345,8 @@ public enum Components: Vocabulary {
               "doc": "A node of a flow@1.",
               "members": {
                 "color": {
-                  "type": "enum",
-                  "default": "gray",
-                  "values": [
-                    "gray",
-                    "red",
-                    "orange",
-                    "amber",
-                    "yellow",
-                    "green",
-                    "teal",
-                    "blue",
-                    "indigo",
-                    "violet",
-                    "purple",
-                    "pink"
-                  ],
-                  "doc": "A named palette colour for the whole item. Presentation only."
+                  "type": "swatch",
+                  "doc": "A recognition colour for the whole item. Presentation only."
                 },
                 "id": {
                   "type": "string",
@@ -403,10 +363,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -482,6 +444,63 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "scale": {
+              "doc": "A place on a scale between two tones, such as a cell of a risk matrix. Presentation only (vocabulary 2.2).",
+              "members": {
+                "from": {
+                  "type": "enum",
+                  "default": "neutral",
+                  "values": [
+                    "neutral",
+                    "info",
+                    "active",
+                    "waiting",
+                    "success",
+                    "warning",
+                    "danger"
+                  ],
+                  "doc": "The low end: step 1."
+                },
+                "of": {
+                  "type": "integer",
+                  "default": 0,
+                  "doc": "The number of steps, 2 to 9."
+                },
+                "step": {
+                  "type": "integer",
+                  "default": 0,
+                  "doc": "The value's step, 1 to of. 0, or a value out of range, is no colour."
+                },
+                "to": {
+                  "type": "enum",
+                  "default": "neutral",
+                  "values": [
+                    "neutral",
+                    "info",
+                    "active",
+                    "waiting",
+                    "success",
+                    "warning",
+                    "danger"
+                  ],
+                  "doc": "The high end: step of."
+                },
+                "via": {
+                  "type": "enum",
+                  "default": "neutral",
+                  "values": [
+                    "neutral",
+                    "info",
+                    "active",
+                    "waiting",
+                    "success",
+                    "warning",
+                    "danger"
+                  ],
+                  "doc": "A middle point; neutral means none."
+                }
+              }
+            },
             "series": {
               "doc": "One data series of a chart@1.",
               "members": {
@@ -500,10 +519,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -554,6 +575,21 @@ public enum Components: Vocabulary {
                   "doc": "Where the step stands: done, the current step, a step the current one can lead to next, or a later step."
                 }
               }
+            },
+            "swatch": {
+              "doc": "A recognition colour: a slot of the client's own palette. Names no colour. Presentation only (vocabulary 2.1).",
+              "members": {
+                "of": {
+                  "type": "integer",
+                  "default": 0,
+                  "doc": "The number of slots in the set, 1 to 12, not counting slot 0."
+                },
+                "slot": {
+                  "type": "integer",
+                  "default": 0,
+                  "doc": "The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey."
+                }
+              }
             }
           },
           "blocks": {
@@ -592,33 +628,18 @@ public enum Components: Vocabulary {
               "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
               "props": {
                 "color": {
-                  "type": "enum",
-                  "default": "gray",
-                  "values": [
-                    "gray",
-                    "red",
-                    "orange",
-                    "amber",
-                    "yellow",
-                    "green",
-                    "teal",
-                    "blue",
-                    "indigo",
-                    "violet",
-                    "purple",
-                    "pink"
-                  ],
-                  "doc": "A named palette colour for the whole item. Presentation only."
-                },
-                "fieldColors": {
-                  "type": "list<fieldcolor>",
-                  "default": [],
-                  "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+                  "type": "swatch",
+                  "doc": "A recognition colour for the whole item. Presentation only."
                 },
                 "fieldLinks": {
                   "type": "list<fieldlink>",
                   "default": [],
                   "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+                },
+                "fieldLooks": {
+                  "type": "list<fieldlook>",
+                  "default": [],
+                  "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
                 },
                 "fieldTags": {
                   "type": "list<fieldtag>",
@@ -659,10 +680,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -671,11 +694,11 @@ public enum Components: Vocabulary {
                 {
                   "to": "halyard-components.row@1",
                   "props": {
-                    "fieldColors": {
-                      "from": "/props/fieldColors"
-                    },
                     "fieldLinks": {
                       "from": "/props/fieldLinks"
+                    },
+                    "fieldLooks": {
+                      "from": "/props/fieldLooks"
                     },
                     "fieldTags": {
                       "from": "/props/fieldTags"
@@ -721,15 +744,15 @@ public enum Components: Vocabulary {
                   "type": "category",
                   "doc": "Where the card sits on the board's lane axis."
                 },
-                "fieldColors": {
-                  "type": "list<fieldcolor>",
-                  "default": [],
-                  "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
-                },
                 "fieldLinks": {
                   "type": "list<fieldlink>",
                   "default": [],
                   "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+                },
+                "fieldLooks": {
+                  "type": "list<fieldlook>",
+                  "default": [],
+                  "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
                 },
                 "fieldTags": {
                   "type": "list<fieldtag>",
@@ -761,10 +784,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -776,11 +801,11 @@ public enum Components: Vocabulary {
                     "badges": {
                       "from": "/props/badges"
                     },
-                    "fieldColors": {
-                      "from": "/props/fieldColors"
-                    },
                     "fieldLinks": {
                       "from": "/props/fieldLinks"
+                    },
+                    "fieldLooks": {
+                      "from": "/props/fieldLooks"
                     },
                     "fieldTags": {
                       "from": "/props/fieldTags"
@@ -943,15 +968,15 @@ public enum Components: Vocabulary {
                   "default": [],
                   "doc": "Short tags."
                 },
-                "fieldColors": {
-                  "type": "list<fieldcolor>",
-                  "default": [],
-                  "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
-                },
                 "fieldLinks": {
                   "type": "list<fieldlink>",
                   "default": [],
                   "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+                },
+                "fieldLooks": {
+                  "type": "list<fieldlook>",
+                  "default": [],
+                  "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
                 },
                 "fieldTags": {
                   "type": "list<fieldtag>",
@@ -978,10 +1003,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -993,11 +1020,11 @@ public enum Components: Vocabulary {
                     "badges": {
                       "from": "/props/badges"
                     },
-                    "fieldColors": {
-                      "from": "/props/fieldColors"
-                    },
                     "fieldLinks": {
                       "from": "/props/fieldLinks"
+                    },
+                    "fieldLooks": {
+                      "from": "/props/fieldLooks"
                     },
                     "fieldTags": {
                       "from": "/props/fieldTags"
@@ -1054,10 +1081,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -1122,10 +1151,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 },
@@ -1184,10 +1215,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -1217,10 +1250,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 },
@@ -1255,15 +1290,15 @@ public enum Components: Vocabulary {
                   "default": [],
                   "doc": "Short tags."
                 },
-                "fieldColors": {
-                  "type": "list<fieldcolor>",
-                  "default": [],
-                  "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
-                },
                 "fieldLinks": {
                   "type": "list<fieldlink>",
                   "default": [],
                   "doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+                },
+                "fieldLooks": {
+                  "type": "list<fieldlook>",
+                  "default": [],
+                  "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
                 },
                 "fieldTags": {
                   "type": "list<fieldtag>",
@@ -1295,10 +1330,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -1450,10 +1487,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -1488,10 +1527,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 }
@@ -1577,10 +1618,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "A colour or symbol hint."
                 },
@@ -1847,10 +1890,12 @@ public enum Components: Vocabulary {
                   "default": "neutral",
                   "values": [
                     "neutral",
-                    "attention",
+                    "info",
                     "active",
                     "waiting",
-                    "done"
+                    "success",
+                    "warning",
+                    "danger"
                   ],
                   "doc": "The tint, as the vocabulary's tones."
                 }
@@ -1885,6 +1930,8 @@ public enum Components: Vocabulary {
                   "values": [
                     "neutral",
                     "info",
+                    "active",
+                    "waiting",
                     "success",
                     "warning",
                     "danger"
@@ -1999,28 +2046,14 @@ public enum Components: Vocabulary {
 
     /// Struct choicecolor. A colour for one value of a choice input (choice-colors@1). Presentation only.
     public struct Choicecolor: Equatable, Sendable {
-        public enum ColorValue: String, Sendable, CaseIterable {
-            case gray
-            case red
-            case orange
-            case amber
-            case yellow
-            case green
-            case teal
-            case blue
-            case indigo
-            case violet
-            case purple
-            case pink
-        }
-        /// A named palette colour, as in fieldcolor. Clients map names to their own palette.
-        public var color: ColorValue
+        /// A recognition colour. Presentation only.
+        public var color: Components.Swatch?
         /// The value of a choice of the input (core choice value) that it colours.
         public var value: String
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
-            self.color = ColorValue(rawValue: values["color"].string) ?? .gray
+            self.color = values["color"].map { Components.Swatch(Optional($0).object) }
             self.value = values["value"].string
         }
     }
@@ -2136,34 +2169,6 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// Struct fieldcolor. A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.
-    public struct Fieldcolor: Equatable, Sendable {
-        public enum ColorValue: String, Sendable, CaseIterable {
-            case gray
-            case red
-            case orange
-            case amber
-            case yellow
-            case green
-            case teal
-            case blue
-            case indigo
-            case violet
-            case purple
-            case pink
-        }
-        /// A named palette colour. Clients map names to their own palette.
-        public var color: ColorValue
-        /// The key of the field (halyard.field field) whose value it colours.
-        public var field: String
-
-        /// Takes decoded values, as `decodeProps` returns them.
-        public init(_ values: Props) {
-            self.color = ColorValue(rawValue: values["color"].string) ?? .gray
-            self.field = values["field"].string
-        }
-    }
-
     /// Struct fieldlink. A link on the value of one field, such as a website, an email address or a record in another system. Presentation only.
     public struct Fieldlink: Equatable, Sendable {
         /// The key of the field (halyard.field field) whose value is the link text.
@@ -2178,24 +2183,39 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// Struct fieldlook. How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields.
+    public struct Fieldlook: Equatable, Sendable {
+        public enum ToneValue: String, Sendable, CaseIterable {
+            case neutral
+            case info
+            case active
+            case waiting
+            case success
+            case warning
+            case danger
+        }
+        /// A recognition colour.
+        public var color: Components.Swatch?
+        /// The key of the field (halyard.field field) it applies to.
+        public var field: String
+        /// A place on a scale. Wins over color.
+        public var scale: Components.Scale?
+        /// A state. A tone other than neutral wins over scale and color.
+        public var tone: ToneValue
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.color = values["color"].map { Components.Swatch(Optional($0).object) }
+            self.field = values["field"].string
+            self.scale = values["scale"].map { Components.Scale(Optional($0).object) }
+            self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
+        }
+    }
+
     /// Struct fieldtag. One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.
     public struct Fieldtag: Equatable, Sendable {
-        public enum ColorValue: String, Sendable, CaseIterable {
-            case gray
-            case red
-            case orange
-            case amber
-            case yellow
-            case green
-            case teal
-            case blue
-            case indigo
-            case violet
-            case purple
-            case pink
-        }
-        /// A named palette colour, as in fieldcolor.
-        public var color: ColorValue
+        /// A recognition colour. Presentation only.
+        public var color: Components.Swatch?
         /// The key of the field (halyard.field field) the tag belongs to.
         public var field: String
         /// The text of the tag.
@@ -2203,7 +2223,7 @@ public enum Components: Vocabulary {
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
-            self.color = ColorValue(rawValue: values["color"].string) ?? .gray
+            self.color = values["color"].map { Components.Swatch(Optional($0).object) }
             self.field = values["field"].string
             self.label = values["label"].string
         }
@@ -2232,10 +2252,12 @@ public enum Components: Vocabulary {
     public struct Marker: Equatable, Sendable {
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// An ISO 8601 date or date-time, in the same form as span. A client draws no marker for any other value.
         public var at: String
@@ -2254,29 +2276,17 @@ public enum Components: Vocabulary {
 
     /// Struct node. A node of a flow@1.
     public struct Node: Equatable, Sendable {
-        public enum ColorValue: String, Sendable, CaseIterable {
-            case gray
-            case red
-            case orange
-            case amber
-            case yellow
-            case green
-            case teal
-            case blue
-            case indigo
-            case violet
-            case purple
-            case pink
-        }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
-        /// A named palette colour for the whole item. Presentation only.
-        public var color: ColorValue
+        /// A recognition colour for the whole item. Presentation only.
+        public var color: Components.Swatch?
         /// Unique within the block.
         public var id: String
         /// What the user sees.
@@ -2286,7 +2296,7 @@ public enum Components: Vocabulary {
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
-            self.color = ColorValue(rawValue: values["color"].string) ?? .gray
+            self.color = values["color"].map { Components.Swatch(Optional($0).object) }
             self.id = values["id"].string
             self.label = values["label"].string
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
@@ -2355,14 +2365,66 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// Struct scale. A place on a scale between two tones, such as a cell of a risk matrix. Presentation only (vocabulary 2.2).
+    public struct Scale: Equatable, Sendable {
+        public enum FromValue: String, Sendable, CaseIterable {
+            case neutral
+            case info
+            case active
+            case waiting
+            case success
+            case warning
+            case danger
+        }
+        public enum ToValue: String, Sendable, CaseIterable {
+            case neutral
+            case info
+            case active
+            case waiting
+            case success
+            case warning
+            case danger
+        }
+        public enum ViaValue: String, Sendable, CaseIterable {
+            case neutral
+            case info
+            case active
+            case waiting
+            case success
+            case warning
+            case danger
+        }
+        /// The low end: step 1.
+        public var from: FromValue
+        /// The number of steps, 2 to 9.
+        public var of: Int
+        /// The value's step, 1 to of. 0, or a value out of range, is no colour.
+        public var step: Int
+        /// The high end: step of.
+        public var to: ToValue
+        /// A middle point; neutral means none.
+        public var via: ViaValue
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.from = FromValue(rawValue: values["from"].string) ?? .neutral
+            self.of = values["of"].int
+            self.step = values["step"].int
+            self.to = ToValue(rawValue: values["to"].string) ?? .neutral
+            self.via = ViaValue(rawValue: values["via"].string) ?? .neutral
+        }
+    }
+
     /// Struct series. One data series of a chart@1.
     public struct Series: Equatable, Sendable {
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// The series name.
         public var label: String
@@ -2419,6 +2481,20 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// Struct swatch. A recognition colour: a slot of the client's own palette. Names no colour. Presentation only (vocabulary 2.1).
+    public struct Swatch: Equatable, Sendable {
+        /// The number of slots in the set, 1 to 12, not counting slot 0.
+        public var of: Int
+        /// The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey.
+        public var slot: Int
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.of = values["of"].int
+            self.slot = values["slot"].int
+        }
+    }
+
     /// The props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text.
     public struct AvatarsV1: BlockProps, Equatable {
         public static let typeName = "halyard-components.avatars@1"
@@ -2436,33 +2512,21 @@ public enum Components: Vocabulary {
     public struct BarV1: BlockProps, Equatable {
         public static let typeName = "halyard-components.bar@1"
         public static var vocabulary: Manifest { Components.manifest }
-        public enum ColorValue: String, Sendable, CaseIterable {
-            case gray
-            case red
-            case orange
-            case amber
-            case yellow
-            case green
-            case teal
-            case blue
-            case indigo
-            case violet
-            case purple
-            case pink
-        }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
-        /// A named palette colour for the whole item. Presentation only.
-        public var color: ColorValue
-        /// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
-        public var fieldColors: [Components.Fieldcolor]
+        /// A recognition colour for the whole item. Presentation only.
+        public var color: Components.Swatch?
         /// Links on field values. At most one per field. Presentation only: the value is still in fields.
         public var fieldLinks: [Components.Fieldlink]
+        /// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
+        public var fieldLooks: [Components.Fieldlook]
         /// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
         public var fieldTags: [Components.Fieldtag]
         /// Labelled values. Servers repeat the dates here.
@@ -2482,9 +2546,9 @@ public enum Components: Vocabulary {
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
-            self.color = ColorValue(rawValue: values["color"].string) ?? .gray
-            self.fieldColors = values["fieldColors"].list.map { Components.Fieldcolor(Optional($0).object) }
+            self.color = values["color"].map { Components.Swatch(Optional($0).object) }
             self.fieldLinks = values["fieldLinks"].list.map { Components.Fieldlink(Optional($0).object) }
+            self.fieldLooks = values["fieldLooks"].list.map { Components.Fieldlook(Optional($0).object) }
             self.fieldTags = values["fieldTags"].list.map { Components.Fieldtag(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
@@ -2502,19 +2566,21 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// Short tags.
         public var badges: [String]
         /// Where the card sits on the board's lane axis.
         public var category: Components.Category?
-        /// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
-        public var fieldColors: [Components.Fieldcolor]
         /// Links on field values. At most one per field. Presentation only: the value is still in fields.
         public var fieldLinks: [Components.Fieldlink]
+        /// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
+        public var fieldLooks: [Components.Fieldlook]
         /// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
         public var fieldTags: [Components.Fieldtag]
         /// Labelled values, in display order.
@@ -2532,8 +2598,8 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.badges = values["badges"].list.map { Optional($0).string }
             self.category = values["category"].map { Components.Category(Optional($0).object) }
-            self.fieldColors = values["fieldColors"].list.map { Components.Fieldcolor(Optional($0).object) }
             self.fieldLinks = values["fieldLinks"].list.map { Components.Fieldlink(Optional($0).object) }
+            self.fieldLooks = values["fieldLooks"].list.map { Components.Fieldlook(Optional($0).object) }
             self.fieldTags = values["fieldTags"].list.map { Components.Fieldtag(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
@@ -2616,17 +2682,19 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// Short tags.
         public var badges: [String]
-        /// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
-        public var fieldColors: [Components.Fieldcolor]
         /// Links on field values. At most one per field. Presentation only: the value is still in fields.
         public var fieldLinks: [Components.Fieldlink]
+        /// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
+        public var fieldLooks: [Components.Fieldlook]
         /// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
         public var fieldTags: [Components.Fieldtag]
         /// Labelled values, in display order.
@@ -2641,8 +2709,8 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.badges = values["badges"].list.map { Optional($0).string }
-            self.fieldColors = values["fieldColors"].list.map { Components.Fieldcolor(Optional($0).object) }
             self.fieldLinks = values["fieldLinks"].list.map { Components.Fieldlink(Optional($0).object) }
+            self.fieldLooks = values["fieldLooks"].list.map { Components.Fieldlook(Optional($0).object) }
             self.fieldTags = values["fieldTags"].list.map { Components.Fieldtag(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
@@ -2657,10 +2725,12 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// True when the job has ended.
         public var done: Bool
@@ -2686,10 +2756,12 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         public enum WeightValue: String, Sendable, CaseIterable {
             case other
@@ -2731,10 +2803,12 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// When, as an ISO 8601 date-time.
         public var at: String
@@ -2769,10 +2843,12 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// Change against a reference, formatted, such as +3.
         public var delta: String
@@ -2798,17 +2874,19 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// Short tags.
         public var badges: [String]
-        /// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
-        public var fieldColors: [Components.Fieldcolor]
         /// Links on field values. At most one per field. Presentation only: the value is still in fields.
         public var fieldLinks: [Components.Fieldlink]
+        /// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
+        public var fieldLooks: [Components.Fieldlook]
         /// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
         public var fieldTags: [Components.Fieldtag]
         /// Labelled values. A table fills its cells from them.
@@ -2825,8 +2903,8 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.badges = values["badges"].list.map { Optional($0).string }
-            self.fieldColors = values["fieldColors"].list.map { Components.Fieldcolor(Optional($0).object) }
             self.fieldLinks = values["fieldLinks"].list.map { Components.Fieldlink(Optional($0).object) }
+            self.fieldLooks = values["fieldLooks"].list.map { Components.Fieldlook(Optional($0).object) }
             self.fieldTags = values["fieldTags"].list.map { Components.Fieldtag(Optional($0).object) }
             self.fields = values["fields"].list.map { Baseline.Field(Optional($0).object) }
             self.key = values["key"].string
@@ -2903,10 +2981,12 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// Items in the group the user may see. -1: unknown.
         public var count: Int
@@ -2929,10 +3009,12 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// Draw the lane collapsed until the user opens it.
         public var collapsed: Bool
@@ -3013,10 +3095,12 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// A colour or symbol hint.
         public var tone: ToneValue
@@ -3212,10 +3296,12 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
-            case attention
+            case info
             case active
             case waiting
-            case done
+            case success
+            case warning
+            case danger
         }
         /// The tint, as the vocabulary's tones.
         public var tone: ToneValue
@@ -3252,6 +3338,8 @@ public enum Components: Vocabulary {
         public enum ToneValue: String, Sendable, CaseIterable {
             case neutral
             case info
+            case active
+            case waiting
             case success
             case warning
             case danger
