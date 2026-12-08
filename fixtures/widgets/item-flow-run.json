@@ -13,7 +13,7 @@
     "subject": "RUN-77",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Approve invoice INV-204", "props": {"key": "RUN-77", "tone": "waiting", "fieldColors": [{"field": "state", "color": "amber"}], "fields": [{"field": "state", "label": "State", "value": "Waiting"}, {"field": "wait", "label": "Waiting for", "value": "Finance role"}]}},
+      {"id": "header", "type": "halyard-components.header@1", "label": "Approve invoice INV-204", "props": {"key": "RUN-77", "tone": "waiting", "fieldLooks": [{"field": "state", "color": {"slot": 2, "of": 8}}], "fields": [{"field": "state", "label": "State", "value": "Waiting"}, {"field": "wait", "label": "Waiting for", "value": "Finance role"}]}},
       {"id": "in:ok", "type": "halyard.input@1", "label": "Decision", "props": {"name": "decision", "input": "choice", "choices": [{"value": "approve", "label": "Approve"}, {"value": "reject", "label": "Reject"}], "required": true}},
       {"id": "in:note", "type": "halyard.input@1", "label": "Note", "props": {"name": "note", "input": "longtext"}},
       {"id": "ev", "type": "halyard-components.log@1", "label": "Events", "props": {"lines": ["Dec 3 09:00 started by Ann de Vries", "Dec 3 09:01 step 'check' done", "Dec 3 09:01 waiting for Finance"], "done": true}}

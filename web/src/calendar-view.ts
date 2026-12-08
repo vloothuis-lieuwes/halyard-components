@@ -9,9 +9,9 @@ import { claimedActions, isSamePageNav } from "./claims";
 import { applyQuery, formCaption, isPeriodForm, isSourceForm, pageForms, splitForms } from "./forms";
 import { colorClass, fieldText } from "./format";
 import { initialValue } from "./lensparts";
-import { fieldValue, icon, lensFrame } from "./ui";
+import { fieldValue, icon, lensFrame, toneMark } from "./ui";
 import { firstNavigation, gestureOf, viewOf, type ViewContext } from "./view";
-import { actionDrag, blockProps, CHECK_OK, checkLens, choiceColors, decodeCalendarV1, FIELD_COLORS, T } from "./vocab";
+import { actionDrag, blockProps, CHECK_OK, checkLens, choiceColors, decodeCalendarV1, lookOf, MAX_SLOTS, T, type BlockProps } from "./vocab";
 import { intlLocale, t } from "./i18n";
 import { msg } from "@sourcehaven/halyard/lit";
 
@@ -40,14 +40,18 @@ function itemsOf(blocks: readonly Block[]): Item[] {
 const dragAction = (view: ViewContext, b: Block): Action | undefined =>
   view.resolver.blockActions(b.id).find((a) => gestureOf(a) === "drag" && actionDrag(a)?.mode === "move");
 
-/* Fields of an event card: those with a colour are tags; the rest are lines, except dates, which the grid already shows. */
+/* Fields of an event card: those with a look (a slot, tone or scale) are tags; the rest are lines, except dates, which the grid already shows. */
+const looks = (p: BlockProps, field: string | undefined): boolean => {
+  const l = field ? lookOf(p, field) : {};
+  return !!(l.tone || l.scale || l.slot !== undefined);
+};
 const tags = (b: Block) => {
   const p = blockProps(b);
-  return p.fields.filter((f) => f.value && f.field && p.colors[f.field]);
+  return p.fields.filter((f) => f.value && looks(p, f.field));
 };
 const lines = (b: Block) => {
   const p = blockProps(b);
-  return p.fields.filter((f) => f.value && !(f.field && p.colors[f.field]) && !/^\d{4}-\d{2}-\d{2}/.test(f.value)).slice(0, 2);
+  return p.fields.filter((f) => f.value && !looks(p, f.field) && !/^\d{4}-\d{2}-\d{2}/.test(f.value)).slice(0, 2);
 };
 
 const dayNum = (d: Day): number => parseDay(d)!.getDate();
@@ -179,8 +183,9 @@ export class HycCalendar extends LitElement {
       if (!sources || !input) return nothing;
       const hides = input.name === "hide";
       const set = new Set(initialValue(input) as string[]);
-      const palette = FIELD_COLORS.filter((c) => c !== "gray");
+      // A source without a swatch from the server takes slot i + 1 (slot 0 past the 12th).
       const sent = choiceColors(sources.query!.props, input.name);
+      const slotAt = (v: string, i: number): number => sent?.[v] ?? (i < MAX_SLOTS ? i + 1 : 0);
       const toggle = (v: string): void => {
         const next = input.choices.map((c) => c.value).filter((x) => (x === v ? !set.has(x) : set.has(x)));
         applyQuery(view, sources, { [input.name]: next });
@@ -188,7 +193,7 @@ export class HycCalendar extends LitElement {
       return html`<div class="hy-cal-sources" role="group" aria-label=${sources.query!.label}>
         ${input.choices.map((c, i) => {
           const on = hides ? !set.has(c.value) : set.has(c.value);
-          return html`<button type="button" class="hy-cal-source ${colorClass(sent?.[c.value] ?? palette[i % palette.length])}" aria-pressed=${on ? "true" : "false"}
+          return html`<button type="button" class="hy-cal-source ${colorClass(slotAt(c.value, i))}" aria-pressed=${on ? "true" : "false"}
             @click=${() => toggle(c.value)}><span class="hy-cal-source-dot" aria-hidden="true"></span>${c.label}</button>`;
         })}
       </div>`;
@@ -233,9 +238,9 @@ export class HycCalendar extends LitElement {
         @dragstart=${(e: DragEvent) => this.dragStart(e, x, d, false)} @dragend=${() => this.dragEnd()}>
         <span class="hy-cal-event-line">
           ${!x.ev.allDay ? html`<span class="hy-cal-time">${timeLabel(x.ev.start)}</span>` : nothing}
-          <span class="hy-cal-event-label">${nameOf(x.block)}</span>
+          ${toneMark(p.tone, 12)}<span class="hy-cal-event-label">${nameOf(x.block)}</span>
         </span>
-        ${t.length ? html`<span class="hy-cal-event-tags">${t.map((f) => fieldValue(f.value, p.colors[f.field!]))}</span>` : nothing}
+        ${t.length ? html`<span class="hy-cal-event-tags">${t.map((f) => fieldValue(f.value, { ...lookOf(p, f.field), link: undefined }))}</span>` : nothing}
         ${lines(x.block).map((f) => html`<span class="hy-cal-event-field"><span class="hy-cal-event-field-label">${f.label}:</span> ${fieldText(f)}</span>`)}
       </a>`;
     };
@@ -275,7 +280,7 @@ export class HycCalendar extends LitElement {
             ${onDay(d, true).map(
               (x) => html`<a href=${ifDefined(href(x.block))} class=${evClass(x)} data-hy-block=${x.block.id} draggable=${draggable(x.block)}
                 @click=${(e: MouseEvent) => open(e, x.block)} @dragstart=${(e: DragEvent) => this.dragStart(e, x, d, false)} @dragend=${() => this.dragEnd()}
-                >${nameOf(x.block)}</a>`,
+                >${toneMark(blockProps(x.block).tone, 12)}${nameOf(x.block)}</a>`,
             )}
           </div>`,
         )}
@@ -291,7 +296,7 @@ export class HycCalendar extends LitElement {
                 data-hy-block=${x.block.id} draggable=${draggable(x.block)}
                 @click=${(e: MouseEvent) => open(e, x.block)} @dragstart=${(e: DragEvent) => this.dragStart(e, x, d, true)} @dragend=${() => this.dragEnd()}>
                 <span class="hy-cal-time">${timeLabel(x.ev.start)}</span>
-                <span class="hy-cal-event-label">${nameOf(x.block)}</span>
+                ${toneMark(blockProps(x.block).tone, 12)}<span class="hy-cal-event-label">${nameOf(x.block)}</span>
               </a>`,
             )}
           </div>`,

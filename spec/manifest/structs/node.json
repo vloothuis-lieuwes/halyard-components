@@ -15,32 +15,19 @@
       "type": "enum",
       "values": [
         "neutral",
-        "attention",
+        "info",
         "active",
         "waiting",
-        "done"
+        "success",
+        "warning",
+        "danger"
       ],
       "default": "neutral",
       "doc": "A colour or symbol hint."
     },
     "color": {
-      "type": "enum",
-      "values": [
-        "gray",
-        "red",
-        "orange",
-        "amber",
-        "yellow",
-        "green",
-        "teal",
-        "blue",
-        "indigo",
-        "violet",
-        "purple",
-        "pink"
-      ],
-      "default": "gray",
-      "doc": "A named palette colour for the whole item. Presentation only."
+      "type": "swatch",
+      "doc": "A recognition colour for the whole item. Presentation only."
     }
   }
 }

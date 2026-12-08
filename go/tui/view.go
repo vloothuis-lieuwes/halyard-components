@@ -19,9 +19,12 @@ var (
 	stWarn    = lipgloss.NewStyle().Foreground(lipgloss.Color("1")).Bold(true)
 	stPending = lipgloss.NewStyle().Foreground(lipgloss.Color("6"))
 	stDecline = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
-	toneColor = map[string]string{vocab.ToneAttention: "1", vocab.ToneActive: "4", vocab.ToneWaiting: "3", vocab.ToneDone: "2"}
-	toneMark  = map[string]string{vocab.ToneAttention: "!", vocab.ToneActive: "●", vocab.ToneWaiting: "○",
-		vocab.ToneDone: "✓", vocab.ToneNeutral: "·"}
+	// Tones as vocabulary 2.2: one ANSI colour and one mark each, so a tone
+	// never relies on colour alone.
+	toneColor = map[string]string{vocab.ToneInfo: "4", vocab.ToneActive: "5", vocab.ToneWaiting: "3",
+		vocab.ToneSuccess: "2", vocab.ToneWarning: "3", vocab.ToneDanger: "1"}
+	toneMark = map[string]string{vocab.ToneInfo: "i", vocab.ToneActive: "◐", vocab.ToneWaiting: "◷",
+		vocab.ToneSuccess: "✓", vocab.ToneWarning: "▲", vocab.ToneDanger: "✗", vocab.ToneNeutral: "·"}
 )
 
 func toneDot(t string) string {

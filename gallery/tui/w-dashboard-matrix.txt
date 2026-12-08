@@ -5,9 +5,9 @@ Matrix card                   │ Matrix card
  WORK                         │     ● High      3      1      0       5
   ▣ Inbox                    3│     ● Medium    4      2      1       8
   ★ Next action               │     ● Low       6      0      0       2
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │   Open bugs ───────────────────────────────────────────────────────────────────────────
-  ═ Gantt                     │     Open bugs
+  ═ Gantt                     │     ▲ Open bugs
   ▦ Calendar                  │     17  +3
   ◫ Dashboard                 │
                               │

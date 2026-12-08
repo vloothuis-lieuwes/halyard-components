@@ -5,7 +5,7 @@ Channel messages              │ Channel messages
  WORK                         │
   ▣ Inbox                    3│     | Effort | Risk |
   ★ Next action               │     |---|---|
-  # Bugs                     5│     | 5 h | low |
+  # Bugs                   ▲ 5│     | 5 h | low |
   ▥ Board                     │
   ═ Gantt                     │ ▌ Ann de Vries  2026-12-03T09:20:00Z
   ▦ Calendar                  │ ▌   Approved.

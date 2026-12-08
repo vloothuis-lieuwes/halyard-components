@@ -1,6 +1,6 @@
 Views              │ Tickets › TKT-0HLG9H count_related() predicate lowered into store queries
   Board            │ ───────────────────────────────────────────────────────────────────────────────────────────────────
-  Board by priority│ ▌ ◐ TKT-0HLG9H count_related() predicate lowered into store queries [enhancement]
+  Board by priority│ ▌ ◷ TKT-0HLG9H count_related() predicate lowered into store queries [enhancement]
   Board, 5 per lane│ ▌   Status: Backlog · Priority: low · Effort: l · Kind: enhancement
   Timeline         │ ▌   Planned: 2026-12-01 to 2026-12-07
   Table            │
@@ -10,7 +10,7 @@ Views              │ Tickets › TKT-0HLG9H count_related() predicate lowered 
                    │   Related
                    │     Depends on
                    │     Blocks
-                   │       ◐ TKT-0IGI4V Flush-on-author-change: synchronous pre-edit version capture at author
+                   │       ◷ TKT-0IGI4V Flush-on-author-change: synchronous pre-edit version capture at author
                    │         boundaries (pgstore)
                    │         Status: Backlog · Planned: 2026-12-08 to 2026-12-11
                    │

@@ -6,7 +6,8 @@ import { claimedActions } from "./claims";
 import { splitForms } from "./forms";
 import { decorations } from "./decor";
 import { drawBlock } from "./draw";
-import { actionBar, decorBox, fieldControls, fieldOpenLink, fieldValue, icon, lensFrame } from "./ui";
+import { actionBar, decorBox, fieldControls, fieldOpenLink, fieldValue, icon, lensFrame, toneMark } from "./ui";
+import { scaleStyle } from "./palette";
 import { firstNavigation, isNavigation, PageIndex, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, decodeDashboardV1, lookOf, decodeTileV1, T } from "./vocab";
 import { textOf } from "./format";
@@ -114,7 +115,13 @@ function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
             : action
               ? html`<button type="button" class="hy-tile-link" @click=${follow}>${nameOf(b)}</button>`
               : html`<span>${nameOf(b)}</span>`}</th>
-          ${columns.map((c) => html`<td data-field=${c.field}>${tileCell(view, b, textOf(p.fields.find((f) => f.field === c.field)), lookOf(p, c.field), c)}</td>`)}
+          ${columns.map((c) => {
+            // A cell on a scale (vocabulary 2.2), such as a risk matrix cell, takes the scale's colours as a whole.
+            const look = lookOf(p, c.field);
+            const scaled = look.scale ? scaleStyle(look.scale) : "";
+            return html`<td data-field=${c.field} class=${scaled ? "hyc-scale hy-cell-scale" : nothing} style=${scaled || nothing} data-step=${scaled ? look.scale!.step : nothing}
+              >${tileCell(view, b, textOf(p.fields.find((f) => f.field === c.field)), scaled ? { ...look, scale: undefined } : look, c)}</td>`;
+          })}
         </tr>`;
       })}
     </tbody>
@@ -145,7 +152,7 @@ function tile(view: ViewContext, t: Tile): TemplateResult {
       decorations("markup", m.kind, m.decor),
       html`<section class="hy-tile hy-tone--${decodeTileV1(m.props).value.tone}" data-hy-markup=${m.id}>
         <header class="hy-tile-head">
-          <h2 class="hy-tile-title">${title}</h2>
+          <h2 class="hy-tile-title">${toneMark(decodeTileV1(m.props).value.tone)}${title}</h2>
           ${actionBar(view, rest, { subject: m.id }, true, title)}
           ${!open
             ? nothing

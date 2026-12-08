@@ -84,6 +84,7 @@ struct StepsView: View {
 
 /// The marker and label of one step.
 private struct StepChip: View {
+    @Environment(\.halyardPalette) private var palette
     let row: StepRow
     let numbered: Bool
 
@@ -103,7 +104,8 @@ private struct StepChip: View {
         return ZStack {
             switch row.state {
             case .done:
-                Circle().fill(.green)
+                Circle().fill(palette.tone(.success).background)
+                    .overlay(Circle().strokeBorder(palette.tone(.success).mark))
             case .current:
                 Circle().fill(Color.accentColor)
             case .next:
@@ -114,7 +116,8 @@ private struct StepChip: View {
             if big {
                 Text(verbatim: row.mark)
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(row.state == .done || row.state == .current ? Color.white : Color.secondary)
+                    .foregroundStyle(row.state == .done ? palette.tone(.success).text
+                        : row.state == .current ? Color.white : Color.secondary)
             }
         }
         .frame(width: size, height: size)

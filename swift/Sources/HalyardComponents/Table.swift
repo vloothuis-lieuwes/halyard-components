@@ -146,7 +146,7 @@ struct Cell: View {
             InlineEditCell(item: item, row: row, column: column, action: a, edit: e)
         } else if let f = row.cell(column.field) {
             if let b = item.blockItem(row.block, as: Components.RowV1.self) {
-                FieldValue(item: b, field: f, chip: false, look: fieldLook(colors: row.props?.fieldColors ?? [], links: row.props?.fieldLinks ?? [], tags: row.props?.fieldTags ?? [], field: f.field))
+                FieldValue(item: b, field: f, chip: false, look: fieldLook(looks: row.props?.fieldLooks ?? [], links: row.props?.fieldLinks ?? [], tags: row.props?.fieldTags ?? [], field: f.field))
             } else {
                 Text(verbatim: f.value)
             }

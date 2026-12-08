@@ -5,7 +5,7 @@ Select                        │ Select
  WORK                         │     [ Save ]
   ▣ Inbox                    3│
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

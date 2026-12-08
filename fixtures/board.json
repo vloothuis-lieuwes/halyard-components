@@ -11,12 +11,12 @@
     "blocks": [
       {"id": "T-1", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "T-1", "tone": "waiting", "badges": ["bug", "m"], "fields": [{"field": "priority", "label": "Priority", "value": "high"}], "category": {"axis": "status", "value": "ready"}}, "class": "open", "v": {"status": "s1", "priority": "p1"}},
       {"id": "T-2", "type": "halyard-components.card@1", "label": "Write docs", "props": {"key": "T-2", "tone": "waiting", "fields": [{"field": "priority", "label": "Priority", "value": "low"}], "category": {"axis": "status", "value": "ready"}}, "class": "open", "v": {"status": "s2", "priority": "p2"}},
-      {"id": "T-3", "type": "halyard-components.card@1", "label": "Ship v1", "props": {"key": "T-3", "tone": "done", "fields": [{"field": "priority", "label": "Priority", "value": "high"}], "category": {"axis": "status", "value": "done"}}, "class": "closed", "v": {"status": "s3", "priority": "p3"}}
+      {"id": "T-3", "type": "halyard-components.card@1", "label": "Ship v1", "props": {"key": "T-3", "tone": "success", "fields": [{"field": "priority", "label": "Priority", "value": "high"}], "category": {"axis": "status", "value": "done"}}, "class": "closed", "v": {"status": "s3", "priority": "p3"}}
     ],
     "markup": [
       {"id": "lane:ready", "kind": "halyard-components.lane@1", "label": "Ready", "start": "T-1", "end": "T-2", "props": {"count": 5}},
       {"id": "lane:doing", "kind": "halyard-components.lane@1", "label": "Doing", "at": "T-3", "props": {"count": 0}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "well", "tone": "danger"}}]},
-      {"id": "lane:done", "kind": "halyard-components.lane@1", "label": "Done", "start": "T-3", "end": "T-3", "props": {"count": 1, "tone": "done"}}
+      {"id": "lane:done", "kind": "halyard-components.lane@1", "label": "Done", "start": "T-3", "end": "T-3", "props": {"count": 1, "tone": "success"}}
     ],
     "actions": [
       {"id": "create", "kind": "open", "label": "Create ticket", "weight": "main", "scope": {"level": "page"}, "key": "n", "to": "/board/new", "intent": "task", "prefetch": "intent"},

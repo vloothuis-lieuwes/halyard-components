@@ -43,12 +43,12 @@ var widgetCategories = []struct{ id, title string }{
 }
 
 // widgetStatuses are the inventory statuses with their index label and
-// colour.
-var widgetStatuses = map[string]struct{ label, color string }{
-	"covered":    {"Covered", "green"},
-	"built":      {"Built", "teal"},
-	"missing":    {"Missing", "amber"},
-	"needs-core": {"Needs core", "red"},
+// tone: a status means something, so it is a tone, not a slot.
+var widgetStatuses = map[string]struct{ label, tone string }{
+	"covered":    {"Covered", vocab.ToneSuccess},
+	"built":      {"Built", vocab.ToneInfo},
+	"missing":    {"Missing", vocab.ToneWarning},
+	"needs-core": {"Needs core", vocab.ToneDanger},
 }
 
 func widgetGroup(cat string) string {
@@ -154,7 +154,7 @@ func indexPage(ws []widgetStory) *halyard.Page {
 					"fields": []m{
 						{"field": "status", "label": "Status", "value": st.label},
 						{"field": "covers", "label": "Halyard", "value": w.covers}},
-					"fieldColors": []m{{"field": "status", "color": st.color}},
+					"fieldLooks": []m{{"field": "status", "tone": st.tone}},
 				}})
 			if first == "" {
 				first = id

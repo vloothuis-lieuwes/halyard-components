@@ -8,7 +8,7 @@ import { defineOnce, drawBlock } from "./draw";
 import { glyph } from "./format";
 import { currentEntry, entryAction } from "./menu";
 import { externalTarget, sameOriginPath } from "./paths";
-import { actionBar, icon, lensFrame } from "./ui";
+import { actionBar, icon, lensFrame, toneMark } from "./ui";
 import { viewOf, type ViewContext } from "./view";
 import { CHECK_OK, checkLens, decodeMenuitemV1, decodeMenuV1, decodeSwitchV1, T, type MenuitemV1, type SwitchV1 } from "./vocab";
 import { t } from "./i18n";
@@ -182,6 +182,7 @@ function menuItem(view: ViewContext, block: Block, p: MenuitemV1): TemplateResul
       @contextmenu=${menu}>
       ${icon(glyph(p.icon), 16, "", "hy-nav-icon")}
       <span class="hy-nav-label" title=${nameOf(block)}>${nameOf(block)}</span>
+      ${toneMark(p.tone, 12)}
       ${p.badge >= 0
         ? html`<span class="hy-nav-badge" aria-label=${p.badgeLabel || `${p.badge}`}><span class="hy-nav-badge-dot" aria-hidden="true"></span>${p.badgeLabel || p.badge}</span>`
         : nothing}

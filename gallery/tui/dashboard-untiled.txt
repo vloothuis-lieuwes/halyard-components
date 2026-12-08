@@ -5,7 +5,7 @@ dashboard with a metric outsid│ Dashboard
  WORK                         │
   ▣ Inbox                    3│   Work in progress
   ★ Next action               │     In progress
-  # Bugs                     5│     12
+  # Bugs                   ▲ 5│     12
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

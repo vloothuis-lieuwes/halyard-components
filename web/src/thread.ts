@@ -10,7 +10,7 @@ import { formatAt, initials } from "./format";
 import { markdown } from "./markdown";
 import "./mdeditor";
 import type { MdControl } from "./mdeditor";
-import { actionBar, lensFrame, markupHead, SAVING_MS } from "./ui";
+import { actionBar, lensFrame, markupHead, SAVING_MS, toneMark } from "./ui";
 import { viewOf, type ViewContext } from "./view";
 import { CHECK_OK, checkLens, decodeMessageV1, decodeThreadV1, T, type MessageV1 } from "./vocab";
 import { t } from "./i18n";
@@ -77,7 +77,7 @@ function message(view: ViewContext, block: Block, p: MessageV1): TemplateResult 
     <span class="hy-avatar" aria-hidden="true">${initials(author)}</span>
     <div class="hy-message-main">
       <header class="hy-message-head">
-        <span class="hy-message-author">${author}</span>
+        ${toneMark(p.tone)}<span class="hy-message-author">${author}</span>
         ${p.at ? html`<time class="hy-message-at" datetime=${p.at} title=${p.at}>${formatAt(p.at)}</time>` : nothing}
         ${p.edited ? html`<span class="hy-message-edited">${t("edited")}</span>` : nothing}
         ${actions.length

@@ -5,7 +5,7 @@ timeline with a bar that ends │ Timeline
  WORK                         │     2026-12-05 → 2026-12-01
   ▣ Inbox                    3│
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

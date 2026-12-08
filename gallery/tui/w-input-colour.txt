@@ -5,7 +5,7 @@ Colour field                  │ Colour field
  WORK                         │     Danger: #d1242f
   ▣ Inbox                    3│     [ Save ]
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

@@ -1,35 +1,35 @@
 Views              │ Tickets › Board                                                                     n Create ticket
   Board            │ ───────────────────────────────────────────────────────────────────────────────────────────────────
-  Board by priority│ Backlog (30)            │Ready (10)              │Planning (2)            │▲ Blocked (0)
+  Board by priority│ Backlog (30)            │Ready (10)              │Planning (2)            │✗ Blocked (0)
   Board, 5 per lane│ ────────────────────────│────────────────────────│────────────────────────│────────────────────────
-  Timeline         │ ◐ TKT-0HLG9H enhancemen…│◐ TKT-0K5YH test m      │◐ TKT-2NO1LXC enhanceme…│  (empty)
+  Timeline         │ ◷ TKT-0HLG9H enhancemen…│◷ TKT-0K5YH test m      │◷ TKT-2NO1LXC enhanceme…│  (empty)
   Table            │  count_related() predic…│ Add documents: block +…│ rela test: stub and re…│
                    │  low · l                │ low · m                │ low · s                │
-                   │ ◐ TKT-0IGI4V enhancemen…│◐ TKT-00SFFP refactor m │◐ TKT-6GRZHXD enhanceme…│
+                   │ ◷ TKT-0IGI4V enhancemen…│◷ TKT-00SFFP refactor m │◷ TKT-6GRZHXD enhanceme…│
                    │  Flush-on-author-change…│ Filter-bar controls ar…│ Remote pull hardening …│
                    │  medium · m             │ low · m                │ low · m                │
-                   │ ◐ TKT-0VJ0HV enhancemen…│◐ TKT-1Q8CL8 enhancemen…│                        │
+                   │ ◷ TKT-0VJ0HV enhancemen…│◷ TKT-1Q8CL8 enhancemen…│                        │
                    │  Single-relation routes…│ Sort lists by a roll-up│                        │
                    │  medium · m             │ low · l                │                        │
-                   │ ◐ TKT-0ZXW0Z enhancemen…│◐ TKT-2N9T4TQ enhanceme…│                        │
+                   │ ◷ TKT-0ZXW0Z enhancemen…│◷ TKT-2N9T4TQ enhanceme…│                        │
                    │  List page write afford…│ Derive postgres indexe…│                        │
                    │  medium · m             │ medium · m             │                        │
-                   │ ◐ TKT-00QR1J enhancemen…│◐ TKT-3CHTKV7 enhanceme…│                        │
+                   │ ◷ TKT-00QR1J enhancemen…│◷ TKT-3CHTKV7 enhanceme…│                        │
                    │  Channel composer @ men…│ Count nav status marke…│                        │
                    │  medium · m             │ medium · m             │                        │
-                   │ ◐ TKT-1J5KEV refactor s │◐ TKT-4GYJ8ER enhanceme…│                        │
+                   │ ◷ TKT-1J5KEV refactor s │◷ TKT-4GYJ8ER enhanceme…│                        │
                    │  appbuild: make the dat…│ rela test: execution t…│                        │
                    │  medium · s             │ medium · l             │                        │
-                   │ ◐ TKT-1LFQ refactor s   │◐ TKT-5LCNM refactor m  │                        │
+                   │ ◷ TKT-1LFQ refactor s   │◷ TKT-5LCNM refactor m  │                        │
                    │  Clone-and-publish comm…│ Consolidate script pat…│                        │
                    │  low · s                │ low · m                │                        │
-                   │ ◐ TKT-1LO3KU enhancemen…│◐ TKT-6ETQ refactor m   │                        │
+                   │ ◷ TKT-1LO3KU enhancemen…│◷ TKT-6ETQ refactor m   │                        │
                    │  Declarative date trigg…│ Rename V1View{Add,Link…│                        │
                    │  medium · m             │ low · m                │                        │
-                   │ ◐ TKT-2EST91Z enhanceme…│◐ TKT-7DJ2O refactor m  │                        │
+                   │ ◷ TKT-2EST91Z enhanceme…│◷ TKT-7DJ2O refactor m  │                        │
                    │  Postgres search sorts …│ Migrate handlers to sn…│                        │
                    │  low · m                │ low · m                │                        │
-                   │ ◐ TKT-2FDTJE enhancemen…│◐ TKT-0CHRO7 refactor s │                        │
+                   │ ◷ TKT-2FDTJE enhancemen…│◷ TKT-0CHRO7 refactor s │                        │
                    │  Read-gate scope comman…│ Extract the seed clust…│                        │
                    │  high · m               │ medium · s             │                        │
                    │   ↓ 20                  │                        │                        │

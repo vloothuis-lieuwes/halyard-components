@@ -5,7 +5,7 @@ Page header and back bar      │ Page header
  WORK                         │
   ▣ Inbox                    3│   About
   ★ Next action               │     Steps through the list it was opened from.
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

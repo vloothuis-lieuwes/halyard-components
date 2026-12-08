@@ -13,11 +13,11 @@
     "lens": "halyard-components.dashboard@1",
     "props": {"columns": 2},
     "blocks": [
-      {"id": "m:err", "type": "halyard-components.metric@1", "label": "Errors", "props": {"value": "2", "tone": "attention"}},
-      {"id": "m:warn", "type": "halyard-components.metric@1", "label": "Warnings", "props": {"value": "5", "tone": "waiting"}}
+      {"id": "m:err", "type": "halyard-components.metric@1", "label": "Errors", "props": {"value": "2", "tone": "danger"}},
+      {"id": "m:warn", "type": "halyard-components.metric@1", "label": "Warnings", "props": {"value": "5", "tone": "warning"}}
     ],
     "markup": [
-      {"id": "t:v", "kind": "halyard-components.tile@1", "label": "Data checks", "start": "m:err", "end": "m:warn", "props": {"tone": "attention"}}
+      {"id": "t:v", "kind": "halyard-components.tile@1", "label": "Data checks", "start": "m:err", "end": "m:warn", "props": {"tone": "danger"}}
     ],
     "actions": [
       {"id": "an", "kind": "open", "label": "Open analysis", "scope": {"level": "markup", "target": "t:v"}, "to": "/w/table-grouped"}

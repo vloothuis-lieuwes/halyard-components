@@ -5,8 +5,8 @@ board: a wall layout with lane│ Board
  WORK                         │ ───────────────────────────────────────────│───────────────────────────────────────────
   ▣ Inbox                    3│ ▲ TKT-12 bug                               │  collapsed
   ★ Next action               │  Fix login                                 │
-  # Bugs                     5│  3                                         │
-▎ ▥ Board                     │ ◆ TKT-3                                    │
+  # Bugs                   ▲ 5│  3                                         │
+▎ ▥ Board                     │ ◐ TKT-3                                    │
   ═ Gantt                     │  Auth service                              │
   ▦ Calendar                  │  8                                         │
   ◫ Dashboard                 │

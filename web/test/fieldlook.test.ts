@@ -72,15 +72,16 @@ describe("field links and tags", () => {
   });
 
   it("draws tags in order, without empty labels, and more than five as text", () => {
-    const tags = Array.from({ length: MAX_SHOWN_TAGS + 1 }, (_, i) => ({ field: "many", label: `t${i}`, color: "red" }));
+    const tags = Array.from({ length: MAX_SHOWN_TAGS + 1 }, (_, i) => ({ field: "many", label: `t${i}`, color: { slot: 8, of: 8 } }));
     const p = card({
-      fieldTags: [{ field: "l", label: "auth", color: "blue" }, { field: "l", label: "" }, { field: "l", label: "x", color: "chartreuse" }, ...tags],
-      fieldColors: [{ field: "l", color: "green" }],
+      fieldTags: [{ field: "l", label: "auth", color: { slot: 1, of: 8 } }, { field: "l", label: "" }, { field: "l", label: "x", color: { slot: 99, of: 8 } }, ...tags],
+      fieldLooks: [{ field: "l", tone: "danger" }],
       fieldLinks: [{ field: "l", href: "https://acme.example" }],
     });
-    expect(lookOf(p, "l")).toEqual({ tags: [{ label: "auth", color: "blue" }, { label: "x", color: "gray" }] });
+    // fieldTags win over fieldLooks; a swatch out of range is slot 0.
+    expect(lookOf(p, "l")).toEqual({ tags: [{ label: "auth", slot: 1 }, { label: "x", slot: 0 }] });
     expect(lookOf(p, "many").tags).toBeUndefined();
-    expect(lookOf(p, "__proto__")).toEqual({ color: undefined, link: undefined });
+    expect(lookOf(p, "__proto__")).toEqual({ link: undefined });
   });
 
   function itemPage(): Page {
@@ -100,8 +101,8 @@ describe("field links and tags", () => {
         { field: "bad", href: "javascript:alert(1)" },
       ],
       fieldTags: [
-        { field: "labels", label: "auth", color: "blue" },
-        { field: "labels", label: "<b>regression</b>", color: "red" },
+        { field: "labels", label: "auth", color: { slot: 1, of: 8 } },
+        { field: "labels", label: "<b>regression</b>", color: { slot: 8, of: 8 } },
       ],
     };
     page.actions = (page.actions ?? []).filter((a) => a.scope.level !== "field");
@@ -153,7 +154,7 @@ describe("field links and tags", () => {
     const { app } = await mount(itemPage(), new FakeServer(), { setup: (a) => registerItem(a.renderers) });
     const pills = [...app.querySelectorAll('[data-field="labels"] .hy-field-tags .hy-tag')];
     expect(pills.map((p) => p.textContent)).toEqual(["auth", "<b>regression</b>"]);
-    expect(pills[0]!.classList).toContain("hy-tag--blue");
+    expect(pills[0]!.classList).toContain("hyc-s1");
     expect(app.querySelector('[data-field="labels"] b')).toBeNull();
     expect(app.querySelector('[data-field="labels"]')!.textContent).not.toContain("auth, regression");
   });
@@ -175,12 +176,12 @@ describe("field links and tags", () => {
     row.props = {
       ...(row.props as object),
       fieldLinks: [{ field: a, href: "https://acme.example" }],
-      fieldTags: [{ field: b, label: "one", color: "teal" }],
+      fieldTags: [{ field: b, label: "one", color: { slot: 4, of: 8 } }],
     };
     page.actions = (page.actions ?? []).filter((x) => x.scope.level !== "field");
     const { app } = await mount(page, new FakeServer(), { setup: (x) => registerTable(x.renderers) });
     const tr = app.querySelector(`[data-hy-block="${row.id}"]`)!;
     expect(tr.querySelector(".hy-field-link")?.getAttribute("title")).toBe("https://acme.example");
-    expect(tr.querySelector(".hy-field-tags .hy-tag--teal")?.textContent).toBe("one");
+    expect(tr.querySelector(".hy-field-tags .hy-tag.hyc-s4")?.textContent).toBe("one");
   });
 });

@@ -5,7 +5,7 @@
  WORK                         │   ▌   Type @ to mention an item.
   ▣ Inbox                    3│     [ Save ]
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

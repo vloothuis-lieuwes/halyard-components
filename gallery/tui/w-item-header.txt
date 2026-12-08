@@ -5,7 +5,7 @@ Detail header                 │ Detail header
  WORK                         │
   ▣ Inbox                    3│   Viewing
   ★ Next action               │     (AD) Ann de Vries · (BK) Bas Kok
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

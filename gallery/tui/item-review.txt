@@ -1,11 +1,11 @@
 item: a long review page with │ Review VW-14
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ◐ VW-14 Customer support processing [review]
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ◷ VW-14 Customer support processing [review]
                               │ ▌   Compared: version 3 with version 2 · Owner: Ann de Vries
  WORK                         │
   ▣ Inbox                    3│   Basic details
   ★ Next action               │     Version 3 changes the name, the purpose and the retention of this processing. Step
-  # Bugs                     5│     through the changes with the stepper, or open a section from the contents.
+  # Bugs                   ▲ 5│     through the changes with the stepper, or open a section from the contents.
   ▥ Board                     │     Name of the processing
   ═ Gantt                     │         Customer
   ▦ Calendar                  │       - service

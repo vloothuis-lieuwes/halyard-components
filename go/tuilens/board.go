@@ -455,7 +455,7 @@ func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	if c.Type == vocab.TypeCardV1 {
 		p, _, _ := vocab.DecodeCardV1(c.Props)
 		key, tone, badges, text = p.Key, p.Tone, p.Badges, p.Text
-		fields = fieldsLine(p.Fields, false, look{p.FieldColors, p.FieldLinks, p.FieldTags})
+		fields = fieldsLine(p.Fields, false, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
 	} else {
 		fields = fieldsLine(rowFields(c), false, look{})
 	}

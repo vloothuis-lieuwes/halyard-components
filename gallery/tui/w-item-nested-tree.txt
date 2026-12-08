@@ -5,11 +5,11 @@ Nested tree                   │ Nested tree
  WORK                         │
   ▣ Inbox                    3│   Work breakdown
   ★ Next action               │     ▸ Design (1)
-  # Bugs                     5│     ▾ Build (7)
-  ▥ Board                     │       ◆ LR-3 Build
+  # Bugs                   ▲ 5│     ▾ Build (7)
+  ▥ Board                     │       ◐ LR-3 Build
   ═ Gantt                     │         Status: In progress · Owner: Bas Kok
   ▦ Calendar                  │       ▾ Backend (2)
-  ◫ Dashboard                 │         ◆ LR-5 Backend
+  ◫ Dashboard                 │         ◐ LR-5 Backend
                               │           Status: In progress · Owner: Bas Kok
  OPEN WORK                    │         ✓ LR-7 Token refresh endpoint
   ▢ TKT-12 Fix login          │           Status: Done

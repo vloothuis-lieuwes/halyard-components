@@ -1,7 +1,9 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
+import { palettePlugin } from "./vite.palette";
 
 export default defineConfig({
+  plugins: [palettePlugin()],
   build: {
     lib: {
       entry: resolve(import.meta.dirname, "src/entry.ts"),

@@ -5,7 +5,7 @@ Text field                    │ Text field
  WORK                         │   ▌   One line.
   ▣ Inbox                    3│     Customer code: —
   ★ Next action               │     [ Save ]
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

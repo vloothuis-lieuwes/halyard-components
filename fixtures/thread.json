@@ -12,7 +12,7 @@
     "blocks": [
       {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "at": "2026-12-02T10:14:00+01:00", "text": "Login fails after the session expires. See TKT-9.", "markdown": "Login fails after the session **expires**. See [TKT-9](/s/eng/e/TKT-9).", "reactions": [{"label": "+1", "count": 2, "mine": true}]}},
       {"id": "c2", "type": "halyard-components.message@1", "label": "Bas Kok", "props": {"author": "Bas Kok", "at": "2026-12-02T11:02:00+01:00", "text": "Reproduced. The refresh token is dropped.", "edited": true}, "class": "mine"},
-      {"id": "c3", "type": "halyard-components.message@1", "label": "Triage bot", "props": {"author": "Triage bot", "at": "2026-12-03T08:00:00+01:00", "text": "Marked as blocking release 4.2.", "tone": "attention"}},
+      {"id": "c3", "type": "halyard-components.message@1", "label": "Triage bot", "props": {"author": "Triage bot", "at": "2026-12-03T08:00:00+01:00", "text": "Marked as blocking release 4.2.", "tone": "danger"}},
       {"id": "c4", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "at": "2026-12-03T09:41:00+01:00", "text": "Upstream issue: https://example.org/issues/77", "markdown": "Upstream issue: <https://example.org/issues/77>"}},
       {"id": "in:comment:text", "type": "halyard.input@1", "label": "Comment", "props": {"name": "text", "input": "longtext", "required": true}}
     ],

@@ -5,7 +5,7 @@ Related list                  │ Related list
  WORK                         │   Related
   ▣ Inbox                    3│     Subtasks
   ★ Next action               │       ✓ TKT-13 Write test
-  # Bugs                     5│         Status: Done
+  # Bugs                   ▲ 5│         Status: Done
   ▥ Board                     │       ● TKT-16 Update docs
   ═ Gantt                     │         Status: Ready
   ▦ Calendar                  │     Mentioned by

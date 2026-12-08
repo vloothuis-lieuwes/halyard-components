@@ -14,8 +14,8 @@
     "lens": "halyard-components.item@1",
     "blocks": [
       {"id": "header", "type": "halyard-components.header@1", "label": "Login revamp", "props": {"key": "EPC-2"}},
-      {"id": "TKT-12", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldColors": [{"field": "status", "color": "blue"}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}]}},
-      {"id": "TKT-9", "type": "halyard-components.card@1", "label": "Session store", "props": {"key": "TKT-9", "fieldColors": [{"field": "status", "color": "green"}], "fields": [{"field": "status", "label": "Status", "value": "Done"}]}}
+      {"id": "TKT-12", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldLooks": [{"field": "status", "color": {"slot": 1, "of": 8}}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}]}},
+      {"id": "TKT-9", "type": "halyard-components.card@1", "label": "Session store", "props": {"key": "TKT-9", "fieldLooks": [{"field": "status", "color": {"slot": 7, "of": 8}}], "fields": [{"field": "status", "label": "Status", "value": "Done"}]}}
     ],
     "markup": [
       {"id": "s:c", "kind": "halyard.section@1", "label": "Tickets", "start": "TKT-12", "end": "TKT-9"},

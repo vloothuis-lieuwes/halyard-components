@@ -50,7 +50,7 @@ func stepsLines(label string, p vocab.StepsV1, width int) []string {
 		case vocab.StepStateTodo:
 			part = stDim.Render(part)
 		case vocab.StepStateDone:
-			part = toneColor(vocab.ToneDone).Render(sym) + " " + text
+			part = toneStyle(vocab.ToneSuccess, true).Render(sym) + " " + text
 		}
 		parts = append(parts, part)
 	}

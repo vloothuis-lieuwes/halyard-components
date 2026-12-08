@@ -5,7 +5,7 @@ Long text                     │ Long text
  WORK                         │   Notes
   ▣ Inbox                    3│     1. Log in.
   ★ Next action               │     2. Wait 30 minutes until the session expires.
-  # Bugs                     5│     3. Click any link.
+  # Bugs                   ▲ 5│     3. Click any link.
   ▥ Board                     │
   ═ Gantt                     │     The login page shows again and the refresh token is gone.
   ▦ Calendar                  │

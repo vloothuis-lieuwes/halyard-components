@@ -5,7 +5,7 @@ View tabs                     │ View tabs
  WORK                         │   ────────────────────────────────────────────────────────────────────────────────────
   ▣ Inbox                    3│   Users are logged out when the session expires.
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

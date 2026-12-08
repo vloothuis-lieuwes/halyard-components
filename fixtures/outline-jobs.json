@@ -8,8 +8,8 @@
     "title": "Analyze",
     "position": "p80",
     "blocks": [
-      {"id": "lead", "type": "halyard-components.metric@1", "label": "Lead time", "props": {"value": "6.1", "unit": "days", "delta": "+0.4", "tone": "attention"}},
-      {"id": "flow", "type": "halyard-components.flow@1", "label": "Status flow", "props": {"nodes": [{"id": "ready", "label": "Ready"}, {"id": "doing", "label": "Doing", "tone": "active"}, {"id": "done", "label": "Done", "tone": "done"}, {"id": "wont", "label": "Won't do"}], "edges": [{"from": "ready", "to": "doing", "value": 40}, {"from": "doing", "to": "done", "value": 34}, {"from": "doing", "to": "wont", "value": 3}], "fields": [{"label": "Ready to Doing", "value": "40"}, {"label": "Doing to Done", "value": "34"}, {"label": "Doing to Won't do", "value": "3"}]}},
+      {"id": "lead", "type": "halyard-components.metric@1", "label": "Lead time", "props": {"value": "6.1", "unit": "days", "delta": "+0.4", "tone": "warning"}},
+      {"id": "flow", "type": "halyard-components.flow@1", "label": "Status flow", "props": {"nodes": [{"id": "ready", "label": "Ready"}, {"id": "doing", "label": "Doing", "tone": "active"}, {"id": "done", "label": "Done", "tone": "success"}, {"id": "wont", "label": "Won't do"}], "edges": [{"from": "ready", "to": "doing", "value": 40}, {"from": "doing", "to": "done", "value": 34}, {"from": "doing", "to": "wont", "value": 3}], "fields": [{"label": "Ready to Doing", "value": "40"}, {"label": "Doing to Done", "value": "34"}, {"label": "Doing to Won't do", "value": "3"}]}},
       {"id": "job", "type": "halyard-components.log@1", "label": "Import from remote", "props": {"lines": ["fetching 120 records", "updated 7, created 2", "warning: TKT-40 skipped (conflict)"], "dropped": 212, "done": false, "tone": "active"}}
     ],
     "markup": [

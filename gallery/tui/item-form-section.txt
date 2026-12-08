@@ -1,11 +1,11 @@
 item-form-section             │ T-7
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   ◆ T-7 Renew certificate
+ (AD) Ann de Vries · (BK) Bas…│   ◐ T-7 Renew certificate
                               │     Status: Open
  WORK                         │
   ▣ Inbox                    3│   Task details
   ★ Next action               │   ▌ Due date: 2026-12-10
-  # Bugs                     5│     Status: Open
+  # Bugs                   ▲ 5│     Status: Open
   ▥ Board                     │
   ═ Gantt                     │   Notes
   ▦ Calendar                  │

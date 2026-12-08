@@ -256,10 +256,10 @@ struct Notices: View {
         if !problems.isEmpty || !warnings.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(problems.enumerated()), id: \.offset) { _, p in
-                    Label { Text(verbatim: p.detail ?? p.code) } icon: { Image(systemName: "xmark.octagon").foregroundStyle(.red) }
+                    Label { Text(verbatim: p.detail ?? p.code) } icon: { ToneIcon(tone: "danger") }
                 }
                 ForEach(Array(warnings.enumerated()), id: \.offset) { _, p in
-                    Label { Text(verbatim: p.detail ?? p.code) } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange) }
+                    Label { Text(verbatim: p.detail ?? p.code) } icon: { ToneIcon(tone: "warning") }
                 }
             }
             .font(.callout)

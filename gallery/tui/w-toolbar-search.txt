@@ -5,7 +5,7 @@ Search view                   │ Search
  WORK                         │   [ Search ]
   ▣ Inbox                    3│   ● TKT-12 Fix login ›
   ★ Next action               │     Type: Ticket · Owner: Platform
-  # Bugs                     5│   ● EPC-2 Login revamp ›
+  # Bugs                   ▲ 5│   ● EPC-2 Login revamp ›
   ▥ Board                     │     Type: Epic · Owner: Platform
   ═ Gantt                     │
   ▦ Calendar                  │

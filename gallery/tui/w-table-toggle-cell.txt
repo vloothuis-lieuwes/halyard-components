@@ -5,7 +5,7 @@ Toggle cell                   │ Toggle cell
  WORK                         │   ● TKT-12 Fix login     Yes
   ▣ Inbox                    3│   ● TKT-14 Rate limiter  No
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

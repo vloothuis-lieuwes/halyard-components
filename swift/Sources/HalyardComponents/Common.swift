@@ -2,19 +2,6 @@ import Halyard
 import HalyardUI
 import SwiftUI
 
-/// The colour of a vocabulary tone (section 2). An unknown tone is neutral.
-/// Colours follow the SPA palette: neutral grey, attention red, active
-/// blue, waiting amber, done green.
-public func toneColor(_ tone: String) -> Color {
-    switch tone {
-    case "attention": Color(red: 0.86, green: 0.21, blue: 0.27)
-    case "active": Color(red: 0.31, green: 0.38, blue: 0.85)
-    case "waiting": Color(red: 0.85, green: 0.6, blue: 0.1)
-    case "done": Color(red: 0.13, green: 0.6, blue: 0.33)
-    default: Color.secondary
-    }
-}
-
 /// The SF Symbol for a vocabulary icon name (section 10), or nil for an unknown name.
 public func symbol(_ icon: String) -> String? {
     [
@@ -27,88 +14,27 @@ public func symbol(_ icon: String) -> String? {
     ][icon]
 }
 
-/// A palette colour as 0xRRGGBB, one for light and one for dark appearance.
-struct PaletteColor: Equatable, Sendable {
-    let light: UInt32
-    let dark: UInt32
-}
-
-/// The named palette colours of fieldColors and choice-colors@1. Each
-/// keeps the hue of the web palette, darker in light and lighter in dark,
-/// so text in the colour meets 4.5:1 on the system background in both.
-/// This is the one place the Swift client maps a palette name to colours.
-let palette: [String: PaletteColor] = [
-    "gray": PaletteColor(light: 0x4B5563, dark: 0x9CA3AF),
-    "red": PaletteColor(light: 0xB91C1C, dark: 0xF87171),
-    "orange": PaletteColor(light: 0xC2410C, dark: 0xFB923C),
-    "amber": PaletteColor(light: 0x92400E, dark: 0xFBBF24),
-    "yellow": PaletteColor(light: 0x854D0E, dark: 0xFACC15),
-    "green": PaletteColor(light: 0x166534, dark: 0x4ADE80),
-    "teal": PaletteColor(light: 0x0F766E, dark: 0x2DD4BF),
-    "blue": PaletteColor(light: 0x1D4ED8, dark: 0x60A5FA),
-    "indigo": PaletteColor(light: 0x4338CA, dark: 0x818CF8),
-    "violet": PaletteColor(light: 0x6D28D9, dark: 0xA78BFA),
-    "purple": PaletteColor(light: 0x7E22CE, dark: 0xC084FC),
-    "pink": PaletteColor(light: 0xBE185D, dark: 0xF472B6),
-]
-
-/// The colour of a vocabulary colour name (fieldColors), or nil for an
-/// unknown name. It follows the light or dark appearance.
-public func namedColor(_ name: String) -> Color? {
-    palette[name].map(adaptiveColor)
-}
-
-/// The palette name that choice-colors@1 gives value (core 20.5): of the
-/// first entry for value among the first 200 (vocabulary 13), or nil when
-/// it has none. An unknown name has decoded as gray.
-func choiceColorName(_ colors: [Components.Choicecolor], _ value: String) -> String? {
-    colors.prefix(maxChoiceColors).first(where: { $0.value == value })?.color.rawValue
+/// The swatch that choice-colors@1 gives value (core 20.5): of the first
+/// entry for value among the first 200 (vocabulary 13), or nil when it has
+/// none or the entry has no swatch.
+func choiceSwatch(_ colors: [Components.Choicecolor], _ value: String) -> Components.Swatch? {
+    colors.prefix(maxChoiceColors).first(where: { $0.value == value })?.color
 }
 
 /// The most entries of a choice-colors@1 a client reads (vocabulary 13).
 let maxChoiceColors = 200
 
-/// A colour that is p.light in light appearance and p.dark in dark.
-private func adaptiveColor(_ p: PaletteColor) -> Color {
-    func rgb(_ v: UInt32) -> (CGFloat, CGFloat, CGFloat) {
-        (CGFloat((v >> 16) & 0xFF) / 255, CGFloat((v >> 8) & 0xFF) / 255, CGFloat(v & 0xFF) / 255)
-    }
-    let (lr, lg, lb) = rgb(p.light), (dr, dg, db) = rgb(p.dark)
-    #if os(macOS)
-    return Color(NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            ? NSColor(srgbRed: dr, green: dg, blue: db, alpha: 1) : NSColor(srgbRed: lr, green: lg, blue: lb, alpha: 1)
-    })
-    #else
-    return Color(UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: dr, green: dg, blue: db, alpha: 1) : UIColor(red: lr, green: lg, blue: lb, alpha: 1)
-    })
-    #endif
-}
-
-/// The colour name for a field key from a fieldColors list.
-func fieldColor(_ colors: [Components.Fieldcolor], _ field: String) -> String? {
-    field.isEmpty ? nil : colors.first { $0.field == field }?.color.rawValue
-}
-
-/// A small rounded label, as the SPA draws badges and field values. A colour
-/// name tints it as a capsule tag.
+/// A small rounded label, as the SPA draws badges.
 struct Chip: View {
     let text: String
-    var tone: String = "neutral"
-    var color: String? = nil
 
     var body: some View {
-        let tint = color.flatMap(namedColor)
         Text(verbatim: text)
             .font(.caption)
             .lineLimit(1)
-            .padding(.horizontal, tint == nil ? 6 : 8)
+            .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .foregroundStyle(tint ?? (tone == "neutral" ? Color.primary : toneColor(tone)))
-            .background((tint ?? toneColor(tone)).opacity(tint == nil ? 0.12 : 0.15),
-                in: RoundedRectangle(cornerRadius: tint == nil ? 4 : 9))
+            .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
     }
 }
 
@@ -120,15 +46,6 @@ struct KeyText: View {
         if !key.isEmpty {
             Text(verbatim: key).font(.system(.caption2, design: .monospaced)).foregroundStyle(.secondary)
         }
-    }
-}
-
-/// A tone dot.
-struct ToneDot: View {
-    let tone: String
-
-    var body: some View {
-        Circle().fill(toneColor(tone)).frame(width: 8, height: 8).accessibilityHidden(true)
     }
 }
 
@@ -170,22 +87,23 @@ func fieldLink(_ href: String) -> FieldLink? {
     return nil
 }
 
-/// How one field value is drawn: its tags, or its colour and link.
+/// How one field value is drawn: its tags, or its look and link.
 struct FieldLook {
-    var color: String? = nil
+    var look: ValueLook? = nil
     var link: FieldLink? = nil
     var tags: [Components.Fieldtag] = []
 }
 
-/// The look of field key from a block's fieldColors, fieldLinks and
-/// fieldTags (vocabulary 2). The first link of a field counts; a field
-/// with more than five tags is drawn as its value text.
-func fieldLook(colors: [Components.Fieldcolor], links: [Components.Fieldlink], tags: [Components.Fieldtag], field: String) -> FieldLook {
+/// The look of field key from a block's fieldLooks, fieldLinks and
+/// fieldTags (vocabulary 2). fieldTags win over fieldLooks; a link keeps
+/// the look. The first link of a field counts; a field with more than five
+/// tags is drawn as its value text.
+func fieldLook(looks: [Components.Fieldlook], links: [Components.Fieldlink], tags: [Components.Fieldtag], field: String) -> FieldLook {
     guard !field.isEmpty else { return FieldLook() }
     let ts = tags.prefix(maxFieldTags).filter { $0.field == field && !$0.label.isEmpty }
     if !ts.isEmpty, ts.count <= maxShownTags { return FieldLook(tags: Array(ts)) }
     let link = links.prefix(maxFieldLinks).first { $0.field == field }.flatMap { fieldLink($0.href) }
-    return FieldLook(color: fieldColor(colors, field), link: link)
+    return FieldLook(look: valueLook(looks, field), link: link)
 }
 
 /// Opens a field link after the user has seen the address and agreed
@@ -218,13 +136,6 @@ struct FieldValue<P>: View {
     var look = FieldLook()
     var name = ""
     @State private var mail: FieldLink?
-
-    init(item: BlockItem<P>, field: Baseline.Field, chip: Bool = true, color: String? = nil) {
-        self.item = item
-        self.field = field
-        self.chip = chip
-        self.look = FieldLook(color: color)
-    }
 
     /// name is the accessible name of the value's control, such as the row
     /// and column of a tile table cell; empty: the field label and value.
@@ -273,8 +184,13 @@ struct FieldValue<P>: View {
                 }
             } else if let link {
                 Button { open(link) } label: {
-                    Text(verbatim: field.value).foregroundStyle(Color.accentColor).lineLimit(1).truncationMode(.tail)
-                        .frame(maxWidth: 320, alignment: .leading).fixedSize(horizontal: true, vertical: false)
+                    // A field link keeps the look, and the tone icon, of its field.
+                    if let l = look.look {
+                        LookedValue(text: field.value, look: l).underline()
+                    } else {
+                        Text(verbatim: field.value).foregroundStyle(Color.accentColor).lineLimit(1).truncationMode(.tail)
+                            .frame(maxWidth: 320, alignment: .leading).fixedSize(horizontal: true, vertical: false)
+                    }
                 }
                 .buttonStyle(.plain)
                 .help(Text(verbatim: link.href))
@@ -294,10 +210,12 @@ struct FieldValue<P>: View {
     @ViewBuilder private var label: some View {
         if !look.tags.isEmpty {
             HStack(spacing: 4) {
-                ForEach(Array(look.tags.enumerated()), id: \.offset) { _, t in Chip(text: t.label, color: t.color.rawValue) }
+                ForEach(Array(look.tags.enumerated()), id: \.offset) { _, t in SlotTag(text: t.label, swatch: t.color) }
             }
-        } else if chip || look.color != nil {
-            Chip(text: field.value.isEmpty ? "–" : field.value, color: look.color)
+        } else if let l = look.look {
+            LookedValue(text: field.value.isEmpty ? "–" : field.value, look: l)
+        } else if chip {
+            Chip(text: field.value.isEmpty ? "–" : field.value)
         } else {
             Text(verbatim: field.value.isEmpty ? "–" : field.value)
         }
@@ -308,7 +226,7 @@ struct FieldValue<P>: View {
 struct FieldLines<P>: View {
     let item: BlockItem<P>
     let fields: [Baseline.Field]
-    var colors: [Components.Fieldcolor] = []
+    var looks: [Components.Fieldlook] = []
     var links: [Components.Fieldlink] = []
     var tags: [Components.Fieldtag] = []
 
@@ -318,7 +236,7 @@ struct FieldLines<P>: View {
                 ForEach(Array(fields.enumerated()), id: \.offset) { _, f in
                     HStack(spacing: 4) {
                         Text(verbatim: "\(f.label):").font(.caption).foregroundStyle(.secondary)
-                        FieldValue(item: item, field: f, look: fieldLook(colors: colors, links: links, tags: tags, field: f.field))
+                        FieldValue(item: item, field: f, look: fieldLook(looks: looks, links: links, tags: tags, field: f.field))
                     }
                 }
             }

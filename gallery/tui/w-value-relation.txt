@@ -5,7 +5,7 @@ Relation                      │ Relation
  WORK                         │
   ▣ Inbox                    3│   Related
   ★ Next action               │     Blocks
-  # Bugs                     5│       ● TKT-9 Session store
+  # Bugs                   ▲ 5│       ● TKT-9 Session store
   ▥ Board                     │         Status: Open
   ═ Gantt                     │       ● TKT-20 Release 4.2
   ▦ Calendar                  │         Status: Planned

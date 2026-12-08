@@ -41,7 +41,7 @@ type harness struct {
 func newHarness(t *testing.T, p *halyard.Page) *harness {
 	t.Helper()
 	h := &harness{t: t, r: tui.NewRenderers()}
-	Register(h.r)
+	Register(h.r, WithDisplay(testDisplay))
 	open, ok := lenses[p.Lens]
 	if !ok {
 		t.Fatalf("no lens %q", p.Lens)
@@ -652,8 +652,8 @@ func TestFieldLinksAndTags(t *testing.T) {
 		map[string]any{"field": "labels", "href": "https://tags.example"},
 	}
 	tags := []any{
-		map[string]any{"field": "labels", "label": "auth", "color": "blue"},
-		map[string]any{"field": "labels", "label": "regression\x1b[2J", "color": "red"},
+		map[string]any{"field": "labels", "label": "auth", "color": map[string]any{"slot": int64(1), "of": int64(2)}},
+		map[string]any{"field": "labels", "label": "regression\x1b[2J", "color": map[string]any{"slot": int64(2), "of": int64(2)}},
 	}
 	for _, lens := range []string{vocab.TypeItemV1, vocab.TypeBoardV1} {
 		var p *halyard.Page
@@ -724,7 +724,7 @@ func TestClosedTabNavigates(t *testing.T) {
 
 func TestRegionTypesAreClaimed(t *testing.T) {
 	r := tui.NewRenderers()
-	Register(r)
+	Register(r, WithDisplay(testDisplay))
 	caps := r.Caps()
 	for _, name := range []string{vocab.TypeSidebarV1, vocab.TypeFlyoutV1, vocab.TypeInspectorV1} {
 		if !caps.Has(name) {
@@ -870,7 +870,7 @@ func TestTimelinePlanAndMarkers(t *testing.T) {
 		"span": map[string]any{"start": "2026-12-04", "end": "2026-12-10"},
 		"plan": map[string]any{"start": "2026-12-02", "end": "2026-12-08"},
 		"markers": []any{
-			map[string]any{"at": "2026-12-12", "label": "Commit\x1b[2J", "tone": "attention"},
+			map[string]any{"at": "2026-12-12", "label": "Commit\x1b[2J", "tone": "danger"},
 			map[string]any{"at": "javascript:alert(1)", "label": "Bad"},
 		},
 	}}}
@@ -882,7 +882,7 @@ func TestTimelinePlanAndMarkers(t *testing.T) {
 	if !strings.Contains(out, "░░▓▓▓▓▓▒▒ ▼") {
 		t.Fatalf("row:\n%s", out)
 	}
-	if !strings.Contains(out, "plan 2026-12-02 – 2026-12-08, ends 2 days after · ▼ Commit") {
+	if !strings.Contains(out, "plan 2026-12-02 – 2026-12-08, ends 2 days after · ▼ ✗ Commit") {
 		t.Fatalf("footer:\n%s", out)
 	}
 	if strings.Contains(raw, "\x1b[2J") || strings.Contains(out, "Bad") {
@@ -1182,7 +1182,7 @@ func TestGridFitsTaggedValues(t *testing.T) {
 	var b halyard.Block
 	if err := json.Unmarshal([]byte(`{"id":"a","type":"halyard-components.row@1","label":"A","props":{
 		"fields":[{"field":"status","label":"Status","value":"Covered"}],
-		"fieldColors":[{"field":"status","color":"green"}]}}`), &b); err != nil {
+		"fieldLooks":[{"field":"status","color":{"slot":7,"of":8}}]}}`), &b); err != nil {
 		t.Fatal(err)
 	}
 	g.measure(&b)

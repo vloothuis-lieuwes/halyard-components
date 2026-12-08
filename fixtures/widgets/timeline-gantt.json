@@ -12,7 +12,7 @@
     "position": "p1",
     "lens": "halyard-components.timeline@1",
     "blocks": [
-      {"id": "B-1", "type": "halyard-components.bar@1", "label": "Design", "props": {"key": "TKT-30", "tone": "done", "fields": [{"label": "Dates", "value": "Dec 1 to Dec 3"}], "span": {"start": "2026-12-01", "end": "2026-12-03", "progress": 1}}, "class": "auto"},
+      {"id": "B-1", "type": "halyard-components.bar@1", "label": "Design", "props": {"key": "TKT-30", "tone": "success", "fields": [{"label": "Dates", "value": "Dec 1 to Dec 3"}], "span": {"start": "2026-12-01", "end": "2026-12-03", "progress": 1}}, "class": "auto"},
       {"id": "B-2", "type": "halyard-components.bar@1", "label": "Build", "props": {"key": "TKT-31", "tone": "active", "fields": [{"label": "Dates", "value": "Dec 4 to Dec 10"}], "span": {"start": "2026-12-04", "end": "2026-12-10", "progress": 0.4}}, "class": "plan"}
     ],
     "markup": [

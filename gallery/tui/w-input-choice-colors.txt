@@ -5,7 +5,7 @@ Coloured select               │ Coloured select
  WORK                         │   Fields
   ▣ Inbox                    3│   ▌ Status: In progress
   ★ Next action               │     Priority: High (read-only)
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

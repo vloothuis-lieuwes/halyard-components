@@ -13,7 +13,7 @@
     "lens": "halyard-components.dashboard@1",
     "props": {"columns": 2},
     "blocks": [
-      {"id": "m:open", "type": "halyard-components.metric@1", "label": "Open bugs", "props": {"value": "17", "delta": "+3", "tone": "attention"}},
+      {"id": "m:open", "type": "halyard-components.metric@1", "label": "Open bugs", "props": {"value": "17", "delta": "+3", "tone": "warning"}},
       {"id": "m:sum", "type": "halyard-components.metric@1", "label": "Estimate left", "props": {"value": "126", "unit": "h"}}
     ],
     "markup": [

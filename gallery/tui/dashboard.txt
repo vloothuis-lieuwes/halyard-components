@@ -5,12 +5,12 @@ dashboard: metrics, a chart an│ Dashboard
  WORK                         │   ▌ Since: —
   ▣ Inbox                    3│     [ Range ]
   ★ Next action               │
-  # Bugs                     5│   ▲ Bugs · Show bugs ›
-  ▥ Board                     │     Open bugs
+  # Bugs                   ▲ 5│   ▲ Bugs · Show bugs ›
+  ▥ Board                     │     ▲ Open bugs
   ═ Gantt                     │     5  +2
   ▦ Calendar                  │
 ▎ ◫ Dashboard                 │   Speed
-                              │     Cycle time
+                              │     ✓ Cycle time
  OPEN WORK                    │     3.4 days  -0.6
   ▢ TKT-12 Fix login          │
   ▢ DOC-3 Release notes       │   Work in progress
@@ -22,12 +22,12 @@ dashboard: metrics, a chart an│ Dashboard
                               │       Ready ███████████████                                                     9
                               │       Doing ████████████████████                                                12
                               │       Done  ███████████████████████████████████████████████████████████████████ 40
-                              │       ■ Bug  ■ Ticket
+                              │       ▲ Bug  ■ Ticket
                               │
                               │   Overdue
                               │     ▲ TKT-12 Fix login [bug] ›
                               │       Due: 2026-11-28
-                              │     ◐ TKT-15 Rotate keys ›
+                              │     ◷ TKT-15 Rotate keys ›
                               │       Due: 2026-12-01
                               │
                               │   Throughput

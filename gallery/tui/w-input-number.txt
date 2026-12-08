@@ -5,7 +5,7 @@ Number field                  │ Number field
  WORK                         │     Amount (EUR): 3500.00
   ▣ Inbox                    3│     [ Save ]
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

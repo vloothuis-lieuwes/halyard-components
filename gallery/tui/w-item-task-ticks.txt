@@ -5,7 +5,7 @@ Tick a task in Markdown       │ Tick a task in Markdown
  WORK                         │   Description
   ▣ Inbox                    3│     Users are logged out when the access token expires.
   ★ Next action               │
-  # Bugs                     5│     ☑ Reproduce on staging
+  # Bugs                   ▲ 5│     ☑ Reproduce on staging
   ▥ Board                     │     ☐ Keep the refresh token
   ═ Gantt                     │       ☑ Store it in the keychain
   ▦ Calendar                  │       ☐ Refresh before expiry

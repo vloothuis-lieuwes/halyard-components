@@ -8,7 +8,7 @@ import { markdown } from "./markdown";
 import { defineOnce, drawBlock, StateElement } from "./draw";
 import { segments } from "./tabs";
 import { tabBar, tabbedBody } from "./tabs-view";
-import { actionBar, decorBox, editActionOf, editCorner, fieldControls, lensFrame, linkList, markupHead } from "./ui";
+import { actionBar, decorBox, editActionOf, editCorner, fieldControls, lensFrame, linkList, markupHead, toneMark } from "./ui";
 import { PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, decodeItemV1, lookOf, isPageForm, markupProps, partFolds, T } from "./vocab";
 import { fieldText } from "./format";
@@ -126,6 +126,7 @@ function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement):
         ${edit ? editCorner(view, edit, { subject: header.id }) : nothing}
         <div class="hy-item-eyebrow">
           <span class="hy-tone-dot" aria-hidden="true"></span>
+          ${toneMark(hp.tone)}
           ${hp.key ? html`<span class="hy-key">${hp.key}</span>` : nothing}
           ${hp.badges.map((b) => html`<span class="hy-badge">${b}</span>`)}
         </div>

@@ -72,10 +72,10 @@ func TestFieldLink(t *testing.T) {
 
 func TestFieldTags(t *testing.T) {
 	tags := []Fieldtag{
-		{Field: "labels", Label: "auth", Color: "blue"},
+		{Field: "labels", Label: "auth", Color: &Swatch{Slot: 1, Of: 2}},
 		{Field: "labels", Label: ""},
 		{Field: "other", Label: "x"},
-		{Field: "labels", Label: "regression", Color: "red"},
+		{Field: "labels", Label: "regression", Color: &Swatch{Slot: 2, Of: 2}},
 	}
 	got := FieldTags(tags, "labels")
 	if len(got) != 2 || got[0].Label != "auth" || got[1].Label != "regression" {

@@ -13,17 +13,27 @@ import "../src/style.css";
 import "../src/theme";
 
 const files = import.meta.glob<{ page: Page; check: string; name: string }>("../../fixtures/*.json", { eager: true, import: "default" });
-const TAGS: Record<string, string> = { high: "orange", low: "green", doing: "blue", done: "green", ready: "gray", bug: "red", review: "purple" };
+// Field looks by value (vocabulary 2): statuses and priorities by slot in their set, done by tone, bug by slot 8.
+const LOOKS: Record<string, { color?: { slot: number; of: number }; tone?: string }> = {
+  low: { color: { slot: 1, of: 2 } },
+  high: { color: { slot: 2, of: 2 } },
+  ready: { color: { slot: 1, of: 3 } },
+  doing: { color: { slot: 2, of: 3 } },
+  review: { color: { slot: 3, of: 3 } },
+  done: { tone: "success" },
+  bug: { color: { slot: 8, of: 8 } },
+};
 const pages = new Map<string, Page>();
 const nav: Shell["nav"] = [];
 for (const f of Object.values(files)) {
   if (f.check !== "ok") continue;
   const p = structuredClone(f.page);
-  // Show coloured field tags: the fixtures send no fieldColors, so the demo adds them by value.
+  // Show field looks: where a fixture sends none, the demo adds them by value.
   for (const b of p.blocks) {
-    const fields = (b.props as { fields?: { field: string; value: string }[] } | undefined)?.fields ?? [];
-    const fieldColors = fields.filter((x) => TAGS[x.value.toLowerCase()]).map((x) => ({ field: x.field, color: TAGS[x.value.toLowerCase()] }));
-    if (fieldColors.length) b.props = { ...(b.props as object), fieldColors };
+    const props = b.props as { fields?: { field: string; value: string }[]; fieldLooks?: unknown[] } | undefined;
+    if (props?.fieldLooks?.length) continue;
+    const fieldLooks = (props?.fields ?? []).filter((x) => LOOKS[x.value.toLowerCase()]).map((x) => ({ field: x.field, ...LOOKS[x.value.toLowerCase()] }));
+    if (fieldLooks.length) b.props = { ...(b.props as object), fieldLooks };
   }
   pages.set(p.path, p);
   pages.set(p.path.split("?")[0]!, p);
@@ -53,7 +63,8 @@ async function fixtures(input: RequestInfo | URL): Promise<Response> {
 
 const app = document.querySelector("halyard-app")!;
 app.routing = "hash";
-app.renderers = registerComponents(new Renderers());
+// `?vision=safe` shows the colour vision palette with slot shapes.
+app.renderers = registerComponents(new Renderers(), { colorVision: new URLSearchParams(location.search).get("vision") === "safe" ? "safe" : "standard" });
 app.fetch = fixtures as typeof fetch;
 app.footer = () => html`<hyc-theme-switch></hyc-theme-switch>`;
 app.server = "/demo";

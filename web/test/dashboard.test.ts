@@ -18,7 +18,8 @@ describe("halyard-components.dashboard@1", () => {
     // row/column/span of each tile: the 2-wide Status tile does not fit after three 1-wide tiles, so it starts row 2.
     expect(cells.map((c) => c.getAttribute("data-grid"))).toEqual(["1/1/1", "1/2/1", "1/3/1", "2/1/2", "2/3/1", "3/1/3"]);
     expect((cells[3] as HTMLElement).style.gridColumn).toBe("1 / span 2");
-    expect(app.querySelector('[data-hy-markup="t:bugs"]')!.classList).toContain("hy-tone--attention");
+    expect(app.querySelector('[data-hy-markup="t:bugs"]')!.classList).toContain("hy-tone--warning");
+    expect(app.querySelector('[data-hy-markup="t:bugs"] .hy-tile-title .hy-tone-icon.hyc-t-warning')).not.toBeNull();
   });
 
   it("wraps a tile in its decoration", async () => {
@@ -86,7 +87,12 @@ describe("halyard-components.dashboard@1 tile table cells", () => {
     const btn = cell(app, "medium", "done").querySelector(".hy-tile-cell-link") as HTMLElement;
     expect(btn.getAttribute("data-action")).toBe("cell:done");
     expect(btn.getAttribute("aria-label")).toBe("Medium, Done: 8");
-    expect(btn.querySelector(".hy-tag")!.getAttribute("data-color")).toBe("indigo");
+    // The cell takes the colours of step 4 of its scale, as a whole; the value is no tag.
+    const td = cell(app, "medium", "done") as HTMLElement;
+    expect(td.classList).toContain("hyc-scale");
+    expect(td.getAttribute("data-step")).toBe("4");
+    expect(td.getAttribute("style")).toMatch(/--hyc-sc-standard-light-bg: #[0-9a-f]{6}/);
+    expect(btn.querySelector(".hy-tag")).toBeNull();
     btn.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
     await settle(app);
     expect(server.fetched).toContain("/w/table-grouped?priority=medium&status=done");
@@ -107,7 +113,9 @@ describe("halyard-components.dashboard@1 tile table cells", () => {
     const { app } = await mount(matrix(), undefined, setup);
     const empty = cell(app, "high", "review");
     expect(empty.querySelector(".hy-tile-cell-link, button, a")).toBeNull();
-    expect(empty.querySelector(".hy-tag")!.getAttribute("data-color")).toBe("gray");
+    // Step 0: no colour.
+    expect(empty.classList).not.toContain("hyc-scale");
+    expect(empty.querySelector(".hy-tag")).toBeNull();
     const page = matrix();
     delete page.classes;
     const bare = await mount(page, undefined, setup);

@@ -1,0 +1,15 @@
+{
+  "doc": "A recognition colour: a slot of the client's own palette. Names no colour. Presentation only (vocabulary 2.1).",
+  "members": {
+    "slot": {
+      "type": "integer",
+      "default": 0,
+      "doc": "The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey."
+    },
+    "of": {
+      "type": "integer",
+      "default": 0,
+      "doc": "The number of slots in the set, 1 to 12, not counting slot 0."
+    }
+  }
+}

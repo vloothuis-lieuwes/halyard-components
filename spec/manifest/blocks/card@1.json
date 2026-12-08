@@ -10,10 +10,12 @@
       "type": "enum",
       "values": [
         "neutral",
-        "attention",
+        "info",
         "active",
         "waiting",
-        "done"
+        "success",
+        "warning",
+        "danger"
       ],
       "default": "neutral",
       "doc": "A colour or symbol hint."
@@ -37,10 +39,10 @@
       "type": "category",
       "doc": "Where the card sits on the board's lane axis."
     },
-    "fieldColors": {
-      "type": "list<fieldcolor>",
+    "fieldLooks": {
+      "type": "list<fieldlook>",
       "default": [],
-      "doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+      "doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
     },
     "fieldLinks": {
       "type": "list<fieldlink>",
@@ -77,8 +79,8 @@
         "text": {
           "from": "/props/text"
         },
-        "fieldColors": {
-          "from": "/props/fieldColors"
+        "fieldLooks": {
+          "from": "/props/fieldLooks"
         },
         "fieldLinks": {
           "from": "/props/fieldLinks"

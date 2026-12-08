@@ -5,7 +5,7 @@ Board card                    │ Board card
  WORK                         │ ● TKT-12 bug Claimed by Bas Kok
   ▣ Inbox                    3│  Fix login after session expiry
   ★ Next action               │  Bas Kok · Dec 10, 2026 ·  High
-  # Bugs                     5│ ●
+  # Bugs                   ▲ 5│ ●
   ▥ Board                     │  Remember the release freeze
   ═ Gantt                     │  From Dec 18 to Jan 4.
   ▦ Calendar                  │

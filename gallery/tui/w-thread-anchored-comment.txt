@@ -15,7 +15,7 @@ Gallery app: Thread         │ Comments on a text selection or a picture › Co
                             │       On 'logged out': is this only on mobile?
                             │     Bas Kok  2026-12-02T11:02:00Z
                             │       On 'Wait 30 minutes': 20 minutes is enough.
-                            │     Cor Smit  2026-12-03T08:00:00Z
+                            │     ▲ Cor Smit  2026-12-03T08:00:00Z
                             │       Detached: on 'clear the cookies', which the description no longer has.
                             │
                             │

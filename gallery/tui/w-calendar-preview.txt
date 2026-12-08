@@ -5,7 +5,7 @@ Event preview                 │ Event preview
  WORK                         │
   ▣ Inbox                    3│   About
   ★ Next action               │     Freeze starts two days before.
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

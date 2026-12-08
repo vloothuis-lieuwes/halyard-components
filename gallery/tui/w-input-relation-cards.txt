@@ -5,7 +5,7 @@ Relation cards                │ Relation cards
  WORK                         │ ▌ Members (2)
   ▣ Inbox                    3│   ● Ann de Vries   Owner
   ★ Next action               │   ● Bas Kok        Reviewer
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

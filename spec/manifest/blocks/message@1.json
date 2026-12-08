@@ -30,10 +30,12 @@
       "type": "enum",
       "values": [
         "neutral",
-        "attention",
+        "info",
         "active",
         "waiting",
-        "done"
+        "success",
+        "warning",
+        "danger"
       ],
       "default": "neutral",
       "doc": "A colour or symbol hint."

@@ -1,11 +1,11 @@
 Flow run                      │ Flow run
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   ◐ RUN-77 Approve invoice INV-204
+ (AD) Ann de Vries · (BK) Bas…│   ◷ RUN-77 Approve invoice INV-204
                               │     State:  Waiting  · Waiting for: Finance role
  WORK                         │
   ▣ Inbox                    3│   Step: approve
   ★ Next action               │
-  # Bugs                     5│     Approve
+  # Bugs                   ▲ 5│     Approve
   ▥ Board                     │     ▌ Decision *: —
   ═ Gantt                     │       Note: —
   ▦ Calendar                  │       [ Complete step ]

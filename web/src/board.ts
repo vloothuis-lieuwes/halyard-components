@@ -10,7 +10,7 @@ import { toolbarForms } from "./filters";
 import { isLaneForm, laneForms, pageForms, type LaneForms } from "./forms";
 import "./laneadd";
 import { tabbedBody } from "./tabs-view";
-import { chooseBox, decorBox, icon, lensFrame, markupHead } from "./ui";
+import { chooseBox, decorBox, icon, lensFrame, markupHead, toneMark } from "./ui";
 import { gestureOf, PageIndex, viewOf, type ViewContext } from "./view";
 import { CHECK_OK, checkLens, decodeBoardV1, markupProps, T } from "./vocab";
 import { t } from "./i18n";
@@ -178,7 +178,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
     const mp = markupProps(m);
     return html`<button type="button" class="hy-lane hy-lane--collapsed hy-tone--${mp.tone}" data-hy-lane=${m.id} aria-label=${t("open", nameOf(m))}
       @click=${() => setOpen(m.id, true)}>
-      <span class="hy-tone-dot" aria-hidden="true"></span>
+      ${mp.tone === "neutral" ? html`<span class="hy-tone-dot" aria-hidden="true"></span>` : toneMark(mp.tone, 12)}
       <span class="hy-lane-strip-label">${nameOf(m)}</span>
       ${mp.count >= 0 ? html`<span class="hy-count">${mp.count}</span>` : nothing}
       ${mp.summary ? html`<span class="hy-lane-summary">${mp.summary}</span>` : nothing}

@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["bug"], "fieldColors": [{"field": "status", "color": "blue"}], "fields": [{"field": "owner", "label": "Owner", "value": "Platform team"}, {"field": "status", "label": "Status", "value": "In progress"}]}, "class": "h", "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card"}}]},
+      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["bug"], "fieldLooks": [{"field": "status", "color": {"slot": 1, "of": 8}}], "fields": [{"field": "owner", "label": "Owner", "value": "Platform team"}, {"field": "status", "label": "Status", "value": "In progress"}]}, "class": "h", "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card"}}]},
       {"id": "online", "type": "halyard-components.avatars@1", "label": "Viewing now", "props": {"people": [{"name": "Ann de Vries"}, {"name": "Bas Kok"}]}, "class": "auto"}
     ],
     "markup": [

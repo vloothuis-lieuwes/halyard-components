@@ -11,7 +11,7 @@ import { tabbedBody } from "./tabs-view";
 import { drawBlock } from "./draw";
 import { decorations, decorClasses } from "./decor";
 import { colorClass, fieldText } from "./format";
-import { icon, lensFrame, markupHead } from "./ui";
+import { icon, lensFrame, markupHead, toneMark } from "./ui";
 import { gestureOf, viewOf, type ViewContext } from "./view";
 import { actionDrag, barMarkers, barPlan, blockPeriod, blockProps, CHECK_OK, checkLens, decodeTimelineV1, markupPeriod, markupProps, parseTime, T, type DragMode, type Period, type PlacedMarker } from "./vocab";
 import { intlLocale, t } from "./i18n";
@@ -236,7 +236,7 @@ export class HycTimeline extends LitElement {
       else if (r.kind === "bar") {
         const p = blockProps(r.block);
         body = html`<span class="hy-tl-name" @click=${() => this.focusBar(r.block.id)}>
-          <span class="hy-tone-dot hy-tone--${p.tone}" aria-hidden="true"></span>
+          ${p.tone === "neutral" ? html`<span class="hy-tone-dot hy-tone--${p.tone}" aria-hidden="true"></span>` : toneMark(p.tone, 12)}
           ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
           ${nameOf(r.block)}
         </span>`;
@@ -299,7 +299,7 @@ export class HycTimeline extends LitElement {
         @lostpointercapture=${() => queueMicrotask(() => this.cancel())}>
         <div class="hy-tl-fill" style=${styleMap({ width: `${(r.span.progress ?? 0) * 100}%` })}></div>
         ${overrun.map((o) => html`<div class="hy-tl-overrun hy-tl-overrun--${o.side}" style=${styleMap({ left: `${o.left}px`, width: `${o.width}px` })}></div>`)}
-        <span class="hy-tl-bar-label">${nameOf(b)}</span>
+        <span class="hy-tl-bar-label">${toneMark(p.tone, 12)}${nameOf(b)}</span>
         ${grip("start")}${grip("end")}
       </div>`;
     };
@@ -314,7 +314,7 @@ export class HycTimeline extends LitElement {
     const markers = (r: BarRow, i: number): TemplateResult[] =>
       r.markers.map(
         (m) => html`<div class="hy-tl-marker hy-tone--${m.tone}" data-hy-marker=${r.block.id} role="img" aria-label=${markerText(m)} title=${markerText(m)}
-          style=${styleMap({ top: `${i * ROW + 1}px`, left: `${x(m.ms)}px` })}><span class="hy-tl-flag"></span></div>`,
+          style=${styleMap({ top: `${i * ROW + 1}px`, left: `${x(m.ms)}px` })}>${m.tone === "neutral" ? html`<span class="hy-tl-flag"></span>` : html`<span class="hy-tl-flag hy-tl-flag--icon">${toneMark(m.tone, 11)}</span>`}</div>`,
       );
 
     const summary = (m: Markup, span: Period, i: number): TemplateResult => {

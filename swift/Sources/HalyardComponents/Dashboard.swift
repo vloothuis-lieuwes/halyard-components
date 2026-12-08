@@ -175,7 +175,7 @@ struct TileTable: View {
     @ViewBuilder private func cell(_ b: Block, _ c: TileColumn) -> some View {
         let p = Components.RowV1.decode(b.props)
         if let row = item.blockItem(b, as: Components.RowV1.self), let p, let f = p.fields.first(where: { $0.field == c.field }) {
-            FieldValue(item: row, field: f, chip: false, look: fieldLook(colors: p.fieldColors, links: p.fieldLinks, tags: p.fieldTags, field: f.field),
+            FieldValue(item: row, field: f, chip: false, look: fieldLook(looks: p.fieldLooks, links: p.fieldLinks, tags: p.fieldTags, field: f.field),
                 name: "\(b.name), \(c.label): \(f.value)")
         } else {
             Text(verbatim: "")
@@ -186,6 +186,7 @@ struct TileTable: View {
 /// A chart drawn with Swift Charts (section 11.3). Series and points keep
 /// their order; nothing is sorted, summed or filled.
 struct ChartView: View {
+    @Environment(\.halyardPalette) private var palette
     let item: BlockItem<Components.ChartV1>
 
     var body: some View {
@@ -213,6 +214,7 @@ struct ChartView: View {
                 SectorMark(angle: .value(unit.isEmpty ? "Value" : unit, pt.y), innerRadius: .ratio(0.5), angularInset: 1)
                     .foregroundStyle(by: .value("Category", pt.x))
             }
+            .chartForegroundStyleScale(domain: categories(points), range: categories(points).indices.map { palette.series($0, tone: "neutral") })
         case .line:
             Chart {
                 ForEach(Array(series.enumerated()), id: \.offset) { _, s in
@@ -225,7 +227,8 @@ struct ChartView: View {
                 }
             }
             .chartXScale(domain: order)
-            .chartForegroundStyleScale(domain: series.map(\.label), range: series.map { toneColor($0.tone.rawValue == "neutral" ? "active" : $0.tone.rawValue) })
+            .chartForegroundStyleScale(domain: series.map(\.label), range: seriesColors(series))
+            .chartLegend(position: .bottom) { SeriesLegend(series: series) }
         case .bar, .stacked:
             Chart {
                 ForEach(Array(series.enumerated()), id: \.offset) { _, s in
@@ -242,10 +245,19 @@ struct ChartView: View {
                 }
             }
             .chartXScale(domain: order)
-            .chartForegroundStyleScale(domain: series.map(\.label), range: series.enumerated().map { i, s in
-                s.tone == .neutral ? [Color.accentColor, .teal, .purple, .orange, .pink][i % 5] : toneColor(s.tone.rawValue)
-            })
+            .chartForegroundStyleScale(domain: series.map(\.label), range: seriesColors(series))
+            .chartLegend(position: .bottom) { SeriesLegend(series: series) }
         }
+    }
+
+    /// The pie's categories in first-seen order.
+    private func categories(_ points: [Components.Point]) -> [String] {
+        var seen = Set<String>()
+        return points.map(\.x).filter { seen.insert($0).inserted }
+    }
+
+    private func seriesColors(_ series: [Components.Series]) -> [Color] {
+        series.enumerated().map { i, s in palette.series(i, tone: s.tone.rawValue) }
     }
 
     /// The x values in first-seen order across series.
@@ -254,5 +266,26 @@ struct ChartView: View {
         var out: [String] = []
         for s in series { for p in s.points.prefix(1000) where seen.insert(p.x).inserted { out.append(p.x) } }
         return out
+    }
+}
+
+/// A chart legend: each series' colour, its tone icon unless neutral, and
+/// its name.
+struct SeriesLegend: View {
+    @Environment(\.halyardPalette) private var palette
+    let series: [Components.Series]
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ForEach(Array(series.enumerated()), id: \.offset) { i, s in
+                HStack(spacing: 4) {
+                    Circle().fill(palette.series(i, tone: s.tone.rawValue)).frame(width: 8, height: 8)
+                    ToneIcon(tone: s.tone.rawValue)
+                    Text(verbatim: s.label)
+                }
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 }

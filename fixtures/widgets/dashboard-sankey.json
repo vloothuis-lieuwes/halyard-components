@@ -11,7 +11,7 @@
     "title": "Sankey",
     "position": "p1",
     "blocks": [
-      {"id": "flow", "type": "halyard-components.flow@1", "label": "Status flow", "props": {"nodes": [{"id": "new", "label": "New"}, {"id": "ready", "label": "Ready"}, {"id": "doing", "label": "Doing", "tone": "active"}, {"id": "done", "label": "Done", "tone": "done"}, {"id": "wont", "label": "Won't do"}], "edges": [{"from": "new", "to": "ready", "value": 40}, {"from": "new", "to": "wont", "value": 6}, {"from": "ready", "to": "doing", "value": 34}, {"from": "doing", "to": "done", "value": 30}]}}
+      {"id": "flow", "type": "halyard-components.flow@1", "label": "Status flow", "props": {"nodes": [{"id": "new", "label": "New"}, {"id": "ready", "label": "Ready"}, {"id": "doing", "label": "Doing", "tone": "active"}, {"id": "done", "label": "Done", "tone": "success"}, {"id": "wont", "label": "Won't do"}], "edges": [{"from": "new", "to": "ready", "value": 40}, {"from": "new", "to": "wont", "value": 6}, {"from": "ready", "to": "doing", "value": 34}, {"from": "doing", "to": "done", "value": 30}]}}
     ],
     "markup": [
       {"id": "s:f", "kind": "halyard.section@1", "label": "Status flow", "start": "flow", "end": "flow"}

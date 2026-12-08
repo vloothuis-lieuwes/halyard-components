@@ -5,7 +5,7 @@ Cards section                 │ Cards section
  WORK                         │   Tickets
   ▣ Inbox                    3│     Tickets
   ★ Next action               │       ● TKT-12 Fix login
-  # Bugs                     5│         Status:  In progress
+  # Bugs                   ▲ 5│         Status:  In progress
   ▥ Board                     │       ● TKT-9 Session store
   ═ Gantt                     │         Status:  Done
   ▦ Calendar                  │

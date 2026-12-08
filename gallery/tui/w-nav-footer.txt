@@ -2,10 +2,10 @@ Sidebar footer                │ Sidebar footer
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│  SYSTEM
                               │   ⛓ main · synced
- WORK                         │   ▤ Conflicts                                                                          2
+ WORK                         │   ▤ Conflicts                                                                        ▲ 2
   ▣ Inbox                    3│   ⚙ Settings
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

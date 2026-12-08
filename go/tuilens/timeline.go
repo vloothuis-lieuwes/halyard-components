@@ -90,7 +90,7 @@ func (t *timeline) rows() []item {
 				}
 				m := c.Markup
 				items = append(items, item{id: m.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
-					return []string{t.line(stBold.Render(strings.Repeat(" ", depth)+"▸ "+m.Name()), span, gp.Tone, "", true, w, sel)}
+					return []string{t.line(stBold.Render(strings.Repeat(" ", depth)+"▸ ")+groupTone(gp.Tone)+stBold.Render(m.Name()), span, gp.Tone, nil, true, w, sel)}
 				}})
 				walk(c, depth+1)
 				continue
@@ -98,7 +98,8 @@ func (t *timeline) rows() []item {
 			blk := c.Block
 			var span, plan *vocab.Span
 			var marks []vocab.PlacedMarker
-			tone, key, color := "", "", ""
+			tone, key := "", ""
+			var color *vocab.Swatch
 			if blk.Type == vocab.TypeBarV1 {
 				p, _, _ := vocab.DecodeBarV1(blk.Props)
 				span, tone, key, color = &p.Span, p.Tone, p.Key, p.Color
@@ -123,6 +124,8 @@ func (t *timeline) rows() []item {
 				label := strings.Repeat(" ", depth+1)
 				if marked {
 					label = strings.Repeat(" ", depth) + stMarked.Render("◆")
+				} else if toneIcon(tone) != "" {
+					label = strings.Repeat(" ", depth) + toneDot(tone)
 				}
 				if key != "" {
 					label += stKey.Render(one(key)) + " "
@@ -138,17 +141,25 @@ func (t *timeline) rows() []item {
 	return items
 }
 
+// groupTone is the icon of a group's tone and a space, or "" for neutral.
+func groupTone(tone string) string {
+	if toneIcon(tone) == "" {
+		return ""
+	}
+	return toneDot(tone) + " "
+}
+
 func (t *timeline) cells(width int) int { return max(10, width-labelW-3) }
 
 // line draws a row: its label, then its span on the axis.
-func (t *timeline) line(label string, span *vocab.Span, tone, color string, group bool, width int, sel bool) string {
+func (t *timeline) line(label string, span *vocab.Span, tone string, color *vocab.Swatch, group bool, width int, sel bool) string {
 	return t.barLine0(label, span, nil, nil, tone, color, group, width, sel)
 }
 
 // barLine draws a bar's row: the plan as ░ around the bar, the part of
 // the bar outside the plan as ▒ (overrun), and each marker as ▼ in its
 // tone's colour (vocabulary 2).
-func (t *timeline) barLine(label string, span, plan *vocab.Span, marks []vocab.PlacedMarker, tone, color string, width int, sel bool) string {
+func (t *timeline) barLine(label string, span, plan *vocab.Span, marks []vocab.PlacedMarker, tone string, color *vocab.Swatch, width int, sel bool) string {
 	return t.barLine0(label, span, plan, marks, tone, color, false, width, sel)
 }
 
@@ -157,7 +168,7 @@ func (t *timeline) cell(d time.Time) int {
 	return int(math.Floor(d.Sub(t.start).Hours()/24)) / t.perCell
 }
 
-func (t *timeline) barLine0(label string, span, plan *vocab.Span, marks []vocab.PlacedMarker, tone, color string, group bool, width int, sel bool) string {
+func (t *timeline) barLine0(label string, span, plan *vocab.Span, marks []vocab.PlacedMarker, tone string, color *vocab.Swatch, group bool, width int, sel bool) string {
 	n := t.cells(width)
 	axis := []rune(strings.Repeat(" ", n))
 	// Each cell's style: 0 the bar's colour, 1 dim, 2+i marker i's tone.
@@ -245,6 +256,9 @@ func planNote(span, plan *vocab.Span, marks []vocab.PlacedMarker) string {
 		l := one(m.Label)
 		if l == "" {
 			l = "marker"
+		}
+		if i := toneIcon(m.Marker.Tone); i != "" {
+			l = i + " " + l
 		}
 		parts = append(parts, "▼ "+l+" "+one(m.Marker.At))
 	}

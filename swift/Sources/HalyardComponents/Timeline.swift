@@ -15,6 +15,8 @@ struct TimelineRow: Identifiable {
     /// The plan of a bar, when valid and of the same kind as its span (vocabulary 2).
     var plan: SpanRange? = nil
     var markers: [TimelineMarker] = []
+    /// The recognition colour of a bar.
+    var color: Components.Swatch? = nil
 }
 
 /// A marker of a bar, read for drawing.
@@ -68,7 +70,7 @@ func timelineRows(_ root: TreeNode) -> [TimelineRow] {
                 let p = Components.BarV1.decode(b.props)
                 out.append(TimelineRow(id: b.id, label: b.name, key: p?.key ?? "", tone: p?.tone.rawValue ?? "neutral",
                     span: p.flatMap { SpanRange($0.span) }, progress: p?.span.progress ?? -1, depth: depth, block: b,
-                    plan: p.flatMap { barPlan($0) }, markers: p.map { barMarkers($0) } ?? []))
+                    plan: p.flatMap { barPlan($0) }, markers: p.map { barMarkers($0) } ?? [], color: p?.color))
             } else if let m = c.markup {
                 let g = Components.GroupV1.decode(m.props)
                 out.append(TimelineRow(id: m.id, label: m.name, key: "", tone: g?.tone.rawValue ?? "neutral",
@@ -242,6 +244,7 @@ struct BarTrack: View {
     let origin: Date
     let dayWidth: CGFloat
     @Environment(\.halyardStrings) private var strings
+    @Environment(\.halyardPalette) private var palette
     @State private var offset: CGFloat = 0
     @State private var mode = "move"
 
@@ -292,13 +295,13 @@ struct BarTrack: View {
             let w = max(6, xPosition(span.end, origin: origin, dayWidth: dayWidth) - x)
             let drags = row.block.map(dragActions) ?? [:]
             let group = row.block == nil
-            let tone = row.tone == "neutral" && !group ? "active" : row.tone
+            let fill = barColor(tone: row.tone, color: row.color, palette, plain: group ? .neutral : .active)
             let shownX = x + (mode == "end" ? 0 : offset)
             let shownW = max(6, mode == "move" ? w : mode == "start" ? w - offset : w + offset)
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: group ? 2 : 5).fill(toneColor(tone).opacity(group ? 0.35 : 0.3))
+                RoundedRectangle(cornerRadius: group ? 2 : 5).fill(fill.opacity(group ? 0.35 : 0.3))
                 if row.progress > 0 {
-                    RoundedRectangle(cornerRadius: group ? 2 : 5).fill(toneColor(tone).opacity(0.8))
+                    RoundedRectangle(cornerRadius: group ? 2 : 5).fill(fill.opacity(0.8))
                         .frame(width: shownW * min(1, row.progress))
                 }
                 if let plan = row.plan {
@@ -309,7 +312,11 @@ struct BarTrack: View {
                     if pr < shownW { OverrunDots().frame(width: shownW - pr).offset(x: pr) }
                 }
                 if !group, shownW > 40 {
-                    Text(verbatim: row.label).font(.caption2).lineLimit(1).padding(.horizontal, 6)
+                    HStack(spacing: 2) {
+                        ToneIcon(tone: row.tone)
+                        Text(verbatim: row.label).lineLimit(1)
+                    }
+                    .font(.caption2).padding(.horizontal, 6)
                 }
             }
             .frame(width: shownW, height: group ? 10 : 22)
@@ -396,13 +403,16 @@ struct Arrows: View {
 
 /// Overrun: amber dots, so it does not rely on colour alone (vocabulary 2).
 struct OverrunDots: View {
+    @Environment(\.halyardPalette) private var palette
+
     var body: some View {
+        let c = palette.tone(.warning).mark
         Canvas { ctx, size in
-            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(red: 0.85, green: 0.47, blue: 0.02).opacity(0.14)))
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(c.opacity(0.14)))
             for x in stride(from: CGFloat(2.5), to: size.width, by: 5) {
                 for y in stride(from: CGFloat(2.5), to: size.height, by: 5) {
                     ctx.fill(Path(ellipseIn: CGRect(x: x - 1.3, y: y - 1.3, width: 2.6, height: 2.6)),
-                        with: .color(Color(red: 0.71, green: 0.33, blue: 0.04).opacity(0.9)))
+                        with: .color(c.opacity(0.9)))
                 }
             }
         }
@@ -412,11 +422,12 @@ struct OverrunDots: View {
 
 /// A marker: a small flag with its pole through the row.
 struct MarkerFlag: View {
+    @Environment(\.halyardPalette) private var palette
     let tone: String
 
     var body: some View {
+        let c = palette.tone(tone).mark
         Canvas { ctx, size in
-            let c = toneColor(tone)
             ctx.fill(Path(CGRect(x: 0, y: 0, width: 1.5, height: size.height)), with: .color(c))
             var flag = Path()
             flag.move(to: .zero)
@@ -425,5 +436,6 @@ struct MarkerFlag: View {
             flag.closeSubpath()
             ctx.fill(flag, with: .color(c))
         }
+        .overlay(alignment: .bottomLeading) { ToneIcon(tone: tone).font(.system(size: 7)).offset(x: 2) }
     }
 }

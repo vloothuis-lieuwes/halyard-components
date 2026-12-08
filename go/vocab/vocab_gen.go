@@ -87,23 +87,8 @@ const manifestJSON = `{
 			"doc": "A colour for one value of a choice input (choice-colors@1). Presentation only.",
 			"members": {
 				"color": {
-					"type": "enum",
-					"default": "gray",
-					"values": [
-						"gray",
-						"red",
-						"orange",
-						"amber",
-						"yellow",
-						"green",
-						"teal",
-						"blue",
-						"indigo",
-						"violet",
-						"purple",
-						"pink"
-					],
-					"doc": "A named palette colour, as in fieldcolor. Clients map names to their own palette."
+					"type": "swatch",
+					"doc": "A recognition colour. Presentation only."
 				},
 				"value": {
 					"type": "string",
@@ -244,35 +229,6 @@ const manifestJSON = `{
 				}
 			}
 		},
-		"fieldcolor": {
-			"doc": "A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.",
-			"members": {
-				"color": {
-					"type": "enum",
-					"default": "gray",
-					"values": [
-						"gray",
-						"red",
-						"orange",
-						"amber",
-						"yellow",
-						"green",
-						"teal",
-						"blue",
-						"indigo",
-						"violet",
-						"purple",
-						"pink"
-					],
-					"doc": "A named palette colour. Clients map names to their own palette."
-				},
-				"field": {
-					"type": "string",
-					"role": "core",
-					"doc": "The key of the field (halyard.field field) whose value it colours."
-				}
-			}
-		},
 		"fieldlink": {
 			"doc": "A link on the value of one field, such as a website, an email address or a record in another system. Presentation only.",
 			"members": {
@@ -288,27 +244,44 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"fieldlook": {
+			"doc": "How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields.",
+			"members": {
+				"color": {
+					"type": "swatch",
+					"doc": "A recognition colour."
+				},
+				"field": {
+					"type": "string",
+					"role": "core",
+					"doc": "The key of the field (halyard.field field) it applies to."
+				},
+				"scale": {
+					"type": "scale",
+					"doc": "A place on a scale. Wins over color."
+				},
+				"tone": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"info",
+						"active",
+						"waiting",
+						"success",
+						"warning",
+						"danger"
+					],
+					"doc": "A state. A tone other than neutral wins over scale and color."
+				}
+			}
+		},
 		"fieldtag": {
 			"doc": "One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.",
 			"members": {
 				"color": {
-					"type": "enum",
-					"default": "gray",
-					"values": [
-						"gray",
-						"red",
-						"orange",
-						"amber",
-						"yellow",
-						"green",
-						"teal",
-						"blue",
-						"indigo",
-						"violet",
-						"purple",
-						"pink"
-					],
-					"doc": "A named palette colour, as in fieldcolor."
+					"type": "swatch",
+					"doc": "A recognition colour. Presentation only."
 				},
 				"field": {
 					"type": "string",
@@ -360,10 +333,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -373,23 +348,8 @@ const manifestJSON = `{
 			"doc": "A node of a flow@1.",
 			"members": {
 				"color": {
-					"type": "enum",
-					"default": "gray",
-					"values": [
-						"gray",
-						"red",
-						"orange",
-						"amber",
-						"yellow",
-						"green",
-						"teal",
-						"blue",
-						"indigo",
-						"violet",
-						"purple",
-						"pink"
-					],
-					"doc": "A named palette colour for the whole item. Presentation only."
+					"type": "swatch",
+					"doc": "A recognition colour for the whole item. Presentation only."
 				},
 				"id": {
 					"type": "string",
@@ -406,10 +366,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -485,6 +447,63 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"scale": {
+			"doc": "A place on a scale between two tones, such as a cell of a risk matrix. Presentation only (vocabulary 2.2).",
+			"members": {
+				"from": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"info",
+						"active",
+						"waiting",
+						"success",
+						"warning",
+						"danger"
+					],
+					"doc": "The low end: step 1."
+				},
+				"of": {
+					"type": "integer",
+					"default": 0,
+					"doc": "The number of steps, 2 to 9."
+				},
+				"step": {
+					"type": "integer",
+					"default": 0,
+					"doc": "The value's step, 1 to of. 0, or a value out of range, is no colour."
+				},
+				"to": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"info",
+						"active",
+						"waiting",
+						"success",
+						"warning",
+						"danger"
+					],
+					"doc": "The high end: step of."
+				},
+				"via": {
+					"type": "enum",
+					"default": "neutral",
+					"values": [
+						"neutral",
+						"info",
+						"active",
+						"waiting",
+						"success",
+						"warning",
+						"danger"
+					],
+					"doc": "A middle point; neutral means none."
+				}
+			}
+		},
 		"series": {
 			"doc": "One data series of a chart@1.",
 			"members": {
@@ -503,10 +522,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -557,6 +578,21 @@ const manifestJSON = `{
 					"doc": "Where the step stands: done, the current step, a step the current one can lead to next, or a later step."
 				}
 			}
+		},
+		"swatch": {
+			"doc": "A recognition colour: a slot of the client's own palette. Names no colour. Presentation only (vocabulary 2.1).",
+			"members": {
+				"of": {
+					"type": "integer",
+					"default": 0,
+					"doc": "The number of slots in the set, 1 to 12, not counting slot 0."
+				},
+				"slot": {
+					"type": "integer",
+					"default": 0,
+					"doc": "The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey."
+				}
+			}
 		}
 	},
 	"blocks": {
@@ -595,33 +631,18 @@ const manifestJSON = `{
 			"doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
 			"props": {
 				"color": {
-					"type": "enum",
-					"default": "gray",
-					"values": [
-						"gray",
-						"red",
-						"orange",
-						"amber",
-						"yellow",
-						"green",
-						"teal",
-						"blue",
-						"indigo",
-						"violet",
-						"purple",
-						"pink"
-					],
-					"doc": "A named palette colour for the whole item. Presentation only."
-				},
-				"fieldColors": {
-					"type": "list<fieldcolor>",
-					"default": [],
-					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
+					"type": "swatch",
+					"doc": "A recognition colour for the whole item. Presentation only."
 				},
 				"fieldLinks": {
 					"type": "list<fieldlink>",
 					"default": [],
 					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+				},
+				"fieldLooks": {
+					"type": "list<fieldlook>",
+					"default": [],
+					"doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
 				},
 				"fieldTags": {
 					"type": "list<fieldtag>",
@@ -662,10 +683,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -674,11 +697,11 @@ const manifestJSON = `{
 				{
 					"to": "halyard-components.row@1",
 					"props": {
-						"fieldColors": {
-							"from": "/props/fieldColors"
-						},
 						"fieldLinks": {
 							"from": "/props/fieldLinks"
+						},
+						"fieldLooks": {
+							"from": "/props/fieldLooks"
 						},
 						"fieldTags": {
 							"from": "/props/fieldTags"
@@ -724,15 +747,15 @@ const manifestJSON = `{
 					"type": "category",
 					"doc": "Where the card sits on the board's lane axis."
 				},
-				"fieldColors": {
-					"type": "list<fieldcolor>",
-					"default": [],
-					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
-				},
 				"fieldLinks": {
 					"type": "list<fieldlink>",
 					"default": [],
 					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+				},
+				"fieldLooks": {
+					"type": "list<fieldlook>",
+					"default": [],
+					"doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
 				},
 				"fieldTags": {
 					"type": "list<fieldtag>",
@@ -764,10 +787,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -779,11 +804,11 @@ const manifestJSON = `{
 						"badges": {
 							"from": "/props/badges"
 						},
-						"fieldColors": {
-							"from": "/props/fieldColors"
-						},
 						"fieldLinks": {
 							"from": "/props/fieldLinks"
+						},
+						"fieldLooks": {
+							"from": "/props/fieldLooks"
 						},
 						"fieldTags": {
 							"from": "/props/fieldTags"
@@ -946,15 +971,15 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "Short tags."
 				},
-				"fieldColors": {
-					"type": "list<fieldcolor>",
-					"default": [],
-					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
-				},
 				"fieldLinks": {
 					"type": "list<fieldlink>",
 					"default": [],
 					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+				},
+				"fieldLooks": {
+					"type": "list<fieldlook>",
+					"default": [],
+					"doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
 				},
 				"fieldTags": {
 					"type": "list<fieldtag>",
@@ -981,10 +1006,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -996,11 +1023,11 @@ const manifestJSON = `{
 						"badges": {
 							"from": "/props/badges"
 						},
-						"fieldColors": {
-							"from": "/props/fieldColors"
-						},
 						"fieldLinks": {
 							"from": "/props/fieldLinks"
+						},
+						"fieldLooks": {
+							"from": "/props/fieldLooks"
 						},
 						"fieldTags": {
 							"from": "/props/fieldTags"
@@ -1057,10 +1084,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -1125,10 +1154,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				},
@@ -1187,10 +1218,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -1220,10 +1253,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				},
@@ -1258,15 +1293,15 @@ const manifestJSON = `{
 					"default": [],
 					"doc": "Short tags."
 				},
-				"fieldColors": {
-					"type": "list<fieldcolor>",
-					"default": [],
-					"doc": "Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields."
-				},
 				"fieldLinks": {
 					"type": "list<fieldlink>",
 					"default": [],
 					"doc": "Links on field values. At most one per field. Presentation only: the value is still in fields."
+				},
+				"fieldLooks": {
+					"type": "list<fieldlook>",
+					"default": [],
+					"doc": "How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields."
 				},
 				"fieldTags": {
 					"type": "list<fieldtag>",
@@ -1298,10 +1333,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -1453,10 +1490,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -1491,10 +1530,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				}
@@ -1580,10 +1621,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "A colour or symbol hint."
 				},
@@ -1850,10 +1893,12 @@ const manifestJSON = `{
 					"default": "neutral",
 					"values": [
 						"neutral",
-						"attention",
+						"info",
 						"active",
 						"waiting",
-						"done"
+						"success",
+						"warning",
+						"danger"
 					],
 					"doc": "The tint, as the vocabulary's tones."
 				}
@@ -1888,6 +1933,8 @@ const manifestJSON = `{
 					"values": [
 						"neutral",
 						"info",
+						"active",
+						"waiting",
 						"success",
 						"warning",
 						"danger"
@@ -2077,33 +2124,17 @@ func (v Category) Encode() map[string]any {
 
 // Choicecolor is struct choicecolor. A colour for one value of a choice input (choice-colors@1). Presentation only.
 type Choicecolor struct {
-	// A named palette colour, as in fieldcolor. Clients map names to their own palette.
-	Color string `json:"color"`
+	// A recognition colour. Presentation only.
+	Color *Swatch `json:"color,omitempty"`
 	// The value of a choice of the input (core choice value) that it colours.
 	Value string `json:"value"`
 }
-
-// Enum values of Choicecolor.
-const (
-	ChoicecolorColorGray   = "gray"
-	ChoicecolorColorRed    = "red"
-	ChoicecolorColorOrange = "orange"
-	ChoicecolorColorAmber  = "amber"
-	ChoicecolorColorYellow = "yellow"
-	ChoicecolorColorGreen  = "green"
-	ChoicecolorColorTeal   = "teal"
-	ChoicecolorColorBlue   = "blue"
-	ChoicecolorColorIndigo = "indigo"
-	ChoicecolorColorViolet = "violet"
-	ChoicecolorColorPurple = "purple"
-	ChoicecolorColorPink   = "pink"
-)
 
 // ChoicecolorFromValue converts a decoded choicecolor.
 func ChoicecolorFromValue(v any) Choicecolor {
 	m := manifest.Object(v)
 	return Choicecolor{
-		Color: manifest.String(m["color"]),
+		Color: manifest.Optional(m["color"], SwatchFromValue),
 		Value: manifest.String(m["value"]),
 	}
 }
@@ -2111,8 +2142,10 @@ func ChoicecolorFromValue(v any) Choicecolor {
 // Encode returns v as JSON values, writing every member.
 func (v Choicecolor) Encode() map[string]any {
 	m := map[string]any{
-		"color": manifest.EnumOr(v.Color, "gray"),
 		"value": v.Value,
+	}
+	if v.Color != nil {
+		m["color"] = v.Color.Encode()
 	}
 	return m
 }
@@ -2302,48 +2335,6 @@ func (v Edit) Encode() map[string]any {
 	return m
 }
 
-// Fieldcolor is struct fieldcolor. A colour for the value of one field, such as a status shown as a coloured tag. Presentation only.
-type Fieldcolor struct {
-	// A named palette colour. Clients map names to their own palette.
-	Color string `json:"color"`
-	// The key of the field (halyard.field field) whose value it colours.
-	Field string `json:"field"`
-}
-
-// Enum values of Fieldcolor.
-const (
-	FieldcolorColorGray   = "gray"
-	FieldcolorColorRed    = "red"
-	FieldcolorColorOrange = "orange"
-	FieldcolorColorAmber  = "amber"
-	FieldcolorColorYellow = "yellow"
-	FieldcolorColorGreen  = "green"
-	FieldcolorColorTeal   = "teal"
-	FieldcolorColorBlue   = "blue"
-	FieldcolorColorIndigo = "indigo"
-	FieldcolorColorViolet = "violet"
-	FieldcolorColorPurple = "purple"
-	FieldcolorColorPink   = "pink"
-)
-
-// FieldcolorFromValue converts a decoded fieldcolor.
-func FieldcolorFromValue(v any) Fieldcolor {
-	m := manifest.Object(v)
-	return Fieldcolor{
-		Color: manifest.String(m["color"]),
-		Field: manifest.String(m["field"]),
-	}
-}
-
-// Encode returns v as JSON values, writing every member.
-func (v Fieldcolor) Encode() map[string]any {
-	m := map[string]any{
-		"color": manifest.EnumOr(v.Color, "gray"),
-		"field": v.Field,
-	}
-	return m
-}
-
 // Fieldlink is struct fieldlink. A link on the value of one field, such as a website, an email address or a record in another system. Presentation only.
 type Fieldlink struct {
 	// The key of the field (halyard.field field) whose value is the link text.
@@ -2370,37 +2361,70 @@ func (v Fieldlink) Encode() map[string]any {
 	return m
 }
 
+// Fieldlook is struct fieldlook. How the value of one field looks: a recognition colour, a tone or a place on a scale. Presentation only: the value is still in fields.
+type Fieldlook struct {
+	// A recognition colour.
+	Color *Swatch `json:"color,omitempty"`
+	// The key of the field (halyard.field field) it applies to.
+	Field string `json:"field"`
+	// A place on a scale. Wins over color.
+	Scale *Scale `json:"scale,omitempty"`
+	// A state. A tone other than neutral wins over scale and color.
+	Tone string `json:"tone"`
+}
+
+// Enum values of Fieldlook.
+const (
+	FieldlookToneNeutral = "neutral"
+	FieldlookToneInfo    = "info"
+	FieldlookToneActive  = "active"
+	FieldlookToneWaiting = "waiting"
+	FieldlookToneSuccess = "success"
+	FieldlookToneWarning = "warning"
+	FieldlookToneDanger  = "danger"
+)
+
+// FieldlookFromValue converts a decoded fieldlook.
+func FieldlookFromValue(v any) Fieldlook {
+	m := manifest.Object(v)
+	return Fieldlook{
+		Color: manifest.Optional(m["color"], SwatchFromValue),
+		Field: manifest.String(m["field"]),
+		Scale: manifest.Optional(m["scale"], ScaleFromValue),
+		Tone:  manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Fieldlook) Encode() map[string]any {
+	m := map[string]any{
+		"field": v.Field,
+		"tone":  manifest.EnumOr(v.Tone, "neutral"),
+	}
+	if v.Color != nil {
+		m["color"] = v.Color.Encode()
+	}
+	if v.Scale != nil {
+		m["scale"] = v.Scale.Encode()
+	}
+	return m
+}
+
 // Fieldtag is struct fieldtag. One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.
 type Fieldtag struct {
-	// A named palette colour, as in fieldcolor.
-	Color string `json:"color"`
+	// A recognition colour. Presentation only.
+	Color *Swatch `json:"color,omitempty"`
 	// The key of the field (halyard.field field) the tag belongs to.
 	Field string `json:"field"`
 	// The text of the tag.
 	Label string `json:"label"`
 }
 
-// Enum values of Fieldtag.
-const (
-	FieldtagColorGray   = "gray"
-	FieldtagColorRed    = "red"
-	FieldtagColorOrange = "orange"
-	FieldtagColorAmber  = "amber"
-	FieldtagColorYellow = "yellow"
-	FieldtagColorGreen  = "green"
-	FieldtagColorTeal   = "teal"
-	FieldtagColorBlue   = "blue"
-	FieldtagColorIndigo = "indigo"
-	FieldtagColorViolet = "violet"
-	FieldtagColorPurple = "purple"
-	FieldtagColorPink   = "pink"
-)
-
 // FieldtagFromValue converts a decoded fieldtag.
 func FieldtagFromValue(v any) Fieldtag {
 	m := manifest.Object(v)
 	return Fieldtag{
-		Color: manifest.String(m["color"]),
+		Color: manifest.Optional(m["color"], SwatchFromValue),
 		Field: manifest.String(m["field"]),
 		Label: manifest.String(m["label"]),
 	}
@@ -2409,9 +2433,11 @@ func FieldtagFromValue(v any) Fieldtag {
 // Encode returns v as JSON values, writing every member.
 func (v Fieldtag) Encode() map[string]any {
 	m := map[string]any{
-		"color": manifest.EnumOr(v.Color, "gray"),
 		"field": v.Field,
 		"label": v.Label,
+	}
+	if v.Color != nil {
+		m["color"] = v.Color.Encode()
 	}
 	return m
 }
@@ -2461,11 +2487,13 @@ type Marker struct {
 
 // Enum values of Marker.
 const (
-	MarkerToneNeutral   = "neutral"
-	MarkerToneAttention = "attention"
-	MarkerToneActive    = "active"
-	MarkerToneWaiting   = "waiting"
-	MarkerToneDone      = "done"
+	MarkerToneNeutral = "neutral"
+	MarkerToneInfo    = "info"
+	MarkerToneActive  = "active"
+	MarkerToneWaiting = "waiting"
+	MarkerToneSuccess = "success"
+	MarkerToneWarning = "warning"
+	MarkerToneDanger  = "danger"
 )
 
 // MarkerFromValue converts a decoded marker.
@@ -2490,8 +2518,8 @@ func (v Marker) Encode() map[string]any {
 
 // Node is struct node. A node of a flow@1.
 type Node struct {
-	// A named palette colour for the whole item. Presentation only.
-	Color string `json:"color"`
+	// A recognition colour for the whole item. Presentation only.
+	Color *Swatch `json:"color,omitempty"`
 	// Unique within the block.
 	Id string `json:"id"`
 	// What the user sees.
@@ -2502,30 +2530,20 @@ type Node struct {
 
 // Enum values of Node.
 const (
-	NodeColorGray     = "gray"
-	NodeColorRed      = "red"
-	NodeColorOrange   = "orange"
-	NodeColorAmber    = "amber"
-	NodeColorYellow   = "yellow"
-	NodeColorGreen    = "green"
-	NodeColorTeal     = "teal"
-	NodeColorBlue     = "blue"
-	NodeColorIndigo   = "indigo"
-	NodeColorViolet   = "violet"
-	NodeColorPurple   = "purple"
-	NodeColorPink     = "pink"
-	NodeToneNeutral   = "neutral"
-	NodeToneAttention = "attention"
-	NodeToneActive    = "active"
-	NodeToneWaiting   = "waiting"
-	NodeToneDone      = "done"
+	NodeToneNeutral = "neutral"
+	NodeToneInfo    = "info"
+	NodeToneActive  = "active"
+	NodeToneWaiting = "waiting"
+	NodeToneSuccess = "success"
+	NodeToneWarning = "warning"
+	NodeToneDanger  = "danger"
 )
 
 // NodeFromValue converts a decoded node.
 func NodeFromValue(v any) Node {
 	m := manifest.Object(v)
 	return Node{
-		Color: manifest.String(m["color"]),
+		Color: manifest.Optional(m["color"], SwatchFromValue),
 		Id:    manifest.String(m["id"]),
 		Label: manifest.String(m["label"]),
 		Tone:  manifest.String(m["tone"]),
@@ -2535,10 +2553,12 @@ func NodeFromValue(v any) Node {
 // Encode returns v as JSON values, writing every member.
 func (v Node) Encode() map[string]any {
 	m := map[string]any{
-		"color": manifest.EnumOr(v.Color, "gray"),
 		"id":    v.Id,
 		"label": v.Label,
 		"tone":  manifest.EnumOr(v.Tone, "neutral"),
+	}
+	if v.Color != nil {
+		m["color"] = v.Color.Encode()
 	}
 	return m
 }
@@ -2655,6 +2675,69 @@ func (v Reaction) Encode() map[string]any {
 	return m
 }
 
+// Scale is struct scale. A place on a scale between two tones, such as a cell of a risk matrix. Presentation only (vocabulary 2.2).
+type Scale struct {
+	// The low end: step 1.
+	From string `json:"from"`
+	// The number of steps, 2 to 9.
+	Of int64 `json:"of"`
+	// The value's step, 1 to of. 0, or a value out of range, is no colour.
+	Step int64 `json:"step"`
+	// The high end: step of.
+	To string `json:"to"`
+	// A middle point; neutral means none.
+	Via string `json:"via"`
+}
+
+// Enum values of Scale.
+const (
+	ScaleFromNeutral = "neutral"
+	ScaleFromInfo    = "info"
+	ScaleFromActive  = "active"
+	ScaleFromWaiting = "waiting"
+	ScaleFromSuccess = "success"
+	ScaleFromWarning = "warning"
+	ScaleFromDanger  = "danger"
+	ScaleToNeutral   = "neutral"
+	ScaleToInfo      = "info"
+	ScaleToActive    = "active"
+	ScaleToWaiting   = "waiting"
+	ScaleToSuccess   = "success"
+	ScaleToWarning   = "warning"
+	ScaleToDanger    = "danger"
+	ScaleViaNeutral  = "neutral"
+	ScaleViaInfo     = "info"
+	ScaleViaActive   = "active"
+	ScaleViaWaiting  = "waiting"
+	ScaleViaSuccess  = "success"
+	ScaleViaWarning  = "warning"
+	ScaleViaDanger   = "danger"
+)
+
+// ScaleFromValue converts a decoded scale.
+func ScaleFromValue(v any) Scale {
+	m := manifest.Object(v)
+	return Scale{
+		From: manifest.String(m["from"]),
+		Of:   manifest.Int(m["of"]),
+		Step: manifest.Int(m["step"]),
+		To:   manifest.String(m["to"]),
+		Via:  manifest.String(m["via"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Scale) Encode() map[string]any {
+	m := map[string]any{
+		"from": manifest.EnumOr(v.From, "neutral"),
+		"of":   v.Of,
+		"step": v.Step,
+		"to":   manifest.EnumOr(v.To, "neutral"),
+		"via":  manifest.EnumOr(v.Via, "neutral"),
+	}
+	return m
+}
+
 // Series is struct series. One data series of a chart@1.
 type Series struct {
 	// The series name.
@@ -2667,11 +2750,13 @@ type Series struct {
 
 // Enum values of Series.
 const (
-	SeriesToneNeutral   = "neutral"
-	SeriesToneAttention = "attention"
-	SeriesToneActive    = "active"
-	SeriesToneWaiting   = "waiting"
-	SeriesToneDone      = "done"
+	SeriesToneNeutral = "neutral"
+	SeriesToneInfo    = "info"
+	SeriesToneActive  = "active"
+	SeriesToneWaiting = "waiting"
+	SeriesToneSuccess = "success"
+	SeriesToneWarning = "warning"
+	SeriesToneDanger  = "danger"
 )
 
 // SeriesFromValue converts a decoded series.
@@ -2762,6 +2847,32 @@ func (v Step) Encode() map[string]any {
 	return m
 }
 
+// Swatch is struct swatch. A recognition colour: a slot of the client's own palette. Names no colour. Presentation only (vocabulary 2.1).
+type Swatch struct {
+	// The number of slots in the set, 1 to 12, not counting slot 0.
+	Of int64 `json:"of"`
+	// The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey.
+	Slot int64 `json:"slot"`
+}
+
+// SwatchFromValue converts a decoded swatch.
+func SwatchFromValue(v any) Swatch {
+	m := manifest.Object(v)
+	return Swatch{
+		Of:   manifest.Int(m["of"]),
+		Slot: manifest.Int(m["slot"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Swatch) Encode() map[string]any {
+	m := map[string]any{
+		"of":   v.Of,
+		"slot": v.Slot,
+	}
+	return m
+}
+
 // AvatarsV1 holds the props of block avatars@1. People present, such as others viewing the page. Fallback: entry@1 with the names as text.
 type AvatarsV1 struct {
 	// At most 50.
@@ -2792,12 +2903,12 @@ func (v AvatarsV1) Encode() map[string]any {
 
 // BarV1 holds the props of block bar@1. A bar on a timeline. Fallback: entry@1 with the dates in a field.
 type BarV1 struct {
-	// A named palette colour for the whole item. Presentation only.
-	Color string `json:"color"`
-	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
-	FieldColors []Fieldcolor `json:"fieldColors"`
+	// A recognition colour for the whole item. Presentation only.
+	Color *Swatch `json:"color,omitempty"`
 	// Links on field values. At most one per field. Presentation only: the value is still in fields.
 	FieldLinks []Fieldlink `json:"fieldLinks"`
+	// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
+	FieldLooks []Fieldlook `json:"fieldLooks"`
 	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
 	FieldTags []Fieldtag `json:"fieldTags"`
 	// Labelled values. Servers repeat the dates here.
@@ -2818,23 +2929,13 @@ type BarV1 struct {
 
 // Enum values of BarV1.
 const (
-	BarV1ColorGray     = "gray"
-	BarV1ColorRed      = "red"
-	BarV1ColorOrange   = "orange"
-	BarV1ColorAmber    = "amber"
-	BarV1ColorYellow   = "yellow"
-	BarV1ColorGreen    = "green"
-	BarV1ColorTeal     = "teal"
-	BarV1ColorBlue     = "blue"
-	BarV1ColorIndigo   = "indigo"
-	BarV1ColorViolet   = "violet"
-	BarV1ColorPurple   = "purple"
-	BarV1ColorPink     = "pink"
-	BarV1ToneNeutral   = "neutral"
-	BarV1ToneAttention = "attention"
-	BarV1ToneActive    = "active"
-	BarV1ToneWaiting   = "waiting"
-	BarV1ToneDone      = "done"
+	BarV1ToneNeutral = "neutral"
+	BarV1ToneInfo    = "info"
+	BarV1ToneActive  = "active"
+	BarV1ToneWaiting = "waiting"
+	BarV1ToneSuccess = "success"
+	BarV1ToneWarning = "warning"
+	BarV1ToneDanger  = "danger"
 )
 
 // DecodeBarV1 decodes the props of block bar@1. ok is false when a
@@ -2847,33 +2948,35 @@ func DecodeBarV1(props map[string]any) (v BarV1, problems []manifest.Problem, ok
 func barV1FromValue(v any) BarV1 {
 	m := manifest.Object(v)
 	return BarV1{
-		Color:       manifest.String(m["color"]),
-		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
-		FieldLinks:  manifest.List(m["fieldLinks"], FieldlinkFromValue),
-		FieldTags:   manifest.List(m["fieldTags"], FieldtagFromValue),
-		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:         manifest.String(m["key"]),
-		Markers:     manifest.List(m["markers"], MarkerFromValue),
-		Plan:        manifest.Optional(m["plan"], SpanFromValue),
-		Span:        SpanFromValue(m["span"]),
-		Text:        manifest.String(m["text"]),
-		Tone:        manifest.String(m["tone"]),
+		Color:      manifest.Optional(m["color"], SwatchFromValue),
+		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
+		FieldLooks: manifest.List(m["fieldLooks"], FieldlookFromValue),
+		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
+		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
+		Key:        manifest.String(m["key"]),
+		Markers:    manifest.List(m["markers"], MarkerFromValue),
+		Plan:       manifest.Optional(m["plan"], SpanFromValue),
+		Span:       SpanFromValue(m["span"]),
+		Text:       manifest.String(m["text"]),
+		Tone:       manifest.String(m["tone"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v BarV1) Encode() map[string]any {
 	m := map[string]any{
-		"color":       manifest.EnumOr(v.Color, "gray"),
-		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
-		"fieldLinks":  manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
-		"fieldTags":   manifest.ListValue(v.FieldTags, Fieldtag.Encode),
-		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":         v.Key,
-		"markers":     manifest.ListValue(v.Markers, Marker.Encode),
-		"span":        v.Span.Encode(),
-		"text":        v.Text,
-		"tone":        manifest.EnumOr(v.Tone, "neutral"),
+		"fieldLinks": manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
+		"fieldLooks": manifest.ListValue(v.FieldLooks, Fieldlook.Encode),
+		"fieldTags":  manifest.ListValue(v.FieldTags, Fieldtag.Encode),
+		"fields":     manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"key":        v.Key,
+		"markers":    manifest.ListValue(v.Markers, Marker.Encode),
+		"span":       v.Span.Encode(),
+		"text":       v.Text,
+		"tone":       manifest.EnumOr(v.Tone, "neutral"),
+	}
+	if v.Color != nil {
+		m["color"] = v.Color.Encode()
 	}
 	if v.Plan != nil {
 		m["plan"] = v.Plan.Encode()
@@ -2887,10 +2990,10 @@ type CardV1 struct {
 	Badges []string `json:"badges"`
 	// Where the card sits on the board's lane axis.
 	Category *Category `json:"category,omitempty"`
-	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
-	FieldColors []Fieldcolor `json:"fieldColors"`
 	// Links on field values. At most one per field. Presentation only: the value is still in fields.
 	FieldLinks []Fieldlink `json:"fieldLinks"`
+	// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
+	FieldLooks []Fieldlook `json:"fieldLooks"`
 	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
 	FieldTags []Fieldtag `json:"fieldTags"`
 	// Labelled values, in display order.
@@ -2907,11 +3010,13 @@ type CardV1 struct {
 
 // Enum values of CardV1.
 const (
-	CardV1ToneNeutral   = "neutral"
-	CardV1ToneAttention = "attention"
-	CardV1ToneActive    = "active"
-	CardV1ToneWaiting   = "waiting"
-	CardV1ToneDone      = "done"
+	CardV1ToneNeutral = "neutral"
+	CardV1ToneInfo    = "info"
+	CardV1ToneActive  = "active"
+	CardV1ToneWaiting = "waiting"
+	CardV1ToneSuccess = "success"
+	CardV1ToneWarning = "warning"
+	CardV1ToneDanger  = "danger"
 )
 
 // DecodeCardV1 decodes the props of block card@1. ok is false when a
@@ -2924,31 +3029,31 @@ func DecodeCardV1(props map[string]any) (v CardV1, problems []manifest.Problem, 
 func cardV1FromValue(v any) CardV1 {
 	m := manifest.Object(v)
 	return CardV1{
-		Badges:      manifest.List(m["badges"], manifest.String),
-		Category:    manifest.Optional(m["category"], CategoryFromValue),
-		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
-		FieldLinks:  manifest.List(m["fieldLinks"], FieldlinkFromValue),
-		FieldTags:   manifest.List(m["fieldTags"], FieldtagFromValue),
-		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:         manifest.String(m["key"]),
-		Text:        manifest.String(m["text"]),
-		Thumb:       manifest.String(m["thumb"]),
-		Tone:        manifest.String(m["tone"]),
+		Badges:     manifest.List(m["badges"], manifest.String),
+		Category:   manifest.Optional(m["category"], CategoryFromValue),
+		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
+		FieldLooks: manifest.List(m["fieldLooks"], FieldlookFromValue),
+		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
+		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
+		Key:        manifest.String(m["key"]),
+		Text:       manifest.String(m["text"]),
+		Thumb:      manifest.String(m["thumb"]),
+		Tone:       manifest.String(m["tone"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v CardV1) Encode() map[string]any {
 	m := map[string]any{
-		"badges":      manifest.ListValue(v.Badges, manifest.Self[string]),
-		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
-		"fieldLinks":  manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
-		"fieldTags":   manifest.ListValue(v.FieldTags, Fieldtag.Encode),
-		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":         v.Key,
-		"text":        v.Text,
-		"thumb":       v.Thumb,
-		"tone":        manifest.EnumOr(v.Tone, "neutral"),
+		"badges":     manifest.ListValue(v.Badges, manifest.Self[string]),
+		"fieldLinks": manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
+		"fieldLooks": manifest.ListValue(v.FieldLooks, Fieldlook.Encode),
+		"fieldTags":  manifest.ListValue(v.FieldTags, Fieldtag.Encode),
+		"fields":     manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"key":        v.Key,
+		"text":       v.Text,
+		"thumb":      v.Thumb,
+		"tone":       manifest.EnumOr(v.Tone, "neutral"),
 	}
 	if v.Category != nil {
 		m["category"] = v.Category.Encode()
@@ -3082,10 +3187,10 @@ func (v FlowV1) Encode() map[string]any {
 type HeaderV1 struct {
 	// Short tags.
 	Badges []string `json:"badges"`
-	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
-	FieldColors []Fieldcolor `json:"fieldColors"`
 	// Links on field values. At most one per field. Presentation only: the value is still in fields.
 	FieldLinks []Fieldlink `json:"fieldLinks"`
+	// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
+	FieldLooks []Fieldlook `json:"fieldLooks"`
 	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
 	FieldTags []Fieldtag `json:"fieldTags"`
 	// Labelled values, in display order.
@@ -3100,11 +3205,13 @@ type HeaderV1 struct {
 
 // Enum values of HeaderV1.
 const (
-	HeaderV1ToneNeutral   = "neutral"
-	HeaderV1ToneAttention = "attention"
-	HeaderV1ToneActive    = "active"
-	HeaderV1ToneWaiting   = "waiting"
-	HeaderV1ToneDone      = "done"
+	HeaderV1ToneNeutral = "neutral"
+	HeaderV1ToneInfo    = "info"
+	HeaderV1ToneActive  = "active"
+	HeaderV1ToneWaiting = "waiting"
+	HeaderV1ToneSuccess = "success"
+	HeaderV1ToneWarning = "warning"
+	HeaderV1ToneDanger  = "danger"
 )
 
 // DecodeHeaderV1 decodes the props of block header@1. ok is false when a
@@ -3117,28 +3224,28 @@ func DecodeHeaderV1(props map[string]any) (v HeaderV1, problems []manifest.Probl
 func headerV1FromValue(v any) HeaderV1 {
 	m := manifest.Object(v)
 	return HeaderV1{
-		Badges:      manifest.List(m["badges"], manifest.String),
-		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
-		FieldLinks:  manifest.List(m["fieldLinks"], FieldlinkFromValue),
-		FieldTags:   manifest.List(m["fieldTags"], FieldtagFromValue),
-		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:         manifest.String(m["key"]),
-		Text:        manifest.String(m["text"]),
-		Tone:        manifest.String(m["tone"]),
+		Badges:     manifest.List(m["badges"], manifest.String),
+		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
+		FieldLooks: manifest.List(m["fieldLooks"], FieldlookFromValue),
+		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
+		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
+		Key:        manifest.String(m["key"]),
+		Text:       manifest.String(m["text"]),
+		Tone:       manifest.String(m["tone"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v HeaderV1) Encode() map[string]any {
 	m := map[string]any{
-		"badges":      manifest.ListValue(v.Badges, manifest.Self[string]),
-		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
-		"fieldLinks":  manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
-		"fieldTags":   manifest.ListValue(v.FieldTags, Fieldtag.Encode),
-		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":         v.Key,
-		"text":        v.Text,
-		"tone":        manifest.EnumOr(v.Tone, "neutral"),
+		"badges":     manifest.ListValue(v.Badges, manifest.Self[string]),
+		"fieldLinks": manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
+		"fieldLooks": manifest.ListValue(v.FieldLooks, Fieldlook.Encode),
+		"fieldTags":  manifest.ListValue(v.FieldTags, Fieldtag.Encode),
+		"fields":     manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"key":        v.Key,
+		"text":       v.Text,
+		"tone":       manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -3157,11 +3264,13 @@ type LogV1 struct {
 
 // Enum values of LogV1.
 const (
-	LogV1ToneNeutral   = "neutral"
-	LogV1ToneAttention = "attention"
-	LogV1ToneActive    = "active"
-	LogV1ToneWaiting   = "waiting"
-	LogV1ToneDone      = "done"
+	LogV1ToneNeutral = "neutral"
+	LogV1ToneInfo    = "info"
+	LogV1ToneActive  = "active"
+	LogV1ToneWaiting = "waiting"
+	LogV1ToneSuccess = "success"
+	LogV1ToneWarning = "warning"
+	LogV1ToneDanger  = "danger"
 )
 
 // DecodeLogV1 decodes the props of block log@1. ok is false when a
@@ -3214,13 +3323,15 @@ type MenuitemV1 struct {
 
 // Enum values of MenuitemV1.
 const (
-	MenuitemV1ToneNeutral   = "neutral"
-	MenuitemV1ToneAttention = "attention"
-	MenuitemV1ToneActive    = "active"
-	MenuitemV1ToneWaiting   = "waiting"
-	MenuitemV1ToneDone      = "done"
-	MenuitemV1WeightOther   = "other"
-	MenuitemV1WeightMain    = "main"
+	MenuitemV1ToneNeutral = "neutral"
+	MenuitemV1ToneInfo    = "info"
+	MenuitemV1ToneActive  = "active"
+	MenuitemV1ToneWaiting = "waiting"
+	MenuitemV1ToneSuccess = "success"
+	MenuitemV1ToneWarning = "warning"
+	MenuitemV1ToneDanger  = "danger"
+	MenuitemV1WeightOther = "other"
+	MenuitemV1WeightMain  = "main"
 )
 
 // DecodeMenuitemV1 decodes the props of block menuitem@1. ok is false when a
@@ -3279,11 +3390,13 @@ type MessageV1 struct {
 
 // Enum values of MessageV1.
 const (
-	MessageV1ToneNeutral   = "neutral"
-	MessageV1ToneAttention = "attention"
-	MessageV1ToneActive    = "active"
-	MessageV1ToneWaiting   = "waiting"
-	MessageV1ToneDone      = "done"
+	MessageV1ToneNeutral = "neutral"
+	MessageV1ToneInfo    = "info"
+	MessageV1ToneActive  = "active"
+	MessageV1ToneWaiting = "waiting"
+	MessageV1ToneSuccess = "success"
+	MessageV1ToneWarning = "warning"
+	MessageV1ToneDanger  = "danger"
 )
 
 // DecodeMessageV1 decodes the props of block message@1. ok is false when a
@@ -3334,11 +3447,13 @@ type MetricV1 struct {
 
 // Enum values of MetricV1.
 const (
-	MetricV1ToneNeutral   = "neutral"
-	MetricV1ToneAttention = "attention"
-	MetricV1ToneActive    = "active"
-	MetricV1ToneWaiting   = "waiting"
-	MetricV1ToneDone      = "done"
+	MetricV1ToneNeutral = "neutral"
+	MetricV1ToneInfo    = "info"
+	MetricV1ToneActive  = "active"
+	MetricV1ToneWaiting = "waiting"
+	MetricV1ToneSuccess = "success"
+	MetricV1ToneWarning = "warning"
+	MetricV1ToneDanger  = "danger"
 )
 
 // DecodeMetricV1 decodes the props of block metric@1. ok is false when a
@@ -3373,10 +3488,10 @@ func (v MetricV1) Encode() map[string]any {
 type RowV1 struct {
 	// Short tags.
 	Badges []string `json:"badges"`
-	// Colours for field values, drawn as coloured tags. At most one per field. Presentation only: the value is still in fields.
-	FieldColors []Fieldcolor `json:"fieldColors"`
 	// Links on field values. At most one per field. Presentation only: the value is still in fields.
 	FieldLinks []Fieldlink `json:"fieldLinks"`
+	// How field values look: a recognition colour, a tone or a place on a scale. At most one per field; a client reads 50. Presentation only: the value is still in fields.
+	FieldLooks []Fieldlook `json:"fieldLooks"`
 	// Coloured tags drawn in place of field values, in order. Presentation only: the value still holds the labels.
 	FieldTags []Fieldtag `json:"fieldTags"`
 	// Labelled values. A table fills its cells from them.
@@ -3393,11 +3508,13 @@ type RowV1 struct {
 
 // Enum values of RowV1.
 const (
-	RowV1ToneNeutral   = "neutral"
-	RowV1ToneAttention = "attention"
-	RowV1ToneActive    = "active"
-	RowV1ToneWaiting   = "waiting"
-	RowV1ToneDone      = "done"
+	RowV1ToneNeutral = "neutral"
+	RowV1ToneInfo    = "info"
+	RowV1ToneActive  = "active"
+	RowV1ToneWaiting = "waiting"
+	RowV1ToneSuccess = "success"
+	RowV1ToneWarning = "warning"
+	RowV1ToneDanger  = "danger"
 )
 
 // DecodeRowV1 decodes the props of block row@1. ok is false when a
@@ -3410,30 +3527,30 @@ func DecodeRowV1(props map[string]any) (v RowV1, problems []manifest.Problem, ok
 func rowV1FromValue(v any) RowV1 {
 	m := manifest.Object(v)
 	return RowV1{
-		Badges:      manifest.List(m["badges"], manifest.String),
-		FieldColors: manifest.List(m["fieldColors"], FieldcolorFromValue),
-		FieldLinks:  manifest.List(m["fieldLinks"], FieldlinkFromValue),
-		FieldTags:   manifest.List(m["fieldTags"], FieldtagFromValue),
-		Fields:      manifest.List(m["fields"], baseline.FieldFromValue),
-		Key:         manifest.String(m["key"]),
-		Text:        manifest.String(m["text"]),
-		Thumb:       manifest.String(m["thumb"]),
-		Tone:        manifest.String(m["tone"]),
+		Badges:     manifest.List(m["badges"], manifest.String),
+		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
+		FieldLooks: manifest.List(m["fieldLooks"], FieldlookFromValue),
+		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
+		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
+		Key:        manifest.String(m["key"]),
+		Text:       manifest.String(m["text"]),
+		Thumb:      manifest.String(m["thumb"]),
+		Tone:       manifest.String(m["tone"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v RowV1) Encode() map[string]any {
 	m := map[string]any{
-		"badges":      manifest.ListValue(v.Badges, manifest.Self[string]),
-		"fieldColors": manifest.ListValue(v.FieldColors, Fieldcolor.Encode),
-		"fieldLinks":  manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
-		"fieldTags":   manifest.ListValue(v.FieldTags, Fieldtag.Encode),
-		"fields":      manifest.ListValue(v.Fields, baseline.Field.Encode),
-		"key":         v.Key,
-		"text":        v.Text,
-		"thumb":       v.Thumb,
-		"tone":        manifest.EnumOr(v.Tone, "neutral"),
+		"badges":     manifest.ListValue(v.Badges, manifest.Self[string]),
+		"fieldLinks": manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
+		"fieldLooks": manifest.ListValue(v.FieldLooks, Fieldlook.Encode),
+		"fieldTags":  manifest.ListValue(v.FieldTags, Fieldtag.Encode),
+		"fields":     manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"key":        v.Key,
+		"text":       v.Text,
+		"thumb":      v.Thumb,
+		"tone":       manifest.EnumOr(v.Tone, "neutral"),
 	}
 	return m
 }
@@ -3575,11 +3692,13 @@ type GroupV1 struct {
 
 // Enum values of GroupV1.
 const (
-	GroupV1ToneNeutral   = "neutral"
-	GroupV1ToneAttention = "attention"
-	GroupV1ToneActive    = "active"
-	GroupV1ToneWaiting   = "waiting"
-	GroupV1ToneDone      = "done"
+	GroupV1ToneNeutral = "neutral"
+	GroupV1ToneInfo    = "info"
+	GroupV1ToneActive  = "active"
+	GroupV1ToneWaiting = "waiting"
+	GroupV1ToneSuccess = "success"
+	GroupV1ToneWarning = "warning"
+	GroupV1ToneDanger  = "danger"
 )
 
 // DecodeGroupV1 decodes the props of markup group@1. ok is false when a
@@ -3624,11 +3743,13 @@ type LaneV1 struct {
 
 // Enum values of LaneV1.
 const (
-	LaneV1ToneNeutral   = "neutral"
-	LaneV1ToneAttention = "attention"
-	LaneV1ToneActive    = "active"
-	LaneV1ToneWaiting   = "waiting"
-	LaneV1ToneDone      = "done"
+	LaneV1ToneNeutral = "neutral"
+	LaneV1ToneInfo    = "info"
+	LaneV1ToneActive  = "active"
+	LaneV1ToneWaiting = "waiting"
+	LaneV1ToneSuccess = "success"
+	LaneV1ToneWarning = "warning"
+	LaneV1ToneDanger  = "danger"
 )
 
 // DecodeLaneV1 decodes the props of markup lane@1. ok is false when a
@@ -3783,11 +3904,13 @@ type TileV1 struct {
 
 // Enum values of TileV1.
 const (
-	TileV1ToneNeutral   = "neutral"
-	TileV1ToneAttention = "attention"
-	TileV1ToneActive    = "active"
-	TileV1ToneWaiting   = "waiting"
-	TileV1ToneDone      = "done"
+	TileV1ToneNeutral = "neutral"
+	TileV1ToneInfo    = "info"
+	TileV1ToneActive  = "active"
+	TileV1ToneWaiting = "waiting"
+	TileV1ToneSuccess = "success"
+	TileV1ToneWarning = "warning"
+	TileV1ToneDanger  = "danger"
 )
 
 // DecodeTileV1 decodes the props of markup tile@1. ok is false when a
@@ -4166,11 +4289,13 @@ type ShadeV1 struct {
 
 // Enum values of ShadeV1.
 const (
-	ShadeV1ToneNeutral   = "neutral"
-	ShadeV1ToneAttention = "attention"
-	ShadeV1ToneActive    = "active"
-	ShadeV1ToneWaiting   = "waiting"
-	ShadeV1ToneDone      = "done"
+	ShadeV1ToneNeutral = "neutral"
+	ShadeV1ToneInfo    = "info"
+	ShadeV1ToneActive  = "active"
+	ShadeV1ToneWaiting = "waiting"
+	ShadeV1ToneSuccess = "success"
+	ShadeV1ToneWarning = "warning"
+	ShadeV1ToneDanger  = "danger"
 )
 
 // DecodeShadeV1 decodes the props of decoration shade@1. ok is false when a
@@ -4242,6 +4367,8 @@ const (
 	SurfaceV1InsetLg      = "lg"
 	SurfaceV1ToneNeutral  = "neutral"
 	SurfaceV1ToneInfo     = "info"
+	SurfaceV1ToneActive   = "active"
+	SurfaceV1ToneWaiting  = "waiting"
 	SurfaceV1ToneSuccess  = "success"
 	SurfaceV1ToneWarning  = "warning"
 	SurfaceV1ToneDanger   = "danger"

@@ -5,7 +5,7 @@ thread with a row among the me│ Comments
  WORK                         │   ● TKT-9 Session refresh
   ▣ Inbox                    3│     Status: done
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

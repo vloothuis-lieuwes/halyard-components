@@ -2,12 +2,14 @@ import { isQuote, linkName, nameOf, validPath, type Action, type Block, type Dec
 import { html, nothing, svg, type TemplateResult } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { decorClass } from "./decor";
-import { fieldText, tagOf } from "./format";
+import { fieldText } from "./format";
 import { icons } from "./icons";
 import { confirmExternal, markdown } from "./markdown";
 import { tickOf } from "./tasks";
 import { firstNavigation, problemsAbout, type ViewContext } from "./view";
-import { blockProps, decodeDownloadV1, lookOf, markupProps, T, typeClass, type FieldColorName, type FieldLink, type FieldLook } from "./vocab";
+import { knownTone, scaleStyle, slotToken, toneIcon, toneToken, type Tone } from "./palette";
+import { blockProps, decodeDownloadV1, lookOf, markupProps, T, typeClass, type FieldLink, type FieldLook } from "./vocab";
+import type { TextId } from "./i18n";
 import { t } from "./i18n";
 import { msg, type MarkItem } from "@sourcehaven/halyard/lit";
 import { markdownMarks } from "./marks";
@@ -198,24 +200,66 @@ function fieldLink(link: FieldLink, content: TemplateResult | string, cls = "hy-
     }}>${content}</a>`;
 }
 
-/** Normalises the old colour argument of {@link fieldValue} to a look. */
-function asLook(look?: FieldLook | FieldColorName): FieldLook {
-  return typeof look === "string" ? { color: look } : (look ?? {});
+const TONE_TEXT: Record<Exclude<Tone, "neutral">, TextId> = {
+  info: "toneInfo",
+  active: "toneActive",
+  waiting: "toneWaiting",
+  success: "toneSuccess",
+  warning: "toneWarning",
+  danger: "toneDanger",
+};
+
+/** The name of a tone for assistive technology, or "" for neutral. */
+export function toneText(tone: unknown): string {
+  const k = knownTone(tone);
+  return k === "neutral" ? "" : t(TONE_TEXT[k]);
 }
 
 /**
- * A field value: plain text; with a field colour a coloured tag; with
- * tags one coloured pill per tag; with a link a link to it (vocabulary 2).
- * noLink leaves the link out, for a value that is itself a control.
+ * The icon of a tone other than neutral (vocabulary 2.2), in the tone's
+ * colour, named for assistive technology; nothing for neutral.
  */
-export function fieldValue(value: string, look?: FieldLook | FieldColorName, noLink = false): TemplateResult {
-  const lk = asLook(look);
+export function toneMark(tone: unknown, size = 14): TemplateResult | typeof nothing {
+  const name = toneIcon(tone);
+  return name ? icon(name, size, toneText(tone), `hy-tone-icon ${toneToken(tone)}`) : nothing;
+}
+
+/**
+ * The icon of a tone inside an SVG drawing, such as a flow node, at (x, y);
+ * nothing for neutral. The SVG title names the tone.
+ */
+export function toneMarkSvg(tone: unknown, x: number, y: number, size = 12): ReturnType<typeof svg> | typeof nothing {
+  const name = toneIcon(tone);
+  if (!name) return nothing;
+  return svg`<svg class="hy-tone-icon ${toneToken(tone)}" x=${x} y=${y} width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label=${toneText(tone)}>${unsafeSVG(icons[name] ?? "")}</svg>`;
+}
+
+/**
+ * A field value (vocabulary 2): plain text; with tags one slot tag per tag;
+ * with a tone a tone tag with its icon; with a scale a tag in the scale's
+ * colours; with a slot a slot tag; with a link a link to it, which keeps
+ * the look. noLink leaves the link out, for a value that is itself a
+ * control.
+ */
+export function fieldValue(value: string, look?: FieldLook, noLink = false): TemplateResult {
+  const lk = look ?? {};
   if (lk.tags?.length) {
-    return html`<span class="hy-field-value hy-field-tags">${lk.tags.map((t) => html`<span class="hy-tag hy-tag--${tagOf(t.color)}" data-color=${t.color}>${t.label}</span>`)}</span>`;
+    return html`<span class="hy-field-value hy-field-tags">${lk.tags.map((t) => html`<span class="hy-tag ${slotToken(t.slot)}" data-slot=${t.slot}>${t.label}</span>`)}</span>`;
   }
-  const text = lk.color && value
-    ? html`<span class="hy-field-value hy-tag hy-tag--${tagOf(lk.color)}" data-color=${lk.color}>${value}</span>`
-    : html`<span class="hy-field-value">${value}</span>`;
+  let text: TemplateResult;
+  if (value && lk.tone && lk.tone !== "neutral") {
+    text = html`<span class="hy-field-value hy-tag ${toneToken(lk.tone)}" data-tone=${lk.tone}>${toneMark(lk.tone, 12)}${value}</span>`;
+  } else if (value && lk.scale) {
+    const style = scaleStyle(lk.scale);
+    text = style
+      ? html`<span class="hy-field-value hy-tag hyc-scale" data-step=${lk.scale.step} style=${style}>${value}</span>`
+      : html`<span class="hy-field-value">${value}</span>`;
+  } else if (value && lk.slot !== undefined) {
+    text = html`<span class="hy-field-value hy-tag ${slotToken(lk.slot)}" data-slot=${lk.slot}>${value}</span>`;
+  } else {
+    text = html`<span class="hy-field-value">${value}</span>`;
+  }
   return lk.link && value && !noLink ? fieldLink(lk.link, text) : text;
 }
 
@@ -225,8 +269,8 @@ export function fieldValue(value: string, look?: FieldLook | FieldColorName, noL
  * (vocabulary 5). A field link is then a separate open control after it.
  * Other field actions stay buttons.
  */
-export function fieldControls(view: ViewContext, value: string, look: FieldLook | FieldColorName | undefined, actions: Action[], perf: Performance, label = ""): TemplateResult {
-  const lk = asLook(look);
+export function fieldControls(view: ViewContext, value: string, look: FieldLook | undefined, actions: Action[], perf: Performance, label = ""): TemplateResult {
+  const lk = look ?? {};
   const edit = actions[0];
   const rest = actions.filter((a) => a !== edit);
   return html`${edit
@@ -242,8 +286,8 @@ export function fieldControls(view: ViewContext, value: string, look: FieldLook 
  * The separate open control of a field link, after a value that is itself
  * an edit control (vocabulary 2), or nothing.
  */
-export function fieldOpenLink(look: FieldLook | FieldColorName | undefined, value: string): TemplateResult | typeof nothing {
-  const lk = asLook(look);
+export function fieldOpenLink(look: FieldLook | undefined, value: string): TemplateResult | typeof nothing {
+  const lk = look ?? {};
   return lk.link && value && !lk.tags?.length ? fieldLink(lk.link, icon("external", 13, lk.link.href), "hy-field-link hy-field-link--open") : nothing;
 }
 
@@ -349,6 +393,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
       <span class="hy-tone-dot" aria-hidden="true"></span>
       ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
       ${thumbnail(view, p.thumb)}
+      ${toneMark(p.tone)}
       ${url ? html`<a class="hy-title hy-title-link" href=${url} @click=${follow}>${label}</a>` : html`<span class="hy-title">${label}</span>`}
       ${p.badges.map((b) => html`<span class="hy-badge">${b}</span>`)}
       ${opts.menu && actions.length
@@ -442,7 +487,7 @@ export function markupHead(view: ViewContext, m: Markup, opts: { shown?: number;
   const head =
     level === 2 ? html`<h2 class="hy-mtitle">${title}</h2>` : level === 3 ? html`<h3 class="hy-mtitle">${title}</h3>` : level === 4 ? html`<h4 class="hy-mtitle">${title}</h4>` : html`<h5 class="hy-mtitle">${title}</h5>`;
   return html`<div class="hy-mhead hy-mhead--${typeClass(m.kind)} hy-tone--${mp.tone} ${fold ? (fold.open ? "hy-mhead--open" : "hy-mhead--closed") : ""}" data-hy-markup=${m.id}>
-    ${head}
+    ${toneMark(mp.tone)}${head}
     ${opts.supported === false || !mp.known ? html`<span class="hy-unsupported-type">unsupported ${m.kind}</span>` : nothing}
     ${total !== null ? html`<span class="hy-count" aria-label=${t("items", total)}>${total}</span>` : nothing}
     ${more ? html`<span class="hy-more">${t("moreCount", more)}</span>` : nothing}

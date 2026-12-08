@@ -5,7 +5,7 @@ Enum tag                      │ Enum tag
  WORK                         │   ● TKT-12 Fix login      High      Bug
   ▣ Inbox                    3│   ● TKT-14 Rate limiter   Medium    Feature
   ★ Next action               │   ● TKT-15 Audit log      Low       Chore
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

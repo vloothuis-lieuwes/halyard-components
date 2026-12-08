@@ -5,7 +5,7 @@ Recurrence builder            │ Recurrence builder
  WORK                         │   Repeat
   ▣ Inbox                    3│   ▌ Every: 1
   ★ Next action               │     Unit: weeks
-  # Bugs                     5│     On: Mon
+  # Bugs                   ▲ 5│     On: Mon
   ▥ Board                     │     Starting from: 2026-12-07
   ═ Gantt                     │
   ▦ Calendar                  │

@@ -49,9 +49,11 @@ describe("halyard-components.item@1", () => {
 
   it("draws coloured header fields as tags", async () => {
     const page = fixturePage("item.json");
-    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldColors: [{ field: "status", color: "green" }] };
+    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldLooks: [{ field: "status", tone: "success" }] };
     const { app } = await show(page);
-    expect(app.querySelector('.hy-item-header [data-field="status"] .hy-tag')!.classList).toContain("hy-tag--green");
+    const tag = app.querySelector('.hy-item-header [data-field="status"] .hy-tag')!;
+    expect(tag.classList).toContain("hyc-t-success");
+    expect(tag.querySelector(".hy-tone-icon")!.getAttribute("aria-label")).toBe("Success");
   });
 
   it("selects the header on focus", async () => {

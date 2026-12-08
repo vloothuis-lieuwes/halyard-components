@@ -11,10 +11,10 @@
     "title": "Command output",
     "position": "p1",
     "blocks": [
-      {"id": "log", "type": "halyard-components.log@1", "label": "Export to CSV", "props": {"lines": ["reading 120 tickets", "writing tickets.csv", "done in 1.2 s"], "dropped": 0, "done": true, "tone": "done"}},
+      {"id": "log", "type": "halyard-components.log@1", "label": "Export to CSV", "props": {"lines": ["reading 120 tickets", "writing tickets.csv", "done in 1.2 s"], "dropped": 0, "done": true, "tone": "success"}},
       {"id": "f:csv", "type": "halyard.entry@1", "label": "tickets.csv", "props": {"fields": [{"label": "Size", "value": "48 kB"}]}},
       {"id": "err", "type": "halyard-components.text@1", "label": "Error", "props": {"text": "rules.lua:42: attempt to index a nil value (field 'owner')"}},
-      {"id": "stack", "type": "halyard-components.log@1", "label": "Stack", "props": {"lines": ["rules.lua:42 in function 'route'", "rules.lua:10 in main chunk"], "done": true, "tone": "attention"}}
+      {"id": "stack", "type": "halyard-components.log@1", "label": "Stack", "props": {"lines": ["rules.lua:42 in function 'route'", "rules.lua:10 in main chunk"], "done": true, "tone": "danger"}}
     ],
     "markup": [
       {"id": "s:o", "kind": "halyard.section@1", "label": "Export", "start": "log", "end": "f:csv"},

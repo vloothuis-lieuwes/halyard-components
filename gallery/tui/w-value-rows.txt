@@ -5,7 +5,7 @@ Rows (sub-table)              │ Rows
  WORK                         │
   ▣ Inbox                    3│   Lines
   ★ Next action               │     Invoice lines
-  # Bugs                     5│       ● Hosting
+  # Bugs                   ▲ 5│       ● Hosting
   ▥ Board                     │         Qty: 1 · Price: € 1,500.00
   ═ Gantt                     │       ▲ Backups
   ▦ Calendar                  │         Qty: 3 · Price: € 120.00

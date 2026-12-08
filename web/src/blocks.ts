@@ -5,8 +5,9 @@ import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } f
 import "./follow";
 import { renderedDiff, sides } from "./diff";
 import { changeRuns, navigateOf } from "./navigate";
-import { cleanLine, fieldText, initials, tagOf } from "./format";
-import { actionBar } from "./ui";
+import { cleanLine, fieldText, initials } from "./format";
+import { slotStrong, toneIcon } from "./palette";
+import { actionBar, toneMark, toneMarkSvg } from "./ui";
 import { viewOf, type ViewContext } from "./view";
 import {
   decodeAvatarsV1,
@@ -16,7 +17,7 @@ import {
   decodeLogV1,
   decodeMetricV1,
   decodeStepsV1,
-  sentColor,
+  sentSlot,
   T,
   type AvatarsV1,
   type ChartV1,
@@ -67,6 +68,7 @@ function metric(view: ViewContext, block: Block, p: MetricV1): TemplateResult {
   return html`<div class="hy-metric hy-tone--${p.tone}" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
     ${label !== tileTitle(view, block.id) ? html`<div class="hy-metric-label">${label}</div>` : nothing}
     <div class="hy-metric-line">
+      ${toneMark(p.tone)}
       <span class="hy-metric-value">${p.value}</span>
       ${p.unit ? html`<span class="hy-metric-unit">${p.unit}</span>` : nothing}
       ${p.delta ? html`<span class="hy-metric-delta">${p.delta}</span>` : nothing}
@@ -124,8 +126,8 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
   const slices = p.kind === "pie" ? pie() : [];
   const legend =
     p.kind === "pie"
-      ? slices.map((s) => ({ label: `${s.label} (${s.v})`, color: s.fill }))
-      : series.map((s, i) => ({ label: s.label, color: colorOf(s.tone, i) }));
+      ? slices.map((s) => ({ label: `${s.label} (${s.v})`, color: s.fill, tone: "neutral" }))
+      : series.map((s, i) => ({ label: s.label, color: colorOf(s.tone, i), tone: s.tone as string }));
 
   const bars = (): SVGTemplateResult[] => {
     const out: SVGTemplateResult[] = [];
@@ -205,7 +207,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
     ${body}
     ${!barList && (legend.length > 1 || p.kind === "pie")
       ? html`<ul class="hy-chart-legend">
-          ${legend.map((l) => html`<li><span class="hy-chart-swatch" style=${`background: ${l.color}`}></span>${l.label}</li>`)}
+          ${legend.map((l) => html`<li><span class="hy-chart-swatch" style=${`background: ${l.color}`}></span>${toneMark(l.tone, 12)}${l.label}</li>`)}
         </ul>`
       : nothing}
     ${hiddenFields(p.fields)}
@@ -265,7 +267,7 @@ function log(view: ViewContext, block: Block, p: LogV1): TemplateResult {
   const content = html`${p.dropped > 0 ? html`<span class="hy-log-dropped">${p.dropped} earlier lines not shown\n</span>` : nothing}${lines.map((l) => `${l}\n`)}`;
   return html`<figure class="hy-log hy-tone--${p.tone}" data-hy-block=${block.id} tabindex="0" @focus=${() => view.select(block.id)}>
     <figcaption class="hy-log-head">
-      <span class="hy-log-label">${nameOf(block)}</span>
+      ${toneMark(p.tone)}<span class="hy-log-label">${nameOf(block)}</span>
       ${p.done
         ? html`<span class="hy-log-done">${t("finished")}</span>`
         : html`<span class="hy-log-running" role="status"><span class="hy-spinner" aria-hidden="true"></span>${t("running")}</span>`}
@@ -294,11 +296,13 @@ function flow(view: ViewContext, block: Block, p: FlowV1): TemplateResult {
     const esc = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(id) : id.replace(/["\\]/g, "\\$&");
     document.querySelector<HTMLElement>(`[data-hy-block="${esc}"]`)?.focus();
   };
-  // A node `color` (vocabulary 2) paints it with that palette colour; otherwise the tone or the series palette.
+  // A node `color` swatch (vocabulary 2.1) paints it with its slot; otherwise the tone or slot i + 1.
   const fill = (id: string, tone: string, i: number): string => {
-    const c = sentColor(byId.get(id));
-    return c ? `var(--hy-color-${tagOf(c)})` : colorOf(tone, i);
+    const slot = sentSlot(byId.get(id));
+    return slot !== null ? slotStrong(slot) : colorOf(tone, i);
   };
+  // A node with a tone other than neutral has its icon between the bar and the label.
+  const mark = (tone: string): number => (toneIcon(tone) ? 14 : 0);
   const band = (e: { x0: number; y0: number; x1: number; y1: number }): string => {
     const m = (e.x0 + e.x1) / 2;
     return `M ${e.x0} ${e.y0} C ${m} ${e.y0}, ${m} ${e.y1}, ${e.x1} ${e.y1}`;
@@ -316,7 +320,8 @@ function flow(view: ViewContext, block: Block, p: FlowV1): TemplateResult {
           return svg`<g class=${cls} data-node=${n.id} tabindex=${link ? "0" : nothing} role=${link ? "button" : nothing}
             @click=${() => pick(n.id)} @keydown=${(e: KeyboardEvent) => e.key === "Enter" && pick(n.id)}>
             <rect x=${n.x} y=${n.y} width=${NW} height=${n.h} fill=${fill(n.id, n.tone, i)} rx="2"><title>${n.label}</title></rect>
-            <text x=${n.col === 0 ? n.x - 4 : n.x + NW + 4} y=${n.y + n.h / 2 + 4} text-anchor=${n.col === 0 ? "end" : "start"} class="hy-flow-label">${n.label}</text>
+            <text x=${n.col === 0 ? n.x - 4 - mark(n.tone) : n.x + NW + 4 + mark(n.tone)} y=${n.y + n.h / 2 + 4} text-anchor=${n.col === 0 ? "end" : "start"} class="hy-flow-label">${n.label}</text>
+            ${toneMarkSvg(n.tone, n.col === 0 ? n.x - 16 : n.x + NW + 4, n.y + n.h / 2 - 6)}
           </g>`;
         })}
       </g>

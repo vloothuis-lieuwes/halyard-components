@@ -5,7 +5,7 @@ Grouped table                 │ Grouped table
  WORK                         │   ▌ Search: —
   ▣ Inbox                    3│     Sort: Due, earliest
   ★ Next action               │     [ Filter ]
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │   Open (5) · Show more ›
   ═ Gantt                     │     ● TKT-12 Fix login ›
   ▦ Calendar                  │       Status:  In progress  · Assignee: Bas Kok · Due: Dec 10, 2026

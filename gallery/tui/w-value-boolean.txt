@@ -5,7 +5,7 @@ Boolean                       │ Boolean
  WORK                         │   ● TKT-12 Fix login     Yes       No
   ▣ Inbox                    3│   ● TKT-14 Rate limiter  No        Yes
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

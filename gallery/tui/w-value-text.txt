@@ -5,7 +5,7 @@ Text                          │ Text
  WORK                         │
   ▣ Inbox                    3│   Fields
   ★ Next action               │     Details
-  # Bugs                     5│       Title: Fix login after session expiry
+  # Bugs                   ▲ 5│       Title: Fix login after session expiry
   ▥ Board                     │       Component: auth-service
   ═ Gantt                     │       Reporter: Ann de Vries
   ▦ Calendar                  │

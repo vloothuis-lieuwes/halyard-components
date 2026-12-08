@@ -1,27 +1,13 @@
+import { knownTone, listSlot, slotStrong, toneStrong } from "./palette";
 import type { Edge, Node, Series } from "./vocab";
 
-/** Series colours for a neutral tone, in order: the SPA's status palette. */
-export const PALETTE = [
-  "var(--rl-color-accent)",
-  "var(--rl-tag-purple-fg)",
-  "var(--rl-color-status-teal)",
-  "var(--rl-color-status-amber)",
-  "var(--rl-color-status-green)",
-  "var(--rl-color-status-red)",
-  "var(--rl-color-status-yellow)",
-  "var(--rl-color-status-grey)",
-];
-
-const TONE_COLOR: Record<string, string> = {
-  attention: "var(--rl-color-status-red)",
-  active: "var(--rl-color-status-amber)",
-  waiting: "var(--rl-color-status-blue)",
-  done: "var(--rl-color-status-green)",
-};
-
-/** Returns the colour of series or slice i with tone. */
+/**
+ * Returns the colour of series or slice i with tone (vocabulary 2.2): a
+ * neutral series takes slot i + 1, another the strong colour of its tone.
+ */
 export function colorOf(tone: string, i: number): string {
-  return (Object.prototype.hasOwnProperty.call(TONE_COLOR, tone) ? TONE_COLOR[tone] : undefined) ?? PALETTE[i % PALETTE.length]!;
+  const k = knownTone(tone);
+  return k === "neutral" ? slotStrong(listSlot(i)) : toneStrong(k);
 }
 
 /** Caps series and points at the vocabulary limits (13). */

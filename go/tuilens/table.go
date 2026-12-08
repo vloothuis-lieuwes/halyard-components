@@ -132,18 +132,16 @@ func newGrid(cols []vocab.Column) grid {
 func (g *grid) measure(blk *halyard.Block) {
 	fs := rowFields(blk)
 	key, _ := rowKey(blk)
-	var colors []vocab.Fieldcolor
+	var lk look
 	if blk.Type == vocab.TypeRowV1 {
 		p, _, _ := vocab.DecodeRowV1(blk.Props)
-		colors = p.FieldColors
+		lk = look{looks: p.FieldLooks}
 	}
 	g.widths[0] = max(g.widths[0], min(60, lipgloss.Width(key)+1+lipgloss.Width(blk.Name())))
 	for i, col := range g.cols {
 		if v := fieldValue(fs, col.Field); v != "" {
 			w := lipgloss.Width(one(v))
-			if colorOf(colors, col.Field) != "" {
-				w += 2 // a tag's padding (look.cell)
-			}
+			w += lk.extra(col.Field) // a tag's padding or a tone's icon (look.cell)
 			g.widths[i+1] = max(g.widths[i+1], min(40, w))
 		}
 	}
@@ -201,7 +199,7 @@ func (g *grid) line(b *halyard.Block, width int, marked, problem, sel bool, curs
 	var lk look
 	if b.Type == vocab.TypeRowV1 {
 		p, _, _ := vocab.DecodeRowV1(b.Props)
-		tone, lk = p.Tone, look{p.FieldColors, p.FieldLinks, p.FieldTags}
+		tone, lk = p.Tone, look{p.FieldLooks, p.FieldLinks, p.FieldTags}
 	}
 	key, _ := rowKey(b)
 	title := b.Name()

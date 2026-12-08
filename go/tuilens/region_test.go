@@ -76,7 +76,7 @@ func TestFlyoutIsAnOverlay(t *testing.T) {
 
 	var logs syncBuf
 	r := tui.NewRenderers()
-	Register(r)
+	Register(r, WithDisplay(testDisplay))
 	r.SetLogger(slog.New(slog.NewTextHandler(&logs, nil)))
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)

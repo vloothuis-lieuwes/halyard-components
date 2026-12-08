@@ -5,7 +5,7 @@ Flow state diagram            │ Flow state diagram
  WORK                         │ ▌   Transitions: Draft to Check, Check to Approve, Check to Draft, Approve to Paid,
   ▣ Inbox                    3│ ▌     Approve to Draft
   ★ Next action               │   States  ✓ Draft → ✓ Check → ● Approve → ○ Paid
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

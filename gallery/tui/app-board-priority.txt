@@ -1,30 +1,30 @@
 Views              │ Tickets › Board by priority                                                         n Create ticket
   Board            │ ───────────────────────────────────────────────────────────────────────────────────────────────────
   Board by priority│ ▸ critical (0)
-  Board, 5 per lane│ Backlog (0)             │Ready (0)               │Planning (0)            │▲ Blocked (0)
+  Board, 5 per lane│ Backlog (0)             │Ready (0)               │Planning (0)            │✗ Blocked (0)
   Timeline         │ ────────────────────────│────────────────────────│────────────────────────│────────────────────────
   Table            │   (empty)               │  (empty)               │  (empty)               │  (empty)
                    │   lanes 1–4 of 7 · ←/→
                    │ ▸ high (3)
-                   │ Backlog (2)             │Ready (0)               │Planning (0)            │▲ Blocked (0)
+                   │ Backlog (2)             │Ready (0)               │Planning (0)            │✗ Blocked (0)
                    │ ────────────────────────│────────────────────────│────────────────────────│────────────────────────
-                   │ ◐ TKT-2FDTJE enhancemen…│  (empty)               │  (empty)               │  (empty)
+                   │ ◷ TKT-2FDTJE enhancemen…│  (empty)               │  (empty)               │  (empty)
                    │  Read-gate scope comman…│                        │                        │
                    │  high · m               │                        │                        │
                    │   ↓ 1                   │                        │                        │
                    │   lanes 1–4 of 7 · ←/→
                    │ ▸ medium (43)
-                   │ Backlog (18)            │Ready (4)               │Planning (0)            │▲ Blocked (0)
+                   │ Backlog (18)            │Ready (4)               │Planning (0)            │✗ Blocked (0)
                    │ ────────────────────────│────────────────────────│────────────────────────│────────────────────────
-                   │ ◐ TKT-0IGI4V enhancemen…│◐ TKT-2N9T4TQ enhanceme…│  (empty)               │  (empty)
+                   │ ◷ TKT-0IGI4V enhancemen…│◷ TKT-2N9T4TQ enhanceme…│  (empty)               │  (empty)
                    │  Flush-on-author-change…│ Derive postgres indexe…│                        │
                    │  medium · m             │ medium · m             │                        │
                    │   ↓ 17                  │  ↓ 3                   │                        │
                    │   lanes 1–4 of 7 · ←/→
                    │ ▸ low (26)
-                   │ Backlog (10)            │Ready (6)               │Planning (2)            │▲ Blocked (0)
+                   │ Backlog (10)            │Ready (6)               │Planning (2)            │✗ Blocked (0)
                    │ ────────────────────────│────────────────────────│────────────────────────│────────────────────────
-                   │ ◐ TKT-0HLG9H enhancemen…│◐ TKT-0K5YH test m      │◐ TKT-2NO1LXC enhanceme…│  (empty)
+                   │ ◷ TKT-0HLG9H enhancemen…│◷ TKT-0K5YH test m      │◷ TKT-2NO1LXC enhanceme…│  (empty)
                    │  count_related() predic…│ Add documents: block +…│ rela test: stub and re…│
                    │  low · l                │ low · m                │ low · s                │
                    │   ↓ 9                   │  ↓ 5                   │  ↓ 1                   │

@@ -5,7 +5,7 @@ Modal form                    │ New ticket
  WORK                         │   Description: —
   ▣ Inbox                    3│   [ Create ]
   ★ Next action               │   [ Create and add another ]
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

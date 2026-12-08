@@ -37,9 +37,9 @@ describe("halyard-components.timeline@1", () => {
   it("paints a bar with its palette colour", async () => {
     const page = fixturePage("timeline.json");
     const bar = page.blocks.find((b) => b.type === "halyard-components.bar@1")!;
-    bar.props = { ...(bar.props as object), color: "violet" };
+    bar.props = { ...(bar.props as object), color: { slot: 3, of: 4 } };
     const { app } = await mount(page, undefined, setup);
-    expect(app.querySelector(`.hy-tl-bar[data-hy-bar="${bar.id}"]`)!.classList).toContain("hy-color--purple");
+    expect([...app.querySelector(`.hy-tl-bar[data-hy-bar="${bar.id}"]`)!.classList]).toEqual(expect.arrayContaining(["hy-slotted", "hyc-s3"]));
   });
 
   it("zooms in and out within its levels", async () => {

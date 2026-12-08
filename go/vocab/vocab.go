@@ -25,14 +25,19 @@ const (
 	TypeRelated = baseline.TypeRelatedV1
 )
 
-// Tones. Every type with a tone prop uses these values.
+// Tones (vocabulary 2.2). Every type with a tone prop uses these values.
 const (
-	ToneNeutral   = CardV1ToneNeutral
-	ToneAttention = CardV1ToneAttention
-	ToneActive    = CardV1ToneActive
-	ToneWaiting   = CardV1ToneWaiting
-	ToneDone      = CardV1ToneDone
+	ToneNeutral = CardV1ToneNeutral
+	ToneInfo    = CardV1ToneInfo
+	ToneActive  = CardV1ToneActive
+	ToneWaiting = CardV1ToneWaiting
+	ToneSuccess = CardV1ToneSuccess
+	ToneWarning = CardV1ToneWarning
+	ToneDanger  = CardV1ToneDanger
 )
+
+// Tones lists every tone, in the order of vocabulary 2.2.
+var Tones = []string{ToneNeutral, ToneInfo, ToneActive, ToneWaiting, ToneSuccess, ToneWarning, ToneDanger}
 
 // Axes of markup layout.
 const (

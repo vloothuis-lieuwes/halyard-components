@@ -54,7 +54,7 @@ struct CardView: View {
             if !p.text.isEmpty {
                 Text(verbatim: p.text).font(.caption).foregroundStyle(.secondary).lineLimit(3)
             }
-            FieldLines(item: item, fields: p.fields, colors: p.fieldColors, links: p.fieldLinks, tags: p.fieldTags)
+            FieldLines(item: item, fields: p.fields, looks: p.fieldLooks, links: p.fieldLinks, tags: p.fieldTags)
             Badges(badges: p.badges)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -94,7 +94,7 @@ struct RowView: View {
     @ViewBuilder private var fields: some View {
         let p = item.props
         ForEach(Array(p.fields.prefix(4).enumerated()), id: \.offset) { _, f in
-            FieldValue(item: item, field: f, look: fieldLook(colors: p.fieldColors, links: p.fieldLinks, tags: p.fieldTags, field: f.field))
+            FieldValue(item: item, field: f, look: fieldLook(looks: p.fieldLooks, links: p.fieldLinks, tags: p.fieldTags, field: f.field))
         }
         Badges(badges: p.badges)
     }
@@ -119,7 +119,7 @@ struct HeaderView: View {
                     ForEach(Array(p.fields.enumerated()), id: \.offset) { _, f in
                         GridRow {
                             Text(verbatim: f.label).foregroundStyle(.secondary)
-                            EditableField(item: item, field: f, look: fieldLook(colors: p.fieldColors, links: p.fieldLinks, tags: p.fieldTags, field: f.field))
+                            EditableField(item: item, field: f, look: fieldLook(looks: p.fieldLooks, links: p.fieldLinks, tags: p.fieldTags, field: f.field))
                         }
                     }
                 }
@@ -208,18 +208,20 @@ struct TextBlockView: View {
 
 /// A bar outside a timeline or calendar: label, dates and fields.
 struct BarView: View {
+    @Environment(\.halyardPalette) private var palette
     let item: BlockItem<Components.BarV1>
 
     var body: some View {
         let p = item.props
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            RoundedRectangle(cornerRadius: 2).fill(toneColor(p.tone.rawValue)).frame(width: 4, height: 16)
+            RoundedRectangle(cornerRadius: 2).fill(barColor(tone: p.tone.rawValue, color: p.color, palette)).frame(width: 4, height: 16)
+            ToneIcon(tone: p.tone.rawValue)
             KeyText(key: p.key)
             Text(verbatim: item.label)
             Spacer()
             ForEach(Array(p.fields.enumerated()), id: \.offset) { _, f in
-                let look = fieldLook(colors: p.fieldColors, links: p.fieldLinks, tags: p.fieldTags, field: f.field)
-                if look.color != nil || look.link != nil || !look.tags.isEmpty {
+                let look = fieldLook(looks: p.fieldLooks, links: p.fieldLinks, tags: p.fieldTags, field: f.field)
+                if look.look != nil || look.link != nil || !look.tags.isEmpty {
                     FieldValue(item: item, field: f, chip: false, look: look).font(.caption)
                 } else {
                     Text(verbatim: f.value).font(.caption).foregroundStyle(.secondary)
@@ -231,6 +233,7 @@ struct BarView: View {
 
 /// A single value: large value, unit, smaller delta, coloured by tone.
 struct MetricView: View {
+    @Environment(\.halyardPalette) private var palette
     let item: BlockItem<Components.MetricV1>
 
     var body: some View {
@@ -238,11 +241,13 @@ struct MetricView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: item.label).font(.caption).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
+                ToneIcon(tone: p.tone.rawValue).font(.title3)
                 Text(verbatim: p.value).font(.system(size: 30, weight: .semibold, design: .rounded))
-                    .foregroundStyle(p.tone == .neutral ? Color.primary : toneColor(p.tone.rawValue))
+                    .foregroundStyle(p.tone == .neutral ? Color.primary : palette.tone(p.tone.rawValue).text)
                 if !p.unit.isEmpty { Text(verbatim: p.unit).foregroundStyle(.secondary) }
                 if !p.delta.isEmpty {
-                    Text(verbatim: p.delta).font(.caption.weight(.medium)).foregroundStyle(toneColor(p.tone.rawValue))
+                    Text(verbatim: p.delta).font(.caption.weight(.medium))
+                        .foregroundStyle(p.tone == .neutral ? Color.secondary : palette.tone(p.tone.rawValue).text)
                 }
             }
         }
@@ -253,6 +258,7 @@ struct MetricView: View {
 /// A message: author, time, Markdown or text, edited mark and reactions.
 struct MessageView: View {
     @Environment(\.halyardStrings) private var strings
+    @Environment(\.halyardPalette) private var palette
     let item: BlockItem<Components.MessageV1>
 
     var body: some View {
@@ -261,6 +267,7 @@ struct MessageView: View {
             Initials(name: p.author, agent: false).frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
+                    ToneIcon(tone: p.tone.rawValue)
                     Text(verbatim: p.author).font(.subheadline.weight(.semibold))
                     if let at = parseInstant(p.at)?.date {
                         TimelineView(.everyMinute) { _ in
@@ -270,7 +277,7 @@ struct MessageView: View {
                     if p.edited { Text(verbatim: strings(.edited)).font(.caption).foregroundStyle(.tertiary) }
                 }
                 RichText(text: p.text, markdown: p.markdown)
-                    .foregroundStyle(p.tone == .neutral ? Color.primary : toneColor(p.tone.rawValue))
+                    .foregroundStyle(p.tone == .neutral ? Color.primary : palette.tone(p.tone.rawValue).text)
                 if !p.reactions.isEmpty {
                     HStack(spacing: 4) {
                         ForEach(Array(p.reactions.enumerated()), id: \.offset) { _, r in
@@ -292,12 +299,13 @@ struct MessageView: View {
 /// A server-computed diff. Inserts are underlined, deletes struck through,
 /// so the marks do not rely on colour alone (section 11.6).
 struct DiffView: View {
+    @Environment(\.halyardPalette) private var palette
     let item: BlockItem<Components.DiffV1>
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: item.label).font(.caption).foregroundStyle(.secondary)
-            Text(diffText(item.props.hunks))
+            Text(diffText(item.props.hunks, palette: palette))
                 .font(item.props.format == .markdown ? .system(.callout, design: .monospaced) : .callout)
                 .textSelection(.enabled)
         }
@@ -305,20 +313,22 @@ struct DiffView: View {
     }
 }
 
-/// The hunks as one attributed string, in order, never merged.
-func diffText(_ hunks: [Components.Hunk]) -> AttributedString {
+/// The hunks as one attributed string, in order, never merged. Inserts
+/// take the success tone, deletes the danger tone.
+func diffText(_ hunks: [Components.Hunk], palette: Palette = Palette()) -> AttributedString {
+    let (ins, del) = (palette.tone(.success), palette.tone(.danger))
     var out = AttributedString()
     for h in hunks.prefix(2000) {
         var part = AttributedString(h.text)
         switch h.op {
         case .insert:
             part.underlineStyle = .single
-            part.backgroundColor = toneColor("done").opacity(0.18)
-            part.foregroundColor = toneColor("done")
+            part.backgroundColor = ins.background
+            part.foregroundColor = ins.text
         case .delete:
             part.strikethroughStyle = .single
-            part.backgroundColor = toneColor("attention").opacity(0.15)
-            part.foregroundColor = toneColor("attention")
+            part.backgroundColor = del.background
+            part.foregroundColor = del.text
         case .equal: break
         }
         out += part
@@ -329,16 +339,18 @@ func diffText(_ hunks: [Components.Hunk]) -> AttributedString {
 /// Job output in a fixed-width face, kept at the end while the user is there.
 struct LogView: View {
     @Environment(\.halyardStrings) private var strings
+    @Environment(\.halyardPalette) private var palette
     let item: BlockItem<Components.LogV1>
 
     var body: some View {
         let p = item.props
         VStack(alignment: .leading, spacing: 6) {
             HStack {
+                ToneIcon(tone: p.tone.rawValue)
                 Text(verbatim: item.label).font(.subheadline.weight(.medium))
                 Spacer()
                 if p.done {
-                    Label(strings(.finished), systemImage: "checkmark.circle").font(.caption).foregroundStyle(toneColor("done"))
+                    Label(strings(.finished), systemImage: "checkmark.circle").font(.caption).foregroundStyle(palette.tone(.success).text)
                 } else {
                     ProgressView().controlSize(.small)
                     Text(verbatim: strings(.running)).font(.caption).foregroundStyle(.secondary)
@@ -455,4 +467,13 @@ func relativeTime(_ at: Date, locale: Locale = .current) -> String {
     f.locale = locale
     f.dateTimeStyle = .named
     return f.localizedString(for: at, relativeTo: ComponentsClock.now())
+}
+
+/// The colour of a bar's strip or fill: its tone when not neutral, else
+/// its swatch, else the plain tone.
+func barColor(tone: String, color: Components.Swatch?, _ palette: Palette, plain: Tone = .neutral) -> Color {
+    let t = Tone(tone)
+    if t != .neutral { return palette.tone(t).mark }
+    if let e = palette.swatch(color) { return e.mark }
+    return palette.tone(plain).mark
 }

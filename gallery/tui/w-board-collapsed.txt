@@ -5,7 +5,7 @@ Collapsed column              │ Collapsed column
  WORK                         │ ● TKT-12                                   │  collapsed
   ▣ Inbox                    3│  Fix login                                 │
   ★ Next action               │                                            │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

@@ -5,7 +5,7 @@ Filter bar, chips and sort    │ Filter bar
  WORK                         │   ▌ Search: login
   ▣ Inbox                    3│     Status: Ready
   ★ Next action               │     Mine: [ ]
-  # Bugs                     5│     Sort: Due
+  # Bugs                   ▲ 5│     Sort: Due
   ▥ Board                     │     [ Filter ]
   ═ Gantt                     │   ● TKT-12 Fix login
   ▦ Calendar                  │     Status:  Ready  · Assignee: Bas Kok · Due: Dec 10, 2026

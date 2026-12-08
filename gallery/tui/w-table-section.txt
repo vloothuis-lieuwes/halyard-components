@@ -5,7 +5,7 @@ Section table with totals     │ Section table
  WORK                         │ ▌ Lines (2)
   ▣ Inbox                    3│   ● Hosting     1  € 1,500.00
   ★ Next action               │   ● Backups     3    € 360.00
-  # Bugs                     5│   Totals
+  # Bugs                   ▲ 5│   Totals
   ▥ Board                     │   ● Total          € 1,860.00
   ═ Gantt                     │
   ▦ Calendar                  │

@@ -5,7 +5,7 @@ Image thumbnail               │ Image thumbnail
  WORK                         │ ▌ Documents (4)
   ▣ Inbox                    3│   ● DOC-8 Floor plan      floor.png     Drawing
   ★ Next action               │   ● DOC-9 Site photo      site.jpg      Photo
-  # Bugs                     5│   ● DOC-10 Supplier logo  logo.png      Image
+  # Bugs                   ▲ 5│   ● DOC-10 Supplier logo  logo.png      Image
   ▥ Board                     │   ● DOC-11 Contract       contract.pdf  Document
   ═ Gantt                     │
   ▦ Calendar                  │

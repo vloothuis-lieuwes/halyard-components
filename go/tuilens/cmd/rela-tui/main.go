@@ -5,6 +5,8 @@
 //	rela-tui -server http://127.0.0.1:8106/api/halyard
 //
 // A bearer token, when the server needs one, is read from HALYARD_TOKEN.
+// -palette safe, or HALYARD_PALETTE=safe, draws recognition colours and
+// scales in the colour vision palette.
 package main
 
 import (
@@ -27,10 +29,20 @@ func main() {
 	insecure := flag.Bool("insecure", false, "allow plain http to a host that is not loopback")
 	logPath := flag.String("log", "", "write type names of unsupported types to this file")
 	start := flag.String("open", "", "page path to open first, instead of the home page")
+	pal := flag.String("palette", "", "palette of recognition colours: standard or safe (default from "+tuilens.PaletteEnv+")")
 	flag.Parse()
 
+	var opts []tuilens.Option
+	if *pal != "" {
+		n, err := tuilens.ParsePalette(*pal)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "rela-tui:", err)
+			os.Exit(2)
+		}
+		opts = append(opts, tuilens.WithPalette(n))
+	}
 	r := tui.NewRenderers()
-	tuilens.Register(r)
+	tuilens.Register(r, opts...)
 	if *logPath != "" {
 		f, err := os.OpenFile(*logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 		if err != nil {
