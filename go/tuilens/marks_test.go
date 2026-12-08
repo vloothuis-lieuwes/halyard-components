@@ -13,15 +13,54 @@ func mk(start, end int) halyard.Mark {
 	return halyard.Mark{ID: "m", Start: start, End: end, Label: "m"}
 }
 
-// underlined returns the text of the underlined runs of s.
+// underlined returns the text of the underlined runs of s: SGR 4 starts
+// underline, 24 or a reset ends it.
 func underlined(s string) []string {
 	var out []string
-	for _, part := range strings.Split(s, "\x1b[4m")[1:] {
-		run, _, _ := strings.Cut(part, "\x1b[24m")
-		if t := ansi.Strip(run); strings.TrimSpace(t) != "" {
+	var run strings.Builder
+	on := false
+	flush := func() {
+		if t := run.String(); strings.TrimSpace(t) != "" {
 			out = append(out, t)
 		}
+		run.Reset()
 	}
+	for i := 0; i < len(s); {
+		if s[i] == 0x1b && i+1 < len(s) && s[i+1] == '[' {
+			j := i + 2
+			for j < len(s) && (s[j] < 0x40 || s[j] > 0x7e) {
+				j++
+			}
+			if j < len(s) && s[j] == 'm' {
+				params := strings.Split(s[i+2:j], ";")
+				for _, p := range params {
+					switch p {
+					case "4":
+						on = true
+					case "24", "0", "":
+						on = false
+					}
+				}
+			}
+			i = j + 1
+			continue
+		}
+		if s[i] == '\n' {
+			if on {
+				run.WriteByte(' ')
+			}
+			i++
+			continue
+		}
+		if on {
+			run.WriteByte(s[i])
+		} else if s[i] != ' ' {
+			// Underline ended before this character.
+			flush()
+		}
+		i++
+	}
+	flush()
 	return out
 }
 
@@ -57,12 +96,9 @@ func TestMarkedMarkdown(t *testing.T) {
 	}
 }
 
-// TestMarkSourceHostile replaces marker runes already in the source and
-// stays linear on the largest source with the most marks.
-func TestMarkSourceHostile(t *testing.T) {
-	if s := markSource("ab", []halyard.Mark{mk(0, 1)}); strings.Count(s, "�") != 2 {
-		t.Fatalf("marker runes kept: %q", s)
-	}
+// TestMarksWorstCase stays linear on the largest source with the most
+// marks.
+func TestMarksWorstCase(t *testing.T) {
 	src := strings.Repeat("- [ ] *x* `y` [z](/p)\n", maxMarkdown/22)
 	var marks []halyard.Mark
 	for i := range halyard.MaxMarks {

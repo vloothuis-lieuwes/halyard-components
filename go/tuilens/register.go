@@ -40,7 +40,7 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Block(r, vocab.TypeRowV1, vocab.DecodeRowV1, viewRow)
 	tui.Block(r, vocab.TypeHeaderV1, vocab.DecodeHeaderV1, viewHeader)
 	tui.Block(r, vocab.TypeBarV1, vocab.DecodeBarV1, viewBar)
-	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText)
+	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText, tui.WithPassage(textPassage))
 	tui.Block(r, vocab.TypeMenuitemV1, vocab.DecodeMenuitemV1, viewMenuitem)
 	tui.Block(r, vocab.TypeSwitchV1, vocab.DecodeSwitchV1, viewSwitch)
 	tui.Block(r, vocab.TypeMetricV1, vocab.DecodeMetricV1, viewMetric)
