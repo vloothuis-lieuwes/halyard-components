@@ -167,7 +167,7 @@ func TestNavNoChangesAndIncomplete(t *testing.T) {
 		hunks = append(hunks, map[string]any{"op": "equal", "text": "x"})
 	}
 	p.Blocks = []halyard.Block{
-		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Doc"},
+		{ID: "h", Type: vocab.TypeRecordV1, Label: "Doc"},
 		{ID: "d", Type: vocab.TypeDiffV1, Label: "Body", Props: halyard.Props{"hunks": hunks}},
 	}
 	h := newHarness(t, p)

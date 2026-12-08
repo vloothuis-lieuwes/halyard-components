@@ -187,7 +187,7 @@ func TestHostileTextNeverReachesTerminal(t *testing.T) {
 		}
 	}
 	for _, lens := range []string{vocab.TypeBoardV1, vocab.TypeTableV1, vocab.TypeTimelineV1, vocab.TypeItemV1,
-		vocab.TypeMenuV1, vocab.TypeCalendarV1, vocab.TypeDashboardV1, vocab.TypeThreadV1} {
+		vocab.TypeNavV1, vocab.TypeCalendarV1, vocab.TypeDashboardV1, vocab.TypeThreadV1} {
 		if !ran[lens] {
 			t.Errorf("no poisoned fixture ran for %s", lens)
 		}
@@ -251,45 +251,45 @@ func worst(lens string, n int) *halyard.Page {
 	case vocab.TypeBoardV1:
 		lanes := 20
 		for i := range n {
-			p.Blocks = append(p.Blocks, blk(i, vocab.TypeCardV1, halyard.Props{"key": "K", "fields": fields}))
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRecordV1, halyard.Props{"key": "K", "fields": fields}))
 		}
 		per := n / lanes
 		for l := range lanes {
-			p.Markup = append(p.Markup, halyard.Markup{ID: fmt.Sprintf("l%d", l), Kind: vocab.TypeLaneV1, Label: "Lane",
+			p.Markup = append(p.Markup, halyard.Markup{ID: fmt.Sprintf("l%d", l), Kind: vocab.TypeGroupV1, Label: "Lane",
 				Start: fmt.Sprintf("b%d", l*per), End: fmt.Sprintf("b%d", (l+1)*per-1)})
 		}
 	case vocab.TypeTableV1:
 		p.Props = halyard.Props{"columns": []any{map[string]any{"field": "status", "label": "Status"}}}
 		for i := range n {
-			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRowV1, halyard.Props{"fields": fields}))
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRecordV1, halyard.Props{"fields": fields}))
 		}
 	case vocab.TypeTimelineV1, vocab.TypeCalendarV1:
 		for i := range n {
 			d := time.Date(2026, 12, 1+i%28, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
-			p.Blocks = append(p.Blocks, blk(i, vocab.TypeBarV1, halyard.Props{"span": map[string]any{"start": d, "end": d, "progress": -1}}))
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRecordV1, halyard.Props{"span": map[string]any{"start": d, "end": d, "progress": -1}}))
 		}
 		if lens == vocab.TypeCalendarV1 {
 			p.Props = halyard.Props{"view": "month", "anchor": "2026-12-01"}
 		}
 	case vocab.TypeItemV1:
 		p.Subject = "b0"
-		p.Blocks = append(p.Blocks, blk(0, vocab.TypeHeaderV1, nil))
+		p.Blocks = append(p.Blocks, blk(0, vocab.TypeRecordV1, nil))
 		for i := 1; i < n; i++ {
-			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRowV1, halyard.Props{"fields": fields}))
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRecordV1, halyard.Props{"fields": fields}))
 		}
-	case vocab.TypeMenuV1:
+	case vocab.TypeNavV1:
 		for i := range n {
-			p.Blocks = append(p.Blocks, blk(i, vocab.TypeMenuitemV1, halyard.Props{"badge": 3}))
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeRecordV1, halyard.Props{"badge": 3}))
 		}
-		p.Markup = []halyard.Markup{{ID: "m", Kind: vocab.TypePartV1, Label: "Work", Start: "b0", End: fmt.Sprintf("b%d", n-1)}}
+		p.Markup = []halyard.Markup{{ID: "m", Kind: vocab.TypeGroupV1, Label: "Work", Start: "b0", End: fmt.Sprintf("b%d", n-1)}}
 	case vocab.TypeDashboardV1:
 		for i := range n {
 			p.Blocks = append(p.Blocks, blk(i, vocab.TypeMetricV1, halyard.Props{"value": "3"}))
 		}
-		p.Markup = []halyard.Markup{{ID: "t", Kind: vocab.TypeTileV1, Label: "Tile", Start: "b0", End: fmt.Sprintf("b%d", n-1)}}
+		p.Markup = []halyard.Markup{{ID: "t", Kind: vocab.TypeGroupV1, Label: "Tile", Start: "b0", End: fmt.Sprintf("b%d", n-1)}}
 	case vocab.TypeThreadV1:
 		for i := range n {
-			p.Blocks = append(p.Blocks, blk(i, vocab.TypeMessageV1, halyard.Props{"author": "A", "text": "hello", "markdown": "**hi** [x](/y)"}))
+			p.Blocks = append(p.Blocks, blk(i, vocab.TypeMessageV1, halyard.Props{"author": map[string]any{"name": "A"}, "text": "hello", "markdown": "**hi** [x](/y)"}))
 		}
 	}
 	return p
@@ -326,7 +326,7 @@ func heavy() []halyard.Block {
 // change and every frame after a key stays under 200 ms.
 func TestWorstCase(t *testing.T) {
 	for _, lens := range []string{vocab.TypeBoardV1, vocab.TypeTableV1, vocab.TypeTimelineV1, vocab.TypeItemV1,
-		vocab.TypeMenuV1, vocab.TypeCalendarV1, vocab.TypeDashboardV1, vocab.TypeThreadV1} {
+		vocab.TypeNavV1, vocab.TypeCalendarV1, vocab.TypeDashboardV1, vocab.TypeThreadV1} {
 		t.Run(lens, func(t *testing.T) {
 			p := worst(lens, 60000)
 			if !check(lens)(p) {
@@ -367,7 +367,7 @@ func TestWorstCase(t *testing.T) {
 func TestWorstCaseBlocks(t *testing.T) {
 	p := page(vocab.TypeItemV1)
 	p.Subject = "hd"
-	p.Blocks = append([]halyard.Block{{ID: "hd", Type: vocab.TypeHeaderV1, Label: "H"}}, heavy()...)
+	p.Blocks = append([]halyard.Block{{ID: "hd", Type: vocab.TypeRecordV1, Label: "H"}}, heavy()...)
 	for i := range 20 {
 		for _, b := range heavy() {
 			b.ID = fmt.Sprintf("%s-%d", b.ID, i)
@@ -395,7 +395,7 @@ func TestWorstCaseBlocks(t *testing.T) {
 // the same id, as an edit frame must (core 9.1).
 func TestEditKeepsSelection(t *testing.T) {
 	for _, lens := range []string{vocab.TypeBoardV1, vocab.TypeTableV1, vocab.TypeTimelineV1, vocab.TypeItemV1,
-		vocab.TypeMenuV1, vocab.TypeCalendarV1, vocab.TypeThreadV1} {
+		vocab.TypeNavV1, vocab.TypeCalendarV1, vocab.TypeThreadV1} {
 		t.Run(lens, func(t *testing.T) {
 			p := worst(lens, 40)
 			h := newHarness(t, p)
@@ -425,16 +425,20 @@ func TestEditKeepsSelection(t *testing.T) {
 }
 
 func TestMenuSwitchAndCurrent(t *testing.T) {
-	p := page(vocab.TypeMenuV1)
+	p := page(vocab.TypeNavV1)
 	p.Blocks = []halyard.Block{
-		{ID: "sw", Type: vocab.TypeSwitchV1, Label: "Space", Props: halyard.Props{"selected": 0, "options": []any{
+		{ID: "sw", Type: vocab.TypePlacesV1, Label: "Space", Props: halyard.Props{"selected": 0, "options": []any{
 			map[string]any{"label": "A", "path": "/s/a/dashboard"}, map[string]any{"label": "Evil", "path": "//evil.example"},
 			map[string]any{"label": "B", "path": "/s/b/dashboard"}}}},
-		{ID: "m1", Type: vocab.TypeMenuitemV1, Label: "Bugs", Props: halyard.Props{"badge": 5, "icon": "bug"}},
-		{ID: "m2", Type: vocab.TypeMenuitemV1, Label: "Board", Props: halyard.Props{"badge": -1, "current": "/s/a/kanban"}},
+		{ID: "m1", Type: vocab.TypeRecordV1, Label: "Bugs", Props: halyard.Props{"fields": []any{map[string]any{"field": "open", "label": "Open", "value": "5"}}},
+			Decor: []halyard.Decoration{{Name: vocab.TypeIconV1, Props: halyard.Props{"name": "bug"}}}},
+		{ID: "m2", Type: vocab.TypeRecordV1, Label: "Board"},
 	}
-	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Label: "Work", Start: "m1", End: "m2"}}
-	p.Actions = []halyard.Action{{ID: "go", Kind: halyard.KindOpen, Label: "Go", To: "/s/a/list/bugs", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "m1"}}}}
+	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypeGroupV1, Label: "Work", Start: "m1", End: "m2"}}
+	p.Actions = []halyard.Action{
+		{ID: "go", Kind: halyard.KindOpen, Label: "Go", To: "/s/a/list/bugs", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "m1"}}},
+		{ID: "board", Kind: halyard.KindOpen, Label: "Board", To: "/s/a/kanban", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "m2"}}},
+	}
 	h := newHarness(t, p)
 	out := h.v.View(40, 20, tui.LensState{Focused: true, Current: "/s/a/kanban/x"})
 	if !strings.Contains(out, "Bugs") || !strings.Contains(out, "5") {
@@ -467,14 +471,14 @@ func TestMenuSwitchAndCurrent(t *testing.T) {
 // as a new stack (vocabulary 11.1). The selected option is marked and an
 // option whose path breaks the path rules is left out.
 func TestMenuSwitchEnterOpensList(t *testing.T) {
-	p := page(vocab.TypeMenuV1)
+	p := page(vocab.TypeNavV1)
 	p.Blocks = []halyard.Block{
-		{ID: "sw", Type: vocab.TypeSwitchV1, Label: "Space", Props: halyard.Props{"selected": 2, "options": []any{
+		{ID: "sw", Type: vocab.TypePlacesV1, Label: "Space", Props: halyard.Props{"selected": 2, "options": []any{
 			map[string]any{"label": "A", "path": "/s/a/dashboard"}, map[string]any{"label": "Evil", "path": "//evil.example"},
 			map[string]any{"label": "B\tteam", "path": "/s/b/dashboard"}}}},
-		{ID: "m1", Type: vocab.TypeMenuitemV1, Label: "Bugs"},
+		{ID: "m1", Type: vocab.TypeRecordV1, Label: "Bugs"},
 	}
-	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Label: "Work", Start: "m1", End: "m1"}}
+	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypeGroupV1, Label: "Work", Start: "m1", End: "m1"}}
 	h := newHarness(t, p)
 	h.view(40, 20)
 	h.v.Select("sw")
@@ -501,8 +505,8 @@ func TestFieldsWrapCleanly(t *testing.T) {
 	p := page(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
-		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Access point"},
-		{ID: "r", Type: vocab.TypeRowV1, Label: "Microsoft 365", Props: halyard.Props{"fields": []any{
+		{ID: "h", Type: vocab.TypeRecordV1, Label: "Access point"},
+		{ID: "r", Type: vocab.TypeRecordV1, Label: "Microsoft 365", Props: halyard.Props{"fields": []any{
 			map[string]any{"field": "a", "label": "Kind", "value": "Web UI"},
 			map[string]any{"field": "b", "label": "Reach", "value": "Public (internet)"},
 			map[string]any{"field": "c", "label": "Login", "value": "Password with a code or push message from an authenticator app (TOTP)"},
@@ -537,9 +541,9 @@ func TestItemTabsAndDownloads(t *testing.T) {
 	p := page(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
-		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Ticket"},
+		{ID: "h", Type: vocab.TypeRecordV1, Label: "Ticket"},
 		{ID: "a", Type: vocab.TypeTextV1, Label: "A", Props: halyard.Props{"text": "alpha", "markdown": "**alpha** [doc](/d) ![img](https://x.example/i.png)"}},
-		{ID: "b", Type: vocab.TypeRowV1, Label: "Beta row"},
+		{ID: "b", Type: vocab.TypeRecordV1, Label: "Beta row"},
 		{ID: "f", Type: baseline.TypeEntryV1, Label: "file.txt"},
 	}
 	p.Markup = []halyard.Markup{
@@ -595,19 +599,28 @@ func TestDownloadLinkEnter(t *testing.T) {
 }
 
 func TestMenuExternalLevelAndHome(t *testing.T) {
-	p := page(vocab.TypeMenuV1)
+	p := page(vocab.TypeNavV1)
 	p.Blocks = []halyard.Block{
-		{ID: "d", Type: vocab.TypeMenuitemV1, Label: "Dashboard", Props: halyard.Props{"badge": -1, "current": "/s/a/dashboard"}},
-		{ID: "x", Type: vocab.TypeMenuitemV1, Label: "Docs", Props: halyard.Props{"badge": -1, "href": "https://docs.example/x"}},
-		{ID: "y", Type: vocab.TypeMenuitemV1, Label: "Child", Props: halyard.Props{"badge": -1, "level": 9}},
+		{ID: "d", Type: vocab.TypeRecordV1, Label: "Dashboard"},
+		{ID: "x", Type: vocab.TypeRecordV1, Label: "Docs", Props: halyard.Props{"href": "https://docs.example/x"}},
+		{ID: "y", Type: vocab.TypeRecordV1, Label: "Child"},
 	}
-	p.Markup = []halyard.Markup{{ID: "w", Kind: vocab.TypePartV1, Start: "d", End: "y"}}
+	// Child sits two groups deep: the deepest a nav section allows.
+	p.Markup = []halyard.Markup{
+		{ID: "w", Kind: vocab.TypeGroupV1, Start: "d", End: "y"},
+		{ID: "g1", Kind: vocab.TypeGroupV1, Parent: "w", Start: "y", End: "y"},
+		{ID: "g2", Kind: vocab.TypeGroupV1, Parent: "g1", Start: "y", End: "y"},
+	}
+	p.Actions = []halyard.Action{{ID: "home", Kind: halyard.KindOpen, Label: "Dashboard", To: "/s/a/dashboard", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "d"}}}}
+	if !check(p.Lens)(p) {
+		t.Fatal("nested groups do not fit the nav lens")
+	}
 	h := newHarness(t, p)
 	out := h.v.View(40, 20, tui.LensState{Focused: true, Current: "/dashboard"})
 	if h.v.(*menuLens).current != "d" {
 		t.Fatalf("home not marked: %q", h.v.(*menuLens).current)
 	}
-	if !strings.Contains(out, "      ") || !strings.Contains(out, "↗") {
+	if !strings.Contains(ansi.Strip(out), "      Child") || !strings.Contains(out, "↗") {
 		t.Fatalf("indent or external mark missing:\n%s", out)
 	}
 	h.v.Select("x")
@@ -623,7 +636,7 @@ func TestMenuExternalLevelAndHome(t *testing.T) {
 func TestMarkdownLinks(t *testing.T) {
 	p := page(vocab.TypeThreadV1)
 	p.Blocks = []halyard.Block{{ID: "m", Type: vocab.TypeMessageV1, Label: "M", Props: halyard.Props{
-		"author": "A", "text": "x", "markdown": "see [doc](/s/a/document/1), [site](https://example.com) and [bad](javascript:alert(1)) [b2](//evil.example) [b3](/\\evil.example) [b4](data:text/html,x)"}}}
+		"author": map[string]any{"name": "A"}, "text": "x", "markdown": "see [doc](/s/a/document/1), [site](https://example.com) and [bad](javascript:alert(1)) [b2](//evil.example) [b3](/\\evil.example) [b4](data:text/html,x)"}}}
 	h := newHarness(t, p)
 	h.view(80, 20)
 	if ok, _ := h.v.Key("o"); !ok || len(h.choices) != 2 {
@@ -660,11 +673,11 @@ func TestFieldLinksAndTags(t *testing.T) {
 		if lens == vocab.TypeItemV1 {
 			p = page(vocab.TypeItemV1)
 			p.Subject = "h"
-			p.Blocks = []halyard.Block{{ID: "h", Type: vocab.TypeHeaderV1, Label: "Acme B.V.", Props: halyard.Props{"fields": fields, "fieldLinks": links, "fieldTags": tags}}}
+			p.Blocks = []halyard.Block{{ID: "h", Type: vocab.TypeRecordV1, Label: "Acme B.V.", Props: halyard.Props{"fields": fields, "fieldLinks": links, "fieldTags": tags}}}
 		} else {
 			p = page(vocab.TypeBoardV1)
-			p.Blocks = []halyard.Block{{ID: "h", Type: vocab.TypeCardV1, Label: "Acme B.V.", Props: halyard.Props{"fields": fields, "fieldLinks": links, "fieldTags": tags}}}
-			p.Markup = []halyard.Markup{{ID: "l", Kind: vocab.TypeLaneV1, Label: "Todo", Start: "h", End: "h", Props: halyard.Props{"axis": "column"}}}
+			p.Blocks = []halyard.Block{{ID: "h", Type: vocab.TypeRecordV1, Label: "Acme B.V.", Props: halyard.Props{"fields": fields, "fieldLinks": links, "fieldTags": tags}}}
+			p.Markup = []halyard.Markup{{ID: "l", Kind: vocab.TypeGroupV1, Label: "Todo", Start: "h", End: "h", Props: halyard.Props{"axis": "column"}}}
 		}
 		h := newHarness(t, p)
 		out := h.view(200, 20)
@@ -690,22 +703,25 @@ func TestFieldLinksAndTags(t *testing.T) {
 	}
 }
 
-func TestHeaderFooterText(t *testing.T) {
+func TestLeadAndFooterText(t *testing.T) {
 	p := worst(vocab.TypeTableV1, 3)
-	p.Props["header"] = "**Top** note"
+	p.Blocks = append([]halyard.Block{{ID: "lead", Type: vocab.TypeTextV1, Label: "Summary", Props: halyard.Props{"text": "Top note", "markdown": "**Top** note"}}}, p.Blocks...)
+	if !check(p.Lens)(p) {
+		t.Fatal("a text@1 lead does not fit the table")
+	}
 	p.Props["footer"] = "Bottom note"
 	h := newHarness(t, p)
 	out := h.view(80, 20)
 	lines := strings.Split(out, "\n")
 	if !strings.Contains(lines[0], "Top") || !strings.Contains(lines[len(lines)-1], "Bottom note") || len(lines) > 20 {
-		t.Fatalf("header and footer:\n%s", out)
+		t.Fatalf("lead and footer:\n%s", out)
 	}
 }
 
 func TestClosedTabNavigates(t *testing.T) {
 	p := page(vocab.TypeTableV1)
 	p.Props = halyard.Props{"columns": []any{map[string]any{"field": "s", "label": "S"}}}
-	p.Blocks = []halyard.Block{{ID: "r", Type: vocab.TypeRowV1, Label: "Row"}}
+	p.Blocks = []halyard.Block{{ID: "r", Type: vocab.TypeRecordV1, Label: "Row"}}
 	p.Markup = []halyard.Markup{
 		{ID: "t1", Kind: vocab.TypeTabV1, Label: "Open", Start: "r", End: "r", Props: halyard.Props{"open": true}},
 		{ID: "t2", Kind: vocab.TypeTabV1, Label: "Other", At: "r"},
@@ -774,8 +790,8 @@ func TestThumbNotDrawn(t *testing.T) {
 			p = page(lens)
 			p.Subject = "h"
 			p.Blocks = []halyard.Block{
-				{ID: "h", Type: vocab.TypeHeaderV1, Label: "Head"},
-				{ID: "r", Type: vocab.TypeRowV1, Label: "Item 0", Props: halyard.Props{"thumb": thumbs[0]}},
+				{ID: "h", Type: vocab.TypeRecordV1, Label: "Head"},
+				{ID: "r", Type: vocab.TypeRecordV1, Label: "Item 0", Props: halyard.Props{"thumb": thumbs[0]}},
 			}
 		} else {
 			for i := range p.Blocks {
@@ -803,7 +819,7 @@ func TestStepsLineAndLinks(t *testing.T) {
 	p := page(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
-		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Onboarding"},
+		{ID: "h", Type: vocab.TypeRecordV1, Label: "Onboarding"},
 		{ID: "st", Type: vocab.TypeStepsV1, Label: "Steps", Props: halyard.Props{"numbered": true, "steps": steps}},
 	}
 	h := newHarness(t, p)
@@ -849,7 +865,7 @@ func TestThreadDrawsLeadingSteps(t *testing.T) {
 	p.Blocks = []halyard.Block{
 		{ID: "st", Type: vocab.TypeStepsV1, Label: "Session", Props: halyard.Props{"steps": []any{
 			map[string]any{"label": "Proposed", "state": "done"}, map[string]any{"label": "Discussing", "state": "current"}}}},
-		{ID: "m", Type: vocab.TypeMessageV1, Label: "Ann", Props: halyard.Props{"author": "Ann", "text": "Hi"}},
+		{ID: "m", Type: vocab.TypeMessageV1, Label: "Ann", Props: halyard.Props{"author": map[string]any{"name": "Ann"}, "text": "Hi"}},
 	}
 	if !check(p.Lens)(p) {
 		t.Fatal("steps first does not fit the thread")
@@ -866,7 +882,7 @@ func TestTimelinePlanAndMarkers(t *testing.T) {
 	Now = func() time.Time { return time.Date(2027, 6, 1, 0, 0, 0, 0, time.UTC) }
 	t.Cleanup(func() { Now = now })
 	p := page(vocab.TypeTimelineV1)
-	p.Blocks = []halyard.Block{{ID: "b", Type: vocab.TypeBarV1, Label: "Build", Props: halyard.Props{
+	p.Blocks = []halyard.Block{{ID: "b", Type: vocab.TypeRecordV1, Label: "Build", Props: halyard.Props{
 		"span": map[string]any{"start": "2026-12-04", "end": "2026-12-10"},
 		"plan": map[string]any{"start": "2026-12-02", "end": "2026-12-08"},
 		"markers": []any{
@@ -892,7 +908,7 @@ func TestTimelinePlanAndMarkers(t *testing.T) {
 
 func TestTimelineIgnoresBadPlan(t *testing.T) {
 	p := page(vocab.TypeTimelineV1)
-	p.Blocks = []halyard.Block{{ID: "b", Type: vocab.TypeBarV1, Label: "Build", Props: halyard.Props{
+	p.Blocks = []halyard.Block{{ID: "b", Type: vocab.TypeRecordV1, Label: "Build", Props: halyard.Props{
 		"span": map[string]any{"start": "2026-12-04", "end": "2026-12-06"},
 		"plan": map[string]any{"start": "2026-12-08T09:00:00Z", "end": "2026-12-09T09:00:00Z"},
 	}}}
@@ -906,16 +922,16 @@ func TestItemCollapsedParts(t *testing.T) {
 	p := page(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
-		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Epic"},
-		{ID: "d", Type: vocab.TypeRowV1, Label: "Design row"},
-		{ID: "be", Type: vocab.TypeRowV1, Label: "Backend row"},
-		{ID: "fe", Type: vocab.TypeRowV1, Label: "Frontend row"},
+		{ID: "h", Type: vocab.TypeRecordV1, Label: "Epic"},
+		{ID: "d", Type: vocab.TypeRecordV1, Label: "Design row"},
+		{ID: "be", Type: vocab.TypeRecordV1, Label: "Backend row"},
+		{ID: "fe", Type: vocab.TypeRecordV1, Label: "Frontend row"},
 	}
 	p.Markup = []halyard.Markup{
 		{ID: "s", Kind: vocab.TypeSection, Label: "Work", Start: "d", End: "fe"},
-		{ID: "pd", Kind: vocab.TypePartV1, Label: "Design", Parent: "s", Start: "d", End: "d"},
-		{ID: "pb", Kind: vocab.TypePartV1, Label: "Build", Parent: "s", Start: "be", End: "fe", Props: halyard.Props{"collapsed": true, "count": 5}},
-		{ID: "pbe", Kind: vocab.TypePartV1, Label: "Backend", Parent: "pb", Start: "be", End: "be", Props: halyard.Props{"collapsed": true}},
+		{ID: "pd", Kind: vocab.TypeGroupV1, Label: "Design", Parent: "s", Start: "d", End: "d"},
+		{ID: "pb", Kind: vocab.TypeGroupV1, Label: "Build", Parent: "s", Start: "be", End: "fe", Props: halyard.Props{"collapsed": true, "count": 5}},
+		{ID: "pbe", Kind: vocab.TypeGroupV1, Label: "Backend", Parent: "pb", Start: "be", End: "be", Props: halyard.Props{"collapsed": true}},
 	}
 	h := newHarness(t, p)
 	out := ansi.Strip(h.view(100, 30))
@@ -960,11 +976,11 @@ func TestItemCollapsedPartWithInput(t *testing.T) {
 	p := page(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
-		{ID: "h", Type: vocab.TypeHeaderV1, Label: "Epic"},
+		{ID: "h", Type: vocab.TypeRecordV1, Label: "Epic"},
 		{ID: "in", Type: baseline.TypeInputV1, Label: "Title input", Props: halyard.Props{"name": "title"}},
 	}
 	p.Markup = []halyard.Markup{
-		{ID: "pf", Kind: vocab.TypePartV1, Label: "Edit", Start: "in", End: "in", Props: halyard.Props{"collapsed": true}},
+		{ID: "pf", Kind: vocab.TypeGroupV1, Label: "Edit", Start: "in", End: "in", Props: halyard.Props{"collapsed": true}},
 		{ID: "f", Kind: "halyard.form@1", Label: "Edit form", Parent: "pf", Start: "in", End: "in"},
 	}
 	h := newHarness(t, p)
@@ -1181,9 +1197,9 @@ func TestDashboardTileCells(t *testing.T) {
 func TestGridFitsTaggedValues(t *testing.T) {
 	g := newGrid([]vocab.Column{{Field: "status", Label: "Status"}})
 	var b halyard.Block
-	if err := json.Unmarshal([]byte(`{"id":"a","type":"halyard-components.row@1","label":"A","props":{
-		"fields":[{"field":"status","label":"Status","value":"Covered"}],
-		"fieldLooks":[{"field":"status","color":{"slot":7,"of":8}}]}}`), &b); err != nil {
+	if err := json.Unmarshal([]byte(`{"id":"a","type":"halyard-components.record@1","label":"A","props":{
+		"fields":[{"field":"status","label":"Status","value":"Covered"}]},
+		"decor":[{"name":"halyard-components.looks@1","props":{"looks":[{"key":"status","color":{"slot":7,"of":8}}]}}]}`), &b); err != nil {
 		t.Fatal(err)
 	}
 	g.measure(&b)

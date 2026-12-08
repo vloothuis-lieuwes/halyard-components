@@ -1,6 +1,7 @@
 package tuilens
 
 import (
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -30,8 +31,8 @@ func newThread(env tui.LensEnv) tui.LensView {
 				}
 				continue
 			}
-			if c.Block.Type == vocab.TypeStepsV1 {
-				// Steps come first, such as the session's states (vocabulary 11.4).
+			if slices.Contains(vocab.LeadTypes, c.Block.Type) {
+				// The lead comes first, such as the session's steps (vocabulary 15).
 				items = append(items, t.blockItem(c.Block, ""), blank())
 				continue
 			}

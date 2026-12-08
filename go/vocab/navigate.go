@@ -50,7 +50,7 @@ func NavigateOf(p *halyard.Page) NavOffer {
 	return o
 }
 
-// NavEntry is one entry of the contents: a labelled section@1 or part@1.
+// NavEntry is one entry of the contents: a labelled section@1 or group@1.
 type NavEntry struct {
 	ID    string
 	Label string

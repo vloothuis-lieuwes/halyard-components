@@ -111,7 +111,7 @@ func FieldTags(tags []Fieldtag, key string) []Fieldtag {
 }
 
 // ThumbPath returns thumb when a client may load it as the thumbnail of a
-// row@1 or card@1 (vocabulary 2), and "" otherwise. Only a server path
+// record@1 (thumb@1, vocabulary 2), and "" otherwise. Only a server path
 // that passes the core 10.1 path rules is allowed, at most MaxThumb bytes
 // long and without white space, control or format characters. So an
 // http URL, "//host", "data:" or "javascript:" is refused.

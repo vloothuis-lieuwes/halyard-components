@@ -12,8 +12,11 @@ import (
 
 // Register adds the vocabulary and every lens, block view, markup header,
 // link kind and region type of this package to r. Of the decorations it
-// claims only choice-colors@1, which colours the chosen value of a choice
-// input (core 20.5); the terminal draws no other.
+// claims only looks@1, which colours the chosen value of a choice input
+// (core 20.5) and the fields of a record. The views also read tone@1 and
+// icon@1 from a block's decor, but the core library has no way yet to
+// claim a decoration a view draws itself, so a server that follows the
+// caps (core 20.2) drops them.
 //
 // Register also sets how colours are drawn for every view of the package:
 // the display of WithDisplay, else the one DetectDisplay finds on the
@@ -91,7 +94,7 @@ var lenses = map[string]func(tui.LensEnv) tui.LensView{
 	vocab.TypeItemV1:      newItem,
 	vocab.TypeNavV1:       newMenu,
 	vocab.TypeCalendarV1:  withText(newCalendar),
-	vocab.TypeDashboardV1: withTabs(newDashboard),
+	vocab.TypeDashboardV1: withText(newDashboard),
 	vocab.TypeThreadV1:    withTabs(newThread),
 }
 
