@@ -502,7 +502,7 @@ func TestDecorationsFollowCaps(t *testing.T) {
 	}{{"/board", "lane:blocked", true}, {"/item/TKT-0K5YH", "header", false}}
 	for _, tc := range cases {
 		t.Run(tc.path, func(t *testing.T) {
-			if d := decorOf(t, full, tc.path, tc.id, tc.markup); len(d) != 1 || d[0].Name != vocab.TypeSurfaceV1 {
+			if d := decorOf(t, full, tc.path, tc.id, tc.markup); len(d) == 0 || d[0].Name != vocab.TypeSurfaceV1 {
 				t.Errorf("full caps: decor %v", d)
 			}
 			plain, err := client.New(base, http.DefaultClient, "")
@@ -513,7 +513,7 @@ func TestDecorationsFollowCaps(t *testing.T) {
 				t.Errorf("baseline caps: decor %v", d)
 			}
 			plain.SetCaps(noSurface)
-			if d := decorOf(t, plain, tc.path, tc.id, tc.markup); d != nil {
+			if d := decorOf(t, plain, tc.path, tc.id, tc.markup); slices.ContainsFunc(d, func(x halyard.Decoration) bool { return x.Name == vocab.TypeSurfaceV1 }) {
 				t.Errorf("caps without surface@1: decor %v", d)
 			}
 		})

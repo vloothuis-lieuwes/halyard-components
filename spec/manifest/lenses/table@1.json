@@ -1,5 +1,5 @@
 {
-  "doc": "A table of rows, optionally in groups. Every block is a row@1 or an entry@1.",
+  "doc": "A table of rows, optionally in groups. Every block is a record@1 or an entry@1.",
   "props": {
     "columns": {
       "type": "list<column>",
@@ -18,7 +18,7 @@
     }
   },
   "blocks": [
-    "halyard-components.row@1"
+    "halyard-components.record@1"
   ],
   "markup": [
     "halyard-components.group@1"

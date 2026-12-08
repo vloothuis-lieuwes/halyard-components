@@ -4,7 +4,7 @@
   "status": "built",
   "covers": "Components: fieldLinks on header@1 and row@1 (vocabulary 2).",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Acme B.V.\n# People\n  # ! halyard-components.part@1: Contacts\n    - ! halyard-components.row@1: Anna de Vries\n    - ! halyard-components.row@1: Bas Kok\n",
+  "outline": "- ! halyard-components.record@1: Acme B.V.\n# People\n  # ! halyard-components.part@1: Contacts\n    - ! halyard-components.record@1: Anna de Vries\n    - ! halyard-components.record@1: Bas Kok\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-url",
@@ -13,9 +13,9 @@
     "subject": "ORG-4",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Acme B.V.", "props": {"key": "ORG-4", "fields": [{"field": "site", "label": "Website", "value": "acme.example"}, {"field": "email", "label": "Email", "value": "info@acme.example"}, {"field": "docs", "label": "Handbook", "value": "https://docs.acme.example/handbook/onboarding/first-week-checklist"}, {"field": "legacy", "label": "Old site", "value": "javascript:alert(1)"}], "fieldLinks": [{"field": "site", "href": "https://acme.example"}, {"field": "email", "href": "mailto:info@acme.example"}, {"field": "docs", "href": "https://docs.acme.example/handbook/onboarding/first-week-checklist"}, {"field": "legacy", "href": "javascript:alert(1)"}]}},
-      {"id": "c1", "type": "halyard-components.row@1", "label": "Anna de Vries", "props": {"fields": [{"field": "email", "label": "Email", "value": "anna@acme.example"}], "fieldLinks": [{"field": "email", "href": "mailto:anna@acme.example"}]}},
-      {"id": "c2", "type": "halyard-components.row@1", "label": "Bas Kok", "props": {"fields": [{"field": "email", "label": "Email", "value": "bas@acme.example"}], "fieldLinks": [{"field": "email", "href": "mailto:bas@acme.example"}]}}
+      {"id": "header", "type": "halyard-components.record@1", "label": "Acme B.V.", "props": {"key": "ORG-4", "fields": [{"field": "site", "label": "Website", "value": "acme.example"}, {"field": "email", "label": "Email", "value": "info@acme.example"}, {"field": "docs", "label": "Handbook", "value": "https://docs.acme.example/handbook/onboarding/first-week-checklist"}, {"field": "legacy", "label": "Old site", "value": "javascript:alert(1)"}], "fieldLinks": [{"field": "site", "href": "https://acme.example"}, {"field": "email", "href": "mailto:info@acme.example"}, {"field": "docs", "href": "https://docs.acme.example/handbook/onboarding/first-week-checklist"}, {"field": "legacy", "href": "javascript:alert(1)"}]}},
+      {"id": "c1", "type": "halyard-components.record@1", "label": "Anna de Vries", "props": {"fields": [{"field": "email", "label": "Email", "value": "anna@acme.example"}], "fieldLinks": [{"field": "email", "href": "mailto:anna@acme.example"}]}},
+      {"id": "c2", "type": "halyard-components.record@1", "label": "Bas Kok", "props": {"fields": [{"field": "email", "label": "Email", "value": "bas@acme.example"}], "fieldLinks": [{"field": "email", "href": "mailto:bas@acme.example"}]}}
     ],
     "markup": [
       {"id": "s:people", "kind": "halyard.section@1", "label": "People", "start": "c1", "end": "c2"},

@@ -1,4 +1,5 @@
 import type { Action, Page } from "@sourcehaven/halyard";
+import { T } from "../src/vocab";
 import type { HalyardAppElement } from "@sourcehaven/halyard/lit/app";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerBoard } from "../src/board";
@@ -96,7 +97,7 @@ describe("halyard-components.board@1", () => {
 
   it("draws coloured field values as tags", async () => {
     const page = fixturePage("board.json");
-    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldLooks: [{ field: "priority", color: { slot: 2, of: 3 } }] };
+    page.blocks[0]!.decor = [{ name: T.looks, props: { looks: [{ key: "priority", color: { slot: 2, of: 3 } }] } }];
     const { app } = await show(page);
     const tag = app.querySelector('[data-hy-block="T-1"] [data-field="priority"] .hy-tag')!;
     expect(tag.classList).toContain("hyc-s2");

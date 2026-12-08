@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: row@1 per link in a group@1 with a manual-order drop (vocabulary 3), block actions, and an autosave form per link.",
   "check": "ok",
-  "outline": "# ! halyard-components.group@1: Members\n  - ! halyard-components.row@1: Ann de Vries\n  - ! halyard-components.row@1: Bas Kok\n",
+  "outline": "# ! halyard-components.group@1: Members\n  - ! halyard-components.record@1: Ann de Vries\n  - ! halyard-components.record@1: Bas Kok\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/input-relation-cards",
@@ -13,8 +13,8 @@
     "lens": "halyard-components.table@1",
     "props": {"columns": [{"field": "role", "label": "Role"}]},
     "blocks": [
-      {"id": "m1", "type": "halyard-components.row@1", "label": "Ann de Vries", "props": {"fields": [{"field": "role", "label": "Role", "value": "Owner"}]}, "class": "m"},
-      {"id": "m2", "type": "halyard-components.row@1", "label": "Bas Kok", "props": {"fields": [{"field": "role", "label": "Role", "value": "Reviewer"}]}, "class": "m"}
+      {"id": "m1", "type": "halyard-components.record@1", "label": "Ann de Vries", "props": {"fields": [{"field": "role", "label": "Role", "value": "Owner"}]}, "class": "m"},
+      {"id": "m2", "type": "halyard-components.record@1", "label": "Bas Kok", "props": {"fields": [{"field": "role", "label": "Role", "value": "Reviewer"}]}, "class": "m"}
     ],
     "markup": [
       {"id": "g:members", "kind": "halyard-components.group@1", "label": "Members", "start": "m1", "end": "m2", "props": {"count": 2}}
@@ -25,6 +25,8 @@
       {"id": "history", "kind": "open", "label": "History", "scope": {"level": "block"}, "to": "/w/history-versions"},
       {"id": "unlink", "kind": "submit", "label": "Remove", "scope": {"level": "block"}, "weight": "danger", "confirm": "Remove this member?"}
     ],
-    "classes": {"m": {"actions": ["reorder", "unlink"], "edit": ["role"], "drop": ["*"]}}
+    "classes": {
+      "m": {"actions": ["reorder", "unlink"], "edit": ["role"], "drop": ["*"]}
+    }
   }
 }

@@ -1,35 +1,34 @@
 import { baseline, BASELINE_FORM, BASELINE_INPUT, Catalog, parseTypeName, clone, tree, flatten, InvalidPage, type Action, type Block, type Field, type Markup, type OptimisticKinds, type Page, type Submit, type TreeNode, validPath } from "@sourcehaven/halyard";
 import {
-  decodeBarV1,
   decodeCalendarV1,
-  decodeCardV1,
+  decodeColorV1,
   decodeGroupV1,
-  decodeHeaderV1,
   decodeLaneV1,
+  decodeLooksV1,
+  decodeRecordV1,
   decodeTabV1,
   decodeTileV1,
   decodePartV1,
-  decodeRowV1,
   decodeTableV1,
   decodeTextV1,
+  decodeThumbV1,
+  decodeToneV1,
   manifest,
   names,
-  type Category,
-  type Choicecolor,
   type Column,
   type Drag,
   type Edit,
   type Fieldlink,
-  type Fieldlook,
   type Fieldtag,
+  type Look,
   type Marker,
   type Scale,
   type Span,
 } from "./vocab.gen";
-import { knownTone, MAX_FIELD_LOOKS, slotOf, slotToken, stepOf, type Tone } from "./palette";
+import { knownTone, MAX_LOOKS, slotOf, slotToken, stepOf, type Tone } from "./palette";
 
 export * from "./vocab.gen";
-export { knownTone, MAX_FIELD_LOOKS, MAX_SLOTS, MAX_STEPS, slotOf, slotToken, stepOf, toneToken, TONES, type Tone } from "./palette";
+export { knownTone, MAX_LOOKS, MAX_SLOTS, MAX_STEPS, slotOf, slotToken, stepOf, toneToken, TONES, type Tone } from "./palette";
 
 /** Returns the name part of a type name, for CSS classes: `card` for `halyard-components.card@1`. */
 export function typeClass(name: string): string {
@@ -52,10 +51,7 @@ export const T = {
   calendar: "halyard-components.calendar@1",
   dashboard: "halyard-components.dashboard@1",
   thread: "halyard-components.thread@1",
-  card: "halyard-components.card@1",
-  bar: "halyard-components.bar@1",
-  row: "halyard-components.row@1",
-  header: "halyard-components.header@1",
+  record: "halyard-components.record@1",
   text: "halyard-components.text@1",
   menuitem: "halyard-components.menuitem@1",
   switch: "halyard-components.switch@1",
@@ -74,12 +70,14 @@ export const T = {
   tile: "halyard-components.tile@1",
   stack: "halyard-components.stack@1",
   grid: "halyard-components.grid@1",
-  split: "halyard-components.split@1",
   surface: "halyard-components.surface@1",
   shade: "halyard-components.shade@1",
-  span: "halyard-components.span@1",
-  weight: "halyard-components.weight@1",
-  choiceColors: "halyard-components.choice-colors@1",
+  colspan: "halyard-components.colspan@1",
+  grow: "halyard-components.grow@1",
+  tone: "halyard-components.tone@1",
+  color: "halyard-components.color@1",
+  thumb: "halyard-components.thumb@1",
+  looks: "halyard-components.looks@1",
   depends: "halyard-components.depends@1",
   download: "halyard-components.download@1",
   entry: "halyard.entry@1",
@@ -122,16 +120,15 @@ export interface BlockProps {
   text: string;
   markdown: string;
   span: Span | null;
-  category: Category | null;
-  /** Field key to how its value looks (`fieldLooks`, vocabulary 2): a slot, a tone or a scale. */
+  /** Field key to how its value looks (looks@1, vocabulary 8.1): a slot, a tone or a scale. */
   looks: Record<string, ValueLook>;
-  /** `halyard-components.bar@1` `color`: the slot of the whole bar, or null when the server sent no swatch. */
+  /** color@1: the slot of the whole item, or null when the server sent no swatch. */
   color: number | null;
   /** Field key to its allowed link (`fieldLinks`, vocabulary 2). */
   links: Record<string, FieldLink>;
   /** Field key to the tags drawn in place of its value (`fieldTags`, vocabulary 2). */
   tags: Record<string, FieldTag[]>;
-  /** `thumb` of a card or row when it is an allowed server path, else "" (vocabulary 2). */
+  /** thumb@1 of a record when it is an allowed server path, else "" (vocabulary 2). */
   thumb: string;
 }
 
@@ -251,7 +248,7 @@ export function sentSlot(props: unknown): number | null {
  * neutral wins over a scale with a step, which wins over a swatch. An entry
  * with none of them draws nothing.
  */
-export function valueLook(e: Fieldlook): ValueLook {
+export function valueLook(e: Look): ValueLook {
   const tone = knownTone(e.tone);
   if (tone !== "neutral") return { tone };
   const s = e.scale;
@@ -260,14 +257,31 @@ export function valueLook(e: Fieldlook): ValueLook {
   return {};
 }
 
-/** Field key to its look: the first entry for each field among the first MAX_FIELD_LOOKS counts (vocabulary 2). */
-function lookMap(list: readonly Fieldlook[] | undefined): Record<string, ValueLook> {
+/** Key to its look: the first entry for each key among the first MAX_LOOKS counts (vocabulary 8.1). */
+export function lookMap(list: readonly Look[] | undefined): Record<string, ValueLook> {
   const out: Record<string, ValueLook> = Object.create(null) as Record<string, ValueLook>;
-  for (const e of (list ?? []).slice(0, MAX_FIELD_LOOKS)) {
-    if (!e.field || Object.prototype.hasOwnProperty.call(out, e.field)) continue;
-    out[e.field] = valueLook(e);
+  for (const e of (list ?? []).slice(0, MAX_LOOKS)) {
+    if (!e.key || Object.prototype.hasOwnProperty.call(out, e.key)) continue;
+    out[e.key] = valueLook(e);
   }
   return out;
+}
+
+/** The props of the first decoration named name in decor, or undefined. */
+function decorProps(decor: Block["decor"], name: string): unknown {
+  return (decor ?? []).find((d) => d.name === name)?.props;
+}
+
+/** The tone of the first tone@1 in decor, or neutral. */
+export function decorTone(decor: Block["decor"]): Tone {
+  const p = decorProps(decor, T.tone);
+  return p === undefined ? "neutral" : knownTone(decodeToneV1(p).value.tone);
+}
+
+/** The looks of the first looks@1 in decor. */
+export function decorLooks(decor: Block["decor"]): Look[] {
+  const p = decorProps(decor, T.looks);
+  return p === undefined ? [] : decodeLooksV1(p).value.looks;
 }
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -296,22 +310,20 @@ export function choiceColors(props: unknown, input: string): Record<string, numb
   return out;
 }
 
-/** The most choice colours a client reads from one choice-colors@1 (vocabulary 13). */
-export const MAX_CHOICE_COLORS = 200;
-
 /**
- * The colour token that choice-colors@1 gives value (core 20.5):
- * `hyc-s<slot>` for the swatch of the first entry for value among the
- * first {@link MAX_CHOICE_COLORS}, or null when it has none or the entry
- * has no swatch. A swatch out of range is slot 0, the neutral grey. The
- * palette stylesheet defines `--hyc-s<slot>-bg` and `--hyc-s<slot>-fg` in
- * every mode, which the core hook reads.
+ * The colour token that looks@1 gives the choice value of an input (core
+ * 20.5): `hyc-s<slot>` for the swatch of the first entry for value among
+ * the first {@link MAX_LOOKS}, or null when it has none or the entry has no
+ * swatch. A tone or a scale does not apply to an input (vocabulary 8.1). A
+ * swatch out of range is slot 0, the neutral grey. The palette stylesheet
+ * defines `--hyc-s<slot>-bg` and `--hyc-s<slot>-fg` in every mode, which
+ * the core hook reads.
  */
-export function choiceToken(colors: readonly Choicecolor[], value: string): string | null {
-  const n = Math.min(colors.length, MAX_CHOICE_COLORS);
+export function choiceToken(looks: readonly Look[], value: string): string | null {
+  const n = Math.min(looks.length, MAX_LOOKS);
   for (let i = 0; i < n; i++) {
-    const c = colors[i]!;
-    if (c.value === value) return c.color ? slotToken(slotOf(c.color)) : null;
+    const c = looks[i]!;
+    if (c.key === value) return c.color ? slotToken(slotOf(c.color)) : null;
   }
   return null;
 }
@@ -328,7 +340,6 @@ export function blockProps(b: Block): BlockProps {
     text: "",
     markdown: "",
     span: null,
-    category: null,
     looks: {},
     color: null,
     links: {},
@@ -340,25 +351,26 @@ export function blockProps(b: Block): BlockProps {
       const r = baseline.decodeEntryV1(b.props);
       return { ...out, known: r.ok, fields: r.value.fields, text: r.value.text };
     }
-    case T.card: {
-      const r = decodeCardV1(b.props);
+    case T.record: {
+      const r = decodeRecordV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null, looks: lookMap(v.fieldLooks), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags), thumb: thumbPath(v.thumb) };
-    }
-    case T.bar: {
-      const r = decodeBarV1(b.props);
-      const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), fields: v.fields, text: v.text, span: r.ok ? v.span : null, looks: lookMap(v.fieldLooks), color: v.color ? slotOf(v.color) : null, links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
-    }
-    case T.row: {
-      const r = decodeRowV1(b.props);
-      const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), badges: v.badges, fields: v.fields, text: v.text, looks: lookMap(v.fieldLooks), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags), thumb: thumbPath(v.thumb) };
-    }
-    case T.header: {
-      const r = decodeHeaderV1(b.props);
-      const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), badges: v.badges, fields: v.fields, text: v.text, looks: lookMap(v.fieldLooks), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
+      const color = decorProps(b.decor, T.color);
+      const thumb = decorProps(b.decor, T.thumb);
+      return {
+        ...out,
+        known: r.ok,
+        key: v.key,
+        tone: decorTone(b.decor),
+        badges: v.badges,
+        fields: v.fields,
+        text: v.text,
+        span: v.span ?? null,
+        looks: lookMap(decorLooks(b.decor)),
+        color: color === undefined ? null : sentSlot(decodeColorV1(color).value),
+        links: linkMap(v.fieldLinks),
+        tags: tagMap(v.fieldTags),
+        thumb: thumb === undefined ? "" : thumbPath(decodeThumbV1(thumb).value.path),
+      };
     }
     case T.text: {
       const r = decodeTextV1(b.props);
@@ -463,9 +475,9 @@ export const MAX_MARKERS = 20;
  * date-times. The plan's progress is ignored.
  */
 export function barPlan(b: Block): Period | null {
-  if (b.type !== T.bar) return null;
-  const r = decodeBarV1(b.props);
-  const span = r.ok ? period(r.value.span) : null;
+  if (b.type !== T.record) return null;
+  const r = decodeRecordV1(b.props);
+  const span = r.ok && r.value.span ? period(r.value.span) : null;
   const plan = span && r.value.plan ? period({ ...r.value.plan, progress: -1 }) : null;
   return plan && span && plan.dateOnly === span.dateOnly ? plan : null;
 }
@@ -478,8 +490,8 @@ export interface PlacedMarker extends Marker {
 
 /** Returns the markers of a bar a client draws: of the first MAX_MARKERS, those whose `at` is an ISO date or date-time (vocabulary 2). */
 export function barMarkers(b: Block): PlacedMarker[] {
-  if (b.type !== T.bar) return [];
-  const r = decodeBarV1(b.props);
+  if (b.type !== T.record) return [];
+  const r = decodeRecordV1(b.props);
   if (!r.ok) return [];
   const out: PlacedMarker[] = [];
   for (const m of r.value.markers.slice(0, MAX_MARKERS)) {
@@ -605,17 +617,17 @@ function checkBoard(root: TreeNode): ShapeCode | null {
 }
 
 function checkTimeline(page: Page): ShapeCode | null {
-  const ok = page.blocks.every((b) => b.type === T.entry || (b.type === T.bar && blockPeriod(b)));
+  const ok = page.blocks.every((b) => b.type === T.entry || (b.type === T.record && blockPeriod(b)));
   return ok ? null : "timeline_shape";
 }
 
 function checkItem(page: Page): ShapeCode | null {
   const t = page.blocks[0]?.type ?? "";
-  return page.subject && (t === T.header || t === T.entry) ? null : "item_shape";
+  return page.subject && (t === T.record || t === T.entry) ? null : "item_shape";
 }
 
 function checkTable(page: Page): ShapeCode | null {
-  const ok = columns(page) && page.blocks.every((b) => b.type === T.row || b.type === T.entry);
+  const ok = columns(page) && page.blocks.every((b) => b.type === T.record || b.type === T.entry);
   return ok ? null : "table_shape";
 }
 
@@ -645,7 +657,7 @@ function checkCalendar(page: Page): ShapeCode | null {
 }
 
 function checkDashboard(root: TreeNode): ShapeCode | null {
-  const ok = root.children.every((c) => isKind(c, T.tile) && holds(c, T.metric, T.chart, T.row, T.entry));
+  const ok = root.children.every((c) => isKind(c, T.tile) && holds(c, T.metric, T.chart, T.record, T.entry));
   return ok ? null : "dashboard_shape";
 }
 

@@ -1,0 +1,9 @@
+{
+  "doc": "A recognition colour for the whole item, such as the colour of a bar or an event. It has no meaning and no order (vocabulary 2.1).",
+  "props": {
+    "color": {
+      "type": "swatch",
+      "doc": "The colour."
+    }
+  }
+}

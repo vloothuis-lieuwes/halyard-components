@@ -6,12 +6,12 @@ import "time"
 // section 13).
 const MaxMarkers = 20
 
-// BarPlan returns the plan of a bar as a period, or false when the bar
-// has no valid span, the plan is not a valid span, or one has dates and
+// BarPlan returns the plan of a record as a period, or false when the
+// record has no valid span, the plan is not a valid span, or one has dates and
 // the other date-times (vocabulary section 2). The plan's progress is
 // ignored.
-func BarPlan(b BarV1) (Period, bool) {
-	if b.Plan == nil {
+func BarPlan(b RecordV1) (Period, bool) {
+	if b.Plan == nil || b.Span == nil {
 		return Period{}, false
 	}
 	bp, err := b.Span.Period()
@@ -39,9 +39,9 @@ type PlacedMarker struct {
 	DateOnly bool
 }
 
-// BarMarkers returns the markers of a bar that a client draws: of the
+// BarMarkers returns the markers of a record that a client draws: of the
 // first MaxMarkers, those whose at is an ISO 8601 date or date-time.
-func BarMarkers(b BarV1) []PlacedMarker {
+func BarMarkers(b RecordV1) []PlacedMarker {
 	ms := b.Markers
 	if len(ms) > MaxMarkers {
 		ms = ms[:MaxMarkers]

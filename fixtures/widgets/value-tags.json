@@ -4,7 +4,7 @@
   "status": "built",
   "covers": "Components: fieldTags on header@1 and row@1 (vocabulary 2).",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login\n# Related\n  # ! halyard-components.part@1: Blocks\n    - ! halyard-components.row@1: Session store\n    - ! halyard-components.row@1: Release 4.2\n",
+  "outline": "- ! halyard-components.record@1: Fix login\n# Related\n  # ! halyard-components.part@1: Blocks\n    - ! halyard-components.record@1: Session store\n    - ! halyard-components.record@1: Release 4.2\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-tags",
@@ -13,9 +13,9 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "labels", "label": "Labels", "value": "auth, regression, customer"}], "fieldTags": [{"field": "labels", "label": "auth", "color": {"slot": 1, "of": 8}}, {"field": "labels", "label": "regression", "color": {"slot": 8, "of": 8}}, {"field": "labels", "label": "customer", "color": {"slot": 7, "of": 8}}]}},
-      {"id": "TKT-9", "type": "halyard-components.row@1", "label": "Session store", "props": {"key": "TKT-9", "fields": [{"field": "labels", "label": "Labels", "value": "backend, infra"}], "fieldTags": [{"field": "labels", "label": "backend", "color": {"slot": 3, "of": 8}}, {"field": "labels", "label": "infra", "color": {"slot": 0, "of": 8}}]}},
-      {"id": "TKT-20", "type": "halyard-components.row@1", "label": "Release 4.2", "props": {"key": "TKT-20", "fields": [{"field": "labels", "label": "Labels", "value": "auth, backend, frontend, infra, docs, release"}], "fieldTags": [{"field": "labels", "label": "auth", "color": {"slot": 1, "of": 8}}, {"field": "labels", "label": "backend", "color": {"slot": 3, "of": 8}}, {"field": "labels", "label": "frontend", "color": {"slot": 4, "of": 8}}, {"field": "labels", "label": "infra", "color": {"slot": 0, "of": 8}}, {"field": "labels", "label": "docs", "color": {"slot": 6, "of": 8}}, {"field": "labels", "label": "release", "color": {"slot": 2, "of": 8}}]}}
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "labels", "label": "Labels", "value": "auth, regression, customer"}], "fieldTags": [{"field": "labels", "label": "auth", "color": {"slot": 1, "of": 8}}, {"field": "labels", "label": "regression", "color": {"slot": 8, "of": 8}}, {"field": "labels", "label": "customer", "color": {"slot": 7, "of": 8}}]}},
+      {"id": "TKT-9", "type": "halyard-components.record@1", "label": "Session store", "props": {"key": "TKT-9", "fields": [{"field": "labels", "label": "Labels", "value": "backend, infra"}], "fieldTags": [{"field": "labels", "label": "backend", "color": {"slot": 3, "of": 8}}, {"field": "labels", "label": "infra", "color": {"slot": 0, "of": 8}}]}},
+      {"id": "TKT-20", "type": "halyard-components.record@1", "label": "Release 4.2", "props": {"key": "TKT-20", "fields": [{"field": "labels", "label": "Labels", "value": "auth, backend, frontend, infra, docs, release"}], "fieldTags": [{"field": "labels", "label": "auth", "color": {"slot": 1, "of": 8}}, {"field": "labels", "label": "backend", "color": {"slot": 3, "of": 8}}, {"field": "labels", "label": "frontend", "color": {"slot": 4, "of": 8}}, {"field": "labels", "label": "infra", "color": {"slot": 0, "of": 8}}, {"field": "labels", "label": "docs", "color": {"slot": 6, "of": 8}}, {"field": "labels", "label": "release", "color": {"slot": 2, "of": 8}}]}}
     ],
     "markup": [
       {"id": "s:rel", "kind": "halyard.section@1", "label": "Related", "start": "TKT-9", "end": "TKT-20"},

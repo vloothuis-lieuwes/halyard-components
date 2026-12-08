@@ -1,7 +1,7 @@
 {
   "name": "board with swimlanes",
   "check": "ok",
-  "outline": "# ! halyard-components.group@1: High\n  # ! halyard-components.lane@1: Ready\n    - ! halyard-components.card@1: Fix login\n  # ! halyard-components.lane@1: Doing\n  # ! halyard-components.lane@1: Done\n    - ! halyard-components.card@1: Ship v1\n# ! halyard-components.group@1: Low\n  # ! halyard-components.lane@1: Ready\n  # ! halyard-components.lane@1: Doing\n    - ! halyard-components.card@1: Write docs\n  # ! halyard-components.lane@1: Done\n# ! halyard-components.group@1: None\n  # ! halyard-components.lane@1: Ready\n",
+  "outline": "# ! halyard-components.group@1: High\n  # ! halyard-components.lane@1: Ready\n    - ! halyard-components.record@1: Fix login\n  # ! halyard-components.lane@1: Doing\n  # ! halyard-components.lane@1: Done\n    - ! halyard-components.record@1: Ship v1\n# ! halyard-components.group@1: Low\n  # ! halyard-components.lane@1: Ready\n  # ! halyard-components.lane@1: Doing\n    - ! halyard-components.record@1: Write docs\n  # ! halyard-components.lane@1: Done\n# ! halyard-components.group@1: None\n  # ! halyard-components.lane@1: Ready\n",
   "page": {
     "halyard": "2.0",
     "path": "/board?swim=priority",
@@ -9,9 +9,9 @@
     "position": "p8",
     "lens": "halyard-components.board@1",
     "blocks": [
-      {"id": "T-1", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "T-1"}, "class": "c1"},
-      {"id": "T-3", "type": "halyard-components.card@1", "label": "Ship v1", "props": {"key": "T-3", "tone": "success"}, "class": "c1"},
-      {"id": "T-2", "type": "halyard-components.card@1", "label": "Write docs", "props": {"key": "T-2"}, "class": "c1"}
+      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "T-1"}, "class": "c1"},
+      {"id": "T-3", "type": "halyard-components.record@1", "label": "Ship v1", "props": {"key": "T-3"}, "class": "c1", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]},
+      {"id": "T-2", "type": "halyard-components.record@1", "label": "Write docs", "props": {"key": "T-2"}, "class": "c1"}
     ],
     "markup": [
       {"id": "group:high", "kind": "halyard-components.group@1", "label": "High", "start": "T-1", "end": "T-3", "props": {"count": 2}},

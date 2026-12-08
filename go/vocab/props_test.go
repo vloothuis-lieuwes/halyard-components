@@ -16,22 +16,19 @@ func TestDecodeBlock(t *testing.T) {
 		tone  string
 		text  string
 	}{
-		{"card", halyard.Block{Type: "halyard-components.card@1", Props: halyard.Props{"tone": "success", "text": "x"}}, true, vocab.ToneSuccess, "x"},
+		{"record", halyard.Block{Type: "halyard-components.record@1", Props: halyard.Props{"text": "x"}, Decor: []halyard.Decoration{{Name: vocab.TypeToneV1, Props: halyard.Props{"tone": "success"}}}}, true, vocab.ToneSuccess, "x"},
 		{"card bare name", halyard.Block{Type: "card", Props: halyard.Props{"key": "T-1"}}, false, vocab.ToneNeutral, ""},
 		{"entry", halyard.Block{Type: "halyard.entry@1", Props: halyard.Props{"text": "hi"}}, true, vocab.ToneNeutral, "hi"},
 		{"text", halyard.Block{Type: "halyard-components.text@1", Props: halyard.Props{"text": "a", "markdown": "*a*"}}, true, vocab.ToneNeutral, "a"},
-		{"bad tone", halyard.Block{Type: "halyard-components.card@1", Props: halyard.Props{"tone": "purple"}}, true, vocab.ToneNeutral, ""},
+		{"bad tone", halyard.Block{Type: "halyard-components.record@1", Decor: []halyard.Decoration{{Name: vocab.TypeToneV1, Props: halyard.Props{"tone": "purple"}}}}, true, vocab.ToneNeutral, ""},
 		{"unknown type", halyard.Block{Type: "halyard-components.gauge@1"}, false, vocab.ToneNeutral, ""},
-		{"bar without span", halyard.Block{Type: "halyard-components.bar@1"}, false, "", ""},
+		{"record without span", halyard.Block{Type: "halyard-components.record@1"}, true, vocab.ToneNeutral, ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			got := vocab.DecodeBlock(&tc.block)
 			if got.Known != tc.known {
 				t.Fatalf("known = %v, problems %v", got.Known, got.Problems)
-			}
-			if tc.name == "bad tone" && len(got.Problems) == 0 {
-				t.Error("bad tone has no problem")
 			}
 			if tc.known && (got.Tone != tc.tone || got.Text != tc.text) {
 				t.Errorf("got %+v", got)
@@ -86,23 +83,16 @@ func TestSpanPeriod(t *testing.T) {
 }
 
 func TestBlockPeriod(t *testing.T) {
-	b := &halyard.Block{Type: "halyard-components.bar@1", Props: halyard.Props{"span": map[string]any{"start": "2026-12-01", "end": "2026-12-04", "progress": 0.25}}}
+	b := &halyard.Block{Type: "halyard-components.record@1", Props: halyard.Props{"span": map[string]any{"start": "2026-12-01", "end": "2026-12-04", "progress": 0.25}}}
 	if p, ok := vocab.BlockPeriod(b); !ok || p.Progress != 0.25 {
 		t.Errorf("period %+v %v", p, ok)
 	}
-	if _, ok := vocab.BlockPeriod(&halyard.Block{Type: "halyard-components.card@1"}); ok {
-		t.Error("card has a period")
+	if _, ok := vocab.BlockPeriod(&halyard.Block{Type: "halyard-components.record@1"}); ok {
+		t.Error("a record without a span has a period")
 	}
 }
 
-func TestCategoryColumnsDrag(t *testing.T) {
-	b := &halyard.Block{Type: "halyard-components.card@1", Props: halyard.Props{"category": map[string]any{"axis": "status", "value": "ready"}}}
-	if c := vocab.DecodeBlock(b).Category; c == nil || c.Value != "ready" {
-		t.Errorf("category %+v", c)
-	}
-	if c := vocab.DecodeBlock(&halyard.Block{Type: "halyard-components.card@1"}).Category; c != nil {
-		t.Error("absent category")
-	}
+func TestColumnsDrag(t *testing.T) {
 	p := &halyard.Page{Lens: "halyard-components.table@1", Props: halyard.Props{"columns": []any{map[string]any{"field": "a", "label": "A", "align": "end"}}}}
 	if cs, ok := vocab.PageColumns(p); !ok || cs[0].Align != vocab.ColumnAlignEnd {
 		t.Errorf("columns %+v", cs)
@@ -120,7 +110,7 @@ func TestCategoryColumnsDrag(t *testing.T) {
 }
 
 func TestEffectiveLens(t *testing.T) {
-	item := []halyard.Block{{ID: "h", Type: "halyard-components.header@1"}}
+	item := []halyard.Block{{ID: "h", Type: "halyard-components.record@1"}}
 	cases := []struct {
 		name    string
 		page    halyard.Page
@@ -145,7 +135,7 @@ func TestEffectiveLens(t *testing.T) {
 }
 
 func TestCheckLensBoardLaneWithMarkup(t *testing.T) {
-	p := &halyard.Page{Lens: "halyard-components.board@1", Blocks: []halyard.Block{{ID: "a", Type: "halyard-components.card@1"}},
+	p := &halyard.Page{Lens: "halyard-components.board@1", Blocks: []halyard.Block{{ID: "a", Type: "halyard-components.record@1"}},
 		Markup: []halyard.Markup{
 			{ID: "l", Kind: "halyard-components.lane@1", Start: "a", End: "a"},
 			{ID: "h", Kind: "halyard-components.part@1", Parent: "l", Start: "a", End: "a"},

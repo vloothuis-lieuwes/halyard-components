@@ -25,7 +25,8 @@ import {
 } from "../src/palette";
 import { registerComponents } from "../src/register";
 import { fieldValue } from "../src/ui";
-import { blockProps, lookOf, MAX_FIELD_LOOKS, valueLook, type Fieldlook } from "../src/vocab";
+import { MAX_LOOKS } from "../src/palette";
+import { blockProps, lookOf, T, valueLook, type Look } from "../src/vocab";
 
 afterEach(() => {
   document.documentElement.removeAttribute(VISION_ATTR);
@@ -143,8 +144,8 @@ describe("slots and tones", () => {
   });
 });
 
-describe("fieldLooks", () => {
-  const look = (e: Partial<Fieldlook>): ReturnType<typeof valueLook> => valueLook({ field: "f", tone: "neutral", ...e } as Fieldlook);
+describe("looks@1", () => {
+  const look = (e: Partial<Look>): ReturnType<typeof valueLook> => valueLook({ key: "f", tone: "neutral", ...e } as Look);
   const scale = { step: 2, of: 4, from: "neutral", via: "neutral", to: "info" } as const;
 
   it("let a tone other than neutral win over a scale, and a scale with a step over a swatch", () => {
@@ -155,14 +156,14 @@ describe("fieldLooks", () => {
     expect(look({})).toEqual({});
   });
 
-  it("count the first entry per field among the first 50", () => {
-    const filler = Array.from({ length: MAX_FIELD_LOOKS - 1 }, (_, i) => ({ field: `x${i}`, tone: "info" }));
+  it("count the first entry per key among the first 200", () => {
+    const filler = Array.from({ length: MAX_LOOKS - 1 }, (_, i) => ({ key: `x${i}`, tone: "info" }));
     const p = blockProps({
       id: "r",
-      type: "halyard-components.row@1",
+      type: "halyard-components.record@1",
       label: "R",
+      decor: [{ name: T.looks, props: { looks: [{ key: "a", tone: "danger" }, ...filler, { key: "late", tone: "danger" }, { key: "a", tone: "success" }] } }],
       props: {
-        fieldLooks: [{ field: "a", tone: "danger" }, ...filler, { field: "late", tone: "danger" }, { field: "a", tone: "success" }],
         fieldTags: [{ field: "t", label: "one", color: { slot: 1, of: 2 } }],
         fieldLinks: [{ field: "a", href: "https://acme.example" }],
       },

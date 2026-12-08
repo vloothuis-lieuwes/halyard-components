@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: table@1 with a toolbar form; core search page (10.5).",
   "check": "ok",
-  "outline": "# Search\n  - Search: login\n- ! halyard-components.row@1: Fix login\n- ! halyard-components.row@1: Login revamp\n",
+  "outline": "# Search\n  - Search: login\n- ! halyard-components.record@1: Fix login\n- ! halyard-components.record@1: Login revamp\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/toolbar-search",
@@ -14,17 +14,19 @@
     "props": {"columns": [{"field": "type", "label": "Type"}, {"field": "owner", "label": "Owner"}], "header": "2 results"},
     "blocks": [
       {"id": "in:q", "type": "halyard.input@1", "label": "Search", "props": {"name": "q", "value": "login"}},
-      {"id": "TKT-12", "type": "halyard-components.row@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "type", "label": "Type", "value": "Ticket"}, {"field": "owner", "label": "Owner", "value": "Platform"}]}, "class": "t"},
-      {"id": "EPC-2", "type": "halyard-components.row@1", "label": "Login revamp", "props": {"key": "EPC-2", "fields": [{"field": "type", "label": "Type", "value": "Epic"}, {"field": "owner", "label": "Owner", "value": "Platform"}]}, "class": "t"}
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12", "fields": [{"field": "type", "label": "Type", "value": "Ticket"}, {"field": "owner", "label": "Owner", "value": "Platform"}]}, "class": "t"},
+      {"id": "EPC-2", "type": "halyard-components.record@1", "label": "Login revamp", "props": {"key": "EPC-2", "fields": [{"field": "type", "label": "Type", "value": "Epic"}, {"field": "owner", "label": "Owner", "value": "Platform"}]}, "class": "t"}
     ],
     "markup": [
       {"id": "form:q", "kind": "halyard.form@1", "label": "Search", "start": "in:q", "end": "in:q"}
     ],
     "actions": [
       {"id": "q", "kind": "open", "label": "Search", "scope": {"level": "markup", "target": "form:q"}, "to": "/w/toolbar-search"},
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/w/item-header"},
-      {"id": "pile", "kind": "submit", "label": "Add to pile", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "many": true}
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/item-header"},
+      {"id": "pile", "kind": "submit", "label": "Add to pile", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "many": true}
     ],
-    "classes": {"t": {"actions": ["pile"]}}
+    "classes": {
+      "t": {"actions": ["pile"]}
+    }
   }
 }

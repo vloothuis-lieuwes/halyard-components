@@ -87,7 +87,7 @@ function tileCell(view: ViewContext, b: Block, value: string, look: ReturnType<t
  * (vocabulary 11.3). Other blocks draw with their own views.
  */
 function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
-  const rows = blocks.length > 0 && blocks.every((b) => b.type === T.row);
+  const rows = blocks.length > 0 && blocks.every((b) => b.type === T.record);
   if (!rows) return html`${blocks.map((b) => drawBlock(view, b))}`;
   const seen = new Map<string, string>();
   for (const b of blocks) for (const f of blockProps(b).fields) if (f.field && !seen.has(f.field) && f.value !== nameOf(b)) seen.set(f.field, f.label || f.field);

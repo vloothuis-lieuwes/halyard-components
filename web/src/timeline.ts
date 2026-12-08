@@ -41,7 +41,7 @@ function rowsOf(root: TreeNode): Row[] {
         out.push({ kind: "group", markup: c.markup, span: markupPeriod(c.markup), depth });
         walk(c, depth + 1);
       } else if (c.block) {
-        const span = c.block.type === T.bar ? blockPeriod(c.block) : null;
+        const span = c.block.type === T.record ? blockPeriod(c.block) : null;
         out.push(span ? { kind: "bar", block: c.block, span, plan: barPlan(c.block), markers: barMarkers(c.block), depth } : { kind: "entry", block: c.block, depth });
       }
     }

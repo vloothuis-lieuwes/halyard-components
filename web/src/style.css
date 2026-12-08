@@ -341,9 +341,10 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-twisty { display: inline-flex; color: var(--rl-color-text-muted); transition: transform 0.15s ease; }
 .hy-mhead--open .hy-twisty { transform: rotate(90deg); }
 .hy-item-part:has(> .hy-mhead--open) > :not(.hy-mhead) { margin-inline-start: 20px; }
-.hy-item-section .hy-block:not(.hy-block--card):not(.hy-block--row) { border: 0; padding: 2px 0; }
+.hy-item-section .hy-block:not(.hy-block--record) { border: 0; padding: 2px 0; }
 .hy-item-section .hy-block:hover { box-shadow: none; }
-.hy-item-section .hy-block--row, .hy-tab-panel .hy-block--row { border-radius: 0; border-width: 0 0 1px; padding: var(--rl-space-2) 0; }
+.hy-item-section .hy-block--record, .hy-tab-panel .hy-block--record { border-radius: 0; border-width: 0 0 1px; padding: var(--rl-space-2) 0; }
+.hy-item-section .hy-decor-box > .hy-block--record, .hy-tab-panel .hy-decor-box > .hy-block--record { border: 0; padding: 0; }
 
 /* ---- Tabs ---- */
 .hy-tabs { display: flex; flex-direction: column; gap: var(--rl-space-4); }
@@ -899,9 +900,9 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
  * Layout draws no chrome. The variables come from place.ts and are
  * always all set, so nested layout never inherits them. The gap is fixed
  * at 16 px, which the column breakpoints of grid@1 assume. */
-.hy-placed.hc-stack, .hy-placed.hc-grid, .hy-placed.hc-split { --hc-gap: 16px; container-type: inline-size; gap: var(--hc-gap); }
+.hy-placed.hc-stack, .hy-placed.hc-grid { --hc-gap: 16px; container-type: inline-size; gap: var(--hc-gap); }
 .hy-placed.hc-stack, .hy-placed.hc-grid { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
-.hy-placed.hc-stack > .hy-cell, .hy-placed.hc-grid > .hy-cell, .hy-placed.hc-split > .hy-cell { box-sizing: border-box; min-width: 0; }
+.hy-placed.hc-stack > .hy-cell, .hy-placed.hc-grid > .hy-cell { box-sizing: border-box; min-width: 0; }
 /* stack@1: a column stack gives each cell a whole line; a row stack shares one line by weight. */
 .hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-slim); flex: calc(var(--r) * var(--hc-weight, 1) + 1 - var(--r)) 1 calc((1 - var(--r)) * 100%); }
 @container (min-width: 360px) { .hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-compact); } }
@@ -929,10 +930,3 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
 @container (min-width: 1744px) { .hy-placed.hc-grid > .hy-cell { --fit: 10; } }
 @container (min-width: 1920px) { .hy-placed.hc-grid > .hy-cell { --fit: 11; } }
 @container (min-width: 2096px) { .hy-placed.hc-grid > .hy-cell { --fit: 12; } }
-/* split@1: one column below expanded; from expanded up the main area beside the aside. */
-.hy-placed.hc-split { display: grid; grid-template-columns: repeat(calc(var(--hc-main, 1) + var(--hc-aside, 0)), minmax(0, 1fr)); align-items: start; }
-.hy-placed.hc-split > .hy-cell { grid-column: 1 / -1; }
-@container (min-width: 840px) {
-  .hy-placed.hc-split > .hc-main { grid-column: 1 / span var(--hc-main, 1); grid-row: 1 / span var(--hc-rows, 1); }
-  .hy-placed.hc-split > .hc-aside { grid-column: calc(var(--hc-main, 1) + 1) / -1; }
-}

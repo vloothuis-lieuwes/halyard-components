@@ -17,7 +17,7 @@ func TestPartFolds(t *testing.T) {
 		return &halyard.Node{Markup: &halyard.Markup{ID: "f", Kind: "halyard.form@1", Label: "F"}, Children: kids}
 	}
 	closed := halyard.Props{"collapsed": true}
-	row := block(vocab.TypeRowV1)
+	row := block(vocab.TypeRecordV1)
 	input := block("halyard.input@1")
 	open, shut := vocab.Fold{Foldable: true}, vocab.Fold{Foldable: true, Collapsed: true}
 	none := vocab.Fold{}

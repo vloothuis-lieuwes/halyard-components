@@ -1,7 +1,7 @@
 {
   "name": "thread with a row among the messages",
   "check": "thread_shape",
-  "outline": "- ! halyard-components.message@1: Ann de Vries\n- ! halyard-components.row@1: Session refresh\n",
+  "outline": "- ! halyard-components.message@1: Ann de Vries\n- ! halyard-components.record@1: Session refresh\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/eng/e/TKT-12/comments",
@@ -10,7 +10,7 @@
     "lens": "halyard-components.thread@1",
     "blocks": [
       {"id": "c1", "type": "halyard-components.message@1", "label": "Ann de Vries", "props": {"author": "Ann de Vries", "text": "Reproduced."}},
-      {"id": "TKT-9", "type": "halyard-components.row@1", "label": "Session refresh", "props": {"key": "TKT-9", "fields": [{"label": "Status", "value": "done"}]}}
+      {"id": "TKT-9", "type": "halyard-components.record@1", "label": "Session refresh", "props": {"key": "TKT-9", "fields": [{"label": "Status", "value": "done"}]}}
     ]
   }
 }

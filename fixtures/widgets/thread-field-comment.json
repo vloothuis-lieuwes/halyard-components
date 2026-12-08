@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: a field action labelled with the count that opens the thread in the inspector@1 region.",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: About\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: About\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/thread-field-comment",
@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "priority", "label": "Priority", "value": "High"}]}, "class": "h"},
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "priority", "label": "Priority", "value": "High"}]}, "class": "h"},
       {"id": "t", "type": "halyard-components.text@1", "label": "About", "props": {"text": "Two comments on the priority."}, "class": "auto"}
     ],
     "markup": [
@@ -22,7 +22,10 @@
     "actions": [
       {"id": "cmt", "kind": "open", "label": "2 comments", "scope": {"level": "field", "target": "header", "field": "priority"}, "to": "/w/thread-comments", "region": "insp"}
     ],
-    "classes": {"auto": {"edit": ["priority"]}, "h": {"edit": ["priority"]}},
+    "classes": {
+      "auto": {"edit": ["priority"]},
+      "h": {"edit": ["priority"]}
+    },
     "regions": [
       {"id": "insp", "type": "halyard-components.inspector@1", "props": {"label": "Comments"}}
     ]

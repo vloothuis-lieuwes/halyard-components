@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: lane@1 count with a more markup action; header and footer page props.",
   "check": "ok",
-  "outline": "# ! halyard-components.lane@1: Ready\n  - ! halyard-components.card@1: Fix login\n  - ! halyard-components.card@1: Rate limiter\n",
+  "outline": "# ! halyard-components.lane@1: Ready\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/board-more",
@@ -13,8 +13,8 @@
     "lens": "halyard-components.board@1",
     "props": {"header": "Showing **open** work of the platform team.", "footer": "Cards over 90 days old are hidden."},
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "TKT-12"}},
-      {"id": "TKT-14", "type": "halyard-components.card@1", "label": "Rate limiter", "props": {"key": "TKT-14"}}
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12"}},
+      {"id": "TKT-14", "type": "halyard-components.record@1", "label": "Rate limiter", "props": {"key": "TKT-14"}}
     ],
     "markup": [
       {"id": "l:ready", "kind": "halyard-components.lane@1", "label": "Ready", "start": "TKT-12", "end": "TKT-14", "props": {"count": 14}}

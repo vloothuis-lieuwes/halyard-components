@@ -281,15 +281,15 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 		{ID: "add", Label: "Add card", Help: "Create a ticket in this lane", Key: "a", Kind: halyard.KindOpen, To: "/new?lane={id}",
 			Intent: halyard.IntentTask, Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: sel("kind", vocab.TypeLaneV1)}},
 		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}",
-			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCardV1)}},
+			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRecordV1)}},
 		{ID: "move", Label: "Move", Help: "Move to another lane", Weight: "main", Key: "m", Kind: halyard.KindSubmit,
 			Optimistic: "move", Touches: []string{"status"},
 			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrop, Target: sel("kind", vocab.TypeLaneV1)}},
-		fieldAction("priority", "Change priority", "p", "priority", sel("type", vocab.TypeCardV1), "{id}"),
+		fieldAction("priority", "Change priority", "p", "priority", sel("type", vocab.TypeRecordV1), "{id}"),
 		// Without a note the server answers needs_input with the page that
 		// asks why (core 7.2).
 		{ID: "wontdo", Label: "Won't do", Help: "Close without doing it", Weight: "decline", Key: "x", Kind: halyard.KindSubmit,
-			Touches: []string{"status"}, Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeCardV1)}},
+			Touches: []string{"status"}, Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRecordV1)}},
 	}
 	if truncated {
 		more := "/board?limit=0"
@@ -311,10 +311,9 @@ func (s *store) card(t *Ticket, group string, cl classes) halyard.Block {
 		c.Actions = []string{"wontdo"}
 		c.Edit = []string{"priority"}
 	}
-	return halyard.Block{ID: t.ID, Type: vocab.TypeCardV1, Label: t.Title, Class: cl.id(c), V: t.versions(),
-		Props: vocab.CardV1{Key: t.ID, Tone: tone(t), Badges: []string{t.Kind, t.Effort},
-			Fields:   []baseline.Field{field("priority", "Priority", t.Priority), field("", "Effort", t.Effort)},
-			Category: &vocab.Category{Axis: "status", Value: t.Status}}.Encode()}
+	return halyard.Block{ID: t.ID, Type: vocab.TypeRecordV1, Label: t.Title, Class: cl.id(c), V: t.versions(), Decor: toneDecor(t),
+		Props: vocab.RecordV1{Key: t.ID, Badges: []string{t.Kind, t.Effort},
+			Fields: []baseline.Field{field("priority", "Priority", t.Priority), field("", "Effort", t.Effort)}}.Encode()}
 }
 
 func (s *store) timeline(path string) *halyard.Page {
@@ -353,9 +352,9 @@ func (s *store) timeline(path string) *halyard.Page {
 				c = locked
 			}
 			span := vocab.Period{Start: t.Start, End: t.End, Progress: progress(t), HasProgress: true, DateOnly: true}.Span()
-			g.Children = append(g.Children, blockNode(halyard.Block{ID: t.ID, Type: vocab.TypeBarV1, Label: t.Title,
-				Class: c, V: t.versions(),
-				Props: vocab.BarV1{Key: t.ID, Tone: tone(t), Span: span,
+			g.Children = append(g.Children, blockNode(halyard.Block{ID: t.ID, Type: vocab.TypeRecordV1, Label: t.Title,
+				Class: c, V: t.versions(), Decor: toneDecor(t),
+				Props: vocab.RecordV1{Key: t.ID, Span: &span,
 					Fields: []baseline.Field{field("", "Dates", dates(t)), field("", "Status", t.Status)}}.Encode()}))
 			for _, d := range t.Deps {
 				p.Links = append(p.Links, halyard.Link{ID: d + ">" + t.ID, Kind: vocab.TypeDependsV1, From: d, To: t.ID})
@@ -374,11 +373,11 @@ func (s *store) timeline(path string) *halyard.Page {
 		{ID: "reschedule", Label: "Reschedule", Help: "Move the bar; dependants move with it", Weight: "main", Kind: halyard.KindSubmit,
 			Optimistic: vocab.OptimisticSpan, Touches: []string{"start", "end"},
 			Props: halyard.Props{"drag": vocab.Drag{Axis: "time", Mode: vocab.DragModeMove}.Encode()},
-			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBarV1)}},
+			Scope: halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeRecordV1)}},
 		{ID: "resize", Label: "Change end", Kind: halyard.KindSubmit, Optimistic: vocab.OptimisticSpan,
 			Touches: []string{"start", "end"},
 			Props:   halyard.Props{"drag": vocab.Drag{Axis: "time", Mode: vocab.DragModeEnd}.Encode()},
-			Scope:   halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeBarV1)}},
+			Scope:   halyard.Scope{Level: halyard.LevelGesture, Gesture: halyard.GestureDrag, Target: sel("type", vocab.TypeRecordV1)}},
 		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock}},
 	}
 	return p
@@ -405,9 +404,9 @@ func (s *store) table(path string) *halyard.Page {
 			if t.Status != "done" {
 				c.Edit = []string{"priority", "effort"}
 			}
-			g.Children = append(g.Children, blockNode(halyard.Block{ID: t.ID, Type: vocab.TypeRowV1, Label: t.Title,
-				Class: cl.id(c), V: t.versions(),
-				Props: vocab.RowV1{Key: t.ID, Tone: tone(t), Badges: []string{}, Fields: []baseline.Field{
+			g.Children = append(g.Children, blockNode(halyard.Block{ID: t.ID, Type: vocab.TypeRecordV1, Label: t.Title,
+				Class: cl.id(c), V: t.versions(), Decor: toneDecor(t),
+				Props: vocab.RecordV1{Key: t.ID, Badges: []string{}, Fields: []baseline.Field{
 					field("status", "Status", t.Status), field("priority", "Priority", t.Priority),
 					field("effort", "Effort", t.Effort), field("kind", "Kind", t.Kind)}}.Encode()}))
 		}
@@ -416,7 +415,7 @@ func (s *store) table(path string) *halyard.Page {
 	finish(p, root)
 	p.Classes = cl
 	p.Actions = []halyard.Action{
-		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRowV1)}},
+		{ID: "open", Kind: halyard.KindOpen, Label: "Open", Key: "o", To: "/item/{id}", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: sel("type", vocab.TypeRecordV1)}},
 		fieldAction("priority", "Change priority", "p", "priority", nil, "{id}"),
 		fieldAction("effort", "Change effort", "e", "effort", nil, "{id}"),
 	}
@@ -436,9 +435,9 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 	p.Classes["header"] = hc
 	p.Classes["related"] = halyard.Class{}
 	root := &halyard.Node{}
-	root.Children = append(root.Children, blockNode(halyard.Block{ID: "header", Type: vocab.TypeHeaderV1, Label: t.Title,
-		Class: "header", V: t.versions(), Decor: surface(vocab.SurfaceV1VariantCard, vocab.SurfaceV1ToneNeutral),
-		Props: vocab.HeaderV1{Key: t.ID, Tone: tone(t), Badges: []string{t.Kind},
+	root.Children = append(root.Children, blockNode(halyard.Block{ID: "header", Type: vocab.TypeRecordV1, Label: t.Title,
+		Class: "header", V: t.versions(), Decor: append(surface(vocab.SurfaceV1VariantCard, vocab.SurfaceV1ToneNeutral), toneDecor(t)...),
+		Props: vocab.RecordV1{Key: t.ID, Badges: []string{t.Kind},
 			Fields: []baseline.Field{field("status", "Status", statusName[t.Status]), field("priority", "Priority", t.Priority),
 				field("effort", "Effort", t.Effort), field("kind", "Kind", t.Kind), field("", "Planned", dates(t))}}.Encode()}))
 	about := markupNode(halyard.Markup{ID: "sec:about", Kind: vocab.TypeSection, Label: "About"})
@@ -501,9 +500,18 @@ func forward(t *Ticket) string {
 // relatedRow is a row for a ticket related to the item. Its id is the
 // ticket id: a ticket is never both a dependency and a dependant.
 func relatedRow(o *Ticket) halyard.Block {
-	return halyard.Block{ID: o.ID, Type: vocab.TypeRowV1, Label: o.Title, Class: "related",
-		Props: vocab.RowV1{Key: o.ID, Tone: tone(o), Badges: []string{},
+	return halyard.Block{ID: o.ID, Type: vocab.TypeRecordV1, Label: o.Title, Class: "related", Decor: toneDecor(o),
+		Props: vocab.RecordV1{Key: o.ID, Badges: []string{},
 			Fields: []baseline.Field{field("", "Status", statusName[o.Status]), field("", "Planned", dates(o))}}.Encode()}
+}
+
+// toneDecor returns the tone@1 decoration of t's state, or none for a
+// neutral one. The state is also in a field or the lane.
+func toneDecor(t *Ticket) []halyard.Decoration {
+	if d, ok := vocab.Tone(tone(t)); ok {
+		return []halyard.Decoration{d}
+	}
+	return nil
 }
 
 // surface returns a surface@1 decoration with the default inset.

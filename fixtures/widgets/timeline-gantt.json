@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: timeline@1 with bar@1, group@1 summary spans, drag gestures, depends@1.",
   "check": "ok",
-  "outline": "# ! halyard-components.group@1: Login revamp\n  - ! halyard-components.bar@1: Design\n  - ! halyard-components.bar@1: Build\nlink ! halyard-components.depends@1: Design -> Build\n",
+  "outline": "# ! halyard-components.group@1: Login revamp\n  - ! halyard-components.record@1: Design\n  - ! halyard-components.record@1: Build\nlink ! halyard-components.depends@1: Design -> Build\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/timeline-gantt",
@@ -12,8 +12,8 @@
     "position": "p1",
     "lens": "halyard-components.timeline@1",
     "blocks": [
-      {"id": "B-1", "type": "halyard-components.bar@1", "label": "Design", "props": {"key": "TKT-30", "tone": "success", "fields": [{"label": "Dates", "value": "Dec 1 to Dec 3"}], "span": {"start": "2026-12-01", "end": "2026-12-03", "progress": 1}}, "class": "auto"},
-      {"id": "B-2", "type": "halyard-components.bar@1", "label": "Build", "props": {"key": "TKT-31", "tone": "active", "fields": [{"label": "Dates", "value": "Dec 4 to Dec 10"}], "span": {"start": "2026-12-04", "end": "2026-12-10", "progress": 0.4}}, "class": "plan"}
+      {"id": "B-1", "type": "halyard-components.record@1", "label": "Design", "props": {"key": "TKT-30", "fields": [{"label": "Dates", "value": "Dec 1 to Dec 3"}], "span": {"start": "2026-12-01", "end": "2026-12-03", "progress": 1}}, "class": "auto", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}]},
+      {"id": "B-2", "type": "halyard-components.record@1", "label": "Build", "props": {"key": "TKT-31", "fields": [{"label": "Dates", "value": "Dec 4 to Dec 10"}], "span": {"start": "2026-12-04", "end": "2026-12-10", "progress": 0.4}}, "class": "plan", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}]}
     ],
     "markup": [
       {"id": "g:core", "kind": "halyard-components.group@1", "label": "Login revamp", "start": "B-1", "end": "B-2", "props": {"count": 2, "span": {"start": "2026-12-01", "end": "2026-12-10", "progress": 0.6}}}
@@ -22,9 +22,12 @@
       {"id": "d1", "kind": "halyard-components.depends@1", "from": "B-1", "to": "B-2"}
     ],
     "actions": [
-      {"id": "drag", "kind": "submit", "label": "Reschedule", "scope": {"level": "gesture", "target": {"type": "halyard-components.bar@1"}, "gesture": "drag"}, "touches": ["start", "end"], "optimistic": "span", "props": {"drag": {"mode": "move"}}},
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.bar@1"}}, "to": "/w/item-header"}
+      {"id": "drag", "kind": "submit", "label": "Reschedule", "scope": {"level": "gesture", "target": {"type": "halyard-components.record@1"}, "gesture": "drag"}, "touches": ["start", "end"], "optimistic": "span", "props": {"drag": {"mode": "move"}}},
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/item-header"}
     ],
-    "classes": {"plan": {"actions": ["drag"]}, "auto": {"actions": ["drag"]}}
+    "classes": {
+      "plan": {"actions": ["drag"]},
+      "auto": {"actions": ["drag"]}
+    }
   }
 }

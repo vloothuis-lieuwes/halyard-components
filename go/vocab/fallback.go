@@ -89,7 +89,7 @@ func FallbacksWith(labels func(context.Context) Labels) []halyard.CodeFallback {
 		return entryFallback(l, it)
 	}
 	var out []halyard.CodeFallback
-	for _, t := range []string{TypeCardV1, TypeBarV1, TypeRowV1, TypeHeaderV1,
+	for _, t := range []string{TypeRecordV1,
 		TypeMetricV1, TypeFlowV1, TypeMenuitemV1, TypeSwitchV1, TypeAvatarsV1, TypeMessageV1, TypeDiffV1, TypeLogV1} {
 		out = append(out, halyard.CodeFallback{From: t, To: TypeEntry, Map: fn})
 	}

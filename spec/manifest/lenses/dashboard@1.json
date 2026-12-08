@@ -1,5 +1,5 @@
 {
-  "doc": "A grid of tile@1 markup holding metric@1, chart@1, row@1 and entry@1 blocks.",
+  "doc": "A grid of tile@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks.",
   "props": {
     "columns": {
       "type": "integer",
@@ -20,7 +20,7 @@
   "blocks": [
     "halyard-components.metric@1",
     "halyard-components.chart@1",
-    "halyard-components.row@1"
+    "halyard-components.record@1"
   ],
   "markup": [
     "halyard-components.tile@1"

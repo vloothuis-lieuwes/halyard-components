@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: board@1 layout: wall; a markup action renames.",
   "check": "ok",
-  "outline": "# ! halyard-components.lane@1: Customer A\n  - ! halyard-components.card@1: Fix login\n  - ! halyard-components.card@1: Rate limiter\n# ! halyard-components.lane@1: Customer B\n  - ! halyard-components.card@1: Audit log\n# ! halyard-components.lane@1: Customer C\n  - ! halyard-components.card@1: Session store\n# ! halyard-components.lane@1: Unsorted\n  - ! halyard-components.card@1: Release 4.2\n",
+  "outline": "# ! halyard-components.lane@1: Customer A\n  - ! halyard-components.record@1: Fix login\n  - ! halyard-components.record@1: Rate limiter\n# ! halyard-components.lane@1: Customer B\n  - ! halyard-components.record@1: Audit log\n# ! halyard-components.lane@1: Customer C\n  - ! halyard-components.record@1: Session store\n# ! halyard-components.lane@1: Unsorted\n  - ! halyard-components.record@1: Release 4.2\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/board-wall",
@@ -13,11 +13,11 @@
     "lens": "halyard-components.board@1",
     "props": {"layout": "wall"},
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.card@1", "label": "Fix login", "props": {"key": "TKT-12"}},
-      {"id": "TKT-14", "type": "halyard-components.card@1", "label": "Rate limiter", "props": {"key": "TKT-14"}},
-      {"id": "TKT-15", "type": "halyard-components.card@1", "label": "Audit log", "props": {"key": "TKT-15"}},
-      {"id": "TKT-9", "type": "halyard-components.card@1", "label": "Session store", "props": {"key": "TKT-9"}},
-      {"id": "TKT-20", "type": "halyard-components.card@1", "label": "Release 4.2", "props": {"key": "TKT-20"}}
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "TKT-12"}},
+      {"id": "TKT-14", "type": "halyard-components.record@1", "label": "Rate limiter", "props": {"key": "TKT-14"}},
+      {"id": "TKT-15", "type": "halyard-components.record@1", "label": "Audit log", "props": {"key": "TKT-15"}},
+      {"id": "TKT-9", "type": "halyard-components.record@1", "label": "Session store", "props": {"key": "TKT-9"}},
+      {"id": "TKT-20", "type": "halyard-components.record@1", "label": "Release 4.2", "props": {"key": "TKT-20"}}
     ],
     "markup": [
       {"id": "l:a", "kind": "halyard-components.lane@1", "label": "Customer A", "start": "TKT-12", "end": "TKT-14", "props": {"count": 2}},

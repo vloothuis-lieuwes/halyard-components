@@ -56,7 +56,8 @@ describe("fieldLinkKind", () => {
 });
 
 describe("field links and tags", () => {
-  const card = (props: Record<string, unknown>) => blockProps({ id: "c", type: "halyard-components.row@1", label: "C", props });
+  const card = (props: Record<string, unknown>, looks: unknown[] = []) =>
+    blockProps({ id: "c", type: "halyard-components.record@1", label: "C", props, decor: [{ name: "halyard-components.looks@1", props: { looks } }] });
 
   it("keeps the first link per field and drops refused ones", () => {
     const p = card({
@@ -75,10 +76,9 @@ describe("field links and tags", () => {
     const tags = Array.from({ length: MAX_SHOWN_TAGS + 1 }, (_, i) => ({ field: "many", label: `t${i}`, color: { slot: 8, of: 8 } }));
     const p = card({
       fieldTags: [{ field: "l", label: "auth", color: { slot: 1, of: 8 } }, { field: "l", label: "" }, { field: "l", label: "x", color: { slot: 99, of: 8 } }, ...tags],
-      fieldLooks: [{ field: "l", tone: "danger" }],
       fieldLinks: [{ field: "l", href: "https://acme.example" }],
-    });
-    // fieldTags win over fieldLooks; a swatch out of range is slot 0.
+    }, [{ key: "l", tone: "danger" }]);
+    // fieldTags win over looks; a swatch out of range is slot 0.
     expect(lookOf(p, "l")).toEqual({ tags: [{ label: "auth", slot: 1 }, { label: "x", slot: 0 }] });
     expect(lookOf(p, "many").tags).toBeUndefined();
     expect(lookOf(p, "__proto__")).toEqual({ link: undefined });
@@ -170,7 +170,7 @@ describe("field links and tags", () => {
 
   it("draws links and tags in table cells", async () => {
     const page = fixturePage("table.json");
-    const row = page.blocks.find((b) => b.type === "halyard-components.row@1")!;
+    const row = page.blocks.find((b) => b.type === "halyard-components.record@1")!;
     const cols = (page.props as { columns: { field: string }[] }).columns;
     const [a, b] = [cols[0]!.field, cols[1]!.field];
     row.props = {

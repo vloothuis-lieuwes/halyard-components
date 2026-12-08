@@ -8,8 +8,6 @@ const (
 	MaxSlots = 12
 	// MaxSteps is the largest number of steps on a scale.
 	MaxSteps = 9
-	// MaxFieldLooks is the number of fieldLooks entries a client reads.
-	MaxFieldLooks = 50
 )
 
 // SlotOf returns the swatch of v in the set values: its 1-based position
@@ -69,55 +67,59 @@ const (
 	LookScale = "scale"
 )
 
-// FieldLookOf returns how the value of field key looks (vocabulary 2):
-// the first entry for key among the first MaxFieldLooks, and which of its
-// members counts. A tone other than neutral wins over a scale, and a scale
-// with a step wins over a swatch. kind is LookNone when the field has no
-// entry or the entry draws nothing.
-func FieldLookOf(looks []Fieldlook, key string) (l Fieldlook, kind string) {
+// LookOf returns how the part key looks (vocabulary 8.1): the first
+// entry for key among the first MaxLooks, and which of its members counts.
+// A tone other than neutral wins over a scale, and a scale with a step
+// wins over a swatch. kind is LookNone when the part has no entry or the
+// entry draws nothing.
+func LookOf(looks []Look, key string) (l Look, kind string) {
 	if key == "" {
-		return Fieldlook{}, LookNone
+		return Look{}, LookNone
 	}
 	for i, e := range looks {
-		if i == MaxFieldLooks {
+		if i == MaxLooks {
 			break
 		}
-		if e.Field != key {
+		if e.Key != key {
 			continue
 		}
-		switch {
-		case KnownTone(e.Tone) != ToneNeutral:
-			return e, LookTone
-		case e.Scale != nil && e.Scale.Effective() > 0:
-			return e, LookScale
-		case e.Color != nil:
-			return e, LookColor
-		}
-		return e, LookNone
+		return lookKind(e)
 	}
-	return Fieldlook{}, LookNone
+	return Look{}, LookNone
 }
 
-// ColorLook is the fieldLooks entry that gives field a recognition colour.
-func ColorLook(field string, s Swatch) Fieldlook {
-	return Fieldlook{Field: field, Color: &s, Tone: ToneNeutral}
+func lookKind(e Look) (Look, string) {
+	switch {
+	case KnownTone(e.Tone) != ToneNeutral:
+		return e, LookTone
+	case e.Scale != nil && e.Scale.Effective() > 0:
+		return e, LookScale
+	case e.Color != nil:
+		return e, LookColor
+	}
+	return e, LookNone
 }
 
-// ToneLook is the fieldLooks entry that gives field a tone.
-func ToneLook(field, tone string) Fieldlook {
-	return Fieldlook{Field: field, Tone: KnownTone(tone)}
+// ColorLook is the look that gives the part key a recognition colour.
+func ColorLook(key string, s Swatch) Look {
+	return Look{Key: key, Color: &s, Tone: ToneNeutral}
 }
 
-// ScaleLooks returns the fieldLooks entries of one field across a view,
-// such as one column of a matrix tile (vocabulary 2.2): every value takes
-// the same of, from, via and to, so the cells cannot disagree. steps
-// holds the step of each cell in order; the result has one entry per step.
-// via is ToneNeutral for none.
-func ScaleLooks(field string, of int, from, via, to string, steps []int) []Fieldlook {
-	out := make([]Fieldlook, len(steps))
+// ToneLook is the look that gives the part key a tone.
+func ToneLook(key, tone string) Look {
+	return Look{Key: key, Tone: KnownTone(tone)}
+}
+
+// ScaleLooks returns the looks of one field across a view, such as one
+// column of a matrix tile (vocabulary 2.2): every value takes the same of,
+// from, via and to, so the cells cannot disagree. steps holds the step of
+// each cell in order; the result has one look per step. via is
+// ToneNeutral for none.
+func ScaleLooks(key string, of int, from, via, to string, steps []int) []Look {
+	out := make([]Look, len(steps))
 	for i, st := range steps {
 		s := Scale{Step: int64(st), Of: int64(of), From: KnownTone(from), Via: KnownTone(via), To: KnownTone(to)}
-		out[i] = Fieldlook{Field: field, Tone: ToneNeutral, Scale: &s}
+		out[i] = Look{Key: key, Tone: ToneNeutral, Scale: &s}
 	}
 	return out
 }

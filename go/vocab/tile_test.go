@@ -13,7 +13,7 @@ func row(id, label string, fields ...map[string]any) *halyard.Block {
 	for i, f := range fields {
 		fs[i] = f
 	}
-	return &halyard.Block{ID: id, Type: vocab.TypeRowV1, Label: label, Props: halyard.Props{"fields": fs}}
+	return &halyard.Block{ID: id, Type: vocab.TypeRecordV1, Label: label, Props: halyard.Props{"fields": fs}}
 }
 
 func TestTileColumns(t *testing.T) {

@@ -24,38 +24,24 @@ type BlockProps struct {
 	Fields   []baseline.Field
 	Text     string
 	Markdown string
-	// Span is set for a bar.
+	// Span is set for a record that has one.
 	Span *Span
-	// Category is set for a card that has one.
-	Category *Category
+	// Looks are the looks@1 of the block (vocabulary 8.1).
+	Looks []Look
 	Problems []manifest.Problem
 }
 
 // DecodeBlock decodes the props of b against its type.
 func DecodeBlock(b *halyard.Block) BlockProps {
-	out := BlockProps{Type: b.Type, Tone: ToneNeutral}
+	out := BlockProps{Type: b.Type, Tone: DecorTone(b.Decor), Looks: DecorLooks(b.Decor)}
 	props := map[string]any(b.Props)
 	switch out.Type {
 	case TypeEntry:
 		v, ps, ok := baseline.DecodeEntryV1(props)
 		out.Fields, out.Text, out.Problems, out.Known = v.Fields, v.Text, ps, ok
-	case TypeCardV1:
-		v, ps, ok := DecodeCardV1(props)
-		out.Key, out.Tone, out.Badges, out.Fields, out.Text, out.Category = v.Key, v.Tone, v.Badges, v.Fields, v.Text, v.Category
-		out.Problems, out.Known = ps, ok
-	case TypeBarV1:
-		v, ps, ok := DecodeBarV1(props)
-		out.Key, out.Tone, out.Fields, out.Text, out.Problems, out.Known = v.Key, v.Tone, v.Fields, v.Text, ps, ok
-		if ok {
-			out.Span = &v.Span
-		}
-	case TypeRowV1:
-		v, ps, ok := DecodeRowV1(props)
-		out.Key, out.Tone, out.Badges, out.Fields, out.Text = v.Key, v.Tone, v.Badges, v.Fields, v.Text
-		out.Problems, out.Known = ps, ok
-	case TypeHeaderV1:
-		v, ps, ok := DecodeHeaderV1(props)
-		out.Key, out.Tone, out.Badges, out.Fields, out.Text = v.Key, v.Tone, v.Badges, v.Fields, v.Text
+	case TypeRecordV1:
+		v, ps, ok := DecodeRecordV1(props)
+		out.Key, out.Badges, out.Fields, out.Text, out.Span = v.Key, v.Badges, v.Fields, v.Text, v.Span
 		out.Problems, out.Known = ps, ok
 	case TypeTextV1:
 		v, ps, ok := DecodeTextV1(props)

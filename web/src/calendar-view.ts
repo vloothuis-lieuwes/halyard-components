@@ -26,10 +26,10 @@ interface Item {
   ev: CalEvent;
 }
 
-/** The bars of a page as calendar events, in the user's time zone. */
+/** The records of a page with a span as calendar events, in the user's time zone. */
 function itemsOf(blocks: readonly Block[]): Item[] {
   return blocks
-    .filter((b) => b.type === T.bar)
+    .filter((b) => b.type === T.record)
     .flatMap((b) => {
       const s = blockProps(b).span;
       const ev = s ? toEvent(b.id, s.start, s.end) : null;

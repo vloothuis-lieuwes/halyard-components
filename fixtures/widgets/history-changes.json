@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: table@1 rows with kind: instant fields and a more action.",
   "check": "ok",
-  "outline": "# ! halyard-components.group@1: Changes\n  - ! halyard-components.row@1: Updated TKT-12\n  - ! halyard-components.row@1: Created TKT-15\n",
+  "outline": "# ! halyard-components.group@1: Changes\n  - ! halyard-components.record@1: Updated TKT-12\n  - ! halyard-components.record@1: Created TKT-15\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/history-changes",
@@ -13,8 +13,8 @@
     "lens": "halyard-components.table@1",
     "props": {"columns": [{"field": "sum", "label": "Summary"}, {"field": "user", "label": "User"}, {"field": "at", "label": "When"}]},
     "blocks": [
-      {"id": "a1", "type": "halyard-components.row@1", "label": "Updated TKT-12", "props": {"fields": [{"field": "sum", "label": "Summary", "value": "Status Ready → In progress"}, {"field": "user", "label": "User", "value": "Ann de Vries"}, {"field": "at", "label": "When", "value": "Dec 3, 2026, 9:20 AM", "kind": "instant", "raw": "2026-12-03T09:20:00Z"}]}},
-      {"id": "a2", "type": "halyard-components.row@1", "label": "Created TKT-15", "props": {"fields": [{"field": "sum", "label": "Summary", "value": "From the import"}, {"field": "user", "label": "User", "value": "Import bot"}, {"field": "at", "label": "When", "value": "Dec 2, 2026, 7:00 AM", "kind": "instant", "raw": "2026-12-02T07:00:00Z"}]}}
+      {"id": "a1", "type": "halyard-components.record@1", "label": "Updated TKT-12", "props": {"fields": [{"field": "sum", "label": "Summary", "value": "Status Ready → In progress"}, {"field": "user", "label": "User", "value": "Ann de Vries"}, {"field": "at", "label": "When", "value": "Dec 3, 2026, 9:20 AM", "kind": "instant", "raw": "2026-12-03T09:20:00Z"}]}},
+      {"id": "a2", "type": "halyard-components.record@1", "label": "Created TKT-15", "props": {"fields": [{"field": "sum", "label": "Summary", "value": "From the import"}, {"field": "user", "label": "User", "value": "Import bot"}, {"field": "at", "label": "When", "value": "Dec 2, 2026, 7:00 AM", "kind": "instant", "raw": "2026-12-02T07:00:00Z"}]}}
     ],
     "markup": [
       {"id": "g:all", "kind": "halyard-components.group@1", "label": "Changes", "start": "a1", "end": "a2", "props": {"count": 120}}

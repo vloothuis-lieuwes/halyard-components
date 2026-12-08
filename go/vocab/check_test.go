@@ -18,7 +18,7 @@ func mk(id, kind, start, end string) halyard.Markup {
 
 func TestCheckLensNewLenses(t *testing.T) {
 	bar := func(id, start, end string) halyard.Block {
-		return blk(id, "halyard-components.bar@1", map[string]any{"span": map[string]any{"start": start, "end": end}})
+		return blk(id, "halyard-components.record@1", map[string]any{"span": map[string]any{"start": start, "end": end}})
 	}
 	msg := func(id string) halyard.Block {
 		return blk(id, "halyard-components.message@1", map[string]any{"author": "Ann"})
@@ -41,7 +41,7 @@ func TestCheckLensNewLenses(t *testing.T) {
 			Blocks: []halyard.Block{blk("a", "halyard-components.menuitem@1", nil)},
 			Markup: []halyard.Markup{mk("p", "halyard-components.part@1", "a", "a"), {ID: "q", Kind: "halyard-components.part@1", Parent: "p", Start: "a", End: "a"}}}, vocab.MenuShape},
 		{"menu card in part", halyard.Page{Lens: "halyard-components.menu@1",
-			Blocks: []halyard.Block{blk("a", "halyard-components.card@1", nil)},
+			Blocks: []halyard.Block{blk("a", "halyard-components.record@1", nil)},
 			Markup: []halyard.Markup{mk("p", "halyard-components.part@1", "a", "a")}}, vocab.MenuShape},
 		{"calendar", halyard.Page{Lens: "halyard-components.calendar@1", Props: map[string]any{"view": "month", "anchor": "2026-12-01"},
 			Blocks: []halyard.Block{bar("a", "2026-12-01", "2026-12-03"), bar("b", "2026-12-04T09:00:00Z", "2026-12-04T10:00:00Z"), blk("c", "halyard.entry@1", nil)}}, vocab.CheckOK},
@@ -52,7 +52,7 @@ func TestCheckLensNewLenses(t *testing.T) {
 			Blocks: []halyard.Block{bar("a", "2026-12-01", "2026-12-01")},
 			Markup: []halyard.Markup{mk("g", "halyard-components.group@1", "a", "a")}}, vocab.CalendarShape},
 		{"dashboard", halyard.Page{Lens: "halyard-components.dashboard@1",
-			Blocks: []halyard.Block{metric, blk("c", "halyard-components.chart@1", nil), blk("r", "halyard-components.row@1", nil), blk("e", "halyard.entry@1", nil)},
+			Blocks: []halyard.Block{metric, blk("c", "halyard-components.chart@1", nil), blk("r", "halyard-components.record@1", nil), blk("e", "halyard.entry@1", nil)},
 			Markup: []halyard.Markup{mk("t1", "halyard-components.tile@1", "m", "m"), mk("t2", "halyard-components.tile@1", "c", "e")}}, vocab.CheckOK},
 		{"dashboard block outside tile", halyard.Page{Lens: "halyard-components.dashboard@1",
 			Blocks: []halyard.Block{metric}}, vocab.DashboardShape},
@@ -72,7 +72,7 @@ func TestCheckLensNewLenses(t *testing.T) {
 			Blocks: []halyard.Block{blk("s", "halyard-components.steps@1", nil), msg("a")},
 			Markup: []halyard.Markup{mk("d", "halyard-components.group@1", "s", "a")}}, vocab.ThreadShape},
 		{"thread row", halyard.Page{Lens: "halyard-components.thread@1",
-			Blocks: []halyard.Block{blk("a", "halyard-components.row@1", nil)}}, vocab.ThreadShape},
+			Blocks: []halyard.Block{blk("a", "halyard-components.record@1", nil)}}, vocab.ThreadShape},
 		{"thread nested group", halyard.Page{Lens: "halyard-components.thread@1",
 			Blocks: []halyard.Block{msg("a")},
 			Markup: []halyard.Markup{mk("d", "halyard-components.group@1", "a", "a"), {ID: "e", Kind: "halyard-components.group@1", Parent: "d", Start: "a", End: "a"}}}, vocab.ThreadShape},
@@ -93,7 +93,7 @@ func TestCheckLensNewLenses(t *testing.T) {
 func TestCheckLensTabbedPages(t *testing.T) {
 	page := func(markup []halyard.Markup) *halyard.Page {
 		return &halyard.Page{Halyard: "2.0", Lens: "halyard-components.board@1",
-			Blocks: []halyard.Block{{ID: "c1", Type: "halyard-components.card@1", Label: "One"}, {ID: "c2", Type: "halyard-components.card@1", Label: "Two"}},
+			Blocks: []halyard.Block{{ID: "c1", Type: "halyard-components.record@1", Label: "One"}, {ID: "c2", Type: "halyard-components.record@1", Label: "Two"}},
 			Markup: markup}
 	}
 	ok := page([]halyard.Markup{
@@ -125,7 +125,7 @@ func TestCheckLensBoardLaneForms(t *testing.T) {
 		return halyard.Action{ID: id, Kind: halyard.KindSubmit, Label: "Add card", Weight: "main",
 			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: form}}, Props: map[string]any{"lane": lane}}
 	}
-	card := blk("c", "halyard-components.card@1", nil)
+	card := blk("c", "halyard-components.record@1", nil)
 	cases := []struct {
 		name string
 		page halyard.Page

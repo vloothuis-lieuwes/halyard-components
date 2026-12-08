@@ -1,7 +1,7 @@
 {
-  "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
+  "doc": "A time axis with bars, group summary bars and depends arrows. Every block is an entry@1 or a record@1 with a valid span.",
   "blocks": [
-    "halyard-components.bar@1"
+    "halyard-components.record@1"
   ],
   "markup": [
     "halyard-components.group@1"

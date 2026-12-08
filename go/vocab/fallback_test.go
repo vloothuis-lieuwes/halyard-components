@@ -203,24 +203,6 @@ func TestFallbackKeepsFixtureTrees(t *testing.T) {
 	}
 }
 
-// TestFallbackPrefersRow checks the intermediate step: a client that draws
-// row@1 but not card@1 gets a row with the same key, fields and text.
-func TestFallbackPrefersRow(t *testing.T) {
-	caps, _ := manifest.NewCaps(vocab.TypeRowV1)
-	p := &halyard.Page{Halyard: halyard.Version, Path: "/b", Position: "p", Blocks: []halyard.Block{{
-		ID: "T-1", Type: vocab.TypeCardV1, Label: "Fix",
-		Props: vocab.CardV1{Key: "T-1", Text: "x", Thumb: "/files/T-1/a.png", Category: &vocab.Category{Axis: "status", Value: "ready"}}.Encode(),
-	}}}
-	out := fallBack(t, strict(vocab.Fallbacks), caps, p)
-	r := vocab.DecodeBlock(&out.Blocks[0])
-	if out.Blocks[0].Type != vocab.TypeRowV1 || r.Key != "T-1" || r.Text != "x" {
-		t.Errorf("got %s %+v", out.Blocks[0].Type, r)
-	}
-	if row, _, _ := vocab.DecodeRowV1(out.Blocks[0].Props); row.Thumb != "/files/T-1/a.png" {
-		t.Errorf("row thumb = %q, want the card's", row.Thumb)
-	}
-}
-
 func rewriteFallback(t *testing.T, path string, fx *fallbackFixture) {
 	t.Helper()
 	var buf bytes.Buffer
@@ -274,7 +256,7 @@ func TestFallbacksWithLabels(t *testing.T) {
 	caps := baselineCaps(t)
 	page := func() *halyard.Page {
 		return &halyard.Page{Halyard: halyard.Version, Path: "/x", Position: "p", Blocks: []halyard.Block{
-			{ID: "c", Type: vocab.TypeCardV1, Label: "Fix", Props: vocab.CardV1{Key: "T-1"}.Encode()},
+			{ID: "c", Type: vocab.TypeRecordV1, Label: "Fix", Props: vocab.RecordV1{Key: "T-1"}.Encode()},
 			{ID: "m", Type: vocab.TypeMenuitemV1, Label: "Inbox", Props: vocab.MenuitemV1{Badge: 3}.Encode()},
 			{ID: "s", Type: vocab.TypeSwitchV1, Label: "Space", Props: vocab.SwitchV1{
 				Options: []vocab.Option{{Label: "Home", Path: "/home"}}, Selected: 0}.Encode()},

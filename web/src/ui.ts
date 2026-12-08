@@ -343,7 +343,7 @@ export interface CardOptions {
 }
 
 /**
- * Draws one block of the card family (entry, card, bar, row, header, text)
+ * Draws one block of the card family (entry, record, text)
  * with its tone, badges, fields, text and actions. The first navigation
  * action is the title link, so cmd-click opens a new tab.
  */
@@ -555,7 +555,7 @@ export function linkList(view: ViewContext, subject = "", title = msg("links")):
 }
 
 /** The types a lens draws as cards (blockCard). */
-export const CARD_TYPES: ReadonlySet<string> = new Set([T.entry, T.card, T.bar, T.row, T.header, T.text]);
+export const CARD_TYPES: ReadonlySet<string> = new Set([T.entry, T.record, T.text]);
 
 /** The control of one download link, named after its `to` block, with a note when the last try failed. */
 function downloadButton(view: ViewContext, l: Link): TemplateResult {

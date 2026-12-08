@@ -1,13 +1,13 @@
 import type { TreeNode } from "@sourcehaven/halyard";
 import { describe, expect, it } from "vitest";
-import { placeGrid, placeSplit, placeStack } from "../src/place";
+import { placeGrid, placeStack } from "../src/place";
 import { fixturePage } from "./fixtures";
 import { mount } from "./harness";
 
 const block = (id: string, decor?: { name: string; props?: unknown }[]): TreeNode =>
   ({ block: { id, type: "halyard.entry@1", label: id, decor }, children: [] }) as unknown as TreeNode;
-const weight = (grow: unknown) => [{ name: "halyard-components.weight@1", props: { grow } }];
-const span = (cols: unknown) => [{ name: "halyard-components.span@1", props: { cols } }];
+const weight = (grow: unknown) => [{ name: "halyard-components.grow@1", props: { grow } }];
+const span = (cols: unknown) => [{ name: "halyard-components.colspan@1", props: { cols } }];
 
 describe("placements of the layout kinds (vocabulary 16)", () => {
   it("sets the axis of a stack per class, column by default", () => {
@@ -19,7 +19,7 @@ describe("placements of the layout kinds (vocabulary 16)", () => {
     expect(placeStack({ axis: "row" }, []).vars["--hc-row-slim"]).toBe(1);
   });
 
-  it("reads weight only from weight@1 and bounds it", () => {
+  it("reads weight only from grow@1 and bounds it", () => {
     const p = placeStack({}, [block("a", weight(13)), block("b", weight(2.5)), block("c", span(4)), block("d", weight(12))]);
     expect(p.cells.map((c) => c.vars?.["--hc-weight"])).toEqual([1, 1, 1, 12]);
   });
@@ -39,27 +39,19 @@ describe("placements of the layout kinds (vocabulary 16)", () => {
     expect(placeGrid({ cols: 2 }, [block("a", span(99))]).cells[0]!.vars!["--hc-span-wide"]).toBe(1);
   });
 
-  it("puts the first child of a split in the main area, the others in the aside", () => {
-    const p = placeSplit(undefined, [block("main", weight(2)), block("x", weight(1)), block("y", weight(3))]);
-    expect(p.class).toBe("hc-split");
-    expect(p.vars).toEqual({ "--hc-main": 2, "--hc-aside": 3, "--hc-rows": 2 });
-    expect(p.cells).toEqual([{ class: "hc-main" }, { class: "hc-aside" }, { class: "hc-aside" }]);
-    expect(placeSplit(undefined, [block("only")]).vars).toEqual({ "--hc-main": 1, "--hc-aside": 0, "--hc-rows": 1 });
-  });
-
   it("handles many children in linear time", () => {
     const kids = Array.from({ length: 200_000 }, (_, i) => block(`b${i}`, weight((i % 12) + 1)));
     const t = performance.now();
-    const p = placeSplit(undefined, kids);
     placeGrid({ cols: 4 }, kids);
-    placeStack({ axis: "row" }, kids);
-    expect(p.vars["--hc-aside"]).toBe(12);
+    const p = placeStack({ axis: "row" }, kids);
+    expect(p.cells[11]!.vars!["--hc-weight"]).toBe(12);
     expect(p.cells).toHaveLength(200_000);
     expect(performance.now() - t).toBeLessThan(2000);
   });
 
   it("only emits class names and number variables the core accepts", () => {
-    for (const p of [placeStack({ axis: "row" }, [block("a")]), placeGrid({ cols: 2 }, [block("a")]), placeSplit({}, [block("a"), block("b")])]) {
+    for (const p of [placeStack({ axis: "row" }, [block("a")]), placeGrid({ cols: 2 }, [block("a")])
+]) {
       for (const c of [p.class, ...p.cells.map((x) => x.class ?? "ok")]) expect(c).toMatch(/^[a-z][a-z0-9-]*$/);
       for (const vs of [p.vars, ...p.cells.map((x) => x.vars ?? {})])
         for (const [k, v] of Object.entries(vs)) {
@@ -90,10 +82,10 @@ describe("layout markup in the web client", () => {
     // The grid is inside the form, so its inputs still submit with it.
     expect(grid.closest("form")).not.toBeNull();
 
-    const split = app.querySelector<HTMLElement>("ul.hy-placed.hc-split")!;
-    expect([...split.children].map((c) => c.className.includes("hc-main"))).toEqual([true, false]);
-    expect(split.style.getPropertyValue("--hc-main")).toBe("2");
-    const stack = split.querySelector<HTMLElement>(":scope > li.hc-aside > ul.hy-placed.hc-stack")!;
+    const body = app.querySelector<HTMLElement>("ul.hy-placed.hc-stack")!;
+    expect(body.style.getPropertyValue("--hc-row-expanded")).toBe("1");
+    expect(body.style.getPropertyValue("--hc-row-medium")).toBe("0");
+    const stack = body.querySelector<HTMLElement>(":scope > li > ul.hy-placed.hc-stack")!;
     expect(stack.style.getPropertyValue("--hc-row-medium")).toBe("1");
     expect([...stack.children].map((c) => c.getAttribute("data-hy-id"))).toEqual(["e:reviewers", "e:checks"]);
   });

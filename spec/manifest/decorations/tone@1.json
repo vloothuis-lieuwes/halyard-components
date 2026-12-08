@@ -1,0 +1,19 @@
+{
+  "doc": "A state drawn as a colour and an icon beside the item's label, such as danger for a blocked item. The state must also be in the label or a field: a client may ignore this. A client drops it on layout markup.",
+  "props": {
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "active",
+        "waiting",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "neutral",
+      "doc": "The state (vocabulary 2.2). neutral draws nothing."
+    }
+  }
+}

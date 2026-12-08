@@ -452,10 +452,10 @@ func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	var key, tone, text string
 	var badges []string
 	var fields string
-	if c.Type == vocab.TypeCardV1 {
-		p, _, _ := vocab.DecodeCardV1(c.Props)
-		key, tone, badges, text = p.Key, p.Tone, p.Badges, p.Text
-		fields = fieldsLine(p.Fields, false, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
+	if c.Type == vocab.TypeRecordV1 {
+		p, _, _ := vocab.DecodeRecordV1(c.Props)
+		key, tone, badges, text = p.Key, vocab.DecorTone(c.Decor), p.Badges, p.Text
+		fields = fieldsLine(p.Fields, false, recordLook(c, p))
 	} else {
 		fields = fieldsLine(rowFields(c), false, look{})
 	}

@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: calendar@1 with bar@1, period controls and source toggles (vocabulary 11.2, 5.1).",
   "check": "ok",
-  "outline": "# Period\n  - View: month\n  - Date: 2026-12-07\n# Sources\n  - Sources: sprints, releases, meetings\n- ! halyard-components.bar@1: Sprint 8\n- ! halyard-components.bar@1: Release 4.2\n- ! halyard-components.bar@1: Planning\n",
+  "outline": "# Period\n  - View: month\n  - Date: 2026-12-07\n# Sources\n  - Sources: sprints, releases, meetings\n- ! halyard-components.record@1: Sprint 8\n- ! halyard-components.record@1: Release 4.2\n- ! halyard-components.record@1: Planning\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/calendar-month",
@@ -16,9 +16,9 @@
       {"id": "in:view", "type": "halyard.input@1", "label": "View", "props": {"name": "view", "input": "choice", "value": "month", "choices": [{"value": "month", "label": "Month"}, {"value": "week", "label": "Week"}]}},
       {"id": "in:anchor", "type": "halyard.input@1", "label": "Date", "props": {"name": "anchor", "input": "date", "value": "2026-12-07"}},
       {"id": "in:src", "type": "halyard.input@1", "label": "Sources", "props": {"name": "src", "input": "multichoice", "values": ["sprints", "releases", "meetings"], "choices": [{"value": "sprints", "label": "Sprints"}, {"value": "releases", "label": "Releases"}, {"value": "meetings", "label": "Meetings"}]}},
-      {"id": "SPR-8", "type": "halyard-components.bar@1", "label": "Sprint 8", "props": {"key": "SPR-8", "tone": "active", "color": {"slot": 1, "of": 8}, "fields": [{"label": "Dates", "value": "Nov 30 to Dec 11"}], "span": {"start": "2026-11-30", "end": "2026-12-11"}}, "class": "auto"},
-      {"id": "REL-4", "type": "halyard-components.bar@1", "label": "Release 4.2", "props": {"key": "REL-4", "color": {"slot": 7, "of": 8}, "fields": [{"label": "Date", "value": "Dec 10"}], "span": {"start": "2026-12-10", "end": "2026-12-10"}}, "class": "auto"},
-      {"id": "MTG-1", "type": "halyard-components.bar@1", "label": "Planning", "props": {"color": {"slot": 3, "of": 8}, "fields": [{"label": "Time", "value": "10:00 to 11:00"}], "span": {"start": "2026-12-07T10:00:00Z", "end": "2026-12-07T11:00:00Z"}}, "class": "auto"}
+      {"id": "SPR-8", "type": "halyard-components.record@1", "label": "Sprint 8", "props": {"key": "SPR-8", "fields": [{"label": "Dates", "value": "Nov 30 to Dec 11"}], "span": {"start": "2026-11-30", "end": "2026-12-11"}}, "class": "auto", "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}, {"name": "halyard-components.color@1", "props": {"color": {"slot": 1, "of": 8}}}]},
+      {"id": "REL-4", "type": "halyard-components.record@1", "label": "Release 4.2", "props": {"key": "REL-4", "fields": [{"label": "Date", "value": "Dec 10"}], "span": {"start": "2026-12-10", "end": "2026-12-10"}}, "class": "auto", "decor": [{"name": "halyard-components.color@1", "props": {"color": {"slot": 7, "of": 8}}}]},
+      {"id": "MTG-1", "type": "halyard-components.record@1", "label": "Planning", "props": {"fields": [{"label": "Time", "value": "10:00 to 11:00"}], "span": {"start": "2026-12-07T10:00:00Z", "end": "2026-12-07T11:00:00Z"}}, "class": "auto", "decor": [{"name": "halyard-components.color@1", "props": {"color": {"slot": 3, "of": 8}}}]}
     ],
     "markup": [
       {"id": "form:period", "kind": "halyard.form@1", "label": "Period", "start": "in:view", "end": "in:anchor"},
@@ -29,9 +29,11 @@
       {"id": "src", "kind": "open", "label": "Sources", "scope": {"level": "markup", "target": "form:src"}, "to": "/w/calendar-month"},
       {"id": "prev", "kind": "open", "label": "Previous", "scope": {"level": "page"}, "to": "/w/calendar-month?anchor=2026-11-01", "key": "["},
       {"id": "next", "kind": "open", "label": "Next", "scope": {"level": "page"}, "to": "/w/calendar-month?anchor=2027-01-01", "key": "]"},
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.bar@1"}}, "to": "/w/calendar-preview"},
-      {"id": "move", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"type": "halyard-components.bar@1"}, "gesture": "drag"}, "touches": ["start", "end"], "optimistic": "span", "props": {"drag": {"mode": "move"}}}
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/calendar-preview"},
+      {"id": "move", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"type": "halyard-components.record@1"}, "gesture": "drag"}, "touches": ["start", "end"], "optimistic": "span", "props": {"drag": {"mode": "move"}}}
     ],
-    "classes": {"auto": {"actions": ["move"]}}
+    "classes": {
+      "auto": {"actions": ["move"]}
+    }
   }
 }

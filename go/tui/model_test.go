@@ -580,7 +580,7 @@ func TestPendingSubmitsStackInOrder(t *testing.T) {
 
 func TestCapsListTheRegistry(t *testing.T) {
 	c := Caps()
-	for _, name := range []string{"halyard-components.board@1", "halyard-components.card@1", "halyard.entry@1", "halyard.section@1", "halyard-components.depends@1"} {
+	for _, name := range []string{"halyard-components.board@1", "halyard-components.record@1", "halyard.entry@1", "halyard.section@1", "halyard-components.depends@1"} {
 		if !c.Has(name) {
 			t.Errorf("caps lack %s", name)
 		}

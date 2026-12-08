@@ -63,7 +63,7 @@ func headLine(label, key, tone string, badges []string) string {
 // look holds the presentation props of field values: looks, links and
 // tags (vocabulary 2).
 type look struct {
-	looks []vocab.Fieldlook
+	looks []vocab.Look
 	links []vocab.Fieldlink
 	tags  []vocab.Fieldtag
 }
@@ -72,7 +72,7 @@ type look struct {
 // and colour, a scale step's colours or a swatch's tag. A field without a
 // look draws v as it is.
 func (lk look) styled(key, v string) string {
-	l, kind := vocab.FieldLookOf(lk.looks, key)
+	l, kind := vocab.LookOf(lk.looks, key)
 	switch kind {
 	case vocab.LookTone:
 		return toneLabel(l.Tone, v)
@@ -206,25 +206,22 @@ func cardLike(label, key, tone string, badges []string, fs []baseline.Field, tex
 	return strings.Join(lines, "\n")
 }
 
-func viewCard(it tui.Item[vocab.CardV1]) string {
+// viewRecord draws record@1 outside a lens that places it: a card with
+// its key, tone, badges, fields and text, and its dates when it has a
+// span.
+func viewRecord(it tui.Item[vocab.RecordV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
+	s := cardLike(it.Block.Name(), p.Key, vocab.DecorTone(it.Block.Decor), p.Badges, p.Fields, p.Text, it.Width, recordLook(it.Block, p))
+	if p.Span != nil {
+		s += "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
+	}
+	return s
 }
 
-func viewRow(it tui.Item[vocab.RowV1]) string {
-	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
-}
-
-func viewHeader(it tui.Item[vocab.HeaderV1]) string {
-	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
-}
-
-func viewBar(it tui.Item[vocab.BarV1]) string {
-	p := it.Props
-	s := cardLike(it.Block.Name(), p.Key, p.Tone, nil, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
-	return s + "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
+// recordLook returns the field looks of record b: its looks@1, its links
+// and its tags.
+func recordLook(b *halyard.Block, p vocab.RecordV1) look {
+	return look{vocab.DecorLooks(b.Decor), p.FieldLinks, p.FieldTags}
 }
 
 // viewText draws text@1: Markdown, or plain text. Marks are underlined

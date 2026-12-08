@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Core: the server sends the text as the field value. The reason goes in the value text or a text@1.",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Fields\n  - HR\n    Salary band: 🔒 inaccessible (encrypted)\n    Manager: Ann de Vries\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Fields\n  - HR\n    Salary band: 🔒 inaccessible (encrypted)\n    Manager: Ann de Vries\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-inaccessible",
@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "band", "label": "Salary band", "value": "🔒 inaccessible (encrypted)"}]}},
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "band", "label": "Salary band", "value": "🔒 inaccessible (encrypted)"}]}},
       {"id": "e", "type": "halyard.entry@1", "label": "HR", "props": {"fields": [{"field": "band", "label": "Salary band", "value": "🔒 inaccessible (encrypted)"}, {"field": "manager", "label": "Manager", "value": "Ann de Vries"}]}}
     ],
     "markup": [

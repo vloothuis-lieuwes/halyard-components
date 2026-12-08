@@ -36,10 +36,7 @@ func Register(r *tui.Renderers, opts ...Option) {
 
 	r.Vocabulary(vocab.Manifest)
 
-	tui.Block(r, vocab.TypeCardV1, vocab.DecodeCardV1, viewCard)
-	tui.Block(r, vocab.TypeRowV1, vocab.DecodeRowV1, viewRow)
-	tui.Block(r, vocab.TypeHeaderV1, vocab.DecodeHeaderV1, viewHeader)
-	tui.Block(r, vocab.TypeBarV1, vocab.DecodeBarV1, viewBar)
+	tui.Block(r, vocab.TypeRecordV1, vocab.DecodeRecordV1, viewRecord)
 	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText, tui.WithPassage(textPassage))
 	tui.Block(r, vocab.TypeMenuitemV1, vocab.DecodeMenuitemV1, viewMenuitem)
 	tui.Block(r, vocab.TypeSwitchV1, vocab.DecodeSwitchV1, viewSwitch)
@@ -68,7 +65,7 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Region(r, vocab.TypeFlyoutV1, tui.Overlay, halyard.RegionReset, tui.RegionPages(2), tui.Transient())
 	tui.Region(r, vocab.TypeInspectorV1, tui.Trailing, halyard.RegionPush)
 
-	tui.ChoiceColor(r, vocab.TypeChoiceColorsV1, choiceColor)
+	tui.ChoiceColor(r, vocab.TypeLooksV1, choiceColor)
 
 	// App input types (vocabulary 18).
 	tui.Input(r, vocab.InputColor, tui.InputControl{Placeholder: "#rrggbb", Swatch: func(v string) (string, bool) {

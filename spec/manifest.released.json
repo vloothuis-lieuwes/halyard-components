@@ -1,154 +1,1651 @@
 {
   "halyardManifest": 1,
   "vocabulary": "halyard-components",
-  "doc": "Lenses, block types, markup kinds and link kinds for boards, timelines, item pages and tables.",
+  "doc": "Lenses, block types, markup kinds, link kinds and region types for boards, timelines, item pages, tables and app navigation.",
   "structs": {
-    "span": {
-      "doc": "A time span. ISO 8601 dates or date-times. For dates, end is inclusive.",
+    "axes": {
+      "doc": "A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.",
       "members": {
-        "start": {"type": "string", "role": "core", "doc": "The first day or moment."},
-        "end": {"type": "string", "role": "core", "doc": "The last day, or the end moment. Not before start."},
-        "progress": {"type": "number", "default": -1, "doc": "How much is done, from 0 to 1. -1: unknown."}
+        "compact": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "column",
+            "row"
+          ],
+          "doc": "The direction when the area is compact. unset: not sent."
+        },
+        "expanded": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "column",
+            "row"
+          ],
+          "doc": "The direction when the area is expanded. unset: not sent."
+        },
+        "medium": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "column",
+            "row"
+          ],
+          "doc": "The direction when the area is medium. unset: not sent."
+        },
+        "slim": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "column",
+            "row"
+          ],
+          "doc": "The direction when the area is slim. unset: not sent."
+        },
+        "wide": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "column",
+            "row"
+          ],
+          "doc": "The direction when the area is wide. unset: not sent."
+        }
       }
     },
-    "category": {
-      "doc": "The value a card has on the axis a board's lanes follow, such as its status.",
+    "cols": {
+      "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
       "members": {
-        "axis": {"type": "string", "role": "core", "doc": "The axis name, such as status."},
-        "value": {"type": "string", "default": "", "doc": "The card's value on the axis, such as ready."}
+        "compact": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Columns when the area is compact, 1 to 12. 0: not sent."
+        },
+        "expanded": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Columns when the area is expanded, 1 to 12. 0: not sent."
+        },
+        "medium": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Columns when the area is medium, 1 to 12. 0: not sent."
+        },
+        "slim": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Columns when the area is slim, 1 to 12. 0: not sent."
+        },
+        "wide": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Columns when the area is wide, 1 to 12. 0: not sent."
+        }
       }
     },
     "column": {
       "doc": "One table column.",
       "members": {
-        "field": {"type": "string", "role": "core", "doc": "The key of the row field that fills the cell."},
-        "label": {"type": "string", "default": "", "doc": "The heading. Empty: the field key."},
-        "align": {"type": "enum", "values": ["start", "center", "end"], "default": "start", "doc": "How the cells align."}
+        "align": {
+          "type": "enum",
+          "default": "start",
+          "values": [
+            "start",
+            "center",
+            "end"
+          ],
+          "doc": "How the cells align."
+        },
+        "field": {
+          "type": "string",
+          "role": "core",
+          "doc": "The key of the row field that fills the cell."
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "doc": "The heading. Empty: the field key."
+        }
       }
     },
     "drag": {
       "doc": "Action props key drag: how a drag gesture fills the form. Actions are not negotiated, so no type uses this struct; clients decode it from Action.props.drag.",
       "members": {
-        "axis": {"type": "string", "default": "time", "doc": "The axis the gesture moves along."},
-        "mode": {"type": "enum", "values": ["move", "start", "end"], "default": "move", "doc": "move shifts both ends, start or end moves one."}
+        "axis": {
+          "type": "string",
+          "default": "time",
+          "doc": "The axis the gesture moves along."
+        },
+        "mode": {
+          "type": "enum",
+          "default": "move",
+          "values": [
+            "move",
+            "start",
+            "end"
+          ],
+          "doc": "move shifts both ends, start or end moves one."
+        }
+      }
+    },
+    "edge": {
+      "doc": "A weighted edge of a flow@1.",
+      "members": {
+        "from": {
+          "type": "string",
+          "role": "core",
+          "doc": "Source node id."
+        },
+        "to": {
+          "type": "string",
+          "role": "core",
+          "doc": "Target node id."
+        },
+        "value": {
+          "type": "number",
+          "default": 0,
+          "doc": "The weight. Not negative."
+        }
+      }
+    },
+    "edit": {
+      "doc": "Action props key edit: the inline input a table draws for a field action of kind submit (vocabulary 5.2). A keep sends the action with values.value. Actions are not negotiated, so no type uses this struct; clients decode it from Action.props.edit.",
+      "members": {
+        "choices": {
+          "type": "list<halyard.choice>",
+          "default": [],
+          "doc": "For choice and boolean: the values and their labels, as core 6.5."
+        },
+        "input": {
+          "type": "enum",
+          "default": "text",
+          "values": [
+            "text",
+            "number",
+            "date",
+            "choice",
+            "boolean"
+          ],
+          "doc": "The input type, as core 6.5. A client draws no inline input for an unknown type."
+        },
+        "max": {
+          "type": "string",
+          "default": "",
+          "doc": "For number: the largest value, a hint as core 6.5.3."
+        },
+        "min": {
+          "type": "string",
+          "default": "",
+          "doc": "For number: the smallest value, a hint as core 6.5.3."
+        },
+        "step": {
+          "type": "string",
+          "default": "",
+          "doc": "For number: values are min (or 0) plus a whole multiple of step, a hint as core 6.5.3."
+        }
+      }
+    },
+    "fieldlink": {
+      "doc": "A link on the value of one field, such as a website, an email address or a record in another system. Presentation only.",
+      "members": {
+        "field": {
+          "type": "string",
+          "role": "core",
+          "doc": "The key of the field (halyard.field field) whose value is the link text."
+        },
+        "href": {
+          "type": "string",
+          "role": "core",
+          "doc": "An http, https or mailto URL. A client ignores any other address and draws the value as text (vocabulary 2)."
+        }
+      }
+    },
+    "fieldtag": {
+      "doc": "One coloured tag in the value of a field, such as one value of a multi-select. Presentation only.",
+      "members": {
+        "color": {
+          "type": "swatch",
+          "doc": "A recognition colour. Presentation only."
+        },
+        "field": {
+          "type": "string",
+          "role": "core",
+          "doc": "The key of the field (halyard.field field) the tag belongs to."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The text of the tag."
+        }
+      }
+    },
+    "hunk": {
+      "doc": "One piece of a diff, computed by the server.",
+      "members": {
+        "op": {
+          "type": "enum",
+          "role": "core",
+          "values": [
+            "equal",
+            "insert",
+            "delete"
+          ],
+          "doc": "equal: unchanged text, insert: new text, delete: removed text."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "doc": "The text of the piece."
+        }
+      }
+    },
+    "look": {
+      "doc": "How one part of an item looks: a recognition colour, a tone or a place on a scale.",
+      "members": {
+        "color": {
+          "type": "swatch",
+          "doc": "A recognition colour."
+        },
+        "key": {
+          "type": "string",
+          "role": "core",
+          "doc": "The part it applies to: a field key or a choice value."
+        },
+        "scale": {
+          "type": "scale",
+          "doc": "A place on a scale. Wins over color."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A state. A tone other than neutral wins over scale and color."
+        }
+      }
+    },
+    "marker": {
+      "doc": "A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.",
+      "members": {
+        "at": {
+          "type": "string",
+          "role": "core",
+          "doc": "An ISO 8601 date or date-time, in the same form as span. A client draws no marker for any other value."
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "doc": "What the marker means, such as Commit. Shown on hover and to assistive technology."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      }
+    },
+    "node": {
+      "doc": "A node of a flow@1.",
+      "members": {
+        "color": {
+          "type": "swatch",
+          "doc": "A recognition colour for the whole item. Presentation only."
+        },
+        "id": {
+          "type": "string",
+          "role": "core",
+          "doc": "Unique within the block."
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "doc": "What the user sees."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      }
+    },
+    "option": {
+      "doc": "One choice of a switch@1.",
+      "members": {
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "What the user sees."
+        },
+        "path": {
+          "type": "string",
+          "role": "core",
+          "doc": "The path the choice opens. Must pass core 10.1 path rules."
+        }
+      }
+    },
+    "person": {
+      "doc": "A person shown by avatars@1.",
+      "members": {
+        "agent": {
+          "type": "boolean",
+          "default": false,
+          "doc": "True for an automated agent."
+        },
+        "detail": {
+          "type": "string",
+          "default": "",
+          "doc": "More about them, such as the tool they use."
+        },
+        "name": {
+          "type": "string",
+          "role": "core",
+          "doc": "Display name."
+        }
+      }
+    },
+    "point": {
+      "doc": "One value of a series.",
+      "members": {
+        "x": {
+          "type": "string",
+          "role": "core",
+          "doc": "The category or ISO 8601 date on the x axis."
+        },
+        "y": {
+          "type": "number",
+          "default": 0,
+          "doc": "The value."
+        }
+      }
+    },
+    "reaction": {
+      "doc": "A reaction on a message@1.",
+      "members": {
+        "count": {
+          "type": "integer",
+          "default": 0,
+          "doc": "How many people reacted."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The emoji or short text."
+        },
+        "mine": {
+          "type": "boolean",
+          "default": false,
+          "doc": "True when the user reacted."
+        }
+      }
+    },
+    "scale": {
+      "doc": "A place on a scale between two tones, such as a cell of a risk matrix. Presentation only (vocabulary 2.2).",
+      "members": {
+        "from": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "The low end: step 1."
+        },
+        "of": {
+          "type": "integer",
+          "default": 0,
+          "doc": "The number of steps, 2 to 9."
+        },
+        "step": {
+          "type": "integer",
+          "default": 0,
+          "doc": "The value's step, 1 to of. 0, or a value out of range, is no colour."
+        },
+        "to": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "The high end: step of."
+        },
+        "via": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A middle point; neutral means none."
+        }
+      }
+    },
+    "series": {
+      "doc": "One data series of a chart@1.",
+      "members": {
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The series name."
+        },
+        "points": {
+          "type": "list<point>",
+          "default": [],
+          "doc": "The values, in order. At most 1000."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      }
+    },
+    "span": {
+      "doc": "A time span. ISO 8601 dates or date-times. For dates, end is inclusive.",
+      "members": {
+        "end": {
+          "type": "string",
+          "role": "core",
+          "doc": "The last day, or the end moment. Not before start."
+        },
+        "progress": {
+          "type": "number",
+          "default": -1,
+          "doc": "How much is done, from 0 to 1. -1: unknown."
+        },
+        "start": {
+          "type": "string",
+          "role": "core",
+          "doc": "The first day or moment."
+        }
+      }
+    },
+    "step": {
+      "doc": "One step of a steps@1.",
+      "members": {
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "What the user sees."
+        },
+        "path": {
+          "type": "string",
+          "default": "",
+          "doc": "A page the step opens, as Halyard navigation. Must pass core 10.1 path rules. Empty: the step is not a link."
+        },
+        "state": {
+          "type": "enum",
+          "default": "todo",
+          "values": [
+            "done",
+            "current",
+            "next",
+            "todo"
+          ],
+          "doc": "Where the step stands: done, the current step, a step the current one can lead to next, or a later step."
+        }
+      }
+    },
+    "swatch": {
+      "doc": "A recognition colour: a slot of the client's own palette. Names no colour. Presentation only (vocabulary 2.1).",
+      "members": {
+        "of": {
+          "type": "integer",
+          "default": 0,
+          "doc": "The number of slots in the set, 1 to 12, not counting slot 0."
+        },
+        "slot": {
+          "type": "integer",
+          "default": 0,
+          "doc": "The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey."
+        }
       }
     }
   },
   "blocks": {
-    "card@1": {
-      "doc": "A card on a board. Fallback: entry@1 with the same fields and text.",
+    "avatars@1": {
+      "doc": "People present, such as others viewing the page. Fallback: entry@1 with the names as text.",
       "props": {
-        "key": {"type": "string", "default": "", "doc": "A short identifier shown next to the label, such as TKT-12."},
-        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."},
-        "badges": {"type": "list<string>", "default": [], "doc": "Short tags."},
-        "fields": {"type": "list<halyard.field>", "default": [], "doc": "Labelled values, in display order."},
-        "text": {"type": "string", "default": "", "doc": "Plain text under the label."},
-        "category": {"type": "category", "doc": "Where the card sits on the board's lane axis."}
-      }
+        "people": {
+          "type": "list<person>",
+          "default": [],
+          "doc": "At most 50."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/people",
+              "to": {
+                "object": {
+                  "label": {
+                    "value": "Person"
+                  },
+                  "value": {
+                    "from": "/name"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One Person field per person. Go servers write the names as text instead."
+        }
+      ]
     },
-    "bar@1": {
-      "doc": "A bar on a timeline. Fallback: entry@1 with the dates in a field.",
+    "chart@1": {
+      "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
       "props": {
-        "key": {"type": "string", "default": "", "doc": "A short identifier shown next to the label."},
-        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."},
-        "fields": {"type": "list<halyard.field>", "default": [], "doc": "Labelled values. Servers repeat the dates here."},
-        "text": {"type": "string", "default": "", "doc": "Plain text."},
-        "span": {"type": "span", "role": "core", "doc": "When the work happens."}
-      }
+        "fields": {
+          "type": "list<halyard.field>",
+          "default": [],
+          "doc": "Labelled values, in display order."
+        },
+        "kind": {
+          "type": "enum",
+          "default": "bar",
+          "values": [
+            "bar",
+            "stacked",
+            "pie",
+            "line"
+          ],
+          "doc": "How to draw the series."
+        },
+        "series": {
+          "type": "list<series>",
+          "default": [],
+          "doc": "The data. At most 32 series."
+        },
+        "unit": {
+          "type": "string",
+          "default": "",
+          "doc": "Unit of y."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "from": "/props/fields"
+            }
+          },
+          "doc": "The chart's fields."
+        }
+      ]
     },
-    "row@1": {
-      "doc": "A table row, or a related item on an item page. Fallback: entry@1.",
+    "diff@1": {
+      "doc": "A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change.",
       "props": {
-        "key": {"type": "string", "default": "", "doc": "A short identifier shown next to the label."},
-        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."},
-        "badges": {"type": "list<string>", "default": [], "doc": "Short tags."},
-        "fields": {"type": "list<halyard.field>", "default": [], "doc": "Labelled values. A table fills its cells from them."},
-        "text": {"type": "string", "default": "", "doc": "Plain text."}
-      }
+        "format": {
+          "type": "enum",
+          "default": "text",
+          "values": [
+            "text",
+            "markdown"
+          ],
+          "doc": "How to read the text."
+        },
+        "hunks": {
+          "type": "list<hunk>",
+          "default": [],
+          "doc": "The pieces in order. At most 2000."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/hunks",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/op",
+                    "map": {
+                      "delete": "Removed",
+                      "equal": "Same",
+                      "insert": "Added"
+                    }
+                  },
+                  "value": {
+                    "from": "/text"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per hunk: Same, Added or Removed, and its text. Go servers write the change as text instead."
+        }
+      ]
     },
-    "header@1": {
-      "doc": "The head of an item page. Fallback: entry@1.",
+    "flow@1": {
+      "doc": "A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.",
       "props": {
-        "key": {"type": "string", "default": "", "doc": "A short identifier shown next to the label."},
-        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."},
-        "badges": {"type": "list<string>", "default": [], "doc": "Short tags."},
-        "fields": {"type": "list<halyard.field>", "default": [], "doc": "Labelled values, in display order."},
-        "text": {"type": "string", "default": "", "doc": "Plain text."}
-      }
+        "edges": {
+          "type": "list<edge>",
+          "default": [],
+          "doc": "At most 2000."
+        },
+        "fields": {
+          "type": "list<halyard.field>",
+          "default": [],
+          "doc": "Labelled values, in display order."
+        },
+        "nodes": {
+          "type": "list<node>",
+          "default": [],
+          "doc": "At most 500."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "from": "/props/fields"
+            }
+          },
+          "doc": "The flow's fields. Go servers write one field per edge when it has none."
+        }
+      ]
+    },
+    "log@1": {
+      "doc": "Output of a running or finished job. Fallback: entry@1 with the lines as text.",
+      "props": {
+        "done": {
+          "type": "boolean",
+          "default": false,
+          "doc": "True when the job has ended."
+        },
+        "dropped": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Lines before the window that are not sent."
+        },
+        "lines": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "The last output lines, oldest first. At most 1000."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/lines",
+              "to": {
+                "object": {
+                  "label": {
+                    "value": "Line"
+                  },
+                  "value": {
+                    "from": ""
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One Line field per line. Go servers write the lines as text with a Status field instead."
+        }
+      ]
+    },
+    "menuitem@1": {
+      "doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
+      "props": {
+        "badge": {
+          "type": "integer",
+          "default": -1,
+          "doc": "A count shown at the end. -1: none."
+        },
+        "badgeLabel": {
+          "type": "string",
+          "default": "",
+          "doc": "The badge text in place of the count, such as \"2 te laat\". Shown only when badge is 0 or more. Empty: the count."
+        },
+        "current": {
+          "type": "string",
+          "default": "",
+          "doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
+        },
+        "href": {
+          "type": "string",
+          "default": "",
+          "doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
+        },
+        "icon": {
+          "type": "string",
+          "default": "",
+          "doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
+        },
+        "level": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Indent level, 0 to 3, for nested entries."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour or symbol hint."
+        },
+        "weight": {
+          "type": "enum",
+          "default": "other",
+          "values": [
+            "other",
+            "main"
+          ],
+          "doc": "main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "doc": "The label. Go servers add a Count field when the badge is 0 or more."
+        }
+      ]
+    },
+    "message@1": {
+      "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
+      "props": {
+        "at": {
+          "type": "string",
+          "default": "",
+          "doc": "When, as an ISO 8601 date-time."
+        },
+        "author": {
+          "type": "string",
+          "role": "core",
+          "doc": "Who wrote it."
+        },
+        "edited": {
+          "type": "boolean",
+          "default": false,
+          "doc": "True when changed after posting."
+        },
+        "markdown": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown source. Raw HTML is never rendered."
+        },
+        "reactions": {
+          "type": "list<reaction>",
+          "default": [],
+          "doc": "Reactions."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "doc": "Plain text for the outline."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "text": {
+              "template": "{/props/author}: {/props/text}"
+            }
+          },
+          "doc": "The author and the text. Go servers write Author, At and Reactions fields and mark an edited message."
+        }
+      ]
+    },
+    "metric@1": {
+      "doc": "A single value, such as a count. Fallback: entry@1 with a Value field.",
+      "props": {
+        "delta": {
+          "type": "string",
+          "default": "",
+          "doc": "Change against a reference, formatted, such as +3."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour or symbol hint."
+        },
+        "unit": {
+          "type": "string",
+          "default": "",
+          "doc": "Unit after the value."
+        },
+        "value": {
+          "type": "string",
+          "role": "core",
+          "doc": "The formatted value."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "text": {
+              "template": "{/props/value} {/props/unit}"
+            }
+          },
+          "doc": "The value and unit as text. Go servers write a Value field with the delta instead."
+        }
+      ]
+    },
+    "record@1": {
+      "doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
+      "props": {
+        "badges": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "Short facts shown beside the label, such as a type or a claim."
+        },
+        "fieldLinks": {
+          "type": "list<fieldlink>",
+          "default": [],
+          "doc": "Addresses of field values, such as a website. At most one per field. The value is still in fields."
+        },
+        "fieldTags": {
+          "type": "list<fieldtag>",
+          "default": [],
+          "doc": "Several values of one field, each drawn as a tag in place of the value text, in order. The value still holds the labels."
+        },
+        "fields": {
+          "type": "list<halyard.field>",
+          "default": [],
+          "doc": "Labelled values."
+        },
+        "key": {
+          "type": "string",
+          "default": "",
+          "doc": "A short identifier shown next to the label."
+        },
+        "markers": {
+          "type": "list<marker>",
+          "default": [],
+          "doc": "Moments on the item's row on a timeline, such as a commit date. At most 20."
+        },
+        "plan": {
+          "type": "span",
+          "doc": "The planned window, drawn faint behind the item on a timeline; the part outside it is drawn as overrun (vocabulary 2). progress is ignored."
+        },
+        "span": {
+          "type": "span",
+          "doc": "When the item happens, for a timeline or calendar. Servers also put the dates in fields."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "doc": "Plain text."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "from": "/props/fields"
+            },
+            "text": {
+              "from": "/props/text"
+            }
+          },
+          "doc": "The fields and the text. Go servers add a Key field first (vocab.Fallbacks)."
+        }
+      ]
+    },
+    "steps@1": {
+      "doc": "Steps in order, such as the states of a session or the pages of a wizard, the current one marked. Fallback: entry@1 with a field per step.",
+      "props": {
+        "numbered": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
+        },
+        "steps": {
+          "type": "list<step>",
+          "default": [],
+          "doc": "The steps, in order. At most 50."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/steps",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/label"
+                  },
+                  "value": {
+                    "from": "/state"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per step: its label and its state."
+        }
+      ]
+    },
+    "switch@1": {
+      "doc": "A choice between places, such as spaces. Choosing opens the option's path as a new stack bottom. Fallback: entry@1 whose fields list the options.",
+      "props": {
+        "options": {
+          "type": "list<option>",
+          "default": [],
+          "doc": "The choices, in order. At most 50."
+        },
+        "selected": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Index of the current option. -1: none."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/options",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/label"
+                  },
+                  "value": {
+                    "from": "/path"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per option: its label and path. Go servers add a Current field first."
+        }
+      ]
     },
     "text@1": {
       "doc": "A piece of text. Fallback: entry@1 with text.",
       "props": {
-        "text": {"type": "string", "default": "", "doc": "Plain text. Servers always send it."},
-        "markdown": {"type": "string", "default": "", "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML."}
-      }
+        "markdown": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown source. A client that renders Markdown shows it in place of text, and never renders raw HTML. A block action with props.tick makes its task items checkboxes (vocabulary 5.3)."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "doc": "Plain text. Servers always send it."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "text": {
+              "from": "/props/text"
+            }
+          },
+          "doc": "The plain text."
+        }
+      ]
     }
   },
   "markup": {
-    "lane@1": {
-      "doc": "A board column. Fallback: section@1.",
+    "grid@1": {
+      "doc": "Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.",
       "props": {
-        "count": {"type": "integer", "default": -1, "doc": "Items in the lane the user may see, also those not on the page. -1: unknown."},
-        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."}
-      }
+        "cols": {
+          "type": "cols",
+          "doc": "Columns per size class. Absent: one column."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.section@1",
+          "doc": "A section without a label: layout markup, so the children show in block order."
+        }
+      ]
     },
     "group@1": {
       "doc": "A group: a swimlane on a board, a group on a timeline or table. Fallback: section@1.",
       "props": {
-        "count": {"type": "integer", "default": -1, "doc": "Items in the group the user may see. -1: unknown."},
-        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "A colour or symbol hint."},
-        "span": {"type": "span", "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."}
-      }
+        "count": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Items in the group the user may see. -1: unknown."
+        },
+        "span": {
+          "type": "span",
+          "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.section@1",
+          "doc": "A section with the same label."
+        }
+      ]
+    },
+    "lane@1": {
+      "doc": "A board column. Fallback: section@1.",
+      "props": {
+        "collapsed": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Draw the lane collapsed until the user opens it."
+        },
+        "count": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Items in the lane the user may see, also those not on the page. -1: unknown."
+        },
+        "summary": {
+          "type": "string",
+          "default": "",
+          "doc": "A formatted summary of the lane, such as a sum, computed by the server."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour or symbol hint."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.section@1",
+          "doc": "A section with the same label."
+        }
+      ]
     },
     "part@1": {
-      "doc": "A sub-heading inside a section of an item page. Fallback: section@1."
+      "doc": "A sub-heading inside a section of an item page. Fallback: section@1.",
+      "props": {
+        "collapsed": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Draw the part closed, with a twisty, until the user opens it. Its sibling parts get a twisty too. Ignored on a part that holds an input block."
+        },
+        "count": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Items in the part the user may see, also those not on the page. -1: unknown."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.section@1",
+          "doc": "A section with the same label."
+        }
+      ]
+    },
+    "stack@1": {
+      "doc": "Layout: children one after another along axis. Use it without a label. Fallback: section@1.",
+      "props": {
+        "axis": {
+          "type": "axes",
+          "doc": "Direction per size class. Absent: column."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.section@1",
+          "doc": "A section without a label: layout markup, so the children show in block order."
+        }
+      ]
+    },
+    "tab@1": {
+      "doc": "One tab. Sibling tab@1 markup forms a tab bar; one is open at a time. Fallback: section@1.",
+      "props": {
+        "count": {
+          "type": "integer",
+          "default": -1,
+          "doc": "Items in the tab. -1: unknown."
+        },
+        "open": {
+          "type": "boolean",
+          "default": false,
+          "doc": "The tab shown first. At most one sibling sets it; none: the first."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.section@1",
+          "doc": "A section with the same label."
+        }
+      ]
+    },
+    "tile@1": {
+      "doc": "A dashboard card. Its blocks, when all are record@1, form a tile table whose cells carry field actions (vocabulary 11.3). Fallback: section@1.",
+      "props": {
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour or symbol hint."
+        },
+        "width": {
+          "type": "integer",
+          "default": 1,
+          "doc": "Grid columns it spans, 1 to 4."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.section@1",
+          "doc": "A section with the same label."
+        }
+      ]
     }
   },
   "links": {
     "depends@1": {
-      "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends."
+      "doc": "The target starts after the source ends. A timeline draws an arrow. Fallback: related@1 with label depends.",
+      "fallback": [
+        {
+          "to": "halyard.related@1",
+          "label": {
+            "value": "depends"
+          },
+          "doc": "A related link with the label depends."
+        }
+      ]
+    },
+    "download@1": {
+      "doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
+      "props": {
+        "name": {
+          "type": "string",
+          "default": "",
+          "doc": "The suggested file name. Empty: the name the server sends."
+        },
+        "path": {
+          "type": "string",
+          "role": "core",
+          "doc": "The file's path under the server base. Must pass core 10.1 path rules."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.related@1",
+          "label": {
+            "value": "download"
+          },
+          "doc": "A related link with the label download. The client cannot fetch the file; the outline still lists it."
+        }
+      ]
     }
   },
   "lenses": {
     "board@1": {
       "doc": "Columns of cards. Root children are lane@1 markup, or group@1 markup whose children are lanes. Lanes hold blocks only.",
-      "blocks": ["halyard-components.card@1"],
-      "markup": ["halyard-components.lane@1", "halyard-components.group@1"]
+      "props": {
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
+        },
+        "layout": {
+          "type": "enum",
+          "default": "columns",
+          "values": [
+            "columns",
+            "wall"
+          ],
+          "doc": "columns: lanes side by side. wall: lanes wrap as a grid of panels."
+        }
+      },
+      "blocks": [
+        "halyard-components.record@1"
+      ],
+      "markup": [
+        "halyard-components.lane@1",
+        "halyard-components.group@1"
+      ]
     },
-    "timeline@1": {
-      "doc": "A time axis with bars, group summary bars and depends arrows. Every block is a bar@1 or an entry@1.",
-      "blocks": ["halyard-components.bar@1"],
-      "markup": ["halyard-components.group@1"],
-      "links": ["halyard-components.depends@1"]
+    "calendar@1": {
+      "doc": "A calendar of record@1 blocks with a span. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
+      "props": {
+        "anchor": {
+          "type": "string",
+          "default": "",
+          "doc": "An ISO date inside the period to show first. Empty: today."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
+        },
+        "view": {
+          "type": "enum",
+          "default": "month",
+          "values": [
+            "month",
+            "week",
+            "day"
+          ],
+          "doc": "The initial view."
+        }
+      },
+      "blocks": [
+        "halyard-components.record@1"
+      ]
+    },
+    "dashboard@1": {
+      "doc": "A grid of tile@1 markup holding metric@1, chart@1, record@1 and entry@1 blocks.",
+      "props": {
+        "columns": {
+          "type": "integer",
+          "default": 3,
+          "doc": "Grid columns, 1 to 4."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the tiles. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the tiles, such as the dashboard's description. Empty: none."
+        }
+      },
+      "blocks": [
+        "halyard-components.metric@1",
+        "halyard-components.chart@1",
+        "halyard-components.record@1"
+      ],
+      "markup": [
+        "halyard-components.tile@1"
+      ]
     },
     "item@1": {
-      "doc": "A detail page. Page.subject is set and the first block is a header@1 or an entry@1. Sections hold text and related items.",
-      "blocks": ["halyard-components.header@1", "halyard-components.text@1", "halyard-components.row@1"],
-      "markup": ["halyard-components.part@1"]
+      "doc": "A detail page. Page.subject is set and the first block is a record@1 or an entry@1, drawn as the head. Sections hold text and related items.",
+      "props": {
+        "navigate": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none."
+        }
+      },
+      "blocks": [
+        "halyard-components.record@1",
+        "halyard-components.text@1",
+        "halyard-components.message@1",
+        "halyard-components.diff@1",
+        "halyard-components.avatars@1"
+      ],
+      "markup": [
+        "halyard-components.part@1",
+        "halyard-components.tab@1"
+      ],
+      "links": [
+        "halyard-components.download@1"
+      ]
+    },
+    "menu@1": {
+      "doc": "A sidebar. Root children are part@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+      "blocks": [
+        "halyard-components.menuitem@1",
+        "halyard-components.switch@1",
+        "halyard-components.avatars@1"
+      ],
+      "markup": [
+        "halyard-components.part@1"
+      ]
     },
     "table@1": {
-      "doc": "A table of rows, optionally in groups. Every block is a row@1 or an entry@1.",
+      "doc": "A table of rows, optionally in groups. Every block is a record@1 or an entry@1.",
       "props": {
-        "columns": {"type": "list<column>", "default": [], "doc": "The columns. A table needs at least one."}
+        "columns": {
+          "type": "list<column>",
+          "default": [],
+          "doc": "The columns. A table needs at least one."
+        },
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
+        }
       },
-      "blocks": ["halyard-components.row@1"],
-      "markup": ["halyard-components.group@1"]
+      "blocks": [
+        "halyard-components.record@1"
+      ],
+      "markup": [
+        "halyard-components.group@1"
+      ]
+    },
+    "thread@1": {
+      "doc": "Messages, oldest first, optionally in group@1 markup (for example per day).",
+      "blocks": [
+        "halyard-components.message@1"
+      ],
+      "markup": [
+        "halyard-components.group@1"
+      ]
+    },
+    "timeline@1": {
+      "doc": "A time axis with bars, group summary bars and depends arrows. Every block is an entry@1 or a record@1 with a valid span.",
+      "props": {
+        "footer": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown below the lens. Empty: none."
+        },
+        "header": {
+          "type": "string",
+          "default": "",
+          "doc": "Markdown shown above the lens. Empty: none."
+        }
+      },
+      "blocks": [
+        "halyard-components.record@1"
+      ],
+      "markup": [
+        "halyard-components.group@1"
+      ],
+      "links": [
+        "halyard-components.depends@1"
+      ]
     }
   },
   "decorations": {
-    "surface@1": {
-      "doc": "A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.",
+    "color@1": {
+      "doc": "A recognition colour for the whole item, such as the colour of a bar or an event. It has no meaning and no order (vocabulary 2.1).",
       "props": {
-        "variant": {"type": "enum", "values": ["plain", "card", "well"], "default": "plain", "doc": "plain: no background or border. card: a raised panel. well: a sunken panel."},
-        "inset": {"type": "enum", "values": ["none", "sm", "md", "lg"], "default": "md", "doc": "The space between the surface's edge and its content."},
-        "tone": {"type": "enum", "values": ["neutral", "info", "success", "warning", "danger"], "default": "neutral", "doc": "A colour hint for the background and the border."}
+        "color": {
+          "type": "swatch",
+          "doc": "The colour."
+        }
       }
+    },
+    "colspan@1": {
+      "doc": "The columns a child of a grid@1 spans. Applies only to a direct child of grid@1 layout markup; elsewhere a client drops it.",
+      "props": {
+        "cols": {
+          "type": "cols",
+          "doc": "Columns per size class, 1 to 12, at most the grid's columns. Absent: one column."
+        }
+      }
+    },
+    "grow@1": {
+      "doc": "The share of the main axis a child of a stack@1 takes, relative to its siblings. Applies only to a direct child of stack@1 layout markup; elsewhere a client drops it.",
+      "props": {
+        "grow": {
+          "type": "integer",
+          "default": 1,
+          "doc": "The share, 1 to 12. Other values read as 1."
+        }
+      }
+    },
+    "looks@1": {
+      "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5). A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
+      "props": {
+        "looks": {
+          "type": "list<look>",
+          "default": [],
+          "doc": "At most 200. The first entry for a key counts."
+        }
+      },
+      "appliesTo": [
+        "halyard-components.record@1",
+        "halyard.input@1"
+      ]
     },
     "shade@1": {
       "doc": "A tint over the item, for emphasis. It colours the background of the block box or the markup region.",
       "props": {
-        "tone": {"type": "enum", "values": ["neutral", "attention", "active", "waiting", "done"], "default": "neutral", "doc": "The tint, as the vocabulary's tones."}
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "The tint, as the vocabulary's tones."
+        }
       }
+    },
+    "surface@1": {
+      "doc": "A surface under the item: a background, a border and an inset. On a block it wraps the block's box; on markup, the whole region the lens draws for it, heading included.",
+      "props": {
+        "inset": {
+          "type": "enum",
+          "default": "md",
+          "values": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "doc": "The space between the surface's edge and its content."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "A colour hint for the background and the border."
+        },
+        "variant": {
+          "type": "enum",
+          "default": "plain",
+          "values": [
+            "plain",
+            "card",
+            "well"
+          ],
+          "doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
+        }
+      }
+    },
+    "thumb@1": {
+      "doc": "A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).",
+      "props": {
+        "path": {
+          "type": "string",
+          "default": "",
+          "doc": "A server path such as /files/DOC-8/floor.png. A client ignores any other value."
+        }
+      },
+      "appliesTo": [
+        "halyard-components.record@1"
+      ]
+    },
+    "tone@1": {
+      "doc": "A state drawn as a colour and an icon beside the item's label, such as danger for a blocked item. The state must also be in the label or a field: a client may ignore this. A client drops it on layout markup.",
+      "props": {
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "The state (vocabulary 2.2). neutral draws nothing."
+        }
+      }
+    }
+  },
+  "regions": {
+    "flyout@1": {
+      "doc": "A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen, while it holds a page (placement overlay); its region entries carry no path. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset). The flyout closes when the screen changes (transient)."
+    },
+    "inspector@1": {
+      "doc": "Details of the selected row or the current record. Wide screen: a trailing column after the main screen, inline or over it when space is short. Phone: a sheet, opened by a button named by label. Region stack: the top page, with a back control when the stack holds more than one page and a close control. Navigation from an inspector page pushes onto the screen stack (rule push), so back returns to where the user was.",
+      "props": {
+        "label": {
+          "type": "string",
+          "default": "Details",
+          "doc": "The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text."
+        }
+      }
+    },
+    "sidebar@1": {
+      "doc": "App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail."
     }
   }
 }

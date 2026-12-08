@@ -146,7 +146,7 @@ describe("halyard-components.dashboard@1 tile table cells", () => {
     const page = matrix();
     page.actions = [
       ...(page.actions ?? []).filter((a) => !a.id.startsWith("cell:")),
-      { id: "recount", kind: "submit", label: "Recount", scope: { level: "field", field: "ready", target: { type: "halyard-components.row@1" } } },
+      { id: "recount", kind: "submit", label: "Recount", scope: { level: "field", field: "ready", target: { type: "halyard-components.record@1" } } },
     ];
     const { app } = await mount(page, undefined, setup);
     expect(cell(app, "high", "ready").querySelector('.hy-field-edit[data-action="recount"]')).not.toBeNull();

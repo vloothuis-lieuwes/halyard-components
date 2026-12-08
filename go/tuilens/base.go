@@ -226,17 +226,8 @@ func fieldLinkChoices(env tui.LensEnv, rb *halyard.Block) []tui.Choice {
 	var tags []vocab.Fieldtag
 	props := map[string]any(rb.Props)
 	switch rb.Type {
-	case vocab.TypeRowV1:
-		p, _, _ := vocab.DecodeRowV1(props)
-		fs, links, tags = p.Fields, p.FieldLinks, p.FieldTags
-	case vocab.TypeCardV1:
-		p, _, _ := vocab.DecodeCardV1(props)
-		fs, links, tags = p.Fields, p.FieldLinks, p.FieldTags
-	case vocab.TypeHeaderV1:
-		p, _, _ := vocab.DecodeHeaderV1(props)
-		fs, links, tags = p.Fields, p.FieldLinks, p.FieldTags
-	case vocab.TypeBarV1:
-		p, _, _ := vocab.DecodeBarV1(props)
+	case vocab.TypeRecordV1:
+		p, _, _ := vocab.DecodeRecordV1(props)
 		fs, links, tags = p.Fields, p.FieldLinks, p.FieldTags
 	default:
 		return nil

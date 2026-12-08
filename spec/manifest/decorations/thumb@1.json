@@ -1,0 +1,13 @@
+{
+  "doc": "A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).",
+  "appliesTo": [
+    "halyard-components.record@1"
+  ],
+  "props": {
+    "path": {
+      "type": "string",
+      "default": "",
+      "doc": "A server path such as /files/DOC-8/floor.png. A client ignores any other value."
+    }
+  }
+}

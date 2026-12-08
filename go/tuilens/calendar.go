@@ -84,16 +84,19 @@ func (c *calendar) SetPage(p *tui.LensPage) {
 	c.events, c.byDay = nil, map[time.Time][]int{}
 	for i := range p.Page.Blocks {
 		b := &p.Page.Blocks[i]
-		if !(b.Type == vocab.TypeBarV1) {
+		if !(b.Type == vocab.TypeRecordV1) {
 			continue
 		}
-		bp, _, _ := vocab.DecodeBarV1(b.Props)
+		bp, _, _ := vocab.DecodeRecordV1(b.Props)
+		if bp.Span == nil {
+			continue
+		}
 		f, timed, ok1 := parseWhen(bp.Span.Start)
 		t, _, ok2 := parseWhen(bp.Span.End)
 		if !ok1 || !ok2 || t.Before(f) {
 			continue
 		}
-		e := event{id: b.ID, label: b.Name(), key: one(bp.Key), tone: bp.Tone, color: bp.Color, from: day(f), to: day(t), timed: timed}
+		e := event{id: b.ID, label: b.Name(), key: one(bp.Key), tone: vocab.DecorTone(b.Decor), color: vocab.DecorColor(b.Decor), from: day(f), to: day(t), timed: timed}
 		if timed {
 			e.clock = f.Format("15:04")
 			// An end at midnight does not reach into that day.

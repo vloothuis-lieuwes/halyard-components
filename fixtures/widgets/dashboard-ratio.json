@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: metric@1 and row@1 in a tile@1.",
   "check": "ok",
-  "outline": "# ! halyard-components.tile@1: On time\n  - ! halyard-components.metric@1: On time\n  - ! halyard-components.row@1: Platform\n  - ! halyard-components.row@1: Support\n",
+  "outline": "# ! halyard-components.tile@1: On time\n  - ! halyard-components.metric@1: On time\n  - ! halyard-components.record@1: Platform\n  - ! halyard-components.record@1: Support\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/dashboard-ratio",
@@ -14,8 +14,8 @@
     "props": {"columns": 2},
     "blocks": [
       {"id": "m:r", "type": "halyard-components.metric@1", "label": "On time", "props": {"value": "18 / 24", "unit": "(75%)", "tone": "success"}},
-      {"id": "r:a", "type": "halyard-components.row@1", "label": "Platform", "props": {"fields": [{"field": "ratio", "label": "On time", "value": "10 / 12 (83%)"}]}},
-      {"id": "r:b", "type": "halyard-components.row@1", "label": "Support", "props": {"fields": [{"field": "ratio", "label": "On time", "value": "8 / 12 (67%)"}]}}
+      {"id": "r:a", "type": "halyard-components.record@1", "label": "Platform", "props": {"fields": [{"field": "ratio", "label": "On time", "value": "10 / 12 (83%)"}]}},
+      {"id": "r:b", "type": "halyard-components.record@1", "label": "Support", "props": {"fields": [{"field": "ratio", "label": "On time", "value": "8 / 12 (67%)"}]}}
     ],
     "markup": [
       {"id": "t:r", "kind": "halyard-components.tile@1", "label": "On time", "start": "m:r", "end": "r:b"}

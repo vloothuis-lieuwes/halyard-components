@@ -1,7 +1,7 @@
 {
   "name": "item: a long review page with contents and a change stepper",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Customer support processing\n# Basic details\n  - ! halyard-components.text@1: About this review\n  # ! halyard-components.part@1: Name of the processing\n    - ! halyard-components.diff@1: Name\n  # ! halyard-components.part@1: Purpose\n    - ! halyard-components.diff@1: Purpose\n# Legal basis\n  - ! halyard-components.text@1: Legal basis\n  - ! halyard-components.diff@1: Basis\n# Retention\n  - ! halyard-components.text@1: Retention\n  - ! halyard-components.diff@1: Retention period\n# Security\n  - ! halyard-components.text@1: Security\n  # ! halyard-components.part@1: Measures\n    - ! halyard-components.diff@1: Measures\n# Recipients\n  # ! halyard-components.part@1: Internal\n    - ! halyard-components.diff@1: Internal recipients\n    # ! halyard-components.part@1: Team leads\n      - ! halyard-components.diff@1: Team leads\n# Notes\n  - ! halyard-components.text@1: Notes\n",
+  "outline": "- ! halyard-components.record@1: Customer support processing\n# Basic details\n  - ! halyard-components.text@1: About this review\n  # ! halyard-components.part@1: Name of the processing\n    - ! halyard-components.diff@1: Name\n  # ! halyard-components.part@1: Purpose\n    - ! halyard-components.diff@1: Purpose\n# Legal basis\n  - ! halyard-components.text@1: Legal basis\n  - ! halyard-components.diff@1: Basis\n# Retention\n  - ! halyard-components.text@1: Retention\n  - ! halyard-components.diff@1: Retention period\n# Security\n  - ! halyard-components.text@1: Security\n  # ! halyard-components.part@1: Measures\n    - ! halyard-components.diff@1: Measures\n# Recipients\n  # ! halyard-components.part@1: Internal\n    - ! halyard-components.diff@1: Internal recipients\n    # ! halyard-components.part@1: Team leads\n      - ! halyard-components.diff@1: Team leads\n# Notes\n  - ! halyard-components.text@1: Notes\n",
   "page": {
     "halyard": "2.0",
     "path": "/s/privacy/e/VW-14/review",
@@ -9,375 +9,40 @@
     "subject": "VW-14",
     "position": "p80",
     "lens": "halyard-components.item@1",
-    "props": {
-      "navigate": [
-        "contents",
-        "changes"
-      ]
-    },
+    "props": {"navigate": ["contents", "changes"]},
     "blocks": [
-      {
-        "id": "header",
-        "type": "halyard-components.header@1",
-        "label": "Customer support processing",
-        "class": "h",
-        "props": {
-          "key": "VW-14",
-          "tone": "waiting",
-          "badges": [
-            "review"
-          ],
-          "fields": [
-            {
-              "label": "Compared",
-              "value": "version 3 with version 2"
-            },
-            {
-              "label": "Owner",
-              "value": "Ann de Vries"
-            }
-          ]
-        }
-      },
-      {
-        "id": "t:intro",
-        "type": "halyard-components.text@1",
-        "label": "About this review",
-        "props": {
-          "text": "Version 3 changes the name, the purpose and the retention of this processing. Step through the changes with the stepper, or open a section from the contents.",
-          "markdown": "Version 3 changes the name, the purpose and the retention of this processing. Step through the changes with the stepper, or open a section from the contents."
-        }
-      },
-      {
-        "id": "d:name",
-        "type": "halyard-components.diff@1",
-        "label": "Name",
-        "props": {
-          "hunks": [
-            {
-              "op": "equal",
-              "text": "Customer "
-            },
-            {
-              "op": "delete",
-              "text": "service"
-            },
-            {
-              "op": "insert",
-              "text": "support"
-            },
-            {
-              "op": "equal",
-              "text": " processing"
-            }
-          ]
-        }
-      },
-      {
-        "id": "d:purpose",
-        "type": "halyard-components.diff@1",
-        "label": "Purpose",
-        "props": {
-          "hunks": [
-            {
-              "op": "equal",
-              "text": "We record questions from customers so that "
-            },
-            {
-              "op": "delete",
-              "text": "the team"
-            },
-            {
-              "op": "insert",
-              "text": "support staff"
-            },
-            {
-              "op": "equal",
-              "text": " can answer them.\n\nWe also use the records to "
-            },
-            {
-              "op": "insert",
-              "text": "find common problems and "
-            },
-            {
-              "op": "equal",
-              "text": "train new staff.\n"
-            }
-          ],
-          "format": "markdown"
-        }
-      },
-      {
-        "id": "t:legal",
-        "type": "halyard-components.text@1",
-        "label": "Legal basis",
-        "props": {
-          "text": "The processing is needed to perform the contract with the customer (article 6(1)(b)).\n\nNo special categories of data are processed.",
-          "markdown": "The processing is needed to perform the contract with the customer (article 6(1)(b)).\n\nNo special categories of data are processed."
-        }
-      },
-      {
-        "id": "d:legal",
-        "type": "halyard-components.diff@1",
-        "label": "Basis",
-        "props": {
-          "hunks": [
-            {
-              "op": "equal",
-              "text": "Contract"
-            }
-          ]
-        }
-      },
-      {
-        "id": "t:ret",
-        "type": "halyard-components.text@1",
-        "label": "Retention",
-        "props": {
-          "text": "Records are removed after the retention period below. Backups follow the same period.",
-          "markdown": "Records are removed after the retention period below. Backups follow the same period."
-        }
-      },
-      {
-        "id": "d:retention",
-        "type": "halyard-components.diff@1",
-        "label": "Retention period",
-        "props": {
-          "hunks": [
-            {
-              "op": "equal",
-              "text": "Questions: "
-            },
-            {
-              "op": "delete",
-              "text": "30"
-            },
-            {
-              "op": "insert",
-              "text": "90"
-            },
-            {
-              "op": "equal",
-              "text": " days. Attachments: "
-            },
-            {
-              "op": "delete",
-              "text": "30"
-            },
-            {
-              "op": "insert",
-              "text": "90"
-            },
-            {
-              "op": "equal",
-              "text": " days. Call recordings: "
-            },
-            {
-              "op": "delete",
-              "text": "7 days"
-            },
-            {
-              "op": "insert",
-              "text": "not kept"
-            },
-            {
-              "op": "equal",
-              "text": "."
-            }
-          ]
-        }
-      },
-      {
-        "id": "t:sec",
-        "type": "halyard-components.text@1",
-        "label": "Security",
-        "props": {
-          "text": "Access is limited to the support team. All access is logged.",
-          "markdown": "Access is limited to the support team. All access is logged."
-        }
-      },
-      {
-        "id": "d:sec",
-        "type": "halyard-components.diff@1",
-        "label": "Measures",
-        "props": {
-          "hunks": [
-            {
-              "op": "equal",
-              "text": "Encryption at rest, "
-            },
-            {
-              "op": "insert",
-              "text": "two-factor sign-in, "
-            },
-            {
-              "op": "equal",
-              "text": "access logging."
-            }
-          ]
-        }
-      },
-      {
-        "id": "d:int",
-        "type": "halyard-components.diff@1",
-        "label": "Internal recipients",
-        "props": {
-          "hunks": [
-            {
-              "op": "equal",
-              "text": "Support team, "
-            },
-            {
-              "op": "delete",
-              "text": "sales"
-            },
-            {
-              "op": "insert",
-              "text": "quality team"
-            }
-          ]
-        }
-      },
-      {
-        "id": "d:leads",
-        "type": "halyard-components.diff@1",
-        "label": "Team leads",
-        "props": {
-          "hunks": [
-            {
-              "op": "equal",
-              "text": "Team leads see "
-            },
-            {
-              "op": "delete",
-              "text": "all"
-            },
-            {
-              "op": "insert",
-              "text": "their own team's"
-            },
-            {
-              "op": "equal",
-              "text": " questions."
-            }
-          ]
-        }
-      },
-      {
-        "id": "t:notes",
-        "type": "halyard-components.text@1",
-        "label": "Notes",
-        "props": {
-          "text": "No open questions. The privacy officer reviewed version 2 on 1 November 2026.\n\nEarlier review note 1: the purpose and retention were checked against the records of processing.\n\nEarlier review note 2: the purpose and retention were checked against the records of processing.\n\nEarlier review note 3: the purpose and retention were checked against the records of processing.\n\nEarlier review note 4: the purpose and retention were checked against the records of processing.\n\nEarlier review note 5: the purpose and retention were checked against the records of processing.\n\nEarlier review note 6: the purpose and retention were checked against the records of processing.",
-          "markdown": "No open questions. The privacy officer reviewed version 2 on 1 November 2026.\n\nEarlier review note 1: the purpose and retention were checked against the records of processing.\n\nEarlier review note 2: the purpose and retention were checked against the records of processing.\n\nEarlier review note 3: the purpose and retention were checked against the records of processing.\n\nEarlier review note 4: the purpose and retention were checked against the records of processing.\n\nEarlier review note 5: the purpose and retention were checked against the records of processing.\n\nEarlier review note 6: the purpose and retention were checked against the records of processing."
-        }
-      }
+      {"id": "header", "type": "halyard-components.record@1", "label": "Customer support processing", "class": "h", "props": {"key": "VW-14", "badges": ["review"], "fields": [{"label": "Compared", "value": "version 3 with version 2"}, {"label": "Owner", "value": "Ann de Vries"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
+      {"id": "t:intro", "type": "halyard-components.text@1", "label": "About this review", "props": {"text": "Version 3 changes the name, the purpose and the retention of this processing. Step through the changes with the stepper, or open a section from the contents.", "markdown": "Version 3 changes the name, the purpose and the retention of this processing. Step through the changes with the stepper, or open a section from the contents."}},
+      {"id": "d:name", "type": "halyard-components.diff@1", "label": "Name", "props": {"hunks": [{"op": "equal", "text": "Customer "}, {"op": "delete", "text": "service"}, {"op": "insert", "text": "support"}, {"op": "equal", "text": " processing"}]}},
+      {"id": "d:purpose", "type": "halyard-components.diff@1", "label": "Purpose", "props": {"hunks": [{"op": "equal", "text": "We record questions from customers so that "}, {"op": "delete", "text": "the team"}, {"op": "insert", "text": "support staff"}, {"op": "equal", "text": " can answer them.\n\nWe also use the records to "}, {"op": "insert", "text": "find common problems and "}, {"op": "equal", "text": "train new staff.\n"}], "format": "markdown"}},
+      {"id": "t:legal", "type": "halyard-components.text@1", "label": "Legal basis", "props": {"text": "The processing is needed to perform the contract with the customer (article 6(1)(b)).\n\nNo special categories of data are processed.", "markdown": "The processing is needed to perform the contract with the customer (article 6(1)(b)).\n\nNo special categories of data are processed."}},
+      {"id": "d:legal", "type": "halyard-components.diff@1", "label": "Basis", "props": {"hunks": [{"op": "equal", "text": "Contract"}]}},
+      {"id": "t:ret", "type": "halyard-components.text@1", "label": "Retention", "props": {"text": "Records are removed after the retention period below. Backups follow the same period.", "markdown": "Records are removed after the retention period below. Backups follow the same period."}},
+      {"id": "d:retention", "type": "halyard-components.diff@1", "label": "Retention period", "props": {"hunks": [{"op": "equal", "text": "Questions: "}, {"op": "delete", "text": "30"}, {"op": "insert", "text": "90"}, {"op": "equal", "text": " days. Attachments: "}, {"op": "delete", "text": "30"}, {"op": "insert", "text": "90"}, {"op": "equal", "text": " days. Call recordings: "}, {"op": "delete", "text": "7 days"}, {"op": "insert", "text": "not kept"}, {"op": "equal", "text": "."}]}},
+      {"id": "t:sec", "type": "halyard-components.text@1", "label": "Security", "props": {"text": "Access is limited to the support team. All access is logged.", "markdown": "Access is limited to the support team. All access is logged."}},
+      {"id": "d:sec", "type": "halyard-components.diff@1", "label": "Measures", "props": {"hunks": [{"op": "equal", "text": "Encryption at rest, "}, {"op": "insert", "text": "two-factor sign-in, "}, {"op": "equal", "text": "access logging."}]}},
+      {"id": "d:int", "type": "halyard-components.diff@1", "label": "Internal recipients", "props": {"hunks": [{"op": "equal", "text": "Support team, "}, {"op": "delete", "text": "sales"}, {"op": "insert", "text": "quality team"}]}},
+      {"id": "d:leads", "type": "halyard-components.diff@1", "label": "Team leads", "props": {"hunks": [{"op": "equal", "text": "Team leads see "}, {"op": "delete", "text": "all"}, {"op": "insert", "text": "their own team's"}, {"op": "equal", "text": " questions."}]}},
+      {"id": "t:notes", "type": "halyard-components.text@1", "label": "Notes", "props": {"text": "No open questions. The privacy officer reviewed version 2 on 1 November 2026.\n\nEarlier review note 1: the purpose and retention were checked against the records of processing.\n\nEarlier review note 2: the purpose and retention were checked against the records of processing.\n\nEarlier review note 3: the purpose and retention were checked against the records of processing.\n\nEarlier review note 4: the purpose and retention were checked against the records of processing.\n\nEarlier review note 5: the purpose and retention were checked against the records of processing.\n\nEarlier review note 6: the purpose and retention were checked against the records of processing.", "markdown": "No open questions. The privacy officer reviewed version 2 on 1 November 2026.\n\nEarlier review note 1: the purpose and retention were checked against the records of processing.\n\nEarlier review note 2: the purpose and retention were checked against the records of processing.\n\nEarlier review note 3: the purpose and retention were checked against the records of processing.\n\nEarlier review note 4: the purpose and retention were checked against the records of processing.\n\nEarlier review note 5: the purpose and retention were checked against the records of processing.\n\nEarlier review note 6: the purpose and retention were checked against the records of processing."}}
     ],
     "markup": [
-      {
-        "id": "s:basics",
-        "kind": "halyard.section@1",
-        "label": "Basic details",
-        "start": "t:intro",
-        "end": "d:purpose"
-      },
-      {
-        "id": "p:name",
-        "kind": "halyard-components.part@1",
-        "label": "Name of the processing",
-        "parent": "s:basics",
-        "start": "d:name",
-        "end": "d:name"
-      },
-      {
-        "id": "p:purpose",
-        "kind": "halyard-components.part@1",
-        "label": "Purpose",
-        "parent": "s:basics",
-        "start": "d:purpose",
-        "end": "d:purpose"
-      },
-      {
-        "id": "s:legal",
-        "kind": "halyard.section@1",
-        "label": "Legal basis",
-        "start": "t:legal",
-        "end": "d:legal"
-      },
-      {
-        "id": "s:retention",
-        "kind": "halyard.section@1",
-        "label": "Retention",
-        "start": "t:ret",
-        "end": "d:retention"
-      },
-      {
-        "id": "s:security",
-        "kind": "halyard.section@1",
-        "label": "Security",
-        "start": "t:sec",
-        "end": "d:sec"
-      },
-      {
-        "id": "p:measures",
-        "kind": "halyard-components.part@1",
-        "label": "Measures",
-        "parent": "s:security",
-        "start": "d:sec",
-        "end": "d:sec",
-        "props": {
-          "collapsed": true
-        }
-      },
-      {
-        "id": "s:recipients",
-        "kind": "halyard.section@1",
-        "label": "Recipients",
-        "start": "d:int",
-        "end": "d:leads"
-      },
-      {
-        "id": "p:internal",
-        "kind": "halyard-components.part@1",
-        "label": "Internal",
-        "parent": "s:recipients",
-        "start": "d:int",
-        "end": "d:leads"
-      },
-      {
-        "id": "p:leads",
-        "kind": "halyard-components.part@1",
-        "label": "Team leads",
-        "parent": "p:internal",
-        "start": "d:leads",
-        "end": "d:leads"
-      },
-      {
-        "id": "s:notes",
-        "kind": "halyard.section@1",
-        "label": "Notes",
-        "start": "t:notes",
-        "end": "t:notes"
-      }
+      {"id": "s:basics", "kind": "halyard.section@1", "label": "Basic details", "start": "t:intro", "end": "d:purpose"},
+      {"id": "p:name", "kind": "halyard-components.part@1", "label": "Name of the processing", "parent": "s:basics", "start": "d:name", "end": "d:name"},
+      {"id": "p:purpose", "kind": "halyard-components.part@1", "label": "Purpose", "parent": "s:basics", "start": "d:purpose", "end": "d:purpose"},
+      {"id": "s:legal", "kind": "halyard.section@1", "label": "Legal basis", "start": "t:legal", "end": "d:legal"},
+      {"id": "s:retention", "kind": "halyard.section@1", "label": "Retention", "start": "t:ret", "end": "d:retention"},
+      {"id": "s:security", "kind": "halyard.section@1", "label": "Security", "start": "t:sec", "end": "d:sec"},
+      {"id": "p:measures", "kind": "halyard-components.part@1", "label": "Measures", "parent": "s:security", "start": "d:sec", "end": "d:sec", "props": {"collapsed": true}},
+      {"id": "s:recipients", "kind": "halyard.section@1", "label": "Recipients", "start": "d:int", "end": "d:leads"},
+      {"id": "p:internal", "kind": "halyard-components.part@1", "label": "Internal", "parent": "s:recipients", "start": "d:int", "end": "d:leads"},
+      {"id": "p:leads", "kind": "halyard-components.part@1", "label": "Team leads", "parent": "p:internal", "start": "d:leads", "end": "d:leads"},
+      {"id": "s:notes", "kind": "halyard.section@1", "label": "Notes", "start": "t:notes", "end": "t:notes"}
     ],
     "actions": [
-      {
-        "id": "approve",
-        "kind": "submit",
-        "label": "Approve version 3",
-        "scope": {
-          "level": "block",
-          "target": "header"
-        },
-        "weight": "main"
-      }
+      {"id": "approve", "kind": "submit", "label": "Approve version 3", "scope": {"level": "block", "target": "header"}, "weight": "main"}
     ],
     "classes": {
-      "h": {
-        "actions": [
-          "approve"
-        ]
-      }
+      "h": {"actions": ["approve"]}
     }
   }
 }

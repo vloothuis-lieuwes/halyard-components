@@ -14,7 +14,7 @@ import (
 // way to tint a region, so the server does not send it.
 var drawn = []string{
 	vocab.TypeBoardV1, vocab.TypeTimelineV1, vocab.TypeTableV1, vocab.TypeItemV1,
-	vocab.TypeCardV1, vocab.TypeBarV1, vocab.TypeRowV1, vocab.TypeHeaderV1, vocab.TypeTextV1,
+	vocab.TypeRecordV1, vocab.TypeTextV1,
 	vocab.TypeLaneV1, vocab.TypeGroupV1, vocab.TypePartV1,
 	vocab.TypeDependsV1,
 	vocab.TypeSurfaceV1,

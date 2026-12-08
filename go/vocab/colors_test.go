@@ -54,44 +54,43 @@ func TestEffective(t *testing.T) {
 // their default (vocabulary 2.1).
 func TestLenientDecode(t *testing.T) {
 	var props map[string]any
-	if err := json.Unmarshal([]byte(`{"fields":[{"field":"a","label":"A","value":"x"}],
-	"fieldLooks":[{"field":"a","color":{"slot":2.5,"of":"3"},"tone":"attention","scale":{"step":-1,"of":99,"from":"purple"}}]}`), &props); err != nil {
+	if err := json.Unmarshal([]byte(`{"looks":[{"key":"a","color":{"slot":2.5,"of":"3"},"tone":"attention","scale":{"step":-1,"of":99,"from":"purple"}}]}`), &props); err != nil {
 		t.Fatal(err)
 	}
-	r, _, ok := DecodeRowV1(props)
+	r, _, ok := DecodeLooksV1(props)
 	if !ok {
-		t.Fatal("row failed to decode")
+		t.Fatal("looks failed to decode")
 	}
-	l := r.FieldLooks[0]
+	l := r.Looks[0]
 	if l.Color == nil || l.Color.Slot != 0 || l.Color.Of != 0 || l.Tone != ToneNeutral || l.Scale == nil || l.Scale.From != ToneNeutral || l.Scale.Of != 99 {
 		t.Errorf("look = %+v %+v %+v", l, l.Color, l.Scale)
 	}
-	if _, kind := FieldLookOf(r.FieldLooks, "a"); kind != LookColor {
+	if _, kind := LookOf(r.Looks, "a"); kind != LookColor {
 		t.Errorf("kind = %q", kind)
 	}
 }
 
-func TestFieldLookOf(t *testing.T) {
+func TestLookOf(t *testing.T) {
 	sw := Swatch{Slot: 1, Of: 2}
 	sc := Scale{Step: 2, Of: 3, From: ToneSuccess, To: ToneDanger}
-	looks := []Fieldlook{
-		{Field: "a", Color: &sw, Tone: ToneWarning, Scale: &sc},
-		{Field: "a", Color: &sw},
-		{Field: "b", Color: &sw, Scale: &sc, Tone: ToneNeutral},
-		{Field: "c", Color: &sw, Tone: "bogus"},
-		{Field: "d", Tone: ToneNeutral},
+	looks := []Look{
+		{Key: "a", Color: &sw, Tone: ToneWarning, Scale: &sc},
+		{Key: "a", Color: &sw},
+		{Key: "b", Color: &sw, Scale: &sc, Tone: ToneNeutral},
+		{Key: "c", Color: &sw, Tone: "bogus"},
+		{Key: "d", Tone: ToneNeutral},
 	}
 	for key, want := range map[string]string{"a": LookTone, "b": LookScale, "c": LookColor, "d": LookNone, "z": LookNone, "": LookNone} {
-		if _, got := FieldLookOf(looks, key); got != want {
-			t.Errorf("FieldLookOf %q = %q, want %q", key, got, want)
+		if _, got := LookOf(looks, key); got != want {
+			t.Errorf("LookOf %q = %q, want %q", key, got, want)
 		}
 	}
-	var many []Fieldlook
-	for range MaxFieldLooks {
-		many = append(many, Fieldlook{Field: "x"})
+	var many []Look
+	for range MaxLooks {
+		many = append(many, Look{Key: "x"})
 	}
 	many = append(many, ToneLook("late", ToneDanger))
-	if _, k := FieldLookOf(many, "late"); k != LookNone {
+	if _, k := LookOf(many, "late"); k != LookNone {
 		t.Error("an entry past the limit was read")
 	}
 }

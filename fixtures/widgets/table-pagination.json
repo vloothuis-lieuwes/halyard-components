@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: page actions with intent: replace and the page number in footer.",
   "check": "ok",
-  "outline": "- ! halyard-components.row@1: Job 41\n- ! halyard-components.row@1: Job 42\n",
+  "outline": "- ! halyard-components.record@1: Job 41\n- ! halyard-components.record@1: Job 42\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/table-pagination",
@@ -13,13 +13,15 @@
     "lens": "halyard-components.table@1",
     "props": {"columns": [{"field": "status", "label": "Status"}, {"field": "assignee", "label": "Assignee"}, {"field": "due", "label": "Due"}], "footer": "Page 3 of 12"},
     "blocks": [
-      {"id": "R-41", "type": "halyard-components.row@1", "label": "Job 41", "props": {"key": "R-41", "fieldLooks": [{"field": "status", "color": {"slot": 8, "of": 8}}], "fields": [{"field": "status", "label": "Status", "value": "Failed"}, {"field": "assignee", "label": "Assignee", "value": "Import bot"}, {"field": "due", "label": "Due", "value": "Dec 3, 2026", "kind": "date", "raw": "2026-12-03"}]}, "class": "t"},
-      {"id": "R-42", "type": "halyard-components.row@1", "label": "Job 42", "props": {"key": "R-42", "fieldLooks": [{"field": "status", "color": {"slot": 7, "of": 8}}], "fields": [{"field": "status", "label": "Status", "value": "Done"}, {"field": "assignee", "label": "Assignee", "value": "Import bot"}, {"field": "due", "label": "Due", "value": "Dec 3, 2026", "kind": "date", "raw": "2026-12-03"}]}, "class": "t"}
+      {"id": "R-41", "type": "halyard-components.record@1", "label": "Job 41", "props": {"key": "R-41", "fields": [{"field": "status", "label": "Status", "value": "Failed"}, {"field": "assignee", "label": "Assignee", "value": "Import bot"}, {"field": "due", "label": "Due", "value": "Dec 3, 2026", "kind": "date", "raw": "2026-12-03"}]}, "class": "t", "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "status", "color": {"slot": 8, "of": 8}}]}}]},
+      {"id": "R-42", "type": "halyard-components.record@1", "label": "Job 42", "props": {"key": "R-42", "fields": [{"field": "status", "label": "Status", "value": "Done"}, {"field": "assignee", "label": "Assignee", "value": "Import bot"}, {"field": "due", "label": "Due", "value": "Dec 3, 2026", "kind": "date", "raw": "2026-12-03"}]}, "class": "t", "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "status", "color": {"slot": 7, "of": 8}}]}}]}
     ],
     "actions": [
       {"id": "prev", "kind": "open", "label": "Previous page", "scope": {"level": "page"}, "to": "/w/table-pagination?page=2", "intent": "replace", "key": "["},
       {"id": "next", "kind": "open", "label": "Next page", "scope": {"level": "page"}, "to": "/w/table-pagination?page=4", "intent": "replace", "key": "]"}
     ],
-    "classes": {"t": {}}
+    "classes": {
+      "t": {}
+    }
   }
 }

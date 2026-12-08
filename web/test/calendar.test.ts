@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { T } from "../src/vocab";
 import { registerCalendar } from "../src/calendar-view";
 import { addForm, fixturePage } from "./fixtures";
 import { clickText, mount, settle, type MountOptions } from "./harness";
@@ -112,7 +113,7 @@ describe("halyard-components.calendar@1", () => {
   it("shows three events a day and opens the rest with +N more", async () => {
     const page = fixturePage("calendar.json");
     for (let i = 0; i < 3; i++) {
-      page.blocks.push({ id: `X-${i}`, type: "halyard-components.bar@1", label: `Extra ${i}`, props: { span: { start: "2026-12-10", end: "2026-12-10" } } });
+      page.blocks.push({ id: `X-${i}`, type: "halyard-components.record@1", label: `Extra ${i}`, props: { span: { start: "2026-12-10", end: "2026-12-10" } } });
     }
     const { app } = await mount(page, undefined, setup);
     const cell = (): Element => app.querySelector('[data-day="2026-12-10"]')!;
@@ -129,8 +130,8 @@ describe("halyard-components.calendar@1", () => {
     b.props = {
       ...(b.props as object),
       fields: [{ field: "kind", label: "Kind", value: "Chore" }, { field: "feature", label: "Feature", value: "REST API" }],
-      fieldLooks: [{ field: "kind", color: { slot: 6, of: 8 } }],
     };
+    b.decor = [{ name: T.looks, props: { looks: [{ key: "kind", color: { slot: 6, of: 8 } }] } }];
     const { app } = await mount(page, undefined, setup);
     const ev = app.querySelector('[data-day="2026-12-10"] [data-hy-block="REL-4"]')!;
     expect(ev.querySelector(".hy-tag.hyc-s6")!.textContent).toBe("Chore");

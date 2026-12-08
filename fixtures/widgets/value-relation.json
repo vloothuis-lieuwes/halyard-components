@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: a field action of kind open drawn as the value (vocabulary 5), related rows in a part@1.",
   "check": "ok",
-  "outline": "- ! halyard-components.header@1: Fix login after session expiry\n# Related\n  # ! halyard-components.part@1: Blocks\n    - ! halyard-components.row@1: Session store\n    - ! halyard-components.row@1: Release 4.2\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Related\n  # ! halyard-components.part@1: Blocks\n    - ! halyard-components.record@1: Session store\n    - ! halyard-components.record@1: Release 4.2\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-relation",
@@ -13,9 +13,9 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "epic", "label": "Epic", "value": "EPC-2 Login revamp"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}]}, "class": "h"},
-      {"id": "TKT-9", "type": "halyard-components.row@1", "label": "Session store", "props": {"key": "TKT-9", "fields": [{"label": "Status", "value": "Open"}]}, "class": "auto"},
-      {"id": "TKT-20", "type": "halyard-components.row@1", "label": "Release 4.2", "props": {"key": "TKT-20", "fields": [{"label": "Status", "value": "Planned"}]}, "class": "auto"}
+      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "epic", "label": "Epic", "value": "EPC-2 Login revamp"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}]}, "class": "h"},
+      {"id": "TKT-9", "type": "halyard-components.record@1", "label": "Session store", "props": {"key": "TKT-9", "fields": [{"label": "Status", "value": "Open"}]}, "class": "auto"},
+      {"id": "TKT-20", "type": "halyard-components.record@1", "label": "Release 4.2", "props": {"key": "TKT-20", "fields": [{"label": "Status", "value": "Planned"}]}, "class": "auto"}
     ],
     "markup": [
       {"id": "s:rel", "kind": "halyard.section@1", "label": "Related", "start": "TKT-9", "end": "TKT-20"},
@@ -24,8 +24,11 @@
     "actions": [
       {"id": "go:epic", "kind": "open", "label": "Open epic", "scope": {"level": "field", "target": "header", "field": "epic"}, "to": "/w/item-header"},
       {"id": "set:assignee", "kind": "submit", "label": "Change assignee", "scope": {"level": "field", "target": "header", "field": "assignee"}, "touches": ["assignee"]},
-      {"id": "go:row", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/w/item-header"}
+      {"id": "go:row", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"class": "auto"}}, "to": "/w/item-header"}
     ],
-    "classes": {"auto": {"edit": ["assignee", "epic"]}, "h": {"edit": ["assignee", "epic"]}}
+    "classes": {
+      "auto": {"edit": ["assignee", "epic"]},
+      "h": {"edit": ["assignee", "epic"]}
+    }
   }
 }

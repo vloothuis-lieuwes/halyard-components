@@ -1,5 +1,5 @@
 {
-  "doc": "A calendar of bar@1 blocks. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
+  "doc": "A calendar of record@1 blocks with a span. A date span is all-day, a date-time span is timed. The query holds view and anchor; the props echo them.",
   "props": {
     "view": {
       "type": "enum",
@@ -28,6 +28,6 @@
     }
   },
   "blocks": [
-    "halyard-components.bar@1"
+    "halyard-components.record@1"
   ]
 }

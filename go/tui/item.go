@@ -14,13 +14,13 @@ func (m *Model) viewItem() ([]string, int) {
 	var lines []string
 	focus := 0
 	root := m.res.Root()
-	for _, c := range root.Children {
+	for i, c := range root.Children {
 		id := nodeID(c)
 		if id == m.focus {
 			focus = len(lines)
 		}
 		switch {
-		case c.Block != nil && c.Block.Type == vocab.TypeHeaderV1:
+		case i == 0 && c.Block != nil && c.Block.Type == vocab.TypeRecordV1:
 			lines = append(lines, m.headerLines(c.Block)...)
 		case c.Block != nil:
 			lines = append(lines, m.itemBlockLines(c.Block, "")...)

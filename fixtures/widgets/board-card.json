@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: card@1 (key, badges, fields, fieldLooks, tone); shade@1 for note tint.",
   "check": "ok",
-  "outline": "# ! halyard-components.lane@1: Ready\n  - ! halyard-components.card@1: Fix login after session expiry\n  - ! halyard-components.card@1: Remember the release freeze\n",
+  "outline": "# ! halyard-components.lane@1: Ready\n  - ! halyard-components.record@1: Fix login after session expiry\n  - ! halyard-components.record@1: Remember the release freeze\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/board-card",
@@ -12,16 +12,18 @@
     "position": "p1",
     "lens": "halyard-components.board@1",
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.card@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["bug", "Claimed by Bas Kok"], "fieldLooks": [{"field": "priority", "color": {"slot": 8, "of": 8}}], "fields": [{"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}, {"field": "priority", "label": "Priority", "value": "High"}]}, "class": "auto"},
-      {"id": "N-1", "type": "halyard-components.card@1", "label": "Remember the release freeze", "props": {"text": "From Dec 18 to Jan 4."}, "decor": [{"name": "halyard-components.shade@1", "props": {"tone": "waiting"}}], "class": "auto"}
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["bug", "Claimed by Bas Kok"], "fields": [{"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}, {"field": "priority", "label": "Priority", "value": "High"}]}, "class": "auto", "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "priority", "color": {"slot": 8, "of": 8}}]}}]},
+      {"id": "N-1", "type": "halyard-components.record@1", "label": "Remember the release freeze", "props": {"text": "From Dec 18 to Jan 4."}, "decor": [{"name": "halyard-components.shade@1", "props": {"tone": "waiting"}}], "class": "auto"}
     ],
     "markup": [
       {"id": "l:ready", "kind": "halyard-components.lane@1", "label": "Ready", "start": "TKT-12", "end": "N-1", "props": {"count": 2}}
     ],
     "actions": [
       {"id": "move", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"kind": "halyard-components.lane@1"}, "gesture": "drop"}, "touches": ["status"], "optimistic": "move"},
-      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.card@1"}}, "to": "/w/item-header"}
+      {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/item-header"}
     ],
-    "classes": {"auto": {"actions": ["move"], "drop": ["*"]}}
+    "classes": {
+      "auto": {"actions": ["move"], "drop": ["*"]}
+    }
   }
 }
