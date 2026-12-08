@@ -5,7 +5,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -52,7 +53,7 @@ func (v *menuLens) rows() []item {
 
 // entries adds the entries under n; a group@1 inside indents its entries
 // one level more, at most vocab.MaxNavDepth, under its label if it has one.
-func (v *menuLens) entries(n *halyard.Node, level int, items []item) []item {
+func (v *menuLens) entries(n *page.Node, level int, items []item) []item {
 	for _, c := range n.Children {
 		if c.Block != nil {
 			items = append(items, v.entryAt(c.Block, level))
@@ -76,7 +77,7 @@ func (v *menuLens) entry(blk *halyard.Block) item { return v.entryAt(blk, 0) }
 
 func (v *menuLens) entryAt(blk *halyard.Block, level int) item {
 	switch {
-	case isType(&halyard.Node{Block: blk}, vocab.TypeRecordV1):
+	case isType(&page.Node{Block: blk}, vocab.TypeRecordV1):
 		p := navEntryOf(blk)
 		prefix, _, _ := strings.Cut(v.navPath(blk.ID), "?")
 		v.prefixes[blk.ID] = prefix
@@ -104,12 +105,12 @@ func (v *menuLens) entryAt(blk *halyard.Block, level int) item {
 			it.act = func() tea.Cmd { return v.env.OpenURL(href) }
 		}
 		return it
-	case isType(&halyard.Node{Block: blk}, vocab.TypePlacesV1):
+	case isType(&page.Node{Block: blk}, vocab.TypePlacesV1):
 		p, _, _ := vocab.DecodePlacesV1(blk.Props)
 		return item{id: blk.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
 			return []string{highlight(" "+cut(switchLine(blk.Name(), p), w-1), sel, w)}
 		}, act: func() tea.Cmd { return v.chooseSpace(blk) }}
-	case isType(&halyard.Node{Block: blk}, vocab.TypePresenceV1):
+	case isType(&page.Node{Block: blk}, vocab.TypePresenceV1):
 		p, _, _ := vocab.DecodePresenceV1(blk.Props)
 		return item{id: blk.ID, selectable: false, draw: func(w int, _, _ bool) []string {
 			return []string{" " + avatarsLine(p, w-1)}
@@ -206,7 +207,7 @@ func (v *menuLens) Key(k string) (bool, tea.Cmd) {
 	if k == "left" || k == "right" || k == "h" || k == "l" {
 		id := v.l.selected()
 		rb := v.rawBlock(id)
-		if rb == nil || !isType(&halyard.Node{Block: rb}, vocab.TypePlacesV1) {
+		if rb == nil || !isType(&page.Node{Block: rb}, vocab.TypePlacesV1) {
 			return false, nil
 		}
 		p, _, _ := vocab.DecodePlacesV1(rb.Props)

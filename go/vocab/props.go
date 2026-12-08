@@ -5,8 +5,8 @@ import (
 	"time"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
 )
 
 // BlockProps is what a client draws of a block of this vocabulary or the

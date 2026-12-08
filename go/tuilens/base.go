@@ -6,8 +6,10 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -16,7 +18,7 @@ import (
 type base struct {
 	env tui.LensEnv
 	p   *tui.LensPage
-	raw *halyard.Resolver // built from p.Raw, for paths only
+	raw *action.Resolver // built from p.Raw, for paths only
 	// rawLabels and rawBlocks index p.Raw per change.
 	rawLabels map[string]string
 	rawBlocks map[string]*halyard.Block
@@ -30,7 +32,7 @@ type base struct {
 func (b *base) setPage(p *tui.LensPage) {
 	b.p = p
 	b.ticked = nil // the page shows the stored state
-	b.raw, _ = halyard.NewResolver(p.Raw)
+	b.raw, _ = action.NewResolver(p.Raw)
 	b.rawLabels = make(map[string]string, len(p.Raw.Markup))
 	for i := range p.Raw.Markup {
 		b.rawLabels[p.Raw.Markup[i].ID] = p.Raw.Markup[i].Label
@@ -43,7 +45,7 @@ func (b *base) setPage(p *tui.LensPage) {
 
 func (b *base) page() *halyard.Page { return b.p.Page }
 
-func (b *base) root() *halyard.Node { return b.p.Res.Root() }
+func (b *base) root() *page.Node { return b.p.Res.Root() }
 
 // navAction returns the first navigation action of block id: it has a
 // `to` and is not a submit (vocabulary 11.1).
@@ -86,11 +88,11 @@ func (b *base) rawLabel(id string) string { return b.rawLabels[id] }
 // rawBlock returns block id as the server sent it.
 func (b *base) rawBlock(id string) *halyard.Block { return b.rawBlocks[id] }
 
-func isKind(n *halyard.Node, kind string) bool {
+func isKind(n *page.Node, kind string) bool {
 	return n.Markup != nil && n.Markup.Kind == kind
 }
 
-func isType(n *halyard.Node, typ string) bool {
+func isType(n *page.Node, typ string) bool {
 	return n.Block != nil && n.Block.Type == typ
 }
 
@@ -272,7 +274,7 @@ func (v *listLens) Activate() (bool, tea.Cmd) {
 
 // outline adds the rows of node n's children: markup headers and blocks,
 // nested by depth.
-func (b *base) outline(n *halyard.Node, depth int, items []item) []item {
+func (b *base) outline(n *page.Node, depth int, items []item) []item {
 	ind := ""
 	for range min(depth, 8) {
 		ind += "  "

@@ -6,7 +6,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
 )
 
 // maxMarkdown is the most bytes of Markdown drawn.

@@ -10,7 +10,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/palette"
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"

@@ -10,6 +10,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/client"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 )
 
 type fake struct {
@@ -42,7 +43,7 @@ func (f *fake) Page(_ context.Context, path string) (*halyard.Page, error) {
 	if !ok {
 		return nil, &client.ProblemError{Status: 404, Problem: halyard.Problem{Code: halyard.CodeNotFound}}
 	}
-	return halyard.Clone(p), nil
+	return page.Clone(p), nil
 }
 
 func (f *fake) Submit(_ context.Context, s *halyard.Submit) (*halyard.Outcome, error) {

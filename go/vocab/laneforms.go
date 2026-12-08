@@ -2,7 +2,8 @@ package vocab
 
 import (
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
 )
 
 // LaneForms are the page forms a board draws in its lanes (vocabulary 5.1).
@@ -31,7 +32,7 @@ func (lf LaneForms) IDs() []string {
 // (`props.lane` the empty string). The first form for a lane, and the
 // first add-column form, count. lane is compared as an exact id only, as
 // the web and Swift boards do.
-func BoardLaneForms(r *halyard.Resolver) LaneForms {
+func BoardLaneForms(r *action.Resolver) LaneForms {
 	out := LaneForms{ByLane: map[string]string{}}
 	lanes := map[string]bool{}
 	for _, l := range BoardLanes(r.Root()) {

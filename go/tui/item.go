@@ -5,7 +5,8 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -59,7 +60,7 @@ func (m *Model) headerLines(b *halyard.Block) []string {
 	return append(out, "")
 }
 
-func (m *Model) sectionLines(n *halyard.Node, ind string, focus *int, base int) []string {
+func (m *Model) sectionLines(n *page.Node, ind string, focus *int, base int) []string {
 	id := nodeID(n)
 	title := markupLabel(n.Markup)
 	var head string

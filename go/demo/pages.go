@@ -11,8 +11,9 @@ import (
 	"strings"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 	"github.com/vloothuis-lieuwes/halyard/go/server"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -49,7 +50,7 @@ func (s *store) page(path string, caps manifest.Caps) (*halyard.Page, error) {
 		return nil, server.ErrNotFound
 	}
 	degrade(p, caps)
-	if err := halyard.Validate(p); err != nil {
+	if err := page.Validate(p); err != nil {
 		return nil, fmt.Errorf("demo: built an invalid page %s: %w", path, err)
 	}
 	p.Position = position(p)
@@ -67,16 +68,16 @@ func position(p *halyard.Page) string {
 	return fmt.Sprintf("p%012x", h.Sum64()&0xffffffffffff)
 }
 
-func finish(p *halyard.Page, root *halyard.Node) {
-	p.Blocks, p.Markup = halyard.Flatten(root)
+func finish(p *halyard.Page, root *page.Node) {
+	p.Blocks, p.Markup = page.Flatten(root)
 	if p.Blocks == nil {
 		p.Blocks = []halyard.Block{}
 	}
 }
 
-func markupNode(m halyard.Markup) *halyard.Node { return &halyard.Node{Markup: &m} }
+func markupNode(m halyard.Markup) *page.Node { return &page.Node{Markup: &m} }
 
-func blockNode(b halyard.Block) *halyard.Node { return &halyard.Node{Block: &b} }
+func blockNode(b halyard.Block) *page.Node { return &page.Node{Block: &b} }
 
 type classes map[string]halyard.Class
 
@@ -120,7 +121,7 @@ func input(id, label string, in baseline.InputV1) halyard.Block {
 }
 
 // form is form markup over its blocks (core 6.5).
-func form(id, label string, blocks ...halyard.Block) *halyard.Node {
+func form(id, label string, blocks ...halyard.Block) *page.Node {
 	n := markupNode(halyard.Markup{ID: id, Kind: baseline.TypeFormV1, Label: label})
 	for _, b := range blocks {
 		n.Children = append(n.Children, blockNode(b))
@@ -135,10 +136,10 @@ func formScope(id string) halyard.Scope {
 
 // taskPage is a page that holds one form and its submit action, opened as
 // a task (core 6.5). subject is the ticket it changes, or "".
-func taskPage(path, title, subject string, f *halyard.Node, submit halyard.Action) *halyard.Page {
+func taskPage(path, title, subject string, f *page.Node, submit halyard.Action) *halyard.Page {
 	p := newPage(path, title, "")
 	p.Subject = subject
-	finish(p, &halyard.Node{Children: []*halyard.Node{f}})
+	finish(p, &page.Node{Children: []*page.Node{f}})
 	submit.Kind = halyard.KindSubmit
 	submit.Weight = "main"
 	submit.Scope = formScope(f.Markup.ID)
@@ -223,7 +224,7 @@ func laneParts(id string) (group, status string, ok bool) {
 func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 	p := newPage(path, "Board", vocab.TypeBoardV1)
 	cl := classes{}
-	root := &halyard.Node{}
+	root := &page.Node{}
 	groups := []string{""}
 	if swim {
 		p.Title = "Board by priority"
@@ -329,7 +330,7 @@ func (s *store) timeline(path string) *halyard.Page {
 		order = append(order, k)
 	}
 	sort.Strings(order)
-	root := &halyard.Node{}
+	root := &page.Node{}
 	for _, k := range order {
 		ts := byKind[k]
 		sort.SliceStable(ts, func(i, j int) bool { return ts[i].Start.Before(ts[j].Start) })
@@ -390,7 +391,7 @@ func (s *store) table(path string) *halyard.Page {
 		{Field: "effort", Label: "Effort", Align: vocab.ColumnAlignEnd}, {Field: "kind", Label: "Kind", Align: start},
 	}}.Encode()
 	cl := classes{}
-	root := &halyard.Node{}
+	root := &page.Node{}
 	for _, st := range statuses {
 		ts := s.inStatus(st)
 		if len(ts) == 0 {
@@ -433,7 +434,7 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 	}
 	p.Classes["header"] = hc
 	p.Classes["related"] = halyard.Class{}
-	root := &halyard.Node{}
+	root := &page.Node{}
 	root.Children = append(root.Children, blockNode(halyard.Block{ID: "header", Type: vocab.TypeRecordV1, Label: t.Title,
 		Class: "header", V: t.versions(), Decor: append(surface(vocab.SurfaceV1VariantCard, vocab.SurfaceV1ToneNeutral), toneDecor(t)...),
 		Props: vocab.RecordV1{Key: t.ID,

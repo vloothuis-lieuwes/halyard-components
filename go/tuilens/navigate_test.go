@@ -159,7 +159,7 @@ func TestNavWrongType(t *testing.T) {
 
 func TestNavNoChangesAndIncomplete(t *testing.T) {
 	navClock(t)
-	p := page(vocab.TypeItemV1)
+	p := lensPage(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Props = halyard.Props{"navigate": []any{"changes"}}
 	var hunks []any

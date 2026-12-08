@@ -12,7 +12,7 @@ import (
 	"sync"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/server"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"

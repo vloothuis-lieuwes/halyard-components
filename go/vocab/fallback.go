@@ -7,8 +7,9 @@ import (
 	"strings"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/server/fit"
 )
 
 // Labels are the words the code fallbacks write into an entry@1: field
@@ -73,7 +74,7 @@ func (l Labels) withDefaults() Labels {
 // Key field before the fields, a field or text built from several props,
 // or a part that depends on a value. They give the entries that
 // spec/vocabulary.md section 7 lists, with the English labels. A server
-// passes them to halyard.Fallback, or to server.Options.Fallbacks, with
+// passes them to fit.Fallback, or to server.Options.Fallbacks, with
 // Catalog. They read only the item, so they need no authorization of their
 // own.
 var Fallbacks = FallbacksWith(nil)
@@ -81,32 +82,32 @@ var Fallbacks = FallbacksWith(nil)
 // FallbacksWith returns Fallbacks with the labels that labels returns for
 // the request's context, so a server can write them in the language of the
 // request. labels may be nil: then the labels are English.
-func FallbacksWith(labels func(context.Context) Labels) []halyard.CodeFallback {
-	fn := func(ctx context.Context, it halyard.FallbackItem) (string, halyard.Props, error) {
+func FallbacksWith(labels func(context.Context) Labels) []fit.CodeFallback {
+	fn := func(ctx context.Context, it fit.FallbackItem) (string, halyard.Props, error) {
 		l := English
 		if labels != nil {
 			l = labels(ctx).withDefaults()
 		}
 		return entryFallback(l, it)
 	}
-	var out []halyard.CodeFallback
+	var out []fit.CodeFallback
 	for _, t := range []string{TypeRecordV1,
 		TypeMetricV1, TypeFlowV1, TypePlacesV1, TypePresenceV1, TypeMessageV1, TypeDiffV1, TypeLogV1} {
-		out = append(out, halyard.CodeFallback{From: t, To: TypeEntry, Map: fn})
+		out = append(out, fit.CodeFallback{From: t, To: TypeEntry, Map: fn})
 	}
 	return out
 }
 
 // NewFallback returns the type fallback for this vocabulary: Catalog with
 // Fallbacks, so with English labels. report may be nil.
-func NewFallback(report func(halyard.FallbackProblem)) *halyard.Fallback {
-	return &halyard.Fallback{Catalog: Catalog, Code: Fallbacks, Report: report}
+func NewFallback(report func(fit.FallbackProblem)) *fit.Fallback {
+	return &fit.Fallback{Catalog: Catalog, Code: Fallbacks, Report: report}
 }
 
 // entryFallback builds the entry@1 of a block (vocabulary section 7): a
 // Key field when there is a key, the fields and the text, plus what the
 // block's type adds. l holds the words it writes.
-func entryFallback(l Labels, it halyard.FallbackItem) (string, halyard.Props, error) {
+func entryFallback(l Labels, it fit.FallbackItem) (string, halyard.Props, error) {
 	p := canonical(it.Type, it.Props)
 	e := baseline.EntryV1{Fields: []baseline.Field{}}
 	add := func(label, value string) {

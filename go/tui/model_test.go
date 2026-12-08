@@ -12,6 +12,8 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/frame"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -87,11 +89,11 @@ func TestDropCancelAndFailClosed(t *testing.T) {
 func TestFieldSubmitSendsNoValues(t *testing.T) {
 	f := newFake(fixture(t, "board"))
 	f.answer = func(s *halyard.Submit) *halyard.Outcome {
-		p := halyard.Clone(f.pages["/board"])
+		p := page.Clone(f.pages["/board"])
 		p.Blocks[0].Props["fields"] = []any{map[string]any{"field": "priority", "label": "Priority", "value": "low"}}
 		p.Blocks[0].V["priority"] = "p9"
 		p.Position = "p8"
-		return &halyard.Outcome{Outcome: halyard.Stored, Frame: halyard.Diff(f.pages["/board"], p)}
+		return &halyard.Outcome{Outcome: halyard.Stored, Frame: frame.Diff(f.pages["/board"], p)}
 	}
 	m := load(t, f, "/board")
 	cmd := press(m, "p")
@@ -238,7 +240,7 @@ func TestMenuAndMarkupAction(t *testing.T) {
 }
 
 func TestNeedsInputOpensItsPage(t *testing.T) {
-	ask := halyard.Clone(fixture(t, "thread"))
+	ask := page.Clone(fixture(t, "thread"))
 	ask.Path = "/board/T-1/priority"
 	f := newFake(fixture(t, "board"), ask)
 	f.answer = func(*halyard.Submit) *halyard.Outcome {

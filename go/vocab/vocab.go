@@ -5,8 +5,8 @@
 package vocab
 
 import (
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
 )
 
 //go:generate go run github.com/vloothuis-lieuwes/halyard/go/cmd/halyard gen -go vocab_gen.go -package vocab -ts ../../web/src/vocab.gen.ts ../../spec/manifest

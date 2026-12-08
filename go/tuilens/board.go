@@ -6,8 +6,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -55,7 +56,7 @@ func (b *board) SetPage(p *tui.LensPage) {
 	bp, _, _ := vocab.DecodeBoardV1(p.Page.Props)
 	b.wall = bp.Layout == vocab.BoardV1LayoutWall
 	b.rows, b.cards, b.where = nil, map[cardKey][]string{}, map[string][3]int{}
-	lanes := func(n *halyard.Node) []blane {
+	lanes := func(n *page.Node) []blane {
 		var out []blane
 		for _, l := range n.Children {
 			if l.Markup == nil || l.Markup.Kind == baseline.TypeFormV1 {

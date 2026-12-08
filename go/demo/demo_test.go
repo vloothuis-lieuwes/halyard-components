@@ -11,7 +11,11 @@ import (
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/client"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/client/outline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/frame"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 	"github.com/vloothuis-lieuwes/halyard/go/server"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/demo"
@@ -80,13 +84,13 @@ func TestPagesHaveTheirLensShape(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := halyard.Validate(p); err != nil {
+			if err := page.Validate(p); err != nil {
 				t.Fatal(err)
 			}
 			if lens, code := vocab.EffectiveLens(p, nil); lens != tc.lens {
 				t.Fatalf("lens %q (%s)", lens, code)
 			}
-			if _, err := halyard.Outline(p); err != nil {
+			if _, err := outline.Outline(p); err != nil {
 				t.Fatal(err)
 			}
 		})
@@ -102,7 +106,7 @@ func TestBoardLimitCounts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, _ := halyard.NewResolver(p)
+	r, _ := action.NewResolver(p)
 	for _, n := range r.Root().Children {
 		cnt := vocab.DecodeMarkup(n.Markup).Count
 		if len(n.Children) > 5 || cnt < int64(len(n.Children)) {
@@ -115,9 +119,9 @@ func TestBoardLimitCounts(t *testing.T) {
 	}
 }
 
-func card(t *testing.T, p *halyard.Page, status string) (*halyard.Block, *halyard.Resolver) {
+func card(t *testing.T, p *halyard.Page, status string) (*halyard.Block, *action.Resolver) {
 	t.Helper()
-	r, err := halyard.NewResolver(p)
+	r, err := action.NewResolver(p)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,19 +160,19 @@ func TestDropStaleAndFrame(t *testing.T) {
 	if err != nil || out.Outcome != halyard.Stored || out.Frame == nil {
 		t.Fatalf("drop: %v %+v", err, out)
 	}
-	np, err := halyard.ApplyFrame(p, out.Frame)
+	np, err := frame.ApplyFrame(p, out.Frame)
 	if err != nil {
 		t.Fatal(err)
 	}
-	nr, _ := halyard.NewResolver(np)
+	nr, _ := action.NewResolver(np)
 	if lane, _ := nr.Root().Find("lane:planning"); lane == nil || !slices.ContainsFunc(lane.Children,
-		func(n *halyard.Node) bool { return n.Block != nil && n.Block.ID == b.ID }) {
+		func(n *page.Node) bool { return n.Block != nil && n.Block.ID == b.ID }) {
 		t.Fatal("card not in planning after drop")
 	}
 
 	select {
 	case f := <-frames:
-		got, err := halyard.ApplyFrame(p, f)
+		got, err := frame.ApplyFrame(p, f)
 		if err != nil {
 			t.Fatalf("apply stream frame: %v", err)
 		}
@@ -196,7 +200,7 @@ func TestFieldStaleOnItemPage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, _ := halyard.NewResolver(p)
+	r, _ := action.NewResolver(p)
 	acts := r.FieldActions("header", "priority")
 	if len(acts) != 1 {
 		t.Fatalf("field actions %v", acts)
@@ -222,7 +226,7 @@ func TestXLMustBeSplitBeforeReview(t *testing.T) {
 	c, _, _ := start(t)
 	cx := ctx(t)
 	p, _ := c.Page(cx, "/item/TKT-0MMJ6D1")
-	r, _ := halyard.NewResolver(p)
+	r, _ := action.NewResolver(p)
 	ea := r.FieldActions("header", "effort")[0]
 	to, _ := r.Fill(ea, "header", "")
 	fp, err := c.Page(cx, to)
@@ -233,7 +237,7 @@ func TestXLMustBeSplitBeforeReview(t *testing.T) {
 		t.Fatalf("effort %+v", out)
 	}
 	p, _ = c.Page(cx, p.Path)
-	r, _ = halyard.NewResolver(p)
+	r, _ = action.NewResolver(p)
 	if !slices.ContainsFunc(r.BlockActions("header"), func(a *halyard.Action) bool { return a.ID == "to:review" }) {
 		t.Fatal("review not offered")
 	}
@@ -252,7 +256,7 @@ func TestRescheduleCascades(t *testing.T) {
 	c, _, _ := start(t)
 	cx := ctx(t)
 	p, _ := c.Page(cx, "/timeline")
-	r, _ := halyard.NewResolver(p)
+	r, _ := action.NewResolver(p)
 	var from, to *halyard.Block
 	for _, l := range p.Links {
 		f, _ := r.Root().Find(l.From)
@@ -274,8 +278,8 @@ func TestRescheduleCascades(t *testing.T) {
 	if err != nil || out.Outcome != halyard.Stored || len(out.Warnings) == 0 || out.Warnings[0].Code != "cascade" {
 		t.Fatalf("reschedule %v %+v", err, out)
 	}
-	np, _ := halyard.ApplyFrame(p, out.Frame)
-	nr, _ := halyard.NewResolver(np)
+	np, _ := frame.ApplyFrame(p, out.Frame)
+	nr, _ := action.NewResolver(np)
 	nf, _ := nr.Root().Find(from.ID)
 	nt, _ := nr.Root().Find(to.ID)
 	a, _ := vocab.BlockPeriod(nf.Block)
@@ -308,7 +312,7 @@ func TestChaosWakesStreams(t *testing.T) {
 	_ = res.Body.Close()
 	select {
 	case f := <-frames:
-		if _, err := halyard.ApplyFrame(p, f); err != nil && err != halyard.ErrReload {
+		if _, err := frame.ApplyFrame(p, f); err != nil && err != frame.ErrReload {
 			t.Fatal(err)
 		}
 	case <-cx.Done():
@@ -320,7 +324,7 @@ func TestAddDependantOpensNewItem(t *testing.T) {
 	c, _, _ := start(t)
 	cx := ctx(t)
 	p, _ := c.Page(cx, "/item/TKT-0K5YH")
-	r, _ := halyard.NewResolver(p)
+	r, _ := action.NewResolver(p)
 	i := slices.IndexFunc(r.MarkupActions("part:blocks"), func(a *halyard.Action) bool { return a.ID == "adddep" })
 	if i < 0 {
 		t.Fatal("no adddep")
@@ -347,7 +351,7 @@ func TestCreateFocusesNewCard(t *testing.T) {
 	c, _, _ := start(t)
 	cx := ctx(t)
 	p, _ := c.Page(cx, "/board")
-	r, _ := halyard.NewResolver(p)
+	r, _ := action.NewResolver(p)
 	i := slices.IndexFunc(r.MarkupActions("lane:ready"), func(a *halyard.Action) bool { return a.ID == "add" })
 	if i < 0 {
 		t.Fatal("no add on the lane")
@@ -362,7 +366,7 @@ func TestCreateFocusesNewCard(t *testing.T) {
 		t.Fatalf("%+v", out)
 	}
 	np, _ := c.Page(cx, "/board")
-	nr, _ := halyard.NewResolver(np)
+	nr, _ := action.NewResolver(np)
 	if _, parent := nr.Root().Find(out.Focus); parent == nil || parent.Markup == nil || parent.Markup.ID != "lane:ready" {
 		t.Errorf("focus %s not in the ready lane", out.Focus)
 	}
@@ -444,7 +448,7 @@ func TestBaselineCapsKeepBlockIDs(t *testing.T) {
 					t.Errorf("markup %s is %s", m.ID, m.Kind)
 				}
 			}
-			out, err := halyard.Outline(bp)
+			out, err := outline.Outline(bp)
 			if err != nil || strings.Contains(out, "!") {
 				t.Errorf("outline has unsupported types or failed: %v\n%s", err, out)
 			}
@@ -463,7 +467,7 @@ func TestBaselineSubmitStillApplies(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, _ := halyard.NewResolver(p)
+	r, _ := action.NewResolver(p)
 	acts := r.FieldActions("header", "priority")
 	if len(acts) != 1 {
 		t.Fatalf("field actions %v", acts)
@@ -547,7 +551,7 @@ func decorOf(t *testing.T, c *client.Client, path, id string, markup bool) []hal
 // values (core 6.5): the subject is the form, with its tokens.
 func submitForm(t *testing.T, c *client.Client, fp *halyard.Page, values map[string]any) *halyard.Outcome {
 	t.Helper()
-	r, err := halyard.NewResolver(fp)
+	r, err := action.NewResolver(fp)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -558,7 +562,7 @@ func submitForm(t *testing.T, c *client.Client, fp *halyard.Page, values map[str
 				continue
 			}
 			vals, err := r.FormValues(form, values)
-			if err != nil && err != halyard.ErrRequired {
+			if err != nil && err != action.ErrRequired {
 				t.Fatal(err)
 			}
 			if vals == nil {
@@ -580,7 +584,7 @@ func TestWontDoAsksForAReason(t *testing.T) {
 	c, _, _ := start(t)
 	cx := ctx(t)
 	p, _ := c.Page(cx, "/board")
-	r, _ := halyard.NewResolver(p)
+	r, _ := action.NewResolver(p)
 	var card string
 	for _, b := range p.Blocks {
 		if slices.ContainsFunc(r.BlockActions(b.ID), func(a *halyard.Action) bool { return a.ID == "wontdo" }) {
@@ -595,7 +599,7 @@ func TestWontDoAsksForAReason(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	to, ok := halyard.NeedsInput(out)
+	to, ok := action.NeedsInput(out)
 	if !ok || to != "/item/"+card+"/wontdo" {
 		t.Fatalf("want needs_input, got %+v", out)
 	}
@@ -616,7 +620,7 @@ func TestDragTwinAsksForDates(t *testing.T) {
 	c, _, _ := start(t)
 	cx := ctx(t)
 	p, _ := c.Page(cx, "/timeline")
-	r, _ := halyard.NewResolver(p)
+	r, _ := action.NewResolver(p)
 	for _, b := range p.Blocks {
 		if !slices.ContainsFunc(r.BlockActions(b.ID), func(a *halyard.Action) bool { return a.ID == "reschedule" }) {
 			continue
@@ -625,7 +629,7 @@ func TestDragTwinAsksForDates(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if to, ok := halyard.NeedsInput(out); !ok || to != "/item/"+b.ID+"/reschedule" {
+		if to, ok := action.NeedsInput(out); !ok || to != "/item/"+b.ID+"/reschedule" {
 			t.Fatalf("want needs_input, got %+v", out)
 		}
 		return

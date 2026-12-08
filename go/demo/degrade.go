@@ -2,8 +2,9 @@ package demo
 
 import (
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/server/fit"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -39,7 +40,7 @@ func degrade(p *halyard.Page, caps manifest.Caps) {
 			t.Selector = degradeSelector(t.Selector, caps)
 		}
 	}
-	halyard.TrimDecor(p, vocab.Catalog, caps)
+	fit.TrimDecor(p, vocab.Catalog, caps)
 }
 
 func allIn(p *halyard.Page, caps manifest.Caps) bool {
