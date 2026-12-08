@@ -35,7 +35,7 @@ func TestEffective(t *testing.T) {
 	for _, c := range []struct {
 		s    Swatch
 		want int
-	}{{Swatch{1, 1}, 1}, {Swatch{12, 12}, 12}, {Swatch{2, 0}, 0}, {Swatch{13, 12}, 0}, {Swatch{-1, 3}, 0}, {Swatch{5, 13}, 0}, {Swatch{7, 3}, 7}} {
+	}{{Swatch{Slot: 1, Of: 1}, 1}, {Swatch{Slot: 12, Of: 12}, 12}, {Swatch{Slot: 2, Of: 0}, 0}, {Swatch{Slot: 13, Of: 12}, 0}, {Swatch{Slot: -1, Of: 3}, 0}, {Swatch{Slot: 5, Of: 13}, 0}, {Swatch{Slot: 7, Of: 3}, 7}} {
 		if got := c.s.Effective(); got != c.want {
 			t.Errorf("%+v.Effective() = %d, want %d", c.s, got, c.want)
 		}

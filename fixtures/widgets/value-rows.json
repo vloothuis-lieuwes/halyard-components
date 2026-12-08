@@ -15,7 +15,7 @@
     "blocks": [
       {"id": "header", "type": "halyard-components.header@1", "label": "Invoice INV-204", "props": {"key": "INV-204", "fields": [{"field": "total", "label": "Total", "value": "€ 1,860.00", "kind": "money", "raw": "1860.00", "currency": "EUR"}]}},
       {"id": "l1", "type": "halyard-components.row@1", "label": "Hosting", "props": {"fields": [{"field": "qty", "label": "Qty", "value": "1", "kind": "number", "raw": "1"}, {"field": "price", "label": "Price", "value": "€ 1,500.00", "kind": "money", "raw": "1500.00", "currency": "EUR"}]}},
-      {"id": "l2", "type": "halyard-components.row@1", "label": "Backups", "props": {"text": "Price is below the agreed minimum.", "tone": "attention", "fields": [{"field": "qty", "label": "Qty", "value": "3", "kind": "number", "raw": "3"}, {"field": "price", "label": "Price", "value": "€ 120.00", "kind": "money", "raw": "120.00", "currency": "EUR"}]}}
+      {"id": "l2", "type": "halyard-components.row@1", "label": "Backups", "props": {"text": "Price is below the agreed minimum.", "tone": "warning", "fields": [{"field": "qty", "label": "Qty", "value": "3", "kind": "number", "raw": "3"}, {"field": "price", "label": "Price", "value": "€ 120.00", "kind": "money", "raw": "120.00", "currency": "EUR"}]}}
     ],
     "markup": [
       {"id": "s:lines", "kind": "halyard.section@1", "label": "Lines", "start": "l1", "end": "l2"},

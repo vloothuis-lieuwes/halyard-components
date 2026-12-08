@@ -247,7 +247,7 @@ func (s *store) board(path string, swim bool, limit int) *halyard.Page {
 			total += len(ts)
 			lp := vocab.LaneV1{Count: int64(len(ts)), Tone: vocab.ToneNeutral}
 			if st == "blocked" {
-				lp.Tone = vocab.ToneAttention
+				lp.Tone = vocab.ToneDanger
 			}
 			lm := halyard.Markup{ID: laneID(g, st), Kind: vocab.TypeLaneV1, Label: statusName[st],
 				Props: lp.Encode()}

@@ -9,12 +9,12 @@
     "position": "p1",
     "blocks": [
       {"id": "n1", "type": "halyard.entry@1", "label": "Welcome", "props": {"text": "Start here."}},
-      {"id": "T-1", "type": "halyard-components.card@1", "label": "Fix login", "props": {"tone": "attention", "badges": ["bug"], "fields": [{"field": "priority", "label": "Priority", "value": "high"}, {"label": "Owner", "value": ""}]}, "class": "c1", "v": {"priority": "a1"}},
+      {"id": "T-1", "type": "halyard-components.card@1", "label": "Fix login", "props": {"tone": "warning", "badges": ["bug"], "fields": [{"field": "priority", "label": "Priority", "value": "high"}, {"label": "Owner", "value": ""}]}, "class": "c1", "v": {"priority": "a1"}},
       {"id": "T-2", "type": "halyard.entry@1", "label": "Write docs", "props": {"text": "Guide for new users", "fields": [{"label": "Status", "value": "ready"}]}}
     ],
     "markup": [
       {"id": "s:todo", "kind": "halyard.section@1", "label": "To do", "start": "T-1", "end": "T-2"},
-      {"id": "u1", "kind": "halyard-components.group@1", "label": "Urgent", "parent": "s:todo", "start": "T-1", "end": "T-1", "decor": [{"name": "halyard-components.shade@1", "props": {"tone": "attention"}}]},
+      {"id": "u1", "kind": "halyard-components.group@1", "label": "Urgent", "parent": "s:todo", "start": "T-1", "end": "T-1", "decor": [{"name": "halyard-components.shade@1", "props": {"tone": "warning"}}]},
       {"id": "s:done", "kind": "halyard.section@1", "label": "Done"}
     ],
     "links": [

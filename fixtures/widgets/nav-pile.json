@@ -13,8 +13,8 @@
     "lens": "halyard-components.table@1",
     "props": {"columns": [{"field": "status", "label": "Status"}, {"field": "assignee", "label": "Assignee"}, {"field": "due", "label": "Due"}]},
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.row@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldColors": [{"field": "status", "color": "blue"}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}, "class": "t"},
-      {"id": "DOC-3", "type": "halyard-components.row@1", "label": "Release notes", "props": {"key": "DOC-3", "fieldColors": [{"field": "status", "color": "gray"}], "fields": [{"field": "status", "label": "Status", "value": "Draft"}, {"field": "assignee", "label": "Assignee", "value": "Ann de Vries"}, {"field": "due", "label": "Due", "value": ""}]}, "class": "t"}
+      {"id": "TKT-12", "type": "halyard-components.row@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldLooks": [{"field": "status", "color": {"slot": 1, "of": 8}}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}, "class": "t"},
+      {"id": "DOC-3", "type": "halyard-components.row@1", "label": "Release notes", "props": {"key": "DOC-3", "fieldLooks": [{"field": "status", "color": {"slot": 0, "of": 8}}], "fields": [{"field": "status", "label": "Status", "value": "Draft"}, {"field": "assignee", "label": "Assignee", "value": "Ann de Vries"}, {"field": "due", "label": "Due", "value": ""}]}, "class": "t"}
     ],
     "markup": [
       {"id": "g:t", "kind": "halyard-components.group@1", "label": "Tickets", "start": "TKT-12", "end": "TKT-12", "props": {"count": 1}},

@@ -13,7 +13,7 @@
     "lens": "halyard-components.menu@1",
     "blocks": [
       {"id": "inbox", "type": "halyard-components.menuitem@1", "label": "Inbox", "props": {"icon": "inbox", "badge": 3}},
-      {"id": "bugs", "type": "halyard-components.menuitem@1", "label": "Bugs", "props": {"icon": "bug", "badge": 5, "tone": "attention"}},
+      {"id": "bugs", "type": "halyard-components.menuitem@1", "label": "Bugs", "props": {"icon": "bug", "badge": 5, "tone": "warning"}},
       {"id": "board", "type": "halyard-components.menuitem@1", "label": "Board", "props": {"icon": "board", "current": "/w/nav-sidebar"}},
       {"id": "sub", "type": "halyard-components.menuitem@1", "label": "Platform", "props": {"icon": "folder", "level": 1}},
       {"id": "fav", "type": "halyard-components.menuitem@1", "label": "Favourites", "props": {"icon": "star", "badge": 2}}

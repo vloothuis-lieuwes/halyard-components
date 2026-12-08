@@ -154,9 +154,9 @@ func allowedMoves(t *Ticket) []string {
 func tone(t *Ticket) string {
 	switch t.Status {
 	case "done":
-		return "done"
+		return "success"
 	case "blocked":
-		return "attention"
+		return "danger"
 	case "in-progress", "review":
 		return "active"
 	}

@@ -13,7 +13,7 @@
     "lens": "halyard-components.table@1",
     "props": {"columns": [{"field": "status", "label": "Status"}, {"field": "assignee", "label": "Assignee"}, {"field": "due", "label": "Due"}]},
     "blocks": [
-      {"id": "TKT-12", "type": "halyard-components.row@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldColors": [{"field": "status", "color": "blue"}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}, "class": "t"}
+      {"id": "TKT-12", "type": "halyard-components.row@1", "label": "Fix login", "props": {"key": "TKT-12", "fieldLooks": [{"field": "status", "color": {"slot": 1, "of": 8}}], "fields": [{"field": "status", "label": "Status", "value": "In progress"}, {"field": "assignee", "label": "Assignee", "value": "Bas Kok"}, {"field": "due", "label": "Due", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}, "class": "t"}
     ],
     "actions": [
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.row@1"}}, "to": "/w/item-header", "key": "o"},

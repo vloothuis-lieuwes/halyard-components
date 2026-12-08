@@ -13,7 +13,7 @@
     "lens": "halyard-components.table@1",
     "props": {"columns": [{"field": "ch", "label": "Channel"}, {"field": "since", "label": "Since"}]},
     "blocks": [
-      {"id": "w1", "type": "halyard-components.row@1", "label": "Planner agent asks: split TKT-12?", "props": {"tone": "attention", "fields": [{"field": "ch", "label": "Channel", "value": "TKT-12 planning"}, {"field": "since", "label": "Since", "value": "Dec 3, 2026", "kind": "date", "raw": "2026-12-03"}]}, "class": "i"},
+      {"id": "w1", "type": "halyard-components.row@1", "label": "Planner agent asks: split TKT-12?", "props": {"tone": "warning", "fields": [{"field": "ch", "label": "Channel", "value": "TKT-12 planning"}, {"field": "since", "label": "Since", "value": "Dec 3, 2026", "kind": "date", "raw": "2026-12-03"}]}, "class": "i"},
       {"id": "w2", "type": "halyard-components.row@1", "label": "Bas Kok mentioned you", "props": {"fields": [{"field": "ch", "label": "Channel", "value": "TKT-14"}, {"field": "since", "label": "Since", "value": "Dec 2, 2026", "kind": "date", "raw": "2026-12-02"}]}, "class": "i"}
     ],
     "markup": [

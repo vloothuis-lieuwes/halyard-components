@@ -14,7 +14,7 @@
         "label": "Lead time",
         "props": {
           "delta": "-0.6",
-          "tone": "done",
+          "tone": "success",
           "unit": "days",
           "value": "3.4"
         }

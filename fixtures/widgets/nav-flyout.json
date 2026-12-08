@@ -54,7 +54,7 @@
       "subject": "TKT-12",
       "lens": "halyard-components.item@1",
       "blocks": [
-        {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["bug"], "fieldColors": [{"field": "status", "color": "blue"}], "fields": [{"field": "owner", "label": "Owner", "value": "Bas Kok"}, {"field": "status", "label": "Status", "value": "In progress"}]}}
+        {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "badges": ["bug"], "fieldLooks": [{"field": "status", "color": {"slot": 1, "of": 8}}], "fields": [{"field": "owner", "label": "Owner", "value": "Bas Kok"}, {"field": "status", "label": "Status", "value": "In progress"}]}}
       ]
     }},
     {"page": {
@@ -65,7 +65,7 @@
       "subject": "TKT-14",
       "lens": "halyard-components.item@1",
       "blocks": [
-        {"id": "header", "type": "halyard-components.header@1", "label": "Rate limiter drops bursts", "props": {"key": "TKT-14", "badges": ["bug"], "fieldColors": [{"field": "status", "color": "gray"}], "fields": [{"field": "owner", "label": "Owner", "value": "Ann de Vries"}, {"field": "status", "label": "Status", "value": "Ready"}]}}
+        {"id": "header", "type": "halyard-components.header@1", "label": "Rate limiter drops bursts", "props": {"key": "TKT-14", "badges": ["bug"], "fieldLooks": [{"field": "status", "color": {"slot": 0, "of": 8}}], "fields": [{"field": "owner", "label": "Owner", "value": "Ann de Vries"}, {"field": "status", "label": "Status", "value": "Ready"}]}}
       ]
     }},
     {"page": {
@@ -76,7 +76,7 @@
       "subject": "TKT-9",
       "lens": "halyard-components.item@1",
       "blocks": [
-        {"id": "header", "type": "halyard-components.header@1", "label": "Session store leaks", "props": {"key": "TKT-9", "badges": ["bug"], "fieldColors": [{"field": "status", "color": "green"}], "fields": [{"field": "owner", "label": "Owner", "value": "Ann de Vries"}, {"field": "status", "label": "Status", "value": "Done"}]}}
+        {"id": "header", "type": "halyard-components.header@1", "label": "Session store leaks", "props": {"key": "TKT-9", "badges": ["bug"], "fieldLooks": [{"field": "status", "color": {"slot": 7, "of": 8}}], "fields": [{"field": "owner", "label": "Owner", "value": "Ann de Vries"}, {"field": "status", "label": "Status", "value": "Done"}]}}
       ]
     }}
   ]

@@ -13,7 +13,7 @@
       {"id": "online", "type": "halyard-components.avatars@1", "label": "Online", "props": {"people": [{"name": "Ann de Vries"}, {"name": "Bas Kok", "detail": "macOS app"}, {"name": "Triage bot", "agent": true}]}},
       {"id": "inbox", "type": "halyard-components.menuitem@1", "label": "Inbox", "props": {"icon": "inbox", "badge": 3}},
       {"id": "next", "type": "halyard-components.menuitem@1", "label": "Next action", "props": {"icon": "star"}},
-      {"id": "bugs", "type": "halyard-components.menuitem@1", "label": "Bugs", "props": {"icon": "tag", "badge": 5, "tone": "attention", "current": "/s/eng/t/bug"}},
+      {"id": "bugs", "type": "halyard-components.menuitem@1", "label": "Bugs", "props": {"icon": "tag", "badge": 5, "tone": "warning", "current": "/s/eng/t/bug"}},
       {"id": "board", "type": "halyard-components.menuitem@1", "label": "Board", "props": {"icon": "board", "current": "/s/eng/board"}},
       {"id": "gantt", "type": "halyard-components.menuitem@1", "label": "Gantt", "props": {"icon": "timeline"}},
       {"id": "calendar", "type": "halyard-components.menuitem@1", "label": "Calendar", "props": {"icon": "calendar"}},

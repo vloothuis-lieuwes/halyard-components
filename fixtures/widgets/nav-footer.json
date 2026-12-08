@@ -12,8 +12,8 @@
     "position": "p1",
     "lens": "halyard-components.menu@1",
     "blocks": [
-      {"id": "sync", "type": "halyard-components.menuitem@1", "label": "main · synced", "props": {"icon": "link", "tone": "done", "badgeLabel": "✓"}},
-      {"id": "conf", "type": "halyard-components.menuitem@1", "label": "Conflicts", "props": {"icon": "archive", "badge": 2, "tone": "attention"}},
+      {"id": "sync", "type": "halyard-components.menuitem@1", "label": "main · synced", "props": {"icon": "link", "tone": "success", "badgeLabel": "✓"}},
+      {"id": "conf", "type": "halyard-components.menuitem@1", "label": "Conflicts", "props": {"icon": "archive", "badge": 2, "tone": "warning"}},
       {"id": "set", "type": "halyard-components.menuitem@1", "label": "Settings", "props": {"icon": "settings"}}
     ],
     "markup": [

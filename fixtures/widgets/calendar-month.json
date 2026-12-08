@@ -16,9 +16,9 @@
       {"id": "in:view", "type": "halyard.input@1", "label": "View", "props": {"name": "view", "input": "choice", "value": "month", "choices": [{"value": "month", "label": "Month"}, {"value": "week", "label": "Week"}]}},
       {"id": "in:anchor", "type": "halyard.input@1", "label": "Date", "props": {"name": "anchor", "input": "date", "value": "2026-12-07"}},
       {"id": "in:src", "type": "halyard.input@1", "label": "Sources", "props": {"name": "src", "input": "multichoice", "values": ["sprints", "releases", "meetings"], "choices": [{"value": "sprints", "label": "Sprints"}, {"value": "releases", "label": "Releases"}, {"value": "meetings", "label": "Meetings"}]}},
-      {"id": "SPR-8", "type": "halyard-components.bar@1", "label": "Sprint 8", "props": {"key": "SPR-8", "tone": "active", "color": "blue", "fields": [{"label": "Dates", "value": "Nov 30 to Dec 11"}], "span": {"start": "2026-11-30", "end": "2026-12-11"}}, "class": "auto"},
-      {"id": "REL-4", "type": "halyard-components.bar@1", "label": "Release 4.2", "props": {"key": "REL-4", "color": "green", "fields": [{"label": "Date", "value": "Dec 10"}], "span": {"start": "2026-12-10", "end": "2026-12-10"}}, "class": "auto"},
-      {"id": "MTG-1", "type": "halyard-components.bar@1", "label": "Planning", "props": {"color": "violet", "fields": [{"label": "Time", "value": "10:00 to 11:00"}], "span": {"start": "2026-12-07T10:00:00Z", "end": "2026-12-07T11:00:00Z"}}, "class": "auto"}
+      {"id": "SPR-8", "type": "halyard-components.bar@1", "label": "Sprint 8", "props": {"key": "SPR-8", "tone": "active", "color": {"slot": 1, "of": 8}, "fields": [{"label": "Dates", "value": "Nov 30 to Dec 11"}], "span": {"start": "2026-11-30", "end": "2026-12-11"}}, "class": "auto"},
+      {"id": "REL-4", "type": "halyard-components.bar@1", "label": "Release 4.2", "props": {"key": "REL-4", "color": {"slot": 7, "of": 8}, "fields": [{"label": "Date", "value": "Dec 10"}], "span": {"start": "2026-12-10", "end": "2026-12-10"}}, "class": "auto"},
+      {"id": "MTG-1", "type": "halyard-components.bar@1", "label": "Planning", "props": {"color": {"slot": 3, "of": 8}, "fields": [{"label": "Time", "value": "10:00 to 11:00"}], "span": {"start": "2026-12-07T10:00:00Z", "end": "2026-12-07T11:00:00Z"}}, "class": "auto"}
     ],
     "markup": [
       {"id": "form:period", "kind": "halyard.form@1", "label": "Period", "start": "in:view", "end": "in:anchor"},

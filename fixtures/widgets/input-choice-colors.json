@@ -15,9 +15,9 @@
     "blocks": [
       {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
       {"id": "in:status", "type": "halyard.input@1", "label": "Status", "props": {"name": "status", "input": "choice", "value": "progress", "choices": [{"value": "open", "label": "Open"}, {"value": "progress", "label": "In progress"}, {"value": "blocked", "label": "Blocked"}, {"value": "done", "label": "Done"}]},
-       "decor": [{"name": "halyard-components.choice-colors@1", "props": {"colors": [{"value": "open", "color": "blue"}, {"value": "progress", "color": "amber"}, {"value": "blocked", "color": "red"}, {"value": "done", "color": "green"}]}}]},
+       "decor": [{"name": "halyard-components.choice-colors@1", "props": {"colors": [{"value": "open", "color": {"slot": 1, "of": 8}}, {"value": "progress", "color": {"slot": 2, "of": 8}}, {"value": "blocked", "color": {"slot": 8, "of": 8}}, {"value": "done", "color": {"slot": 7, "of": 8}}]}}]},
       {"id": "in:prio", "type": "halyard.input@1", "label": "Priority", "props": {"name": "priority", "input": "choice", "value": "high", "readonly": true, "choices": [{"value": "low", "label": "Low"}, {"value": "high", "label": "High"}]},
-       "decor": [{"name": "halyard-components.choice-colors@1", "props": {"colors": [{"value": "low", "color": "gray"}, {"value": "high", "color": "red"}]}}]}
+       "decor": [{"name": "halyard-components.choice-colors@1", "props": {"colors": [{"value": "low", "color": {"slot": 0, "of": 8}}, {"value": "high", "color": {"slot": 8, "of": 8}}]}}]}
     ],
     "markup": [
       {"id": "s:f", "kind": "halyard.section@1", "label": "Fields", "start": "in:status", "end": "in:prio"},

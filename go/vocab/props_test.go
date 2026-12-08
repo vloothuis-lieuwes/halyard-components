@@ -16,7 +16,7 @@ func TestDecodeBlock(t *testing.T) {
 		tone  string
 		text  string
 	}{
-		{"card", halyard.Block{Type: "halyard-components.card@1", Props: halyard.Props{"tone": "done", "text": "x"}}, true, vocab.ToneDone, "x"},
+		{"card", halyard.Block{Type: "halyard-components.card@1", Props: halyard.Props{"tone": "success", "text": "x"}}, true, vocab.ToneSuccess, "x"},
 		{"card bare name", halyard.Block{Type: "card", Props: halyard.Props{"key": "T-1"}}, false, vocab.ToneNeutral, ""},
 		{"entry", halyard.Block{Type: "halyard.entry@1", Props: halyard.Props{"text": "hi"}}, true, vocab.ToneNeutral, "hi"},
 		{"text", halyard.Block{Type: "halyard-components.text@1", Props: halyard.Props{"text": "a", "markdown": "*a*"}}, true, vocab.ToneNeutral, "a"},

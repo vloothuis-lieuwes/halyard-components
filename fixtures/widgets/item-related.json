@@ -14,7 +14,7 @@
     "lens": "halyard-components.item@1",
     "blocks": [
       {"id": "header", "type": "halyard-components.header@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
-      {"id": "TKT-13", "type": "halyard-components.row@1", "label": "Write test", "props": {"key": "TKT-13", "tone": "done", "fields": [{"label": "Status", "value": "Done"}]}},
+      {"id": "TKT-13", "type": "halyard-components.row@1", "label": "Write test", "props": {"key": "TKT-13", "tone": "success", "fields": [{"label": "Status", "value": "Done"}]}},
       {"id": "TKT-16", "type": "halyard-components.row@1", "label": "Update docs", "props": {"key": "TKT-16", "fields": [{"label": "Status", "value": "Ready"}]}},
       {"id": "DOC-3", "type": "halyard-components.row@1", "label": "Release notes", "props": {"key": "DOC-3"}}
     ],
