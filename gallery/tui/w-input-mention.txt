@@ -33,4 +33,4 @@
                               │
                               │
                               │
-● static  r reload · enter edit · e edit · esc back · tab pane · q quit · ? help
+● static  r reload · enter edit · esc back · tab pane · q quit · ? help
