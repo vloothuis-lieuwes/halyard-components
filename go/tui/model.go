@@ -13,7 +13,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/frame"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -49,7 +51,7 @@ type Model struct {
 	gone      *halyard.Problem
 	wantFocus string
 	view      *halyard.Page
-	res       *halyard.Resolver
+	res       *action.Resolver
 	viewErr   error
 	lens      string
 	lensCode  string
@@ -223,9 +225,9 @@ func (m *Model) onFrame(msg frameMsg) tea.Cmd {
 // applyFrame applies f to the confirmed page: a reload frame or a patch on
 // another base refetches, and a gone frame ends the stream for good.
 func (m *Model) applyFrame(f *halyard.Frame) tea.Cmd {
-	next, err := halyard.ApplyFrame(m.confirmed, f)
+	next, err := frame.ApplyFrame(m.confirmed, f)
 	switch {
-	case errors.Is(err, halyard.ErrGone):
+	case errors.Is(err, frame.ErrGone):
 		m.gone = f.Gone
 		m.stopStream()
 		m.pick, m.menu, m.form = nil, nil, nil
@@ -329,7 +331,7 @@ func (m *Model) recompute() {
 	}
 	v := vocab.Display(m.confirmed, subs)
 	m.view = v
-	m.res, m.viewErr = halyard.NewResolver(v)
+	m.res, m.viewErr = action.NewResolver(v)
 	m.newer = major(v.Halyard) > major(halyard.Version)
 	m.lens, m.lensCode = vocab.EffectiveLens(v, draws)
 	// A page with an input block is drawn as the outline, so no lens hides

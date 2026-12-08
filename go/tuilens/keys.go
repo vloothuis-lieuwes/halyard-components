@@ -1,7 +1,7 @@
 package tuilens
 
 import (
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )

@@ -5,6 +5,7 @@ import (
 	"unicode"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 )
 
 // The values of the item@1 lens prop `navigate` (vocabulary 11.8).
@@ -92,12 +93,12 @@ type NavModel struct {
 
 // OpenTab returns the open tab of tabs, sibling tab nodes that are
 // children of parent, or nil to count none.
-type OpenTab func(parent *halyard.Node, tabs []*halyard.Node) *halyard.Node
+type OpenTab func(parent *page.Node, tabs []*page.Node) *page.Node
 
 // BuildNav counts the entries and changes in the children of root, the
 // drawn body of an item page (vocabulary 11.8). Of sibling tabs only the
 // tab open gives counts. The work is linear in the nodes and hunks.
-func BuildNav(root *halyard.Node, open OpenTab) NavModel {
+func BuildNav(root *page.Node, open OpenTab) NavModel {
 	var m NavModel
 	if root == nil {
 		return m
@@ -121,9 +122,9 @@ type scope struct {
 	id, label string
 }
 
-func (b *navBuilder) walk(parent *halyard.Node, level int, sc scope) {
+func (b *navBuilder) walk(parent *page.Node, level int, sc scope) {
 	nodes := parent.Children
-	var tabs []*halyard.Node
+	var tabs []*page.Node
 	for _, n := range nodes {
 		if n != nil && n.Markup != nil && n.Markup.Kind == TypeTabV1 {
 			tabs = append(tabs, n)

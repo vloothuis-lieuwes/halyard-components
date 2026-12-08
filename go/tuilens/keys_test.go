@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
 )
 
 // moves reach a lens without being listed in Keys.

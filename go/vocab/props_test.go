@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -161,11 +162,11 @@ func TestCheckLensBoardDepth(t *testing.T) {
 	if ok, code := vocab.CheckLens(p); ok || code != vocab.BoardShape {
 		t.Errorf("mix: got %v %q", ok, code)
 	}
-	node := func(id string, kids ...*halyard.Node) *halyard.Node {
-		return &halyard.Node{Markup: &halyard.Markup{ID: id, Kind: g}, Children: kids}
+	node := func(id string, kids ...*page.Node) *page.Node {
+		return &page.Node{Markup: &halyard.Markup{ID: id, Kind: g}, Children: kids}
 	}
 	var ids []string
-	for _, l := range vocab.BoardLanes(&halyard.Node{Children: []*halyard.Node{node("s1", node("a"), node("b")), node("s2", node("c"))}}) {
+	for _, l := range vocab.BoardLanes(&page.Node{Children: []*page.Node{node("s1", node("a"), node("b")), node("s2", node("c"))}}) {
 		ids = append(ids, l.Markup.ID)
 	}
 	if strings.Join(ids, " ") != "a b c" {
@@ -173,7 +174,7 @@ func TestCheckLensBoardDepth(t *testing.T) {
 	}
 	p.Blocks = []halyard.Block{rec("a")}
 	p.Markup = []halyard.Markup{{ID: "l", Kind: "halyard-components.group@1", Start: "a", End: "zz"}}
-	if _, code := vocab.CheckLens(p); code != halyard.ErrUnknownBlock {
+	if _, code := vocab.CheckLens(p); code != page.ErrUnknownBlock {
 		t.Errorf("invalid page code %q", code)
 	}
 }

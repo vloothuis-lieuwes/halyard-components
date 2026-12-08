@@ -11,7 +11,8 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
 )
 
 // input is one row of the form dialog: an input block of a page form, or
@@ -28,7 +29,7 @@ type input struct {
 
 // formInputs returns the dialog rows of form id's input blocks (spec 6.5),
 // starting from their initial values.
-func formInputs(r *halyard.Resolver, id string) ([]input, bool) {
+func formInputs(r *action.Resolver, id string) ([]input, bool) {
 	fis, ok := r.Form(id)
 	if !ok {
 		return nil, false
@@ -36,7 +37,7 @@ func formInputs(r *halyard.Resolver, id string) ([]input, bool) {
 	out := make([]input, 0, len(fis))
 	for _, fi := range fis {
 		out = append(out, input{Name: fi.In.Name, Label: fi.Block.Name(), Type: fi.In.Input, Required: fi.In.Required,
-			Readonly: fi.In.Readonly && fi.In.Input != halyard.InputFile, Value: halyard.InitialValue(fi.In), Choices: fi.In.Choices})
+			Readonly: fi.In.Readonly && fi.In.Input != action.InputFile, Value: action.InitialValue(fi.In), Choices: fi.In.Choices})
 	}
 	return out, true
 }
@@ -310,10 +311,10 @@ func (m *Model) sendValues(f *form, vals map[string]any) tea.Cmd {
 	if f.e.a.Kind == halyard.KindOpen {
 		path, err := m.res.Query(f.e.a, f.form, vals)
 		switch {
-		case errors.Is(err, halyard.ErrTooLong):
+		case errors.Is(err, action.ErrTooLong):
 			m.status = "The input is too long."
 			return nil
-		case errors.Is(err, halyard.ErrRequired):
+		case errors.Is(err, action.ErrRequired):
 			m.status = "Fill in the required fields."
 			return nil
 		case err != nil:

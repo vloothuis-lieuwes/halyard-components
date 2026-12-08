@@ -6,7 +6,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -46,9 +47,9 @@ func (v *itemLens) rows() []item {
 	return v.downloads(items)
 }
 
-func (v *itemLens) walk(n *halyard.Node, parent string, depth int, items []item) []item {
+func (v *itemLens) walk(n *page.Node, parent string, depth int, items []item) []item {
 	ind := strings.Repeat("  ", min(depth, 8))
-	var tabs []*halyard.Node
+	var tabs []*page.Node
 	for _, c := range n.Children {
 		if isKind(c, vocab.TypeTabV1) {
 			tabs = append(tabs, c)
@@ -154,7 +155,7 @@ func (v *itemLens) setFold(id string, prop, closed bool) {
 
 // more adds a dim row "+N more" under the children of a part whose count
 // is larger than the blocks it holds on the page.
-func (v *itemLens) more(n *halyard.Node, ind string, items []item) []item {
+func (v *itemLens) more(n *page.Node, ind string, items []item) []item {
 	p, _, _ := vocab.DecodeGroupV1(n.Markup.Props)
 	shown := int64(countBlocks(n))
 	if p.Count <= shown {
@@ -166,7 +167,7 @@ func (v *itemLens) more(n *halyard.Node, ind string, items []item) []item {
 	}})
 }
 
-func countBlocks(n *halyard.Node) int {
+func countBlocks(n *page.Node) int {
 	c := 0
 	if n.Block != nil {
 		c++
@@ -179,7 +180,7 @@ func countBlocks(n *halyard.Node) int {
 
 // openTab is the open tab of a bar: the user's choice while that tab is on
 // the page, else the first with open, else the first.
-func (v *itemLens) openTab(parent string, tabs []*halyard.Node) string {
+func (v *itemLens) openTab(parent string, tabs []*page.Node) string {
 	if id, ok := v.open[parent]; ok {
 		for _, t := range tabs {
 			if t.Markup.ID == id {
@@ -315,12 +316,12 @@ func (v *itemLens) Key(k string) (bool, tea.Cmd) {
 
 // foldAt finds the part with a twisty whose heading has id: its node and
 // its `collapsed` prop.
-func (v *itemLens) foldAt(id string) (*halyard.Node, bool, bool) {
+func (v *itemLens) foldAt(id string) (*page.Node, bool, bool) {
 	if id == "" {
 		return nil, false, false
 	}
-	var find func(n *halyard.Node) (*halyard.Node, bool, bool)
-	find = func(n *halyard.Node) (*halyard.Node, bool, bool) {
+	var find func(n *page.Node) (*page.Node, bool, bool)
+	find = func(n *page.Node) (*page.Node, bool, bool) {
 		for i, c := range n.Children {
 			if c.Markup != nil && c.Markup.ID == id {
 				f := vocab.PartFolds(n.Children)[i]

@@ -5,7 +5,8 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -19,7 +20,7 @@ var surfaceColor = map[string]string{
 // The terminal draws a surface only as a rule: a lane's rule under its
 // title and a rule under an item header. It ignores every other decoration.
 func surfaceOf(k manifest.Kind, typ string, decor []halyard.Decoration) (vocab.SurfaceV1, bool) {
-	for _, d := range halyard.DecorFor(vocab.Catalog, caps, k, typ, decor) {
+	for _, d := range page.DecorFor(vocab.Catalog, caps, k, typ, decor) {
 		if d.Name == vocab.TypeSurfaceV1 {
 			v, _, ok := vocab.DecodeSurfaceV1(d.Props)
 			return v, ok

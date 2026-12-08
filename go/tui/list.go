@@ -6,7 +6,9 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 )
 
 // fieldKeys maps a field of block id to the keys of its field actions.
@@ -59,8 +61,8 @@ func (m *Model) blockTitleLine(b *halyard.Block) string {
 func (m *Model) viewList() ([]string, int) {
 	var lines []string
 	focus := 0
-	var walk func(n *halyard.Node, depth int)
-	walk = func(n *halyard.Node, depth int) {
+	var walk func(n *page.Node, depth int)
+	walk = func(n *page.Node, depth int) {
 		ind := strings.Repeat("  ", depth)
 		for _, c := range n.Children {
 			id := nodeID(c)
@@ -82,7 +84,7 @@ func (m *Model) viewList() ([]string, int) {
 					lines = append(lines, ind+stDim.Render("  (empty)"))
 				}
 				walk(c, depth+1)
-				if halyard.IsForm(c.Markup) {
+				if action.IsForm(c.Markup) {
 					lines = append(lines, m.formActionLine(id, ind+"  ")...)
 				}
 				continue
@@ -116,7 +118,7 @@ func (m *Model) inputLine(b *halyard.Block) string {
 	if in.Required {
 		line += "*"
 	}
-	if vs := halyard.InputPairs(in); len(vs) > 0 {
+	if vs := action.InputPairs(in); len(vs) > 0 {
 		line += ": " + strings.Join(vs, ", ")
 	}
 	if in.Help != "" {

@@ -4,8 +4,10 @@ import (
 	"os"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/shell"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -60,9 +62,9 @@ func Register(r *tui.Renderers, opts ...Option) {
 
 	// Region types (vocabulary 17): placement, navigation rule, pages shown
 	// and whether the region closes when the screen changes.
-	tui.Region(r, vocab.TypeSidebarV1, tui.Leading, halyard.RegionReset)
-	tui.Region(r, vocab.TypeFlyoutV1, tui.Overlay, halyard.RegionReset, tui.RegionPages(2), tui.Transient())
-	tui.Region(r, vocab.TypeInspectorV1, tui.Trailing, halyard.RegionPush)
+	tui.Region(r, vocab.TypeSidebarV1, tui.Leading, shell.RegionReset)
+	tui.Region(r, vocab.TypeFlyoutV1, tui.Overlay, shell.RegionReset, tui.RegionPages(2), tui.Transient())
+	tui.Region(r, vocab.TypeInspectorV1, tui.Trailing, shell.RegionPush)
 
 	tui.ChoiceColor(r, vocab.TypeLooksV1, choiceColor)
 
@@ -78,7 +80,7 @@ func Register(r *tui.Renderers, opts ...Option) {
 	}
 	// The board draws its lane forms itself (vocabulary 5.1).
 	tui.LensForms(r, vocab.TypeBoardV1, func(p *halyard.Page) []string {
-		res, err := halyard.NewResolver(p)
+		res, err := action.NewResolver(p)
 		if err != nil {
 			return nil
 		}
@@ -117,7 +119,7 @@ func check(name string) func(*halyard.Page) bool {
 // form, which the board draws. A page with any other form, even one
 // without inputs, is drawn as the outline, so no form is hidden (core 6.5).
 func boardFormsClaimed(p *halyard.Page) bool {
-	res, err := halyard.NewResolver(p)
+	res, err := action.NewResolver(p)
 	if err != nil {
 		return false
 	}

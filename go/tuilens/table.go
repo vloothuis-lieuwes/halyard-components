@@ -7,8 +7,9 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -58,8 +59,8 @@ func (t *table) rows() []item {
 	t.grid.shown = t.shown
 	var items []item
 	measured := 0
-	var walk func(n *halyard.Node, depth int)
-	walk = func(n *halyard.Node, depth int) {
+	var walk func(n *page.Node, depth int)
+	walk = func(n *page.Node, depth int) {
 		for _, c := range n.Children {
 			if c.Markup != nil {
 				items = append(items, t.markupItem(c.Markup, depth, ""))

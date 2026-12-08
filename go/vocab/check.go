@@ -4,7 +4,9 @@ import (
 	"errors"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 )
 
 // CheckLens reports whether the page has the shape its lens needs
@@ -12,9 +14,9 @@ import (
 // without a lens, or with a lens this vocabulary does not define, passes. An
 // invalid page fails with the core validation code.
 func CheckLens(p *halyard.Page) (ok bool, code string) {
-	root, err := halyard.Tree(p)
+	root, err := page.Tree(p)
 	if err != nil {
-		var inv *halyard.InvalidPage
+		var inv *page.InvalidPage
 		if errors.As(err, &inv) {
 			return false, inv.Code
 		}
@@ -22,15 +24,15 @@ func CheckLens(p *halyard.Page) (ok bool, code string) {
 	}
 	if pruned, ok := withoutPageForms(p, root); ok {
 		p = pruned
-		if root, err = halyard.Tree(p); err != nil {
+		if root, err = page.Tree(p); err != nil {
 			return false, halyard.CodeInvalid
 		}
 	}
 	if n := len(Lead(root)); n > 0 {
 		sub := *p
-		sub.Blocks, sub.Markup = halyard.Flatten(&halyard.Node{Children: root.Children[n:]})
+		sub.Blocks, sub.Markup = page.Flatten(&page.Node{Children: root.Children[n:]})
 		p = &sub
-		if root, err = halyard.Tree(p); err != nil {
+		if root, err = page.Tree(p); err != nil {
 			return false, halyard.CodeInvalid
 		}
 	}
@@ -43,8 +45,8 @@ func CheckLens(p *halyard.Page) (ok bool, code string) {
 // withoutPageForms returns the page without its page forms: root
 // children of kind halyard.form@1 and the blocks in them (section 1). ok is
 // false when the page has none.
-func withoutPageForms(p *halyard.Page, root *halyard.Node) (*halyard.Page, bool) {
-	kept := make([]*halyard.Node, 0, len(root.Children))
+func withoutPageForms(p *halyard.Page, root *page.Node) (*halyard.Page, bool) {
+	kept := make([]*page.Node, 0, len(root.Children))
 	for _, c := range root.Children {
 		if !IsPageForm(c) {
 			kept = append(kept, c)
@@ -54,7 +56,7 @@ func withoutPageForms(p *halyard.Page, root *halyard.Node) (*halyard.Page, bool)
 		return nil, false
 	}
 	sub := *p
-	sub.Blocks, sub.Markup = halyard.Flatten(&halyard.Node{Children: kept})
+	sub.Blocks, sub.Markup = page.Flatten(&page.Node{Children: kept})
 	return &sub, true
 }
 
@@ -65,8 +67,8 @@ var LeadTypes = []string{TypeTextV1, TypeStepsV1, TypePresenceV1, TypePlacesV1}
 
 // Lead returns the lead of root: its first children that are blocks of a
 // lead type, skipping page forms.
-func Lead(root *halyard.Node) []*halyard.Node {
-	var out []*halyard.Node
+func Lead(root *page.Node) []*page.Node {
+	var out []*page.Node
 	for _, c := range root.Children {
 		if IsPageForm(c) {
 			continue
@@ -80,11 +82,11 @@ func Lead(root *halyard.Node) []*halyard.Node {
 }
 
 // IsPageForm reports whether root child n is a page form (section 1).
-func IsPageForm(n *halyard.Node) bool { return n.Markup != nil && halyard.IsForm(n.Markup) }
+func IsPageForm(n *page.Node) bool { return n.Markup != nil && action.IsForm(n.Markup) }
 
 // rootTabs returns the root's children when every one is tab@1 markup,
 // and nil otherwise (section 1, tabbed pages).
-func rootTabs(root *halyard.Node) []*halyard.Node {
+func rootTabs(root *page.Node) []*page.Node {
 	if len(root.Children) == 0 {
 		return nil
 	}
@@ -109,7 +111,7 @@ func isLens(name string) bool {
 // the whole page. A closed tab may be empty (section 1), so empty tabs are
 // skipped; when every tab is empty, the empty page is checked. Tabs do not
 // nest: a tab@1 root inside a tab is checked as ordinary markup by the lens.
-func checkTabs(p *halyard.Page, tabs []*halyard.Node) (bool, string) {
+func checkTabs(p *halyard.Page, tabs []*page.Node) (bool, string) {
 	checked := 0
 	for _, t := range tabs {
 		if len(t.Children) == 0 {
@@ -117,8 +119,8 @@ func checkTabs(p *halyard.Page, tabs []*halyard.Node) (bool, string) {
 		}
 		checked++
 		sub := *p
-		sub.Blocks, sub.Markup = halyard.Flatten(&halyard.Node{Children: t.Children})
-		root, err := halyard.Tree(&sub)
+		sub.Blocks, sub.Markup = page.Flatten(&page.Node{Children: t.Children})
+		root, err := page.Tree(&sub)
 		if err != nil {
 			return false, halyard.CodeInvalid
 		}
@@ -129,12 +131,12 @@ func checkTabs(p *halyard.Page, tabs []*halyard.Node) (bool, string) {
 	if checked == 0 {
 		sub := *p
 		sub.Blocks, sub.Markup = nil, nil
-		return checkShape(&sub, &halyard.Node{})
+		return checkShape(&sub, &page.Node{})
 	}
 	return true, CheckOK
 }
 
-func checkShape(p *halyard.Page, root *halyard.Node) (bool, string) {
+func checkShape(p *halyard.Page, root *page.Node) (bool, string) {
 	var problem string
 	switch p.Lens {
 	case TypeBoardV1:
@@ -163,7 +165,7 @@ func checkShape(p *halyard.Page, root *halyard.Node) (bool, string) {
 // checkBoard: every root child is a group@1. When one holds a group the
 // board has swimlanes, and then every root group holds only groups that
 // hold blocks only. Otherwise every root group holds blocks only.
-func checkBoard(root *halyard.Node) string {
+func checkBoard(root *page.Node) string {
 	swim := Swimlanes(root)
 	for _, c := range root.Children {
 		if !isKind(c, TypeGroupV1) {
@@ -186,7 +188,7 @@ func checkBoard(root *halyard.Node) string {
 
 // Swimlanes reports whether a board's root groups are swimlanes: some root
 // group@1 holds a group@1.
-func Swimlanes(root *halyard.Node) bool {
+func Swimlanes(root *page.Node) bool {
 	for _, c := range root.Children {
 		if !isKind(c, TypeGroupV1) {
 			continue
@@ -202,8 +204,8 @@ func Swimlanes(root *halyard.Node) bool {
 
 // BoardLanes returns the lanes of a board in order: the root groups, or on
 // a board with swimlanes the groups inside them.
-func BoardLanes(root *halyard.Node) []*halyard.Node {
-	var out []*halyard.Node
+func BoardLanes(root *page.Node) []*page.Node {
+	var out []*page.Node
 	swim := Swimlanes(root)
 	for _, c := range root.Children {
 		if !isKind(c, TypeGroupV1) {
@@ -222,11 +224,11 @@ func BoardLanes(root *halyard.Node) []*halyard.Node {
 	return out
 }
 
-func isKind(n *halyard.Node, kind string) bool {
+func isKind(n *page.Node, kind string) bool {
 	return n.Markup != nil && n.Markup.Kind == kind
 }
 
-func laneOK(n *halyard.Node) bool {
+func laneOK(n *page.Node) bool {
 	for _, c := range n.Children {
 		if c.Markup != nil {
 			return false
@@ -274,7 +276,7 @@ func checkTable(p *halyard.Page) string {
 }
 
 // isBlock reports whether n is a block of one of the types.
-func isBlock(n *halyard.Node, types ...string) bool {
+func isBlock(n *page.Node, types ...string) bool {
 	if n.Block == nil {
 		return false
 	}
@@ -287,7 +289,7 @@ func isBlock(n *halyard.Node, types ...string) bool {
 }
 
 // holds reports whether every child of n is a block of one of the types.
-func holds(n *halyard.Node, types ...string) bool {
+func holds(n *page.Node, types ...string) bool {
 	for _, c := range n.Children {
 		if !isBlock(c, types...) {
 			return false
@@ -302,7 +304,7 @@ const MaxNavDepth = 3
 
 // checkNav: places@1 and presence@1 blocks may come first; then every root
 // child is a group@1 or section@1 holding entries (navEntries).
-func checkNav(root *halyard.Node) string {
+func checkNav(root *page.Node) string {
 	for _, c := range root.Children {
 		if !(isKind(c, TypeGroupV1) || isKind(c, TypeSection)) || !navEntries(c, 0) {
 			return NavShape
@@ -313,7 +315,7 @@ func checkNav(root *halyard.Node) string {
 
 // navEntries reports whether every child of n is a record@1 or entry@1
 // block, or a group@1 at most MaxNavDepth deep that holds entries.
-func navEntries(n *halyard.Node, depth int) bool {
+func navEntries(n *page.Node, depth int) bool {
 	for _, c := range n.Children {
 		if isBlock(c, TypeRecordV1, TypeEntry) {
 			continue
@@ -340,7 +342,7 @@ func checkCalendar(p *halyard.Page) string {
 	return ""
 }
 
-func checkDashboard(root *halyard.Node) string {
+func checkDashboard(root *page.Node) string {
 	for _, c := range root.Children {
 		if !isKind(c, TypeGroupV1) || !holds(c, TypeMetricV1, TypeChartV1, TypeRecordV1, TypeEntry) {
 			return DashboardShape
@@ -349,7 +351,7 @@ func checkDashboard(root *halyard.Node) string {
 	return ""
 }
 
-func checkThread(root *halyard.Node) string {
+func checkThread(root *page.Node) string {
 	for _, c := range root.Children {
 		switch {
 		case isBlock(c, TypeMessageV1, TypeEntry):

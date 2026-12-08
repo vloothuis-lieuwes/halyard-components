@@ -11,8 +11,11 @@ import (
 	"testing"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/client/outline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
+	"github.com/vloothuis-lieuwes/halyard/go/server/fit"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -38,13 +41,13 @@ func baselineCaps(t *testing.T) manifest.Caps {
 }
 
 // strict is the fallback a test runs: every problem fails the page.
-func strict(code []halyard.CodeFallback) *halyard.Fallback {
-	return &halyard.Fallback{Catalog: vocab.Catalog, Code: code, Strict: true}
+func strict(code []fit.CodeFallback) *fit.Fallback {
+	return &fit.Fallback{Catalog: vocab.Catalog, Code: code, Strict: true}
 }
 
 // fallBack applies f for caps and checks that only renderable types are
 // left.
-func fallBack(t *testing.T, f *halyard.Fallback, caps manifest.Caps, p *halyard.Page) *halyard.Page {
+func fallBack(t *testing.T, f *fit.Fallback, caps manifest.Caps, p *halyard.Page) *halyard.Page {
 	t.Helper()
 	out, err := f.Page(context.Background(), caps, p)
 	if err != nil {
@@ -65,15 +68,15 @@ func fallBack(t *testing.T, f *halyard.Fallback, caps manifest.Caps, p *halyard.
 			t.Errorf("link %s is still %s", l.ID, l.Kind)
 		}
 	}
-	if err := halyard.Validate(out); err != nil {
+	if err := page.Validate(out); err != nil {
 		t.Errorf("validate: %v", err)
 	}
 	return out
 }
 
-func outline(t *testing.T, p *halyard.Page) string {
+func outlineOf(t *testing.T, p *halyard.Page) string {
 	t.Helper()
-	s, err := halyard.Outline(p)
+	s, err := outline.Outline(p)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,13 +88,13 @@ func outline(t *testing.T, p *halyard.Page) string {
 // fields and text, which the fallback may change.
 func structure(t *testing.T, p *halyard.Page) string {
 	t.Helper()
-	root, err := halyard.Tree(p)
+	root, err := page.Tree(p)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var sb strings.Builder
-	var walk func(n *halyard.Node, ind string)
-	walk = func(n *halyard.Node, ind string) {
+	var walk func(n *page.Node, ind string)
+	walk = func(n *page.Node, ind string) {
 		for _, c := range n.Children {
 			if c.Markup != nil {
 				sb.WriteString(ind + "# " + c.Markup.ID + " " + c.Markup.Name() + "\n")
@@ -128,7 +131,7 @@ func TestFallbackFixtures(t *testing.T) {
 			t.Fatalf("%s: %v", f, err)
 		}
 		t.Run(fx.Name, func(t *testing.T) {
-			if err := halyard.Validate(&fx.Page); err != nil {
+			if err := page.Validate(&fx.Page); err != nil {
 				t.Fatalf("core validate: %v", err)
 			}
 			for _, b := range fx.Page.Blocks {
@@ -142,7 +145,7 @@ func TestFallbackFixtures(t *testing.T) {
 			}
 			full := fallBack(t, strict(vocab.Fallbacks), caps, &fx.Page)
 			decl := fallBack(t, strict(nil), caps, &fx.Page)
-			got, declared := outline(t, full), outline(t, decl)
+			got, declared := outlineOf(t, full), outlineOf(t, decl)
 			if *update {
 				fx.Outline, fx.Declared = got, declared
 				rewriteFallback(t, f, &fx)
@@ -190,8 +193,8 @@ func TestFallbackKeepsFixtureTrees(t *testing.T) {
 			// (spec/manifest.md 6.5): two types that fall back to entry@1
 			// can no longer be told apart, and entry@1 has no key for
 			// {props.key}. Items themselves must never fail.
-			f := &halyard.Fallback{Catalog: vocab.Catalog, Code: vocab.Fallbacks, Report: func(p halyard.FallbackProblem) {
-				if p.Reason != halyard.ReasonSelector && p.Reason != halyard.ReasonPlaceholder {
+			f := &fit.Fallback{Catalog: vocab.Catalog, Code: vocab.Fallbacks, Report: func(p fit.FallbackProblem) {
+				if p.Reason != fit.ReasonSelector && p.Reason != fit.ReasonPlaceholder {
 					t.Errorf("problem %+v", p)
 				}
 			}}
@@ -221,13 +224,13 @@ func rewriteFallback(t *testing.T, path string, fx *fallbackFixture) {
 // Go values, the same as props decoded from JSON.
 func TestFallbackReadsEncodedProps(t *testing.T) {
 	props := vocab.LogV1{Lines: []string{"one", "two"}, Dropped: 3, State: vocab.LogV1StateSucceeded}.Encode()
-	var mapFn func(context.Context, halyard.FallbackItem) (string, halyard.Props, error)
+	var mapFn func(context.Context, fit.FallbackItem) (string, halyard.Props, error)
 	for _, f := range vocab.Fallbacks {
 		if f.From == vocab.TypeLogV1 {
 			mapFn = f.Map
 		}
 	}
-	_, out, err := mapFn(context.Background(), halyard.FallbackItem{Type: vocab.TypeLogV1, Label: "Job", Props: props})
+	_, out, err := mapFn(context.Background(), fit.FallbackItem{Type: vocab.TypeLogV1, Label: "Job", Props: props})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -239,7 +242,7 @@ func TestFallbackReadsEncodedProps(t *testing.T) {
 		t.Fatalf("log fallback status = %+v", e.Fields)
 	}
 	for state, want := range map[string]string{vocab.LogV1StateFailed: "failed", vocab.LogV1StateRunning: "running", "bogus": "running"} {
-		_, out, _ := mapFn(context.Background(), halyard.FallbackItem{Type: vocab.TypeLogV1, Label: "Job", Props: halyard.Props{"state": state}})
+		_, out, _ := mapFn(context.Background(), fit.FallbackItem{Type: vocab.TypeLogV1, Label: "Job", Props: halyard.Props{"state": state}})
 		if e, _, _ := baseline.DecodeEntryV1(out); len(e.Fields) != 1 || e.Fields[0].Value != want {
 			t.Errorf("state %q: %+v, want %q", state, e.Fields, want)
 		}
@@ -271,7 +274,7 @@ func TestFallbacksWithLabels(t *testing.T) {
 			{ID: "l", Type: vocab.TypeLogV1, Label: "Job", Props: vocab.LogV1{Lines: []string{"a"}, Dropped: 2}.Encode()},
 		}}
 	}
-	fields := func(ctx context.Context, code []halyard.CodeFallback) string {
+	fields := func(ctx context.Context, code []fit.CodeFallback) string {
 		f := strict(code)
 		out, err := f.Page(ctx, caps, page())
 		if err != nil {
@@ -292,7 +295,7 @@ func TestFallbacksWithLabels(t *testing.T) {
 	for _, c := range []struct {
 		name string
 		ctx  context.Context
-		code []halyard.CodeFallback
+		code []fit.CodeFallback
 		want string
 	}{
 		{"dutch", nl, vocab.FallbacksWith(dutch), "Sleutel=T-1;|Huidig=Home;Home=/home;|Status=bezig;(2 eerdere regels)\na|"},
