@@ -2,30 +2,31 @@
   "name": "Sidebar",
   "group": "navigation",
   "status": "covered",
-  "covers": "Components: menu@1 with part@1 and menuitem@1 (icon, badge, tone, level, current).",
+  "covers": "Components: nav@1 with group@1 and record@1 entries (icon@1, a badge field, tone@1, a nested group for indent, the current entry).",
   "check": "ok",
-  "outline": "# ! halyard-components.group@1: Work\n  - ! halyard-components.menuitem@1: Inbox\n  - ! halyard-components.menuitem@1: Bugs\n  - ! halyard-components.menuitem@1: Board\n  - ! halyard-components.menuitem@1: Platform\n# ! halyard-components.group@1: Piles\n  - ! halyard-components.menuitem@1: Favourites\n",
+  "outline": "# ! halyard-components.group@1: Work\n  - ! halyard-components.record@1: Inbox\n  - ! halyard-components.record@1: Bugs\n  - ! halyard-components.record@1: Board\n  - ! halyard-components.record@1: Platform\n# ! halyard-components.group@1: Piles\n  - ! halyard-components.record@1: Favourites\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/nav-sidebar",
     "title": "Sidebar",
     "position": "p1",
-    "lens": "halyard-components.menu@1",
+    "lens": "halyard-components.nav@1",
     "blocks": [
-      {"id": "inbox", "type": "halyard-components.menuitem@1", "label": "Inbox", "props": {"icon": "inbox", "badge": 3}},
-      {"id": "bugs", "type": "halyard-components.menuitem@1", "label": "Bugs", "props": {"icon": "bug", "badge": 5, "tone": "warning"}},
-      {"id": "board", "type": "halyard-components.menuitem@1", "label": "Board", "props": {"icon": "board", "current": "/w/nav-sidebar"}},
-      {"id": "sub", "type": "halyard-components.menuitem@1", "label": "Platform", "props": {"icon": "folder", "level": 1}},
-      {"id": "fav", "type": "halyard-components.menuitem@1", "label": "Favourites", "props": {"icon": "star", "badge": 2}}
+      {"id": "inbox", "type": "halyard-components.record@1", "label": "Inbox", "props": {"fields": [{"field": "badge", "label": "Count", "value": "3"}]}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "inbox"}}]},
+      {"id": "bugs", "type": "halyard-components.record@1", "label": "Bugs", "props": {"fields": [{"field": "badge", "label": "Count", "value": "5"}]}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "bug"}}, {"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]},
+      {"id": "board", "type": "halyard-components.record@1", "label": "Board", "props": {}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "board"}}]},
+      {"id": "sub", "type": "halyard-components.record@1", "label": "Platform", "props": {}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "folder"}}]},
+      {"id": "fav", "type": "halyard-components.record@1", "label": "Favourites", "props": {"fields": [{"field": "badge", "label": "Count", "value": "2"}]}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "star"}}]}
     ],
     "markup": [
       {"id": "p:work", "kind": "halyard-components.group@1", "label": "Work", "start": "inbox", "end": "sub"},
+      {"id": "indent:sub", "kind": "halyard-components.group@1", "start": "sub", "end": "sub", "parent": "p:work"},
       {"id": "p:piles", "kind": "halyard-components.group@1", "label": "Piles", "start": "fav", "end": "fav"}
     ],
     "actions": [
       {"id": "go:inbox", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "inbox"}, "to": "/w/thread-inbox"},
       {"id": "go:bugs", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "bugs"}, "to": "/w/table-grouped"},
-      {"id": "go:board", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "board"}, "to": "/w/board-columns"},
+      {"id": "go:board", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "board"}, "to": "/w/nav-sidebar"},
       {"id": "go:sub", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "sub"}, "to": "/w/board-wall"},
       {"id": "go:fav", "kind": "open", "label": "Open", "scope": {"level": "block", "target": "fav"}, "to": "/w/table-bulk"},
       {"id": "new", "kind": "open", "label": "New", "scope": {"level": "page"}, "to": "/w/overlay-modal", "weight": "main", "intent": "task"}

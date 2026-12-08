@@ -51,7 +51,7 @@ describe("props", () => {
       id: "c",
       type: "halyard-components.record@1",
       label: "C",
-      props: encodeRecordV1({ key: "T-1", badges: ["a"], fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldLinks: [], fieldTags: [], markers: [] }),
+      props: encodeRecordV1({ key: "T-1", badges: ["a"], fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldLinks: [], fieldTags: [], markers: [], href: "" }),
       decor: [
         { name: T.tone, props: { tone: "success" } },
         { name: T.looks, props: { looks: [{ key: "f", color: { slot: 4, of: 6 }, tone: "neutral" }] } },
@@ -199,14 +199,19 @@ describe("shape check of the rela lenses", () => {
   const metric = b("m", T.metric, { value: "5" });
   const cases: [string, Page, string][] = [
     [
-      "menu",
-      page(T.menu, [b("sw", T.switch), b("who", T.avatars), b("a", T.menuitem), b("b", T.entry)], [m("p", T.group, "a", "a"), m("s", T.section, "b", "b")]),
+      "nav",
+      page(T.nav, [b("sw", T.switch), b("who", T.avatars), b("a", T.record), b("b", T.entry)], [m("p", T.group, "a", "a"), m("s", T.section, "b", "b")]),
       "ok",
     ],
-    ["menu item at root", page(T.menu, [b("a", T.menuitem)]), "menu_shape"],
-    ["menu switch after sections", page(T.menu, [b("a", T.menuitem), b("sw", T.switch)], [m("p", T.group, "a", "a")]), "menu_shape"],
-    ["menu nested markup", page(T.menu, [b("a", T.menuitem)], [m("p", T.group, "a", "a"), m("q", T.group, "a", "a", "p")]), "menu_shape"],
-    ["menu card in part", page(T.menu, [b("a", T.record)], [m("p", T.group, "a", "a")]), "menu_shape"],
+    ["nav entry at root", page(T.nav, [b("a", T.record)]), "nav_shape"],
+    ["nav switch after sections", page(T.nav, [b("a", T.record), b("sw", T.switch)], [m("p", T.group, "a", "a")]), "nav_shape"],
+    ["nav nested group indents", page(T.nav, [b("a", T.record)], [m("p", T.group, "a", "a"), m("q", T.group, "a", "a", "p")]), "ok"],
+    [
+      "nav too deep",
+      page(T.nav, [b("a", T.record)], [m("p", T.group, "a", "a"), m("q1", T.group, "a", "a", "p"), m("q2", T.group, "a", "a", "q1"), m("q3", T.group, "a", "a", "q2"), m("q4", T.group, "a", "a", "q3")]),
+      "nav_shape",
+    ],
+    ["nav metric in group", page(T.nav, [metric], [m("p", T.group, "m", "m")]), "nav_shape"],
     [
       "calendar",
       page(T.calendar, [bar("a", "2026-12-01", "2026-12-03"), bar("b", "2026-12-04T09:00:00Z", "2026-12-04T10:00:00Z"), b("c", T.entry)], [], {

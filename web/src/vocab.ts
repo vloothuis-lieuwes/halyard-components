@@ -9,6 +9,7 @@ import {
   decodeTableV1,
   decodeTextV1,
   decodeThumbV1,
+  decodeIconV1,
   decodeToneV1,
   manifest,
   names,
@@ -44,13 +45,14 @@ export const T = {
   timeline: "halyard-components.timeline@1",
   item: "halyard-components.item@1",
   table: "halyard-components.table@1",
-  menu: "halyard-components.menu@1",
+  nav: "halyard-components.nav@1",
   calendar: "halyard-components.calendar@1",
   dashboard: "halyard-components.dashboard@1",
   thread: "halyard-components.thread@1",
   record: "halyard-components.record@1",
   text: "halyard-components.text@1",
-  menuitem: "halyard-components.menuitem@1",
+  icon: "halyard-components.icon@1",
+  pin: "halyard-components.pin@1",
   switch: "halyard-components.switch@1",
   metric: "halyard-components.metric@1",
   chart: "halyard-components.chart@1",
@@ -83,7 +85,7 @@ export const T = {
 } as const satisfies Record<string, (typeof names)[number] | (typeof baseline.names)[number]>;
 
 /** The lenses this vocabulary defines. */
-const LENSES: ReadonlySet<string> = new Set([T.board, T.timeline, T.item, T.table, T.menu, T.calendar, T.dashboard, T.thread]);
+const LENSES: ReadonlySet<string> = new Set([T.board, T.timeline, T.item, T.table, T.nav, T.calendar, T.dashboard, T.thread]);
 
 /** Drag modes of the action props key `drag`. */
 export type DragMode = Drag["mode"];
@@ -96,7 +98,7 @@ export type ShapeCode =
   | "timeline_shape"
   | "item_shape"
   | "table_shape"
-  | "menu_shape"
+  | "nav_shape"
   | "calendar_shape"
   | "dashboard_shape"
   | "thread_shape";
@@ -270,6 +272,12 @@ function decorProps(decor: Block["decor"], name: string): unknown {
 export function decorTone(decor: Block["decor"]): Tone {
   const p = decorProps(decor, T.tone);
   return p === undefined ? "neutral" : knownTone(decodeToneV1(p).value.tone);
+}
+
+/** The name of the first icon@1 in decor, or "". */
+export function decorIcon(decor: Block["decor"]): string {
+  const p = decorProps(decor, T.icon);
+  return p === undefined ? "" : decodeIconV1(p).value.name;
 }
 
 /** The looks of the first looks@1 in decor. */
@@ -629,16 +637,25 @@ function checkTable(page: Page): ShapeCode | null {
 const isBlock = (n: TreeNode, ...types: string[]): boolean => !!n.block && types.some((t) => n.block!.type === t);
 const holds = (n: TreeNode, ...types: string[]): boolean => n.children.every((c) => isBlock(c, ...types));
 
-function checkMenu(root: TreeNode): ShapeCode | null {
+/** How deep group@1 markup may nest inside a section of a nav@1 page: entries indent at most this many levels. */
+export const MAX_NAV_DEPTH = 3;
+
+/** Whether every child of n is a record@1 or entry@1, or a group@1 at most MAX_NAV_DEPTH deep that holds entries. */
+function navEntries(n: TreeNode, depth: number): boolean {
+  return n.children.every((c) => isBlock(c, T.record, T.entry) || (isKind(c, T.group) && depth < MAX_NAV_DEPTH && navEntries(c, depth + 1)));
+}
+
+/** switch@1 and avatars@1 blocks may come first; then every root child is a group@1 or section@1 holding entries. */
+function checkNav(root: TreeNode): ShapeCode | null {
   let sections = false;
   for (const c of root.children) {
     if (isBlock(c, T.switch, T.avatars)) {
-      if (sections) return "menu_shape";
+      if (sections) return "nav_shape";
     } else if (isKind(c, T.group) || isKind(c, T.section)) {
       sections = true;
-      if (!holds(c, T.menuitem, T.entry)) return "menu_shape";
+      if (!navEntries(c, 0)) return "nav_shape";
     } else {
-      return "menu_shape";
+      return "nav_shape";
     }
   }
   return null;
@@ -737,7 +754,7 @@ function checkShape(page: Page, root: TreeNode): string {
     [T.timeline]: () => checkTimeline(page),
     [T.item]: () => checkItem(page),
     [T.table]: () => checkTable(page),
-    [T.menu]: () => checkMenu(root),
+    [T.nav]: () => checkNav(root),
     [T.calendar]: () => checkCalendar(page),
     [T.dashboard]: () => checkDashboard(root),
     [T.thread]: () => checkThread(root),

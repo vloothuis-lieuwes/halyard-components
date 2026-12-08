@@ -38,7 +38,6 @@ func Register(r *tui.Renderers, opts ...Option) {
 
 	tui.Block(r, vocab.TypeRecordV1, vocab.DecodeRecordV1, viewRecord)
 	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText, tui.WithPassage(textPassage))
-	tui.Block(r, vocab.TypeMenuitemV1, vocab.DecodeMenuitemV1, viewMenuitem)
 	tui.Block(r, vocab.TypeSwitchV1, vocab.DecodeSwitchV1, viewSwitch)
 	tui.Block(r, vocab.TypeMetricV1, vocab.DecodeMetricV1, viewMetric)
 	tui.Block(r, vocab.TypeChartV1, vocab.DecodeChartV1, viewChart)
@@ -90,7 +89,7 @@ var lenses = map[string]func(tui.LensEnv) tui.LensView{
 	vocab.TypeTableV1:     withText(newTable),
 	vocab.TypeTimelineV1:  withText(newTimeline),
 	vocab.TypeItemV1:      newItem,
-	vocab.TypeMenuV1:      newMenu,
+	vocab.TypeNavV1:       newMenu,
 	vocab.TypeCalendarV1:  withText(newCalendar),
 	vocab.TypeDashboardV1: withTabs(newDashboard),
 	vocab.TypeThreadV1:    withTabs(newThread),

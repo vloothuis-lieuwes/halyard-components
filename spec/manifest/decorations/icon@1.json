@@ -1,0 +1,13 @@
+{
+  "doc": "A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.",
+  "appliesTo": [
+    "halyard-components.record@1"
+  ],
+  "props": {
+    "name": {
+      "type": "string",
+      "default": "",
+      "doc": "An icon name from the vocabulary icon set, such as inbox."
+    }
+  }
+}

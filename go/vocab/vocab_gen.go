@@ -771,70 +771,6 @@ const manifestJSON = `{
 				}
 			]
 		},
-		"menuitem@1": {
-			"doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
-			"props": {
-				"badge": {
-					"type": "integer",
-					"default": -1,
-					"doc": "A count shown at the end. -1: none."
-				},
-				"badgeLabel": {
-					"type": "string",
-					"default": "",
-					"doc": "The badge text in place of the count, such as \"2 te laat\". Shown only when badge is 0 or more. Empty: the count."
-				},
-				"current": {
-					"type": "string",
-					"default": "",
-					"doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
-				},
-				"href": {
-					"type": "string",
-					"default": "",
-					"doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
-				},
-				"icon": {
-					"type": "string",
-					"default": "",
-					"doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
-				},
-				"level": {
-					"type": "integer",
-					"default": 0,
-					"doc": "Indent level, 0 to 3, for nested entries."
-				},
-				"tone": {
-					"type": "enum",
-					"default": "neutral",
-					"values": [
-						"neutral",
-						"info",
-						"active",
-						"waiting",
-						"success",
-						"warning",
-						"danger"
-					],
-					"doc": "A colour or symbol hint."
-				},
-				"weight": {
-					"type": "enum",
-					"default": "other",
-					"values": [
-						"other",
-						"main"
-					],
-					"doc": "main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.entry@1",
-					"doc": "The label. Go servers add a Count field when the badge is 0 or more."
-				}
-			]
-		},
 		"message@1": {
 			"doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
 			"props": {
@@ -962,6 +898,11 @@ const manifestJSON = `{
 					"type": "list<halyard.field>",
 					"default": [],
 					"doc": "Labelled values."
+				},
+				"href": {
+					"type": "string",
+					"default": "",
+					"doc": "On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none."
 				},
 				"key": {
 					"type": "string",
@@ -1338,10 +1279,10 @@ const manifestJSON = `{
 				"halyard-components.download@1"
 			]
 		},
-		"menu@1": {
-			"doc": "A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+		"nav@1": {
+			"doc": "Navigation, such as a sidebar. switch@1 and avatars@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
 			"blocks": [
-				"halyard-components.menuitem@1",
+				"halyard-components.record@1",
 				"halyard-components.switch@1",
 				"halyard-components.avatars@1"
 			],
@@ -1438,6 +1379,19 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"icon@1": {
+			"doc": "A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.",
+			"props": {
+				"name": {
+					"type": "string",
+					"default": "",
+					"doc": "An icon name from the vocabulary icon set, such as inbox."
+				}
+			},
+			"appliesTo": [
+				"halyard-components.record@1"
+			]
+		},
 		"looks@1": {
 			"doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5). A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
 			"props": {
@@ -1450,6 +1404,12 @@ const manifestJSON = `{
 			"appliesTo": [
 				"halyard-components.record@1",
 				"halyard.input@1"
+			]
+		},
+		"pin@1": {
+			"doc": "Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.",
+			"appliesTo": [
+				"halyard-components.record@1"
 			]
 		},
 		"shade@1": {
@@ -1574,7 +1534,6 @@ const (
 	TypeDiffV1      = "halyard-components.diff@1"
 	TypeFlowV1      = "halyard-components.flow@1"
 	TypeLogV1       = "halyard-components.log@1"
-	TypeMenuitemV1  = "halyard-components.menuitem@1"
 	TypeMessageV1   = "halyard-components.message@1"
 	TypeMetricV1    = "halyard-components.metric@1"
 	TypeRecordV1    = "halyard-components.record@1"
@@ -1591,14 +1550,16 @@ const (
 	TypeCalendarV1  = "halyard-components.calendar@1"
 	TypeDashboardV1 = "halyard-components.dashboard@1"
 	TypeItemV1      = "halyard-components.item@1"
-	TypeMenuV1      = "halyard-components.menu@1"
+	TypeNavV1       = "halyard-components.nav@1"
 	TypeTableV1     = "halyard-components.table@1"
 	TypeThreadV1    = "halyard-components.thread@1"
 	TypeTimelineV1  = "halyard-components.timeline@1"
 	TypeColorV1     = "halyard-components.color@1"
 	TypeColspanV1   = "halyard-components.colspan@1"
 	TypeGrowV1      = "halyard-components.grow@1"
+	TypeIconV1      = "halyard-components.icon@1"
 	TypeLooksV1     = "halyard-components.looks@1"
+	TypePinV1       = "halyard-components.pin@1"
 	TypeShadeV1     = "halyard-components.shade@1"
 	TypeSurfaceV1   = "halyard-components.surface@1"
 	TypeThumbV1     = "halyard-components.thumb@1"
@@ -1609,11 +1570,11 @@ const (
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeAvatarsV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRecordV1, TypeStepsV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
+var Names = []string{TypeAvatarsV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypeRecordV1, TypeStepsV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypePinV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
-var Decorations = []string{TypeColorV1, TypeColspanV1, TypeGrowV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1}
+var Decorations = []string{TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypePinV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1}
 
 // Axes is struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.
 type Axes struct {
@@ -2596,75 +2557,6 @@ func (v LogV1) Encode() map[string]any {
 	return m
 }
 
-// MenuitemV1 holds the props of block menuitem@1. A sidebar entry. Its first navigation action opens it. Fallback: entry@1.
-type MenuitemV1 struct {
-	// A count shown at the end. -1: none.
-	Badge int64 `json:"badge"`
-	// The badge text in place of the count, such as "2 te laat". Shown only when badge is 0 or more. Empty: the count.
-	BadgeLabel string `json:"badgeLabel"`
-	// A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to.
-	Current string `json:"current"`
-	// An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none.
-	Href string `json:"href"`
-	// A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon.
-	Icon string `json:"icon"`
-	// Indent level, 0 to 3, for nested entries.
-	Level int64 `json:"level"`
-	// A colour or symbol hint.
-	Tone string `json:"tone"`
-	// main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none.
-	Weight string `json:"weight"`
-}
-
-// Enum values of MenuitemV1.
-const (
-	MenuitemV1ToneNeutral = "neutral"
-	MenuitemV1ToneInfo    = "info"
-	MenuitemV1ToneActive  = "active"
-	MenuitemV1ToneWaiting = "waiting"
-	MenuitemV1ToneSuccess = "success"
-	MenuitemV1ToneWarning = "warning"
-	MenuitemV1ToneDanger  = "danger"
-	MenuitemV1WeightOther = "other"
-	MenuitemV1WeightMain  = "main"
-)
-
-// DecodeMenuitemV1 decodes the props of block menuitem@1. ok is false when a
-// core prop is missing or bad.
-func DecodeMenuitemV1(props map[string]any) (v MenuitemV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindBlock, TypeMenuitemV1, props)
-	return menuitemV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func menuitemV1FromValue(v any) MenuitemV1 {
-	m := manifest.Object(v)
-	return MenuitemV1{
-		Badge:      manifest.Int(m["badge"]),
-		BadgeLabel: manifest.String(m["badgeLabel"]),
-		Current:    manifest.String(m["current"]),
-		Href:       manifest.String(m["href"]),
-		Icon:       manifest.String(m["icon"]),
-		Level:      manifest.Int(m["level"]),
-		Tone:       manifest.String(m["tone"]),
-		Weight:     manifest.String(m["weight"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v MenuitemV1) Encode() map[string]any {
-	m := map[string]any{
-		"badge":      v.Badge,
-		"badgeLabel": v.BadgeLabel,
-		"current":    v.Current,
-		"href":       v.Href,
-		"icon":       v.Icon,
-		"level":      v.Level,
-		"tone":       manifest.EnumOr(v.Tone, "neutral"),
-		"weight":     manifest.EnumOr(v.Weight, "other"),
-	}
-	return m
-}
-
 // MessageV1 holds the props of block message@1. A message in a thread, such as a comment. Fallback: entry@1 with the text.
 type MessageV1 struct {
 	// When, as an ISO 8601 date-time.
@@ -2789,6 +2681,8 @@ type RecordV1 struct {
 	FieldTags []Fieldtag `json:"fieldTags"`
 	// Labelled values.
 	Fields []baseline.Field `json:"fields"`
+	// On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none.
+	Href string `json:"href"`
 	// A short identifier shown next to the label.
 	Key string `json:"key"`
 	// Moments on the item's row on a timeline, such as a commit date. At most 20.
@@ -2815,6 +2709,7 @@ func recordV1FromValue(v any) RecordV1 {
 		FieldLinks: manifest.List(m["fieldLinks"], FieldlinkFromValue),
 		FieldTags:  manifest.List(m["fieldTags"], FieldtagFromValue),
 		Fields:     manifest.List(m["fields"], baseline.FieldFromValue),
+		Href:       manifest.String(m["href"]),
 		Key:        manifest.String(m["key"]),
 		Markers:    manifest.List(m["markers"], MarkerFromValue),
 		Plan:       manifest.Optional(m["plan"], SpanFromValue),
@@ -2830,6 +2725,7 @@ func (v RecordV1) Encode() map[string]any {
 		"fieldLinks": manifest.ListValue(v.FieldLinks, Fieldlink.Encode),
 		"fieldTags":  manifest.ListValue(v.FieldTags, Fieldtag.Encode),
 		"fields":     manifest.ListValue(v.Fields, baseline.Field.Encode),
+		"href":       v.Href,
 		"key":        v.Key,
 		"markers":    manifest.ListValue(v.Markers, Marker.Encode),
 		"text":       v.Text,
@@ -3277,23 +3173,23 @@ func (v ItemV1) Encode() map[string]any {
 	return m
 }
 
-// MenuV1 holds the props of lens menu@1. A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.
-type MenuV1 struct {
+// NavV1 holds the props of lens nav@1. Navigation, such as a sidebar. switch@1 and avatars@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.
+type NavV1 struct {
 }
 
-// DecodeMenuV1 decodes the props of lens menu@1. ok is false when a
+// DecodeNavV1 decodes the props of lens nav@1. ok is false when a
 // core prop is missing or bad.
-func DecodeMenuV1(props map[string]any) (v MenuV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindLens, TypeMenuV1, props)
-	return menuV1FromValue(r.Value), r.Problems, r.OK
+func DecodeNavV1(props map[string]any) (v NavV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindLens, TypeNavV1, props)
+	return navV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func menuV1FromValue(_ any) MenuV1 {
-	return MenuV1{}
+func navV1FromValue(_ any) NavV1 {
+	return NavV1{}
 }
 
 // Encode returns the props of v, writing every member.
-func (v MenuV1) Encode() map[string]any {
+func (v NavV1) Encode() map[string]any {
 	m := map[string]any{}
 	return m
 }
@@ -3473,6 +3369,34 @@ func (v GrowV1) Encode() map[string]any {
 	return m
 }
 
+// IconV1 holds the props of decoration icon@1. A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.
+type IconV1 struct {
+	// An icon name from the vocabulary icon set, such as inbox.
+	Name string `json:"name"`
+}
+
+// DecodeIconV1 decodes the props of decoration icon@1. ok is false when a
+// core prop is missing or bad.
+func DecodeIconV1(props map[string]any) (v IconV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeIconV1, props)
+	return iconV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func iconV1FromValue(v any) IconV1 {
+	m := manifest.Object(v)
+	return IconV1{
+		Name: manifest.String(m["name"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v IconV1) Encode() map[string]any {
+	m := map[string]any{
+		"name": v.Name,
+	}
+	return m
+}
+
 // LooksV1 holds the props of decoration looks@1. How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5). A recognition colour, a tone or a place on a scale (vocabulary 8.1).
 type LooksV1 struct {
 	// At most 200. The first entry for a key counts.
@@ -3498,6 +3422,27 @@ func (v LooksV1) Encode() map[string]any {
 	m := map[string]any{
 		"looks": manifest.ListValue(v.Looks, Look.Encode),
 	}
+	return m
+}
+
+// PinV1 holds the props of decoration pin@1. Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.
+type PinV1 struct {
+}
+
+// DecodePinV1 decodes the props of decoration pin@1. ok is false when a
+// core prop is missing or bad.
+func DecodePinV1(props map[string]any) (v PinV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypePinV1, props)
+	return pinV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func pinV1FromValue(_ any) PinV1 {
+	return PinV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v PinV1) Encode() map[string]any {
+	m := map[string]any{}
 	return m
 }
 

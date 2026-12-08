@@ -43,6 +43,11 @@
       "type": "list<fieldtag>",
       "default": [],
       "doc": "Several values of one field, each drawn as a tag in place of the value text, in order. The value still holds the labels."
+    },
+    "href": {
+      "type": "string",
+      "default": "",
+      "doc": "On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none."
     }
   },
   "fallback": [

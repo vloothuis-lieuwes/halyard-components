@@ -18,7 +18,7 @@ import (
 // word from English.
 type Labels struct {
 	// Field labels.
-	Key, Value, Count, Current, Author, At, Reactions, Status string
+	Key, Value, Current, Author, At, Reactions, Status string
 	// Running and Done are the values of a log's Status field.
 	Running, Done string
 	// Agent follows an agent's name and Edited an edited message's text,
@@ -35,7 +35,7 @@ type Labels struct {
 // English are the labels of Fallbacks, as spec/vocabulary.md section 7
 // lists them.
 var English = Labels{
-	Key: "Key", Value: "Value", Count: "Count", Current: "Current",
+	Key: "Key", Value: "Value", Current: "Current",
 	Author: "Author", At: "At", Reactions: "Reactions", Status: "Status",
 	Running: "running", Done: "done", Agent: "agent", Edited: "edited", To: "to",
 	EarlierLines: func(n int64) string { return "(" + strconv.FormatInt(n, 10) + " earlier lines)" },
@@ -50,7 +50,6 @@ func (l Labels) withDefaults() Labels {
 	}
 	def(&l.Key, English.Key)
 	def(&l.Value, English.Value)
-	def(&l.Count, English.Count)
 	def(&l.Current, English.Current)
 	def(&l.Author, English.Author)
 	def(&l.At, English.At)
@@ -90,7 +89,7 @@ func FallbacksWith(labels func(context.Context) Labels) []halyard.CodeFallback {
 	}
 	var out []halyard.CodeFallback
 	for _, t := range []string{TypeRecordV1,
-		TypeMetricV1, TypeFlowV1, TypeMenuitemV1, TypeSwitchV1, TypeAvatarsV1, TypeMessageV1, TypeDiffV1, TypeLogV1} {
+		TypeMetricV1, TypeFlowV1, TypeSwitchV1, TypeAvatarsV1, TypeMessageV1, TypeDiffV1, TypeLogV1} {
 		out = append(out, halyard.CodeFallback{From: t, To: TypeEntry, Map: fn})
 	}
 	return out
@@ -143,10 +142,6 @@ func entryFallback(l Labels, it halyard.FallbackItem) (string, halyard.Props, er
 				v, _ := ed["value"].(float64)
 				add(names[str(ed["from"])]+" "+l.To+" "+names[str(ed["to"])], strconv.FormatFloat(v, 'f', -1, 64))
 			}
-		}
-	case TypeMenuitemV1:
-		if n, ok := p["badge"].(int64); ok && n >= 0 {
-			add(l.Count, strconv.FormatInt(n, 10))
 		}
 	case TypeSwitchV1:
 		opts := list(p["options"])

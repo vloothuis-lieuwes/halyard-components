@@ -10,12 +10,12 @@ import (
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
-// menuLens draws menu@1, the sidebar (vocabulary 11.1): the space switch,
+// menuLens draws nav@1, the sidebar (vocabulary 11.1): the space switch,
 // people present, then sections of entries with icons and badges. The
 // entry for the current screen is marked.
 type menuLens struct {
 	listLens
-	prefixes map[string]string // menuitem id → current prefix (raw path)
+	prefixes map[string]string // entry id → current prefix (raw path)
 	current  string            // the marked entry
 	lastPath string
 }
@@ -45,32 +45,45 @@ func (v *menuLens) rows() []item {
 				return []string{" " + stDim.Render(cut(strings.ToUpper(m.Name()), w-1))}
 			}})
 		}
-		for _, b := range c.Children {
-			if b.Block != nil {
-				items = append(items, v.entry(b.Block))
-			}
-		}
+		items = v.entries(c, 0, items)
 	}
 	return items
 }
 
-func (v *menuLens) entry(blk *halyard.Block) item {
+// entries adds the entries under n; a group@1 inside indents its entries
+// one level more, at most vocab.MaxNavDepth, under its label if it has one.
+func (v *menuLens) entries(n *halyard.Node, level int, items []item) []item {
+	for _, c := range n.Children {
+		if c.Block != nil {
+			items = append(items, v.entryAt(c.Block, level))
+			continue
+		}
+		if c.Markup == nil || level >= vocab.MaxNavDepth {
+			continue
+		}
+		m, ind := c.Markup, strings.Repeat("  ", level+1)
+		if v.rawLabel(m.ID) != "" {
+			items = append(items, item{draw: func(w int, _, _ bool) []string {
+				return []string{" " + ind + stDim.Render(cut(m.Name(), w-1-len(ind)))}
+			}})
+		}
+		items = v.entries(c, level+1, items)
+	}
+	return items
+}
+
+func (v *menuLens) entry(blk *halyard.Block) item { return v.entryAt(blk, 0) }
+
+func (v *menuLens) entryAt(blk *halyard.Block, level int) item {
 	switch {
-	case isType(&halyard.Node{Block: blk}, vocab.TypeMenuitemV1):
-		p, _, _ := vocab.DecodeMenuitemV1(blk.Props)
-		prefix := ""
-		if rb := v.rawBlock(blk.ID); rb != nil {
-			rp, _, _ := vocab.DecodeMenuitemV1(rb.Props)
-			prefix = rp.Current
-		}
-		if prefix == "" {
-			prefix, _, _ = strings.Cut(v.navPath(blk.ID), "?")
-		}
+	case isType(&halyard.Node{Block: blk}, vocab.TypeRecordV1):
+		p := navEntryOf(blk)
+		prefix, _, _ := strings.Cut(v.navPath(blk.ID), "?")
 		v.prefixes[blk.ID] = prefix
-		ind := strings.Repeat("  ", int(min(max(p.Level, 0), 3)))
+		ind := strings.Repeat("  ", min(max(level, 0), vocab.MaxNavDepth))
 		href := ""
 		if rb := v.rawBlock(blk.ID); rb != nil {
-			rp, _, _ := vocab.DecodeMenuitemV1(rb.Props)
+			rp, _, _ := vocab.DecodeRecordV1(rb.Props)
 			href = rp.Href
 		}
 		it := item{id: blk.ID, selectable: true, draw: func(w int, sel, _ bool) []string {

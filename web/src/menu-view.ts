@@ -10,7 +10,20 @@ import { currentEntry, entryAction } from "./menu";
 import { externalTarget, sameOriginPath } from "./paths";
 import { actionBar, icon, lensFrame, toneMark } from "./ui";
 import { viewOf, type ViewContext } from "./view";
-import { CHECK_OK, checkLens, decodeMenuitemV1, decodeMenuV1, decodeSwitchV1, T, type MenuitemV1, type SwitchV1 } from "./vocab";
+import {
+  CHECK_OK,
+  checkLens,
+  decodeNavV1,
+  decodeRecordV1,
+  decodeSwitchV1,
+  decorIcon,
+  decorLooks,
+  decorTone,
+  lookMap,
+  MAX_NAV_DEPTH,
+  T,
+  type SwitchV1,
+} from "./vocab";
 import { t } from "./i18n";
 import { msg } from "@sourcehaven/halyard/lit";
 
@@ -18,23 +31,25 @@ import { msg } from "@sourcehaven/halyard/lit";
 export const MAX_OPTIONS = 50;
 
 /**
- * Registers the `halyard-components.menu@1` lens and its blocks: `halyard-components.menuitem@1` and `halyard-components.switch@1`
- * (vocabulary 11.1). The lens claims every page action: it draws them in
- * its own "+" menu.
+ * Registers the `halyard-components.nav@1` lens and the `halyard-components.switch@1` block
+ * (vocabulary 11.1). The lens draws its record@1 blocks as entries and
+ * claims every page action: it draws them in its own "+" menu. icon@1 and
+ * pin@1 draw nothing themselves; the lens reads icon@1, and pin@1 is for a
+ * phone tab bar, which this client does not draw.
  */
 export function registerMenu(r: Renderers): void {
   r.lens(
-    T.menu,
-    decodeMenuV1,
+    T.nav,
+    decodeNavV1,
     (it) => {
       const view = viewOf(it.host);
       const draw = (b: Block): unknown => drawBlock(viewOf(it.host), b);
       const { root, forms } = splitForms(view, it.root, () => false);
-      return lensFrame(view, T.menu, html`${forms}${menuLens(view, root, draw)}`);
+      return lensFrame(view, T.nav, html`${forms}${menuLens(view, root, draw)}`);
     },
-    { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.menu, page) },
+    { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.nav, page) },
   );
-  r.block(T.menuitem, decodeMenuitemV1, (it) => menuItem(viewOf(it.host), it.block, it.props));
+  r.decoration(T.icon, (p) => ({ ok: true, value: p as never, problems: [] }), (content) => html`${content}`);
   r.block(T.switch, decodeSwitchV1, (it) => switchBlock(viewOf(it.host), it.block, it.props));
 }
 
@@ -59,7 +74,16 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
   const sections = all.filter((n) => n !== footer);
   const actions = view.host.pageActions();
   const perf = page.subject ? { subject: page.subject } : {};
-  const entries = (s: TreeNode): unknown => repeat(s.children.filter((c) => c.block), key, (c) => draw(c.block!));
+  const entries = (s: TreeNode, level = 0): unknown =>
+    repeat(s.children, key, (c): unknown => {
+      if (c.block) return c.block.type === T.record ? menuItem(view, c.block, level) : draw(c.block);
+      // A group@1 inside indents its entries one level, under its label if it has one.
+      if (!c.markup || level >= MAX_NAV_DEPTH) return nothing;
+      return html`<div class="hy-menu-sub" data-hy-markup=${c.markup.id}>
+        ${c.markup.label ? html`<h3 class="hy-menu-sub-head" style=${`padding-left: calc(var(--rl-space-2) + ${(level + 1) * 16}px)`}>${nameOf(c.markup)}</h3>` : nothing}
+        ${entries(c, level + 1)}
+      </div>`;
+    });
   return html`<nav class="hy-menu-lens" aria-label=${page.title}>
     <div class="hy-menu-head">
       ${repeat(switcher, key, (n) => draw(n.block!))}
@@ -134,23 +158,28 @@ function plainClick(e: MouseEvent): boolean {
 }
 
 /**
- * A `halyard-components.menuitem@1`: a sidebar entry with icon, label and badge. It is a real
- * link to its first navigation action, so cmd-click opens a new tab, or a
- * browser link for an external `href` (vocabulary 15). The entry whose
- * prefix best matches the current screen is active. Its other actions sit
- * in a context menu, opened with a right click or the menu key.
+ * A record@1 on a nav@1 page: a sidebar entry with its icon@1, label and
+ * badge, the record's field values coloured by its tone@1 or by looks@1 per
+ * field. It is a real link to its first navigation action, so cmd-click
+ * opens a new tab, or a browser link for an external `href` (vocabulary
+ * 15). The entry whose path best matches the current screen is active. Its
+ * other actions sit in a context menu, opened with a right click or the
+ * menu key. level is how deep it sits in nested groups.
  */
-function menuItem(view: ViewContext, block: Block, p: MenuitemV1): TemplateResult {
+function menuItem(view: ViewContext, block: Block, level: number): TemplateResult {
+  const p = decodeRecordV1(block.props).value;
+  const tone = decorTone(block.decor);
+  const looks = lookMap(decorLooks(block.decor));
+  const badges = p.fields.filter((f) => f.value !== "");
   const r = view.resolver;
   const nav = entryAction(r, block.id);
   const to = nav ? r.fill(nav, block.id) : null;
   const external = p.href && typeof location !== "undefined" ? externalLink(p.href, location.origin) : null;
   const href = external?.href ?? (to ? view.href(to) : null);
-  const level = Math.min(3, Math.max(0, Math.trunc(p.level || 0)));
   const active = currentEntry(view.page, r, view.current) === block.id;
   const others = r.blockActions(block.id).filter((a) => a !== nav);
   const perf = { subject: block.id };
-  const cls = ["hy-nav-item", `hy-tone--${p.tone}`, active ? "hy-nav-item--active" : ""].filter(Boolean).join(" ");
+  const cls = ["hy-nav-item", `hy-tone--${tone}`, active ? "hy-nav-item--active" : ""].filter(Boolean).join(" ");
   const click = (e: MouseEvent): void => {
     view.select(block.id);
     if (external || !nav || !plainClick(e)) return;
@@ -180,12 +209,14 @@ function menuItem(view: ViewContext, block: Block, p: MenuitemV1): TemplateResul
       @click=${click}
       @focus=${() => view.select(block.id)}
       @contextmenu=${menu}>
-      ${icon(glyph(p.icon), 16, "", "hy-nav-icon")}
+      ${icon(glyph(decorIcon(block.decor)), 16, "", "hy-nav-icon")}
       <span class="hy-nav-label" title=${nameOf(block)}>${nameOf(block)}</span>
-      ${toneMark(p.tone, 12)}
-      ${p.badge >= 0
-        ? html`<span class="hy-nav-badge" aria-label=${p.badgeLabel || `${p.badge}`}><span class="hy-nav-badge-dot" aria-hidden="true"></span>${p.badgeLabel || p.badge}</span>`
-        : nothing}
+      ${toneMark(tone, 12)}
+      ${badges.map((f) => {
+        const own = Object.prototype.hasOwnProperty.call(looks, f.field) ? looks[f.field]!.tone : undefined;
+        return html`<span class="hy-nav-badge ${own ? `hy-tone--${own}` : ""}" aria-label=${f.label ? `${f.label}: ${f.value}` : f.value}
+          ><span class="hy-nav-badge-dot" aria-hidden="true"></span>${f.value}</span>`;
+      })}
     </a>
     ${others.length
       ? html`<div class="hy-menu-list hy-nav-menu" hidden @click=${hide}

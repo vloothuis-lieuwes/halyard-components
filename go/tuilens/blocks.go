@@ -238,23 +238,34 @@ func viewText(it tui.Item[vocab.TextV1]) string {
 	return tui.Marked(tui.Clip(it.Props.Text, 16<<10), marks)
 }
 
-func viewMenuitem(it tui.Item[vocab.MenuitemV1]) string {
-	return menuLine(it.Block.Name(), it.Props, it.Width, false)
+// navEntry is what a nav@1 entry shows besides its label: its icon@1,
+// its badge (the record's field values) and its tone@1.
+type navEntry struct {
+	icon, badge, tone string
+}
+
+// navEntryOf reads a record of a nav@1 page.
+func navEntryOf(b *halyard.Block) navEntry {
+	p, _, _ := vocab.DecodeRecordV1(b.Props)
+	var vals []string
+	for _, f := range p.Fields {
+		if f.Value != "" {
+			vals = append(vals, one(f.Value))
+		}
+	}
+	return navEntry{icon: vocab.DecorIcon(b.Decor), badge: strings.Join(vals, " · "), tone: vocab.DecorTone(b.Decor)}
 }
 
 // menuLine draws a sidebar entry: icon, label, then the badge at the end.
-func menuLine(label string, p vocab.MenuitemV1, width int, current bool) string {
-	badge, text := "", fmt.Sprint(p.Badge)
-	if p.BadgeLabel != "" {
-		text = one(p.BadgeLabel)
-	}
-	if p.Badge >= 0 {
-		if i := toneIcon(p.Tone); i != "" {
+func menuLine(label string, p navEntry, width int, current bool) string {
+	badge, text := "", p.badge
+	if text != "" {
+		if i := toneIcon(p.tone); i != "" {
 			text = i + " " + text
 		}
-		badge = toneColor(p.Tone).Render(text)
+		badge = toneColor(p.tone).Render(text)
 	}
-	left := icon(p.Icon) + " " + label
+	left := icon(p.icon) + " " + label
 	if current {
 		left = stCurrent.Render(left)
 	}

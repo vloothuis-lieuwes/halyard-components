@@ -52,7 +52,7 @@ const (
 	TimelineShape  = "timeline_shape"
 	ItemShape      = "item_shape"
 	TableShape     = "table_shape"
-	MenuShape      = "menu_shape"
+	NavShape       = "nav_shape"
 	CalendarShape  = "calendar_shape"
 	DashboardShape = "dashboard_shape"
 	ThreadShape    = "thread_shape"

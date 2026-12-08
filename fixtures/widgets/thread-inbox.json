@@ -2,7 +2,7 @@
   "name": "Inbox",
   "group": "thread",
   "status": "covered",
-  "covers": "Components: menuitem@1-like rows: row@1 in sections of a table@1, with actions.",
+  "covers": "Components: nav-like rows: record@1 in sections of a table@1, with actions.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Waiting for you\n  - ! halyard-components.record@1: Planner agent asks: split TKT-12?\n# ! halyard-components.group@1: Mentions\n  - ! halyard-components.record@1: Bas Kok mentioned you\n",
   "page": {

@@ -761,70 +761,6 @@
         }
       ]
     },
-    "menuitem@1": {
-      "doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
-      "props": {
-        "badge": {
-          "type": "integer",
-          "default": -1,
-          "doc": "A count shown at the end. -1: none."
-        },
-        "badgeLabel": {
-          "type": "string",
-          "default": "",
-          "doc": "The badge text in place of the count, such as \"2 te laat\". Shown only when badge is 0 or more. Empty: the count."
-        },
-        "current": {
-          "type": "string",
-          "default": "",
-          "doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
-        },
-        "href": {
-          "type": "string",
-          "default": "",
-          "doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
-        },
-        "icon": {
-          "type": "string",
-          "default": "",
-          "doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
-        },
-        "level": {
-          "type": "integer",
-          "default": 0,
-          "doc": "Indent level, 0 to 3, for nested entries."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        },
-        "weight": {
-          "type": "enum",
-          "default": "other",
-          "values": [
-            "other",
-            "main"
-          ],
-          "doc": "main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.entry@1",
-          "doc": "The label. Go servers add a Count field when the badge is 0 or more."
-        }
-      ]
-    },
     "message@1": {
       "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
       "props": {
@@ -952,6 +888,11 @@
           "type": "list<halyard.field>",
           "default": [],
           "doc": "Labelled values."
+        },
+        "href": {
+          "type": "string",
+          "default": "",
+          "doc": "On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none."
         },
         "key": {
           "type": "string",
@@ -1328,10 +1269,10 @@
         "halyard-components.download@1"
       ]
     },
-    "menu@1": {
-      "doc": "A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+    "nav@1": {
+      "doc": "Navigation, such as a sidebar. switch@1 and avatars@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
       "blocks": [
-        "halyard-components.menuitem@1",
+        "halyard-components.record@1",
         "halyard-components.switch@1",
         "halyard-components.avatars@1"
       ],
@@ -1428,6 +1369,19 @@
         }
       }
     },
+    "icon@1": {
+      "doc": "A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.",
+      "props": {
+        "name": {
+          "type": "string",
+          "default": "",
+          "doc": "An icon name from the vocabulary icon set, such as inbox."
+        }
+      },
+      "appliesTo": [
+        "halyard-components.record@1"
+      ]
+    },
     "looks@1": {
       "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5). A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
       "props": {
@@ -1440,6 +1394,12 @@
       "appliesTo": [
         "halyard-components.record@1",
         "halyard.input@1"
+      ]
+    },
+    "pin@1": {
+      "doc": "Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.",
+      "appliesTo": [
+        "halyard-components.record@1"
       ]
     },
     "shade@1": {

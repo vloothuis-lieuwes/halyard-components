@@ -2,19 +2,19 @@
   "name": "Sidebar footer",
   "group": "navigation",
   "status": "covered",
-  "covers": "Components: menuitem@1 with tone and badgeLabel.",
+  "covers": "Components: record@1 entries of a nav@1 page with tone@1 and a badge field.",
   "check": "ok",
-  "outline": "# ! halyard-components.group@1: System\n  - ! halyard-components.menuitem@1: main · synced\n  - ! halyard-components.menuitem@1: Conflicts\n  - ! halyard-components.menuitem@1: Settings\n",
+  "outline": "# ! halyard-components.group@1: System\n  - ! halyard-components.record@1: main · synced\n  - ! halyard-components.record@1: Conflicts\n  - ! halyard-components.record@1: Settings\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/nav-footer",
     "title": "Sidebar footer",
     "position": "p1",
-    "lens": "halyard-components.menu@1",
+    "lens": "halyard-components.nav@1",
     "blocks": [
-      {"id": "sync", "type": "halyard-components.menuitem@1", "label": "main · synced", "props": {"icon": "link", "tone": "success", "badgeLabel": "✓"}},
-      {"id": "conf", "type": "halyard-components.menuitem@1", "label": "Conflicts", "props": {"icon": "archive", "badge": 2, "tone": "warning"}},
-      {"id": "set", "type": "halyard-components.menuitem@1", "label": "Settings", "props": {"icon": "settings"}}
+      {"id": "sync", "type": "halyard-components.record@1", "label": "main · synced", "props": {}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "link"}}, {"name": "halyard-components.tone@1", "props": {"tone": "success"}}]},
+      {"id": "conf", "type": "halyard-components.record@1", "label": "Conflicts", "props": {"fields": [{"field": "badge", "label": "Count", "value": "2"}]}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "archive"}}, {"name": "halyard-components.tone@1", "props": {"tone": "warning"}}]},
+      {"id": "set", "type": "halyard-components.record@1", "label": "Settings", "props": {}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "settings"}}]}
     ],
     "markup": [
       {"id": "p:sys", "kind": "halyard-components.group@1", "label": "System", "start": "sync", "end": "set"}

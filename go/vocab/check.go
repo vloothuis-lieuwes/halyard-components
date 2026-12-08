@@ -70,7 +70,7 @@ func rootTabs(root *halyard.Node) []*halyard.Node {
 // isLens reports whether name is a lens this vocabulary defines.
 func isLens(name string) bool {
 	switch name {
-	case TypeBoardV1, TypeTimelineV1, TypeItemV1, TypeTableV1, TypeMenuV1, TypeCalendarV1, TypeDashboardV1, TypeThreadV1:
+	case TypeBoardV1, TypeTimelineV1, TypeItemV1, TypeTableV1, TypeNavV1, TypeCalendarV1, TypeDashboardV1, TypeThreadV1:
 		return true
 	}
 	return false
@@ -105,8 +105,8 @@ func checkShape(p *halyard.Page, root *halyard.Node) (bool, string) {
 		problem = checkItem(p)
 	case TypeTableV1:
 		problem = checkTable(p)
-	case TypeMenuV1:
-		problem = checkMenu(root)
+	case TypeNavV1:
+		problem = checkNav(root)
 	case TypeCalendarV1:
 		problem = checkCalendar(p)
 	case TypeDashboardV1:
@@ -256,24 +256,44 @@ func holds(n *halyard.Node, types ...string) bool {
 	return true
 }
 
-func checkMenu(root *halyard.Node) string {
+// MaxNavDepth is how deep group@1 markup may nest inside a section of a
+// nav@1 page: entries indent at most this many levels.
+const MaxNavDepth = 3
+
+// checkNav: switch@1 and avatars@1 blocks may come first; then every root
+// child is a group@1 or section@1 holding entries (navEntries).
+func checkNav(root *halyard.Node) string {
 	sections := false
 	for _, c := range root.Children {
 		switch {
 		case isBlock(c, TypeSwitchV1, TypeAvatarsV1):
 			if sections {
-				return MenuShape
+				return NavShape
 			}
 		case isKind(c, TypeGroupV1) || isKind(c, TypeSection):
 			sections = true
-			if !holds(c, TypeMenuitemV1, TypeEntry) {
-				return MenuShape
+			if !navEntries(c, 0) {
+				return NavShape
 			}
 		default:
-			return MenuShape
+			return NavShape
 		}
 	}
 	return ""
+}
+
+// navEntries reports whether every child of n is a record@1 or entry@1
+// block, or a group@1 at most MaxNavDepth deep that holds entries.
+func navEntries(n *halyard.Node, depth int) bool {
+	for _, c := range n.Children {
+		if isBlock(c, TypeRecordV1, TypeEntry) {
+			continue
+		}
+		if !isKind(c, TypeGroupV1) || depth >= MaxNavDepth || !navEntries(c, depth+1) {
+			return false
+		}
+	}
+	return true
 }
 
 func checkCalendar(p *halyard.Page) string {

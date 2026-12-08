@@ -83,6 +83,9 @@
 .hy-nav-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rl-color-accent); }
 .hy-nav-item:is(.hy-tone--danger, .hy-tone--warning) .hy-nav-badge { color: var(--hy-tone-fg); }
 .hy-nav-item:not(.hy-tone--neutral) .hy-nav-badge-dot { background: var(--hy-tone); }
+.hy-nav-badge:is(.hy-tone--danger, .hy-tone--warning) { color: var(--hy-tone-fg); }
+.hy-nav-badge:is(.hy-tone--info, .hy-tone--active, .hy-tone--waiting, .hy-tone--success, .hy-tone--danger, .hy-tone--warning) .hy-nav-badge-dot { background: var(--hy-tone); }
+.hy-menu-sub-head { margin: var(--rl-space-1) 0 0; font-size: var(--rl-font-size-sm); font-weight: var(--rl-font-weight-normal); color: var(--rl-color-text-subtle); }
 .hy-nav-menu { left: 40px; right: auto; }
 .hy-switch { position: relative; flex: 1; min-width: 0; }
 .hy-switch-button { display: flex; align-items: center; gap: var(--rl-space-2); max-width: 100%; padding: 4px var(--rl-space-2); border: 0; border-radius: var(--rl-radius-md); background: transparent; font: inherit; font-weight: var(--rl-font-weight-semibold); color: var(--rl-color-text); cursor: pointer; }

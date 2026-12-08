@@ -2,19 +2,19 @@
   "name": "Space and world switcher",
   "group": "navigation",
   "status": "covered",
-  "covers": "Components: switch@1 at the top of a menu@1; a page form for the date.",
+  "covers": "Components: switch@1 at the top of a nav@1; a page form for the date.",
   "check": "ok",
-  "outline": "- ! halyard-components.switch@1: Space\n- ! halyard-components.switch@1: World\n# ! halyard-components.group@1: Work\n  - ! halyard-components.menuitem@1: Home\n",
+  "outline": "- ! halyard-components.switch@1: Space\n- ! halyard-components.switch@1: World\n# ! halyard-components.group@1: Work\n  - ! halyard-components.record@1: Home\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/nav-switcher",
     "title": "Space switcher",
     "position": "p1",
-    "lens": "halyard-components.menu@1",
+    "lens": "halyard-components.nav@1",
     "blocks": [
       {"id": "space", "type": "halyard-components.switch@1", "label": "Space", "props": {"options": [{"label": "Engineering", "path": "/w/nav-switcher"}, {"label": "Support", "path": "/w/nav-sidebar"}], "selected": 0}},
       {"id": "world", "type": "halyard-components.switch@1", "label": "World", "props": {"options": [{"label": "Live", "path": "/w/nav-switcher"}, {"label": "Plan 2027", "path": "/w/nav-sidebar"}], "selected": 0}},
-      {"id": "home", "type": "halyard-components.menuitem@1", "label": "Home", "props": {"icon": "home"}}
+      {"id": "home", "type": "halyard-components.record@1", "label": "Home", "props": {}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "home"}}]}
     ],
     "markup": [
       {"id": "p:work", "kind": "halyard-components.group@1", "label": "Work", "start": "home", "end": "home"}

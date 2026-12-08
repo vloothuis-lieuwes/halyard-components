@@ -1,0 +1,15 @@
+{
+  "name": "nav-entry",
+  "outline": "- Inbox\n  Count: 4\n- All\n",
+  "declared": "- Inbox\n  Count: 4\n- All\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/menuitem",
+    "title": "menuitem",
+    "position": "p1",
+    "blocks": [
+      {"id": "nav:inbox", "type": "halyard-components.record@1", "label": "Inbox", "props": {"fields": [{"field": "badge", "label": "Count", "value": "4"}]}, "decor": [{"name": "halyard-components.icon@1", "props": {"name": "inbox"}}]},
+      {"id": "nav:all", "type": "halyard-components.record@1", "label": "All", "props": {}}
+    ]
+  }
+}

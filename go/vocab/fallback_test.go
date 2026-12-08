@@ -245,7 +245,7 @@ func dutch(ctx context.Context) vocab.Labels {
 	if ctx.Value(langKey{}) != "nl" {
 		return vocab.Labels{}
 	}
-	return vocab.Labels{Key: "Sleutel", Count: "Aantal", Current: "Huidig", Running: "bezig",
+	return vocab.Labels{Key: "Sleutel", Current: "Huidig", Running: "bezig",
 		EarlierLines: func(n int64) string { return "(" + strconv.FormatInt(n, 10) + " eerdere regels)" }}
 }
 
@@ -257,7 +257,6 @@ func TestFallbacksWithLabels(t *testing.T) {
 	page := func() *halyard.Page {
 		return &halyard.Page{Halyard: halyard.Version, Path: "/x", Position: "p", Blocks: []halyard.Block{
 			{ID: "c", Type: vocab.TypeRecordV1, Label: "Fix", Props: vocab.RecordV1{Key: "T-1"}.Encode()},
-			{ID: "m", Type: vocab.TypeMenuitemV1, Label: "Inbox", Props: vocab.MenuitemV1{Badge: 3}.Encode()},
 			{ID: "s", Type: vocab.TypeSwitchV1, Label: "Space", Props: vocab.SwitchV1{
 				Options: []vocab.Option{{Label: "Home", Path: "/home"}}, Selected: 0}.Encode()},
 			{ID: "l", Type: vocab.TypeLogV1, Label: "Job", Props: vocab.LogV1{Lines: []string{"a"}, Dropped: 2}.Encode()},
@@ -280,14 +279,14 @@ func TestFallbacksWithLabels(t *testing.T) {
 		return sb.String()
 	}
 	nl := context.WithValue(context.Background(), langKey{}, "nl")
-	en := "Key=T-1;|Count=3;|Current=Home;Home=/home;|Status=running;(2 earlier lines)\na|"
+	en := "Key=T-1;|Current=Home;Home=/home;|Status=running;(2 earlier lines)\na|"
 	for _, c := range []struct {
 		name string
 		ctx  context.Context
 		code []halyard.CodeFallback
 		want string
 	}{
-		{"dutch", nl, vocab.FallbacksWith(dutch), "Sleutel=T-1;|Aantal=3;|Huidig=Home;Home=/home;|Status=bezig;(2 eerdere regels)\na|"},
+		{"dutch", nl, vocab.FallbacksWith(dutch), "Sleutel=T-1;|Huidig=Home;Home=/home;|Status=bezig;(2 eerdere regels)\na|"},
 		{"empty labels are English", context.Background(), vocab.FallbacksWith(dutch), en},
 		{"Fallbacks are English", nl, vocab.Fallbacks, en},
 	} {

@@ -13,7 +13,8 @@ describe("registry", () => {
   const r = registerComponents(new Renderers());
 
   it("draws every vocabulary type and the baseline", () => {
-    for (const n of CATALOG.caps()) expect(r.draws(CATALOG.kind(n)!, n), n).toBe(true);
+    // pin@1 is for a phone tab bar, which this client does not draw.
+    for (const n of CATALOG.caps()) expect(r.draws(CATALOG.kind(n)!, n), n).toBe(n !== T.pin);
     for (const n of [T.entry]) expect(r.draws("block", n)).toBe(true);
     expect(r.draws("markup", T.section)).toBe(true);
     expect(r.draws("link", T.related)).toBe(true);
@@ -22,8 +23,8 @@ describe("registry", () => {
   });
 
   it("builds caps from what it draws, without the baseline", () => {
-    const caps = r.caps.filter((n) => !n.endsWith("edit@1") && !n.endsWith("nav@1"));
-    expect([...caps].sort()).toEqual([...CATALOG.caps()].sort());
+    const caps = r.caps.filter((n) => n.startsWith("halyard-components.") || (!n.endsWith("edit@1") && !n.endsWith("nav@1")));
+    expect([...caps].sort()).toEqual([...CATALOG.caps()].filter((n) => n !== T.pin).sort());
     expect(caps).not.toContain(T.entry);
     expect(caps).toEqual(expect.arrayContaining([T.surface, T.shade]));
   });

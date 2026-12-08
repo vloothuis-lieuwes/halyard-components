@@ -766,70 +766,6 @@ export const manifest: Manifest = {
         }
       ]
     },
-    "menuitem@1": {
-      "doc": "A sidebar entry. Its first navigation action opens it. Fallback: entry@1.",
-      "props": {
-        "badge": {
-          "type": "integer",
-          "default": -1,
-          "doc": "A count shown at the end. -1: none."
-        },
-        "badgeLabel": {
-          "type": "string",
-          "default": "",
-          "doc": "The badge text in place of the count, such as \"2 te laat\". Shown only when badge is 0 or more. Empty: the count."
-        },
-        "current": {
-          "type": "string",
-          "default": "",
-          "doc": "A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to."
-        },
-        "href": {
-          "type": "string",
-          "default": "",
-          "doc": "An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none."
-        },
-        "icon": {
-          "type": "string",
-          "default": "",
-          "doc": "A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon."
-        },
-        "level": {
-          "type": "integer",
-          "default": 0,
-          "doc": "Indent level, 0 to 3, for nested entries."
-        },
-        "tone": {
-          "type": "enum",
-          "default": "neutral",
-          "values": [
-            "neutral",
-            "info",
-            "active",
-            "waiting",
-            "success",
-            "warning",
-            "danger"
-          ],
-          "doc": "A colour or symbol hint."
-        },
-        "weight": {
-          "type": "enum",
-          "default": "other",
-          "values": [
-            "other",
-            "main"
-          ],
-          "doc": "main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.entry@1",
-          "doc": "The label. Go servers add a Count field when the badge is 0 or more."
-        }
-      ]
-    },
     "message@1": {
       "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
       "props": {
@@ -957,6 +893,11 @@ export const manifest: Manifest = {
           "type": "list<halyard.field>",
           "default": [],
           "doc": "Labelled values."
+        },
+        "href": {
+          "type": "string",
+          "default": "",
+          "doc": "On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none."
         },
         "key": {
           "type": "string",
@@ -1333,10 +1274,10 @@ export const manifest: Manifest = {
         "halyard-components.download@1"
       ]
     },
-    "menu@1": {
-      "doc": "A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first.",
+    "nav@1": {
+      "doc": "Navigation, such as a sidebar. switch@1 and avatars@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
       "blocks": [
-        "halyard-components.menuitem@1",
+        "halyard-components.record@1",
         "halyard-components.switch@1",
         "halyard-components.avatars@1"
       ],
@@ -1433,6 +1374,19 @@ export const manifest: Manifest = {
         }
       }
     },
+    "icon@1": {
+      "doc": "A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.",
+      "props": {
+        "name": {
+          "type": "string",
+          "default": "",
+          "doc": "An icon name from the vocabulary icon set, such as inbox."
+        }
+      },
+      "appliesTo": [
+        "halyard-components.record@1"
+      ]
+    },
     "looks@1": {
       "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5). A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
       "props": {
@@ -1445,6 +1399,12 @@ export const manifest: Manifest = {
       "appliesTo": [
         "halyard-components.record@1",
         "halyard.input@1"
+      ]
+    },
+    "pin@1": {
+      "doc": "Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.",
+      "appliesTo": [
+        "halyard-components.record@1"
       ]
     },
     "shade@1": {
@@ -1560,10 +1520,10 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.avatars@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
+export const names = ["halyard-components.avatars@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.pin@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
-export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1"] as const;
+export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.pin@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1"] as const;
 
 /** Struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class. */
 export interface Axes {
@@ -1881,36 +1841,6 @@ export function encodeLogV1(v: LogV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "log@1", v);
 }
 
-/** The props of block menuitem@1. A sidebar entry. Its first navigation action opens it. Fallback: entry@1. */
-export interface MenuitemV1 {
-  /** A count shown at the end. -1: none. */
-  badge: number;
-  /** The badge text in place of the count, such as "2 te laat". Shown only when badge is 0 or more. Empty: the count. */
-  badgeLabel: string;
-  /** A path prefix. The client marks the entry active while the current screen's path starts with it. Empty: the action's to. */
-  current: string;
-  /** An external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Empty: none. */
-  href: string;
-  /** A symbolic icon name from the vocabulary icon set (section 10). Unknown names draw no icon. */
-  icon: string;
-  /** Indent level, 0 to 3, for nested entries. */
-  level: number;
-  /** A colour or symbol hint. */
-  tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-  /** main: a destination the user needs in reach at all times, such as a phone tab (section 11.1). A client honours at most 3, in menu order. other: none. */
-  weight: "other" | "main";
-}
-
-/** Decodes the props of block menuitem@1. */
-export function decodeMenuitemV1(props: unknown): DecodeResult<MenuitemV1> {
-  return decodeProps<MenuitemV1>(manifest, "block", "menuitem@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeMenuitemV1(v: MenuitemV1): Record<string, unknown> {
-  return encodeProps(manifest, "block", "menuitem@1", v);
-}
-
 /** The props of block message@1. A message in a thread, such as a comment. Fallback: entry@1 with the text. */
 export interface MessageV1 {
   /** When, as an ISO 8601 date-time. */
@@ -1971,6 +1901,8 @@ export interface RecordV1 {
   fieldTags: Fieldtag[];
   /** Labelled values. */
   fields: Field[];
+  /** On a nav@1 page only: an external http(s) URL, or a path that starts with exactly one / and passes the core 10.1 path rules, that the entry opens in the browser instead of a navigation action (for example Sign out). Every other lens ignores it. Empty: none. */
+  href: string;
   /** A short identifier shown next to the label. */
   key: string;
   /** Moments on the item's row on a timeline, such as a commit date. At most 20. */
@@ -2229,18 +2161,18 @@ export function encodeItemV1(v: ItemV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "item@1", v);
 }
 
-/** The props of lens menu@1. A sidebar. Root children are group@1 or section@1 markup holding menuitem@1 blocks; switch@1 and avatars@1 blocks may come first. */
-export interface MenuV1 {
+/** The props of lens nav@1. Navigation, such as a sidebar. switch@1 and avatars@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it. */
+export interface NavV1 {
 }
 
-/** Decodes the props of lens menu@1. */
-export function decodeMenuV1(props: unknown): DecodeResult<MenuV1> {
-  return decodeProps<MenuV1>(manifest, "lens", "menu@1", props)!;
+/** Decodes the props of lens nav@1. */
+export function decodeNavV1(props: unknown): DecodeResult<NavV1> {
+  return decodeProps<NavV1>(manifest, "lens", "nav@1", props)!;
 }
 
 /** Returns the props of v, writing every member. */
-export function encodeMenuV1(v: MenuV1): Record<string, unknown> {
-  return encodeProps(manifest, "lens", "menu@1", v);
+export function encodeNavV1(v: NavV1): Record<string, unknown> {
+  return encodeProps(manifest, "lens", "nav@1", v);
 }
 
 /** The props of lens table@1. A table of rows, optionally in groups. Every block is a record@1 or an entry@1. */
@@ -2343,6 +2275,22 @@ export function encodeGrowV1(v: GrowV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "grow@1", v);
 }
 
+/** The props of decoration icon@1. A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none. */
+export interface IconV1 {
+  /** An icon name from the vocabulary icon set, such as inbox. */
+  name: string;
+}
+
+/** Decodes the props of decoration icon@1. */
+export function decodeIconV1(props: unknown): DecodeResult<IconV1> {
+  return decodeProps<IconV1>(manifest, "decoration", "icon@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeIconV1(v: IconV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "icon@1", v);
+}
+
 /** The props of decoration looks@1. How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5). A recognition colour, a tone or a place on a scale (vocabulary 8.1). */
 export interface LooksV1 {
   /** At most 200. The first entry for a key counts. */
@@ -2357,6 +2305,20 @@ export function decodeLooksV1(props: unknown): DecodeResult<LooksV1> {
 /** Returns the props of v, writing every member. */
 export function encodeLooksV1(v: LooksV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "looks@1", v);
+}
+
+/** The props of decoration pin@1. Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped. */
+export interface PinV1 {
+}
+
+/** Decodes the props of decoration pin@1. */
+export function decodePinV1(props: unknown): DecodeResult<PinV1> {
+  return decodeProps<PinV1>(manifest, "decoration", "pin@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodePinV1(v: PinV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "pin@1", v);
 }
 
 /** The props of decoration shade@1. A tint over the item, for emphasis. It colours the background of the block box or the markup region. */
