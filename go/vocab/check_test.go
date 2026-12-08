@@ -119,6 +119,29 @@ func TestCheckLensTabbedPages(t *testing.T) {
 	}
 }
 
+// A closed tab may be empty markup (section 1): the shape check skips it,
+// and a page whose tabs are all empty is checked as an empty page.
+func TestCheckLensEmptyClosedTabs(t *testing.T) {
+	item := &halyard.Page{Halyard: "2.0", Lens: "halyard-components.item@1", Subject: "T-1",
+		Blocks: []halyard.Block{{ID: "h", Type: "halyard-components.record@1", Label: "Fix login"}},
+		Markup: []halyard.Markup{
+			{ID: "t1", Kind: "halyard-components.tab@1", Label: "Overview", Start: "h", End: "h"},
+			{ID: "t2", Kind: "halyard-components.tab@1", Label: "History"},
+			{ID: "t3", Kind: "halyard-components.tab@1", Label: "Files"},
+		}}
+	if good, code := vocab.CheckLens(item); !good {
+		t.Fatalf("item with empty closed tabs = %s", code)
+	}
+	empty := &halyard.Page{Halyard: "2.0", Lens: "halyard-components.item@1", Subject: "T-1",
+		Markup: []halyard.Markup{
+			{ID: "t1", Kind: "halyard-components.tab@1", Label: "Overview"},
+			{ID: "t2", Kind: "halyard-components.tab@1", Label: "History"},
+		}}
+	if good, code := vocab.CheckLens(empty); good || code != vocab.ItemShape {
+		t.Fatalf("item with only empty tabs = %v %s", good, code)
+	}
+}
+
 // Lane forms (section 5.1) are page forms: the board shape check leaves
 // them out, also on a board with swimlanes, while a form inside a lane is
 // markup in a lane.
