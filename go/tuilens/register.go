@@ -39,6 +39,7 @@ func Register(r *tui.Renderers) {
 
 	tui.Link(r, vocab.TypeDependsV1, viewDepends)
 	tui.Link(r, vocab.TypeDownloadV1, viewDownload)
+	tui.LinkEnter(r, vocab.TypeDownloadV1, enterDownload)
 
 	// Region types (vocabulary 17): placement, navigation rule, pages shown
 	// and whether the region closes when the screen changes.
