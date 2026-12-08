@@ -10,7 +10,7 @@ blindness, more contrast, light and dark.
 
 Colour does two different jobs, and this design keeps them apart:
 
-1. **Recognition.** A colour, and perhaps an icon, that marks a value so
+1. **Recognition.** A colour, and perhaps a shape, that marks a value so
    people spot it again, such as a tag or a status. It has no meaning and
    no order. A user may pick it, as a slot of the client's palette,
    never as a colour name.
@@ -24,7 +24,7 @@ Colour does two different jobs, and this design keeps them apart:
   of one tag field.
 - A **slot** is the position of one value in its set: 1, 2, 3 and so on.
 - A **swatch** is a recognition reference on the wire: a slot, the size
-  of its set, and optionally a picked icon.
+  of its set. It names no colour and no icon.
 - A **tone** is a signal name, such as `warning`.
 - A **palette** is the list of colours a client draws recognition with.
 
@@ -36,19 +36,18 @@ Colour does two different jobs, and this design keeps them apart:
 |---|---|---|
 | `slot` | integer, 0 to 12 | The value's slot, from the order of the set or picked by a user. 0 means no recognition colour: the neutral grey. |
 | `of` | integer, 1 to 12 | The number of slots in the set, not counting slot 0. |
-| `icon` | enum, optional | An icon a person picked for this value, from a closed set of shapes (section 2.4). |
 
 ```json
 {"field": "labels", "label": "Backend", "color": {"slot": 2, "of": 5}}
-{"field": "labels", "label": "Urgent", "color": {"slot": 7, "of": 5, "icon": "star"}}
+{"field": "labels", "label": "Urgent", "color": {"slot": 7, "of": 5}}
 ```
 
 Rules:
 
 - No order and no meaning. A client MUST NOT draw a swatch as a signal:
   no warning icon, no emphasis by slot number.
-- The wire never names a colour. The client maps the slot to a colour
-  of its own palette, in the variant that fits the current mode (section
+- The wire never names a colour or an icon. The client maps the slot to
+  a colour of its own palette, and may add a shape (section 2.4), in the variant that fits the current mode (section
   2.3).
 - The swatch is inline on each use. A frame that replaces one block
   still carries all it needs, and the same swatch gives the same colour
@@ -66,7 +65,7 @@ Rules:
   a user sees is the server's business.
 - Decoding is lenient, per member, and never fails the block or frame. A
   `slot` or `of` that is not a whole number in range, or a slot above
-  12, reads as slot 0. An unknown `icon` drops only the icon.
+  12, reads as slot 0.
 - A missing swatch means no colour. The value text is always drawn, so a
   client may draw no colour at all.
 
@@ -93,17 +92,18 @@ Each client has one palette module with:
   palette. A slot keeps its identity across modes: the same slot is
   always the same palette entry, drawn in the mode's variant.
 
-### 2.4 Icons
+### 2.4 Shapes
 
-The icon set is closed and small, so every client can draw each one:
-`circle`, `square`, `triangle`, `diamond`, `star`, `heart`, `flag`,
-`bolt`. Web draws an inline SVG, SwiftUI an SF Symbol, the terminal a
-Unicode glyph. An icon is a recognition mark beside the value text,
-never a status symbol.
+A client may pair each slot with a shape of its own, such as a small
+circle, square or triangle before the value text. It does so where
+colour is not enough: in the colour vision palette, with Differentiate
+Without Color, in a terminal without colour, and for slots past what the
+palette keeps apart. The shape is the client's choice, like the colour,
+and a slot has the same shape everywhere in one client.
 
-The icon set deliberately holds no signal shapes such as a warning sign,
-a cross or a tick. Those belong to tones (section 3), so a picked icon
-cannot pass for a system signal.
+Slot shapes never use signal shapes such as a warning sign, a cross or a
+tick. Those belong to tones (section 3), so a slot cannot pass for a
+system signal.
 
 ## 3. Signals: tones
 
@@ -155,11 +155,11 @@ enum leaves the manifest.
 
 Fixtures get a slot per value from the order of their set.
 
-The Go package `vocab` gets `Swatch{Slot, Of int; Icon string}` and
+The Go package `vocab` gets `Swatch{Slot, Of int}` and
 `SlotOf(values []string, v string) Swatch`. The web token `hyc-<name>`,
 the Swift `namedColor` and the TUI `palette` map are replaced by one
 palette module per client: swatch or tone, plus preferences, in; colour
-pair and icon out.
+pair and shape or icon out.
 
 Rela (`internal/halyardui/pages/common.go`, `Values.Color`) returns a
 swatch: the slot is the value's position in the schema's enum and `of`
@@ -173,9 +173,9 @@ from this repo.
 
 | | Colour vision | More contrast | Light and dark | No colour |
 |---|---|---|---|---|
-| Web | Host option `colorVision: "standard" \| "safe"`, set by the app. No browser signal exists. | `prefers-contrast: more` | `prefers-color-scheme` and the host theme | `forced-colors: active`: system colours with a border; icons stay. |
-| SwiftUI | An app option. `accessibilityDifferentiateWithoutColor` adds a border to tags; tone icons always show. | `colorSchemeContrast == .increased` | `colorScheme`, through adaptive colours | system colour filters work on top. |
-| Terminal | `--palette safe` and a config key; in 16 colours, `safe` draws plain text with icons. | none | Detected background: OSC 11, then `COLORFGBG`, else dark. | `NO_COLOR` set and not empty, or a monochrome terminal: text and icons only. In 16 colours, six ANSI hues. |
+| Web | Host option `colorVision: "standard" \| "safe"`, set by the app. No browser signal exists. | `prefers-contrast: more` | `prefers-color-scheme` and the host theme | `forced-colors: active`: system colours with a border; slot shapes and tone icons stay. |
+| SwiftUI | An app option. `accessibilityDifferentiateWithoutColor` adds slot shapes (2.4); tone icons always show. | `colorSchemeContrast == .increased` | `colorScheme`, through adaptive colours | system colour filters work on top. |
+| Terminal | `--palette safe` and a config key; in 16 colours, `safe` draws plain text with slot shapes. | none | Detected background: OSC 11, then `COLORFGBG`, else dark. | `NO_COLOR` set and not empty, or a monochrome terminal: text, slot shapes and tone icons only. In 16 colours, six ANSI hues. |
 
 The web palette module gives a token per hue and mode (`hyc-h<n>`,
 `hyc-h0` for neutral), built from integers only. `style.css` defines
@@ -213,7 +213,6 @@ cover the 256 colour and true colour profiles only.
 - Sets are not told apart: slot 2 is the same colour in two fields.
 - A server that reorders its values recolours the values without a
   picked slot.
-- Eight icons only. A richer icon set would need every client to ship it.
 
 ## 8. Threat model
 
@@ -223,20 +222,20 @@ server.
 | Threat | Mitigation |
 |---|---|
 | A server conveys meaning by colour alone. | Value text is always drawn; tones always have an icon. |
-| A recognition mark passes for a system signal, such as a red tag with a picked icon that looks like an error. | Swatches never draw as signals (2.1); the icon set holds no signal shapes (2.4); tones always carry their own icon. Residual risk, accepted: a red tag still looks alarming to some. |
+| A recognition mark passes for a system signal, such as a red tag that looks like an error. | Swatches never draw as signals (2.1); slot shapes are never signal shapes (2.4); tones always carry their own icon. Residual risk, accepted: a red tag still looks alarming to some. |
 | A crafted swatch injects into a class name or a CSS variable. | Tokens are built from validated integers and closed enums. |
 | A malformed swatch fails decoding of a frame and blanks the page. | Lenient decoding per member (2.1), with decoder tests per case. |
 | A huge `of` or slot costs time or memory. | `of` is capped at 12; lookups use fixed arrays. |
 | The server learns that a user is colour blind or uses more contrast. | Preferences stay on the client and are not in the caps. |
-| A user's picked slot or icon leaks to other users. | Out of scope for the protocol: the server decides whose picks it sends to whom. |
+| A user's picked slot leaks to other users. | Out of scope for the protocol: the server decides whose picks it sends to whom. |
 
 ## 9. Open questions for Jeroen
 
 1. Do the two tone lists (block tones and surface tones) merge into one
    signal list, such as `neutral`, `info`, `success`, `warning`,
    `danger`, `active`, `waiting`? Pre-v1, this is the moment.
-2. Icons on swatches: is a closed set of eight shapes right, or do you
-   want icons left out of recognition for now?
+2. Slot shapes: should a client add them only where colour is not
+   enough (2.4), or always?
 3. Matrix count shading is neither recognition nor a signal: it shows a
    magnitude. Options: a separate `level` prop (0 to 4) that clients draw
    as a ramp, or drop the shading and let the count speak.
@@ -250,5 +249,5 @@ still apply are folded in: prefix-stable slot order, one hue list, chart series 
 decoding, terminal profiles and background detection, the SwiftUI
 signal, and distinctness tested on the colour that carries it. Its
 findings on ordered ramps and hint collisions no longer apply: ordered
-sets left the swatch, and the hue hint is gone: a pick is a slot
-number, so the wire never names a colour. This second draft gets its own review before code.
+sets left the swatch, and the hue and icon picks are gone: a pick is a slot
+number, so the wire never names a colour or an icon. This second draft gets its own review before code.
