@@ -6,7 +6,7 @@ Fixtures│ menu: the sidebar of a space › Engineering                        
         │  WORK
         │   ▣ Inbox                                                                                                    3
         │   ★ Next action
-        │   # Bugs                                                                                                     5
+        │   # Bugs                                                                                                   ▲ 5
         │   ▥ Board
         │   ═ Gantt
         │   ▦ Calendar

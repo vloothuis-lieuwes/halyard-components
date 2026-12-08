@@ -5,7 +5,7 @@ Number                        │ Number
  WORK                         │   ● TKT-12 Fix login                5       3
   ▣ Inbox                    3│   ● TKT-14 Rate limiter          12.5       8
   ★ Next action               │   ● TKT-15 Audit log                        1
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

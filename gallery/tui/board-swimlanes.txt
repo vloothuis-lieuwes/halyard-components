@@ -5,7 +5,7 @@ board with swimlanes          │ Board by priority                             
  WORK                         │ ────────────────────────────│────────────────────────────│────────────────────────────
   ▣ Inbox                    3│ ● T-1                       │  (empty)                   │✓ T-3
   ★ Next action               │  Fix login                  │                            │ Ship v1
-  # Bugs                     5│                             │                            │
+  # Bugs                   ▲ 5│                             │                            │
 ▎ ▥ Board                     │ ▸ Low (1)
   ═ Gantt                     │ Ready (0)                   │Doing (1)                   │Done (0)
   ▦ Calendar                  │ ────────────────────────────│────────────────────────────│────────────────────────────

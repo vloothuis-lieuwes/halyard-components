@@ -1,11 +1,11 @@
 item                          │ T-1                                                                              b Board
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ◐ T-1 Fix login [bug]
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ◷ T-1 Fix login [bug]
                               │ ▌   Status: ready · Priority: high
  WORK                         │
   ▣ Inbox                    3│   About
   ★ Next action               │     Users cannot log in.
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │   Related
   ═ Gantt                     │     Depends on
   ▦ Calendar                  │       ✓ T-2 Write docs

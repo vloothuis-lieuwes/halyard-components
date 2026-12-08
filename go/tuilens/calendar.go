@@ -32,7 +32,7 @@ type event struct {
 	label string
 	key   string
 	tone  string
-	color string
+	color *vocab.Swatch
 	from  time.Time // day of the start in the app's time zone
 	to    time.Time // day of the end, inclusive
 	timed bool
@@ -211,7 +211,7 @@ func (c *calendar) View(width, height int, st tui.LensState) string {
 
 func (c *calendar) eventText(i int, w int, st tui.LensState) string {
 	e := c.events[i]
-	s := colorStyle(e.color, e.tone).Render("●") + " "
+	s := mark(e.color, e.tone) + " "
 	if st.Marked[e.id] {
 		s = stMarked.Render("◆") + " "
 	}

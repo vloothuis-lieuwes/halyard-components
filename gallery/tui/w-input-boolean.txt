@@ -5,7 +5,7 @@ Checkbox and switch           │ Checkbox and switch
  WORK                         │     Email me on changes: [ ]
   ▣ Inbox                    3│
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

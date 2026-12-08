@@ -59,79 +59,43 @@ func headLine(label, key, tone string, badges []string) string {
 	return s
 }
 
-// palette maps the vocabulary's named colours (fieldcolor, choicecolor) to
-// a tag: a background, the 256-colour code as "#rrggbb", and a text colour
-// with at least 4.5:1 contrast on it. Field tags, choice values and
-// palette-coloured bars all take their colours from here.
-var palette = map[string]tui.TagColor{
-	"gray":   {Background: "#8a8a8a", Foreground: "#000000"}, // 245
-	"red":    {Background: "#d70000", Foreground: "#ffffff"}, // 160
-	"orange": {Background: "#ff8700", Foreground: "#000000"}, // 208
-	"amber":  {Background: "#ffaf00", Foreground: "#000000"}, // 214
-	"yellow": {Background: "#ffd700", Foreground: "#000000"}, // 220
-	"green":  {Background: "#00af00", Foreground: "#000000"}, // 34
-	"teal":   {Background: "#008787", Foreground: "#000000"}, // 30
-	"blue":   {Background: "#0087ff", Foreground: "#000000"}, // 33
-	"indigo": {Background: "#5f5fd7", Foreground: "#ffffff"}, // 62
-	"violet": {Background: "#875fff", Foreground: "#000000"}, // 99
-	"purple": {Background: "#af00ff", Foreground: "#ffffff"}, // 129
-	"pink":   {Background: "#ff5faf", Foreground: "#000000"}, // 205
-}
-
-// tag draws a field value as a coloured tag; an unknown colour draws it
-// plain. The value stays readable without colour.
-func tag(value, color string) string {
-	c, ok := palette[color]
-	if !ok {
-		return value
-	}
-	return lipgloss.NewStyle().Background(lipgloss.Color(c.Background)).Foreground(lipgloss.Color(c.Foreground)).Render(" " + value + " ")
-}
-
-// choiceColor is the colour that choice-colors@1 gives a value of a choice
-// input (core 20.5): the first entry for value among the first
-// vocab.MaxChoiceColors. An unknown colour name reads as gray, and an entry
-// of the wrong form is skipped. Core asks once per choice, so it walks the
-// list up to the limit rather than decode it again on each call.
-func choiceColor(props map[string]any, value string) (tui.TagColor, bool) {
-	list, _ := props["colors"].([]any)
-	for i, e := range list {
-		if i == vocab.MaxChoiceColors {
-			break
-		}
-		m, _ := e.(map[string]any)
-		if v, ok := m["value"].(string); !ok || v != value {
-			continue
-		}
-		name, _ := m["color"].(string)
-		if t, ok := palette[name]; ok {
-			return t, true
-		}
-		return palette["gray"], true
-	}
-	return tui.TagColor{}, false
-}
-
-// colorOf returns the colour of field key, or "".
-func colorOf(cs []vocab.Fieldcolor, key string) string {
-	for _, c := range cs {
-		if c.Field == key {
-			return c.Color
-		}
-	}
-	return ""
-}
-
-// look holds the presentation props of field values: colours, links and
+// look holds the presentation props of field values: looks, links and
 // tags (vocabulary 2).
 type look struct {
-	colors []vocab.Fieldcolor
-	links  []vocab.Fieldlink
-	tags   []vocab.Fieldtag
+	looks []vocab.Fieldlook
+	links []vocab.Fieldlink
+	tags  []vocab.Fieldtag
 }
 
-// value draws the value of field f: its tags, or the value text, coloured
-// when the field has a colour and followed by the address of its link.
+// styled draws text v of field key with the field's look: a tone's icon
+// and colour, a scale step's colours or a swatch's tag. A field without a
+// look draws v as it is.
+func (lk look) styled(key, v string) string {
+	l, kind := vocab.FieldLookOf(lk.looks, key)
+	switch kind {
+	case vocab.LookTone:
+		return toneLabel(l.Tone, v)
+	case vocab.LookScale:
+		return scaleValue(v, *l.Scale)
+	case vocab.LookColor:
+		return tag(v, l.Color)
+	}
+	if l.Scale != nil && disp().exact() {
+		// A step without colour, such as an empty cell, keeps the padding
+		// of its coloured neighbours.
+		return " " + v + " "
+	}
+	return v
+}
+
+// extra is the number of cells the look of field key adds to a value.
+func (lk look) extra(key string) int {
+	return lipgloss.Width(lk.styled(key, "x")) - 1
+}
+
+// value draws the value of field f: its tags, or the value text with the
+// field's look and followed by the address of its link, which keeps the
+// look.
 // The props come from the cleaned page, so the address is safe to print;
 // opening checks the raw address again (see base.links).
 func (lk look) value(f baseline.Field) string {
@@ -142,10 +106,7 @@ func (lk look) value(f baseline.Field) string {
 		}
 		return strings.Join(parts, " ")
 	}
-	v := one(f.Value)
-	if c := colorOf(lk.colors, f.Field); c != "" {
-		v = tag(v, c)
-	}
+	v := lk.styled(f.Field, one(f.Value))
 	if href, kind := vocab.FieldLink(lk.links, f.Field); kind != vocab.LinkNone && f.Value != "" {
 		v += stDim.Render(" <" + one(href) + ">")
 	}
@@ -153,7 +114,7 @@ func (lk look) value(f baseline.Field) string {
 }
 
 // cell draws the value of field key in a table cell w wide: its tags, or
-// the value text, coloured when the field has a colour. A link adds a ↗
+// the value text with the field's look. A link adds a ↗
 // mark; its address is in the block's link list (key o).
 func (lk look) cell(fs []baseline.Field, key string, w int, end bool) string {
 	if ts := vocab.FieldTags(lk.tags, key); len(ts) > 0 {
@@ -171,15 +132,15 @@ func (lk look) cell(fs []baseline.Field, key string, w int, end bool) string {
 	if end {
 		v = strings.Repeat(" ", max(0, w-lipgloss.Width(v))) + v
 	}
-	if col := colorOf(lk.colors, key); col != "" && v != "" {
-		short := cut(v, w-2)
-		v = tag(short, col) + strings.Repeat(" ", max(0, w-lipgloss.Width(short)-2))
+	if x := lk.extra(key); x > 0 && v != "" {
+		short := cut(v, w-x)
+		v = lk.styled(key, short) + strings.Repeat(" ", max(0, w-lipgloss.Width(short)-x))
 	}
 	return v
 }
 
 // fieldsLine joins the fields that have a value, each drawn with its
-// colour, tags or link.
+// look, tags or link.
 func fieldsLine(fs []baseline.Field, labels bool, lk look) string {
 	return strings.Join(fieldParts(fs, labels, lk), stDim.Render(" · "))
 }
@@ -246,22 +207,22 @@ func cardLike(label, key, tone string, badges []string, fs []baseline.Field, tex
 
 func viewCard(it tui.Item[vocab.CardV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldColors, p.FieldLinks, p.FieldTags})
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
 }
 
 func viewRow(it tui.Item[vocab.RowV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldColors, p.FieldLinks, p.FieldTags})
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
 }
 
 func viewHeader(it tui.Item[vocab.HeaderV1]) string {
 	p := it.Props
-	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldColors, p.FieldLinks, p.FieldTags})
+	return cardLike(it.Block.Name(), p.Key, p.Tone, p.Badges, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
 }
 
 func viewBar(it tui.Item[vocab.BarV1]) string {
 	p := it.Props
-	s := cardLike(it.Block.Name(), p.Key, p.Tone, nil, p.Fields, p.Text, it.Width, look{p.FieldColors, p.FieldLinks, p.FieldTags})
+	s := cardLike(it.Block.Name(), p.Key, p.Tone, nil, p.Fields, p.Text, it.Width, look{p.FieldLooks, p.FieldLinks, p.FieldTags})
 	return s + "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
 }
 
@@ -290,6 +251,9 @@ func menuLine(label string, p vocab.MenuitemV1, width int, current bool) string 
 		text = one(p.BadgeLabel)
 	}
 	if p.Badge >= 0 {
+		if i := toneIcon(p.Tone); i != "" {
+			text = i + " " + text
+		}
 		badge = toneColor(p.Tone).Render(text)
 	}
 	left := icon(p.Icon) + " " + label
@@ -325,7 +289,11 @@ func viewMetric(it tui.Item[vocab.MetricV1]) string {
 	if p.Delta != "" {
 		s += "  " + c.Render(one(p.Delta))
 	}
-	return stDim.Render(it.Block.Name()) + "\n" + s
+	head := stDim.Render(it.Block.Name())
+	if i := toneIcon(p.Tone); i != "" {
+		head = toneDot(p.Tone) + " " + head
+	}
+	return head + "\n" + s
 }
 
 func viewMessage(it tui.Item[vocab.MessageV1]) string {
@@ -338,6 +306,9 @@ func messageLines(label string, p vocab.MessageV1, width int) []string {
 		author = label
 	}
 	head := toneColor(p.Tone).Bold(true).Render(author) + stDim.Render("  "+one(p.At))
+	if i := toneIcon(p.Tone); i != "" {
+		head = toneDot(p.Tone) + " " + head
+	}
 	if p.Edited {
 		head += stDim.Render(" (edited)")
 	}

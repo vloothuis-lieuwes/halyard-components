@@ -6,11 +6,9 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
-
-	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
-// Colours follow the web client's palette as far as 16 colours allow.
+// Fixed text styles. Slot, tone and scale colours are in colors.go.
 var (
 	stDim     = tui.Styles.Dim
 	stBold    = tui.Styles.Label
@@ -26,46 +24,6 @@ var (
 	stMarked  = lipgloss.NewStyle().Foreground(lipgloss.Color("13")).Bold(true)
 	stCell    = lipgloss.NewStyle().Underline(true).Bold(true)
 )
-
-// toneColor maps a vocabulary tone to a colour. An unknown tone is neutral.
-func toneColor(tone string) lipgloss.Style {
-	switch tone {
-	case vocab.ToneAttention:
-		return lipgloss.NewStyle().Foreground(lipgloss.Color("9"))
-	case vocab.ToneActive:
-		return lipgloss.NewStyle().Foreground(lipgloss.Color("12"))
-	case vocab.ToneWaiting:
-		return lipgloss.NewStyle().Foreground(lipgloss.Color("11"))
-	case vocab.ToneDone:
-		return lipgloss.NewStyle().Foreground(lipgloss.Color("10"))
-	}
-	return lipgloss.NewStyle().Foreground(lipgloss.Color("7"))
-}
-
-// colorStyle is the palette colour name when set, else the tone's colour.
-func colorStyle(color, tone string) lipgloss.Style {
-	if c, ok := palette[color]; ok {
-		return lipgloss.NewStyle().Foreground(lipgloss.Color(c.Background))
-	}
-	return toneColor(tone)
-}
-
-// toneDot is a coloured dot for a tone; the shape also differs, so the
-// tone does not rely on colour alone.
-func toneDot(tone string) string {
-	sym := "●"
-	switch tone {
-	case vocab.ToneAttention:
-		sym = "▲"
-	case vocab.ToneWaiting:
-		sym = "◐"
-	case vocab.ToneDone:
-		sym = "✓"
-	case vocab.ToneActive:
-		sym = "◆"
-	}
-	return toneColor(tone).Render(sym)
-}
 
 // fit cuts s to width cells and pads it to exactly width.
 func fit(s string, width int) string {

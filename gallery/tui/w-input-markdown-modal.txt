@@ -5,7 +5,7 @@ Markdown editor in a modal    │ Markdown editor in a modal
  WORK                         │   Description
   ▣ Inbox                    3│     Steps
   ★ Next action               │
-  # Bugs                     5│     ☐ Keep the refresh token
+  # Bugs                   ▲ 5│     ☐ Keep the refresh token
   ▥ Board                     │     ☑ Reproduce
   ═ Gantt                     │
   ▦ Calendar                  │

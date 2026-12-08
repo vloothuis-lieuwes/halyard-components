@@ -5,7 +5,7 @@ Lease badge                   │ Lease badge
  WORK                         │   About
   ▣ Inbox                    3│     The ticket is claimed while an agent works on it.
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

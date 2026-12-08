@@ -5,7 +5,7 @@ Click to edit with autosave   │ Click to edit with autosave
  WORK                         │   Details
   ▣ Inbox                    3│   ▌ Title: Fix login after session expiry
   ★ Next action               │     Owner: —
-  # Bugs                     5│     Estimate: 5
+  # Bugs                   ▲ 5│     Estimate: 5
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

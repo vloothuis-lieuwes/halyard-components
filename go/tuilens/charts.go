@@ -10,14 +10,25 @@ import (
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
-// seriesColors tell series apart; the series label is printed as well.
-var seriesColors = []string{"12", "10", "11", "13", "14", "9", "6", "3"}
-
+// seriesStyle is the colour of series i: its tone, or for a neutral
+// series slot i + 1 (palette-slots 3.1). The series label is printed as
+// well.
 func seriesStyle(i int, tone string) lipgloss.Style {
-	if tone != "" && tone != vocab.ToneNeutral {
-		return toneColor(tone)
+	return colorStyle(&vocab.Swatch{Slot: int64(i + 1), Of: vocab.MaxSlots}, tone)
+}
+
+// seriesMark is the legend mark of series i of n: the tone's icon, or a
+// square in the series' colour, or its slot's shape when colour is not
+// enough.
+func seriesMark(i, n int, tone string) string {
+	if toneIcon(tone) != "" {
+		return toneDot(tone)
 	}
-	return lipgloss.NewStyle().Foreground(lipgloss.Color(seriesColors[i%len(seriesColors)]))
+	sym := "■"
+	if i+1 <= vocab.MaxSlots && disp().shapes(int64(min(n, vocab.MaxSlots))) {
+		sym = slotShapes[i+1]
+	}
+	return seriesStyle(i, tone).Render(sym)
 }
 
 func viewChart(it tui.Item[vocab.ChartV1]) string {
@@ -102,7 +113,7 @@ func legend(series []vocab.Series) string {
 	}
 	var parts []string
 	for i, s := range series {
-		parts = append(parts, seriesStyle(i, s.Tone).Render("■")+" "+one(s.Label))
+		parts = append(parts, seriesMark(i, len(series), s.Tone)+" "+one(s.Label))
 	}
 	return "  " + strings.Join(parts, "  ")
 }

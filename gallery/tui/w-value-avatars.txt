@@ -5,7 +5,7 @@ Avatars and presence          │ Avatars and presence
  WORK                         │   Viewing
   ▣ Inbox                    3│     (AD) Ann de Vries · (BK) Bas Kok · (CJ) Cor Jansen · (TB) ⚙ Triage bot
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

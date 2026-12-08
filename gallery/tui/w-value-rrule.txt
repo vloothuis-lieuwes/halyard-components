@@ -5,7 +5,7 @@ Recurrence                    │ Recurrence
  WORK                         │
   ▣ Inbox                    3│   Plan
   ★ Next action               │     Plan
-  # Bugs                     5│       Repeats: Every week on Monday
+  # Bugs                   ▲ 5│       Repeats: Every week on Monday
   ▥ Board                     │       Starts: Dec 7, 2026
   ═ Gantt                     │
   ▦ Calendar                  │

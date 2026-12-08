@@ -5,7 +5,7 @@ Markdown editor               │ Markdown editor
  WORK                         │   ▌   9](/w/value-relation).
   ▣ Inbox                    3│
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

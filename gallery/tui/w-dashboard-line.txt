@@ -5,7 +5,7 @@ Line chart                    │ Line chart
  WORK                         │       Ann  ▁▄▂█ 4…8
   ▣ Inbox                    3│       Bas  ▁▂█▄ 2…6
   ★ Next action               │            W46 … W49
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

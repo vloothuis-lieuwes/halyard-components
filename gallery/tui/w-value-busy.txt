@@ -2,10 +2,10 @@ Busy indicator                │ Busy indicator
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│ Doing (2)
                               │ ────────────────────────────────────────────────────────────────────────────────────────
- WORK                         │ ◆ TKT-12 Planning · 3h +1
+ WORK                         │ ◐ TKT-12 Planning · 3h +1
   ▣ Inbox                    3│  Fix login
   ★ Next action               │
-  # Bugs                     5│ ● TKT-14
+  # Bugs                   ▲ 5│ ● TKT-14
   ▥ Board                     │  Rate limiter
   ═ Gantt                     │
   ▦ Calendar                  │

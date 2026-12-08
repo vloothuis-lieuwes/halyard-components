@@ -3,9 +3,9 @@ table                         │ All tickets
  (AD) Ann de Vries · (BK) Bas…│     Title        Status  Priority  Effort
                               │ ────────────────────────────────────────────────────────────────────────────────────────
  WORK                         │ ▌ Ready (2)
-  ▣ Inbox                    3│   ◐ Fix login    ready   high           m
-  ★ Next action               │   ◐ Write docs   ready   low            s
-  # Bugs                     5│   Done (1)
+  ▣ Inbox                    3│   ◷ Fix login    ready   high           m
+  ★ Next action               │   ◷ Write docs   ready   low            s
+  # Bugs                   ▲ 5│   Done (1)
   ▥ Board                     │   ✓ Ship v1      done    high          xl
   ═ Gantt                     │
   ▦ Calendar                  │

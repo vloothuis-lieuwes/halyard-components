@@ -1,6 +1,8 @@
 package tuilens
 
 import (
+	"os"
+
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/tui"
@@ -12,7 +14,26 @@ import (
 // link kind and region type of this package to r. Of the decorations it
 // claims only choice-colors@1, which colours the chosen value of a choice
 // input (core 20.5); the terminal draws no other.
-func Register(r *tui.Renderers) {
+//
+// Register also sets how colours are drawn for every view of the package:
+// the display of WithDisplay, else the one DetectDisplay finds on the
+// standard input and output; WithPalette then sets the palette.
+func Register(r *tui.Renderers, opts ...Option) {
+	var o options
+	for _, opt := range opts {
+		opt(&o)
+	}
+	var d Display
+	if o.display != nil {
+		d = *o.display
+	} else {
+		d = DetectDisplay(os.Stdin, os.Stdout, os.Environ())
+	}
+	if o.palette != nil {
+		d.Palette = *o.palette
+	}
+	setDisplay(d)
+
 	r.Vocabulary(vocab.Manifest)
 
 	tui.Block(r, vocab.TypeCardV1, vocab.DecodeCardV1, viewCard)

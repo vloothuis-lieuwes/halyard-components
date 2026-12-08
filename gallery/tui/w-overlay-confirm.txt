@@ -5,7 +5,7 @@ Confirm dialog                │ Confirm dialog
  WORK                         │   About
   ▣ Inbox                    3│     Delete asks first.
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

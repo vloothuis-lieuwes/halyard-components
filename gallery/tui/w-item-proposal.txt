@@ -5,7 +5,7 @@ Proposed changes              │ Proposed changes
  WORK                         │     Estimate: 3 → 5: [ ]
   ▣ Inbox                    3│     Labels: add 'regression': [ ]
   ★ Next action               │     [ Apply ]
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

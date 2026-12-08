@@ -1,11 +1,11 @@
 Validation card               │ Validation card
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ▲ Data checks ───────────────────────────────────────────────────────────────────────…
-                              │     Errors
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ✗ Data checks ───────────────────────────────────────────────────────────────────────…
+                              │     ✗ Errors
  WORK                         │     2
-  ▣ Inbox                    3│     Warnings
+  ▣ Inbox                    3│     ▲ Warnings
   ★ Next action               │     5
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

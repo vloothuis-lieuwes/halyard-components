@@ -5,7 +5,7 @@ Step bar                      │ Step bar
  WORK                         │   Onboarding steps  ✓ 1. Account → ● 2. Team → · 3. Invite
   ▣ Inbox                    3│   Add the people of your team. You can invite them in the next step.
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

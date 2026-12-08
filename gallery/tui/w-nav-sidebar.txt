@@ -2,10 +2,10 @@ Sidebar                       │ Sidebar
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│  WORK
                               │   ▣ Inbox                                                                              3
- WORK                         │   ✱ Bugs                                                                               5
+ WORK                         │   ✱ Bugs                                                                             ▲ 5
   ▣ Inbox                    3│ ▎ ▥ Board
   ★ Next action               │     ▭ Platform
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │  PILES
   ═ Gantt                     │   ★ Favourites                                                                         2
   ▦ Calendar                  │

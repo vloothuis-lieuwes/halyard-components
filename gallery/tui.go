@@ -31,7 +31,9 @@ const (
 func shootTUI(ctx context.Context, base string, s Story) (*screen, error) {
 	em := vt.NewSafeEmulator(tuiWidth, tuiHeight)
 	r := tui.NewRenderers()
-	tuilens.Register(r)
+	// The shots draw the standard palette on a dark true colour terminal,
+	// whatever terminal runs the gallery.
+	tuilens.Register(r, tuilens.WithDisplay(tuilens.Display{Profile: colorprofile.TrueColor}))
 	ctx, cancel := context.WithCancel(ctx)
 	done := make(chan error, 1)
 	go func() {

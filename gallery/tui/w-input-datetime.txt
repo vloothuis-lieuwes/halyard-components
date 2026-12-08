@@ -5,7 +5,7 @@ Date and time field           │ Date and time field
  WORK                         │   ▌   Times shown in Europe/Amsterdam.
   ▣ Inbox                    3│     Ends: —
   ★ Next action               │       Times shown in Europe/Amsterdam.
-  # Bugs                     5│     [ Save ]
+  # Bugs                   ▲ 5│     [ Save ]
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

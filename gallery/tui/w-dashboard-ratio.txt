@@ -1,11 +1,11 @@
 Ratio card                    │ Ratio card
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│ ▌ On time ─────────────────────────────────────────────────────────────────────────────
-                              │     On time
+                              │     ✓ On time
  WORK                         │     18 / 24 (75%)
   ▣ Inbox                    3│     ● Platform
   ★ Next action               │       On time: 10 / 12 (83%)
-  # Bugs                     5│     ● Support
+  # Bugs                   ▲ 5│     ● Support
   ▥ Board                     │       On time: 8 / 12 (67%)
   ═ Gantt                     │
   ▦ Calendar                  │

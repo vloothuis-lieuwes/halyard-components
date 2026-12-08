@@ -5,7 +5,7 @@ Command palette               │ Search results
  WORK                         │   TKT-12 Fix login ›
   ▣ Inbox                    3│     Ticket
   ★ Next action               │   TKT-9 Session store ›
-  # Bugs                     5│     Ticket
+  # Bugs                   ▲ 5│     Ticket
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

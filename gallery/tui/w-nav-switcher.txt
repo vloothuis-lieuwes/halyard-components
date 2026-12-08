@@ -5,7 +5,7 @@ Space and world switcher      │ Space switcher
  WORK                         │
   ▣ Inbox                    3│  WORK
   ★ Next action               │   ⌂ Home
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

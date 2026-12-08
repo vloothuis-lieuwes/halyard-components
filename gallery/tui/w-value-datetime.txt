@@ -5,7 +5,7 @@ Date and time                 │ Date and time
  WORK                         │   Times
   ▣ Inbox                    3│     Times
   ★ Next action               │       Created: 2026-12-02 10:14
-  # Bugs                     5│       Updated: 2026-12-04 08:00
+  # Bugs                   ▲ 5│       Updated: 2026-12-04 08:00
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

@@ -5,7 +5,7 @@ layout                        │ Review and version
  WORK                         │     Team: Platform
   ▣ Inbox                    3│     Version: 2.4
   ★ Next action               │     Due date: —
-  # Bugs                     5│     Description: —
+  # Bugs                   ▲ 5│     Description: —
   ▥ Board                     │     [ Request review ]
   ═ Gantt                     │   ● What changed
   ▦ Calendar                  │     Sessions now expire after eight hours. Expired sessions redirect to the login page.

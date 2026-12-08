@@ -5,7 +5,7 @@ Inaccessible value            │ Inaccessible value
  WORK                         │
   ▣ Inbox                    3│   Fields
   ★ Next action               │     HR
-  # Bugs                     5│       Salary band: 🔒 inaccessible (encrypted)
+  # Bugs                   ▲ 5│       Salary band: 🔒 inaccessible (encrypted)
   ▥ Board                     │       Manager: Ann de Vries
   ═ Gantt                     │
   ▦ Calendar                  │

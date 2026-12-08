@@ -5,7 +5,7 @@ Truncated column and view text│ Truncated column
  WORK                         │ ────────────────────────────────────────────────────────────────────────────────────────
   ▣ Inbox                    3│ ● TKT-12
   ★ Next action               │  Fix login
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │ ● TKT-14
   ═ Gantt                     │  Rate limiter
   ▦ Calendar                  │

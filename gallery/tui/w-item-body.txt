@@ -5,7 +5,7 @@ Content section               │ Content section
  WORK                         │   Description
   ▣ Inbox                    3│     1 of 2 done
   ★ Next action               │
-  # Bugs                     5│     ☐ Keep the refresh token
+  # Bugs                   ▲ 5│     ☐ Keep the refresh token
   ▥ Board                     │     ☑ Reproduce
   ═ Gantt                     │
   ▦ Calendar                  │

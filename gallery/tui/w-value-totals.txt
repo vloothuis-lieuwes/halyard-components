@@ -5,7 +5,7 @@ Totals                        │ Totals
  WORK                         │   Lines
   ▣ Inbox                    3│     ● Hosting
   ★ Next action               │       Price: € 1,500.00
-  # Bugs                     5│     ● Backups
+  # Bugs                   ▲ 5│     ● Backups
   ▥ Board                     │       Price: € 360.00
   ═ Gantt                     │     Totals
   ▦ Calendar                  │       Subtotal: € 1,860.00

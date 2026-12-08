@@ -5,7 +5,7 @@ URL and email link            │ URL and email link
  WORK                         │ ▌   Email: info@acme.example <mailto:info@acme.example>
   ▣ Inbox                    3│ ▌   Handbook: https://docs.acme.example/handbook/onboarding/first-week-checklist
   ★ Next action               │ ▌     <https://docs.acme.example/handbook/onboarding/first-week-checklist>
-  # Bugs                     5│ ▌   Old site: javascript:alert(1)
+  # Bugs                   ▲ 5│ ▌   Old site: javascript:alert(1)
   ▥ Board                     │
   ═ Gantt                     │   People
   ▦ Calendar                  │     Contacts

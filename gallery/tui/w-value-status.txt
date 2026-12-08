@@ -5,7 +5,7 @@ Status with moves             │ Status with moves
  WORK                         │
   ▣ Inbox                    3│   About
   ★ Next action               │     Moves depend on the current state.
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

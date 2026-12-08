@@ -5,7 +5,7 @@ thread with steps after a mess│ Decisions
  WORK                         │   Session  ✓ Proposed → ● Discussing
   ▣ Inbox                    3│
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

@@ -5,7 +5,7 @@ Banners and callouts          │ Banners
  WORK                         │   Drag a card to change its status.
   ▣ Inbox                    3│
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

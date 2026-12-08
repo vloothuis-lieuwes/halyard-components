@@ -5,7 +5,7 @@ Inline option picker          │ Inline option picker
  WORK                         │   Fields
   ▣ Inbox                    3│   ▌ Priority: High
   ★ Next action               │     Type: Bug
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

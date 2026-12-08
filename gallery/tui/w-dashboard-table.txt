@@ -5,7 +5,7 @@ Table card                    │ Table card
  WORK                         │     ● Fix login      Dec 1, 2026  Bas Kok
   ▣ Inbox                    3│     ● Rate limiter   Dec 2, 2026  Ann de Vries
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

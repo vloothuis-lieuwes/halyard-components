@@ -5,7 +5,7 @@ item: an entity page with rela│ TKT-12                                        
  WORK                         │
   ▣ Inbox                    3│   About
   ★ Next action               │     (AD) Ann de Vries
-  # Bugs                     5│     Users are logged out when the session expires.
+  # Bugs                   ▲ 5│     Users are logged out when the session expires.
   ▥ Board                     │
   ═ Gantt                     │     Steps in the attached log </s/eng/e/TKT-12/files/login.log>. Design: [image: flow]
   ▦ Calendar                  │     </s/eng/files/flow.png>
@@ -13,7 +13,7 @@ item: an entity page with rela│ TKT-12                                        
                               │   ────────────────────────────────────────────────────────────────────────────────────
  OPEN WORK                    │   ✓ TKT-9 Session refresh
 ▎ ▢ TKT-12 Fix login          │     Status: done
-  ▢ DOC-3 Release notes       │   ◆ TKT-3 Auth service
+  ▢ DOC-3 Release notes       │   ◐ TKT-3 Auth service
                               │     Status: doing
  MORE                         │
   ⌕ Search                    │   Downloads

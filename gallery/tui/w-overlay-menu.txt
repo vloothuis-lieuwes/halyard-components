@@ -5,7 +5,7 @@ Action menus                  │ Action menus
  WORK                         │   About
   ▣ Inbox                    3│     The header holds the menus.
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

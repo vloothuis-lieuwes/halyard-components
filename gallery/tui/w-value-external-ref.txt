@@ -5,7 +5,7 @@ External reference            │ External reference
  WORK                         │
   ▣ Inbox                    3│   Edit
   ★ Next action               │   ▌ Title *: Fix login
-  # Bugs                     5│     Jira: PLAT-881 (read-only)
+  # Bugs                   ▲ 5│     Jira: PLAT-881 (read-only)
   ▥ Board                     │       Set by the Jira sync
   ═ Gantt                     │     [ Save ]
   ▦ Calendar                  │

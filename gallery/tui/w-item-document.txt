@@ -5,7 +5,7 @@ Document view                 │ Document view
  WORK                         │   ▌ Document: Specification
   ▣ Inbox                    3│     [ Show ]
   ★ Next action               │
-  # Bugs                     5│   Specification
+  # Bugs                   ▲ 5│   Specification
   ▥ Board                     │     spec.pdf
   ═ Gantt                     │       Cached: 2026-12-03 09:00
   ▦ Calendar                  │     Login revamp

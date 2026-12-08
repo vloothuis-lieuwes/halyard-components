@@ -5,7 +5,7 @@ Image                         │ Image
  WORK                         │   Picture
   ▣ Inbox                    3│     [image: Floor plan of the second floor] </files/DOC-8/floor.png>
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

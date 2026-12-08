@@ -5,7 +5,7 @@ Sankey                        │ Sankey
  WORK                         │     New → Won't do ████████▋                                                  6
   ▣ Inbox                    3│     Ready → Doing  █████████████████████████████████████████████████▎         34
   ★ Next action               │     Doing → Done   ███████████████████████████████████████████▌               30
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

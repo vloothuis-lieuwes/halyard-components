@@ -2,10 +2,10 @@ board                         │ Board                                         
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│ Ready (5)                   │Doing (0)                   │✓ Done (1)
                               │ ────────────────────────────│────────────────────────────│────────────────────────────
- WORK                         │ ◐ T-1 bug m                 │  (empty)                   │✓ T-3
+ WORK                         │ ◷ T-1 bug m                 │  (empty)                   │✓ T-3
   ▣ Inbox                    3│  Fix login                  │                            │ Ship v1
   ★ Next action               │  high                       │                            │ high
-  # Bugs                     5│ ◐ T-2                       │                            │
+  # Bugs                   ▲ 5│ ◷ T-2                       │                            │
 ▎ ▥ Board                     │  Write docs                 │                            │
   ═ Gantt                     │  low                        │                            │
   ▦ Calendar                  │   +3 more                   │                            │

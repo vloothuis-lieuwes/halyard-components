@@ -5,7 +5,7 @@ Conflict resolution           │ Conflict resolution
  WORK                         │     -  for 30 days
   ▣ Inbox                    3│     +  for 7 days
   ★ Next action               │       .
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │   Resolve
   ═ Gantt                     │   ▌ Status: Ours: In progress
   ▦ Calendar                  │     Description: Keep the refresh token for 7 days.

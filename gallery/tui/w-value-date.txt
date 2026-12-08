@@ -5,7 +5,7 @@ Date                          │ Date
  WORK                         │
   ▣ Inbox                    3│   Dates
   ★ Next action               │     Dates
-  # Bugs                     5│       Start: Dec 1, 2026
+  # Bugs                   ▲ 5│       Start: Dec 1, 2026
   ▥ Board                     │       Due: Dec 10, 2026
   ═ Gantt                     │
   ▦ Calendar                  │

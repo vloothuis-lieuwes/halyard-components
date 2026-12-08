@@ -5,7 +5,7 @@ Money                         │ Money
  WORK                         │   ● INV-201 Hosting December  € 3,500.00  € 735.00
   ▣ Inbox                    3│   ● INV-202 Support plan      $ 1,200.00    $ 0.00
   ★ Next action               │   ● INV-203 Credit note        -€ 150.00  -€ 31.50
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

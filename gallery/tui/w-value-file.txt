@@ -5,7 +5,7 @@ File attachments              │ File attachments
  WORK                         │   Attachments
   ▣ Inbox                    3│     session.har
   ★ Next action               │       Size: 1.5 MB
-  # Bugs                     5│       Type: HAR archive
+  # Bugs                   ▲ 5│       Type: HAR archive
   ▥ Board                     │     login-screen.png
   ═ Gantt                     │       Size: 240 kB
   ▦ Calendar                  │       Type: PNG image

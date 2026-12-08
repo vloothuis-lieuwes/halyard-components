@@ -5,7 +5,7 @@ outline: no lens, baseline typ│ Inbox                                         
  WORK                         │
 ▎ ▣ Inbox                    3│   To do
   ★ Next action               │
-  # Bugs                     5│     Urgent
+  # Bugs                   ▲ 5│     Urgent
   ▥ Board                     │     ▌ ▲ Fix login [bug] ›
   ═ Gantt                     │     ▌   Priority: high
   ▦ Calendar                  │     Write docs

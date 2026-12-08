@@ -5,7 +5,7 @@ Markdown body                 │ Markdown body
  WORK                         │   Description
   ▣ Inbox                    3│     Users are logged out when the session expires.
   ★ Next action               │
-  # Bugs                     5│     Related: TKT-9 Session store </w/value-relation>
+  # Bugs                   ▲ 5│     Related: TKT-9 Session store </w/value-relation>
   ▥ Board                     │
   ═ Gantt                     │     Fix
   ▦ Calendar                  │

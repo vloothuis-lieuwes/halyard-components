@@ -5,7 +5,7 @@ Pagination                    │ Pagination                                    
  WORK                         │   ● R-41 Job 41   Failed   Import bot  Dec 3, 2026
   ▣ Inbox                    3│   ● R-42 Job 42   Done     Import bot  Dec 3, 2026
   ★ Next action               │ Page 3 of 12
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

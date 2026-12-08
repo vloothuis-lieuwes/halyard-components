@@ -5,7 +5,7 @@ File upload                   │ File upload
  WORK                         │   ▌   PDF or image, up to 10 MB.
   ▣ Inbox                    3│     [ Upload ]
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │

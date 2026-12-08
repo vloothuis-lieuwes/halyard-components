@@ -5,7 +5,7 @@ Accordion and disclosure      │ Accordion and disclosure
  WORK                         │
   ▣ Inbox                    3│   Context
   ★ Next action               │     ▾ Customer
-  # Bugs                     5│       Acme Corp
+  # Bugs                   ▲ 5│       Acme Corp
   ▥ Board                     │         Segment: Enterprise
   ═ Gantt                     │         Account manager: Bas Kok
   ▦ Calendar                  │         Since: Mar 1, 2021

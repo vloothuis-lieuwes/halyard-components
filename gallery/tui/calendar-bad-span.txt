@@ -5,7 +5,7 @@ calendar with a span that ends│ Calendar
  WORK                         │     2026-12-10 → 2026-12-09
   ▣ Inbox                    3│
   ★ Next action               │
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
 ▎ ▦ Calendar                  │

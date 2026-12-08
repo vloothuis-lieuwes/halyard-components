@@ -5,7 +5,7 @@ Spreadsheet grid              │ Timesheet
  WORK                         │ ────────────────────────────────────────────────────────────────────────────────────────
   ▣ Inbox                    3│ ▌ People (3)
   ★ Next action               │   ● Ann de Vries            8          6          8          4          0     26
-  # Bugs                     5│   ● Bas Kok                 4          8          8          8          6     34
+  # Bugs                   ▲ 5│   ● Bas Kok                 4          8          8          8          6     34
   ▥ Board                     │   ● Chris Lim               0          0          4          4          8     16
   ═ Gantt                     │   Day totals
   ▦ Calendar                  │   ● Total                  12         14         20         16         14     76

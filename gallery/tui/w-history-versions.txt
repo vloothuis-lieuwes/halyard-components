@@ -5,7 +5,7 @@ Version history               │ Version history
  WORK                         │   ▌ From: v2
   ▣ Inbox                    3│     To: v3
   ★ Next action               │     [ Compare ]
-  # Bugs                     5│
+  # Bugs                   ▲ 5│
   ▥ Board                     │   v3 · Ann de Vries · Dec 3, 2026 · Restore this version
   ═ Gantt                     │     - Ready
   ▦ Calendar                  │     + In progress
