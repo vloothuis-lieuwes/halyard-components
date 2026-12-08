@@ -7,7 +7,7 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/x/ansi v0.12.0
-	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261208092053-8ff9a96a0c2c
+	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261208095309-3e7f1dc80fd9
 )
 
 require (
