@@ -80,6 +80,35 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "choicecolor": {
+              "doc": "A colour for one value of a choice input (choice-colors@1). Presentation only.",
+              "members": {
+                "color": {
+                  "type": "enum",
+                  "default": "gray",
+                  "values": [
+                    "gray",
+                    "red",
+                    "orange",
+                    "amber",
+                    "yellow",
+                    "green",
+                    "teal",
+                    "blue",
+                    "indigo",
+                    "violet",
+                    "purple",
+                    "pink"
+                  ],
+                  "doc": "A named palette colour, as in fieldcolor. Clients map names to their own palette."
+                },
+                "value": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "The value of a choice of the input (core choice value) that it colours."
+                }
+              }
+            },
             "cols": {
               "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
               "members": {
@@ -1797,6 +1826,19 @@ public enum Components: Vocabulary {
             }
           },
           "decorations": {
+            "choice-colors@1": {
+              "doc": "Colours for the values of a choice input. The client draws the chosen value in its colour, as a coloured tag (core 20.5). The label, the list and the keys stay the core control's. Presentation only: a client may ignore it.",
+              "props": {
+                "colors": {
+                  "type": "list<choicecolor>",
+                  "default": [],
+                  "doc": "A colour per choice value, at most 200. The first entry for a value counts. An entry for a value the choices do not have is ignored."
+                }
+              },
+              "appliesTo": [
+                "halyard.input@1"
+              ]
+            },
             "shade@1": {
               "doc": "A tint over the item, for emphasis. It colours the background of the block box or the markup region.",
               "props": {
@@ -1951,6 +1993,34 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.axis = values["axis"].string
+            self.value = values["value"].string
+        }
+    }
+
+    /// Struct choicecolor. A colour for one value of a choice input (choice-colors@1). Presentation only.
+    public struct Choicecolor: Equatable, Sendable {
+        public enum ColorValue: String, Sendable, CaseIterable {
+            case gray
+            case red
+            case orange
+            case amber
+            case yellow
+            case green
+            case teal
+            case blue
+            case indigo
+            case violet
+            case purple
+            case pink
+        }
+        /// A named palette colour, as in fieldcolor. Clients map names to their own palette.
+        public var color: ColorValue
+        /// The value of a choice of the input (core choice value) that it colours.
+        public var value: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.color = ColorValue(rawValue: values["color"].string) ?? .gray
             self.value = values["value"].string
         }
     }
@@ -3120,6 +3190,19 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.footer = values["footer"].string
             self.header = values["header"].string
+        }
+    }
+
+    /// The props of decoration choice-colors@1. Colours for the values of a choice input. The client draws the chosen value in its colour, as a coloured tag (core 20.5). The label, the list and the keys stay the core control's. Presentation only: a client may ignore it.
+    public struct ChoiceColorsV1: DecorationProps, Equatable {
+        public static let typeName = "halyard-components.choice-colors@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// A colour per choice value, at most 200. The first entry for a value counts. An entry for a value the choices do not have is ignored.
+        public var colors: [Components.Choicecolor]
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.colors = values["colors"].list.map { Components.Choicecolor(Optional($0).object) }
         }
     }
 

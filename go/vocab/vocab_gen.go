@@ -83,6 +83,35 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"choicecolor": {
+			"doc": "A colour for one value of a choice input (choice-colors@1). Presentation only.",
+			"members": {
+				"color": {
+					"type": "enum",
+					"default": "gray",
+					"values": [
+						"gray",
+						"red",
+						"orange",
+						"amber",
+						"yellow",
+						"green",
+						"teal",
+						"blue",
+						"indigo",
+						"violet",
+						"purple",
+						"pink"
+					],
+					"doc": "A named palette colour, as in fieldcolor. Clients map names to their own palette."
+				},
+				"value": {
+					"type": "string",
+					"role": "core",
+					"doc": "The value of a choice of the input (core choice value) that it colours."
+				}
+			}
+		},
 		"cols": {
 			"doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
 			"members": {
@@ -1800,6 +1829,19 @@ const manifestJSON = `{
 		}
 	},
 	"decorations": {
+		"choice-colors@1": {
+			"doc": "Colours for the values of a choice input. The client draws the chosen value in its colour, as a coloured tag (core 20.5). The label, the list and the keys stay the core control's. Presentation only: a client may ignore it.",
+			"props": {
+				"colors": {
+					"type": "list<choicecolor>",
+					"default": [],
+					"doc": "A colour per choice value, at most 200. The first entry for a value counts. An entry for a value the choices do not have is ignored."
+				}
+			},
+			"appliesTo": [
+				"halyard.input@1"
+			]
+		},
 		"shade@1": {
 			"doc": "A tint over the item, for emphasis. It colours the background of the block box or the markup region.",
 			"props": {
@@ -1900,54 +1942,55 @@ var Manifest = manifest.MustParse([]byte(manifestJSON))
 
 // Type names of vocabulary halyard-components.
 const (
-	TypeAvatarsV1   = "halyard-components.avatars@1"
-	TypeBarV1       = "halyard-components.bar@1"
-	TypeCardV1      = "halyard-components.card@1"
-	TypeChartV1     = "halyard-components.chart@1"
-	TypeDiffV1      = "halyard-components.diff@1"
-	TypeFlowV1      = "halyard-components.flow@1"
-	TypeHeaderV1    = "halyard-components.header@1"
-	TypeLogV1       = "halyard-components.log@1"
-	TypeMenuitemV1  = "halyard-components.menuitem@1"
-	TypeMessageV1   = "halyard-components.message@1"
-	TypeMetricV1    = "halyard-components.metric@1"
-	TypeRowV1       = "halyard-components.row@1"
-	TypeStepsV1     = "halyard-components.steps@1"
-	TypeSwitchV1    = "halyard-components.switch@1"
-	TypeTextV1      = "halyard-components.text@1"
-	TypeGridV1      = "halyard-components.grid@1"
-	TypeGroupV1     = "halyard-components.group@1"
-	TypeLaneV1      = "halyard-components.lane@1"
-	TypePartV1      = "halyard-components.part@1"
-	TypeSplitV1     = "halyard-components.split@1"
-	TypeStackV1     = "halyard-components.stack@1"
-	TypeTabV1       = "halyard-components.tab@1"
-	TypeTileV1      = "halyard-components.tile@1"
-	TypeDependsV1   = "halyard-components.depends@1"
-	TypeDownloadV1  = "halyard-components.download@1"
-	TypeBoardV1     = "halyard-components.board@1"
-	TypeCalendarV1  = "halyard-components.calendar@1"
-	TypeDashboardV1 = "halyard-components.dashboard@1"
-	TypeItemV1      = "halyard-components.item@1"
-	TypeMenuV1      = "halyard-components.menu@1"
-	TypeTableV1     = "halyard-components.table@1"
-	TypeThreadV1    = "halyard-components.thread@1"
-	TypeTimelineV1  = "halyard-components.timeline@1"
-	TypeShadeV1     = "halyard-components.shade@1"
-	TypeSpanV1      = "halyard-components.span@1"
-	TypeSurfaceV1   = "halyard-components.surface@1"
-	TypeWeightV1    = "halyard-components.weight@1"
-	TypeFlyoutV1    = "halyard-components.flyout@1"
-	TypeInspectorV1 = "halyard-components.inspector@1"
-	TypeSidebarV1   = "halyard-components.sidebar@1"
+	TypeAvatarsV1      = "halyard-components.avatars@1"
+	TypeBarV1          = "halyard-components.bar@1"
+	TypeCardV1         = "halyard-components.card@1"
+	TypeChartV1        = "halyard-components.chart@1"
+	TypeDiffV1         = "halyard-components.diff@1"
+	TypeFlowV1         = "halyard-components.flow@1"
+	TypeHeaderV1       = "halyard-components.header@1"
+	TypeLogV1          = "halyard-components.log@1"
+	TypeMenuitemV1     = "halyard-components.menuitem@1"
+	TypeMessageV1      = "halyard-components.message@1"
+	TypeMetricV1       = "halyard-components.metric@1"
+	TypeRowV1          = "halyard-components.row@1"
+	TypeStepsV1        = "halyard-components.steps@1"
+	TypeSwitchV1       = "halyard-components.switch@1"
+	TypeTextV1         = "halyard-components.text@1"
+	TypeGridV1         = "halyard-components.grid@1"
+	TypeGroupV1        = "halyard-components.group@1"
+	TypeLaneV1         = "halyard-components.lane@1"
+	TypePartV1         = "halyard-components.part@1"
+	TypeSplitV1        = "halyard-components.split@1"
+	TypeStackV1        = "halyard-components.stack@1"
+	TypeTabV1          = "halyard-components.tab@1"
+	TypeTileV1         = "halyard-components.tile@1"
+	TypeDependsV1      = "halyard-components.depends@1"
+	TypeDownloadV1     = "halyard-components.download@1"
+	TypeBoardV1        = "halyard-components.board@1"
+	TypeCalendarV1     = "halyard-components.calendar@1"
+	TypeDashboardV1    = "halyard-components.dashboard@1"
+	TypeItemV1         = "halyard-components.item@1"
+	TypeMenuV1         = "halyard-components.menu@1"
+	TypeTableV1        = "halyard-components.table@1"
+	TypeThreadV1       = "halyard-components.thread@1"
+	TypeTimelineV1     = "halyard-components.timeline@1"
+	TypeChoiceColorsV1 = "halyard-components.choice-colors@1"
+	TypeShadeV1        = "halyard-components.shade@1"
+	TypeSpanV1         = "halyard-components.span@1"
+	TypeSurfaceV1      = "halyard-components.surface@1"
+	TypeWeightV1       = "halyard-components.weight@1"
+	TypeFlyoutV1       = "halyard-components.flyout@1"
+	TypeInspectorV1    = "halyard-components.inspector@1"
+	TypeSidebarV1      = "halyard-components.sidebar@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeHeaderV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRowV1, TypeStepsV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeSplitV1, TypeStackV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
+var Names = []string{TypeAvatarsV1, TypeBarV1, TypeCardV1, TypeChartV1, TypeDiffV1, TypeFlowV1, TypeHeaderV1, TypeLogV1, TypeMenuitemV1, TypeMessageV1, TypeMetricV1, TypeRowV1, TypeStepsV1, TypeSwitchV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeLaneV1, TypePartV1, TypeSplitV1, TypeStackV1, TypeTabV1, TypeTileV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeMenuV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeChoiceColorsV1, TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
-var Decorations = []string{TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1}
+var Decorations = []string{TypeChoiceColorsV1, TypeShadeV1, TypeSpanV1, TypeSurfaceV1, TypeWeightV1}
 
 // Axes is struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.
 type Axes struct {
@@ -2027,6 +2070,48 @@ func CategoryFromValue(v any) Category {
 func (v Category) Encode() map[string]any {
 	m := map[string]any{
 		"axis":  v.Axis,
+		"value": v.Value,
+	}
+	return m
+}
+
+// Choicecolor is struct choicecolor. A colour for one value of a choice input (choice-colors@1). Presentation only.
+type Choicecolor struct {
+	// A named palette colour, as in fieldcolor. Clients map names to their own palette.
+	Color string `json:"color"`
+	// The value of a choice of the input (core choice value) that it colours.
+	Value string `json:"value"`
+}
+
+// Enum values of Choicecolor.
+const (
+	ChoicecolorColorGray   = "gray"
+	ChoicecolorColorRed    = "red"
+	ChoicecolorColorOrange = "orange"
+	ChoicecolorColorAmber  = "amber"
+	ChoicecolorColorYellow = "yellow"
+	ChoicecolorColorGreen  = "green"
+	ChoicecolorColorTeal   = "teal"
+	ChoicecolorColorBlue   = "blue"
+	ChoicecolorColorIndigo = "indigo"
+	ChoicecolorColorViolet = "violet"
+	ChoicecolorColorPurple = "purple"
+	ChoicecolorColorPink   = "pink"
+)
+
+// ChoicecolorFromValue converts a decoded choicecolor.
+func ChoicecolorFromValue(v any) Choicecolor {
+	m := manifest.Object(v)
+	return Choicecolor{
+		Color: manifest.String(m["color"]),
+		Value: manifest.String(m["value"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Choicecolor) Encode() map[string]any {
+	m := map[string]any{
+		"color": manifest.EnumOr(v.Color, "gray"),
 		"value": v.Value,
 	}
 	return m
@@ -4041,6 +4126,34 @@ func (v TimelineV1) Encode() map[string]any {
 	m := map[string]any{
 		"footer": v.Footer,
 		"header": v.Header,
+	}
+	return m
+}
+
+// ChoiceColorsV1 holds the props of decoration choice-colors@1. Colours for the values of a choice input. The client draws the chosen value in its colour, as a coloured tag (core 20.5). The label, the list and the keys stay the core control's. Presentation only: a client may ignore it.
+type ChoiceColorsV1 struct {
+	// A colour per choice value, at most 200. The first entry for a value counts. An entry for a value the choices do not have is ignored.
+	Colors []Choicecolor `json:"colors"`
+}
+
+// DecodeChoiceColorsV1 decodes the props of decoration choice-colors@1. ok is false when a
+// core prop is missing or bad.
+func DecodeChoiceColorsV1(props map[string]any) (v ChoiceColorsV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeChoiceColorsV1, props)
+	return choiceColorsV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func choiceColorsV1FromValue(v any) ChoiceColorsV1 {
+	m := manifest.Object(v)
+	return ChoiceColorsV1{
+		Colors: manifest.List(m["colors"], ChoicecolorFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v ChoiceColorsV1) Encode() map[string]any {
+	m := map[string]any{
+		"colors": manifest.ListValue(v.Colors, Choicecolor.Encode),
 	}
 	return m
 }

@@ -59,10 +59,23 @@ func headLine(label, key, tone string, badges []string) string {
 	return s
 }
 
-// palette maps the vocabulary's named colours to 256-colour codes.
-var palette = map[string]string{
-	"gray": "245", "red": "160", "orange": "208", "amber": "214", "yellow": "220", "green": "34",
-	"teal": "30", "blue": "33", "indigo": "62", "violet": "99", "purple": "129", "pink": "205",
+// palette maps the vocabulary's named colours (fieldcolor, choicecolor) to
+// a tag: a background, the 256-colour code as "#rrggbb", and a text colour
+// with at least 4.5:1 contrast on it. Field tags, choice values and
+// palette-coloured bars all take their colours from here.
+var palette = map[string]tui.TagColor{
+	"gray":   {Background: "#8a8a8a", Foreground: "#000000"}, // 245
+	"red":    {Background: "#d70000", Foreground: "#ffffff"}, // 160
+	"orange": {Background: "#ff8700", Foreground: "#000000"}, // 208
+	"amber":  {Background: "#ffaf00", Foreground: "#000000"}, // 214
+	"yellow": {Background: "#ffd700", Foreground: "#000000"}, // 220
+	"green":  {Background: "#00af00", Foreground: "#000000"}, // 34
+	"teal":   {Background: "#008787", Foreground: "#000000"}, // 30
+	"blue":   {Background: "#0087ff", Foreground: "#000000"}, // 33
+	"indigo": {Background: "#5f5fd7", Foreground: "#ffffff"}, // 62
+	"violet": {Background: "#875fff", Foreground: "#000000"}, // 99
+	"purple": {Background: "#af00ff", Foreground: "#ffffff"}, // 129
+	"pink":   {Background: "#ff5faf", Foreground: "#000000"}, // 205
 }
 
 // tag draws a field value as a coloured tag; an unknown colour draws it
@@ -72,7 +85,31 @@ func tag(value, color string) string {
 	if !ok {
 		return value
 	}
-	return lipgloss.NewStyle().Background(lipgloss.Color(c)).Foreground(lipgloss.Color("231")).Render(" " + value + " ")
+	return lipgloss.NewStyle().Background(lipgloss.Color(c.Background)).Foreground(lipgloss.Color(c.Foreground)).Render(" " + value + " ")
+}
+
+// choiceColor is the colour that choice-colors@1 gives a value of a choice
+// input (core 20.5): the first entry for value among the first
+// vocab.MaxChoiceColors. An unknown colour name reads as gray, and an entry
+// of the wrong form is skipped. Core asks once per choice, so it walks the
+// list up to the limit rather than decode it again on each call.
+func choiceColor(props map[string]any, value string) (tui.TagColor, bool) {
+	list, _ := props["colors"].([]any)
+	for i, e := range list {
+		if i == vocab.MaxChoiceColors {
+			break
+		}
+		m, _ := e.(map[string]any)
+		if v, ok := m["value"].(string); !ok || v != value {
+			continue
+		}
+		name, _ := m["color"].(string)
+		if t, ok := palette[name]; ok {
+			return t, true
+		}
+		return palette["gray"], true
+	}
+	return tui.TagColor{}, false
 }
 
 // colorOf returns the colour of field key, or "".

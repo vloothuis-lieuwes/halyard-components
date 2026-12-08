@@ -78,6 +78,35 @@ export const manifest: Manifest = {
         }
       }
     },
+    "choicecolor": {
+      "doc": "A colour for one value of a choice input (choice-colors@1). Presentation only.",
+      "members": {
+        "color": {
+          "type": "enum",
+          "default": "gray",
+          "values": [
+            "gray",
+            "red",
+            "orange",
+            "amber",
+            "yellow",
+            "green",
+            "teal",
+            "blue",
+            "indigo",
+            "violet",
+            "purple",
+            "pink"
+          ],
+          "doc": "A named palette colour, as in fieldcolor. Clients map names to their own palette."
+        },
+        "value": {
+          "type": "string",
+          "role": "core",
+          "doc": "The value of a choice of the input (core choice value) that it colours."
+        }
+      }
+    },
     "cols": {
       "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
       "members": {
@@ -1795,6 +1824,19 @@ export const manifest: Manifest = {
     }
   },
   "decorations": {
+    "choice-colors@1": {
+      "doc": "Colours for the values of a choice input. The client draws the chosen value in its colour, as a coloured tag (core 20.5). The label, the list and the keys stay the core control's. Presentation only: a client may ignore it.",
+      "props": {
+        "colors": {
+          "type": "list<choicecolor>",
+          "default": [],
+          "doc": "A colour per choice value, at most 200. The first entry for a value counts. An entry for a value the choices do not have is ignored."
+        }
+      },
+      "appliesTo": [
+        "halyard.input@1"
+      ]
+    },
     "shade@1": {
       "doc": "A tint over the item, for emphasis. It colours the background of the block box or the markup region.",
       "props": {
@@ -1891,10 +1933,10 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.avatars@1", "halyard-components.bar@1", "halyard-components.card@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.header@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.row@1", "halyard-components.steps@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.lane@1", "halyard-components.part@1", "halyard-components.split@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.tile@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
+export const names = ["halyard-components.avatars@1", "halyard-components.bar@1", "halyard-components.card@1", "halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.header@1", "halyard-components.log@1", "halyard-components.menuitem@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.row@1", "halyard-components.steps@1", "halyard-components.switch@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.lane@1", "halyard-components.part@1", "halyard-components.split@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.tile@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.menu@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.choice-colors@1", "halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
-export const decorations = ["halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1"] as const;
+export const decorations = ["halyard-components.choice-colors@1", "halyard-components.shade@1", "halyard-components.span@1", "halyard-components.surface@1", "halyard-components.weight@1"] as const;
 
 /** Struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class. */
 export interface Axes {
@@ -1915,6 +1957,14 @@ export interface Category {
   /** The axis name, such as status. */
   axis: string;
   /** The card's value on the axis, such as ready. */
+  value: string;
+}
+
+/** Struct choicecolor. A colour for one value of a choice input (choice-colors@1). Presentation only. */
+export interface Choicecolor {
+  /** A named palette colour, as in fieldcolor. Clients map names to their own palette. */
+  color: "gray" | "red" | "orange" | "amber" | "yellow" | "green" | "teal" | "blue" | "indigo" | "violet" | "purple" | "pink";
+  /** The value of a choice of the input (core choice value) that it colours. */
   value: string;
 }
 
@@ -2776,6 +2826,22 @@ export function decodeTimelineV1(props: unknown): DecodeResult<TimelineV1> {
 /** Returns the props of v, writing every member. */
 export function encodeTimelineV1(v: TimelineV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "timeline@1", v);
+}
+
+/** The props of decoration choice-colors@1. Colours for the values of a choice input. The client draws the chosen value in its colour, as a coloured tag (core 20.5). The label, the list and the keys stay the core control's. Presentation only: a client may ignore it. */
+export interface ChoiceColorsV1 {
+  /** A colour per choice value, at most 200. The first entry for a value counts. An entry for a value the choices do not have is ignored. */
+  colors: Choicecolor[];
+}
+
+/** Decodes the props of decoration choice-colors@1. */
+export function decodeChoiceColorsV1(props: unknown): DecodeResult<ChoiceColorsV1> {
+  return decodeProps<ChoiceColorsV1>(manifest, "decoration", "choice-colors@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeChoiceColorsV1(v: ChoiceColorsV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "choice-colors@1", v);
 }
 
 /** The props of decoration shade@1. A tint over the item, for emphasis. It colours the background of the block box or the markup region. */

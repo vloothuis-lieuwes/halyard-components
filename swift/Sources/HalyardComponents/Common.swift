@@ -27,23 +27,64 @@ public func symbol(_ icon: String) -> String? {
     ][icon]
 }
 
-/// The colour of a vocabulary colour name (fieldColors), or nil for an unknown name.
+/// A palette colour as 0xRRGGBB, one for light and one for dark appearance.
+struct PaletteColor: Equatable, Sendable {
+    let light: UInt32
+    let dark: UInt32
+}
+
+/// The named palette colours of fieldColors and choice-colors@1. Each
+/// keeps the hue of the web palette, darker in light and lighter in dark,
+/// so text in the colour meets 4.5:1 on the system background in both.
+/// This is the one place the Swift client maps a palette name to colours.
+let palette: [String: PaletteColor] = [
+    "gray": PaletteColor(light: 0x4B5563, dark: 0x9CA3AF),
+    "red": PaletteColor(light: 0xB91C1C, dark: 0xF87171),
+    "orange": PaletteColor(light: 0xC2410C, dark: 0xFB923C),
+    "amber": PaletteColor(light: 0x92400E, dark: 0xFBBF24),
+    "yellow": PaletteColor(light: 0x854D0E, dark: 0xFACC15),
+    "green": PaletteColor(light: 0x166534, dark: 0x4ADE80),
+    "teal": PaletteColor(light: 0x0F766E, dark: 0x2DD4BF),
+    "blue": PaletteColor(light: 0x1D4ED8, dark: 0x60A5FA),
+    "indigo": PaletteColor(light: 0x4338CA, dark: 0x818CF8),
+    "violet": PaletteColor(light: 0x6D28D9, dark: 0xA78BFA),
+    "purple": PaletteColor(light: 0x7E22CE, dark: 0xC084FC),
+    "pink": PaletteColor(light: 0xBE185D, dark: 0xF472B6),
+]
+
+/// The colour of a vocabulary colour name (fieldColors), or nil for an
+/// unknown name. It follows the light or dark appearance.
 public func namedColor(_ name: String) -> Color? {
-    switch name {
-    case "gray": .gray
-    case "red": Color(red: 0.86, green: 0.15, blue: 0.15)
-    case "orange": Color(red: 0.92, green: 0.35, blue: 0.05)
-    case "amber": Color(red: 0.85, green: 0.47, blue: 0.02)
-    case "yellow": Color(red: 0.79, green: 0.54, blue: 0.02)
-    case "green": Color(red: 0.09, green: 0.64, blue: 0.29)
-    case "teal": Color(red: 0.05, green: 0.58, blue: 0.53)
-    case "blue": Color(red: 0.15, green: 0.39, blue: 0.92)
-    case "indigo": Color(red: 0.31, green: 0.27, blue: 0.9)
-    case "violet": Color(red: 0.49, green: 0.23, blue: 0.93)
-    case "purple": Color(red: 0.58, green: 0.2, blue: 0.92)
-    case "pink": Color(red: 0.86, green: 0.15, blue: 0.47)
-    default: nil
+    palette[name].map(adaptiveColor)
+}
+
+/// The palette name that choice-colors@1 gives value (core 20.5): of the
+/// first entry for value among the first 200 (vocabulary 13), or nil when
+/// it has none. An unknown name has decoded as gray.
+func choiceColorName(_ colors: [Components.Choicecolor], _ value: String) -> String? {
+    colors.prefix(maxChoiceColors).first(where: { $0.value == value })?.color.rawValue
+}
+
+/// The most entries of a choice-colors@1 a client reads (vocabulary 13).
+let maxChoiceColors = 200
+
+/// A colour that is p.light in light appearance and p.dark in dark.
+private func adaptiveColor(_ p: PaletteColor) -> Color {
+    func rgb(_ v: UInt32) -> (CGFloat, CGFloat, CGFloat) {
+        (CGFloat((v >> 16) & 0xFF) / 255, CGFloat((v >> 8) & 0xFF) / 255, CGFloat(v & 0xFF) / 255)
     }
+    let (lr, lg, lb) = rgb(p.light), (dr, dg, db) = rgb(p.dark)
+    #if os(macOS)
+    return Color(NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: dr, green: dg, blue: db, alpha: 1) : NSColor(srgbRed: lr, green: lg, blue: lb, alpha: 1)
+    })
+    #else
+    return Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: dr, green: dg, blue: db, alpha: 1) : UIColor(red: lr, green: lg, blue: lb, alpha: 1)
+    })
+    #endif
 }
 
 /// The colour name for a field key from a fieldColors list.

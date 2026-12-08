@@ -45,7 +45,7 @@ func toneColor(tone string) lipgloss.Style {
 // colorStyle is the palette colour name when set, else the tone's colour.
 func colorStyle(color, tone string) lipgloss.Style {
 	if c, ok := palette[color]; ok {
-		return lipgloss.NewStyle().Foreground(lipgloss.Color(c))
+		return lipgloss.NewStyle().Foreground(lipgloss.Color(c.Background))
 	}
 	return toneColor(tone)
 }

@@ -26,7 +26,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Category | Rows | Covered | Built | Missing | Needs core |
 |---|---|---|---|---|---|
 | Values | 24 | 20 | 4 | 0 | 0 |
-| Inputs | 20 | 17 | 3 | 0 | 0 |
+| Inputs | 21 | 17 | 4 | 0 | 0 |
 | Board | 8 | 6 | 2 | 0 | 0 |
 | Table | 6 | 5 | 1 | 0 | 0 |
 | Calendar | 3 | 3 | 0 | 0 | 0 |
@@ -39,7 +39,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **115** | **96** | **19** | **0** | **0** |
+| **All** | **116** | **96** | **20** | **0** | **0** |
 
 ## Rows
 
@@ -85,6 +85,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Date field | `src/widgets/DateWidget.vue`<br>`src/utils/naturalDate.ts` | A date picker plus a 'Date in words' box (e.g. next friday) with a live preview. | Pick a date or type a phrase; Enter settles it. | Core: `input: date`. Parsing words is client sugar. | Covered | yes | `w-input-date` |
 | Date and time field | `src/widgets/DatetimeWidget.vue` | A date-time input with 'Times shown in Europe/Amsterdam' under it. | Pick; the local time is sent as UTC. | Components: input type `halyard-components.datetime` (vocabulary 18). | Built | no | `w-input-datetime` |
 | Select | `src/widgets/SelectWidget.vue`<br>`pkg/form/RlSelect.vue` | A native select with 'Select...' first. | Pick a value. | Core: `input: choice`. | Covered | yes | `w-input-choice` |
+| Coloured select | `src/widgets/SelectWidget.vue`<br>`pkg/form/RlSelect.vue` | The chosen status as a coloured badge, as in field views. | Pick a value; the colour follows the pick. | Components: decoration `halyard-components.choice-colors@1` (vocabulary 8.1, core 20.5). | Built | no | `w-input-choice-colors` |
 | Inline option picker | `src/components/forms/InlinePropertyValue.vue`<br>`pkg/form/RlOptionSelect.vue` | The value bare until hover; a list of options drawn as badges; 'Empty' for no value. | Arrows, Home, End, Enter; picking is the edit, saved at once. | Core: autosave form (6.5.4) with a `choice` input. | Covered | yes | `w-input-inline-choice` |
 | Multi-select | `src/widgets/MultiSelectWidget.vue`<br>`src/components/ui/TagSelect.vue`<br>`pkg/form/RlMultiSelect.vue` | Chips with a search box; inline as a checkbox list of badges. | Tick or untick; search; no new values. | Core: `input: multichoice`. | Covered | yes | `w-input-multichoice` |
 | Checkbox and switch | `src/widgets/CheckboxWidget.vue`<br>`pkg/form/RlCheckbox.vue`<br>`pkg/form/RlSwitch.vue` | An 18 px box with a tick, or a switch in settings. | Toggle; saved at once inline. | Core: `input: boolean`. | Covered | yes | `w-input-boolean` |

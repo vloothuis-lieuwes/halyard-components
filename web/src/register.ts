@@ -110,6 +110,8 @@ function registerDecorations(r: Renderers): void {
   // the children of the layout markup that holds them.
   r.decoration(v.T.span, (p) => ok(p as never), (content) => html`${content}`);
   r.decoration(v.T.weight, (p) => ok(p as never), (content) => html`${content}`);
+  // choice-colors@1 colours the chosen value of a choice input (core 20.5); it draws no box.
+  r.choiceColor(v.T.choiceColors, v.decodeChoiceColorsV1, (p, value) => v.choiceToken(p.colors, value));
   r.decoration(v.T.shade, (p) => ok(p as never), (content, props) =>
     decorBox([{ name: v.T.shade, props: v.decodeShadeV1(props).value as never }], html`${content}`),
   );
