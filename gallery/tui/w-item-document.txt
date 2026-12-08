@@ -6,13 +6,13 @@ Document view                 │ Document view
   ▣ Inbox                    3│     [ Show ]
   ★ Next action               │
   # Bugs                     5│   Specification
-  ▥ Board                     │     spec.pdf
+  ▥ Board                     │     spec.pdf ⤓
   ═ Gantt                     │       Cached: 2026-12-03 09:00
   ▦ Calendar                  │     Login revamp
   ◫ Dashboard                 │
                               │     Scope: sessions and tokens.
  OPEN WORK                    │
-  ▢ TKT-12 Fix login          │   ⤓ spec.pdf (Specification)
+  ▢ TKT-12 Fix login          │
   ▢ DOC-3 Release notes       │
                               │
  MORE                         │
