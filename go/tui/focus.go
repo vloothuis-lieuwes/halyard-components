@@ -4,11 +4,13 @@ import (
 	"slices"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
-func nodeID(n *halyard.Node) string {
+func nodeID(n *page.Node) string {
 	if n.Block != nil {
 		return n.Block.ID
 	}
@@ -61,8 +63,8 @@ func (m *Model) order() []string {
 		return nil
 	}
 	var out []string
-	var walk func(n *halyard.Node)
-	walk = func(n *halyard.Node) {
+	var walk func(n *page.Node)
+	walk = func(n *page.Node) {
 		for _, c := range n.Children {
 			if c.Markup != nil && isLayout(c.Markup) {
 				walk(c)
@@ -126,4 +128,4 @@ func (m *Model) moveFocus(k string) {
 // client draws stack@1 and grid@1 this way, in one column at
 // every width: the list moves the cursor by line, and cells side by side
 // would break that.
-func isLayout(mk *halyard.Markup) bool { return mk.Layout() && !halyard.IsForm(mk) }
+func isLayout(mk *halyard.Markup) bool { return mk.Layout() && !action.IsForm(mk) }

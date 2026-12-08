@@ -6,7 +6,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -39,7 +41,7 @@ func withText(open func(tui.LensEnv) tui.LensView) func(tui.LensEnv) tui.LensVie
 }
 
 // navAction returns the first navigation action of markup id.
-func navAction(res *halyard.Resolver, id string) *halyard.Action {
+func navAction(res *action.Resolver, id string) *halyard.Action {
 	for _, a := range res.MarkupActions(id) {
 		if a.Kind != halyard.KindSubmit && a.To != "" {
 			return a
@@ -62,8 +64,8 @@ func pageText(p *halyard.Page, prop string, width, most int) []string {
 }
 
 // tabsOf returns the root tab markup when every root child is a tab.
-func tabsOf(p *halyard.Page) ([]*halyard.Node, *halyard.Node) {
-	root, err := halyard.Tree(p)
+func tabsOf(p *halyard.Page) ([]*page.Node, *page.Node) {
+	root, err := page.Tree(p)
 	if err != nil || len(root.Children) == 0 {
 		return nil, nil
 	}
@@ -79,7 +81,7 @@ func (t *tabbed) SetPage(p *tui.LensPage) {
 	t.full = p
 	t.lead = nil
 	if t.text {
-		if root, err := halyard.Tree(p.Page); err == nil {
+		if root, err := page.Tree(p.Page); err == nil {
 			if lead := vocab.Lead(root); len(lead) > 0 {
 				ids := map[string]bool{}
 				for _, n := range lead {
@@ -99,7 +101,7 @@ func (t *tabbed) SetPage(p *tui.LensPage) {
 		return
 	}
 	t.tabs = nil
-	var openNode *halyard.Node
+	var openNode *page.Node
 	for _, n := range nodes {
 		t.tabs = append(t.tabs, n.Markup)
 		if n.Markup.ID == t.open {
@@ -125,10 +127,10 @@ func (t *tabbed) SetPage(p *tui.LensPage) {
 }
 
 // subPage is the page of one tab's children, for the inner lens.
-func subPage(p *tui.LensPage, tab *halyard.Node) (*tui.LensPage, error) {
+func subPage(p *tui.LensPage, tab *page.Node) (*tui.LensPage, error) {
 	blocks, markup := map[string]bool{}, map[string]bool{}
-	var walk func(n *halyard.Node)
-	walk = func(n *halyard.Node) {
+	var walk func(n *page.Node)
+	walk = func(n *page.Node) {
 		for _, c := range n.Children {
 			if c.Block != nil {
 				blocks[c.Block.ID] = true
@@ -140,7 +142,7 @@ func subPage(p *tui.LensPage, tab *halyard.Node) (*tui.LensPage, error) {
 	}
 	walk(tab)
 	cut := func(pg *halyard.Page) *halyard.Page {
-		out := halyard.Clone(pg)
+		out := page.Clone(pg)
 		out.Blocks = out.Blocks[:0]
 		for _, b := range pg.Blocks {
 			if blocks[b.ID] {
@@ -165,7 +167,7 @@ func subPage(p *tui.LensPage, tab *halyard.Node) (*tui.LensPage, error) {
 		return out
 	}
 	page, raw := cut(p.Page), cut(p.Raw)
-	res, err := halyard.NewResolver(page)
+	res, err := action.NewResolver(page)
 	if err != nil {
 		return nil, err
 	}
@@ -269,7 +271,7 @@ func (t *tabbed) leadLines(width, most int) []string {
 // withoutBlocks is p without the blocks in ids.
 func withoutBlocks(p *tui.LensPage, ids map[string]bool) (*tui.LensPage, error) {
 	cut := func(pg *halyard.Page) *halyard.Page {
-		out := halyard.Clone(pg)
+		out := page.Clone(pg)
 		out.Blocks = out.Blocks[:0]
 		for _, b := range pg.Blocks {
 			if !ids[b.ID] {
@@ -279,7 +281,7 @@ func withoutBlocks(p *tui.LensPage, ids map[string]bool) (*tui.LensPage, error) 
 		return out
 	}
 	page, raw := cut(p.Page), cut(p.Raw)
-	res, err := halyard.NewResolver(page)
+	res, err := action.NewResolver(page)
 	if err != nil {
 		return nil, err
 	}

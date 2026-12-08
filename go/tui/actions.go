@@ -6,7 +6,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -178,7 +179,7 @@ func (m *Model) openPageForm(e entry) tea.Cmd {
 // sole main action of its form, else its sole action (spec 6.5).
 func (m *Model) formEntry(id string) (entry, bool) {
 	form := id
-	if !halyard.IsForm(m.markup(id)) {
+	if !action.IsForm(m.markup(id)) {
 		form = m.formOf(id)
 	}
 	if form == "" {
@@ -206,7 +207,7 @@ func (m *Model) formEntry(id string) (entry, bool) {
 func (m *Model) formOf(id string) string {
 	found := ""
 	for _, p := range m.ancestors(id) {
-		if halyard.IsForm(m.markup(p)) {
+		if action.IsForm(m.markup(p)) {
 			found = p
 		}
 	}
@@ -297,7 +298,7 @@ func (m *Model) onOutcome(msg outcomeMsg) tea.Cmd {
 	if m.gone != nil {
 		return nil
 	}
-	if to, ok := halyard.NeedsInput(out); ok {
+	if to, ok := action.NeedsInput(out); ok {
 		// The server asks for more input: its page opens; the refusal is
 		// no error (spec 7.2).
 		m.problems = nil

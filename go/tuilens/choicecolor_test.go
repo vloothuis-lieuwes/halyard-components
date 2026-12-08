@@ -7,8 +7,9 @@ import (
 
 	"github.com/charmbracelet/colorprofile"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/palette"
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -39,7 +40,7 @@ func TestChoiceColor(t *testing.T) {
 	})
 	d.Props["looks"] = append(d.Props["looks"].([]any), map[string]any{"key": "odd", "color": "chartreuse"}, 42)
 	// Core hands the hook the props as DecorFor decodes them.
-	ds := halyard.DecorFor(vocab.Catalog, r.Caps(), manifest.KindBlock, "halyard.input@1", []halyard.Decoration{d})
+	ds := page.DecorFor(vocab.Catalog, r.Caps(), manifest.KindBlock, "halyard.input@1", []halyard.Decoration{d})
 	if len(ds) != 1 {
 		t.Fatalf("decor: %v", ds)
 	}

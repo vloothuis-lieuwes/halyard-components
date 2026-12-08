@@ -7,8 +7,8 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -79,8 +79,8 @@ func (t *timeline) rows() []item {
 		}
 	}
 	var items []item
-	var walk func(n *halyard.Node, depth int)
-	walk = func(n *halyard.Node, depth int) {
+	var walk func(n *page.Node, depth int)
+	walk = func(n *page.Node, depth int) {
 		for _, c := range n.Children {
 			if c.Markup != nil {
 				gp, _, _ := vocab.DecodeGroupV1(c.Markup.Props)

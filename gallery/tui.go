@@ -15,7 +15,7 @@ import (
 	// x/vt, not its successor charm.land/cvt: cvt needs a newer ultraviolet than
 	// tuilens uses, and the shots must use the libraries rela-tui ships with.
 	"github.com/charmbracelet/x/vt"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/tuilens"
 )

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
 )
 
 func TestBoardLaneForms(t *testing.T) {
@@ -18,7 +19,7 @@ func TestBoardLaneForms(t *testing.T) {
 	if err := json.Unmarshal(b, &fx); err != nil {
 		t.Fatal(err)
 	}
-	r, err := halyard.NewResolver(&fx.Page)
+	r, err := action.NewResolver(&fx.Page)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +41,7 @@ func TestBoardLaneForms(t *testing.T) {
 			fx.Page.Actions[i].Props["lane"] = 7
 		}
 	}
-	r, _ = halyard.NewResolver(&fx.Page)
+	r, _ = action.NewResolver(&fx.Page)
 	if lf := BoardLaneForms(r); len(lf.ByLane) != 1 || lf.ByLane["l:done"] == "" {
 		t.Fatalf("%+v", lf)
 	}

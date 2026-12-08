@@ -12,8 +12,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/baseline"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -84,7 +85,7 @@ func newHarness(t *testing.T, p *halyard.Page) *harness {
 func (h *harness) set(p *halyard.Page) {
 	h.t.Helper()
 	clean := tui.CleanPage(p)
-	res, err := halyard.NewResolver(clean)
+	res, err := action.NewResolver(clean)
 	if err != nil {
 		h.t.Fatal(err)
 	}
@@ -235,14 +236,14 @@ func jsonEsc(s string) string {
 	return string(b[1 : len(b)-1])
 }
 
-func page(lens string) *halyard.Page {
+func lensPage(lens string) *halyard.Page {
 	return &halyard.Page{Halyard: halyard.Version, Path: "/p", Title: "P", Position: "1", Lens: lens}
 }
 
 // worst builds a page of n items for lens, the largest shape a server
 // can send within the body limit.
 func worst(lens string, n int) *halyard.Page {
-	p := page(lens)
+	p := lensPage(lens)
 	blk := func(i int, typ string, props halyard.Props) halyard.Block {
 		return halyard.Block{ID: fmt.Sprintf("b%d", i), Type: typ, Label: fmt.Sprintf("Item %d", i), Props: props}
 	}
@@ -365,7 +366,7 @@ func TestWorstCase(t *testing.T) {
 // blocks on screen. The bound is loose for slow runners with the race
 // detector.
 func TestWorstCaseBlocks(t *testing.T) {
-	p := page(vocab.TypeItemV1)
+	p := lensPage(vocab.TypeItemV1)
 	p.Subject = "hd"
 	p.Blocks = append([]halyard.Block{{ID: "hd", Type: vocab.TypeRecordV1, Label: "H"}}, heavy()...)
 	for i := range 20 {
@@ -425,7 +426,7 @@ func TestEditKeepsSelection(t *testing.T) {
 }
 
 func TestMenuSwitchAndCurrent(t *testing.T) {
-	p := page(vocab.TypeNavV1)
+	p := lensPage(vocab.TypeNavV1)
 	p.Blocks = []halyard.Block{
 		{ID: "sw", Type: vocab.TypePlacesV1, Label: "Space", Props: halyard.Props{"selected": 0, "options": []any{
 			map[string]any{"label": "A", "path": "/s/a/dashboard"}, map[string]any{"label": "Evil", "path": "//evil.example"},
@@ -471,7 +472,7 @@ func TestMenuSwitchAndCurrent(t *testing.T) {
 // as a new stack (vocabulary 11.1). The selected option is marked and an
 // option whose path breaks the path rules is left out.
 func TestMenuSwitchEnterOpensList(t *testing.T) {
-	p := page(vocab.TypeNavV1)
+	p := lensPage(vocab.TypeNavV1)
 	p.Blocks = []halyard.Block{
 		{ID: "sw", Type: vocab.TypePlacesV1, Label: "Space", Props: halyard.Props{"selected": 2, "options": []any{
 			map[string]any{"label": "A", "path": "/s/a/dashboard"}, map[string]any{"label": "Evil", "path": "//evil.example"},
@@ -502,7 +503,7 @@ func TestMenuSwitchEnterOpensList(t *testing.T) {
 // wraps under its own start: no line starts with a separator or falls
 // back to the left edge.
 func TestFieldsWrapCleanly(t *testing.T) {
-	p := page(vocab.TypeItemV1)
+	p := lensPage(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
 		{ID: "h", Type: vocab.TypeRecordV1, Label: "Access point"},
@@ -538,7 +539,7 @@ func TestFieldsWrapCleanly(t *testing.T) {
 }
 
 func TestItemTabsAndDownloads(t *testing.T) {
-	p := page(vocab.TypeItemV1)
+	p := lensPage(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
 		{ID: "h", Type: vocab.TypeRecordV1, Label: "Ticket"},
@@ -599,7 +600,7 @@ func TestDownloadLinkEnter(t *testing.T) {
 }
 
 func TestMenuExternalLevelAndHome(t *testing.T) {
-	p := page(vocab.TypeNavV1)
+	p := lensPage(vocab.TypeNavV1)
 	p.Blocks = []halyard.Block{
 		{ID: "d", Type: vocab.TypeRecordV1, Label: "Dashboard"},
 		{ID: "x", Type: vocab.TypeRecordV1, Label: "Docs", Props: halyard.Props{"href": "https://docs.example/x"}},
@@ -634,7 +635,7 @@ func TestMenuExternalLevelAndHome(t *testing.T) {
 }
 
 func TestMarkdownLinks(t *testing.T) {
-	p := page(vocab.TypeThreadV1)
+	p := lensPage(vocab.TypeThreadV1)
 	p.Blocks = []halyard.Block{{ID: "m", Type: vocab.TypeMessageV1, Label: "M", Props: halyard.Props{
 		"author": map[string]any{"name": "A"}, "text": "x", "markdown": "see [doc](/s/a/document/1), [site](https://example.com) and [bad](javascript:alert(1)) [b2](//evil.example) [b3](/\\evil.example) [b4](data:text/html,x)"}}}
 	h := newHarness(t, p)
@@ -671,11 +672,11 @@ func TestFieldLinksAndTags(t *testing.T) {
 	for _, lens := range []string{vocab.TypeItemV1, vocab.TypeBoardV1} {
 		var p *halyard.Page
 		if lens == vocab.TypeItemV1 {
-			p = page(vocab.TypeItemV1)
+			p = lensPage(vocab.TypeItemV1)
 			p.Subject = "h"
 			p.Blocks = []halyard.Block{{ID: "h", Type: vocab.TypeRecordV1, Label: "Acme B.V.", Props: halyard.Props{"fields": fields, "fieldLinks": links, "fieldTags": tags}}}
 		} else {
-			p = page(vocab.TypeBoardV1)
+			p = lensPage(vocab.TypeBoardV1)
 			p.Blocks = []halyard.Block{{ID: "h", Type: vocab.TypeRecordV1, Label: "Acme B.V.", Props: halyard.Props{"fields": fields, "fieldLinks": links, "fieldTags": tags}}}
 			p.Markup = []halyard.Markup{{ID: "l", Kind: vocab.TypeGroupV1, Label: "Todo", Start: "h", End: "h", Props: halyard.Props{"axis": "column"}}}
 		}
@@ -719,7 +720,7 @@ func TestLeadAndFooterText(t *testing.T) {
 }
 
 func TestClosedTabNavigates(t *testing.T) {
-	p := page(vocab.TypeTableV1)
+	p := lensPage(vocab.TypeTableV1)
 	p.Props = halyard.Props{"columns": []any{map[string]any{"field": "s", "label": "S"}}}
 	p.Blocks = []halyard.Block{{ID: "r", Type: vocab.TypeRecordV1, Label: "Row"}}
 	p.Markup = []halyard.Markup{
@@ -743,6 +744,17 @@ func TestRegionTypesAreClaimed(t *testing.T) {
 	Register(r, WithDisplay(testDisplay))
 	caps := r.Caps()
 	for _, name := range []string{vocab.TypeSidebarV1, vocab.TypeFlyoutV1, vocab.TypeInspectorV1} {
+		if !caps.Has(name) {
+			t.Errorf("caps miss %s", name)
+		}
+	}
+}
+
+func TestDecorationsAreClaimed(t *testing.T) {
+	r := tui.NewRenderers()
+	Register(r, WithDisplay(testDisplay))
+	caps := r.Caps()
+	for _, name := range []string{vocab.TypeLooksV1, vocab.TypeToneV1, vocab.TypeIconV1} {
 		if !caps.Has(name) {
 			t.Errorf("caps miss %s", name)
 		}
@@ -787,7 +799,7 @@ func TestThumbNotDrawn(t *testing.T) {
 	for _, lens := range []string{vocab.TypeTableV1, vocab.TypeBoardV1, vocab.TypeItemV1} {
 		p := worst(lens, 40)
 		if lens == vocab.TypeItemV1 {
-			p = page(lens)
+			p = lensPage(lens)
 			p.Subject = "h"
 			p.Blocks = []halyard.Block{
 				{ID: "h", Type: vocab.TypeRecordV1, Label: "Head"},
@@ -816,7 +828,7 @@ func TestStepsLineAndLinks(t *testing.T) {
 		map[string]any{"label": "Bad", "state": "bogus", "path": "//evil.example/x"},
 		map[string]any{"label": "Bad2", "path": "/\\evil"},
 	}
-	p := page(vocab.TypeItemV1)
+	p := lensPage(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
 		{ID: "h", Type: vocab.TypeRecordV1, Label: "Onboarding"},
@@ -861,7 +873,7 @@ func TestStepsWrapAndLimit(t *testing.T) {
 }
 
 func TestThreadDrawsLeadingSteps(t *testing.T) {
-	p := page(vocab.TypeThreadV1)
+	p := lensPage(vocab.TypeThreadV1)
 	p.Blocks = []halyard.Block{
 		{ID: "st", Type: vocab.TypeStepsV1, Label: "Session", Props: halyard.Props{"steps": []any{
 			map[string]any{"label": "Proposed", "state": "done"}, map[string]any{"label": "Discussing", "state": "current"}}}},
@@ -881,7 +893,7 @@ func TestTimelinePlanAndMarkers(t *testing.T) {
 	now := Now
 	Now = func() time.Time { return time.Date(2027, 6, 1, 0, 0, 0, 0, time.UTC) }
 	t.Cleanup(func() { Now = now })
-	p := page(vocab.TypeTimelineV1)
+	p := lensPage(vocab.TypeTimelineV1)
 	p.Blocks = []halyard.Block{{ID: "b", Type: vocab.TypeRecordV1, Label: "Build", Props: halyard.Props{
 		"span": map[string]any{"start": "2026-12-04", "end": "2026-12-10"},
 		"plan": map[string]any{"start": "2026-12-02", "end": "2026-12-08"},
@@ -907,7 +919,7 @@ func TestTimelinePlanAndMarkers(t *testing.T) {
 }
 
 func TestTimelineIgnoresBadPlan(t *testing.T) {
-	p := page(vocab.TypeTimelineV1)
+	p := lensPage(vocab.TypeTimelineV1)
 	p.Blocks = []halyard.Block{{ID: "b", Type: vocab.TypeRecordV1, Label: "Build", Props: halyard.Props{
 		"span": map[string]any{"start": "2026-12-04", "end": "2026-12-06"},
 		"plan": map[string]any{"start": "2026-12-08T09:00:00Z", "end": "2026-12-09T09:00:00Z"},
@@ -919,7 +931,7 @@ func TestTimelineIgnoresBadPlan(t *testing.T) {
 }
 
 func TestItemCollapsedParts(t *testing.T) {
-	p := page(vocab.TypeItemV1)
+	p := lensPage(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
 		{ID: "h", Type: vocab.TypeRecordV1, Label: "Epic"},
@@ -973,7 +985,7 @@ func TestItemCollapsedParts(t *testing.T) {
 }
 
 func TestItemCollapsedPartWithInput(t *testing.T) {
-	p := page(vocab.TypeItemV1)
+	p := lensPage(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
 		{ID: "h", Type: vocab.TypeRecordV1, Label: "Epic"},

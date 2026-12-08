@@ -6,6 +6,7 @@ import (
 	"time"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -94,8 +95,8 @@ func (m *Model) viewTimeline() ([]string, int) {
 	}
 	lines := []string{stDim.Render(strings.Repeat(" ", labelWidth+1) + string(scale))}
 	focus := 0
-	var walk func(n *halyard.Node, depth int)
-	walk = func(n *halyard.Node, depth int) {
+	var walk func(n *page.Node, depth int)
+	walk = func(n *page.Node, depth int) {
 		ind := strings.Repeat(" ", depth)
 		for _, c := range n.Children {
 			id := nodeID(c)

@@ -11,6 +11,8 @@ import (
 	"testing"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/client/outline"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -45,10 +47,10 @@ func TestFixtures(t *testing.T) {
 			t.Fatalf("%s: %v", f, err)
 		}
 		t.Run(filepath.Base(f), func(t *testing.T) {
-			if err := halyard.Validate(&fx.Page); err != nil {
+			if err := page.Validate(&fx.Page); err != nil {
 				t.Fatalf("core validate: %v", err)
 			}
-			got, err := halyard.Outline(&fx.Page)
+			got, err := outline.Outline(&fx.Page)
 			if err != nil {
 				t.Fatal(err)
 			}

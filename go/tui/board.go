@@ -6,7 +6,8 @@ import (
 	"strings"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -26,7 +27,7 @@ func (m *Model) grid() []brow {
 	if m.res == nil {
 		return nil
 	}
-	lanes := func(n *halyard.Node) []bcol {
+	lanes := func(n *page.Node) []bcol {
 		var cols []bcol
 		for _, l := range n.Children {
 			c := bcol{id: nodeID(l)}

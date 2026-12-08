@@ -5,7 +5,8 @@ import (
 	"testing"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 )
 
 func TestLooks(t *testing.T) {
@@ -30,13 +31,13 @@ func TestLooks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := halyard.DecorFor(Catalog, caps, manifest.KindBlock, "halyard.input@1", []halyard.Decoration{d}); len(got) != 1 {
+	if got := page.DecorFor(Catalog, caps, manifest.KindBlock, "halyard.input@1", []halyard.Decoration{d}); len(got) != 1 {
 		t.Errorf("on input: %v", got)
 	}
-	if got := halyard.DecorFor(Catalog, caps, manifest.KindBlock, TypeRecordV1, []halyard.Decoration{d}); len(got) != 1 {
+	if got := page.DecorFor(Catalog, caps, manifest.KindBlock, TypeRecordV1, []halyard.Decoration{d}); len(got) != 1 {
 		t.Errorf("on record: %v", got)
 	}
-	if got := halyard.DecorFor(Catalog, caps, manifest.KindBlock, TypeMetricV1, []halyard.Decoration{d}); len(got) != 0 {
+	if got := page.DecorFor(Catalog, caps, manifest.KindBlock, TypeMetricV1, []halyard.Decoration{d}); len(got) != 0 {
 		t.Errorf("on metric: %v", got)
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -86,7 +87,7 @@ func TestCheckLensNewLenses(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if err := halyard.Validate(&tc.page); err != nil {
+			if err := page.Validate(&tc.page); err != nil {
 				t.Fatalf("core validate: %v", err)
 			}
 			ok, code := vocab.CheckLens(&tc.page)
@@ -154,7 +155,7 @@ func TestCheckLensBoardLaneForms(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if err := halyard.Validate(&tc.page); err != nil {
+			if err := page.Validate(&tc.page); err != nil {
 				t.Fatalf("core validate: %v", err)
 			}
 			ok, code := vocab.CheckLens(&tc.page)

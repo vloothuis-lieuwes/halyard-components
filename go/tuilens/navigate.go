@@ -7,7 +7,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -73,7 +74,7 @@ func (v *itemLens) recount(force bool) {
 		return
 	}
 	n.dirty, n.last = false, now()
-	n.model = vocab.BuildNav(v.root(), func(parent *halyard.Node, tabs []*halyard.Node) *halyard.Node {
+	n.model = vocab.BuildNav(v.root(), func(parent *page.Node, tabs []*page.Node) *page.Node {
 		key := ""
 		if parent.Markup != nil {
 			key = parent.Markup.ID
@@ -248,8 +249,8 @@ func (v *itemLens) contents() tea.Cmd {
 
 // reveal opens the closed parts around block or markup id and selects it.
 func (v *itemLens) reveal(id string) {
-	var find func(n *halyard.Node) bool
-	find = func(n *halyard.Node) bool {
+	var find func(n *page.Node) bool
+	find = func(n *page.Node) bool {
 		folds := vocab.PartFolds(n.Children)
 		for i, c := range n.Children {
 			hit := (c.Block != nil && c.Block.ID == id) || (c.Markup != nil && c.Markup.ID == id)

@@ -5,6 +5,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -39,8 +40,8 @@ func (m *Model) viewTable() ([]string, int) {
 	}
 	lines := []string{stBold.Render(head), stDim.Render(strings.Repeat("─", min(ansi.StringWidth(head), m.width)))}
 	focus := 0
-	var walk func(n *halyard.Node, ind string)
-	walk = func(n *halyard.Node, ind string) {
+	var walk func(n *page.Node, ind string)
+	walk = func(n *page.Node, ind string) {
 		for _, c := range n.Children {
 			id := nodeID(c)
 			if id == m.focus {
