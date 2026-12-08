@@ -33,4 +33,4 @@ Collapsed column              │ Collapsed column
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter open · h/l lane · esc back · tab pane · q quit · ? help

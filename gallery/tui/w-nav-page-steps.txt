@@ -1,4 +1,4 @@
-Step bar                      │ Step bar
+Step bar                      │ Step bar                                                                            Next
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│ ▌ ● Onboarding
                               │ ▌   Step: 2 of 3: Team
@@ -33,4 +33,4 @@ Step bar                      │ Step bar
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter open · p page · esc back · tab pane · q quit · ? help

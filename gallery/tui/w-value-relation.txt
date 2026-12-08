@@ -33,4 +33,4 @@ Relation                      │ Relation
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter open · e edit · esc back · tab pane · q quit · ? help

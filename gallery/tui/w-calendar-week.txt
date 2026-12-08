@@ -1,4 +1,4 @@
-Calendar week                 │ Calendar week                                                        [ Previous · ] Next
+Calendar week                 │ Calendar week
  ◂ Engineering ▸              │ / Period  (none)
  (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
                               │   Period
@@ -33,4 +33,4 @@ Calendar week                 │ Calendar week                                 
                               │
                               │
                               │
-● static  enter edit · a actions · e edit · p page · / filter · esc back · tab pane · ? help · q quit
+● static  r reload · enter edit · [ Previous · ] Next · / filter · esc back · tab pane · q quit · ? help

@@ -33,4 +33,4 @@ Gallery app: Inputs         │   ● Totals                            Covered 
   Select                    │   ● Checkbox and switch               Covered   Core: input: boolean.
   Colour field              │   ● Coloured select                   Built     halyard-components.choice-colors@1 on a…
   Date field                │   ● Select                            Covered   Core: input: choice.
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter open · esc back · tab pane · q quit · ? help

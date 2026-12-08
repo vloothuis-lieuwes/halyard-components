@@ -33,4 +33,4 @@ dashboard with a metric outsid│ Dashboard
                               │
                               │
                               │
-● static  a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · esc back · tab pane · q quit · ? help

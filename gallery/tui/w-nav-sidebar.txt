@@ -1,4 +1,4 @@
-Sidebar                       │ Sidebar
+Sidebar                       │ Sidebar                                                                              New
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│  WORK
                               │   ▣ Inbox                                                                              3
@@ -33,4 +33,4 @@ Sidebar                       │ Sidebar
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter open · a actions · p page · esc back · tab pane · q quit · ? help
