@@ -12,7 +12,8 @@ Colour does two different jobs, and this design keeps them apart:
 
 1. **Recognition.** A colour, and perhaps an icon, that marks a value so
    people spot it again, such as a tag or a status. It has no meaning and
-   no order. Red here does not mean bad. A user or operator may pick it.
+   no order. A user may pick it, as a slot of the client's palette,
+   never as a colour name.
 2. **Signal.** The system tells the user something: a warning, an error,
    success, something waiting. The meaning is fixed, so the server sends
    a semantic name and the client chooses colour and icon.
@@ -23,7 +24,7 @@ Colour does two different jobs, and this design keeps them apart:
   of one tag field.
 - A **slot** is the position of one value in its set: 1, 2, 3 and so on.
 - A **swatch** is a recognition reference on the wire: a slot, the size
-  of its set, and optionally a picked hue and icon.
+  of its set, and optionally a picked icon.
 - A **tone** is a signal name, such as `warning`.
 - A **palette** is the list of colours a client draws recognition with.
 
@@ -33,23 +34,22 @@ Colour does two different jobs, and this design keeps them apart:
 
 | Member | Type | Meaning |
 |---|---|---|
-| `slot` | integer, 0 to `of` | The value's slot. 0 means no recognition colour: the neutral grey. |
+| `slot` | integer, 0 to 12 | The value's slot, from the order of the set or picked by a user. 0 means no recognition colour: the neutral grey. |
 | `of` | integer, 1 to 12 | The number of slots in the set, not counting slot 0. |
-| `hue` | enum, optional | A colour a person picked for this value: one of the eight hues of section 2.3. |
 | `icon` | enum, optional | An icon a person picked for this value, from a closed set of shapes (section 2.4). |
 
 ```json
 {"field": "labels", "label": "Backend", "color": {"slot": 2, "of": 5}}
-{"field": "labels", "label": "Urgent", "color": {"slot": 3, "of": 5, "hue": "pink", "icon": "star"}}
+{"field": "labels", "label": "Urgent", "color": {"slot": 7, "of": 5, "icon": "star"}}
 ```
 
 Rules:
 
 - No order and no meaning. A client MUST NOT draw a swatch as a signal:
   no warning icon, no emphasis by slot number.
-- Without a pick, the client assigns the colour from the slot. With a
-  pick, the client draws that hue. Either way the client draws it in the
-  variant that fits the current mode (section 2.3).
+- The wire never names a colour. The client maps the slot to a colour
+  of its own palette, in the variant that fits the current mode (section
+  2.3).
 - The swatch is inline on each use. A frame that replaces one block
   still carries all it needs, and the same swatch gives the same colour
   everywhere.
@@ -57,19 +57,22 @@ Rules:
   It usually derives the slot from the order of the values in its schema,
   and SHOULD add new values at the end so existing values keep their
   slot.
-- Where the pick comes from is the server's business: a user's own
-  setting, an operator's style, or none. A set can mix picked and
-  unpicked values; an unpicked slot can then land on a picked hue. The
-  client cannot see the whole set, so it cannot prevent that.
+- A user may pick a slot for a value, such as a tag colour. The client
+  that offers the choice shows its own palette entries for slots 1 to
+  12, and the server stores the slot number. A picked slot may be above
+  `of`, as in the second example; it is valid up to 12. Picked slots and
+  slots from the set order can collide in one set; the client cannot see the whole
+  set, so it cannot prevent that. Where picks are stored and whose picks
+  a user sees is the server's business.
 - Decoding is lenient, per member, and never fails the block or frame. A
   `slot` or `of` that is not a whole number in range, or a slot above
-  `of`, reads as slot 0. An unknown `hue` or `icon` drops only that pick.
+  12, reads as slot 0. An unknown `icon` drops only the icon.
 - A missing swatch means no colour. The value text is always drawn, so a
   client may draw no colour at all.
 
 ### 2.2 Why `of`
 
-The pick order is prefix-stable: slot 3 has the same colour in a set of 4
+The slot order is prefix-stable: slot 3 has the same colour in a set of 4
 and a set of 10, so a growing set keeps its colours and users keep what
 they learned. `of` tells the client when a set is larger than its palette
 keeps apart. Past that point the client cycles colours and adds a
@@ -79,15 +82,16 @@ non-colour cue, such as a numbered or shaped mark, where it can.
 
 Each client has one palette module with:
 
-- eight hues: `red`, `orange`, `yellow`, `green`, `teal`, `blue`,
+- eight internal hues, never on the wire: `red`, `orange`, `yellow`, `green`, `teal`, `blue`,
   `purple`, `pink`, plus the neutral grey;
-- a pick order over the hues for unpicked slots, starting with three
-  that avoid red-green pairs (blue, orange, purple);
+- a slot order over the hues, starting with three that avoid red-green
+  pairs (blue, orange, purple); slots 9 to 12 reuse hues in a second,
+  deeper shade;
 - per hue, a background and text pair for each mode: light, dark, and
   more contrast for each;
 - a colour vision variant of each hue, in the manner of the Okabe-Ito
-  palette. A picked hue keeps its identity (the same pick always gives
-  the same colour) but draws in its safe variant.
+  palette. A slot keeps its identity across modes: the same slot is
+  always the same palette entry, drawn in the mode's variant.
 
 ### 2.4 Icons
 
@@ -132,7 +136,7 @@ Rules for tones:
 - Every tone except `neutral` has an icon in every client, drawn beside
   the value or on the block. Colour alone never carries a tone.
 - Tone colours come from the same palette module and modes, but are not
-  slots: a `danger` red and a picked `red` may share a hue, and the icon
+  slots: a `danger` red and a slot drawn red may share a hue, and the icon
   tells them apart.
 
 ## 4. Migration
@@ -149,20 +153,21 @@ enum leaves the manifest.
 | `choice-colors@1` `colors` | `{value, color: name}` | `{value, color: swatch}` or `{value, tone}` |
 | Matrix shade (vocabulary 11.3) | `gray`, then a deeper name per count | not recognition and not a signal; see open question 3 |
 
-Fixtures that use `amber`, `indigo` or `violet` get the hues `orange`,
-`blue` and `purple`.
+Fixtures get a slot per value from the order of their set.
 
-The Go package `vocab` gets `Swatch{Slot, Of int; Hue, Icon string}` and
+The Go package `vocab` gets `Swatch{Slot, Of int; Icon string}` and
 `SlotOf(values []string, v string) Swatch`. The web token `hyc-<name>`,
 the Swift `namedColor` and the TUI `palette` map are replaced by one
 palette module per client: swatch or tone, plus preferences, in; colour
 pair and icon out.
 
 Rela (`internal/halyardui/pages/common.go`, `Values.Color`) returns a
-swatch: the slot is the value's position in the schema's enum, `of` the
-number of enum values, and `hue` the hue of the operator's style class
-when there is one. A value whose meaning is a signal, if any, gets a
-tone instead.
+swatch: the slot is the value's position in the schema's enum and `of`
+the number of enum values. Rela's config styles that name colours
+(`badge-red`, `kit-blue-500`) are wrong under this design and go: a
+colour choice in rela becomes a slot choice. A value whose meaning is a
+signal, if any, gets a tone instead. That change is rela work, apart
+from this repo.
 
 ## 5. Client signals
 
@@ -202,10 +207,12 @@ cover the 256 colour and true colour profiles only.
 
 - At most 12 slots in a set. Past what the palette keeps apart (about 8,
   6 in a 16-colour terminal) colours repeat.
-- Two users can see different colours for the same unpicked value. A
-  picked hue looks alike for users in the same mode.
+- Two users can see different colours for the same value, picked or
+  not. "The orange one" is no longer a shared reference. This is the
+  point of the change.
 - Sets are not told apart: slot 2 is the same colour in two fields.
-- A server that reorders its values recolours the unpicked ones.
+- A server that reorders its values recolours the values without a
+  picked slot.
 - Eight icons only. A richer icon set would need every client to ship it.
 
 ## 8. Threat model
@@ -216,12 +223,12 @@ server.
 | Threat | Mitigation |
 |---|---|
 | A server conveys meaning by colour alone. | Value text is always drawn; tones always have an icon. |
-| A recognition mark passes for a system signal, such as a picked red icon that looks like an error. | Swatches never draw as signals (2.1); the icon set holds no signal shapes (2.4); tones always carry their own icon. Residual risk, accepted: a red tag still looks alarming to some. |
+| A recognition mark passes for a system signal, such as a red tag with a picked icon that looks like an error. | Swatches never draw as signals (2.1); the icon set holds no signal shapes (2.4); tones always carry their own icon. Residual risk, accepted: a red tag still looks alarming to some. |
 | A crafted swatch injects into a class name or a CSS variable. | Tokens are built from validated integers and closed enums. |
 | A malformed swatch fails decoding of a frame and blanks the page. | Lenient decoding per member (2.1), with decoder tests per case. |
 | A huge `of` or slot costs time or memory. | `of` is capped at 12; lookups use fixed arrays. |
 | The server learns that a user is colour blind or uses more contrast. | Preferences stay on the client and are not in the caps. |
-| A user's picked hue or icon leaks to other users. | Out of scope for the protocol: the server decides whose picks it sends to whom. |
+| A user's picked slot or icon leaks to other users. | Out of scope for the protocol: the server decides whose picks it sends to whom. |
 
 ## 9. Open questions for Jeroen
 
@@ -233,16 +240,15 @@ server.
 3. Matrix count shading is neither recognition nor a signal: it shows a
    magnitude. Options: a separate `level` prop (0 to 4) that clients draw
    as a ramp, or drop the shading and let the count speak.
-4. Should rela colour every enum value by slot, or only values with an
-   operator style?
+4. Should rela colour every enum value by slot, or only values someone
+   picked a slot for?
 
 ## 10. Design review
 
 A fresh reviewer read the first draft (slots only). Its findings that
-still apply are folded in: prefix-stable pick order, one hue list with
-the old names mapped, chart series through the palette module, lenient
+still apply are folded in: prefix-stable slot order, one hue list, chart series through the palette module, lenient
 decoding, terminal profiles and background detection, the SwiftUI
 signal, and distinctness tested on the colour that carries it. Its
 findings on ordered ramps and hint collisions no longer apply: ordered
-sets left the swatch, and picks are a person's choice rather than a
-server hint. This second draft gets its own review before code.
+sets left the swatch, and the hue hint is gone: a pick is a slot
+number, so the wire never names a colour. This second draft gets its own review before code.
