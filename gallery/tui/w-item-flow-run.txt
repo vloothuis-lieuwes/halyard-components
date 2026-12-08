@@ -11,7 +11,7 @@ Flow run                      │ Flow run
   ▦ Calendar                  │       [ Complete step ]
   ◫ Dashboard                 │
                               │   Events
- OPEN WORK                    │     ● Events
+ OPEN WORK                    │     ✓ Events
   ▢ TKT-12 Fix login          │       Dec 3 09:00 started by Ann de Vries
   ▢ DOC-3 Release notes       │       Dec 3 09:01 step 'check' done
                               │       Dec 3 09:01 waiting for Finance

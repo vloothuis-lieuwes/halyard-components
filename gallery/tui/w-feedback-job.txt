@@ -3,7 +3,7 @@ Running job                   │ Running job
  (AD) Ann de Vries · (BK) Bas…│   Import
                               │     ◐ Progress
  WORK                         │     64 %
-  ▣ Inbox                    3│   ▌ ◐ Import from Jira
+  ▣ Inbox                    3│   ▌ ✓ Import from Jira
   ★ Next action               │   ▌   … 3 earlier lines
   # Bugs                   ▲ 5│   ▌   fetched 120 issues
   ▥ Board                     │   ▌   updated 77

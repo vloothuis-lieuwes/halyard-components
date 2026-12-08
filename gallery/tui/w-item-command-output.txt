@@ -10,7 +10,7 @@ Command output                │ Command output
   ═ Gantt                     │
   ▦ Calendar                  │   Script error
   ◫ Dashboard                 │     rules.lua:42: attempt to index a nil value (field 'owner')
-                              │     ✗ Stack
+                              │     ✗ Stack  failed
  OPEN WORK                    │       rules.lua:42 in function 'route'
   ▢ TKT-12 Fix login          │       rules.lua:10 in main chunk
   ▢ DOC-3 Release notes       │

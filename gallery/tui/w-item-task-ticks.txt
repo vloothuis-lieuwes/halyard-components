@@ -1,20 +1,20 @@
 Tick a task in Markdown       │ Tick a task in Markdown
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry [In progress]
-                              │
- WORK                         │   Description
-  ▣ Inbox                    3│     Users are logged out when the access token expires.
-  ★ Next action               │
-  # Bugs                   ▲ 5│     ☑ Reproduce on staging
-  ▥ Board                     │     ☐ Keep the refresh token
-  ═ Gantt                     │       ☑ Store it in the keychain
-  ▦ Calendar                  │       ☐ Refresh before expiry
-  ◫ Dashboard                 │     ☐ Add a test for an expired session
-                              │
- OPEN WORK                    │   Acceptance criteria
-  ▢ TKT-12 Fix login          │     ☑ A session survives a token refresh
-  ▢ DOC-3 Release notes       │     ☐ An expired refresh token opens the login page
-                              │
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+                              │ ▌   Status: In progress
+ WORK                         │
+  ▣ Inbox                    3│   Description
+  ★ Next action               │     Users are logged out when the access token expires.
+  # Bugs                   ▲ 5│
+  ▥ Board                     │     ☑ Reproduce on staging
+  ═ Gantt                     │     ☐ Keep the refresh token
+  ▦ Calendar                  │       ☑ Store it in the keychain
+  ◫ Dashboard                 │       ☐ Refresh before expiry
+                              │     ☐ Add a test for an expired session
+ OPEN WORK                    │
+  ▢ TKT-12 Fix login          │   Acceptance criteria
+  ▢ DOC-3 Release notes       │     ☑ A session survives a token refresh
+                              │     ☐ An expired refresh token opens the login page
  MORE                         │
   ⌕ Search                    │
   ⚙ Settings                  │

@@ -1,7 +1,7 @@
 item                          │ T-1
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ◷ T-1 Fix login [bug]
-                              │ ▌   Status: ready · Priority: high
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ◷ T-1 Fix login
+                              │ ▌   Kind: bug · Status: ready · Priority: high
  WORK                         │
   ▣ Inbox                    3│   About
   ★ Next action               │     Users cannot log in.

@@ -25,8 +25,8 @@ dashboard: metrics, a chart an│ Dashboard
                               │       ▲ Bug  ■ Ticket
                               │
                               │   Overdue
-                              │     ▲ TKT-12 Fix login [bug] ›
-                              │       Due: 2026-11-28
+                              │     ▲ TKT-12 Fix login ›
+                              │       Kind: bug · Due: 2026-11-28
                               │     ◷ TKT-15 Rotate keys ›
                               │       Due: 2026-12-01
                               │

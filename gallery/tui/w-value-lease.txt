@@ -1,10 +1,10 @@
-Lease badge                   │ Lease badge
+Lease field                   │ Lease badge
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry [Claimed by Bas Kok (Claude Code)]
-                              │
- WORK                         │   About
-  ▣ Inbox                    3│     The ticket is claimed while an agent works on it.
-  ★ Next action               │
+ (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+                              │ ▌   Claim: Claimed by Bas Kok (Claude Code)
+ WORK                         │
+  ▣ Inbox                    3│   About
+  ★ Next action               │     The ticket is claimed while an agent works on it.
   # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
