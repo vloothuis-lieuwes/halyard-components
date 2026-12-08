@@ -76,7 +76,10 @@
 .hy-icon { display: block; flex: none; }
 .hy-kbd, .hy-act kbd, kbd { font: 10px var(--hy-mono); display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-sm); color: var(--rl-color-text-muted); background: var(--rl-color-bg); }
 
-.hy-progress { position: absolute; top: 0; left: 0; right: 0; height: 2px; z-index: 500; background: var(--rl-color-accent); transform-origin: left; animation: hy-progress 1.4s ease-in-out infinite; }
+/* The client sets data-on once a load is slow: the bar fades in, and fades out when the page arrives. */
+.hy-progress-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 500; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 0s linear 200ms; }
+.hy-progress-bar[data-on] { opacity: 1; visibility: visible; transition: opacity 200ms ease; }
+.hy-progress { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--rl-color-accent); transform-origin: left; animation: hy-progress 1.4s ease-in-out infinite; }
 @keyframes hy-progress { 0% { transform: scaleX(.05); opacity: 1; } 60% { transform: scaleX(.8); } 100% { transform: scaleX(1); opacity: .2; } }
 
 .hy-sidebar { width: var(--hy-sidebar, var(--rl-sidebar-width)); flex: none; display: flex; flex-direction: column; height: 100%; background: var(--rl-color-sidebar-bg); border-right: 1px solid var(--rl-color-border); }
