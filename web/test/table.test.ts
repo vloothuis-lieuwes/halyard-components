@@ -67,10 +67,10 @@ describe("halyard-components.table@1", () => {
   it("colours a row with its decoration and draws coloured fields as tags", async () => {
     const page = fixturePage("table.json");
     page.blocks[0] = { ...page.blocks[0]!, decor: [{ name: "halyard-components.shade@1", props: { tone: "active" } }] };
-    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldColors: [{ field: "status", color: "indigo" }] };
+    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldLooks: [{ field: "status", color: { slot: 9, of: 12 } }] };
     const { app } = await show(page);
     expect(app.querySelector('tr[data-hy-block="T-1"]')!.classList).toContain("hy-shade--active");
-    expect(app.querySelector('[data-hy-block="T-1"] [data-field="status"] .hy-tag')!.classList).toContain("hy-tag--blue");
+    expect(app.querySelector('[data-hy-block="T-1"] [data-field="status"] .hy-tag')!.classList).toContain("hyc-s9");
   });
 
   it("makes a one-input field action the value itself", async () => {

@@ -27,6 +27,7 @@
     "test",
     "demo",
     "vite.config.ts",
+    "vite.palette.ts",
     "vitest.config.ts"
   ]
 }

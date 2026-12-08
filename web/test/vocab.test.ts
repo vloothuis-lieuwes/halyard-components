@@ -51,13 +51,15 @@ describe("props", () => {
       id: "c",
       type: "halyard-components.card@1",
       label: "C",
-      props: encodeCardV1({ key: "T-1", tone: "done", badges: ["a"], fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldColors: [{ field: "f", color: "teal" }], fieldLinks: [], fieldTags: [], thumb: "" }),
+      props: encodeCardV1({ key: "T-1", tone: "success", badges: ["a"], fields: [{ field: "f", label: "L", value: "v", kind: "", raw: "", currency: "" }], text: "", fieldLooks: [{ field: "f", color: { slot: 4, of: 6 }, tone: "neutral" }], fieldLinks: [], fieldTags: [], thumb: "" }),
     };
     const p = blockProps(card);
-    expect(p).toMatchObject({ type: T.card, known: true, key: "T-1", tone: "done", badges: ["a"] });
+    expect(p).toMatchObject({ type: T.card, known: true, key: "T-1", tone: "success", badges: ["a"] });
     expect(p.fields).toMatchObject([{ label: "L", value: "v" }]);
-    expect(p.colors).toEqual({ f: "teal" });
-    expect(blockProps({ ...card, props: { fieldColors: [{ field: "f", color: "chartreuse" }, { field: "f", color: "red" }] } }).colors).toEqual({ f: "gray" });
+    expect(p.looks).toEqual({ f: { slot: 4 } });
+    // The first entry for a field counts, even when its swatch is out of range (slot 0).
+    expect(blockProps({ ...card, props: { fieldLooks: [{ field: "f", color: { slot: 20, of: 4 } }, { field: "f", tone: "danger" }] } }).looks).toEqual({ f: { slot: 0 } });
+    expect(blockProps({ ...card, props: { tone: "attention" } }).tone).toBe("neutral");
     expect(blockProps({ ...card, props: { tone: "purple" } }).tone).toBe("neutral");
     expect(blockProps({ id: "e", type: "halyard.entry@1", label: "E", props: { text: "hi" } })).toMatchObject({ known: true, text: "hi" });
     expect(blockProps({ id: "x", type: "halyard-components.gantt@1", label: "X" }).known).toBe(false);

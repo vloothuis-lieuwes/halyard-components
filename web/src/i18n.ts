@@ -98,6 +98,12 @@ const en = {
   incomplete: "(incomplete)",
   listIncomplete: "The list is incomplete.",
   changed: "changed",
+  toneInfo: "Info",
+  toneActive: "In progress",
+  toneWaiting: "Waiting",
+  toneSuccess: "Success",
+  toneWarning: "Warning",
+  toneDanger: "Danger",
 };
 
 export type TextId = keyof typeof en;
@@ -194,6 +200,12 @@ const nl: Record<TextId, string> = {
   incomplete: "(onvolledig)",
   listIncomplete: "De lijst is onvolledig.",
   changed: "gewijzigd",
+  toneInfo: "Info",
+  toneActive: "Bezig",
+  toneWaiting: "Wacht",
+  toneSuccess: "Gelukt",
+  toneWarning: "Waarschuwing",
+  toneDanger: "Gevaar",
 };
 
 const tables: Record<string, Record<TextId, string>> = { en, nl };

@@ -11,7 +11,7 @@ import { defineOnce, StateElement } from "./draw";
 import { initialValue, ordered, startDrag, upperHalf } from "./lensparts";
 import { toolbarForms } from "./filters";
 import { tabbedBody } from "./tabs-view";
-import { actionBar, chooseBox, fieldControls, fieldOpenLink, icon, lensFrame, markupHead, thumbnail } from "./ui";
+import { actionBar, chooseBox, fieldControls, fieldOpenLink, icon, lensFrame, markupHead, thumbnail, toneMark } from "./ui";
 import "./celledit";
 import { firstNavigation, gestureOf, PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
 import { actionEdit, blockProps, CHECK_OK, checkLens, columns, decodeTableV1, editStart, lookOf, T, type Column } from "./vocab";
@@ -283,6 +283,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
           ? html`<span class="hy-drag-handle" draggable="true" aria-label=${t("move", nameOf(b))} @dragstart=${(e: DragEvent) => dragStart(e, b)}>${icon("grip-vertical", 14)}</span>`
           : nothing}
         ${thumbnail(view, p.thumb)}
+        ${toneMark(p.tone)}
         ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
         ${url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${nameOf(b)}</a>` : html`<span>${nameOf(b)}</span>`}
         ${p.badges.map((x) => html`<span class="hy-badge">${x}</span>`)}

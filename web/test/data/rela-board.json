@@ -95,7 +95,7 @@
      "axis": "status",
      "value": "todo"
     },
-    "fieldColors": [],
+    "fieldLooks": [],
     "fields": [
      {
       "currency": "",
@@ -130,7 +130,7 @@
      "axis": "status",
      "value": "todo"
     },
-    "fieldColors": [],
+    "fieldLooks": [],
     "fields": [
      {
       "currency": "",
@@ -173,7 +173,7 @@
      "axis": "status",
      "value": "bezig"
     },
-    "fieldColors": [],
+    "fieldLooks": [],
     "fields": [
      {
       "currency": "",
@@ -200,7 +200,7 @@
      "axis": "status",
      "value": "bezig"
     },
-    "fieldColors": [],
+    "fieldLooks": [],
     "fields": [
      {
       "currency": "",
@@ -243,7 +243,7 @@
      "axis": "status",
      "value": "review"
     },
-    "fieldColors": [],
+    "fieldLooks": [],
     "fields": [
      {
       "currency": "",
@@ -270,7 +270,7 @@
      "axis": "status",
      "value": "review"
     },
-    "fieldColors": [],
+    "fieldLooks": [],
     "fields": [
      {
       "currency": "",
@@ -337,7 +337,7 @@
     "collapsed": false,
     "count": 2,
     "summary": "",
-    "tone": "attention"
+    "tone": "warning"
    }
   },
   {
@@ -350,7 +350,7 @@
     "collapsed": true,
     "count": 0,
     "summary": "",
-    "tone": "attention"
+    "tone": "warning"
    }
   },
   {
@@ -390,7 +390,7 @@
     "collapsed": true,
     "count": 0,
     "summary": "",
-    "tone": "done"
+    "tone": "success"
    }
   },
   {

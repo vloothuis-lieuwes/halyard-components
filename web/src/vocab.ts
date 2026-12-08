@@ -19,14 +19,17 @@ import {
   type Column,
   type Drag,
   type Edit,
-  type Fieldcolor,
   type Fieldlink,
+  type Fieldlook,
   type Fieldtag,
   type Marker,
+  type Scale,
   type Span,
 } from "./vocab.gen";
+import { knownTone, MAX_FIELD_LOOKS, slotOf, slotToken, stepOf, type Tone } from "./palette";
 
 export * from "./vocab.gen";
+export { knownTone, MAX_FIELD_LOOKS, MAX_SLOTS, MAX_STEPS, slotOf, slotToken, stepOf, toneToken, TONES, type Tone } from "./palette";
 
 /** Returns the name part of a type name, for CSS classes: `card` for `halyard-components.card@1`. */
 export function typeClass(name: string): string {
@@ -90,11 +93,6 @@ export const T = {
 /** The lenses this vocabulary defines. */
 const LENSES: ReadonlySet<string> = new Set([T.board, T.timeline, T.item, T.table, T.menu, T.calendar, T.dashboard, T.thread]);
 
-/** Tones. Every type with a tone prop uses these values. */
-export const TONES = ["neutral", "attention", "active", "waiting", "done"] as const;
-/** A tone. */
-export type Tone = (typeof TONES)[number];
-
 /** Drag modes of the action props key `drag`. */
 export type DragMode = Drag["mode"];
 
@@ -125,10 +123,10 @@ export interface BlockProps {
   markdown: string;
   span: Span | null;
   category: Category | null;
-  /** Field key to its named palette colour (`fieldColors`); a coloured field draws as a tag. */
-  colors: Record<string, FieldColorName>;
-  /** `halyard-components.bar@1` `color`: a palette colour for the whole bar, or null when the server sent none. */
-  color: FieldColorName | null;
+  /** Field key to how its value looks (`fieldLooks`, vocabulary 2): a slot, a tone or a scale. */
+  looks: Record<string, ValueLook>;
+  /** `halyard-components.bar@1` `color`: the slot of the whole bar, or null when the server sent no swatch. */
+  color: number | null;
   /** Field key to its allowed link (`fieldLinks`, vocabulary 2). */
   links: Record<string, FieldLink>;
   /** Field key to the tags drawn in place of its value (`fieldTags`, vocabulary 2). */
@@ -143,15 +141,24 @@ export interface FieldLink {
   kind: "web" | "mail";
 }
 
-/** One tag of a field. */
+/** One tag of a field: its text and its slot (0 for none or out of range). */
 export interface FieldTag {
   label: string;
-  color: FieldColorName;
+  slot: number;
 }
 
-/** How a client draws one field value: a colour, a link or tags (vocabulary 2). */
-export interface FieldLook {
-  color?: FieldColorName;
+/**
+ * How a field value looks by `fieldLooks` (vocabulary 2): at most one of a
+ * tone other than neutral, a scale with a step, or a recognition slot.
+ */
+export interface ValueLook {
+  tone?: Tone;
+  scale?: Scale;
+  slot?: number;
+}
+
+/** How a client draws one field value: a tone, scale or slot, a link, or tags (vocabulary 2). */
+export interface FieldLook extends ValueLook {
   link?: FieldLink;
   tags?: FieldTag[];
 }
@@ -216,36 +223,51 @@ function tagMap(list: readonly Fieldtag[] | undefined): Record<string, FieldTag[
   const all: Record<string, FieldTag[]> = Object.create(null) as Record<string, FieldTag[]>;
   for (const t of (list ?? []).slice(0, MAX_FIELD_TAGS)) {
     if (!t.field || !t.label) continue;
-    (all[t.field] ??= []).push({ label: t.label, color: paletteColor(t.color) });
+    (all[t.field] ??= []).push({ label: t.label, slot: slotOf(t.color) });
   }
   for (const k of Object.keys(all)) if (all[k]!.length > MAX_SHOWN_TAGS) delete all[k];
   return all;
 }
 
-/** The look of field key of a block: its tags, or its colour and link. */
+/**
+ * The look of field key of a block: its tags (which win, vocabulary 2), or
+ * its fieldLooks look and its link. A link keeps the look.
+ */
 export function lookOf(p: BlockProps, field: string | undefined): FieldLook {
   if (!field) return {};
   const own = (m: object): boolean => Object.prototype.hasOwnProperty.call(m, field);
   if (own(p.tags)) return { tags: p.tags[field] };
-  return { color: own(p.colors) ? p.colors[field] : undefined, link: own(p.links) ? p.links[field] : undefined };
+  return { ...(own(p.looks) ? p.looks[field] : {}), link: own(p.links) ? p.links[field] : undefined };
 }
 
-/** A named palette colour of `fieldColors`. */
-export type FieldColorName = Fieldcolor["color"];
-
-/** The colour names of `fieldColors`; an unknown name reads as gray (vocabulary 2). */
-export const FIELD_COLORS: readonly FieldColorName[] = ["gray", "red", "orange", "amber", "yellow", "green", "teal", "blue", "indigo", "violet", "purple", "pink"];
-
-/** The `color` prop when the server sent one: the decoded default (gray) is not a colour choice. */
-export function sentColor(props: unknown): FieldColorName | null {
+/** The slot of the `color` swatch of props (bar@1, flow node), or null when it has none. */
+export function sentSlot(props: unknown): number | null {
   const c = (props as { color?: unknown } | null | undefined)?.color;
-  if (typeof c !== "string" || !c) return null;
-  return paletteColor(c);
+  return isPlainObject(c) ? slotOf(c) : null;
 }
 
-/** Maps a palette colour name to itself; an unknown name reads as gray (vocabulary 2). */
-export function paletteColor(name: string): FieldColorName {
-  return FIELD_COLORS.includes(name as FieldColorName) ? (name as FieldColorName) : "gray";
+/**
+ * The look of one fieldLooks entry (vocabulary 2): a tone other than
+ * neutral wins over a scale with a step, which wins over a swatch. An entry
+ * with none of them draws nothing.
+ */
+export function valueLook(e: Fieldlook): ValueLook {
+  const tone = knownTone(e.tone);
+  if (tone !== "neutral") return { tone };
+  const s = e.scale;
+  if (s && stepOf(s) > 0) return { scale: { step: s.step, of: s.of, from: knownTone(s.from), via: knownTone(s.via), to: knownTone(s.to) } };
+  if (e.color) return { slot: slotOf(e.color) };
+  return {};
+}
+
+/** Field key to its look: the first entry for each field among the first MAX_FIELD_LOOKS counts (vocabulary 2). */
+function lookMap(list: readonly Fieldlook[] | undefined): Record<string, ValueLook> {
+  const out: Record<string, ValueLook> = Object.create(null) as Record<string, ValueLook>;
+  for (const e of (list ?? []).slice(0, MAX_FIELD_LOOKS)) {
+    if (!e.field || Object.prototype.hasOwnProperty.call(out, e.field)) continue;
+    out[e.field] = valueLook(e);
+  }
+  return out;
 }
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -255,20 +277,21 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 }
 
 /**
- * The `choiceColors` action prop for one input: choice value to palette
- * colour. Returns null unless props.choiceColors is a plain object whose
- * entry for input is a plain object of strings.
+ * The `choiceColors` action prop for one input: choice value to slot, from
+ * a swatch per value (vocabulary 2.1). Returns null unless
+ * props.choiceColors is a plain object whose entry for input is a plain
+ * object of plain objects. A swatch out of range is slot 0.
  */
-export function choiceColors(props: unknown, input: string): Record<string, FieldColorName> | null {
+export function choiceColors(props: unknown, input: string): Record<string, number> | null {
   if (!isPlainObject(props)) return null;
   const all = Object.prototype.hasOwnProperty.call(props, "choiceColors") ? props.choiceColors : undefined;
   if (!isPlainObject(all) || !Object.prototype.hasOwnProperty.call(all, input)) return null;
   const m = all[input];
   if (!isPlainObject(m)) return null;
-  const out: Record<string, FieldColorName> = Object.create(null) as Record<string, FieldColorName>;
+  const out: Record<string, number> = Object.create(null) as Record<string, number>;
   for (const [k, v] of Object.entries(m)) {
-    if (typeof v !== "string") return null;
-    out[k] = paletteColor(v);
+    if (!isPlainObject(v)) return null;
+    out[k] = slotOf(v);
   }
   return out;
 }
@@ -278,25 +301,19 @@ export const MAX_CHOICE_COLORS = 200;
 
 /**
  * The colour token that choice-colors@1 gives value (core 20.5):
- * `hyc-<name>` for the first entry for value among the first
- * {@link MAX_CHOICE_COLORS}, or null when it has none. An unknown name reads
- * as gray (vocabulary 8). style.css defines `--hyc-<name>-bg` and
- * `--hyc-<name>-fg` for each name, light and dark. This is the one place
- * the web client turns a choice colour into a style.
+ * `hyc-s<slot>` for the swatch of the first entry for value among the
+ * first {@link MAX_CHOICE_COLORS}, or null when it has none or the entry
+ * has no swatch. A swatch out of range is slot 0, the neutral grey. The
+ * palette stylesheet defines `--hyc-s<slot>-bg` and `--hyc-s<slot>-fg` in
+ * every mode, which the core hook reads.
  */
 export function choiceToken(colors: readonly Choicecolor[], value: string): string | null {
   const n = Math.min(colors.length, MAX_CHOICE_COLORS);
-  for (let i = 0; i < n; i++) if (colors[i]!.value === value) return `hyc-${paletteColor(colors[i]!.color)}`;
-  return null;
-}
-
-function colorMap(list: readonly Fieldcolor[] | undefined): Record<string, FieldColorName> {
-  const out: Record<string, FieldColorName> = {};
-  for (const c of list ?? []) {
-    if (!c.field || Object.prototype.hasOwnProperty.call(out, c.field)) continue;
-    out[c.field] = paletteColor(c.color);
+  for (let i = 0; i < n; i++) {
+    const c = colors[i]!;
+    if (c.value === value) return c.color ? slotToken(slotOf(c.color)) : null;
   }
-  return out;
+  return null;
 }
 
 /** Decodes the props of b against its type. */
@@ -312,7 +329,7 @@ export function blockProps(b: Block): BlockProps {
     markdown: "",
     span: null,
     category: null,
-    colors: {},
+    looks: {},
     color: null,
     links: {},
     tags: {},
@@ -326,22 +343,22 @@ export function blockProps(b: Block): BlockProps {
     case T.card: {
       const r = decodeCardV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null, colors: colorMap(v.fieldColors), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags), thumb: thumbPath(v.thumb) };
+      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), badges: v.badges, fields: v.fields, text: v.text, category: v.category ?? null, looks: lookMap(v.fieldLooks), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags), thumb: thumbPath(v.thumb) };
     }
     case T.bar: {
       const r = decodeBarV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, fields: v.fields, text: v.text, span: r.ok ? v.span : null, colors: colorMap(v.fieldColors), color: sentColor(b.props), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
+      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), fields: v.fields, text: v.text, span: r.ok ? v.span : null, looks: lookMap(v.fieldLooks), color: v.color ? slotOf(v.color) : null, links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
     }
     case T.row: {
       const r = decodeRowV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, colors: colorMap(v.fieldColors), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags), thumb: thumbPath(v.thumb) };
+      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), badges: v.badges, fields: v.fields, text: v.text, looks: lookMap(v.fieldLooks), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags), thumb: thumbPath(v.thumb) };
     }
     case T.header: {
       const r = decodeHeaderV1(b.props);
       const v = r.value;
-      return { ...out, known: r.ok, key: v.key, tone: v.tone, badges: v.badges, fields: v.fields, text: v.text, colors: colorMap(v.fieldColors), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
+      return { ...out, known: r.ok, key: v.key, tone: knownTone(v.tone), badges: v.badges, fields: v.fields, text: v.text, looks: lookMap(v.fieldLooks), links: linkMap(v.fieldLinks), tags: tagMap(v.fieldTags) };
     }
     case T.text: {
       const r = decodeTextV1(b.props);
@@ -375,7 +392,7 @@ export function markupProps(m: Markup): MarkupProps {
       return { ...out, known: baseline.decodeSectionV1(m.props).ok };
     case T.lane: {
       const r = decodeLaneV1(m.props);
-      return { ...out, known: r.ok, tone: r.value.tone, count: r.value.count, summary: r.value.summary, collapsed: r.value.collapsed };
+      return { ...out, known: r.ok, tone: knownTone(r.value.tone), count: r.value.count, summary: r.value.summary, collapsed: r.value.collapsed };
     }
     case T.tab: {
       const r = decodeTabV1(m.props);
@@ -383,11 +400,11 @@ export function markupProps(m: Markup): MarkupProps {
     }
     case T.tile: {
       const r = decodeTileV1(m.props);
-      return { ...out, known: r.ok, tone: r.value.tone };
+      return { ...out, known: r.ok, tone: knownTone(r.value.tone) };
     }
     case T.group: {
       const r = decodeGroupV1(m.props);
-      return { ...out, known: r.ok, tone: r.value.tone, count: r.value.count, span: r.value.span ?? null };
+      return { ...out, known: r.ok, tone: knownTone(r.value.tone), count: r.value.count, span: r.value.span ?? null };
     }
     case T.part: {
       const r = decodePartV1(m.props);

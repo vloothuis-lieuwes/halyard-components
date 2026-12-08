@@ -48,7 +48,7 @@ describe("halyard-components.calendar@1", () => {
     expect(app.querySelector(".hy-filters")).toBeNull();
     const chips = [...app.querySelectorAll<HTMLButtonElement>(".hy-cal-source")];
     expect(chips.map((c) => [c.textContent!.trim(), c.getAttribute("aria-pressed")])).toEqual([["Audit", "true"], ["Cert", "false"]]);
-    expect(chips[0]!.className).toMatch(/hy-color--/);
+    expect(chips[0]!.className).toMatch(/hy-slotted hyc-s1\b/);
     chips[0]!.click();
     await settle(app);
     expect(server.fetched.at(-1)).toBe("/s/eng/calendar?hide=a&hide=b");
@@ -66,14 +66,17 @@ describe("halyard-components.calendar@1", () => {
       const { app } = await mount(withProps(props), undefined, setup);
       return [...app.querySelectorAll(".hy-cal-source")].map((c) => c.className);
     };
-    const sent = await classes({ choiceColors: { hide: { "0": "blue", "1": "nope" } } });
+    const sent = await classes({ choiceColors: { hide: { "0": { slot: 5, of: 6 }, "1": { slot: 13, of: 6 } } } });
     const fallback = await classes(undefined);
-    expect(sent[0]).toContain("hy-color--blue");
-    expect(sent[1]).toContain("hy-color--grey");
-    expect(fallback[0]).toContain("hy-color--red");
-    expect(await classes({ choiceColors: { hide: { "0": 3 } } })).toEqual(fallback);
+    expect(sent[0]).toMatch(/\bhyc-s5\b/);
+    // Out of range: slot 0, the neutral grey.
+    expect(sent[1]).toMatch(/\bhyc-s0\b/);
+    // Without swatches, source i takes slot i + 1.
+    expect(fallback[0]).toMatch(/\bhyc-s1\b/);
+    expect(fallback[1]).toMatch(/\bhyc-s2\b/);
+    expect(await classes({ choiceColors: { hide: { "0": "blue" } } })).toEqual(fallback);
     expect(await classes({ choiceColors: ["x"] })).toEqual(fallback);
-    expect(await classes({ choiceColors: { other: { "0": "blue" } } })).toEqual(fallback);
+    expect(await classes({ choiceColors: { other: { "0": { slot: 5, of: 6 } } } })).toEqual(fallback);
   });
 
   it("reschedules by dragging an event to another day", async () => {
@@ -126,11 +129,11 @@ describe("halyard-components.calendar@1", () => {
     b.props = {
       ...(b.props as object),
       fields: [{ field: "kind", label: "Kind", value: "Chore" }, { field: "feature", label: "Feature", value: "REST API" }],
-      fieldColors: [{ field: "kind", color: "yellow" }],
+      fieldLooks: [{ field: "kind", color: { slot: 6, of: 8 } }],
     };
     const { app } = await mount(page, undefined, setup);
     const ev = app.querySelector('[data-day="2026-12-10"] [data-hy-block="REL-4"]')!;
-    expect(ev.querySelector(".hy-tag--yellow")!.textContent).toBe("Chore");
+    expect(ev.querySelector(".hy-tag.hyc-s6")!.textContent).toBe("Chore");
     expect(ev.querySelector(".hy-cal-event-field")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Feature: REST API");
   });
 });

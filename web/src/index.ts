@@ -1,7 +1,8 @@
 export * from "./vocab";
-export { registerComponents, clientCaps } from "./register";
+export { registerComponents, clientCaps, type ComponentOptions } from "./register";
+export { applyColorVision, contrast, listSlot, paletteCSS, scaleColor, scaleStyle, slotColor, slotStrong, toneColor, toneIcon, toneStrong, SLOT_SHAPES, VISION_ATTR, type ColorVision, type Mode, type PaletteName, type PalettePair } from "./palette";
 export { ViewContext, viewOf, PageIndex, firstNavigation, isNavigation, gestureOf, problemsAbout } from "./view";
-export { actionBar, actionButton, actionMenu, blockCard, decorBox, fieldControls, fieldValue, icon, lensFrame, linkList, markupHead, problemList, unsupportedBlock, menuOf } from "./ui";
+export { actionBar, actionButton, actionMenu, blockCard, decorBox, fieldControls, fieldValue, icon, toneMark, toneText, lensFrame, linkList, markupHead, problemList, unsupportedBlock, menuOf } from "./ui";
 export { markdown, parseMarkdown, parseInline, safeHref, targetKind, confirmExternal } from "./markdown";
 export type { MarkdownHost } from "./markdown";
 export { decorations, decorClass, decorClasses, DECORATIONS } from "./decor";

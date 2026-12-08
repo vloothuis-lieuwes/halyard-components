@@ -1,3 +1,4 @@
+import { slotToken } from "./palette";
 import { parseRaw } from "@sourcehaven/halyard";
 import { intlLocale, intlTimeZone } from "./i18n";
 
@@ -88,19 +89,10 @@ export function glyph(name: string): string {
 }
 
 /**
- * The SPA tag pair a vocabulary palette colour name draws with: the SPA has
- * eight; orange takes amber as in the SPA, indigo takes blue, violet takes
- * purple, pink takes red. An unknown name reads as grey.
+ * The classes that paint an item, such as a bar or a calendar event, with
+ * slot (vocabulary 2.1), or "" when it has none. `hy-slotted` takes the
+ * slot's colours from the `hyc-s<slot>` token.
  */
-export function tagOf(name: string | null | undefined): string {
-  const TAG: Record<string, string> = {
-    gray: "grey", red: "red", orange: "amber", amber: "amber", yellow: "yellow", green: "green",
-    teal: "teal", blue: "blue", indigo: "blue", violet: "purple", purple: "purple", pink: "red",
-  };
-  return (name && Object.prototype.hasOwnProperty.call(TAG, name) ? TAG[name] : undefined) ?? "grey";
-}
-
-/** The class that paints an item with a palette colour, or "" when it has none. */
-export function colorClass(name: string | null | undefined): string {
-  return name ? `hy-color--${tagOf(name)}` : "";
+export function colorClass(slot: number | null | undefined): string {
+  return slot === null || slot === undefined ? "" : `hy-slotted ${slotToken(slot)}`;
 }

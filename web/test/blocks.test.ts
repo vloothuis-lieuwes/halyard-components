@@ -29,7 +29,10 @@ describe("halyard-components.metric@1", () => {
     expect(text(cycle.querySelector(".hy-metric-value"))).toBe("3.4");
     expect(text(cycle.querySelector(".hy-metric-unit"))).toBe("days");
     expect(text(cycle.querySelector(".hy-metric-label"))).toBe("Cycle time");
-    expect(app.querySelector('[data-hy-block="m:bugs"]')!.classList).toContain("hy-tone--attention");
+    expect(app.querySelector('[data-hy-block="m:bugs"]')!.classList).toContain("hy-tone--warning");
+    // A tone other than neutral has its icon, named for assistive technology.
+    expect(app.querySelector('[data-hy-block="m:bugs"] .hy-tone-icon')!.getAttribute("aria-label")).toBe("Warning");
+    expect(cycle.querySelector(".hy-tone-icon")!.getAttribute("aria-label")).toBe("Success");
   });
 
   it("leaves out a label that repeats the tile title", async () => {
@@ -260,7 +263,7 @@ describe("halyard-components.flow@1", () => {
   });
 
   it("lays out a sankey by longest path and drops cycles and bad edges", () => {
-    const n = (id: string) => ({ id, label: id, tone: "neutral" as const, color: "gray" as const });
+    const n = (id: string) => ({ id, label: id, tone: "neutral" as const, color: { slot: 0, of: 0 } });
     const out = sankey([n("a"), n("b"), n("c")], [
       { from: "a", to: "b", value: 3 },
       { from: "b", to: "c", value: 2 },

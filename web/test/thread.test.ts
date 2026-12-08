@@ -53,7 +53,8 @@ describe("halyard-components.thread@1", () => {
     const c2 = app.querySelector('.hy-message[data-hy-block="c2"]')!;
     expect(text(c2.querySelector(".hy-message-text"))).toBe("Reproduced. The refresh token is dropped.");
     expect(c2.querySelector(".hy-message-edited")).not.toBeNull();
-    expect(app.querySelector('.hy-message[data-hy-block="c3"]')!.classList).toContain("hy-tone--attention");
+    expect(app.querySelector('.hy-message[data-hy-block="c3"]')!.classList).toContain("hy-tone--danger");
+    expect(app.querySelector('.hy-message[data-hy-block="c3"] .hy-tone-icon')!.getAttribute("aria-label")).toBe("Danger");
     // Only c2 has the class that allows edit and delete; a message without actions has no menu.
     expect([...c2.querySelectorAll(".hy-menu [data-action]")].map((e) => e.getAttribute("data-action"))).toEqual(["edit", "delete"]);
     expect(c2.querySelector("summary.hy-menu-button")?.getAttribute("aria-label")).toBe("Message actions");

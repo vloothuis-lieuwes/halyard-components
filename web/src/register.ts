@@ -12,6 +12,7 @@ import { placeGrid, placeSplit, placeStack } from "./place";
 import { registerTable } from "./table";
 import { registerTabs } from "./tabs-view";
 import { registerThread } from "./thread";
+import { applyColorVision, type ColorVision } from "./palette";
 import { applyTheme, storedTheme } from "./theme";
 import { registerTimeline } from "./timeline";
 import { blockCard, decorBox, download, downloadFailed, icon, markupHead } from "./ui";
@@ -21,15 +22,30 @@ import { t } from "./i18n";
 
 const ok = <P>(p: P): { value: P; problems: []; ok: true } => ({ value: p, problems: [], ok: true });
 
+/** Host options of {@link registerComponents}. */
+export interface ComponentOptions {
+  /**
+   * The colour vision palette (design palette-slots 5): `safe` draws slots
+   * and scales in colours that stay apart under protanopia and
+   * deuteranopia, with a shape before each slot tag. Browsers do not
+   * report it, so the app sets it. It is written as `data-hyc-vision` on
+   * the root element; an app with its own host element can call
+   * `applyColorVision` on it instead. Left out, the attribute is not
+   * touched.
+   */
+  colorVision?: ColorVision;
+}
+
 /**
  * Registers the renderers of the halyard-components vocabulary in r: the
  * manifest, every lens, block, markup kind, link kind and decoration this
  * package draws, and the `span` optimistic kind. Each module adds its own
  * types through the steps below.
  */
-export function registerComponents(r: Renderers): Renderers {
+export function registerComponents(r: Renderers, opts: ComponentOptions = {}): Renderers {
   // The stored theme applies before the first page draws, with or without a theme switch.
   if (typeof document !== "undefined") applyTheme(storedTheme());
+  if (opts.colorVision !== undefined) applyColorVision(opts.colorVision);
   r.vocabulary(v.manifest);
   r.optimistic(v.OPTIMISTIC_SPAN, v.optimisticSpan);
   registerCards(r);

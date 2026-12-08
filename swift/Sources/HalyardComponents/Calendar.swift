@@ -203,6 +203,7 @@ struct EventChip<P>: View {
     let event: CalendarEvent
     var compact = false
     @Environment(\.timeZone) private var timeZone
+    @Environment(\.halyardPalette) private var palette
 
     var body: some View {
         let actions = item.blockActions(event.id)
@@ -211,20 +212,22 @@ struct EventChip<P>: View {
                 Text(event.range.start, format: inZone(.dateTime.hour().minute(), zoneCalendar(timeZone)))
                     .font(.caption2).foregroundStyle(.secondary)
             }
+            ToneIcon(tone: event.props.tone.rawValue).font(.caption2)
             Text(verbatim: event.block.name).font(.caption2).lineLimit(1)
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 1)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(toneColor(event.props.tone.rawValue).opacity(event.range.allDay ? 0.22 : 0.08),
-            in: RoundedRectangle(cornerRadius: 3))
-        .overlay(alignment: .leading) { Rectangle().fill(toneColor(event.props.tone.rawValue)).frame(width: 2) }
+        .background(color.opacity(event.range.allDay ? 0.22 : 0.08), in: RoundedRectangle(cornerRadius: 3))
+        .overlay(alignment: .leading) { Rectangle().fill(color).frame(width: 2) }
         .contentShape(Rectangle())
         .onTapGesture { if let a = item.primaryAction(event.id) { item.perform(a, subject: event.id) } }
         .contextMenu { ActionItems(actions: actions) { item.perform($0, subject: event.id) } }
         .help(Text(verbatim: ([event.block.name] + event.props.fields.map { "\($0.label): \($0.value)" }).joined(separator: "\n")))
         .modifier(DraggableIf(on: item.dragAction(event.id) != nil, id: event.id.string))
     }
+
+    private var color: Color { barColor(tone: event.props.tone.rawValue, color: event.props.color, palette) }
 }
 
 struct DraggableIf: ViewModifier {

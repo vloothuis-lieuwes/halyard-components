@@ -20,7 +20,7 @@ describe("chart helpers", () => {
   });
 
   it("lays out a sankey by longest path and drops cycles and bad edges", () => {
-    const n = (id: string) => ({ id, label: id, tone: "neutral" as const, color: "gray" as const });
+    const n = (id: string) => ({ id, label: id, tone: "neutral" as const, color: { slot: 0, of: 0 } });
     const out = sankey(
       [n("a"), n("b"), n("c")],
       [

@@ -44,7 +44,7 @@ describe("bar plan and markers", () => {
     const ms = barMarkers(
       bar({
         markers: [
-          { at: "2026-12-09", label: "Commit", tone: "attention" },
+          { at: "2026-12-09", label: "Commit", tone: "info" },
           { at: "2026-12-09T15:30:00Z", label: "Demo" },
           { at: "javascript:alert(1)", label: "Bad" },
           { at: "2026-13-01", label: "Bad month" },
@@ -59,7 +59,7 @@ describe("bar plan and markers", () => {
   });
 
   it("draws the plan behind the bar, the overrun inside it and a flag per marker", async () => {
-    const { app } = await mount(planPage({ start: "2026-12-04", end: "2026-12-08" }, [{ at: "2026-12-09", label: "Commit", tone: "attention" }]), undefined, setup);
+    const { app } = await mount(planPage({ start: "2026-12-04", end: "2026-12-08" }, [{ at: "2026-12-09", label: "Commit", tone: "info" }]), undefined, setup);
     const barEl = app.querySelector('[data-hy-bar="B-2"]')!;
     const plan = app.querySelector('[data-hy-plan="B-2"]');
     expect(px(plan, "left")).toBe(px(barEl, "left"));
@@ -71,7 +71,8 @@ describe("bar plan and markers", () => {
     expect(px(over[0]!, "width")).toBe(2 * DAY_W);
     const flag = app.querySelector('[data-hy-marker="B-2"]')!;
     expect(flag.getAttribute("aria-label")).toBe("Commit: 2026-12-09");
-    expect(flag.classList).toContain("hy-tone--attention");
+    expect(flag.classList).toContain("hy-tone--info");
+    expect(flag.querySelector(".hy-tone-icon.hyc-t-info")).not.toBeNull();
     expect(px(flag, "left")).toBe(px(barEl, "left") + 6 * DAY_W);
     const tip = barEl.getAttribute("title")!;
     expect(tip).toContain("Planned: 2026-12-04 to 2026-12-08");

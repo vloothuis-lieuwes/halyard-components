@@ -218,24 +218,29 @@ import Testing
     }
 }
 
-@Test func fieldLooksPickTagsThenColourAndLink() {
-    func tag(_ f: String, _ l: String, _ c: String = "red") -> Components.Fieldtag {
-        Components.Fieldtag(["field": .string(f), "label": .string(l), "color": .string(c)])
+@Test func fieldLooksPickTagsThenLookAndLink() {
+    func sw(_ slot: Int, _ of: Int = 5) -> JSONValue { .object(["slot": .number(Double(slot)), "of": .number(Double(of))]) }
+    func tag(_ f: String, _ l: String, _ c: JSONValue = sw(8)) -> Components.Fieldtag {
+        Components.Fieldtag(["field": .string(f), "label": .string(l), "color": c])
     }
     func link(_ f: String, _ h: String) -> Components.Fieldlink {
         Components.Fieldlink(["field": .string(f), "href": .string(h)])
     }
-    let colors = [Components.Fieldcolor(["field": .string("l"), "color": .string("green")])]
+    let looks = [Components.Fieldlook(["field": .string("l"), "color": sw(7)]),
+                 Components.Fieldlook(["field": .string("ok"), "tone": .string("warning")])]
     let links = [link("site", "javascript:alert(1)"), link("site", "https://acme.example"), link("l", "https://acme.example"), link("ok", "https://acme.example")]
-    let tags = [tag("l", "auth", "blue"), tag("l", ""), tag("l", "x", "chartreuse")] + (0...5).map { tag("many", "t\($0)") }
-    let l = fieldLook(colors: colors, links: links, tags: tags, field: "l")
+    let tags = [tag("l", "auth", sw(1)), tag("l", ""), tag("l", "x", sw(40))] + (0...5).map { tag("many", "t\($0)") }
+    let l = fieldLook(looks: looks, links: links, tags: tags, field: "l")
     #expect(l.tags.map(\.label) == ["auth", "x"])
-    #expect(l.tags.map(\.color.rawValue) == ["blue", "gray"])
-    #expect(l.link == nil && l.color == nil)
-    #expect(fieldLook(colors: colors, links: links, tags: tags, field: "many").tags.isEmpty)
-    #expect(fieldLook(colors: colors, links: links, tags: tags, field: "site").link == nil)
-    #expect(fieldLook(colors: colors, links: links, tags: tags, field: "ok").link?.href == "https://acme.example")
-    #expect(fieldLook(colors: colors, links: links, tags: tags, field: "").link == nil)
+    #expect(l.tags.map { $0.color.map(Palette.slot(of:)) } == [1, 0])
+    // fieldTags win over fieldLooks.
+    #expect(l.link == nil && l.look == nil)
+    #expect(fieldLook(looks: looks, links: links, tags: tags, field: "many").tags.isEmpty)
+    #expect(fieldLook(looks: looks, links: links, tags: tags, field: "site").link == nil)
+    // A field link keeps the look.
+    let ok = fieldLook(looks: looks, links: links, tags: tags, field: "ok")
+    #expect(ok.link?.href == "https://acme.example" && ok.look == .tone(.warning))
+    #expect(fieldLook(looks: looks, links: links, tags: tags, field: "").link == nil)
 }
 
 @Test func thumbDecodes() {
@@ -289,7 +294,7 @@ private func bar(_ props: [String: Any]) throws -> Components.BarV1 {
 @Test func barMarkersDropBadDatesAndKeepTwenty() throws {
     let cal = Calendar(identifier: .gregorian)
     let ms = barMarkers(try bar(["markers": [
-        ["at": "2026-12-09", "label": "Commit", "tone": "attention"],
+        ["at": "2026-12-09", "label": "Commit", "tone": "danger"],
         ["at": "javascript:alert(1)", "label": "Bad"],
         ["at": "2026-13-01", "label": "Bad month"],
         ["at": "2026-12-09T15:30:00Z", "label": "Demo"],

@@ -1,9 +1,8 @@
-import { readFileSync } from "node:fs";
 import { Renderers } from "@sourcehaven/halyard/lit";
 import { afterEach, describe, expect, it } from "vitest";
-import { tagOf } from "../src/format";
+import { paletteCSS } from "../src/palette";
 import { registerComponents } from "../src/register";
-import { choiceToken, FIELD_COLORS, T } from "../src/vocab";
+import { choiceToken, T } from "../src/vocab";
 import { fixturePage } from "./fixtures";
 import { mount, settle } from "./harness";
 
@@ -11,78 +10,33 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-const style = readFileSync(`${import.meta.dirname}/../src/style.css`, "utf8");
-const tokens = readFileSync(`${import.meta.dirname}/../src/styles/tokens.css`, "utf8");
-
-/** The `--rl-tag-*` values of the first block of css that starts at marker. */
-function tagValues(marker: string): Record<string, string> {
-  const start = tokens.indexOf(marker);
-  expect(start, marker).toBeGreaterThanOrEqual(0);
-  const end = tokens.indexOf("}", start);
-  const out: Record<string, string> = {};
-  for (const m of tokens.slice(start, end).matchAll(/--(rl-tag-[a-z]+-(?:bg|fg)):\s*(#[0-9a-f]{6});/g)) out[m[1]!] = m[2]!;
-  return out;
-}
-
-/** The relative luminance of #rrggbb (WCAG 2). */
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-}
-
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi! + 0.05) / (lo! + 0.05);
-}
-
-/** The `--rl-tag-*` property that `--hyc-<name>-<part>` takes in style.css. */
-function tokenSource(name: string, part: "bg" | "fg"): string {
-  const m = new RegExp(`--hyc-${name}-${part}: var\\(--(rl-tag-[a-z]+-${part})\\);`).exec(style);
-  expect(m, `--hyc-${name}-${part}`).not.toBeNull();
-  return m![1]!;
-}
-
 describe("choice colour tokens", () => {
-  const themes = {
-    light: tagValues(":root {"),
-    "dark (system)": tagValues("@media (prefers-color-scheme: dark)"),
-    "dark (class)": tagValues(".dark {"),
-  };
-
-  it("define both properties for every palette name, as fieldColors draws it", () => {
-    for (const name of FIELD_COLORS) {
-      expect(tokenSource(name, "bg")).toBe(`rl-tag-${tagOf(name)}-bg`);
-      expect(tokenSource(name, "fg")).toBe(`rl-tag-${tagOf(name)}-fg`);
+  it("define both properties the core hook reads for every slot", () => {
+    const css = paletteCSS();
+    for (let s = 0; s <= 12; s++) {
+      expect(css).toMatch(new RegExp(`--hyc-s${s}-bg: #[0-9a-f]{6};`));
+      expect(css).toMatch(new RegExp(`--hyc-s${s}-fg: #[0-9a-f]{6};`));
     }
   });
 
-  it.each(Object.entries(themes))("give text at least 4.5:1 on its background, %s", (_, values) => {
-    for (const name of FIELD_COLORS) {
-      const bg = values[tokenSource(name, "bg")];
-      const fg = values[tokenSource(name, "fg")];
-      expect(bg, name).toBeDefined();
-      expect(fg, name).toBeDefined();
-      expect(contrast(fg!, bg!), `${name}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-
-  it("map a value to the token of its first entry, unknown names to gray, other values to none", () => {
+  it("map a value to the slot token of its first entry, out of range to slot 0, no swatch and other values to none", () => {
     const colors = [
-      { value: "open", color: "blue" },
-      { value: "open", color: "red" },
-      { value: "odd", color: "chartreuse" },
+      { value: "open", color: { slot: 2, of: 5 } },
+      { value: "open", color: { slot: 3, of: 5 } },
+      { value: "odd", color: { slot: 13, of: 5 } },
+      { value: "big", color: { slot: 2, of: 13 } },
+      { value: "bare" },
     ] as never;
-    expect(choiceToken(colors, "open")).toBe("hyc-blue");
-    expect(choiceToken(colors, "odd")).toBe("hyc-gray");
+    expect(choiceToken(colors, "open")).toBe("hyc-s2");
+    expect(choiceToken(colors, "odd")).toBe("hyc-s0");
+    expect(choiceToken(colors, "big")).toBe("hyc-s0");
+    expect(choiceToken(colors, "bare")).toBeNull();
     expect(choiceToken(colors, "done")).toBeNull();
   });
 
   it("read at most 200 entries", () => {
-    const colors = Array.from({ length: 201 }, (_, i) => ({ value: `v${i}`, color: "green" })) as never;
-    expect(choiceToken(colors, "v199")).toBe("hyc-green");
+    const colors = Array.from({ length: 201 }, (_, i) => ({ value: `v${i}`, color: { slot: 7, of: 8 } })) as never;
+    expect(choiceToken(colors, "v199")).toBe("hyc-s7");
     expect(choiceToken(colors, "v200")).toBeNull();
   });
 });
@@ -97,26 +51,26 @@ describe("choice-colors@1", () => {
     const { app } = await mount(fixturePage("widgets/input-choice-colors.json"));
     const status = app.querySelector<HTMLSelectElement>('select[data-hy-input="in:status"]')!;
     expect(status.classList.contains("hy-choice-colored")).toBe(true);
-    expect(status.style.getPropertyValue("--hy-choice-bg")).toBe("var(--hyc-amber-bg)");
-    expect(status.style.getPropertyValue("--hy-choice-fg")).toBe("var(--hyc-amber-fg)");
+    expect(status.style.getPropertyValue("--hy-choice-bg")).toBe("var(--hyc-s2-bg)");
+    expect(status.style.getPropertyValue("--hy-choice-fg")).toBe("var(--hyc-s2-fg)");
     expect(app.querySelector(".hy-decor")).toBeNull();
     status.value = "done";
     status.dispatchEvent(new Event("input", { bubbles: true }));
     await settle(app);
-    expect(status.style.getPropertyValue("--hy-choice-bg")).toBe("var(--hyc-green-bg)");
+    expect(status.style.getPropertyValue("--hy-choice-bg")).toBe("var(--hyc-s7-bg)");
   });
 
   it("keeps the colour on a read-only input", async () => {
     const { app } = await mount(fixturePage("widgets/input-choice-colors.json"));
     const prio = app.querySelector<HTMLSelectElement>('select[data-hy-input="in:prio"]')!;
     expect(prio.disabled).toBe(true);
-    expect(prio.style.getPropertyValue("--hy-choice-bg")).toBe("var(--hyc-red-bg)");
+    expect(prio.style.getPropertyValue("--hy-choice-bg")).toBe("var(--hyc-s8-bg)");
   });
 
   it("ignores an entry for a value the choices do not have", async () => {
     const page = fixturePage("widgets/input-choice-colors.json");
     page.blocks[1]!.props!["value"] = "gone";
-    page.blocks[1]!.decor = [{ name: T.choiceColors, props: { colors: [{ value: "gone", color: "red" }] } }];
+    page.blocks[1]!.decor = [{ name: T.choiceColors, props: { colors: [{ value: "gone", color: { slot: 8, of: 8 } }] } }];
     const { app } = await mount(page);
     const status = app.querySelector<HTMLSelectElement>('select[data-hy-input="in:status"]')!;
     expect(status.classList.contains("hy-choice-colored")).toBe(false);
@@ -126,7 +80,7 @@ describe("choice-colors@1", () => {
   it("colours nothing for a value without an entry", async () => {
     const page = fixturePage("widgets/input-choice-colors.json");
     page.blocks[1]!.props!["value"] = "open";
-    page.blocks[1]!.decor = [{ name: T.choiceColors, props: { colors: [{ value: "done", color: "green" }] } }];
+    page.blocks[1]!.decor = [{ name: T.choiceColors, props: { colors: [{ value: "done", color: { slot: 7, of: 8 } }] } }];
     const { app } = await mount(page);
     const status = app.querySelector<HTMLSelectElement>('select[data-hy-input="in:status"]')!;
     expect(status.classList.contains("hy-choice-colored")).toBe(false);

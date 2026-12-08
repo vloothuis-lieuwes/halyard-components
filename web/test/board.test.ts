@@ -27,7 +27,8 @@ describe("halyard-components.board@1", () => {
     const ready = lane(app, "lane:ready");
     expect(ready.querySelectorAll("[data-hy-block]")).toHaveLength(2);
     expect(ready.querySelector(".hy-more")?.textContent?.trim()).toBe("+3 more");
-    expect(lane(app, "lane:done").classList).toContain("hy-tone--done");
+    expect(lane(app, "lane:done").classList).toContain("hy-tone--success");
+    expect(lane(app, "lane:done").querySelector(".hy-mhead .hy-tone-icon")!.getAttribute("aria-label")).toBe("Success");
     const t1 = app.querySelector('[data-hy-block="T-1"]')!;
     expect(t1.querySelector('[data-field="priority"] [data-action="priority"]')).not.toBeNull();
     expect(app.querySelector('[data-hy-block="T-3"] [data-field="priority"] [data-action="priority"]')).toBeNull();
@@ -68,7 +69,7 @@ describe("halyard-components.board@1", () => {
     const page = fixturePage("board.json");
     page.blocks[0] = {
       ...page.blocks[0]!,
-      decor: [{ name: "halyard-components.shade@1", props: { tone: "done" } }, { name: "halyard-components.glitter@1" }, { name: "halyard-components.surface@1", props: { variant: "card", inset: "lg" } }],
+      decor: [{ name: "halyard-components.shade@1", props: { tone: "success" } }, { name: "halyard-components.glitter@1" }, { name: "halyard-components.surface@1", props: { variant: "card", inset: "lg" } }],
     };
     const { app } = await show(page);
     const inner = app.querySelector('[data-hy-decor="halyard-components.shade@1"] [data-hy-decor="halyard-components.surface@1"]')!;
@@ -95,11 +96,13 @@ describe("halyard-components.board@1", () => {
 
   it("draws coloured field values as tags", async () => {
     const page = fixturePage("board.json");
-    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldColors: [{ field: "priority", color: "orange" }] };
+    page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldLooks: [{ field: "priority", color: { slot: 2, of: 3 } }] };
     const { app } = await show(page);
     const tag = app.querySelector('[data-hy-block="T-1"] [data-field="priority"] .hy-tag')!;
-    expect(tag.classList).toContain("hy-tag--amber");
-    expect(tag.getAttribute("data-color")).toBe("orange");
+    expect(tag.classList).toContain("hyc-s2");
+    expect(tag.getAttribute("data-slot")).toBe("2");
+    // A slot is no tone: no icon.
+    expect(tag.querySelector(".hy-tone-icon")).toBeNull();
     expect(app.querySelector('[data-hy-block="T-2"] [data-field="priority"] .hy-tag')).toBeNull();
   });
 

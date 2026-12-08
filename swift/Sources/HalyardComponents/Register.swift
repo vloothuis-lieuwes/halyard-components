@@ -7,15 +7,19 @@ extension Renderers {
     /// block, markup kind, link kind and decoration drawn natively.
     ///
     ///     HalyardApp(server: url, renderers: .components())
-    public static func components() -> Renderers {
+    ///
+    /// colorVision is the app's colour vision option for the choice colour
+    /// hook, which cannot read the environment; set the same value as
+    /// `\.halyardColorVision` for the views.
+    public static func components(colorVision: HalyardColorVision = .standard) -> Renderers {
         var r = Renderers(vocabularies: [Components.self])
-        r.addComponents()
+        r.addComponents(colorVision: colorVision)
         return r
     }
 
     /// Registers the halyard-components views. Pages with a lens whose shape
     /// check fails fall back to the outline, as the vocabulary requires.
-    public mutating func addComponents() {
+    public mutating func addComponents(colorVision: HalyardColorVision = .standard) {
         lens(Components.BoardV1.self) { item in
             checked(item, "halyard-components.board@1", keep: listKeep(item).union(item.laneFormList().ids)) { item in
                 let forms = item.laneFormList()
@@ -97,10 +101,10 @@ extension Renderers {
         addInputs()
         decoration(Components.SurfaceV1.self) { content, p in SurfaceDecoration(content: content, props: p) }
         // choice-colors@1 colours the chosen value of a choice input (core 20.5); it draws no box.
-        choiceColor(Components.ChoiceColorsV1.self) { p, value in choiceColorName(p.colors, value).flatMap(namedColor) }
-        decoration(Components.ShadeV1.self) { content, p in
-            content.padding(4).background(toneColor(p.tone.rawValue).opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
+        choiceColor(Components.ChoiceColorsV1.self) { p, value in
+            choiceSwatch(p.colors, value).map { Palette.choiceMark($0, vision: colorVision) }
         }
+        decoration(Components.ShadeV1.self) { content, p in ShadeDecoration(content: content, props: p) }
     }
 }
 
@@ -163,7 +167,7 @@ struct LabeledHeading: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            if tone != "neutral" { ToneDot(tone: tone) }
+            ToneIcon(tone: tone)
             Text(verbatim: label)
             if count >= 0 { Text(verbatim: "\(count)").foregroundStyle(.secondary) }
         }
@@ -171,19 +175,16 @@ struct LabeledHeading: View {
 }
 
 /// surface@1: a plain, card or well panel with an inset and a tone.
+/// surface@1 and shade@1 colour a background and draw no tone icon.
 struct SurfaceDecoration: View {
+    @Environment(\.halyardPalette) private var palette
     let content: AnyView
     let props: Components.SurfaceV1
 
     var body: some View {
         let inset: CGFloat = switch props.inset.rawValue { case "none": 0; case "small": 4; case "large": 16; default: 8 }
-        let tint: Color = switch props.tone.rawValue {
-        case "info": .blue
-        case "success": .green
-        case "warning": .orange
-        case "danger": .red
-        default: .secondary
-        }
+        let tone = palette.tone(props.tone.rawValue)
+        let tint = props.tone == .neutral ? Color.secondary : tone.mark
         switch props.variant {
         case .plain:
             content.padding(inset)
@@ -194,8 +195,19 @@ struct SurfaceDecoration: View {
                 .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
         case .well:
             content.padding(inset)
-                .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+                .background(props.tone == .neutral ? Color.secondary.opacity(0.08) : tone.background, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(tint.opacity(0.25)))
         }
+    }
+}
+
+/// shade@1: the tone's background behind the item, with no icon.
+struct ShadeDecoration: View {
+    @Environment(\.halyardPalette) private var palette
+    let content: AnyView
+    let props: Components.ShadeV1
+
+    var body: some View {
+        content.padding(4).background(palette.tone(props.tone.rawValue).background, in: RoundedRectangle(cornerRadius: 6))
     }
 }

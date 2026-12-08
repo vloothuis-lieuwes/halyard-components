@@ -53,6 +53,7 @@ func flowLayout(_ nodes: [Components.Node], _ edges: [Components.Edge]) -> FlowL
 /// flow@1: a sankey drawn on a Canvas. Bands follow edge values; the fields
 /// list the same data as text for screen readers.
 struct FlowView: View {
+    @Environment(\.halyardPalette) private var palette
     let item: BlockItem<Components.FlowV1>
     @State private var selected: (id: ID, label: String)?
 
@@ -148,14 +149,23 @@ struct FlowView: View {
             band.addLine(to: CGPoint(x: x1, y: y1 + w))
             band.addCurve(to: CGPoint(x: x0, y: y0 + w), control1: CGPoint(x: mid, y: y1 + w), control2: CGPoint(x: mid, y: y0 + w))
             band.closeSubpath()
-            let tone = nodes.first { $0.id == e.to }?.tone.rawValue ?? "neutral"
-            ctx.fill(band, with: .color(toneColor(tone == "neutral" ? "active" : tone).opacity(0.25)))
+            let to = nodes.first { $0.id == e.to }
+            ctx.fill(band, with: .color(nodeColor(to).opacity(0.25)))
         }
         for n in drawn {
             guard let r = frame[n.id] else { continue }
-            ctx.fill(Path(roundedRect: r, cornerRadius: 2), with: .color(toneColor(n.tone.rawValue == "neutral" ? "active" : n.tone.rawValue)))
-            let text = Text(verbatim: "\(n.label.isEmpty ? n.id : n.label) \(Int(total(n.id)))").font(.caption)
+            ctx.fill(Path(roundedRect: r, cornerRadius: 2), with: .color(nodeColor(n)))
+            var text = Text(verbatim: "\(n.label.isEmpty ? n.id : n.label) \(Int(total(n.id)))")
+            if let icon = Tone(n.tone.rawValue).icon {
+                text = Text(Image(systemName: icon)).foregroundStyle(palette.tone(n.tone.rawValue).mark) + Text(verbatim: " ") + text
+            }
+            text = text.font(.caption)
             ctx.draw(text, at: CGPoint(x: r.maxX + 4, y: r.midY), anchor: .leading)
         }
+    }
+
+    /// A node's colour: its tone when not neutral, else its swatch, else the active tone.
+    private func nodeColor(_ n: Components.Node?) -> Color {
+        barColor(tone: n?.tone.rawValue ?? "neutral", color: n?.color, palette, plain: .active)
     }
 }
