@@ -16,7 +16,7 @@ Colour does two different jobs, and this design keeps them apart:
    never as a colour name.
 2. **Meaning.** The colour tells the user something: a warning, an
    error, success, or how much of something there is. The meaning is
-   fixed, so the server sends a semantic name or level and the client
+   fixed, so the server sends a semantic name or scale and the client
    chooses colour and icon.
 
 ## 1. Terms
@@ -27,7 +27,8 @@ Colour does two different jobs, and this design keeps them apart:
 - A **swatch** is a recognition reference on the wire: a slot, the size
   of its set. It names no colour and no icon.
 - A **tone** names a state, such as `warning` (section 3.1).
-- A **level** says how much, from 0 to 4 (section 3.2).
+- A **scale** places a value between two tones, such as low to high
+  risk (section 3.2).
 - A **palette** is the list of colours a client draws recognition with.
 
 ## 2. Recognition: the swatch
@@ -108,7 +109,7 @@ Slot shapes never use the shapes of tones, such as a warning sign, a
 cross or a tick (section 3), so a slot cannot pass for a message from
 the system.
 
-## 3. Meaning: tones and levels
+## 3. Meaning: tones and scales
 
 When colour carries meaning, the server sends a semantic name and the
 client chooses colour and icon. There are two kinds.
@@ -139,7 +140,7 @@ alone never carries a tone.
 
 A field value can now have a tone too, such as an overdue date.
 `fieldColors` becomes `fieldLooks`, whose entries carry a swatch, a
-tone or a level:
+tone or a scale:
 
 ```json
 {"field": "due", "tone": "warning"}
@@ -149,21 +150,58 @@ tone or a level:
 An entry with both draws the tone. The same applies to `choice-colors@1`
 entries.
 
-### 3.2 Levels
+### 3.2 Scales
 
-A level says how much, on a scale from low to high, such as the count in
-a cell of a matrix card. The more, the stronger the colour. A level is
-an integer from 0 to 4: 0 is none, 4 is the most. The server decides
-which counts fall in which level.
+A scale says where a value sits between two states, such as the cells of
+a 5x5 risk matrix from low risk to high risk, or a count from none to
+many. The server names the ends with tones and says which step a cell
+takes. The client picks the colours.
 
-The client draws levels as a ramp of one colour of its own, from faint
-to strong, in every mode: in dark mode, a high level still stands out
-rather than fades. Each step has its own text colour so that text keeps
-4.5:1. A level has no icon; the number is in the value text.
+| Member | Type | Meaning |
+|---|---|---|
+| `step` | integer, 0 to `of` | The cell's step. 0 means no colour, such as an empty cell. |
+| `of` | integer, 2 to 9 | The number of steps. |
+| `from` | tone | The low end. |
+| `via` | tone, optional | A middle point, such as `warning` between `success` and `danger`. |
+| `to` | tone | The high end. |
+
+```json
+{"field": "c3", "scale": {"step": 4, "of": 5, "from": "success", "via": "warning", "to": "danger"}}
+{"field": "n", "scale": {"step": 2, "of": 4, "from": "neutral", "to": "info"}}
+```
+
+Rules:
+
+- The scale is inline on each cell, like the swatch, so a frame that
+  replaces some cells still carries all it needs. The server MUST send
+  the same `of`, `from`, `via` and `to` for every cell of one block.
+- The client draws `of` colours evenly spaced from its colour for `from`
+  to its colour for `to`, through `via` when given. It mixes in a
+  perceptually even colour space such as OKLab, and may add a middle
+  colour of its own to avoid a muddy mix.
+- Lightness MUST change in one direction along the scale, not only the
+  hue. Then the order still reads in greyscale, in more contrast mode
+  and for any colour blindness. In dark mode the high end still stands
+  out rather than fades.
+- In the colour vision palette, the client keeps the direction but
+  replaces the colours of the ends with a safe pair: the good end
+  (`success`, `info`) blue, the bad end (`warning`, `danger`) orange or
+  yellow, and `neutral` a pale grey. A scale with both ends good or both
+  bad uses one hue, faint to strong.
+- Each step has its own text colour with at least 4.5:1, or 7:1 in more
+  contrast mode.
+- A scale has no icon. Its meaning, such as "high risk", MUST be in the
+  cell's value or label, so a screen reader and a colour blind user get
+  it from the text.
+- Decoding is lenient, as for swatches: a `step` or `of` out of range
+  reads as step 0; an unknown `from` or `to` reads as `neutral`; an
+  unknown `via` is dropped.
+- More than 9 steps cannot be told apart. A server with more values,
+  such as 25 risk scores, groups them into bands first.
 
 ### 3.3 Tones and slots apart
 
-Tone and level colours come from the same palette module and modes as
+Tone and scale colours come from the same palette module and modes as
 slots, but are not slots. A `danger` red and a slot drawn red may share
 a colour; the tone's icon tells them apart.
 
@@ -179,7 +217,7 @@ enum leaves the manifest.
 | `bar@1` `color` | name | swatch; `tone` stays for meaning |
 | flow `node` `color` | name | swatch; `tone` stays |
 | `choice-colors@1` `colors` | `{value, color: name}` | `{value, color: swatch}` or `{value, tone}` |
-| Matrix shade (vocabulary 11.3) | `gray`, then a deeper name per count | `fieldLooks` entry `{field, level}` (3.2), or `{field, tone}` where the server colours a cell by meaning (`tone_by`) |
+| Matrix shade (vocabulary 11.3) | `gray`, then a deeper name per count | `fieldLooks` entry `{field, scale}` (3.2), or `{field, tone}` where the server colours a cell by meaning (`tone_by`) |
 | `tone` on blocks, structs and `surface@1` | two lists | the one list of 3.1; `attention` becomes `warning`, `done` becomes `success` |
 
 Fixtures get a slot per value from the order of their set.
@@ -217,7 +255,9 @@ from a name and the `halyard-components.color` input are out of scope.
 
 ## 6. Contrast and distinctness
 
-Each client tests every hue and tone colour in every mode. Terminal tests
+Each client tests every hue and tone colour, and every step of every
+scale (each pair of ends, `via` or not, and each `of` from 2 to 9), in
+every mode. Terminal tests
 cover the 256 colour and true colour profiles only.
 
 - Text on its background: at least 4.5:1; in more contrast mode, 7:1.
@@ -231,6 +271,9 @@ cover the 256 colour and true colour profiles only.
   tells values apart: the tag background or the tinted text. The number
   of slots this holds for is measured and stated, expected 8, fewer under
   tritanopia.
+- Along every scale, lightness (L*) changes in one direction, and
+  neighbouring steps differ by at least a fixed ΔL*, measured and stated.
+  This also holds under simulated protanopia and deuteranopia.
 
 ## 7. Limits
 
@@ -242,19 +285,24 @@ cover the 256 colour and true colour profiles only.
 - Sets are not told apart: slot 2 is the same colour in two fields.
 - A server that reorders its values recolours the values without a
   picked slot.
+- At most 9 steps on a scale. The colour vision pair, blue to orange or
+  yellow, works for protanopia and deuteranopia but less well for
+  tritanopia; the lightness change still shows the order.
+- A scale's ends are tones, so a scale cannot ask for colours outside
+  the tone list, such as a purple to teal gradient.
 
 ## 8. Threat model
 
-Swatches and tones are presentation only and carry no data to the
+Swatches, tones and scales are presentation only and carry no data to the
 server.
 
 | Threat | Mitigation |
 |---|---|
 | A server conveys meaning by colour alone. | Value text is always drawn; tones always have an icon. |
 | A recognition mark passes for a tone, such as a red tag that looks like an error. | Swatches never draw as tones (2.1); slot shapes are never tone shapes (2.4); tones always carry their own icon. Residual risk, accepted: a red tag still looks alarming to some. |
-| A crafted swatch injects into a class name or a CSS variable. | Tokens are built from validated integers and closed enums. |
-| A malformed swatch fails decoding of a frame and blanks the page. | Lenient decoding per member (2.1), with decoder tests per case. |
-| A huge `of` or slot costs time or memory. | `of` is capped at 12; lookups use fixed arrays. |
+| A crafted swatch or scale injects into a class name or a CSS variable. | Tokens are built from validated integers and closed enums. |
+| A malformed swatch or scale fails decoding of a frame and blanks the page. | Lenient decoding per member (2.1, 3.2), with decoder tests per case. |
+| A huge `of`, slot or step costs time or memory. | `of` is capped at 12 for swatches and 9 for scales; colours are computed from fixed tables, at most 9 per scale. |
 | The server learns that a user is colour blind or uses more contrast. | Preferences stay on the client and are not in the caps. |
 | A user's picked slot leaks to other users. | Out of scope for the protocol: the server decides whose picks it sends to whom. |
 
@@ -263,13 +311,14 @@ server.
 Decided with Jeroen:
 
 - Colour does two jobs: recognition (slots) and meaning (tones and
-  levels).
+  scales).
 - The wire never names a colour or an icon. A user's pick is a slot.
   Rela's colour-naming styles are wrong and go.
 - One list of tones replaces the two lists of today.
 - Clients add slot shapes when the platform or the user's preferences
   call for it, not always; it is not a hard requirement.
-- Matrix shading carries meaning: a level, or a tone.
+- Matrix shading carries meaning: a scale between two tones, inline per
+  cell, or a tone.
 
 Open:
 
