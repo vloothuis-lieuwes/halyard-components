@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/baseline"
@@ -556,11 +557,27 @@ func viewDepends(it tui.LinkItem) string {
 	return stDim.Render("depends: ") + it.From + " → " + it.To
 }
 
+// viewDownload draws a download@1 link: on its `to` block a mark only, as
+// the block names the file (vocabulary 4), else a row with both ends.
 func viewDownload(it tui.LinkItem) string {
+	if it.OnBlock {
+		return stDim.Render("⤓")
+	}
 	p, _, _ := vocab.DecodeDownloadV1(it.Link.Props)
 	name := one(p.Name)
 	if name == "" {
 		name = it.To
 	}
 	return "⤓ " + name + stDim.Render(" ("+it.From+")")
+}
+
+// enterDownload makes enter save the file of download@1 link l, read from
+// the raw page (vocabulary 4). A link whose path breaks the core path
+// rules offers nothing.
+func enterDownload(l *halyard.Link) func(tui.LensEnv) tea.Cmd {
+	p, _, ok := vocab.DecodeDownloadV1(l.Props)
+	if !ok || !halyard.ValidPath(p.Path) {
+		return nil
+	}
+	return func(env tui.LensEnv) tea.Cmd { return env.Save(p.Path, p.Name) }
 }

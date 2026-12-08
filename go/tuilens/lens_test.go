@@ -566,6 +566,34 @@ func TestItemTabsAndDownloads(t *testing.T) {
 	}
 }
 
+// A download@1 link is a control in the page list: enter saves the file
+// of a valid path, and on its `to` block it draws only a mark.
+func TestDownloadLinkEnter(t *testing.T) {
+	var saved []string
+	env := tui.LensEnv{Save: func(path, name string) tea.Cmd { saved = append(saved, path+" "+name); return nil }}
+	ok := &halyard.Link{ID: "dl", Kind: vocab.TypeDownloadV1, From: "s", To: "f", Props: halyard.Props{"path": "/download/export/x?transform=pdf", "name": "x.pdf"}}
+	enter := enterDownload(ok)
+	if enter == nil {
+		t.Fatal("no control for a valid path")
+	}
+	enter(env)
+	if len(saved) != 1 || saved[0] != "/download/export/x?transform=pdf x.pdf" {
+		t.Fatalf("saved %v", saved)
+	}
+	for _, path := range []string{"", "//evil.example/f", "f", "https://x.example/f"} {
+		bad := &halyard.Link{ID: "dl", Kind: vocab.TypeDownloadV1, From: "s", To: "f", Props: halyard.Props{"path": path}}
+		if enterDownload(bad) != nil {
+			t.Errorf("control for path %q", path)
+		}
+	}
+	if got := ansi.Strip(viewDownload(tui.LinkItem{Link: ok, From: "S", To: "F", OnBlock: true})); got != "⤓" {
+		t.Fatalf("on block: %q", got)
+	}
+	if got := ansi.Strip(viewDownload(tui.LinkItem{Link: ok, From: "S", To: "F"})); got != "⤓ x.pdf (S)" {
+		t.Fatalf("row: %q", got)
+	}
+}
+
 func TestMenuExternalLevelAndHome(t *testing.T) {
 	p := page(vocab.TypeMenuV1)
 	p.Blocks = []halyard.Block{
