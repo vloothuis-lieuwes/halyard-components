@@ -111,7 +111,7 @@ function itemNodes(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
   });
 }
 
-/** The `halyard-components.item@1` lens over one tree: a header (header@1 or entry@1), then sections of fields and text, then related items. */
+/** The `halyard-components.item@1` lens over one tree: a header (the first record@1 or entry@1 after the lead), then sections of fields and text, then related items. */
 function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement): TemplateResult {
   const header = PageIndex.blocksIn(root)[0]!;
   const hp = blockProps(header);

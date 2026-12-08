@@ -65,7 +65,7 @@ function linesOf(root: TreeNode): Line[] {
 }
 
 /**
- * The `halyard-components.table@1` lens: rows (row@1 or entry@1) under the page's `columns`
+ * The `halyard-components.table@1` lens: rows (record@1 or entry@1) under the page's `columns`
  * prop, with optional group headings. The title is a real link to the
  * row's first navigation action. With bulk actions on the page, rows have
  * checkboxes. When a drop action with a `before` input applies, rows have

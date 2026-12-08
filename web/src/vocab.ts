@@ -28,7 +28,7 @@ import { knownTone, MAX_LOOKS, slotOf, slotToken, stepOf, type Tone } from "./pa
 export * from "./vocab.gen";
 export { knownTone, MAX_LOOKS, MAX_SLOTS, MAX_STEPS, slotOf, slotToken, stepOf, toneToken, TONES, type Tone } from "./palette";
 
-/** Returns the name part of a type name, for CSS classes: `card` for `halyard-components.card@1`. */
+/** Returns the name part of a type name, for CSS classes: `record` for `halyard-components.record@1`. */
 export function typeClass(name: string): string {
   return parseTypeName(name)?.name ?? "unknown";
 }

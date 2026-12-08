@@ -359,7 +359,7 @@ export function hue(s: string): number {
 }
 
 /**
- * An `halyard-components.avatars@1`: initials of the people present; name and detail on hover
+ * A `halyard-components.presence@1`: initials of the people present; name and detail on hover
  * or focus; agents marked. At most 50 people count (vocabulary 13); the
  * first six show, then a count of the rest.
  */
