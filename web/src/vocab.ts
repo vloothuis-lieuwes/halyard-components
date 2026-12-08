@@ -750,8 +750,14 @@ export function checkLens(page: Page): string {
   const lens = page.lens ?? "";
   const tabs = root.children.length > 0 && root.children.every((c) => isKind(c, T.tab));
   if (tabs && LENSES.has(lens)) {
-    // Section 1, tabbed pages: each open or closed tab is checked as a whole page.
-    for (const t of root.children) {
+    // Section 1, tabbed pages: each tab is checked as a whole page. A closed
+    // tab may be empty, so empty tabs are skipped; all empty checks the empty page.
+    const filled = root.children.filter((t) => t.children.length > 0);
+    if (filled.length === 0) {
+      const empty: Page = { ...page, blocks: [], markup: [] };
+      return checkShape(empty, tree(empty));
+    }
+    for (const t of filled) {
       const { blocks, markup } = flatten({ children: t.children });
       const sub: Page = { ...page, blocks, markup };
       const code = checkShape(sub, tree(sub));
