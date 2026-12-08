@@ -950,18 +950,24 @@ stays in the value. A cell coloured by its state takes a tone instead.
 next to it. The decoration `tone@1` colours the value and the delta. The server formats
 all three. The client never parses or computes them.
 
-`chart@1` draws its `series` as `kind`:
+`chart@1` draws its `series` to answer one question, named by `shows`:
 
-- `bar`: a group of bars per x value, one bar per series.
-- `stacked`: one bar per x value, the series stacked in order.
-- `line`: one line per series, points in order.
-- `pie`: the first series only; each point is a slice labelled with its
-  x. Points with a y of 0 or less are not drawn.
+- `compare` (the default): which values are larger or smaller. The client
+  draws grouped bars: a group per x value, one bar per series.
+- `parts`: how a whole divides. With one series the client draws a pie:
+  each point is a slice labelled with its x, and points with a y of 0 or
+  less are not drawn. With more series it draws stacked bars: one bar per
+  x value, the series stacked in order.
+- `trend`: how values change in order. The client draws one line per
+  series, points in order.
+
+`shows` says what the chart means, not its shape. The client picks the
+form. A terminal MAY draw any form as bars or as text.
 
 Points of different series line up by equal `x` strings. The client keeps
 the order of series and points, and never sorts, sums or fills gaps.
 `unit` labels the y axis. `fields` hold the same data as text, for the
-outline and screen readers. A client that cannot draw the kind draws the
+outline and screen readers. A client that cannot draw the chart draws the
 fields. A series has no tone. `looks@1` on the chart colours series, keyed
 by series label, with the same precedence as for flow nodes (section 11.6).
 
