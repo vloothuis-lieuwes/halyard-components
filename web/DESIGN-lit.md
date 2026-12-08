@@ -20,7 +20,7 @@ port splits it along the line between protocol and vocabulary.
 | Part | Goes to | Why |
 |---|---|---|
 | Regions (10.2), bulk actions (`many@1`), uploads and downloads (`upload@1`), relation inputs, path routing, open modes (drill, replace, reset), unsaved-edit register, hidden-tab pause, delayed pending feedback, keyboard (arrows, Enter, action `key`, palette, `?`), real links for navigation, inline query-form bar, inline form pages, newer-major notice, configurable fetch | `ts/lit` in halyard core | Core protocol behaviour. Every vocabulary needs it. |
-| Lenses (board, timeline, table, calendar, dashboard, thread, menu, item), blocks (card, menuitem, switch, metric, chart, message, diff, log, flow, avatars), markup (lane, group, part, tab, tile), links (depends, download), decorations (surface, shade), Markdown, icons, theme tokens, lens shape check, `span` optimism | `web/` in this repo, as Lit | Vocabulary. Registered into `Renderers` from `ts/lit`. |
+| Lenses (board, timeline, table, calendar, dashboard, thread, nav, item), blocks (record, text, metric, chart, message, diff, log, flow, presence, steps, places), markup (group, tab, stack, grid), links (depends, download), decorations (surface, shade), Markdown, icons, theme tokens, lens shape check, `span` optimism | `web/` in this repo, as Lit | Vocabulary. Registered into `Renderers` from `ts/lit`. |
 
 The Lit client's choices stay: light DOM, task screens as a modal dialog,
 the stack in `history.state`, toasts for outcomes of screens the user left,
