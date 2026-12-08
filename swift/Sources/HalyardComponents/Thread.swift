@@ -40,9 +40,10 @@ struct ThreadLens: View {
 
     var body: some View {
         let all = allBlocks(item.root)
-        // Leading steps@1 blocks, such as the session's states, stay above the conversation (vocabulary 11.4).
-        let lead = Array(item.root.children.prefix { $0.block?.type == Components.StepsV1.typeName })
-        let rest = Array(item.root.children.dropFirst(lead.count))
+        // The lead, such as the session's steps, stays above the conversation (vocabulary 15).
+        let lead = leadOf(item.root)
+        let leadIDs = Set(lead.compactMap { $0.block?.id })
+        let rest = item.root.children.filter { n in n.block.map { !leadIDs.contains($0.id) } ?? true }
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {

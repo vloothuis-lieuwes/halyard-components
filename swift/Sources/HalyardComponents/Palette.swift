@@ -274,22 +274,22 @@ struct Palette: Equatable, Sendable {
 
 // MARK: Field looks
 
-/// How a field value looks from fieldLooks (design 3.1): a tone, a place
-/// on a scale or a recognition colour.
+/// How a value looks from looks@1 (vocabulary 8): a tone, a place on a
+/// scale or a recognition colour.
 enum ValueLook: Equatable, Sendable {
     case tone(Tone)
     case scale(Components.Scale)
     case swatch(Components.Swatch)
 }
 
-/// The most fieldLooks entries a client reads (vocabulary 13).
-let maxFieldLooks = 50
+/// The most looks@1 entries a client reads (vocabulary 13).
+let maxLooks = 200
 
-/// The look of field key: the first entry for key among the first 50. A
-/// tone other than neutral wins over a scale with a step, which wins over
-/// a swatch. nil when the field has no entry or its entry draws nothing.
-func valueLook(_ looks: [Components.Fieldlook], _ key: String) -> ValueLook? {
-    guard !key.isEmpty, let e = looks.prefix(maxFieldLooks).first(where: { $0.field == key }) else { return nil }
+/// The look of key: the first entry for key among the first 200. A tone
+/// other than neutral wins over a scale with a step, which wins over a
+/// swatch. nil when the key has no entry or its entry draws nothing.
+func valueLook(_ looks: [Components.Look], _ key: String) -> ValueLook? {
+    guard !key.isEmpty, let e = looks.prefix(maxLooks).first(where: { $0.key == key }) else { return nil }
     if e.tone != .neutral { return .tone(Tone(e.tone.rawValue)) }
     if let s = e.scale, Palette.step(of: s) > 0 { return .scale(s) }
     if let c = e.color { return .swatch(c) }

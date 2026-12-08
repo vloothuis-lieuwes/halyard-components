@@ -14,15 +14,50 @@ public func symbol(_ icon: String) -> String? {
     ][icon]
 }
 
-/// The swatch that choice-colors@1 gives value (core 20.5): of the first
-/// entry for value among the first 200 (vocabulary 13), or nil when it has
-/// none or the entry has no swatch.
-func choiceSwatch(_ colors: [Components.Choicecolor], _ value: String) -> Components.Swatch? {
-    colors.prefix(maxChoiceColors).first(where: { $0.value == value })?.color
+/// The swatch that looks@1 gives the choice value of an input (core
+/// 20.5): of the first entry for value among the first 200 (vocabulary
+/// 13), or nil when it has none or the entry has no swatch. A tone or a
+/// scale does not apply to an input (vocabulary 8.1).
+func choiceSwatch(_ looks: [Components.Look], _ value: String) -> Components.Swatch? {
+    looks.prefix(maxLooks).first(where: { $0.key == value })?.color
 }
 
-/// The most entries of a choice-colors@1 a client reads (vocabulary 13).
-let maxChoiceColors = 200
+// MARK: Decorations read in place
+
+/// The props of the first decoration named name in decor, or nil (vocabulary 8).
+func decorProps(_ decor: [Decoration]?, _ name: String) -> Props? {
+    (decor ?? []).first { $0.name == name }.map { $0.props ?? [:] }
+}
+
+/// The tone of the first tone@1 in decor, or neutral.
+func decorTone(_ decor: [Decoration]?) -> String {
+    decorProps(decor, Components.ToneV1.typeName).map { Components.ToneV1($0).tone.rawValue } ?? "neutral"
+}
+
+/// The swatch of the first color@1 in decor, or nil.
+func decorColor(_ decor: [Decoration]?) -> Components.Swatch? {
+    decorProps(decor, Components.ColorV1.typeName).flatMap { Components.ColorV1($0).color }
+}
+
+/// The path of the first thumb@1 in decor, or "".
+func decorThumb(_ decor: [Decoration]?) -> String {
+    decorProps(decor, Components.ThumbV1.typeName).map { Components.ThumbV1($0).path } ?? ""
+}
+
+/// The name of the first icon@1 in decor, or "".
+func decorIcon(_ decor: [Decoration]?) -> String {
+    decorProps(decor, Components.IconV1.typeName).map { Components.IconV1($0).name } ?? ""
+}
+
+/// The looks of the first looks@1 in decor.
+func decorLooks(_ decor: [Decoration]?) -> [Components.Look] {
+    decorProps(decor, Components.LooksV1.typeName).map { Components.LooksV1($0).looks } ?? []
+}
+
+/// Whether decor has a pin@1.
+func decorPin(_ decor: [Decoration]?) -> Bool {
+    decorProps(decor, Components.PinV1.typeName) != nil
+}
 
 /// A small rounded label, as the SPA draws badges.
 struct Chip: View {
@@ -94,11 +129,10 @@ struct FieldLook {
     var tags: [Components.Fieldtag] = []
 }
 
-/// The look of field key from a block's fieldLooks, fieldLinks and
-/// fieldTags (vocabulary 2). fieldTags win over fieldLooks; a link keeps
-/// the look. The first link of a field counts; a field with more than five
+/// The look of field key from a block's looks@1, fieldLinks and fieldTags
+/// (vocabulary 2, 8). fieldTags win over looks; a link keeps the look. The first link of a field counts; a field with more than five
 /// tags is drawn as its value text.
-func fieldLook(looks: [Components.Fieldlook], links: [Components.Fieldlink], tags: [Components.Fieldtag], field: String) -> FieldLook {
+func fieldLook(looks: [Components.Look], links: [Components.Fieldlink], tags: [Components.Fieldtag], field: String) -> FieldLook {
     guard !field.isEmpty else { return FieldLook() }
     let ts = tags.prefix(maxFieldTags).filter { $0.field == field && !$0.label.isEmpty }
     if !ts.isEmpty, ts.count <= maxShownTags { return FieldLook(tags: Array(ts)) }
@@ -226,7 +260,7 @@ struct FieldValue<P>: View {
 struct FieldLines<P>: View {
     let item: BlockItem<P>
     let fields: [Baseline.Field]
-    var looks: [Components.Fieldlook] = []
+    var looks: [Components.Look] = []
     var links: [Components.Fieldlink] = []
     var tags: [Components.Fieldtag] = []
 
@@ -282,18 +316,13 @@ struct ActionItems: View {
     }
 }
 
-/// Markdown above and below a lens: the `header` and `footer` page props (section 15).
+/// Markdown below a lens: the `footer` page prop (section 15).
 struct ViewText<Content: View>: View {
-    let header: String
     let footer: String
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         VStack(spacing: 0) {
-            if !header.isEmpty {
-                MarkdownView(withoutComments(header)).padding(.horizontal).padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
             content()
             if !footer.isEmpty {
                 MarkdownView(withoutComments(footer)).padding(.horizontal).padding(.vertical, 8)

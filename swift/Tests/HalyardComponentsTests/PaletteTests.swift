@@ -140,12 +140,12 @@ private func lstar(_ h: Hex) -> Double {
     #expect(Palette.shape(0) == nil && Palette.shape(13) == nil)
 }
 
-@Test func fieldLooksPrecedence() {
-    func look(_ f: String, tone: String = "neutral", color: Components.Swatch? = nil, scale sc: JSONValue? = nil) -> Components.Fieldlook {
-        var o: [String: JSONValue] = ["field": .string(f), "tone": .string(tone)]
+@Test func looksPrecedence() {
+    func look(_ f: String, tone: String = "neutral", color: Components.Swatch? = nil, scale sc: JSONValue? = nil) -> Components.Look {
+        var o: [String: JSONValue] = ["key": .string(f), "tone": .string(tone)]
         if let color { o["color"] = .object(["slot": .number(Double(color.slot)), "of": .number(Double(color.of))]) }
         if let sc { o["scale"] = sc }
-        return Components.Fieldlook(o)
+        return Components.Look(o)
     }
     let good: JSONValue = .object(["step": .number(2), "of": .number(5), "from": .string("success"), "to": .string("danger")])
     let bad: JSONValue = .object(["step": .number(7), "of": .number(5)])
@@ -162,8 +162,9 @@ private func lstar(_ h: Hex) -> Double {
     // An unknown tone is neutral, so the entry draws nothing; the first entry counts.
     #expect(valueLook(looks, "d") == nil)
     #expect(valueLook(looks, "x") == nil && valueLook(looks, "") == nil)
-    let many = (0..<50).map { look("f\($0)") } + [look("late", tone: "danger")]
+    let many = (0..<200).map { look("f\($0)") } + [look("late", tone: "danger")]
     #expect(valueLook(many, "late") == nil)
+    #expect(valueLook(Array(many.dropFirst()), "late") == .tone(.danger))
 }
 
 @Test func diffUsesSuccessAndDangerTones() {

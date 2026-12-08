@@ -7,7 +7,7 @@ import Testing
 
 private func row(_ id: String, _ label: String, _ fields: [(String, String, String)]) -> Block {
     let fs: [JSONValue] = fields.map { .object(["field": .string($0.0), "label": .string($0.1), "value": .string($0.2)]) }
-    return Block(id: ID(id), type: "halyard-components.row@1", label: label, props: ["fields": .array(fs)])
+    return Block(id: ID(id), type: "halyard-components.record@1", label: label, props: ["fields": .array(fs)])
 }
 
 @Test func tileColumnsFollowFirstSeenKeys() {
@@ -25,6 +25,6 @@ private func row(_ id: String, _ label: String, _ fields: [(String, String, Stri
 
 @Test func matrixFixtureIsATileTable() throws {
     let page = try #require(fixtures().first { $0.file == "widgets/dashboard-matrix.json" }).page
-    let rows = page.blocks.filter { $0.type == "halyard-components.row@1" }
+    let rows = page.blocks.filter { $0.type == "halyard-components.record@1" }
     #expect(tileColumns(rows)?.map(\.label) == ["Ready", "Doing", "Review", "Done"])
 }

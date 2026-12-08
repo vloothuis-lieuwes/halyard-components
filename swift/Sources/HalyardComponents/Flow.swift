@@ -156,16 +156,26 @@ struct FlowView: View {
             guard let r = frame[n.id] else { continue }
             ctx.fill(Path(roundedRect: r, cornerRadius: 2), with: .color(nodeColor(n)))
             var text = Text(verbatim: "\(n.label.isEmpty ? n.id : n.label) \(Int(total(n.id)))")
-            if let icon = Tone(n.tone.rawValue).icon {
-                text = Text(Image(systemName: icon)).foregroundStyle(palette.tone(n.tone.rawValue).mark) + Text(verbatim: " ") + text
+            let tone = lookTone(looks, n.id)
+            if let icon = Tone(tone).icon {
+                text = Text(Image(systemName: icon)).foregroundStyle(palette.tone(tone).mark) + Text(verbatim: " ") + text
             }
             text = text.font(.caption)
             ctx.draw(text, at: CGPoint(x: r.maxX + 4, y: r.midY), anchor: .leading)
         }
     }
 
-    /// A node's colour: its tone when not neutral, else its swatch, else the active tone.
+    /// looks@1 keyed by node id (vocabulary 8).
+    private var looks: [Components.Look] { decorLooks(item.block.decor) }
+
+    /// A node's colour from its look: a tone when not neutral, else its
+    /// swatch, else the active tone. A scale does not apply.
     private func nodeColor(_ n: Components.Node?) -> Color {
-        barColor(tone: n?.tone.rawValue ?? "neutral", color: n?.color, palette, plain: .active)
+        guard let n else { return palette.tone(.active).mark }
+        switch valueLook(looks, n.id) {
+        case .tone(let t): return palette.tone(t).mark
+        case .swatch(let c): return palette.swatch(c)?.mark ?? palette.tone(.active).mark
+        default: return palette.tone(.active).mark
+        }
     }
 }

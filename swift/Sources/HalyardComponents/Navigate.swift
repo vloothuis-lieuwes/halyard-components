@@ -4,7 +4,7 @@ import HalyardUI
 import SwiftUI
 
 // The reading aids of an item page (vocabulary 11.8): the contents, a
-// list of the labelled sections and parts, and a stepper over the changes
+// list of the labelled sections and groups, and a stepper over the changes
 // in its diff@1 blocks. The client builds both from the page it holds.
 
 /// Caps of the aids per page (vocabulary 13).
@@ -27,7 +27,7 @@ struct NavOffer: Equatable {
     }
 }
 
-/// One entry of the contents: a labelled section@1 or part@1.
+/// One entry of the contents: a labelled section@1 or group@1.
 struct NavEntry: Equatable, Identifiable {
     let id: ID
     let label: String
@@ -48,7 +48,7 @@ struct NavChange: Equatable {
     let key: String
     /// The position among the changes of the block with the same key.
     let nth: Int
-    /// The id and label of the deepest labelled section or part that holds the change, or "".
+    /// The id and label of the deepest labelled section or group that holds the change, or "".
     let entry: ID
     let section: String
     /// The start of the change's text, on one line.
@@ -71,7 +71,7 @@ struct NavModel: Equatable {
 func buildNav(_ root: TreeNode, open: ([TreeNode]) -> TreeNode?) -> NavModel {
     var m = NavModel()
     /// The entries of the first and second level around a node, or -1, and
-    /// the deepest labelled section or part. Copied per node, so each node
+    /// the deepest labelled section or group. Copied per node, so each node
     /// costs the same whatever its depth.
     struct Scope { var entries = [-1, -1]; var id: ID = ""; var label = "" }
     func walk(_ nodes: [TreeNode], _ level: Int, _ sc: Scope) {
@@ -95,7 +95,7 @@ func buildNav(_ root: TreeNode, open: ([TreeNode]) -> TreeNode?) -> NavModel {
                 continue
             }
             let label = (mk.label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            if (mk.kind == "halyard.section@1" || mk.kind == "halyard-components.part@1"), !label.isEmpty {
+            if (mk.kind == "halyard.section@1" || mk.kind == groupType), !label.isEmpty {
                 var inner = sc
                 inner.id = mk.id
                 inner.label = label

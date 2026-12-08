@@ -274,7 +274,7 @@ struct ItemNodes: View {
     let item: LensItem<Components.ItemV1>
     let nodes: [TreeNode]
     let depth: Int
-    /// The user's choices for parts with a twisty, kept by ItemLens.
+    /// The user's choices for groups with a twisty, kept by ItemLens.
     @Binding var folds: [ID: Fold]
     /// The open tab of each tab bar, kept by ItemLens.
     @Binding var tabChoices: [ID: ID]
@@ -355,13 +355,14 @@ extension ItemNodes {
         Binding(get: { !(folds[id]?.closed ?? prop) }, set: { folds[id] = Fold(closed: !$0) })
     }
 
-    /// A section or part heading: its label, count, what is not on the page, and its actions.
+    /// A section or group heading: its tone@1, label, count, what is not on the page, and its actions.
     @ViewBuilder func heading(_ n: TreeNode, _ m: Markup) -> some View {
         HStack {
+            ToneIcon(tone: decorTone(m.decor))
             Text(verbatim: m.name)
                 .font(depth == 0 ? .headline : .subheadline.weight(.semibold))
                 .foregroundStyle(depth == 0 ? .primary : .secondary)
-            if isKind(m, "halyard-components.part@1"), let c = Components.PartV1.decode(m.props)?.count, c >= 0 {
+            if isKind(m, groupType), let c = Components.GroupV1.decode(m.props)?.count, c >= 0 {
                 Text(verbatim: "\(c)").font(.caption).foregroundStyle(.secondary)
                 let shown = blockCount(n)
                 if c > shown { Text(verbatim: strings.more(Int(c) - shown)).font(.caption).foregroundStyle(.secondary) }
@@ -398,15 +399,15 @@ struct Fold: Equatable {
 }
 
 /// Returns the fold of each of nodes, the children of one node (vocabulary
-/// 2, `collapsed`). A labelled part@1 whose subtree holds no input block can
-/// fold. It has a twisty when it, or another part among nodes that can fold,
-/// has `collapsed` set. A part that holds an input never folds and its
-/// `collapsed` is ignored, because core 6.5 lets no prop hide an input whose
-/// value is sent. A part without a label is layout (core 4.6).
+/// 2, `collapsed`). A labelled group@1 whose subtree holds no input block
+/// can fold. It has a twisty when it, or another group among nodes that can
+/// fold, has `collapsed` set. A group that holds an input never folds and
+/// its `collapsed` is ignored, because core 6.5 lets no prop hide an input
+/// whose value is sent. A group without a label is layout (core 4.6).
 func partFolds(_ nodes: [TreeNode]) -> [(foldable: Bool, collapsed: Bool)] {
     let can = nodes.map { n -> Bool? in
-        guard let m = n.markup, m.kind == "halyard-components.part@1", !(m.label ?? "").isEmpty, !holdsInput(n) else { return nil }
-        return Components.PartV1.decode(m.props)?.collapsed ?? false
+        guard let m = n.markup, m.kind == groupType, !(m.label ?? "").isEmpty, !holdsInput(n) else { return nil }
+        return Components.GroupV1.decode(m.props)?.collapsed ?? false
     }
     let someClosed = can.contains { $0 == true }
     return can.map { ($0 != nil && someClosed, $0 ?? false) }
@@ -432,7 +433,7 @@ func repeatsSectionLabel(_ m: Markup, _ section: String?) -> Bool {
 let downloadKind = "halyard-components.download@1"
 
 /// The block types an item page draws as a card.
-private let cardTypes: Set<String> = ["halyard-components.row@1", "halyard.entry@1"]
+private let cardTypes: Set<String> = [recordType, "halyard.entry@1"]
 
 /// The ids of the download links whose file block is drawn as a card inside
 /// markup. The card shows the download, so the page's list of files leaves
@@ -509,11 +510,12 @@ struct ItemBlock: View {
             } else {
                 item.view(for: block)
             }
-        case "halyard-components.header@1":
+        case recordType where block.id == allBlocks(item.root).first?.id:
+            // The first record after the lead is the head of the page (vocabulary 11).
             let edit = editAction(actions)
             let rest = actions.filter { $0.id != edit?.id }
             VStack(alignment: .leading, spacing: 10) {
-                item.content(for: block)
+                item.content(for: block).environment(\.recordRole, .header)
                 if !rest.isEmpty {
                     HStack {
                         ForEach(rest) { a in
@@ -555,10 +557,10 @@ struct ItemBlock: View {
             } else {
                 item.view(for: block)
             }
-        case "halyard-components.row@1", "halyard.entry@1":
+        case recordType, "halyard.entry@1":
             let downloads = blockDownloads(item, block.id)
             VStack(alignment: .leading, spacing: 4) {
-                item.view(for: block)
+                item.view(for: block).environment(\.recordRole, .row)
                 ForEach(downloads) { l in item.view(for: l) }
             }
                 .padding(.vertical, 6)

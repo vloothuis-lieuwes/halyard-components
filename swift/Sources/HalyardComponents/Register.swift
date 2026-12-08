@@ -24,65 +24,55 @@ extension Renderers {
             checked(item, "halyard-components.board@1", keep: listKeep(item).union(item.laneFormList().ids)) { item in
                 let forms = item.laneFormList()
                 ListToolbarFrame(item: item) { item in
-                    ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { BoardLens(item: $0, forms: forms) } }
+                    ViewText(footer: item.props.footer) { Tabbed(item: item) { BoardLens(item: $0, forms: forms) } }
                 }
             }
         }
         lens(Components.TableV1.self) { item in
             checked(item, "halyard-components.table@1", keep: listKeep(item)) { item in
                 ListToolbarFrame(item: item, sortFields: tableSortFields(item)) { item in
-                    ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TableLens(item: $0) } }
+                    ViewText(footer: item.props.footer) { Tabbed(item: item) { TableLens(item: $0) } }
                 }
             }
         }
         lens(Components.TimelineV1.self, claims: { claimedActions("halyard-components.timeline@1", $0) }) { item in
             checked(item, "halyard-components.timeline@1", keep: listKeep(item, period: true)) { item in
                 ListToolbarFrame(item: item, period: true) { item in
-                    ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { TimelineLens(item: $0) } }
+                    ViewText(footer: item.props.footer) { Tabbed(item: item) { TimelineLens(item: $0) } }
                 }
             }
         }
         lens(Components.ItemV1.self) { item in checked(item, "halyard-components.item@1") { item in ItemLens(item: item) } }
-        lens(Components.MenuV1.self) { item in checked(item, "halyard-components.menu@1") { item in MenuLens(item: item) } }
+        // The nav lens draws its lead itself: places@1 in its head (vocabulary 11.1).
+        lens(Components.NavV1.self) { item in checked(item, "halyard-components.nav@1", lead: false) { item in MenuLens(item: item) } }
         lens(Components.CalendarV1.self, claims: { claimedActions("halyard-components.calendar@1", $0) }) { item in
             checked(item, "halyard-components.calendar@1") { item in
-                ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { CalendarLens(item: $0) } }
+                ViewText(footer: item.props.footer) { Tabbed(item: item) { CalendarLens(item: $0) } }
             }
         }
         lens(Components.DashboardV1.self) { item in
             checked(item, "halyard-components.dashboard@1") { item in
-                ViewText(header: item.props.header, footer: item.props.footer) { Tabbed(item: item) { DashboardLens(item: $0) } }
+                ViewText(footer: item.props.footer) { Tabbed(item: item) { DashboardLens(item: $0) } }
             }
         }
-        lens(Components.ThreadV1.self) { item in checked(item, "halyard-components.thread@1", keep: composerKeep(item)) { item in Tabbed(item: item) { ThreadLens(item: $0) } } }
+        lens(Components.ThreadV1.self) { item in checked(item, "halyard-components.thread@1", keep: composerKeep(item), lead: false) { item in Tabbed(item: item) { ThreadLens(item: $0) } } }
 
-        block(Components.CardV1.self) { CardView(item: $0) }
-        block(Components.RowV1.self) { RowView(item: $0) }
-        block(Components.HeaderV1.self) { HeaderView(item: $0) }
+        block(Components.RecordV1.self) { RecordView(item: $0) }
         block(Components.TextV1.self) { TextBlockView(item: $0) }
-        block(Components.BarV1.self) { BarView(item: $0) }
         block(Components.MetricV1.self) { MetricView(item: $0) }
         block(Components.ChartV1.self) { ChartView(item: $0) }
         block(Components.MessageV1.self) { MessageView(item: $0) }
         block(Components.DiffV1.self) { DiffView(item: $0) }
         block(Components.LogV1.self) { LogView(item: $0) }
         block(Components.FlowV1.self) { FlowView(item: $0) }
-        block(Components.AvatarsV1.self) { AvatarsView(item: $0) }
+        block(Components.PresenceV1.self) { PresenceView(item: $0) }
         block(Components.StepsV1.self) { StepsView(item: $0) }
-        block(Components.SwitchV1.self) { item in SwitchView(item: item, reset: item.reset) }
-        block(Components.MenuitemV1.self) { item in
-            HStack {
-                if let s = symbol(item.props.icon) { Image(systemName: s).foregroundStyle(.secondary) }
-                Text(verbatim: item.label)
-                Spacer()
-                if item.props.badge >= 0 { Text(verbatim: "\(item.props.badge)").foregroundStyle(.secondary) }
-            }
-        }
+        block(Components.PlacesV1.self) { item in PlacesView(item: item, reset: item.reset) }
 
-        markup(Components.LaneV1.self) { m in LabeledHeading(label: m.label, count: m.props.count, tone: m.props.tone.rawValue) }
-        markup(Components.GroupV1.self) { m in LabeledHeading(label: m.label, count: m.props.count, tone: m.props.tone.rawValue) }
+        markup(Components.GroupV1.self) { m in
+            LabeledHeading(label: m.label, count: m.props.count, tone: decorTone(m.markup.decor), summary: m.props.summary)
+        }
         markup(Components.TabV1.self) { m in LabeledHeading(label: m.label, count: m.props.count, tone: "neutral") }
-        markup(Components.TileV1.self) { m in LabeledHeading(label: m.label, count: -1, tone: m.props.tone.rawValue) }
 
         // Layout kinds (vocabulary 16): the library draws every child in
         // block order; MarkupLayout places them for the width it is offered.
@@ -90,7 +80,6 @@ extension Renderers {
         // object per class.
         place(Components.StackV1.self) { MarkupLayout(.stack, $0) }
         place(Components.GridV1.self) { MarkupLayout(.grid, $0) }
-        place(Components.SplitV1.self) { MarkupLayout(.split, $0) }
 
         link(Components.DownloadV1.self) { DownloadView(item: $0) }
 
@@ -100,10 +89,21 @@ extension Renderers {
 
         addInputs()
         decoration(Components.SurfaceV1.self) { content, p in SurfaceDecoration(content: content, props: p) }
-        // choice-colors@1 colours the chosen value of a choice input (core 20.5); it draws no box.
-        choiceColor(Components.ChoiceColorsV1.self) { p, value in
-            choiceSwatch(p.colors, value).map { Palette.choiceMark($0, vision: colorVision) }
+        // looks@1 colours the chosen value of a choice input (core 20.5); it draws no box.
+        // On a record, a flow and a chart the views read it in place.
+        choiceColor(Components.LooksV1.self) { p, value in
+            choiceSwatch(p.looks, value).map { Palette.choiceMark($0, vision: colorVision) }
         }
+        // These draw nothing themselves: the views and lenses read them in
+        // place (vocabulary 8). colspan@1 and grow@1 are read by the layout
+        // kinds and the dashboard; pin@1 by a phone's tab bar.
+        decoration(Components.ToneV1.self) { content, _ in content }
+        decoration(Components.ColorV1.self) { content, _ in content }
+        decoration(Components.ThumbV1.self) { content, _ in content }
+        decoration(Components.IconV1.self) { content, _ in content }
+        decoration(Components.PinV1.self) { content, _ in content }
+        decoration(Components.ColspanV1.self) { content, _ in content }
+        decoration(Components.GrowV1.self) { content, _ in content }
         decoration(Components.ShadeV1.self) { content, p in ShadeDecoration(content: content, props: p) }
     }
 }
@@ -111,13 +111,46 @@ extension Renderers {
 /// Draws the lens when the page has its shape, else the outline (section
 /// 6). The lens gets the page without its page forms, except those in
 /// keep, which it draws itself; the others are drawn above it (section 1).
+/// With lead, the page's lead blocks are drawn above it too, and the lens
+/// gets the page without them (section 15); else the lens draws them.
 @MainActor @ViewBuilder
-func checked<P, V: View>(_ item: LensItem<P>, _ lens: String, keep: Set<ID> = [], @ViewBuilder _ view: (LensItem<P>) -> V) -> some View {
+func checked<P, V: View>(_ item: LensItem<P>, _ lens: String, keep: Set<ID> = [], lead: Bool = true,
+    @ViewBuilder _ view: (LensItem<P>) -> V) -> some View
+{
     if let problem = checkLens(item.page, item.root, lens) {
         let _ = log(problem)
         OutlineFallback(item: item)
+    } else if lead, case let nodes = leadOf(item.root), !nodes.isEmpty {
+        VStack(spacing: 0) {
+            LeadBlocks(item: item, blocks: nodes.compactMap(\.block))
+            withPageForms(item.withoutLead(), keep: keep, view)
+        }
     } else {
         withPageForms(item, keep: keep, view)
+    }
+}
+
+/// The lead of a page, above the lens body (section 15).
+struct LeadBlocks<P>: View {
+    let item: LensItem<P>
+    let blocks: [Block]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(blocks) { b in item.view(for: b) }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+extension LensItem {
+    /// The page without its lead blocks (section 15).
+    func withoutLead() -> LensItem<P> {
+        let lead = Set(leadOf(root).compactMap { $0.block?.id })
+        guard !lead.isEmpty else { return self }
+        return with(root: TreeNode(children: root.children.filter { n in n.block.map { !lead.contains($0.id) } ?? true }))
     }
 }
 
@@ -159,17 +192,19 @@ struct OutlineNodes<P>: View {
     }
 }
 
-/// A heading with tone and count, for markup outside its lens.
+/// A heading with tone, count and summary, for markup outside its lens.
 struct LabeledHeading: View {
     let label: String
     let count: Int
     let tone: String
+    var summary = ""
 
     var body: some View {
         HStack(spacing: 6) {
             ToneIcon(tone: tone)
             Text(verbatim: label)
             if count >= 0 { Text(verbatim: "\(count)").foregroundStyle(.secondary) }
+            if !summary.isEmpty { Text(verbatim: summary).foregroundStyle(.secondary) }
         }
     }
 }
