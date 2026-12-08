@@ -32,17 +32,25 @@ never information. For example, a record's dates are in its `span` prop
 |---|---|---|
 | `board@1` | Root children are `group@1` markup. Either every root group holds blocks only, or every root group holds only `group@1` markup whose groups hold blocks only. | Columns of cards. A root group that holds blocks is a lane. A root group that holds groups is a swimlane row, and the groups in it are its lanes. With `layout` `wall`, the lanes wrap as a grid of panels. |
 | `timeline@1` | `record@1` blocks with a valid `span`, optionally inside `group@1` markup. | A time axis with bars, group summary bars and `depends@1` arrows. The client owns zoom and scrolling. |
-| `item@1` | `Page.subject` set. A `record@1` block first, then markup. | A detail page: header, sections of fields and text, related lists and tabs. |
+| `item@1` | `Page.subject` set. A `record@1` block first, then markup. | A detail page: the lead, then the header, sections of fields and text, related lists and tabs. |
 | `table@1` | `record@1` blocks, optionally inside `group@1` markup. `Page.props.columns` lists the columns. | A table with optional group headings. |
-| `nav@1` | Root children are `group@1` or `section@1` markup holding `record@1` blocks, as entries, and `group@1` markup nested up to 3 levels deep. `places@1` and `presence@1` blocks may come first, at the root, before the first section. | A sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
+| `nav@1` | Root children are `group@1` or `section@1` markup holding `record@1` blocks, as entries, and `group@1` markup nested up to 3 levels deep. A page lead may come first (see Lead below). | A sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
 | `calendar@1` | `record@1` blocks with a valid `span`. No markup. `Page.props.anchor`, when set, is a date. | A month, week or day grid of events (section 11.2). |
 | `dashboard@1` | Root children are `group@1` markup, one card each. A group holds `metric@1`, `chart@1` and `record@1` blocks. | A grid of cards (section 11.3). |
-| `thread@1` | `message@1` blocks, oldest first, optionally inside `group@1` markup, such as one group per day. Groups hold blocks only. `steps@1` blocks may come first, at the root, before the first message or group. | A conversation, oldest message at the top, under its steps (section 11.4). |
+| `thread@1` | `message@1` blocks, oldest first, optionally inside `group@1` markup, such as one group per day. Groups hold blocks only. A page lead may come first (see Lead below). | A conversation, oldest message at the top, under its lead (section 11.4). |
+
+**Lead.** In every lens, a page may lead with blocks of type `text@1`,
+`steps@1`, `presence@1` and `places@1`. They stand at the root, before the
+body. Page forms may stand between them. The lead is not part of the lens
+shape, so the shape check skips it. Any other block before the body, or a
+lead type after the body has started, fails the shape check. A client
+draws the lead above the lens body. In the lead, a `text@1` is view text
+(section 15).
 
 **Records.** One block type, `record@1`, serves every lens that lists
 items. The lens decides how to draw it: a card on a board, a row in a
 table, an event in a calendar, a bar on a timeline. On an item page the
-first record is the header. A record may also stand in a `group@1` on
+first record after the lead is the header. A record may also stand in a `group@1` on
 an item page or a dashboard, where it is drawn as a row or a card. An action selector of the
 form `{type: record@1}` therefore also matches the header record. A
 server that targets the records below the header MUST target them by
@@ -591,14 +599,16 @@ value of `props.icon`.
 |---|---|---|
 | `board@1` | `board_shape` | A root child is not a `group@1`, the root groups are a mix of groups that hold blocks and groups that hold groups, a swimlane holds anything but `group@1` markup, or a lane holds markup. |
 | `timeline@1` | `timeline_shape` | A block is neither `entry@1` nor a `record@1` with a valid `span`. |
-| `item@1` | `item_shape` | No `subject`, or the first block is neither `record@1` nor `entry@1`. |
+| `item@1` | `item_shape` | No `subject`, or the first block after the lead is neither `record@1` nor `entry@1`. |
 | `table@1` | `table_shape` | No `columns`, or a block is neither `record@1` nor `entry@1`. |
-| `nav@1` | `nav_shape` | A root child is neither a `group@1` or `section@1` that holds only `record@1` and `entry@1` blocks and `group@1` markup, nor a `places@1` or `presence@1` block before the first such markup. Or groups nest deeper than 3 levels (`vocab.MaxNavDepth`, `MAX_NAV_DEPTH`). |
+| `nav@1` | `nav_shape` | A root child is neither a `group@1` or `section@1` that holds only `record@1` and `entry@1` blocks and `group@1` markup, nor a lead block (see Lead in section 1). Or groups nest deeper than 3 levels (`vocab.MaxNavDepth`, `MAX_NAV_DEPTH`). |
 | `calendar@1` | `calendar_shape` | The page has markup other than page forms, `anchor` is set and is not a date, or a block is neither `entry@1` nor a `record@1` with a valid `span`. |
 | `dashboard@1` | `dashboard_shape` | A root child is not a `group@1`, or a group holds markup or a block other than `metric@1`, `chart@1`, `record@1` and `entry@1`. |
-| `thread@1` | `thread_shape` | A root child is neither a `message@1` or `entry@1` block nor a `group@1` or `section@1` that holds only such blocks, and is not a `steps@1` block before the first such child. |
+| `thread@1` | `thread_shape` | A root child is neither a `message@1` or `entry@1` block nor a `group@1` or `section@1` that holds only such blocks and is not a lead block. |
 
-The check leaves out page forms and the blocks in them (section 1). It
+The check leaves out page forms and the blocks in them, and the lead
+(section 1). Any other block before the body, or a lead type after the
+body starts, fails the check of the lens. It
 does not look at the order of messages or at prop ranges. A
 client clamps values out of range (section 13).
 
@@ -867,7 +877,9 @@ An `open` action of the nav page with weight `main`, such as "New task",
 is a quick action. A phone shows at most 3, with valid paths, on the Home
 tab (17.1).
 
-`places@1` is a choice between places, such as spaces. The client draws
+`places@1` is a choice between places, such as spaces. In the `nav@1`
+lens the client draws it in the head of the sidebar, and draws the rest of
+the lead below it. The client draws
 it as a picker showing the selected option's label, or the block's label
 when `selected` is -1 or out of range. Choosing another option opens the
 option's `path` as a new stack bottom: the client replaces the whole stack
@@ -985,9 +997,9 @@ does not sort by `at`. On the first draw it shows the end of the thread.
 When an edit frame adds messages, the client follows them only when the
 user was at the end.
 
-`steps@1` blocks at the start of a thread, such as the states of the
-session the thread decides, are drawn above the conversation and do not
-scroll with it. A terminal draws them as the first rows.
+The lead of a thread, such as the `steps@1` with the states of the
+session the thread decides, is drawn above the conversation and does not
+scroll with it. A terminal draws it as the first rows.
 
 ### 11.5 Tabs
 
@@ -1305,9 +1317,11 @@ dashboard card to the dashboard's columns.
   opens an entry of another origin without asking: the entry comes from
   the server's own nav page, not from user text, and the browser shows its
   address as for any link. The server sends no credentials in it.
-- **View text.** The `header` and `footer` page props of `board@1`,
-  `timeline@1`, `calendar@1`, `table@1` and `dashboard@1` are Markdown drawn above and
-  below the lens, under the Markdown rules of section 12.
+- **View text.** A `text@1` block in the lead (section 1) is view text,
+  drawn above the lens body. The web client shows its text only, and its
+  label stays the accessible name. The `footer` page prop of `board@1`,
+  `timeline@1`, `calendar@1`, `table@1` and `dashboard@1` is Markdown drawn
+  below the lens. Both follow the Markdown rules of section 12.
 
 ## 16. Layout
 
