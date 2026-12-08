@@ -84,7 +84,7 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
 
 ## 2. Props
 
-- `key`, `badges`, `fields`, `text` (`record@1`): the facts of the item.
+- `key`, `fields`, `text` (`record@1`): the facts of the item. A short fact such as a kind or a claim is a field; `looks@1` can colour it.
   A client draws them as the lens sees fit. Section 8 describes the
   decorations that add a state, a colour, an image or a look to a record
   (`tone@1`, `color@1`, `thumb@1`, `looks@1`, `icon@1`, `pin@1`).
