@@ -3,8 +3,9 @@
 Halyard components is a vocabulary on top of the Halyard core protocol. It
 names the lenses a client can use to show a page (board, timeline, item
 and table), the block types, markup kinds and props each lens reads, the
-decorations (`surface@1`, `shade@1`), and the shape a page must have
-before a client may use that lens. A page without a lens, or one that
+decorations (`surface@1`, `shade@1`, `tone@1`, `color@1`, `thumb@1`,
+`looks@1`), and the shape a page must have before a client may use that
+lens. A page without a lens, or one that
 fails the check, renders as the plain outline.
 
 `spec/manifest/` defines the types and their props, one file per type.
@@ -12,7 +13,7 @@ fails the check, renders as the plain outline.
 
 ## Types, caps and fallbacks
 
-Type names carry a major version, such as `card@1`. Each client sends the
+Type names carry a major version, such as `record@1`. Each client sends the
 types it draws as caps. The web and TUI clients build their caps from their
 registry of renderers. A type a client receives but does not draw shows
 its label and an "unsupported" mark.
