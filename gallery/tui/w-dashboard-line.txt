@@ -1,10 +1,10 @@
 Line chart                    │ Line chart
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│ ▌ Closed per week ─────────────────────────────────────────────────────────────────────
-                              │     Closed per week
- WORK                         │       Ann  ▁▄▂█ 4…8
-  ▣ Inbox                    3│       Bas  ▁▂█▄ 2…6
-  ★ Next action               │            W46 … W49
+                              │       Ann  ▁▄▂█ 4…8
+ WORK                         │       Bas  ▁▂█▄ 2…6
+  ▣ Inbox                    3│            W46 … W49
+  ★ Next action               │
   # Bugs                   ▲ 5│
   ▥ Board                     │
   ═ Gantt                     │
