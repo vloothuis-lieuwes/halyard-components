@@ -36,10 +36,10 @@ type vector struct {
 }
 
 type data struct {
-	Modes []string                       `json:"modes"`
-	Page  map[string]string              `json:"page"`
-	Slots map[string]map[string][]pair   `json:"slots"`
-	Tones map[string]map[string]pair     `json:"tones"`
+	Modes []string                     `json:"modes"`
+	Page  map[string]string            `json:"page"`
+	Slots map[string]map[string][]pair `json:"slots"`
+	Tones map[string]map[string]pair   `json:"tones"`
 	Scale struct {
 		Anchors map[string]map[string]anchor `json:"anchors"`
 		LStar   map[string][][2]float64      `json:"lstar"`
