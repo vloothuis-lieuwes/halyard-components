@@ -1,6 +1,6 @@
-# Design: recognition colours and signal tones
+# Design: recognition colours and meaningful colours
 
-Status: draft, second round, for discussion with Jeroen
+Status: draft, third round, for discussion with Jeroen
 
 Today a server names colours: `fieldColors`, `fieldTags`, `bar@1`
 `color`, flow `node` `color` and `choice-colors@1` all carry a
@@ -14,9 +14,10 @@ Colour does two different jobs, and this design keeps them apart:
    people spot it again, such as a tag or a status. It has no meaning and
    no order. A user may pick it, as a slot of the client's palette,
    never as a colour name.
-2. **Signal.** The system tells the user something: a warning, an error,
-   success, something waiting. The meaning is fixed, so the server sends
-   a semantic name and the client chooses colour and icon.
+2. **Meaning.** The colour tells the user something: a warning, an
+   error, success, or how much of something there is. The meaning is
+   fixed, so the server sends a semantic name or level and the client
+   chooses colour and icon.
 
 ## 1. Terms
 
@@ -25,7 +26,8 @@ Colour does two different jobs, and this design keeps them apart:
 - A **slot** is the position of one value in its set: 1, 2, 3 and so on.
 - A **swatch** is a recognition reference on the wire: a slot, the size
   of its set. It names no colour and no icon.
-- A **tone** is a signal name, such as `warning`.
+- A **tone** names a state, such as `warning` (section 3.1).
+- A **level** says how much, from 0 to 4 (section 3.2).
 - A **palette** is the list of colours a client draws recognition with.
 
 ## 2. Recognition: the swatch
@@ -44,7 +46,7 @@ Colour does two different jobs, and this design keeps them apart:
 
 Rules:
 
-- No order and no meaning. A client MUST NOT draw a swatch as a signal:
+- No order and no meaning. A client MUST NOT draw a swatch as a tone:
   no warning icon, no emphasis by slot number.
 - The wire never names a colour or an icon. The client maps the slot to
   a colour of its own palette, and may add a shape (section 2.4), in the variant that fits the current mode (section
@@ -94,50 +96,76 @@ Each client has one palette module with:
 
 ### 2.4 Shapes
 
-A client may pair each slot with a shape of its own, such as a small
-circle, square or triangle before the value text. It does so where
-colour is not enough: in the colour vision palette, with Differentiate
-Without Color, in a terminal without colour, and for slots past what the
-palette keeps apart. The shape is the client's choice, like the colour,
-and a slot has the same shape everywhere in one client.
+A client SHOULD pair each slot with a shape of its own, such as a small
+circle, square or triangle before the value text, when the platform or
+the user's preferences call for it: a colour vision setting,
+Differentiate Without Color, or a display with few colours, such as a
+16-colour or monochrome terminal. It SHOULD NOT draw shapes otherwise.
+This is not a hard requirement. The shape is the client's choice, like
+the colour, and a slot has the same shape everywhere in one client.
 
-Slot shapes never use signal shapes such as a warning sign, a cross or a
-tick. Those belong to tones (section 3), so a slot cannot pass for a
-system signal.
+Slot shapes never use the shapes of tones, such as a warning sign, a
+cross or a tick (section 3), so a slot cannot pass for a message from
+the system.
 
-## 3. Signals: tones
+## 3. Meaning: tones and levels
 
-Tones already exist and stay semantic names. The client maps each tone
-to a colour **and** an icon, so the signal survives without colour.
+When colour carries meaning, the server sends a semantic name and the
+client chooses colour and icon. There are two kinds.
 
-Two tone lists exist today:
+### 3.1 Tones
 
-- block tones (vocabulary 2): `neutral`, `attention`, `active`,
-  `waiting`, `done`, on `card@1`, `row@1`, `header@1`, `bar@1`,
-  `metric@1`, `log@1`, `message@1`, `menuitem@1` and the flow, marker and
-  series structs;
-- surface tones (`surface@1`): `neutral`, `info`, `success`, `warning`,
-  `danger`.
+A tone says what state something is in, such as a warning or done.
 
-This design adds one thing: a tone per field, for a field value that is
-a signal, such as an overdue date. `fieldColors` becomes `fieldLooks`,
-whose entries carry a swatch or a tone:
+Today there are two lists of tones, for no good reason. Blocks such as
+`card@1` and `row@1` use `neutral`, `attention`, `active`, `waiting`,
+`done`. The `surface@1` decoration uses `neutral`, `info`, `success`,
+`warning`, `danger`. This design replaces both with one list, used
+everywhere a tone appears:
+
+| Tone | Meaning | Replaces |
+|---|---|---|
+| `neutral` | nothing to say (the default) | `neutral` |
+| `info` | worth knowing | `info` |
+| `active` | in progress | `active` |
+| `waiting` | held up, waiting on something | `waiting` |
+| `success` | done, or went well | `done`, `success` |
+| `warning` | needs attention | `attention`, `warning` |
+| `danger` | failed, or will do harm | `danger` |
+
+An unknown tone reads as `neutral`. Every tone except `neutral` has an
+icon in every client, drawn beside the value or on the block, so colour
+alone never carries a tone.
+
+A field value can now have a tone too, such as an overdue date.
+`fieldColors` becomes `fieldLooks`, whose entries carry a swatch, a
+tone or a level:
 
 ```json
-{"field": "due", "tone": "attention"}
+{"field": "due", "tone": "warning"}
 {"field": "status", "color": {"slot": 2, "of": 4}}
 ```
 
 An entry with both draws the tone. The same applies to `choice-colors@1`
 entries.
 
-Rules for tones:
+### 3.2 Levels
 
-- Every tone except `neutral` has an icon in every client, drawn beside
-  the value or on the block. Colour alone never carries a tone.
-- Tone colours come from the same palette module and modes, but are not
-  slots: a `danger` red and a slot drawn red may share a hue, and the icon
-  tells them apart.
+A level says how much, on a scale from low to high, such as the count in
+a cell of a matrix card. The more, the stronger the colour. A level is
+an integer from 0 to 4: 0 is none, 4 is the most. The server decides
+which counts fall in which level.
+
+The client draws levels as a ramp of one colour of its own, from faint
+to strong, in every mode: in dark mode, a high level still stands out
+rather than fades. Each step has its own text colour so that text keeps
+4.5:1. A level has no icon; the number is in the value text.
+
+### 3.3 Tones and slots apart
+
+Tone and level colours come from the same palette module and modes as
+slots, but are not slots. A `danger` red and a slot drawn red may share
+a colour; the tone's icon tells them apart.
 
 ## 4. Migration
 
@@ -148,10 +176,11 @@ enum leaves the manifest.
 |---|---|---|
 | `fieldColors` (`card@1`, `row@1`, `header@1`, `bar@1`) | `{field, color: name}` | `fieldLooks`: `{field, color: swatch}` or `{field, tone}` |
 | `fieldTags` | `{field, label, color: name}` | `{field, label, color: swatch}` |
-| `bar@1` `color` | name | swatch; `tone` stays for signals |
+| `bar@1` `color` | name | swatch; `tone` stays for meaning |
 | flow `node` `color` | name | swatch; `tone` stays |
 | `choice-colors@1` `colors` | `{value, color: name}` | `{value, color: swatch}` or `{value, tone}` |
-| Matrix shade (vocabulary 11.3) | `gray`, then a deeper name per count | not recognition and not a signal; see open question 3 |
+| Matrix shade (vocabulary 11.3) | `gray`, then a deeper name per count | `fieldLooks` entry `{field, level}` (3.2), or `{field, tone}` where the server colours a cell by meaning (`tone_by`) |
+| `tone` on blocks, structs and `surface@1` | two lists | the one list of 3.1; `attention` becomes `warning`, `done` becomes `success` |
 
 Fixtures get a slot per value from the order of their set.
 
@@ -165,11 +194,11 @@ Rela (`internal/halyardui/pages/common.go`, `Values.Color`) returns a
 swatch: the slot is the value's position in the schema's enum and `of`
 the number of enum values. Rela's config styles that name colours
 (`badge-red`, `kit-blue-500`) are wrong under this design and go: a
-colour choice in rela becomes a slot choice. A value whose meaning is a
-signal, if any, gets a tone instead. That change is rela work, apart
+colour choice in rela becomes a slot choice. A value whose colour carries
+meaning, if any, gets a tone instead. That change is rela work, apart
 from this repo.
 
-## 5. Client signals
+## 5. User preferences per client
 
 | | Colour vision | More contrast | Light and dark | No colour |
 |---|---|---|---|---|
@@ -222,32 +251,37 @@ server.
 | Threat | Mitigation |
 |---|---|
 | A server conveys meaning by colour alone. | Value text is always drawn; tones always have an icon. |
-| A recognition mark passes for a system signal, such as a red tag that looks like an error. | Swatches never draw as signals (2.1); slot shapes are never signal shapes (2.4); tones always carry their own icon. Residual risk, accepted: a red tag still looks alarming to some. |
+| A recognition mark passes for a tone, such as a red tag that looks like an error. | Swatches never draw as signals (2.1); slot shapes are never tone shapes (2.4); tones always carry their own icon. Residual risk, accepted: a red tag still looks alarming to some. |
 | A crafted swatch injects into a class name or a CSS variable. | Tokens are built from validated integers and closed enums. |
 | A malformed swatch fails decoding of a frame and blanks the page. | Lenient decoding per member (2.1), with decoder tests per case. |
 | A huge `of` or slot costs time or memory. | `of` is capped at 12; lookups use fixed arrays. |
 | The server learns that a user is colour blind or uses more contrast. | Preferences stay on the client and are not in the caps. |
 | A user's picked slot leaks to other users. | Out of scope for the protocol: the server decides whose picks it sends to whom. |
 
-## 9. Open questions for Jeroen
+## 9. Decisions and open questions
 
-1. Do the two tone lists (block tones and surface tones) merge into one
-   signal list, such as `neutral`, `info`, `success`, `warning`,
-   `danger`, `active`, `waiting`? Pre-v1, this is the moment.
-2. Slot shapes: should a client add them only where colour is not
-   enough (2.4), or always?
-3. Matrix count shading is neither recognition nor a signal: it shows a
-   magnitude. Options: a separate `level` prop (0 to 4) that clients draw
-   as a ramp, or drop the shading and let the count speak.
-4. Should rela colour every enum value by slot, or only values someone
-   picked a slot for?
+Decided with Jeroen:
+
+- Colour does two jobs: recognition (slots) and meaning (tones and
+  levels).
+- The wire never names a colour or an icon. A user's pick is a slot.
+  Rela's colour-naming styles are wrong and go.
+- One list of tones replaces the two lists of today.
+- Clients add slot shapes when the platform or the user's preferences
+  call for it, not always; it is not a hard requirement.
+- Matrix shading carries meaning: a level, or a tone.
+
+Open:
+
+1. Should rela colour every enum value by slot, or only values someone
+   picked a slot for? This is rela work, not this repo.
 
 ## 10. Design review
 
 A fresh reviewer read the first draft (slots only). Its findings that
 still apply are folded in: prefix-stable slot order, one hue list, chart series through the palette module, lenient
 decoding, terminal profiles and background detection, the SwiftUI
-signal, and distinctness tested on the colour that carries it. Its
+preference, and distinctness tested on the colour that carries it. Its
 findings on ordered ramps and hint collisions no longer apply: ordered
 sets left the swatch, and the hue and icon picks are gone: a pick is a slot
 number, so the wire never names a colour or an icon. This second draft gets its own review before code.
