@@ -202,7 +202,7 @@ from this repo.
 
 | | Colour vision | More contrast | Light and dark | No colour |
 |---|---|---|---|---|
-| Web | Host option `colorVision: "standard" \| "safe"`, set by the app. No browser signal exists. | `prefers-contrast: more` | `prefers-color-scheme` and the host theme | `forced-colors: active`: system colours with a border; slot shapes and tone icons stay. |
+| Web | Host option `colorVision: "standard" \| "safe"`, set by the app. Browsers do not report it. | `prefers-contrast: more` | `prefers-color-scheme` and the host theme | `forced-colors: active`: system colours with a border; slot shapes and tone icons stay. |
 | SwiftUI | An app option. `accessibilityDifferentiateWithoutColor` adds slot shapes (2.4); tone icons always show. | `colorSchemeContrast == .increased` | `colorScheme`, through adaptive colours | system colour filters work on top. |
 | Terminal | `--palette safe` and a config key; in 16 colours, `safe` draws plain text with slot shapes. | none | Detected background: OSC 11, then `COLORFGBG`, else dark. | `NO_COLOR` set and not empty, or a monochrome terminal: text, slot shapes and tone icons only. In 16 colours, six ANSI hues. |
 
@@ -251,7 +251,7 @@ server.
 | Threat | Mitigation |
 |---|---|
 | A server conveys meaning by colour alone. | Value text is always drawn; tones always have an icon. |
-| A recognition mark passes for a tone, such as a red tag that looks like an error. | Swatches never draw as signals (2.1); slot shapes are never tone shapes (2.4); tones always carry their own icon. Residual risk, accepted: a red tag still looks alarming to some. |
+| A recognition mark passes for a tone, such as a red tag that looks like an error. | Swatches never draw as tones (2.1); slot shapes are never tone shapes (2.4); tones always carry their own icon. Residual risk, accepted: a red tag still looks alarming to some. |
 | A crafted swatch injects into a class name or a CSS variable. | Tokens are built from validated integers and closed enums. |
 | A malformed swatch fails decoding of a frame and blanks the page. | Lenient decoding per member (2.1), with decoder tests per case. |
 | A huge `of` or slot costs time or memory. | `of` is capped at 12; lookups use fixed arrays. |
