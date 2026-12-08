@@ -34,7 +34,7 @@ never information. For example, a record's dates are in its `span` prop
 | `timeline@1` | `record@1` blocks with a valid `span`, optionally inside `group@1` markup. | A time axis with bars, group summary bars and `depends@1` arrows. The client owns zoom and scrolling. |
 | `item@1` | `Page.subject` set. A `record@1` block first, then markup. | A detail page: header, sections of fields and text, related lists and tabs. |
 | `table@1` | `record@1` blocks, optionally inside `group@1` markup. `Page.props.columns` lists the columns. | A table with optional group headings. |
-| `nav@1` | Root children are `group@1` or `section@1` markup holding `record@1` blocks, as entries, and `group@1` markup nested up to 3 levels deep. `switch@1` and `avatars@1` blocks may come first, at the root, before the first section. | A sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
+| `nav@1` | Root children are `group@1` or `section@1` markup holding `record@1` blocks, as entries, and `group@1` markup nested up to 3 levels deep. `places@1` and `presence@1` blocks may come first, at the root, before the first section. | A sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
 | `calendar@1` | `record@1` blocks with a valid `span`. No markup. `Page.props.anchor`, when set, is a date. | A month, week or day grid of events (section 11.2). |
 | `dashboard@1` | Root children are `group@1` markup, one card each. A group holds `metric@1`, `chart@1` and `record@1` blocks. | A grid of cards (section 11.3). |
 | `thread@1` | `message@1` blocks, oldest first, optionally inside `group@1` markup, such as one group per day. Groups hold blocks only. `steps@1` blocks may come first, at the root, before the first message or group. | A conversation, oldest message at the top, under its steps (section 11.4). |
@@ -593,7 +593,7 @@ value of `props.icon`.
 | `timeline@1` | `timeline_shape` | A block is neither `entry@1` nor a `record@1` with a valid `span`. |
 | `item@1` | `item_shape` | No `subject`, or the first block is neither `record@1` nor `entry@1`. |
 | `table@1` | `table_shape` | No `columns`, or a block is neither `record@1` nor `entry@1`. |
-| `nav@1` | `nav_shape` | A root child is neither a `group@1` or `section@1` that holds only `record@1` and `entry@1` blocks and `group@1` markup, nor a `switch@1` or `avatars@1` block before the first such markup. Or groups nest deeper than 3 levels (`vocab.MaxNavDepth`, `MAX_NAV_DEPTH`). |
+| `nav@1` | `nav_shape` | A root child is neither a `group@1` or `section@1` that holds only `record@1` and `entry@1` blocks and `group@1` markup, nor a `places@1` or `presence@1` block before the first such markup. Or groups nest deeper than 3 levels (`vocab.MaxNavDepth`, `MAX_NAV_DEPTH`). |
 | `calendar@1` | `calendar_shape` | The page has markup other than page forms, `anchor` is set and is not a date, or a block is neither `entry@1` nor a `record@1` with a valid `span`. |
 | `dashboard@1` | `dashboard_shape` | A root child is not a `group@1`, or a group holds markup or a block other than `metric@1`, `chart@1`, `record@1` and `entry@1`. |
 | `thread@1` | `thread_shape` | A root child is neither a `message@1` or `entry@1` block nor a `group@1` or `section@1` that holds only such blocks, and is not a `steps@1` block before the first such child. |
@@ -635,12 +635,12 @@ returns `vocab.Labels` for the request's context.
 | `metric@1` | `entry@1` with a `Value` field: the value, the unit after a space, and the delta in brackets, such as `3.4 days (-0.6)`. |
 | `chart@1` | `entry@1` with the chart's fields. |
 | `flow@1` | `entry@1` with the flow's fields. When it has none, one field per edge: the label is the two node labels joined by ` to `, the value is the edge value. |
-| `switch@1` | `entry@1` with a `Current` field holding the selected option's label, then one field per option: the option's label and its path. |
-| `avatars@1` | `entry@1` whose text lists the names, separated by commas, with `(agent)` after an agent. |
-| `message@1` | `entry@1` with an `Author` field, an `At` field when `at` is set, a `Reactions` field such as `+1 2, eyes 1` when there are reactions, and the text. An edited message adds `(edited)` to the text. |
+| `places@1` | `entry@1` with a `Current` field holding the selected option's label, then one field per option: the option's label and its path. |
+| `presence@1` | `entry@1` whose text lists the names, separated by commas, with `(agent)` after an agent. |
+| `message@1` | `entry@1` with an `Author` field holding the author's name, an `At` field when `at` is set, a `Reactions` field such as `+1 2, eyes 1` when there are reactions, and the text. An edited message adds `(edited)` to the text. |
 | `diff@1` | `entry@1` whose text shows the change: equal hunks as they are, deleted text as `[-text-]`, inserted text as `{+text+}`. |
 | `steps@1` | `entry@1` with one field per step: the step's label and its state, `done`, `current`, `next` or `todo`. The manifest declares this fallback in full. |
-| `log@1` | `entry@1` whose text holds the lines, one per line, after a line `(N earlier lines)` when `dropped` is more than 0. A `Status` field says `running` or `done`. |
+| `log@1` | `entry@1` whose text holds the lines, one per line, after a line `(N earlier lines)` when `dropped` is more than 0. A `Status` field says `running`, `succeeded` or `failed`. |
 | `group@1`, `tab@1` | `section@1` with the same label. |
 | `depends@1` | `related@1` with the label `depends`. |
 | `download@1` | `related@1` with the label `download`. That client cannot fetch the file; the outline still lists it. |
@@ -662,7 +662,7 @@ A decoration is presentation only (core 20). A client may always ignore
 one, so a page must make sense without it. `surface@1` and `shade@1`
 apply to every block and every markup kind. So do `tone@1` and `color@1`.
 `thumb@1` and `icon@1` apply to `record@1` blocks only. `pin@1` applies to `record@1` blocks, and counts on a `nav@1` page only. `looks@1` applies to
-`record@1` and `halyard.input@1` blocks only (section 8.1).
+`record@1`, `halyard.input@1`, `flow@1` and `chart@1` blocks only (section 8.1).
 
 - `surface@1` puts a surface under the item. `variant` is `plain` (no
   background or border), `card` (a raised panel) or `well` (a sunken
@@ -679,8 +679,7 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
 - `color@1` gives the whole item a recognition colour, such as the colour
   of a bar or an event. Its `color` is a swatch (section 2.1). The colour
   has no meaning and no order: `tone@1` and the fields carry the meaning.
-  A flow node has its own `color` and `tone` members.
-- `thumb@1` draws a small image before the label of a record, such as a
+  - `thumb@1` draws a small image before the label of a record, such as a
   picture of an attached file. Presentation only: the label still names
   the item. Its `path` is a server path that starts with one `/` and
   passes the core 10.1 path rules.
@@ -707,7 +706,8 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
   swatch, section 2.1), a tone (`tone`) or a place on a scale (`scale`,
   section 2.2). On a record, `key` is a field key, and the look applies
   to the value of that field. On an input, `key` is a choice value
-  (section 8.1). A tone other than `neutral` wins over a scale, and a
+  (section 8.1). On a `flow@1`, `key` is a node id, and on a `chart@1` it
+  is a series label (section 11.3, 11.6). A tone other than `neutral` wins over a scale, and a
   scale with a step wins over a swatch. The first entry for a key counts.
   A client reads at most 200 entries. Presentation only: the value is in
   `fields`, and a client may ignore the look.
@@ -867,7 +867,7 @@ An `open` action of the nav page with weight `main`, such as "New task",
 is a quick action. A phone shows at most 3, with valid paths, on the Home
 tab (17.1).
 
-`switch@1` is a choice between places, such as spaces. The client draws
+`places@1` is a choice between places, such as spaces. The client draws
 it as a picker showing the selected option's label, or the block's label
 when `selected` is -1 or out of range. Choosing another option opens the
 option's `path` as a new stack bottom: the client replaces the whole stack
@@ -875,7 +875,7 @@ with that path, as for a shell `nav` entry (core 10.1). Before it replaces
 a stack that holds a form with unsaved edits, it asks the user. The client
 does not offer an option whose path breaks the core 10.1 path rules.
 
-`avatars@1` shows the people present, such as others viewing the page, as
+`presence@1` shows the people present, such as others viewing the page, as
 a row of initials or pictures. The name and `detail` show on hover or
 focus. An agent is marked as automated. When the row has no room, the
 client shows the first people and a count of the rest.
@@ -947,7 +947,7 @@ to `danger` for a risk matrix, with step 0 for an empty cell. The count
 stays in the value. A cell coloured by its state takes a tone instead.
 
 `metric@1` is one value: `value` large, `unit` after it, `delta` smaller
-next to it. `tone@1` colours the value and the delta. The server formats
+next to it. The decoration `tone@1` colours the value and the delta. The server formats
 all three. The client never parses or computes them.
 
 `chart@1` draws its `series` as `kind`:
@@ -962,11 +962,12 @@ Points of different series line up by equal `x` strings. The client keeps
 the order of series and points, and never sorts, sums or fills gaps.
 `unit` labels the y axis. `fields` hold the same data as text, for the
 outline and screen readers. A client that cannot draw the kind draws the
-fields.
+fields. A series has no tone. `looks@1` on the chart colours series, keyed
+by series label, with the same precedence as for flow nodes (section 11.6).
 
 ### 11.4 Thread
 
-`message@1` is one message. The client draws the author, the time `at` in
+`message@1` is one message. Its `author` is a `person` struct: `name`, `detail` and `agent`, as in `presence@1`. The client draws the author's name, marks an agent author (the web client with the word "automated", the terminal with "(agent)"), draws the time `at` in
 the user's time zone (a relative time is allowed), and the Markdown, or
 the text when there is no Markdown or the client renders none. An
 `edited` message shows that it was edited. `reactions` show as chips with
@@ -1007,8 +1008,11 @@ reached.
 
 `log@1` shows the output of a job in a fixed-width face. `lines` are the
 last lines, oldest first. When `dropped` is more than 0, a line above
-them says how many earlier lines are not shown. While `done` is false the
-client shows that the job runs. Lines are plain text: the client shows no
+them says how many earlier lines are not shown. `state` is `running` (the default), `succeeded` or `failed`. The client
+draws `running` with a running mark (web: a spinner, "Running" and the
+`active` tone), `succeeded` as finished (web: `success` tone, "Finished")
+and `failed` as failed (web: `danger` tone, "Failed"). An unknown state
+reads as `running`. Lines are plain text: the client shows no
 terminal colours and removes control characters. When an edit frame
 replaces the lines, the client keeps the view at the end when the user was
 there.
@@ -1017,7 +1021,10 @@ there.
 columns by their longest path from a node without incoming edges. Each
 edge is a band whose width follows its `value`. An edge whose end is not a
 node, whose value is 0 or less, or that closes a cycle, is not drawn.
-`fields` hold the same data as text.
+`fields` hold the same data as text. A node has an `id` and a `label`, and
+no colour of its own. `looks@1` on the flow colours nodes, keyed by node
+id: a tone other than `neutral` wins, else the swatch slot, else the
+default slot by position.
 
 ### 11.7 Steps
 
@@ -1249,8 +1256,8 @@ that the list was cut.
 | `flow@1` `edges` | 2000 edges |
 | `diff@1` `hunks` | 2000 hunks |
 | `log@1` `lines` | 1000 lines |
-| `avatars@1` `people` | 50 people |
-| `switch@1` `options` | 50 options |
+| `presence@1` `people` | 50 people |
+| `places@1` `options` | 50 options |
 | `steps@1` `steps` | 50 steps |
 | `looks@1` `looks` | 200 entries per decoration |
 | `fieldLinks` | 50 links per block |
@@ -1427,12 +1434,12 @@ and back control still need runtime support in core.
 A phone draws a `sidebar@1` region as the tab bar of core 10. Its page,
 usually a `nav@1`, gives the tabs:
 
-- Home: the shell `home`. The page's `switch@1` is the title menu of the
+- Home: the shell `home`. The page's `places@1` is the title menu of the
   Home tab's first screen, so it never scrolls away. Choosing an option
   resets every tab's stack (core 10).
 - Pinned: one tab per honoured `pin@1` entry (11.1), with the entry's
   label, icon and badges. Its stack starts at the entry's path.
-- Menu: the whole page. The `switch@1` is its title menu too, not a row.
+- Menu: the whole page. The `places@1` is its title menu too, not a row.
   A section with a heading folds; the client remembers which are open. A
   section without a heading stays open. The current entry (11.1) follows
   the Menu tab's own top screen. Choosing an entry pushes its page in the
