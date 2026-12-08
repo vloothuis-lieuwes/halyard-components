@@ -67,13 +67,15 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
 
 ## 2. Props
 
-- `tone`: `neutral` (default), `attention`, `active`, `waiting` or `done`.
-  Clients map tones to colours or symbols. An unknown tone reads as
-  `neutral`.
-- `fieldColors` (`card@1`, `row@1`, `header@1`, `bar@1`): a named
-  palette colour per field key. A client draws that field's value as a
-  coloured tag. Presentation only: the value is in `fields`, and a client
-  may ignore the colour. Unknown names read as `gray`.
+- `tone`: a state, from the one tone list of section 2.2. An unknown tone
+  reads as `neutral`.
+- `fieldLooks` (`card@1`, `row@1`, `header@1`, `bar@1`): how the value of
+  a field looks: a recognition colour (`color`, a swatch, section 2.1), a
+  tone (`tone`) or a place on a scale (`scale`, section 2.2). A tone other
+  than `neutral` wins over a scale, and a scale with a step wins over a
+  swatch. The first entry for a field counts, and a client reads at most
+  50 entries. Presentation only: the value is in `fields`, and a client
+  may ignore the look.
 - `fieldLinks` (`card@1`, `row@1`, `header@1`, `bar@1`): a link per
   field key, such as a website, an email address or a record in another
   system. A client draws that field's value as a link to `href`. The
@@ -105,9 +107,10 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
   place of the value text. Presentation only: the field value still holds
   the labels, joined by `, `, for the outline.
   - A field with more than five tags is drawn as its value text.
-  - A tag with an empty label is ignored. Unknown colours read as `gray`.
-  - Tags take the place of a field colour and of a field link on the
-    same field.
+  - A tag with an empty label is ignored. Its `color` is a swatch
+    (section 2.1).
+  - Tags take the place of a field look and of a field link on the same
+    field. A field link without tags keeps the field's look.
 - `thumb` (`card@1`, `row@1`): a small image before the label, such as
   a picture of an attached file. The value is a server path that starts
   with one `/` and passes the core 10.1 path rules. Presentation only:
@@ -126,9 +129,9 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
     draws no thumbnail.
   - A card that falls back to a row keeps its thumbnail. The fallback to
     `entry@1` drops it.
-- `color` (`bar@1`, flow `node`): a named palette colour for the whole
-  bar or node, such as a status colour. Presentation only; `tone` and the
-  fields carry the meaning.
+- `color` (`bar@1`, flow `node`): a recognition colour (a swatch,
+  section 2.1) for the whole bar or node. Presentation only; `tone` and
+  the fields carry the meaning.
 - `key`: a short identifier shown next to the label, such as `TKT-12`.
 - `markdown` (`text@1`, `message@1`): Markdown source. A client that
   renders Markdown uses it in place of `text`. Servers MUST also send
@@ -216,6 +219,79 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
   from the page it draws and draws them in its own chrome (section 11.8).
   Other lenses ignore the prop. A client without support ignores it too:
   the aids only move the view, so the page stays complete.
+
+### 2.1 Recognition colours: swatches
+
+Colour does two jobs. A **recognition colour** marks a value so people
+spot it again, such as a tag or a status value. It has no meaning and no
+order. A **tone** or a **scale** (section 2.2) carries meaning. The
+design is in `spec/design/palette-slots.md`.
+
+A swatch is a recognition colour on the wire: `{slot, of}`. `slot` is
+the value's place in its set, 1 to 12; `of` is the size of the set, 1 to
+12. The wire never names a colour. Each client draws slot `n` with entry
+`n` of its own palette, in the variant for the user's mode (light, dark,
+more contrast) and colour vision setting.
+
+- A client reads a `slot` outside 0 to 12, an `of` outside 1 to 12, or a
+  missing `of`, as slot 0: the neutral grey. A member of the wrong type
+  takes its default (manifest 4), so a swatch never fails its block.
+- The colour depends on the slot only. Slot 3 is the same colour in a
+  set of 4 and a set of 10, so a growing set keeps its colours. `of` only
+  tells the client that a set is larger than its palette keeps apart.
+- The server MUST send the same swatch for a value wherever it shows it.
+  It takes the slot from the order of the values in its schema, from 1,
+  and adds new values at the end. A value past the 12th gets slot 0. The
+  Go package `vocab` has `SlotOf`.
+- A user may pick a slot for a value, such as the colour of a tag. The
+  server offers the pick as a `choice` input with the values `1` to `12`
+  and a `choice-colors@1` that gives each choice its own slot, and checks
+  the answer as any choice. A picked slot is sent with `of: 12`
+  (`vocab.Picked`).
+- A client SHOULD add a shape of its own to each slot when colour is not
+  enough: a colour vision setting, Differentiate Without Color, a display
+  with few or no colours, or a set larger than the palette keeps apart.
+  It SHOULD NOT do so otherwise. Slot shapes never use tone icons.
+- A swatch is never drawn as a tone: no tone icon, no emphasis by slot.
+
+### 2.2 Tones and scales
+
+**Tones.** One list of tones, everywhere a `tone` appears:
+
+| Tone | Meaning | Icon |
+|---|---|---|
+| `neutral` | nothing to say (the default) | none |
+| `info` | worth knowing | info |
+| `active` | in progress | half-filled circle |
+| `waiting` | held up, waiting on something | clock |
+| `success` | done, or went well | tick |
+| `warning` | needs attention soon, such as due or overdue | triangle with ! |
+| `danger` | failed, blocked, or will do harm | cross in a circle |
+
+A client draws every tone other than `neutral` with its colour and its
+icon, so colour alone never carries a tone: beside the label of a block,
+a markup kind, a node or a marker; before a field value with a tone; and
+beside a series name in a chart legend. `surface@1` and `shade@1` colour
+a background and draw no icon; their content says what the state is.
+
+**Scales.** A scale says where a value sits between two states, such as
+a cell of a risk matrix or a count from none to many:
+`{step, of, from, via, to}`.
+
+- `of` is the number of steps, 2 to 9; `step` is 1 to `of`. Step 0, or
+  a step or `of` out of range, means no colour.
+- `from` and `to` are the tones of step 1 and step `of`. `via`, when not
+  `neutral`, is the tone halfway.
+- The client picks the colours. Lightness changes in one direction from
+  step 1 to step `of`, so the order reads without colour; in dark mode
+  the high end stands out. In the colour vision palette, good tones run
+  to blue and bad tones to orange.
+- The server MUST send the same `of`, `from`, `via` and `to` for every
+  value of one field in one view, such as one column of a matrix tile.
+  `vocab.ScaleLooks` builds them.
+- A scale has no icon. Its meaning, such as "high risk", MUST be in the
+  value or the label.
+- More than 9 values are grouped into bands first.
 
 ## 3. Drag
 
@@ -605,10 +681,9 @@ input blocks only (section 8.1).
 - `surface@1` puts a surface under the item. `variant` is `plain` (no
   background or border), `card` (a raised panel) or `well` (a sunken
   panel). `inset` is the space between the edge and the content. `tone`
-  colours the background and the border: `neutral`, `info`, `success`,
-  `warning` or `danger`.
-- `shade@1` tints the item for emphasis. Its `tone` uses the vocabulary
-  tones (section 2).
+  colours the background and the border, from the tones of section 2.2.
+- `shade@1` tints the item for emphasis. Its `tone` uses the tones of
+  section 2.2.
 
 `shade@1` replaces the `highlight@1` markup kind. To emphasise a range,
 put `shade@1` on the markup that spans it.
@@ -640,21 +715,24 @@ item page puts a `card` surface on the header block.
 
 ### 8.1 Coloured choice values
 
-`choice-colors@1` gives the values of a `choice` input a palette colour,
-so the chosen value looks like the coloured tag that `fieldColors` draws
+`choice-colors@1` gives the values of a `choice` input a recognition
+colour, so the chosen value looks like the tag that `fieldLooks` draws
 for the same value in a field view. It applies to `halyard.input@1` only.
 Its prop `colors` is a list of `choicecolor` structs:
 
 - `value`: a choice value of the input;
-- `color`: a named palette colour, the same names as `fieldcolor`.
-  Unknown names read as `gray`.
+- `color`: a swatch (section 2.1). An entry without one is ignored.
+
+It takes swatches only, no tones: the core 20.5 hook returns a colour,
+and a tone needs its icon.
 
 ```json
 {"id": "in:status", "type": "halyard.input@1", "label": "Status",
  "props": {"name": "status", "input": "choice", "value": "open",
            "choices": [{"value": "open", "label": "Open"}, {"value": "done", "label": "Done"}]},
  "decor": [{"name": "halyard-components.choice-colors@1",
-            "props": {"colors": [{"value": "open", "color": "blue"}, {"value": "done", "color": "green"}]}}]}
+            "props": {"colors": [{"value": "open", "color": {"slot": 1, "of": 2}},
+                                 {"value": "done", "color": {"slot": 2, "of": 2}}]}}]}
 ```
 
 Core 20.5 sets the rules: the client colours only the chosen value of the
@@ -663,21 +741,37 @@ control's. The first entry for a value counts. An entry for a value the
 choices do not have is ignored, and so is the decoration on any input
 whose `input` is not `choice`. A server sends it only when the client's
 caps include it (core 20.2). The Go package `vocab` has `ChoiceColors`,
-which builds it.
+which builds it. The same decoration serves a slot picker (section 2.1).
 
-Each client maps the palette names to its own colours, in one place, and
-tests that the text of a coloured choice value meets 4.5:1 contrast on its
-background in light and dark:
+Each client takes the colour from its palette module, the one place that
+turns a slot into a colour:
 
-- Web: the token `hyc-<name>`. `style.css` defines `--hyc-<name>-bg` and
-  `--hyc-<name>-fg` from the tag colours `fieldColors` uses. The closed
-  select draws as a tag; the open list stays plain.
-- SwiftUI: an adaptive colour per name, darker in light and lighter in
-  dark. iOS tints the shown value; macOS and a read-only input show a dot
-  in the colour.
+- Web: the token `hyc-s<slot>`. `style.css` defines `--hyc-s<slot>-bg`
+  and `--hyc-s<slot>-fg` for every mode. The closed select draws as a
+  tag; the open list stays plain.
+- SwiftUI: the slot's colour for the current mode. iOS tints the shown
+  value; macOS and a read-only input show a dot in the colour.
 - Terminal: in the row of choices of the edit form, the chosen label,
-  still in brackets, on the name's background with a black or white text
-  colour. The field's row on the page shows the label without colour.
+  still in brackets, on the slot's background with its text colour. The
+  field's row on the page shows the label without colour.
+
+### 8.2 Palettes
+
+`spec/palette.json` is the reference palette: per slot, tone and mode a
+tag background, a text colour and a strong colour for dots, bars and
+lines, and the anchors and lightness segments of scales. Every client
+generates its tables from it (`go generate ./palette` in `go/`), and the
+Go package `palette` tests the rules of `spec/design/palette-slots.md`
+section 6: text at least 4.5:1 on its tag and on the page (7:1 in more
+contrast mode), the first 6 slots of the colour vision palette at least
+8 apart (CIEDE2000) under simulated protanopia and deuteranopia, and
+scale steps at least 5 L* apart in one direction.
+
+| | Colour vision | More contrast | Light and dark | No colour |
+|---|---|---|---|---|
+| Web | host option `colorVision: "safe"` | `prefers-contrast: more` | the host theme | `forced-colors: active` |
+| SwiftUI | app option; Differentiate Without Color adds shapes | `colorSchemeContrast == .increased` | `colorScheme` | system filters |
+| Terminal | option `--palette safe` | none | detected background | `NO_COLOR`, monochrome |
 
 ## 9. Fixtures
 
@@ -796,7 +890,7 @@ whose value equals the row label, is not a column.
   Other field actions stay buttons. A tile table has no inline edits
   (section 5.2): it draws such an action as a plain field action.
 - A cell without an applicable field action draws its value as text.
-  `fieldColors` colour the value, as in a table.
+  `fieldLooks` colour the value, as in a table.
 - The accessible name of a cell's link holds the row label, the column
   label and the value, such as "High, Ready: 3".
 - A terminal draws a tile table as lines under the tile header. Left and
@@ -811,8 +905,10 @@ action per column whose `to` holds the filtered list's path, with `{id}`
 or `{props.<name>}` for the row's value (core 6.6), or one action per
 cell targeting the row's id. It lists in each row class's `edit` only the
 fields of non-empty cells, so an empty cell is plain text. It MAY shade
-the cells with `fieldColors`, such as `gray` for an empty cell and a
-deeper colour for a larger count; the count stays in the value.
+the cells with `fieldLooks` scales (section 2.2): one scale per column,
+such as `neutral` to `info` over count bands, or `success` via `warning`
+to `danger` for a risk matrix, with step 0 for an empty cell. The count
+stays in the value. A cell coloured by its state takes a tone instead.
 
 `metric@1` is one value: `value` large, `unit` after it, `delta` smaller
 next to it. `tone` colours the value and the delta. The server formats
@@ -1115,6 +1211,7 @@ that the list was cut.
 | `avatars@1` `people` | 50 people |
 | `switch@1` `options` | 50 options |
 | `steps@1` `steps` | 50 steps |
+| `fieldLooks` | 50 entries per block |
 | `fieldLinks` | 50 links per block |
 | `fieldTags` | 200 tags per block |
 | `thumb` | 2048 characters |

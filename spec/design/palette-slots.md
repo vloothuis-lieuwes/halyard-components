@@ -245,8 +245,9 @@ the tone's icon tells them apart.
 ## 4. Migration
 
 Halyard is pre-v1, so the old names go in one change. The `fieldcolor`
-struct and the colour names leave the manifest. The change breaks
-readers, so the same change bundles a new `spec/manifest.released.json`.
+struct and the colour names leave the manifest. The released snapshot
+(`spec/manifest.released.json`) predates these props, so `halyard diff`
+finds nothing to break and the snapshot stays as it is.
 
 | Prop | Today | New |
 |---|---|---|
@@ -322,15 +323,20 @@ applied in linear RGB.
   assume a black page in dark mode and a white page in light mode, and
   cover the 256 colour and true colour profiles only: in 16 colours the
   user's theme sets the colours.
-- In more contrast mode, a tag has an edge of at least 3:1 against the
-  page (WCAG 1.4.11).
+- In more contrast mode, a tag has an edge in its text colour, which is
+  at least 7:1 against the page (WCAG 1.4.11 asks 3:1).
 - In the colour vision palette, the first 6 slots differ pairwise by a
   CIEDE2000 distance of at least 8 under simulated protanopia and
-  deuteranopia, measured on the colour that tells values apart: the tag
-  background or the tinted text.
+  deuteranopia, measured on the strong colour of each slot, the colour of
+  its dot, bar or line.
 - Along every scale, CIE L* changes in one direction, and neighbouring
-  steps differ by at least 5, also under simulated protanopia and
-  deuteranopia.
+  steps differ by at least 5. In the colour vision palette, under
+  simulated protanopia and deuteranopia, they still change in one
+  direction by at least 3: protanopia darkens the orange end, and 5 is
+  not reachable with 9 steps.
+
+`spec/palette.json` holds the reference colours, and the Go package
+`palette` tests every rule above against it.
 
 ## 7. Limits
 
