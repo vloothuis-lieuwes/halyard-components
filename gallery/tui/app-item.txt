@@ -1,4 +1,4 @@
-Views              │ Tickets › TKT-0HLG9H count_related() predicate lowered into store queries      b Board · x Won't do
+Views              │ Tickets › TKT-0HLG9H count_related() predicate lowered into store queries
   Board            │ ───────────────────────────────────────────────────────────────────────────────────────────────────
   Board by priority│ ▌ ◷ TKT-0HLG9H count_related() predicate lowered into store queries [enhancement]
   Board, 5 per lane│ ▌   Status: Backlog · Priority: low · Effort: l · Kind: enhancement
@@ -33,4 +33,4 @@ Views              │ Tickets › TKT-0HLG9H count_related() predicate lowered 
                    │
                    │
                    │
-● live  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● live  enter open · 2 Mark ready · 4 Block · b Board · x Won't do · e edit · esc back · tab pane · q quit · ? help

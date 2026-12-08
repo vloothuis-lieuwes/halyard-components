@@ -1,4 +1,4 @@
-Page header and back bar      │ Page header                                                                       n Next
+Page header and back bar      │ Page header
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
                               │ ▌   Position: 3 of 12
@@ -33,4 +33,4 @@ Page header and back bar      │ Page header                                   
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter open · n Next · p page · esc back · tab pane · q quit · ? help

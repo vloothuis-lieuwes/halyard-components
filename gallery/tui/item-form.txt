@@ -33,4 +33,4 @@ item-form                     │ T-7
                               │
                               │
                               │
-● static  enter edit · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter edit · esc back · tab pane · q quit · ? help

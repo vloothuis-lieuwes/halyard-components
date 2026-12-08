@@ -33,4 +33,4 @@ Rows editor                   │ Rows editor
                               │
                               │
                               │
-● static  enter actions · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter actions · e edit · a actions · esc back · tab pane · q quit · ? help

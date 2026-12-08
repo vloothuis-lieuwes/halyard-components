@@ -1,4 +1,4 @@
-Views              │ Tickets › Board                                           n Create ticket · w Swimlanes by priority
+Views              │ Tickets › Board                                                                     n Create ticket
   Board            │ ───────────────────────────────────────────────────────────────────────────────────────────────────
   Board by priority│ Backlog (30)            │Ready (10)              │Planning (2)            │✗ Blocked (0)
   Board, 5 per lane│ ────────────────────────│────────────────────────│────────────────────────│────────────────────────
@@ -33,4 +33,4 @@ Views              │ Tickets › Board                                        
                    │  Read-gate scope comman…│ Extract the seed clust…│                        │
                    │  high · m               │ medium · s             │                        │
                    │   ↓ 20                  │                        │                        │
-● live  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● live  enter open · h/l lane · m Move · o Open · x Won't do · w Swimlanes by priority · e edit · esc back · ? help

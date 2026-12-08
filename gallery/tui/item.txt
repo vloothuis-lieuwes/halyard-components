@@ -1,4 +1,4 @@
-item                          │ T-1                                                                              b Board
+item                          │ T-1
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
  (AD) Ann de Vries · (BK) Bas…│ ▌ ◷ T-1 Fix login [bug]
                               │ ▌   Status: ready · Priority: high
@@ -33,4 +33,4 @@ item                          │ T-1                                           
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter open · 1 Start · b Board · e edit · p page · esc back · tab pane · q quit · ? help

@@ -33,4 +33,4 @@ Quick add in a column         │ Quick add in a column
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter open · n add · h/l lane · a actions · esc back · tab pane · q quit · ? help

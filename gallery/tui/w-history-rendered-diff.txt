@@ -33,4 +33,4 @@ Rendered Markdown diff        │ Rendered diff
                               │
                               │
                               │
-● static  enter Accept suggestion · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter Accept suggestion · a actions · esc back · tab pane · q quit · ? help

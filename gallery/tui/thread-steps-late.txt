@@ -33,4 +33,4 @@ thread with steps after a mess│ Decisions
                               │
                               │
                               │
-● static  a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · esc back · tab pane · q quit · ? help

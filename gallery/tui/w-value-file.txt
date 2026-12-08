@@ -33,4 +33,4 @@ File attachments              │ File attachments
                               │
                               │
                               │
-● static  enter open · a actions · e edit · p page · esc back · tab pane · ? help · q quit
+● static  r reload · enter open · esc back · tab pane · q quit · ? help
