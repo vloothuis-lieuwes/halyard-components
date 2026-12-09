@@ -15,6 +15,7 @@ import { firstNavigation, gestureOf, viewOf, type ViewContext } from "./view";
 import { actionDrag, blockProps, CHECK_OK, checkLens, choiceColors, decodeCalendarV1, lookOf, MAX_SLOTS, T, type BlockProps } from "./vocab";
 import { intlLocale, t } from "./i18n";
 import { msg } from "@sourcehaven/halyard/lit";
+import { SearchTyping } from "./searchtyping";
 
 /** Height in pixels of one hour in week and day view. */
 const HOUR = 44;
@@ -68,9 +69,8 @@ export class HycCalendar extends LitElement {
   expanded = new Set<Day>();
   dragging: { id: string; grab: Day; offsetMin: number } | null = null;
   over = "";
-  /** The search text being typed, before the debounce opens it. */
-  typing: string | null = null;
-  private searchTimer: ReturnType<typeof setTimeout> | undefined;
+  /** What the user typed in the search box (core 10.1). */
+  readonly typing = new SearchTyping(() => this.requestUpdate());
   private scroller: HTMLElement | null = null;
 
   protected override createRenderRoot(): HTMLElement {
@@ -79,7 +79,7 @@ export class HycCalendar extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    clearTimeout(this.searchTimer);
+    this.typing.dispose();
   }
 
   /** In week and day view, scroll the hours to the morning once per grid. */
@@ -167,16 +167,15 @@ export class HycCalendar extends LitElement {
 
     /* The period form opens its query path: the same page with another query updates in place. */
     const go = (viewName: string, a: Day): void => {
-      if (period) applyQuery(view, period, { view: viewName, anchor: a });
+      if (!period) return;
+      // What the user typed in the search box goes with the new period.
+      const typed = this.typing.claim("q");
+      applyQuery(view, period, { ...(searchInput && "" in typed ? { [searchInput.name]: typed[""] } : {}), view: viewName, anchor: a });
     };
     const search = (e: Event): void => {
-      this.typing = (e.target as HTMLInputElement).value;
-      clearTimeout(this.searchTimer);
-      this.searchTimer = setTimeout(() => {
-        const text = this.typing ?? "";
-        this.typing = null;
+      this.typing.input("q", (e.target as HTMLInputElement).value, (text) => {
         if (period && searchInput) applyQuery(view, period, { [searchInput.name]: text });
-      }, 300);
+      });
     };
     // Source toggles: one chip per choice. An input named "hide" lists the hidden sources, so a chip is on when its source is not in it.
     const sourceChips = (): TemplateResult | typeof nothing => {
@@ -322,8 +321,9 @@ export class HycCalendar extends LitElement {
             </div>`
           : nothing}
         ${searchInput
-          ? html`<label class="hyc-search">${icon("search", 14)}<input type="search" .value=${live(this.typing ?? String(initialValue(searchInput)))}
-              placeholder=${searchInput.label} aria-label=${searchInput.label} @input=${search} /></label>`
+          ? html`<label class="hyc-search">${icon("search", 14)}<input type="search" .value=${live(this.typing.shown("q", String(initialValue(searchInput))))}
+              placeholder=${searchInput.label} aria-label=${searchInput.label} @input=${search}
+              @focus=${() => this.typing.focus("q")} @blur=${() => this.typing.blur("q")} /></label>`
           : nothing}
       </div>
       ${sourceChips()}

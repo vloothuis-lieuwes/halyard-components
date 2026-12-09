@@ -352,6 +352,7 @@ struct SearchableIf<P>: ViewModifier {
     var drawer = false
     @State private var text = ""
     @State private var wait: Task<Void, Never>?
+    @State private var echo = SearchEcho()
 
     func body(content: Content) -> some View {
         if let input {
@@ -359,7 +360,9 @@ struct SearchableIf<P>: ViewModifier {
                 .searchable(text: $text, placement: placement, prompt: Text(verbatim: input.label))
                 .onSubmit(of: .search) { send(input, now: true) }
                 .onChange(of: text) { send(input, now: false) }
-                .onChange(of: input.text, initial: true) { text = input.text }
+                .onChange(of: input.text, initial: true) {
+                    if let t = echo.page(input.text, waiting: wait != nil) { text = t }
+                }
                 .onDisappear { wait?.cancel() }
         } else {
             content
@@ -376,15 +379,21 @@ struct SearchableIf<P>: ViewModifier {
 
     private func send(_ input: ToolbarInput, now: Bool) {
         wait?.cancel()
-        guard text != input.text else { return }
-        let r = input.send(.string(text))
+        wait = nil
+        guard echo.needs(text, page: input.text) else { return }
+        let t = text
+        let r = input.send(.string(t))
         if now {
+            echo.open(t)
             item.run(r)
             return
         }
         wait = Task {
             try? await Task.sleep(for: searchPause)
-            if !Task.isCancelled { item.run(r) }
+            guard !Task.isCancelled else { return }
+            wait = nil
+            echo.open(t)
+            item.run(r)
         }
     }
 }
@@ -392,12 +401,46 @@ struct SearchableIf<P>: ViewModifier {
 /// How long a search field waits after the last key before it opens the query.
 let searchPause = Duration.milliseconds(300)
 
+/// What a search field opened, so that the page's value does not overwrite
+/// what the user typed (core 10.1). Opening the query does not end the
+/// typing: while the pause runs, and for the first change of the page's
+/// value after a query was opened (its reply, perhaps normalized or late),
+/// the field keeps the user's text. Any later change, such as a cleared
+/// filter, shows.
+struct SearchEcho {
+    /// The value last opened, or nil when the field shows the page's value.
+    private(set) var opened: String?
+    private var awaiting = false
+
+    /// Whether text needs a query, given the page's value: it differs from
+    /// what was last opened, or from the page when nothing was.
+    func needs(_ text: String, page: String) -> Bool { text != (opened ?? page) }
+
+    mutating func open(_ text: String) {
+        opened = text
+        awaiting = true
+    }
+
+    /// The text the field takes when the page's value changes to page, or
+    /// nil to keep what the user typed.
+    mutating func page(_ page: String, waiting: Bool) -> String? {
+        if waiting { return nil }
+        if awaiting {
+            awaiting = false
+            return nil
+        }
+        opened = nil
+        return page
+    }
+}
+
 /// A search field in the bar, for a text input that is not the window's search.
 struct SearchField<P>: View {
     let item: LensItem<P>
     let input: ToolbarInput
     @State private var text = ""
     @State private var wait: Task<Void, Never>?
+    @State private var echo = SearchEcho()
 
     var body: some View {
         HStack(spacing: 4) {
@@ -411,21 +454,29 @@ struct SearchField<P>: View {
         .padding(.vertical, 4)
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
         .onChange(of: text) { send(now: false) }
-        .onChange(of: input.text, initial: true) { text = input.text }
+        .onChange(of: input.text, initial: true) {
+            if let t = echo.page(input.text, waiting: wait != nil) { text = t }
+        }
         .onDisappear { wait?.cancel() }
     }
 
     private func send(now: Bool) {
         wait?.cancel()
-        guard text != input.text else { return }
-        let r = input.send(.string(text))
+        wait = nil
+        guard echo.needs(text, page: input.text) else { return }
+        let t = text
+        let r = input.send(.string(t))
         if now {
+            echo.open(t)
             item.run(r)
             return
         }
         wait = Task {
             try? await Task.sleep(for: searchPause)
-            if !Task.isCancelled { item.run(r) }
+            guard !Task.isCancelled else { return }
+            wait = nil
+            echo.open(t)
+            item.run(r)
         }
     }
 }

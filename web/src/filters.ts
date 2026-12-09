@@ -5,19 +5,16 @@ import { sortInput, type SortInput } from "./claims";
 import { applyQuery, isToolbarForm, pageForms, splitForms, type FormField, type PageForm } from "./forms";
 import { defineOnce, StateElement } from "./draw";
 import { initialValue } from "./lensparts";
+import { SearchTyping } from "./searchtyping";
 import { icon } from "./ui";
 import type { ViewContext } from "./view";
 import { t } from "./i18n";
-
-/** How long the search box waits after the last key before it opens the query. */
-const SEARCH_DEBOUNCE_MS = 300;
 
 /** The state of the toolbar: which popover is open and the search text being typed. */
 export class FiltersElement extends StateElement {
   /** "" when closed, "+" for the property list, else `<action>\n<input>`. */
   open = "";
-  typing: Record<string, string> = {};
-  timer: ReturnType<typeof setTimeout> | undefined;
+  readonly typing = new SearchTyping(() => this.requestUpdate());
 
   setOpen(v: string): void {
     this.open = this.open === v ? "" : v;
@@ -37,7 +34,7 @@ export class FiltersElement extends StateElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     document.removeEventListener("pointerdown", this.outside);
-    clearTimeout(this.timer);
+    this.typing.dispose();
   }
 }
 defineOnce("hyc-filters", FiltersElement);
@@ -66,25 +63,20 @@ function valueText(i: FormField): string {
 function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput | null, el: FiltersElement): TemplateResult | typeof nothing {
   const forms = all.filter(isToolbarForm);
   if (forms.length === 0) return nothing;
-  const apply = (a: PageForm, values: Record<string, unknown>): void => applyQuery(view, a, values);
   const key = (a: PageForm, i: FormField): string => `${a.id}\n${i.name}`;
+  // What the user typed in the form's search boxes goes with the query of its other controls.
+  const apply = (a: PageForm, values: Record<string, unknown>): void => applyQuery(view, a, { ...el.typing.claim(`${a.id}\n`), ...values });
   const isSort = (a: PageForm, i: FormField): boolean => !!sorter && sorter.form.id === a.id && sorter.input.name === i.name;
 
   const search = (a: PageForm, i: FormField): TemplateResult => {
     const k = key(a, i);
-    const value = el.typing[k] ?? String(initialValue(i));
+    const value = el.typing.shown(k, String(initialValue(i)));
     return html`<label class="hyc-search">
       ${icon("search", 14)}
       <input type="search" .value=${live(value)} placeholder=${i.label} aria-label=${i.label}
-        @input=${(e: Event) => {
-          el.typing[k] = (e.target as HTMLInputElement).value;
-          clearTimeout(el.timer);
-          el.timer = setTimeout(() => {
-            const v = el.typing[k];
-            delete el.typing[k];
-            apply(a, { [i.name]: v });
-          }, SEARCH_DEBOUNCE_MS);
-        }} />
+        @focus=${() => el.typing.focus(k)}
+        @blur=${() => el.typing.blur(k)}
+        @input=${(e: Event) => el.typing.input(k, (e.target as HTMLInputElement).value, (v) => applyQuery(view, a, { [i.name]: v }))} />
     </label>`;
   };
 
