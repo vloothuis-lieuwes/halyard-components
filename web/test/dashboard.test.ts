@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { T } from "../src/vocab";
 import { registerDashboard } from "../src/dashboard";
@@ -45,6 +46,22 @@ describe("halyard-components.dashboard@1", () => {
     arrow.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
     await settle(app);
     expect(server.fetched).toContain("/s/eng/t/bug?status=open");
+  });
+
+  it("keeps a wide row table inside its tile", async () => {
+    const { app } = await mount(fixturePage("dashboard.json"), undefined, setup);
+    const table = app.querySelector('[data-hy-markup="t:overdue"] .hy-tile-table')!;
+    expect(table.parentElement!.classList).toContain("hy-tile-scroll");
+    // happy-dom has no layout, so check the rules that contain the table and wrap the title.
+    const css = readFileSync(`${import.meta.dirname}/../src/style.css`, "utf8");
+    const rule = (sel: string): string => css.match(new RegExp(`^${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`, "m"))?.[1] ?? "";
+    expect(rule(".hy-tile-scroll")).toMatch(/min-width: 0;.*overflow-x: auto/);
+    expect(rule(".hy-tile-body")).toContain("min-width: 0");
+    expect(rule(".hy-tile-cell")).toContain("min-width: 0");
+    expect(rule(".hy-tile-title")).toMatch(/min-width: 0;.*overflow-wrap: anywhere/);
+    // The dashboard goes to one column by its own width, not the window's, so a sidebar counts.
+    expect(rule(".hy-dashboard")).toContain("container-type: inline-size");
+    expect(css).toMatch(/@container \(max-width: 640px\) \{ \.hy-tile-cell \{ grid-column: 1 \/ -1 !important;/);
   });
 
   it("follows a row's navigation action from its title link", async () => {
