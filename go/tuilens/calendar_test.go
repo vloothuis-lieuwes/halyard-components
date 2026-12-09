@@ -3,6 +3,7 @@ package tuilens
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"strings"
 	"testing"
 	"time"
@@ -25,8 +26,8 @@ func inZone(t *testing.T, name string) {
 	t.Cleanup(func() { zone = z })
 }
 
-// onDevice sets the device's zone, which tui.Zone answers when the shell
-// has none.
+// onDevice sets time.Local, which the calendar must not read directly.
+// tui.Zone reads the device's zone once at start, so this does not move it.
 func onDevice(t *testing.T, name string) {
 	t.Helper()
 	loc, err := time.LoadLocation(name)
@@ -168,7 +169,16 @@ func TestCalendarTodayInZone(t *testing.T) {
 }
 
 func TestCalendarFallsBackToDeviceZone(t *testing.T) {
-	onDevice(t, "Asia/Tokyo")
+	// tui.Zone reads the device's zone from TZ once at start, so the test
+	// runs itself again with TZ set.
+	if os.Getenv("TUILENS_DEVICE_ZONE") == "" {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestCalendarFallsBackToDeviceZone$")
+		cmd.Env = append(os.Environ(), "TUILENS_DEVICE_ZONE=1", "TZ=Asia/Tokyo")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		return
+	}
 	spans := map[string][2]string{"LATE": {"2026-12-05T22:30:00Z", "2026-12-05T23:45:00Z"}}
 	c := newHarness(t, calendarPage(t, "month", "2026-12-01", spans)).v.(*tabbed).inner.(*calendar)
 	if got := days(c, "LATE"); len(got) != 1 || got[0] != "2026-12-06" {

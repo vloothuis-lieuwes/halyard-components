@@ -1280,7 +1280,7 @@ const manifestJSON = `{
 			}
 		},
 		"icon@1": {
-			"doc": "A symbolic icon drawn before the label of a record or a tab (vocabulary 10). A client that has no icon of that name draws none.",
+			"doc": "A symbolic icon drawn before the label of a record or a tab, or before the text of a text block (vocabulary 10). A client that has no icon of that name draws none.",
 			"props": {
 				"name": {
 					"type": "string",
@@ -1290,7 +1290,8 @@ const manifestJSON = `{
 			},
 			"appliesTo": [
 				"halyard-components.record@1",
-				"halyard-components.tab@1"
+				"halyard-components.tab@1",
+				"halyard-components.text@1"
 			]
 		},
 		"looks@1": {
@@ -1368,9 +1369,10 @@ const manifestJSON = `{
 					"values": [
 						"plain",
 						"card",
-						"well"
+						"well",
+						"pill"
 					],
-					"doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
+					"doc": "plain: no background or border. card: a raised panel. well: a sunken panel. pill: a small rounded badge, for a short text such as a status."
 				}
 			}
 		},
@@ -1402,7 +1404,7 @@ const manifestJSON = `{
 						"warning",
 						"danger"
 					],
-					"doc": "The state (vocabulary 2.2). neutral draws nothing."
+					"doc": "The state (vocabulary 2.2). The values are those of the core enum tone (core 17). neutral draws nothing."
 				}
 			}
 		}
@@ -3173,7 +3175,7 @@ func (v GrowV1) Encode() map[string]any {
 	return m
 }
 
-// IconV1 holds the props of decoration icon@1. A symbolic icon drawn before the label of a record or a tab (vocabulary 10). A client that has no icon of that name draws none.
+// IconV1 holds the props of decoration icon@1. A symbolic icon drawn before the label of a record or a tab, or before the text of a text block (vocabulary 10). A client that has no icon of that name draws none.
 type IconV1 struct {
 	// An icon name from the vocabulary icon set, such as inbox.
 	Name string `json:"name"`
@@ -3295,7 +3297,7 @@ type SurfaceV1 struct {
 	Inset string `json:"inset"`
 	// A colour hint for the background and the border.
 	Tone string `json:"tone"`
-	// plain: no background or border. card: a raised panel. well: a sunken panel.
+	// plain: no background or border. card: a raised panel. well: a sunken panel. pill: a small rounded badge, for a short text such as a status.
 	Variant string `json:"variant"`
 }
 
@@ -3315,6 +3317,7 @@ const (
 	SurfaceV1VariantPlain = "plain"
 	SurfaceV1VariantCard  = "card"
 	SurfaceV1VariantWell  = "well"
+	SurfaceV1VariantPill  = "pill"
 )
 
 // DecodeSurfaceV1 decodes the props of decoration surface@1. ok is false when a
@@ -3373,7 +3376,7 @@ func (v ThumbV1) Encode() map[string]any {
 
 // ToneV1 holds the props of decoration tone@1. A state drawn as a colour and an icon beside the item's label, such as danger for a blocked item. The state must also be in the label or a field: a client may ignore this. A client drops it on layout markup.
 type ToneV1 struct {
-	// The state (vocabulary 2.2). neutral draws nothing.
+	// The state (vocabulary 2.2). The values are those of the core enum tone (core 17). neutral draws nothing.
 	Tone string `json:"tone"`
 }
 

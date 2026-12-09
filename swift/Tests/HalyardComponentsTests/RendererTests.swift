@@ -114,7 +114,7 @@ import Testing
     var edges = (0..<599).map { edge($0, $0 + 1) }
     edges += (0..<2000).map { edge(($0 * 7) % 600, ($0 * 13) % 600) }
     let clock = ContinuousClock()
-    var layout: FlowLayout?
+    var layout: HalyardComponents.FlowLayout?
     let took = clock.measure { layout = flowLayout(nodes, edges) }
     #expect(took < .seconds(2))
     #expect((layout?.edges.count ?? .max) <= 2000)

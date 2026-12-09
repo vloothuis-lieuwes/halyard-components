@@ -7,7 +7,7 @@ import Testing
 
 private let visions = HalyardColorVision.allCases
 private let modes = PaletteMode.allCases
-private let tones = Tone.allCases.map(\.rawValue)
+private let tones = HalyardComponents.Tone.allCases.map(\.rawValue)
 
 private func need(_ m: PaletteMode) -> Double { m == .lightMore || m == .darkMore ? 7 : 4.5 }
 
@@ -131,12 +131,12 @@ private func lstar(_ h: Hex) -> Double {
 }
 
 @Test func toneIconsAndSlotShapesStayApart() {
-    #expect(Tone.neutral.icon == nil)
-    #expect(Tone.allCases.compactMap(\.icon) == ["info.circle", "circle.lefthalf.filled", "clock", "checkmark",
+    #expect(HalyardComponents.Tone.neutral.icon == nil)
+    #expect(HalyardComponents.Tone.allCases.compactMap(\.icon) == ["info.circle", "circle.lefthalf.filled", "clock", "checkmark",
                                                  "exclamationmark.triangle", "xmark.circle"])
     let shapes = (1...12).compactMap(Palette.shape)
     #expect(shapes.count == 12 && Set(shapes).count == 12)
-    #expect(Set(shapes).isDisjoint(with: Tone.allCases.compactMap(\.icon)))
+    #expect(Set(shapes).isDisjoint(with: HalyardComponents.Tone.allCases.compactMap(\.icon)))
     #expect(Palette.shape(0) == nil && Palette.shape(13) == nil)
 }
 
