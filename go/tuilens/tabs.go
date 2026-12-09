@@ -249,6 +249,11 @@ func (t *tabbed) SelectedLines() (first, count int, ok bool) {
 
 func (t *tabbed) Select(id string) bool { return t.inner.Select(id) }
 
+func (t *tabbed) Controls(a *halyard.Action, subject string) bool {
+	c, ok := t.inner.(tui.LensControls)
+	return ok && c.Controls(a, subject)
+}
+
 func (t *tabbed) Activate() (bool, tea.Cmd) {
 	if a, ok := t.inner.(tui.LensActivator); ok {
 		return a.Activate()
