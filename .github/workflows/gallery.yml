@@ -5,6 +5,9 @@
 # with a summary of the changed shots. On main: the site is published to
 # GitHub Pages.
 #
+# A pull request only shoots the clients its changes can affect. The site
+# takes the shots of the other clients from the published gallery of main.
+#
 # Only the deploy job can write, and it runs on main only. Pull requests
 # never get a write token from this workflow.
 name: Gallery
@@ -26,7 +29,50 @@ env:
   PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
 
 jobs:
+  # Which clients a pull request can affect. Anything else runs every client.
+  changes:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      tui: ${{ steps.paths.outputs.tui }}
+      web: ${{ steps.paths.outputs.web }}
+      apple: ${{ steps.paths.outputs.apple }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          tui=false web=false apple=false
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            tui=true web=true apple=true
+          else
+            files=$(git diff --name-only "$BASE...$HEAD")
+            while read -r f; do
+              case $f in
+                go/tui/* | go/tuilens/* | gallery/tui/*) tui=true ;;
+                gallery/shoot-web.sh | web/* | package.json | package-lock.json) web=true ;;
+                gallery/shoot-apple.sh | swift/*) apple=true ;;
+                # Stories may hold markdown.
+                fixtures/* | spec/*) tui=true web=true apple=true ;;
+                # Changes no gallery shot.
+                *.md | LICENSE | .gitignore | .github/workflows/ci.yml) ;;
+                # Shared: the gallery server, stories, fixtures, vocabulary.
+                *) tui=true web=true apple=true ;;
+              esac
+            done <<<"$files"
+          fi
+          echo "tui=$tui web=$web apple=$apple"
+          { echo "tui=$tui"; echo "web=$web"; echo "apple=$apple"; } >> "$GITHUB_OUTPUT"
+
   tui:
+    needs: changes
+    if: needs.changes.outputs.tui == 'true'
     timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
@@ -59,6 +105,8 @@ jobs:
           if-no-files-found: error
 
   web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
@@ -90,6 +138,8 @@ jobs:
           if-no-files-found: error
 
   apple:
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
     runs-on: macos-15
     timeout-minutes: 60
     # actions: read to download the shots of the last main run.
@@ -136,9 +186,9 @@ jobs:
 
   site:
     timeout-minutes: 30
-    needs: [tui, web, apple]
+    needs: [changes, tui, web, apple]
     # Build what there is, so a failing client still shows the others.
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -159,6 +209,31 @@ jobs:
       - name: Baseline from the published gallery of main
         if: github.event_name == 'pull_request'
         run: go run . baseline -url "$PAGES_URL" -out ../baseline
+      - name: Shots of skipped clients from the baseline
+        if: github.event_name == 'pull_request'
+        env:
+          TUI: ${{ needs.changes.outputs.tui }}
+          WEB: ${{ needs.changes.outputs.web }}
+          APPLE: ${{ needs.changes.outputs.apple }}
+        run: |
+          skipped=()
+          [ "$TUI" = true ] || skipped+=(tui)
+          [ "$WEB" = true ] || skipped+=(web)
+          [ "$APPLE" = true ] || skipped+=(macos ios)
+          if [ ${#skipped[@]} -gt 0 ]; then
+            echo "Not shot, no changes for them: ${skipped[*]}. Their shots come from \`main\`." >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ ! -f ../baseline/manifest.json ]; then
+            if [ ${#skipped[@]} -gt 0 ]; then echo "::warning::No baseline for ${skipped[*]}"; fi
+            exit 0
+          fi
+          for c in "${skipped[@]}"; do
+            [ -d "../baseline/shots/$c" ] || continue
+            mkdir -p "../shots/$c"
+            cp -R "../baseline/shots/$c/." "../shots/$c/"
+            jq -r --arg c "$c" '.env[$c] // empty' ../baseline/manifest.json > "../shots/$c/ENV"
+          done
       - name: Build the site
         run: |
           baseline=()
