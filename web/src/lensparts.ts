@@ -43,7 +43,10 @@ export function startCardDrag(e: DragEvent, id: string, slot: HTMLElement): void
   for (const n of [copy, ...copy.querySelectorAll<HTMLElement>(".hy-selected, .hy-chosen, .hy-busy")]) n.classList.remove("hy-selected", "hy-chosen", "hy-busy");
   copy.classList.add("hy-drag-image");
   copy.style.width = `${r.width}px`;
-  for (const n of [copy, ...copy.querySelectorAll<HTMLElement>("[id], [data-hy-block]")]) n.removeAttribute("id"), n.removeAttribute("data-hy-block");
+  // The copy stands for no item: core would find it by these attributes.
+  for (const n of [copy, ...copy.querySelectorAll<HTMLElement>("[id], [data-hy-block], [data-hy-id]")]) {
+    for (const a of ["id", "data-hy-block", "data-hy-id", "data-hy-found"]) n.removeAttribute(a);
+  }
   const dt = e.dataTransfer;
   if (!dt) return;
   dt.setData("text/plain", id);

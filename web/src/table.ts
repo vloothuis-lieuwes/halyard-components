@@ -222,7 +222,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
     const ids = allKey === null ? [] : PageIndex.blocksIn(l.node).map((b) => b.id).filter((id) => view.selectKey(id) === allKey);
     const all = ids.length > 0 && ids.every((id) => view.chosen.includes(id));
     const name = nameOf(m);
-    return html`<tr class=${cls.filter(Boolean).join(" ")} data-depth=${l.depth} @dragover=${(e: DragEvent) => overGroup(e, m.id)}>
+    return html`<tr class=${cls.filter(Boolean).join(" ")} data-depth=${l.depth} data-hy-markup=${m.id} @dragover=${(e: DragEvent) => overGroup(e, m.id)}>
       ${selecting
         ? html`<td class="hy-col-check"><input type="checkbox" .checked=${live(all)} ?disabled=${ids.length === 0} aria-label=${t("selectAllIn", name)}
             @change=${(e: Event) => toggleGroup(ids, (e.target as HTMLInputElement).checked)} /></td>`
