@@ -120,15 +120,51 @@ halyard-app .hy-regions-overlay.hy-leaving .hy-region-pages > .hy-region-column:
   halyard-app .hy-regions-overlay > .hy-region-column.hy-leaving { display: none; animation: none; }
 }
 /* One column: the overlay covers the window and shows only the top page (core 10.2.3). */
-@media (max-width: 767px) {
-  halyard-app .hy-regions-overlay { position: fixed; inset: 0; max-width: none; }
-  halyard-app .hy-regions-overlay > .hy-region:not(.hy-region-pages),
-  halyard-app .hy-region-pages,
-  halyard-app .hy-region-pages > .hy-region-column:last-child:not(:first-child),
-  halyard-app .hy-region-pages > .hy-region-column:last-child { width: 100%; border-right: 0; box-shadow: none; }
-  halyard-app .hy-region-pages > .hy-region-column:not(:last-child) { display: none; }
-  halyard-app .hy-regions-overlay > .hy-region-column.hy-leaving { display: none; animation: none; }
+halyard-app .hy-narrow > .hy-regions-overlay { position: fixed; inset: 0; max-width: none; overscroll-behavior: contain; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--rl-color-bg); }
+halyard-app .hy-narrow > .hy-regions-overlay > .hy-region:not(.hy-region-pages),
+halyard-app .hy-narrow .hy-region-pages,
+halyard-app .hy-narrow .hy-region-pages > .hy-region-column:last-child:not(:first-child),
+halyard-app .hy-narrow .hy-region-pages > .hy-region-column:last-child { width: 100%; border-right: 0; box-shadow: none; }
+halyard-app .hy-narrow .hy-region-pages > .hy-region-column:not(:last-child) { display: none; }
+halyard-app .hy-narrow > .hy-regions-overlay > .hy-region-column.hy-leaving { display: none; animation: none; }
+
+/* ---- Narrow window (core 10, on a phone): tab bar, menu view, sheets ---- */
+halyard-app .hy-narrow { --hy-tabbar: 56px; }
+halyard-app .hy-narrow > .hy-main-area { height: auto; overflow: visible; }
+halyard-app .hy-narrow.hy-has-tabs > .hy-main-area,
+halyard-app .hy-narrow.hy-has-tabs > .hy-menu-view { padding-bottom: calc(var(--hy-tabbar) + env(safe-area-inset-bottom)); }
+halyard-app .hy-narrow > .hy-main-area[hidden] { display: none; }
+halyard-app .hy-narrow .hy-header { flex-wrap: wrap; padding: var(--rl-space-3) max(var(--rl-space-4), env(safe-area-inset-right)) var(--rl-space-3) max(var(--rl-space-4), env(safe-area-inset-left)); }
+halyard-app .hy-narrow .hy-heading { flex: 1 1 12rem; }
+halyard-app .hy-narrow .hy-screen > .hy-page { padding-left: max(var(--rl-space-4), env(safe-area-inset-left)); padding-right: max(var(--rl-space-4), env(safe-area-inset-right)); }
+halyard-app .hy-narrow > .hy-menu-view { width: 100%; height: auto; min-height: 100dvh; border-right: 0; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+halyard-app .hy-menu-view-header { display: flex; align-items: center; gap: var(--rl-space-2); padding: var(--rl-space-3) var(--rl-space-3) 0 var(--rl-space-5); }
+halyard-app .hy-menu-view-header > .hy-shell-title { flex: 1; min-width: 0; font-weight: var(--rl-font-weight-semibold); }
+halyard-app .hy-menu-view-header > .hy-shell-title:focus { outline: none; }
+halyard-app .hy-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--rl-z-shell-panel); display: flex; height: calc(var(--hy-tabbar) + env(safe-area-inset-bottom)); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--rl-color-sidebar-bg); border-top: 1px solid var(--rl-color-border); }
+halyard-app .hy-tabbar-item { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; border: 0; border-radius: 0; background: none; font: inherit; font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); text-decoration: none; cursor: pointer; }
+halyard-app .hy-tabbar-item[aria-current="page"], halyard-app .hy-tabbar-item[aria-expanded="true"] { color: var(--rl-color-accent); font-weight: var(--rl-font-weight-semibold); }
+halyard-app .hy-tabbar-icon { width: 22px; height: 22px; flex: none; }
+halyard-app .hy-tabbar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The tab bar never rides on the on-screen keyboard. */
+halyard-app .hy-narrow:has(input:focus, textarea:focus, select:focus, [contenteditable]:focus) > .hy-tabbar { display: none; }
+/* In a short window, such as at 400% zoom, the tab bar ends the page instead of covering it. */
+@media (max-height: 480px) {
+  halyard-app .hy-tabbar { position: static; }
+  halyard-app .hy-narrow.hy-has-tabs > .hy-main-area, halyard-app .hy-narrow.hy-has-tabs > .hy-menu-view { padding-bottom: 0; }
 }
+halyard-app .hy-sheet { position: fixed; inset: 0; z-index: var(--rl-z-shell-panel-full); display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; background: var(--rl-color-bg); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+halyard-app .hy-sheet:focus { outline: none; }
+halyard-app .hy-sheet-header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--rl-space-2); padding: var(--rl-space-2) var(--rl-space-4); background: var(--rl-color-bg); border-bottom: 1px solid var(--rl-color-border); }
+halyard-app .hy-sheet-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--rl-font-weight-semibold); }
+halyard-app .hy-sheet > .hy-region { padding: var(--rl-space-4); }
+halyard-app .hy-sheet-close, halyard-app .hy-sheet-open { min-height: 36px; padding: 0 var(--rl-space-3); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); font: inherit; color: var(--rl-color-text); cursor: pointer; }
+halyard-app .hy-narrow > .hy-toasts { left: var(--rl-space-3); right: var(--rl-space-3); }
+halyard-app .hy-narrow.hy-has-tabs > .hy-toasts { bottom: calc(var(--hy-tabbar) + env(safe-area-inset-bottom) + var(--rl-space-3)); }
+/* Touch targets of at least 44px. */
+halyard-app .hy-narrow .hy-icon-button { min-width: 44px; height: 44px; }
+halyard-app .hy-narrow button, halyard-app .hy-narrow summary.hy-act, halyard-app .hy-narrow .hy-sheet-close, halyard-app .hy-narrow .hy-sheet-open { min-height: 44px; }
+halyard-app .hy-narrow .hy-menu-lens a, halyard-app .hy-narrow .hy-menu-lens button { min-height: 44px; }
 
 /* ---- Buttons and menus of the shell ---- */
 halyard-app .hy-icon-button { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 6px; border: 0; border-radius: var(--rl-radius-md); background: transparent; font: inherit; color: var(--rl-color-text-muted); cursor: pointer; list-style: none; text-decoration: none; }
@@ -238,3 +274,7 @@ halyard-app .hy-mark:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--
 halyard-app .hy-mark-heading { padding: 6px 8px 2px; font-weight: var(--rl-font-weight-semibold); }
 /* The floating quote button sits over the text selection. */
 halyard-app .hy-quote-button { position: fixed; z-index: 30; padding: 4px 10px; border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); color: var(--rl-color-text); font: inherit; box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); cursor: pointer; }
+/* Lenses on a phone: heads wrap, and a small menu button gets a 44px touch area without moving. */
+halyard-app .hy-narrow .hy-cal-head { flex-wrap: wrap; }
+halyard-app .hy-narrow summary.hy-menu-button { position: relative; }
+halyard-app .hy-narrow summary.hy-menu-button::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
