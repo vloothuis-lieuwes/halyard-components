@@ -262,8 +262,22 @@ function renderedTarget(fig: HTMLElement, changes: NavChange[], k: number): HTML
   return units[at] ?? null;
 }
 
-/** The aids around the body: the toolbar, the body, and the contents column when wide. */
-export function navFrame(nav: NavState, body: Part): TemplateResult {
+/**
+ * The toolbar: the contents button when narrow, and the change stepper.
+ * A lens may draw it inside the body, before the first change, and pass
+ * inline to navFrame.
+ */
+export function navBar(nav: NavState): TemplateResult {
+  const { offer } = nav;
+  return html`<div class="hyc-nav-bar" role="toolbar" aria-label=${t("pageNavigation")}>
+    ${offer.contents && !nav.wide ? contentsButton(nav) : nothing}
+    ${offer.changes ? stepper(nav) : nothing}
+    <span class="hy-visually-hidden" aria-live="polite">${nav.announce}</span>
+  </div>`;
+}
+
+/** The aids around the body: the toolbar (unless the body holds it), the body, and the contents column when wide. */
+export function navFrame(nav: NavState, body: Part, inline = false): TemplateResult {
   const { offer } = nav;
   const close = (e: KeyboardEvent): void => {
     if (e.key !== "Escape" || !(nav.contentsOpen || nav.listOpen)) return;
@@ -275,15 +289,11 @@ export function navFrame(nav: NavState, body: Part): TemplateResult {
     nav.redraw();
   };
   return html`<div class="hyc-nav ${nav.wide ? "hyc-nav--wide" : ""}" @keydown=${close}>
-    <div class="hyc-nav-bar" role="toolbar" aria-label=${t("pageNavigation")}>
-      ${offer.contents && !nav.wide ? contentsButton(nav) : nothing}
-      ${offer.changes ? stepper(nav) : nothing}
-      <span class="hy-visually-hidden" aria-live="polite">${nav.announce}</span>
-    </div>
+    ${inline ? nothing : navBar(nav)}
     <div class="hyc-nav-main">${body}</div>
     ${offer.contents && nav.wide
       ? html`<nav class="hyc-nav-aside" aria-labelledby=${`${nav.uid}-title`}>
-          <h2 class="hyc-nav-title" id=${`${nav.uid}-title`}>${t("contents")}</h2>
+          <h2 class="hyc-nav-title hy-visually-hidden" id=${`${nav.uid}-title`}>${t("contents")}</h2>
           ${contentsList(nav)}
         </nav>`
       : nothing}
@@ -311,7 +321,7 @@ function contentsList(nav: NavState): TemplateResult {
     if (e.level === 0 || groups.length === 0) groups.push({ head: e, kids: [] });
     else groups[groups.length - 1]!.kids.push(e);
   }
-  const item = (e: (typeof entries)[number]): TemplateResult => html`<button type="button" class="hyc-nav-entry ${e.changed ? "hyc-nav-entry--changed" : ""}"
+  const item = (e: (typeof entries)[number]): TemplateResult => html`<button type="button" class="hyc-nav-entry hyc-nav-entry--level${e.level} ${e.changed ? "hyc-nav-entry--changed" : ""}"
       aria-current=${e.id === nav.entry ? "location" : nothing} @click=${() => void nav.goToEntry(e.id)}>
       ${e.changed ? html`<strong>${e.label}</strong><span class="hy-visually-hidden">, ${t("changed")}</span>` : e.label}
     </button>`;
@@ -333,6 +343,7 @@ function stepper(nav: NavState): TemplateResult {
   const status = m === 0 ? t("noChanges") : nav.cur >= 0 ? t("changeNofM", nav.cur + 1, m) : t("changeCount", m);
   const id = `${nav.uid}-changes`;
   return html`<div class="hyc-nav-changes" role="group" aria-label=${t("changes")}>
+    <span class="hyc-nav-compare" aria-hidden="true">${t("compare")}</span>
     <button type="button" class="hy-icon-button" data-hyc-step="previous" aria-label=${t("previousChange")} title=${t("previousChange")}
       ?disabled=${m === 0 || nav.cur === 0} @click=${() => nav.step(-1)}>${icon("chevron-up")}</button>
     <span class="hyc-nav-status">${status}${incomplete || changesCut ? html` <span class="hyc-nav-incomplete">${t("incomplete")}</span>` : nothing}</span>

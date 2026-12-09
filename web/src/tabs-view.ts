@@ -4,9 +4,9 @@ import { html, nothing, type TemplateResult } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { defineOnce, StateElement } from "./draw";
 import { isTabbed } from "./tabs";
-import { actionBar } from "./ui";
+import { actionBar, icon } from "./ui";
 import { viewOf, type Part, type ViewContext } from "./view";
-import { decodeTabV1, isPageForm } from "./vocab";
+import { decodeTabV1, decorIcon, isPageForm } from "./vocab";
 
 let uids = 0;
 
@@ -76,8 +76,9 @@ export function tabBar(view: ViewContext, tabs: TreeNode[], panel: (node: TreeNo
           const m = t.markup!;
           const open = m.id === openId;
           const count = decodeTabV1(m.props).value.count;
+          const sym = decorIcon(m.decor);
           return html`<button id=${`${el.uid}-${m.id}`} type="button" role="tab" class="hy-tab ${open ? "hy-tab--open" : ""}" aria-selected=${open ? "true" : "false"}
-            tabindex=${open ? 0 : -1} aria-busy=${m.id === el.pending ? "true" : nothing} data-tab=${m.id} @click=${() => choose(m.id)}>${nameOf(m)}${count >= 0 ? html`<span class="hy-tab-count">${count}</span>` : nothing}</button>`;
+            tabindex=${open ? 0 : -1} aria-busy=${m.id === el.pending ? "true" : nothing} data-tab=${m.id} @click=${() => choose(m.id)}>${sym ? icon(sym, 16) : nothing}${nameOf(m)}${count >= 0 ? html`<span class="hy-tab-count">${count}</span>` : nothing}</button>`;
         })}
       </div>
       ${tabs.map((t) => {

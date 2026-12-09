@@ -1280,7 +1280,7 @@ const manifestJSON = `{
 			}
 		},
 		"icon@1": {
-			"doc": "A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.",
+			"doc": "A symbolic icon drawn before the label of a record or a tab (vocabulary 10). A client that has no icon of that name draws none.",
 			"props": {
 				"name": {
 					"type": "string",
@@ -1289,7 +1289,8 @@ const manifestJSON = `{
 				}
 			},
 			"appliesTo": [
-				"halyard-components.record@1"
+				"halyard-components.record@1",
+				"halyard-components.tab@1"
 			]
 		},
 		"looks@1": {
@@ -3172,7 +3173,7 @@ func (v GrowV1) Encode() map[string]any {
 	return m
 }
 
-// IconV1 holds the props of decoration icon@1. A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.
+// IconV1 holds the props of decoration icon@1. A symbolic icon drawn before the label of a record or a tab (vocabulary 10). A client that has no icon of that name draws none.
 type IconV1 struct {
 	// An icon name from the vocabulary icon set, such as inbox.
 	Name string `json:"name"`

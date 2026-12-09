@@ -248,7 +248,7 @@ function diff(view: ViewContext, block: Block, p: DiffV1): TemplateResult {
   const stepping = navigateOf(view.page).changes;
   const rendered = stepping && format === "text" ? null : renderedDiff(view, before, after, format);
   return html`<figure class="hy-diff" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
-    <figcaption class="hy-diff-label">${nameOf(block)}</figcaption>
+    ${block.label ? html`<figcaption class="hy-diff-label">${block.label}</figcaption>` : nothing}
     ${rendered
       ? html`<div class="hy-diff-body hy-diff-body--${format}">${rendered}</div>`
       : html`<div class="hy-diff-body hy-diff-body--hunks ${format === "markdown" ? "hy-diff-body--source" : ""}">${stepping ? changeHunks(hunks) : hunks.map(hunk)}</div>`}

@@ -215,3 +215,46 @@ describe("edit action (vocabulary 5.4)", () => {
     expect(editActionOf([a("x", { icon: "pen" }), a("f", { icon: "edit" }, "field")])).toBeNull();
   });
 });
+
+describe("halyard-components.item@1 layout and titles", () => {
+  const page = (): Page =>
+    ({
+      path: "/x",
+      position: "p",
+      title: "Item X",
+      subject: "X-1",
+      lens: T.item,
+      blocks: [
+        { id: "head", type: T.record, label: "Item X", props: { key: "X-1", fields: [{ field: "status", label: "Status", value: "Open" }] } },
+        { id: "card", type: T.record, label: "Request", props: { fields: [{ field: "", label: "By", value: "Ann" }] } },
+        { id: "note", type: T.text, props: { text: "Sign off below." } },
+      ],
+      markup: [{ id: "g", kind: T.grid, start: "card", end: "note", props: { cols: { compact: 2 } } }],
+      actions: [
+        { id: "ask", label: "Ask", kind: "open", to: "/ask", scope: { level: "block", target: "note" } },
+        { id: "drop", label: "Drop", kind: "open", to: "/drop", scope: { level: "block", target: "card" } },
+      ],
+    }) as unknown as Page;
+
+  it("draws no second title when the header repeats the page title", async () => {
+    const { app } = await show(page());
+    expect(app.querySelector(".hy-item-title")).toBeNull();
+    expect(text(app.querySelector(".hy-item-eyebrow .hy-key"))).toBe("X-1");
+  });
+
+  it("draws grid markup with the lens's blocks and no extra row menu", async () => {
+    const { app } = await show(page());
+    const grid = app.querySelector('.hy-item ul.hy-placed.hc-grid[data-hy-markup="g"]')!;
+    expect(grid).not.toBeNull();
+    expect(grid.querySelectorAll(":scope > li.hy-cell")).toHaveLength(2);
+    expect(grid.querySelector(".hy-row")).toBeNull();
+    expect(grid.querySelectorAll("details.hy-menu")).toHaveLength(0);
+  });
+
+  it("gives an unlabelled block no title, so its open action stays a button", async () => {
+    const { app } = await show(page());
+    const note = app.querySelector('[data-hy-block="note"]')!;
+    expect(note.querySelector(".hy-title")).toBeNull();
+    expect(note.querySelector('[data-action="ask"]')).not.toBeNull();
+  });
+});

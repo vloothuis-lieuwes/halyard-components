@@ -170,3 +170,14 @@ describe("an empty tab with a navigation action", () => {
     expect(host.querySelector('[data-tab="b"]')!.hasAttribute("aria-busy")).toBe(false);
   });
 });
+
+describe("tab icons", () => {
+  it("draws an icon@1 of a tab before its label", async () => {
+    const page = tabbedTable();
+    page.markup = page.markup!.map((m) => (m.id === "tab:a" ? { ...m, decor: [{ name: "halyard-components.icon@1", props: { name: "table" } }] } : m));
+    const { app } = await show(page);
+    expect(tab(app, "tab:a").querySelector("svg")).not.toBeNull();
+    expect(tab(app, "tab:b").querySelector("svg")).toBeNull();
+    expect(text(tab(app, "tab:a"))).toContain("Open");
+  });
+});
