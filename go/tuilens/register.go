@@ -13,12 +13,10 @@ import (
 )
 
 // Register adds the vocabulary and every lens, block view, markup header,
-// link kind and region type of this package to r. Of the decorations it
-// claims only looks@1, which colours the chosen value of a choice input
-// (core 20.5) and the fields of a record. The views also read tone@1 and
-// icon@1 from a block's decor, but the core library has no way yet to
-// claim a decoration a view draws itself, so a server that follows the
-// caps (core 20.2) drops them.
+// link kind and region type of this package to r. It claims three
+// decorations: looks@1, which colours the chosen value of a choice input
+// (core 20.5) and the fields of a record, and tone@1 and icon@1, which the
+// block views read from a block's decor.
 //
 // Register also sets how colours are drawn for every view of the package:
 // the display of WithDisplay, else the one DetectDisplay finds on the
@@ -67,6 +65,8 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Region(r, vocab.TypeInspectorV1, tui.Trailing, shell.RegionPush)
 
 	tui.ChoiceColor(r, vocab.TypeLooksV1, choiceColor)
+	tui.Decoration(r, vocab.TypeToneV1)
+	tui.Decoration(r, vocab.TypeIconV1)
 
 	// App input types (vocabulary 18).
 	tui.Input(r, vocab.InputColor, tui.InputControl{Placeholder: "#rrggbb", Swatch: func(v string) (string, bool) {

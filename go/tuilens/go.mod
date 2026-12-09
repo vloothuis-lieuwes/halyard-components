@@ -10,7 +10,8 @@ require (
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/vloothuis-lieuwes/halyard-components/go v0.0.0
-	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261208193438-ccd5a546f1ac
+	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261208221530-a767cb9d524b
+	github.com/vloothuis-lieuwes/halyard/go/client/tui v0.0.0-20261208221530-a767cb9d524b
 	github.com/yuin/goldmark v1.8.5
 )
 
@@ -37,7 +38,6 @@ require (
 	github.com/rivo/uniseg v0.4.8-0.20261110175422-3a370411ca06 // indirect
 	github.com/srwiley/oksvg v0.0.0-20221011165216-be6e8873101c // indirect
 	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef // indirect
-	github.com/vloothuis-lieuwes/halyard/go/client/tui v0.0.0-20261208193438-ccd5a546f1ac
 	github.com/xo/terminfo v1.0.0 // indirect
 	github.com/yuin/goldmark-emoji v1.0.5 // indirect
 	golang.org/x/image v0.45.0 // indirect

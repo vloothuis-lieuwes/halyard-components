@@ -750,6 +750,17 @@ func TestRegionTypesAreClaimed(t *testing.T) {
 	}
 }
 
+func TestDecorationsAreClaimed(t *testing.T) {
+	r := tui.NewRenderers()
+	Register(r, WithDisplay(testDisplay))
+	caps := r.Caps()
+	for _, name := range []string{vocab.TypeLooksV1, vocab.TypeToneV1, vocab.TypeIconV1} {
+		if !caps.Has(name) {
+			t.Errorf("caps miss %s", name)
+		}
+	}
+}
+
 func TestMarkdownDropsComments(t *testing.T) {
 	src := "## Checklist\n\n<!-- Voeg stappen toe -->\n\n- [ ] Stap\n\n<!--\nWat is er [gedaan](/p/x)?\n-->\n\nNotitie <!-- kort --> hier\n\n```\n<!-- code -->\n```\n\n<b>x</b> <!-- open"
 	out := ansi.Strip(strings.Join(markdown(src, 80), "\n"))

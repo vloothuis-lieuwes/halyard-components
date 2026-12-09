@@ -15,7 +15,7 @@ import (
 const Name = "halyard-components"
 
 // Catalog holds the baseline and this vocabulary. Its PropTypes method
-// fits halyard.PropTypes.
+// fits session.PropTypes of the halyard client.
 var Catalog = manifest.MustCatalog(Manifest)
 
 // Baseline type names, for convenience.

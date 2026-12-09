@@ -1,20 +1,20 @@
 Views              │ Tickets › Board                                                                     n Create ticket
   Board            │ ───────────────────────────────────────────────────────────────────────────────────────────────────
-  Board by priority│ Backlog (30)            │Ready (10)              │Planning (2)            │Blocked (0)
+  Board by priority│ Backlog (30)            │Ready (10)              │Planning (2)            │✗ Blocked (0)
   Board, 5 per lane│ ────────────────────────│────────────────────────│────────────────────────│────────────────────────
-  Timeline         │ ● TKT-0HLG9H            │● TKT-0K5YH             │● TKT-2NO1LXC           │  (empty)
+  Timeline         │ ◷ TKT-0HLG9H            │◷ TKT-0K5YH             │◷ TKT-2NO1LXC           │  (empty)
   Table            │  count_related() predic…│ Add documents: block +…│ rela test: stub and re…│
                    │  enhancement · low · l  │ test · low · m         │ enhancement · low · s  │
-                   │ ● TKT-0IGI4V            │● TKT-00SFFP            │● TKT-6GRZHXD           │
+                   │ ◷ TKT-0IGI4V            │◷ TKT-00SFFP            │◷ TKT-6GRZHXD           │
                    │  Flush-on-author-change…│ Filter-bar controls ar…│ Remote pull hardening …│
                    │  enhancement · medium ·…│ refactor · low · m     │ enhancement · low · m  │
-                   │ ● TKT-0VJ0HV            │● TKT-1Q8CL8            │                        │
+                   │ ◷ TKT-0VJ0HV            │◷ TKT-1Q8CL8            │                        │
                    │  Single-relation routes…│ Sort lists by a roll-up│                        │
                    │  enhancement · medium ·…│ enhancement · low · l  │                        │
-                   │ ● TKT-0ZXW0Z            │● TKT-2N9T4TQ           │                        │
+                   │ ◷ TKT-0ZXW0Z            │◷ TKT-2N9T4TQ           │                        │
                    │  List page write afford…│ Derive postgres indexe…│                        │
                    │  enhancement · medium ·…│ enhancement · medium ·…│                        │
-                   │ ● TKT-00QR1J            │● TKT-3CHTKV7           │                        │
+                   │ ◷ TKT-00QR1J            │◷ TKT-3CHTKV7           │                        │
                    │  Channel composer @ men…│ Count nav status marke…│                        │
                    │  enhancement · medium ·…│ enhancement · medium ·…│                        │
                    │   +25 more              │  +5 more               │                        │
