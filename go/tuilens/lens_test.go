@@ -1255,6 +1255,16 @@ func TestTaskTicks(t *testing.T) {
 	if ok, _ := h.v.Key("x"); ok {
 		t.Fatal("x on a block without a tick action")
 	}
+	// The lens controls the tick of the block with boxes, so the app
+	// leaves it out of its menus (vocabulary 5.3), and only there.
+	lc, ok := h.v.(tui.LensControls)
+	if !ok {
+		t.Fatal("the item lens does not report the actions it controls")
+	}
+	tick := &halyard.Action{ID: "tick"}
+	if !lc.Controls(tick, "body") || lc.Controls(tick, "criteria") || lc.Controls(&halyard.Action{ID: "other"}, "body") {
+		t.Fatal("Controls does not match the ticks x sends")
+	}
 }
 
 // TestBoardLaneForms draws each lane's quick add and the add-column form,

@@ -26,24 +26,43 @@ func (b *base) tickAction(id string) *halyard.Action {
 	return nil
 }
 
+// ticks returns the tick action of text@1 block id and its task items, or a nil action when x does not tick the block: it is no
+// text@1 block, has no tick or no task items, or its source is longer
+// than the terminal draws.
+func (b *base) ticks(id string) (*halyard.Action, []vocab.Task) {
+	rb := b.rawBlock(id)
+	if rb == nil || rb.Type != vocab.TypeTextV1 {
+		return nil, nil
+	}
+	a := b.tickAction(id)
+	if a == nil {
+		return nil, nil
+	}
+	src, _ := rb.Props["markdown"].(string)
+	if len(src) > maxMarkdown {
+		return nil, nil
+	}
+	tasks := vocab.Tasks(src)
+	if len(tasks) == 0 {
+		return nil, nil
+	}
+	return a, tasks
+}
+
+// Controls reports whether x ticks block subject with action a, so the
+// app leaves the tick out of its menus (vocabulary 5.3: the boxes are its
+// control).
+func (b *base) Controls(a *halyard.Action, subject string) bool {
+	t, _ := b.ticks(subject)
+	return t != nil && a != nil && t.ID == a.ID
+}
+
 // chooseTick lists the task items of text@1 block id to tick, or returns
 // false when it has no tick action or no task items. A source longer than
 // the terminal draws is cut, so its boxes stay read-only.
 func (b *base) chooseTick(id string) (tea.Cmd, bool) {
-	rb := b.rawBlock(id)
-	if rb == nil || rb.Type != vocab.TypeTextV1 {
-		return nil, false
-	}
-	a := b.tickAction(id)
+	a, tasks := b.ticks(id)
 	if a == nil {
-		return nil, false
-	}
-	src, _ := rb.Props["markdown"].(string)
-	if len(src) > maxMarkdown {
-		return nil, false
-	}
-	tasks := vocab.Tasks(src)
-	if len(tasks) == 0 {
 		return nil, false
 	}
 	shown := ""
