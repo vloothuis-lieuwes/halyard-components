@@ -5,7 +5,7 @@
   "covers": "Components: the flyout@1 region (vocabulary 17): over the screen beside the sidebar, two pages side by side.",
   "check": "ok",
   "outline": "# ! halyard-components.group@1: Work\n  - ! halyard-components.record@1: Bugs\n",
-  "click": ["[data-hy-screen] .hy-menu-lens [data-hy-block=\"bugs\"]", ".hy-regions-overlay [data-hy-region=\"fly\"] [data-hy-block=\"TKT-12\"]"],
+  "click": ["[data-hy-screen]:not([data-hy-menu]) .hy-menu-lens [data-hy-block=\"bugs\"]", ".hy-regions-overlay [data-hy-region=\"fly\"] [data-hy-block=\"TKT-12\"]"],
   "page": {
     "halyard": "2.0",
     "path": "/w/nav-flyout",
