@@ -1275,7 +1275,7 @@ export const manifest: Manifest = {
       }
     },
     "icon@1": {
-      "doc": "A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.",
+      "doc": "A symbolic icon drawn before the label of a record or a tab (vocabulary 10). A client that has no icon of that name draws none.",
       "props": {
         "name": {
           "type": "string",
@@ -1284,7 +1284,8 @@ export const manifest: Manifest = {
         }
       },
       "appliesTo": [
-        "halyard-components.record@1"
+        "halyard-components.record@1",
+        "halyard-components.tab@1"
       ]
     },
     "looks@1": {
@@ -2153,7 +2154,7 @@ export function encodeGrowV1(v: GrowV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "grow@1", v);
 }
 
-/** The props of decoration icon@1. A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none. */
+/** The props of decoration icon@1. A symbolic icon drawn before the label of a record or a tab (vocabulary 10). A client that has no icon of that name draws none. */
 export interface IconV1 {
   /** An icon name from the vocabulary icon set, such as inbox. */
   name: string;

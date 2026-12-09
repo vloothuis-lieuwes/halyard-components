@@ -1,4 +1,4 @@
-import { nameOf, type Markup, type TreeNode } from "@sourcehaven/halyard";
+import { isLayout, nameOf, type Markup, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers, View } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { claimedActions } from "./claims";
@@ -9,11 +9,13 @@ import { defineOnce, drawBlock, StateElement, splitLead } from "./draw";
 import { segments } from "./tabs";
 import { tabBar, tabbedBody } from "./tabs-view";
 import { actionBar, decorBox, editActionOf, editCorner, fieldControls, lensFrame, linkList, markupHead, toneMark } from "./ui";
-import { PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
+import { PageIndex, problemsAbout, viewOf, type Part, type ViewContext } from "./view";
 import { blockProps, CHECK_OK, checkLens, decodeItemV1, lookOf, isPageForm, markupProps, partFolds, T } from "./vocab";
 import { fieldText } from "./format";
+import { placeGrid, placeStack } from "./place";
+import { styleMap } from "lit/directives/style-map.js";
 import { navigateOf } from "./navigate";
-import { navFrame, NavState } from "./navigate-view";
+import { navBar, navFrame, NavState } from "./navigate-view";
 import { t } from "./i18n";
 
 /**
@@ -25,6 +27,20 @@ import { t } from "./i18n";
 export function repeatsSectionLabel(m: Markup, section: string | undefined): boolean {
   const label = m.label?.trim() ?? "";
   return label !== "" && label === (section ?? "").trim();
+}
+
+/** Number variables as a style map. */
+function asStyle(vars: Record<string, number>): Record<string, string> {
+  return Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, String(v)]));
+}
+
+/**
+ * Whether the header's name repeats the page title, which the client
+ * already shows above the page (trimmed, exact text). The lens then draws
+ * no second title, as it hides a form label that repeats its section.
+ */
+export function repeatsTitle(name: string, title: string | undefined): boolean {
+  return name.trim() !== "" && name.trim() === (title ?? "").trim();
 }
 
 /**
@@ -79,7 +95,15 @@ export class ItemElement extends StateElement {
 defineOnce("hyc-item", ItemElement);
 
 /** Draws the sections and parts of an item page; sibling tabs are one tab bar (vocabulary 11.5). */
-function itemNodes(r: Renderers, view: ViewContext, el: ItemElement, nodes: TreeNode[], depth: number, section?: string): View[] {
+function itemNodes(r: Renderers, view: ViewContext, el: ItemElement, nodes: TreeNode[], depth: number, section?: string, bar?: Part): View[] {
+  // The change stepper stands before the first top-level part with a diff.
+  const at = bar ? nodes.findIndex((n) => !!n.markup && PageIndex.blocksIn(n).some((b) => b.type === T.diff)) : -1;
+  const out = itemParts(r, view, el, nodes, depth, section);
+  if (at >= 0) out.splice(at, 0, bar!);
+  return out;
+}
+
+function itemParts(r: Renderers, view: ViewContext, el: ItemElement, nodes: TreeNode[], depth: number, section?: string): View[] {
   const folds = new Map(partFolds(nodes).map((f, i) => [nodes[i]!, f]));
   return segments(nodes).map((seg) => {
     if (seg.kind === "tabs") return tabBar(view, seg.tabs, (n) => html`${itemNodes(r, view, el, n.children, depth + 1)}`);
@@ -91,6 +115,15 @@ function itemNodes(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
     if (isPageForm(n)) {
       const form = view.tree([n]);
       return repeatsSectionLabel(n.markup!, section) ? html`<div class="hyc-form-repeats-section">${form}</div>` : form;
+    }
+    // Layout markup, such as a grid, arranges its children and is no part
+    // of its own (vocabulary 16). The lens draws the children, so each
+    // block keeps the lens's look and its own buttons.
+    if (n.markup && isLayout(n.markup) && (n.markup.kind === T.grid || n.markup.kind === T.stack)) {
+      const p = n.markup.kind === T.grid ? placeGrid(n.markup.props, n.children) : placeStack(n.markup.props, n.children);
+      return html`<ul class="hy-blocks hy-placed ${p.class}" style=${styleMap(asStyle(p.vars))} data-hy-markup=${n.markup.id}>
+        ${n.children.map((c, i) => html`<li class="hy-cell" style=${styleMap(asStyle(p.cells[i]?.vars ?? {}))}>${itemParts(r, view, el, [c], depth, section)}</li>`)}
+      </ul>`;
     }
     if (n.markup) {
       const m = n.markup;
@@ -112,7 +145,7 @@ function itemNodes(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
 }
 
 /** The `halyard-components.item@1` lens over one tree: a header (the first record@1 or entry@1 after the lead), then sections of fields and text, then related items. */
-function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement): TemplateResult {
+function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement, bar?: Part): TemplateResult {
   const header = PageIndex.blocksIn(root)[0]!;
   const hp = blockProps(header);
   const rest = root.children.filter((n) => n.block?.id !== header.id);
@@ -129,7 +162,7 @@ function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement):
           ${toneMark(hp.tone)}
           ${hp.key ? html`<span class="hy-key">${hp.key}</span>` : nothing}
         </div>
-        <h2 class="hy-item-title">${nameOf(header)}</h2>
+        ${repeatsTitle(nameOf(header), view.page.title) ? nothing : html`<h2 class="hy-item-title">${nameOf(header)}</h2>`}
         ${hp.fields.length
           ? html`<dl class="hy-fields hy-fields--inline">
               ${hp.fields.map(
@@ -147,7 +180,7 @@ function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement):
         ${actionBar(view, headerActions.filter((a) => a !== edit), { subject: header.id })}
       </header>`,
     )}
-    ${itemNodes(r, view, el, rest, 0)}
+    ${itemNodes(r, view, el, rest, 0, undefined, bar)}
     ${linkList(view, header.id, t("related"))}
   </div>`;
 }
@@ -162,11 +195,17 @@ export function registerItem(r: Renderers): void {
       const { root: body, lead } = splitLead(view, it.root);
       const { root, forms } = splitForms(view, body, () => false);
       const offer = navigateOf(view.page);
+      // The reading aids sit inside the open tab: the tab bar comes first,
+      // and the contents column starts under it.
       const draw = (el: ItemElement) => {
-        const body = tabbedBody(view, root, (node) => item(r, view, node, el));
         el.nav.offer = offer;
         el.nav.root = root;
-        return el.nav.active ? navFrame(el.nav, body) : body;
+        return tabbedBody(view, root, (node) => {
+          if (!el.nav.active) return item(r, view, node, el);
+          // With changes, the stepper stands before the first of them.
+          const inline = offer.changes && PageIndex.blocksIn(node).some((b) => b.type === T.diff);
+          return navFrame(el.nav, item(r, view, node, el, inline ? navBar(el.nav) : undefined), inline);
+        });
       };
       return lensFrame(view, T.item, html`${lead}${forms}<hyc-item .draw=${draw}></hyc-item>`);
     },

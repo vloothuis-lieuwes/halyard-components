@@ -1,7 +1,8 @@
 {
-  "doc": "A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.",
+  "doc": "A symbolic icon drawn before the label of a record or a tab (vocabulary 10). A client that has no icon of that name draws none.",
   "appliesTo": [
-    "halyard-components.record@1"
+    "halyard-components.record@1",
+    "halyard-components.tab@1"
   ],
   "props": {
     "name": {

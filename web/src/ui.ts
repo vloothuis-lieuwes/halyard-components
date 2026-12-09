@@ -354,7 +354,9 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
   const all = view.resolver.blockActions(block.id);
   // Behind a menu the edit action keeps its label; else it is the corner pen (vocabulary 5.4).
   const edit = opts.menu ? null : editActionOf(all);
-  const nav = firstNavigation(all.filter((a) => a.scope.level === "block" && a !== edit));
+  // An unlabelled block has no title, so its navigation actions stay buttons.
+  const titled = !!block.label;
+  const nav = titled ? firstNavigation(all.filter((a) => a.scope.level === "block" && a !== edit)) : null;
   const to = nav ? view.resolver.fill(nav, block.id) : null;
   const url = to ? view.href(to) : null;
   // A tick is drawn as the task boxes of the text, not as a button (vocabulary 5.3).
@@ -389,12 +391,12 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
   return html`<article class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${block.id} aria-label=${label}
     @focus=${sel.focus} @click=${sel.click}>
     ${edit ? editCorner(view, edit, perf) : nothing}
-    <header class="hy-block-head">
+    <header class="hy-block-head" ?hidden=${!titled && !p.key && !p.thumb && !(opts.menu && actions.length)}>
       <span class="hy-tone-dot" aria-hidden="true"></span>
       ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
       ${thumbnail(view, p.thumb)}
       ${toneMark(p.tone)}
-      ${url ? html`<a class="hy-title hy-title-link" href=${url} @click=${follow}>${label}</a>` : html`<span class="hy-title">${label}</span>`}
+      ${!titled ? nothing : url ? html`<a class="hy-title hy-title-link" href=${url} @click=${follow}>${label}</a>` : html`<span class="hy-title">${label}</span>`}
       ${opts.menu && actions.length
         ? html`<details class="hy-menu">
             <summary class="hy-menu-button" aria-haspopup="true" aria-label=${t("actionsFor", label)} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>

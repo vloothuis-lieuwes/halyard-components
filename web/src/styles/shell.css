@@ -184,6 +184,11 @@ halyard-app .hy-header-actions button.hy-main:hover:not(:disabled) { background:
 halyard-app .hy-header-actions button.hy-danger { border-color: var(--rl-color-danger); color: var(--rl-color-danger); }
 halyard-app .hy-header-actions button.hy-danger:hover:not(:disabled) { background: var(--rl-color-danger-bg); }
 halyard-app .hy-header-actions button:disabled { opacity: 0.6; cursor: default; }
+halyard-app summary.hy-menu-text { display: inline-flex; align-items: center; gap: var(--rl-space-1); min-height: var(--rl-control-height); padding: 0 var(--rl-space-3); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); color: var(--rl-color-text); list-style: none; cursor: pointer; }
+halyard-app summary.hy-menu-text::-webkit-details-marker { display: none; }
+halyard-app summary.hy-menu-text:hover { background: var(--rl-color-bg-hover); }
+halyard-app summary.hy-menu-text.hy-main { background: var(--rl-color-accent); border-color: var(--rl-color-accent); color: var(--rl-color-text-inverse); }
+halyard-app summary.hy-menu-text.hy-main:hover { background: var(--rl-color-accent-hover); border-color: var(--rl-color-accent-hover); }
 halyard-app .hy-header-actions kbd { margin-left: var(--rl-space-2); font: inherit; font-size: var(--rl-font-size-xs); opacity: 0.7; }
 halyard-app .hy-error { color: var(--rl-color-danger); font-size: var(--rl-font-size-sm); }
 halyard-app .hy-input.hy-inline { flex-direction: row; align-items: center; }
