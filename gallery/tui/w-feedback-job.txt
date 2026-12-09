@@ -1,36 +1,36 @@
-Running job                   │ Running job
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │   Import
-                              │     ◐ Progress
- WORK                         │     64 %
-  ▣ Inbox                   3 │   ▌ ✓ Import from Jira
-  ★ Next action               │   ▌   … 3 earlier lines
-  # Bugs                  ▲ 5 │   ▌   fetched 120 issues
-  ▥ Board                     │   ▌   updated 77
-  ═ Gantt                     │
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Running job                                                                          │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││   Import                                                                             │
+│  WORK                        ││     ◐ Progress                                                                       │
+│   ▣ Inbox                  3 ││     64 %                                                                             │
+│   ★ Next action              ││   ▌ ✓ Import from Jira                                                               │
+│   # Bugs                 ▲ 5 ││   ▌   … 3 earlier lines                                                              │
+│   ▥ Board                    ││   ▌   fetched 120 issues                                                             │
+│   ═ Gantt                    ││   ▌   updated 77                                                                     │
+│   ▦ Calendar                 ││                                                                                      │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter Cancel · a actions · esc back · tab pane · q quit · ? help

@@ -1,36 +1,36 @@
-@-mention menu                │ @-mention menu
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │   Details
-                              │   ▌ Description: Blocked by
- WORK                         │   ▌   Type @ to mention an item.
-  ▣ Inbox                   3 │     [ Save ]
-  ★ Next action               │
-  # Bugs                  ▲ 5 │
-  ▥ Board                     │
-  ═ Gantt                     │
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ @-mention menu                                                                       │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││   Details                                                                            │
+│  WORK                        ││   ▌ Description: Blocked by                                                          │
+│   ▣ Inbox                  3 ││   ▌   Type @ to mention an item.                                                     │
+│   ★ Next action              ││     [ Save ]                                                                         │
+│   # Bugs                 ▲ 5 ││                                                                                      │
+│   ▥ Board                    ││                                                                                      │
+│   ═ Gantt                    ││                                                                                      │
+│   ▦ Calendar                 ││                                                                                      │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter edit · esc back · tab pane · q quit · ? help

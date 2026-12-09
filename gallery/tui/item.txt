@@ -1,36 +1,36 @@
-item                          │ T-1
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ ▌ ◷ T-1 Fix login
-                              │ ▌   Kind: bug · Status: ready · Priority: high
- WORK                         │
-  ▣ Inbox                   3 │   About
-  ★ Next action               │     Users cannot log in.
-  # Bugs                  ▲ 5 │
-  ▥ Board                     │   Related
-  ═ Gantt                     │     Depends on
-  ▦ Calendar                  │       ✓ T-2 Write docs
-  ◫ Dashboard                 │         Status: done
-                              │     Blocks
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ T-1                                                                                  │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ ▌ ◷ T-1 Fix login                                                                    │
+│  WORK                        ││ ▌   Kind: bug · Status: ready · Priority: high                                       │
+│   ▣ Inbox                  3 ││                                                                                      │
+│   ★ Next action              ││   About                                                                              │
+│   # Bugs                 ▲ 5 ││     Users cannot log in.                                                             │
+│   ▥ Board                    ││                                                                                      │
+│   ═ Gantt                    ││   Related                                                                            │
+│   ▦ Calendar                 ││     Depends on                                                                       │
+│   ◫ Dashboard                ││       ✓ T-2 Write docs                                                               │
+│                              ││         Status: done                                                                 │
+│  OPEN WORK                   ││     Blocks                                                                           │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · 1 Start · b Board · e edit · p page · esc back · tab pane · q quit · ? help

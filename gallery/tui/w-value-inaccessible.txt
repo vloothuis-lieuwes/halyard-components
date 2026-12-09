@@ -1,36 +1,36 @@
-Inaccessible value            │ Inaccessible value
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
-                              │ ▌   Salary band: 🔒 inaccessible (encrypted)
- WORK                         │
-  ▣ Inbox                   3 │   Fields
-  ★ Next action               │     HR
-  # Bugs                  ▲ 5 │       Salary band: 🔒 inaccessible (encrypted)
-  ▥ Board                     │       Manager: Ann de Vries
-  ═ Gantt                     │
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Inaccessible value                                                                   │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ ▌   TKT-12 Fix login after session expiry                                            │
+│  WORK                        ││ ▌   Salary band: 🔒 inaccessible (encrypted)                                         │
+│   ▣ Inbox                  3 ││                                                                                      │
+│   ★ Next action              ││   Fields                                                                             │
+│   # Bugs                 ▲ 5 ││     HR                                                                               │
+│   ▥ Board                    ││       Salary band: 🔒 inaccessible (encrypted)                                       │
+│   ═ Gantt                    ││       Manager: Ann de Vries                                                          │
+│   ▦ Calendar                 ││                                                                                      │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · esc back · tab pane · q quit · ? help

@@ -1,36 +1,36 @@
-Accordion and disclosure      │ Accordion and disclosure
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ ▌   REN-12 Renewal Acme Corp 2027
-                              │ ▌   Stage:  Negotiation  · Owner: Bas Kok
- WORK                         │
-  ▣ Inbox                   3 │   Context
-  ★ Next action               │     ▾ Customer
-  # Bugs                  ▲ 5 │       Acme Corp
-  ▥ Board                     │         Segment: Enterprise
-  ═ Gantt                     │         Account manager: Bas Kok
-  ▦ Calendar                  │         Since: Mar 1, 2021
-  ◫ Dashboard                 │     ▸ Contract
-                              │     ▸ History (3)
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Accordion and disclosure                                                             │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ ▌   REN-12 Renewal Acme Corp 2027                                                    │
+│  WORK                        ││ ▌   Stage:  Negotiation  · Owner: Bas Kok                                            │
+│   ▣ Inbox                  3 ││                                                                                      │
+│   ★ Next action              ││   Context                                                                            │
+│   # Bugs                 ▲ 5 ││     ▾ Customer                                                                       │
+│   ▥ Board                    ││       Acme Corp                                                                      │
+│   ═ Gantt                    ││         Segment: Enterprise                                                          │
+│   ▦ Calendar                 ││         Account manager: Bas Kok                                                     │
+│   ◫ Dashboard                ││         Since: Mar 1, 2021                                                           │
+│                              ││     ▸ Contract                                                                       │
+│  OPEN WORK                   ││     ▸ History (3)                                                                    │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · esc back · tab pane · q quit · ? help

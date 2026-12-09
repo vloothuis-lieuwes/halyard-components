@@ -1,36 +1,36 @@
-Image thumbnail               │ Image thumbnail
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │                           File          Kind
-                              │ ────────────────────────────────────────────────────────────────────────────────────────
- WORK                         │ ▌ Documents (4)
-  ▣ Inbox                   3 │     DOC-8 Floor plan      floor.png     Drawing
-  ★ Next action               │     DOC-9 Site photo      site.jpg      Photo
-  # Bugs                  ▲ 5 │     DOC-10 Supplier logo  logo.png      Image
-  ▥ Board                     │     DOC-11 Contract       contract.pdf  Document
-  ═ Gantt                     │
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Image thumbnail                                                                      │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││                           File          Kind                                         │
+│  WORK                        ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│   ▣ Inbox                  3 ││ ▌ Documents (4)                                                                      │
+│   ★ Next action              ││     DOC-8 Floor plan      floor.png     Drawing                                      │
+│   # Bugs                 ▲ 5 ││     DOC-9 Site photo      site.jpg      Photo                                        │
+│   ▥ Board                    ││     DOC-10 Supplier logo  logo.png      Image                                        │
+│   ═ Gantt                    ││     DOC-11 Contract       contract.pdf  Document                                     │
+│   ▦ Calendar                 ││                                                                                      │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · esc back · tab pane · q quit · ? help

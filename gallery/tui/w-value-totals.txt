@@ -1,36 +1,36 @@
-Totals                        │ Totals
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ ▌   INV-204 Invoice INV-204
-                              │
- WORK                         │   Lines
-  ▣ Inbox                   3 │       Hosting
-  ★ Next action               │       Price: € 1,500.00
-  # Bugs                  ▲ 5 │       Backups
-  ▥ Board                     │       Price: € 360.00
-  ═ Gantt                     │     Totals
-  ▦ Calendar                  │       Subtotal: € 1,860.00
-  ◫ Dashboard                 │       VAT 21%: € 390.60
-                              │       Total: € 2,250.60
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Totals                                                                               │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ ▌   INV-204 Invoice INV-204                                                          │
+│  WORK                        ││                                                                                      │
+│   ▣ Inbox                  3 ││   Lines                                                                              │
+│   ★ Next action              ││       Hosting                                                                        │
+│   # Bugs                 ▲ 5 ││       Price: € 1,500.00                                                              │
+│   ▥ Board                    ││       Backups                                                                        │
+│   ═ Gantt                    ││       Price: € 360.00                                                                │
+│   ▦ Calendar                 ││     Totals                                                                           │
+│   ◫ Dashboard                ││       Subtotal: € 1,860.00                                                           │
+│                              ││       VAT 21%: € 390.60                                                              │
+│  OPEN WORK                   ││       Total: € 2,250.60                                                              │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · esc back · tab pane · q quit · ? help

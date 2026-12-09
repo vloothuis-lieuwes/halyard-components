@@ -1,36 +1,36 @@
-Related list                  │ Related list
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
-                              │
- WORK                         │   Related
-  ▣ Inbox                   3 │     Subtasks
-  ★ Next action               │       ✓ TKT-13 Write test
-  # Bugs                  ▲ 5 │         Status: Done
-  ▥ Board                     │         TKT-16 Update docs
-  ═ Gantt                     │         Status: Ready
-  ▦ Calendar                  │     Mentioned by
-  ◫ Dashboard                 │         DOC-3 Release notes
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Related list                                                                         │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ ▌   TKT-12 Fix login after session expiry                                            │
+│  WORK                        ││                                                                                      │
+│   ▣ Inbox                  3 ││   Related                                                                            │
+│   ★ Next action              ││     Subtasks                                                                         │
+│   # Bugs                 ▲ 5 ││       ✓ TKT-13 Write test                                                            │
+│   ▥ Board                    ││         Status: Done                                                                 │
+│   ═ Gantt                    ││         TKT-16 Update docs                                                           │
+│   ▦ Calendar                 ││         Status: Ready                                                                │
+│   ◫ Dashboard                ││     Mentioned by                                                                     │
+│                              ││         DOC-3 Release notes                                                          │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · esc back · tab pane · q quit · ? help

@@ -1,36 +1,36 @@
-timeline                      │ Timeline
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ 1d/cell · +/- · [ ]          Dec 2026                       Jan 2027
-                              │                                    |      |      |      |      |      |      |      |
- WORK                         │ ▸ Core                       ━━━━━━━━━━━━━━
-  ▣ Inbox                   3 │  ✓Design                     ███┊
-  ★ Next action               │  ◐Build                         ██▓▓▓▓▓
-  # Bugs                  ▲ 5 │ ▸ Docs                          ┊   ━━━━━
-  ▥ Board                     │   Write guide                   ┊   ▓▓▓▓▓
-  ═ Gantt                     │
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Timeline                                                                             │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ 1d/cell · +/- · [ ]          Dec 2026                       Jan 2027                 │
+│  WORK                        ││                                    |      |      |      |      |      |      |       │
+│   ▣ Inbox                  3 ││ ▸ Core                       ━━━━━━━━━━━━━━                                          │
+│   ★ Next action              ││  ✓Design                     ███┊                                                    │
+│   # Bugs                 ▲ 5 ││  ◐Build                         ██▓▓▓▓▓                                              │
+│   ▥ Board                    ││ ▸ Docs                          ┊   ━━━━━                                            │
+│   ═ Gantt                    ││   Write guide                   ┊   ▓▓▓▓▓                                            │
+│   ▦ Calendar                 ││                                                                                      │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · [/] period · +/- zoom · esc back · tab pane · q quit · ? help

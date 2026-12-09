@@ -349,7 +349,7 @@ export function blockProps(b: Block): BlockProps {
   switch (out.type) {
     case T.entry: {
       const r = baseline.decodeEntryV1(b.props);
-      return { ...out, known: r.ok, fields: r.value.fields, text: r.value.text };
+      return { ...out, known: r.ok, tone: decorTone(b.decor), fields: r.value.fields, text: r.value.text };
     }
     case T.record: {
       const r = decodeRecordV1(b.props);
@@ -373,7 +373,7 @@ export function blockProps(b: Block): BlockProps {
     }
     case T.text: {
       const r = decodeTextV1(b.props);
-      return { ...out, known: r.ok, text: r.value.text, markdown: r.value.markdown };
+      return { ...out, known: r.ok, tone: decorTone(b.decor), text: r.value.text, markdown: r.value.markdown };
     }
   }
   return out;

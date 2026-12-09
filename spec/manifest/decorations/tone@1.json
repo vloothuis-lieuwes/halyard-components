@@ -13,7 +13,7 @@
         "danger"
       ],
       "default": "neutral",
-      "doc": "The state (vocabulary 2.2). neutral draws nothing."
+      "doc": "The state (vocabulary 2.2). The values are those of the core enum tone (core 17). neutral draws nothing."
     }
   }
 }

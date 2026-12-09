@@ -1275,7 +1275,7 @@ export const manifest: Manifest = {
       }
     },
     "icon@1": {
-      "doc": "A symbolic icon drawn before the label of a record or a tab (vocabulary 10). A client that has no icon of that name draws none.",
+      "doc": "A symbolic icon drawn before the label of a record or a tab, or before the text of a text block (vocabulary 10). A client that has no icon of that name draws none.",
       "props": {
         "name": {
           "type": "string",
@@ -1285,7 +1285,8 @@ export const manifest: Manifest = {
       },
       "appliesTo": [
         "halyard-components.record@1",
-        "halyard-components.tab@1"
+        "halyard-components.tab@1",
+        "halyard-components.text@1"
       ]
     },
     "looks@1": {
@@ -1363,9 +1364,10 @@ export const manifest: Manifest = {
           "values": [
             "plain",
             "card",
-            "well"
+            "well",
+            "pill"
           ],
-          "doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
+          "doc": "plain: no background or border. card: a raised panel. well: a sunken panel. pill: a small rounded badge, for a short text such as a status."
         }
       }
     },
@@ -1397,7 +1399,7 @@ export const manifest: Manifest = {
             "warning",
             "danger"
           ],
-          "doc": "The state (vocabulary 2.2). neutral draws nothing."
+          "doc": "The state (vocabulary 2.2). The values are those of the core enum tone (core 17). neutral draws nothing."
         }
       }
     }
@@ -2154,7 +2156,7 @@ export function encodeGrowV1(v: GrowV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "grow@1", v);
 }
 
-/** The props of decoration icon@1. A symbolic icon drawn before the label of a record or a tab (vocabulary 10). A client that has no icon of that name draws none. */
+/** The props of decoration icon@1. A symbolic icon drawn before the label of a record or a tab, or before the text of a text block (vocabulary 10). A client that has no icon of that name draws none. */
 export interface IconV1 {
   /** An icon name from the vocabulary icon set, such as inbox. */
   name: string;
@@ -2222,8 +2224,8 @@ export interface SurfaceV1 {
   inset: "none" | "sm" | "md" | "lg";
   /** A colour hint for the background and the border. */
   tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
-  /** plain: no background or border. card: a raised panel. well: a sunken panel. */
-  variant: "plain" | "card" | "well";
+  /** plain: no background or border. card: a raised panel. well: a sunken panel. pill: a small rounded badge, for a short text such as a status. */
+  variant: "plain" | "card" | "well" | "pill";
 }
 
 /** Decodes the props of decoration surface@1. */
@@ -2254,7 +2256,7 @@ export function encodeThumbV1(v: ThumbV1): Record<string, unknown> {
 
 /** The props of decoration tone@1. A state drawn as a colour and an icon beside the item's label, such as danger for a blocked item. The state must also be in the label or a field: a client may ignore this. A client drops it on layout markup. */
 export interface ToneV1 {
-  /** The state (vocabulary 2.2). neutral draws nothing. */
+  /** The state (vocabulary 2.2). The values are those of the core enum tone (core 17). neutral draws nothing. */
   tone: "neutral" | "info" | "active" | "waiting" | "success" | "warning" | "danger";
 }
 

@@ -1,36 +1,36 @@
-Views              │ Tickets › TKT-0HLG9H count_related() predicate lowered into store queries
-  Board            │ ───────────────────────────────────────────────────────────────────────────────────────────────────
-  Board by priority│ ▌ ◷ TKT-0HLG9H count_related() predicate lowered into store queries
-  Board, 5 per lane│ ▌   Status: Backlog · Priority: low · Effort: l · Kind: enhancement
-  Timeline         │ ▌   Planned: 2026-12-01 to 2026-12-07
-  Table            │
-                   │   About
-                   │     enhancement work of effort l.
-                   │
-                   │   Related
-                   │     Depends on
-                   │     Blocks
-                   │       ◷ TKT-0IGI4V Flush-on-author-change: synchronous pre-edit version capture at author
-                   │         boundaries (pgstore)
-                   │         Status: Backlog · Planned: 2026-12-08 to 2026-12-11
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
-                   │
+╭─ Tickets ─────────────╮╭─────────────────────────────────────────────────────────────────────────────────────────────╮
+│                       ││ Tickets › TKT-0HLG9H count_related() predicate lowered into store queries                   │
+│  Views                ││ ─────────────────────────────────────────────────────────────────────────────────────────── │
+│    Board              ││ ▌ ◷ TKT-0HLG9H count_related() predicate lowered into store queries                         │
+│    Board by priority  ││ ▌   Status: Backlog · Priority: low · Effort: l · Kind: enhancement                         │
+│    Board, 5 per lane  ││ ▌   Planned: 2026-12-01 to 2026-12-07                                                       │
+│    Timeline           ││                                                                                             │
+│    Table              ││   About                                                                                     │
+│                       ││     enhancement work of effort l.                                                           │
+│                       ││                                                                                             │
+│                       ││   Related                                                                                   │
+│                       ││     Depends on                                                                              │
+│                       ││     Blocks                                                                                  │
+│                       ││       ◷ TKT-0IGI4V Flush-on-author-change: synchronous pre-edit version capture at author   │
+│                       ││         boundaries (pgstore)                                                                │
+│                       ││         Status: Backlog · Planned: 2026-12-08 to 2026-12-11                                 │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+╰───────────────────────╯╰─────────────────────────────────────────────────────────────────────────────────────────────╯
  enter open · 2 Mark ready · 4 Block · b Board · x Won't do · e edit · esc back · tab pane · q quit · ? help

@@ -1,36 +1,36 @@
-Sidebar                       │ Sidebar                                                                              New
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │  WORK
-                              │   ▣ Inbox                                                                              3
- WORK                         │   ✱ Bugs                                                                             ▲ 5
-  ▣ Inbox                   3 │ ▎ ▥ Board
-  ★ Next action               │     ▭ Platform
-  # Bugs                  ▲ 5 │
-  ▥ Board                     │  PILES
-  ═ Gantt                     │   ★ Favourites                                                                         2
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Sidebar                                                                      p·n New │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││  WORK                                                                                │
+│  WORK                        ││   ▣ Inbox                                                                          3 │
+│   ▣ Inbox                  3 ││   ✱ Bugs                                                                         ▲ 5 │
+│   ★ Next action              ││ ▎ ▥ Board                                                                            │
+│   # Bugs                 ▲ 5 ││     ▭ Platform                                                                       │
+│   ▥ Board                    ││                                                                                      │
+│   ═ Gantt                    ││  PILES                                                                               │
+│   ▦ Calendar                 ││   ★ Favourites                                                                     2 │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · a actions · p page · esc back · tab pane · q quit · ? help

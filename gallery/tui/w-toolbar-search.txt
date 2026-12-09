@@ -1,36 +1,36 @@
-Search view                   │ Search
- ◂ Engineering ▸              │ / Search  (none)
- (AD) Ann de Vries · (BK) Ba… │ ────────────────────────────────────────────────────────────────────────────────────────
-                              │   2 results
- WORK                         │   Search: login
-  ▣ Inbox                   3 │   [ Search ]
-  ★ Next action               │ ▌   TKT-12 Fix login ›
-  # Bugs                  ▲ 5 │ ▌   Type: Ticket · Owner: Platform
-  ▥ Board                     │     EPC-2 Login revamp ›
-  ═ Gantt                     │     Type: Epic · Owner: Platform
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Search                                                                               │
+│  (AD) Ann de Vries · (BK) B… ││ / Search  (none)                                                                     │
+│                              ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│  WORK                        ││   2 results                                                                          │
+│   ▣ Inbox                  3 ││   Search: login                                                                      │
+│   ★ Next action              ││   [ Search ]                                                                         │
+│   # Bugs                 ▲ 5 ││ ▌   TKT-12 Fix login ›                                                               │
+│   ▥ Board                    ││ ▌   Type: Ticket · Owner: Platform                                                   │
+│   ═ Gantt                    ││     EPC-2 Login revamp ›                                                             │
+│   ▦ Calendar                 ││     Type: Epic · Owner: Platform                                                     │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · a actions · space select · / filter · esc back · tab pane · q quit · ? help

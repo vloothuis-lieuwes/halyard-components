@@ -1,36 +1,36 @@
-Rendered Markdown diff        │ Rendered diff
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │   Suggestion by Bas Kok
-                              │   ▌   ## Fix
- WORK                         │   ▌
-  ▣ Inbox                   3 │   ▌   - Keep the refresh token
-  ★ Next action               │   ▌ + - Retry once with `POST /token`
-  # Bugs                  ▲ 5 │   ▌
-  ▥ Board                     │   ▌   > Seen on 4.1
-  ═ Gantt                     │   ▌ +  and 4.2
-  ▦ Calendar                  │   ▌   .
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Rendered diff                                                                        │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││   Suggestion by Bas Kok                                                              │
+│  WORK                        ││   ▌   ## Fix                                                                         │
+│   ▣ Inbox                  3 ││   ▌                                                                                  │
+│   ★ Next action              ││   ▌   - Keep the refresh token                                                       │
+│   # Bugs                 ▲ 5 ││   ▌ + - Retry once with `POST /token`                                                │
+│   ▥ Board                    ││   ▌                                                                                  │
+│   ═ Gantt                    ││   ▌   > Seen on 4.1                                                                  │
+│   ▦ Calendar                 ││   ▌ +  and 4.2                                                                       │
+│   ◫ Dashboard                ││   ▌   .                                                                              │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter Accept suggestion · a actions · esc back · tab pane · q quit · ? help

@@ -8,7 +8,7 @@ import { confirmExternal, markdown } from "./markdown";
 import { tickOf } from "./tasks";
 import { firstNavigation, problemsAbout, type ViewContext } from "./view";
 import { knownTone, scaleStyle, slotToken, toneIcon, toneToken, type Tone } from "./palette";
-import { blockProps, decodeDownloadV1, lookOf, markupProps, T, typeClass, type FieldLink, type FieldLook } from "./vocab";
+import { blockProps, decodeDownloadV1, decorIcon, lookOf, markupProps, T, typeClass, type FieldLink, type FieldLook } from "./vocab";
 import type { TextId } from "./i18n";
 import { t } from "./i18n";
 import { msg, type MarkItem } from "@sourcehaven/halyard/lit";
@@ -420,7 +420,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
           })}
         </dl>`
       : nothing}
-    ${opts.showText === false ? nothing : blockText(view, block, p, tick, marks, quotable)}
+    ${opts.showText === false ? nothing : blockText(view, block, p, tick, marks, quotable, titled ? nothing : textLead(block, p.tone))}
     ${downloadsTo(view, block.id).map((l) => html`<p class="hy-block-download">${downloadButton(view, l)}</p>`)}
     ${problems.map((x) => html`<p class="hy-block-problem" role="alert">${x.detail || x.code}</p>`)}
     ${opts.menu ? nothing : actionBar(view, actions, perf, true)}
@@ -428,15 +428,26 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
 }
 
 /**
+ * What goes before the plain text of a block without a title: its icon@1
+ * on a text@1, and its tone, which the hidden title row would carry.
+ */
+function textLead(block: Block, tone: unknown): TemplateResult | typeof nothing {
+  const sym = block.type === T.text ? decorIcon(block.decor) : "";
+  const mark = toneMark(tone);
+  if (!sym && mark === nothing) return nothing;
+  return html`${sym ? icon(sym, 14, "", "hy-text-icon") : nothing}${mark}`;
+}
+
+/**
  * The text of a card: Markdown with its task boxes and marks (vocabulary
  * 5.3, 12.2), else the plain text with its marks. With marks or a quote
  * action, the user can select text in it to quote (core 6.4).
  */
-function blockText(view: ViewContext, block: Block, p: ReturnType<typeof blockProps>, tick: Action | null, items: MarkItem[], quotable: boolean): TemplateResult | typeof nothing {
+function blockText(view: ViewContext, block: Block, p: ReturnType<typeof blockProps>, tick: Action | null, items: MarkItem[], quotable: boolean, lead: TemplateResult | typeof nothing = nothing): TemplateResult | typeof nothing {
   const text = block.props?.["text"];
   if (!p.markdown) {
     if (quotable && typeof text === "string") return view.host.markedText(block) as TemplateResult | typeof nothing;
-    return p.text ? html`<p class="hy-text">${p.text}</p>` : nothing;
+    return p.text ? html`<p class="hy-text">${lead}${p.text}</p>` : nothing;
   }
   const kept = markdownMarks(text, p.markdown, items.map((m) => m.mark));
   const marks = kept.length ? { marks: kept, open: (ids: string[]) => view.host.openMarks(ids) } : undefined;

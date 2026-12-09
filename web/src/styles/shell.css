@@ -45,7 +45,23 @@ halyard-app .hy-sidebar-footer { margin-top: auto; padding: var(--rl-space-2) va
 halyard-app .hy-main-area { flex: 1; min-width: 0; height: 100%; overflow: auto; background: var(--rl-color-bg); }
 halyard-app .hy-screen { display: flex; flex-direction: column; min-height: 100%; }
 halyard-app .hy-header { display: flex; align-items: center; gap: var(--rl-space-3); min-height: 34px; padding: var(--rl-space-5) var(--hy-gutter) var(--rl-space-4); border-bottom: 1px solid var(--rl-color-border); background: var(--rl-color-bg); }
-halyard-app .hy-header > .hy-title { flex: 1; margin: 0; min-width: 0; font-size: var(--rl-font-size-xl); font-weight: var(--rl-font-weight-semibold); line-height: var(--rl-line-height-tight); }
+halyard-app .hy-header .hy-title { flex: 0 1 auto; margin: 0; min-width: 0; font-size: var(--rl-font-size-xl); font-weight: var(--rl-font-weight-semibold); line-height: var(--rl-line-height-tight); }
+/* The title and the page's facts (core 2.2): facts follow the title and wrap below it. */
+halyard-app .hy-heading { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-1) var(--rl-space-3); min-width: 0; }
+halyard-app .hy-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-1) var(--rl-space-3); min-width: 0; font-size: var(--rl-font-size-sm); }
+halyard-app .hy-fact { overflow-wrap: anywhere; border: 0; background: none; padding: 0; font: inherit; color: inherit; }
+halyard-app .hy-fact-label { color: var(--rl-color-text-subtle); margin-right: var(--rl-space-1); }
+halyard-app .hy-fact-pill { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; background: var(--rl-color-bg-sunken); font-weight: var(--rl-font-weight-medium); line-height: 20px; }
+halyard-app button.hy-fact { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.2em; }
+halyard-app button.hy-fact-pill { text-decoration: none; }
+halyard-app button.hy-fact:hover:not(:disabled) { filter: brightness(0.95); }
+halyard-app .hy-fact-pill.hy-tone-info { background: var(--hyc-t-info-bg); color: var(--hyc-t-info-fg); }
+halyard-app .hy-fact-pill.hy-tone-active { background: var(--hyc-t-active-bg); color: var(--hyc-t-active-fg); }
+halyard-app .hy-fact-pill.hy-tone-waiting { background: var(--hyc-t-waiting-bg); color: var(--hyc-t-waiting-fg); }
+halyard-app .hy-fact-pill.hy-tone-success { background: var(--hyc-t-success-bg); color: var(--hyc-t-success-fg); }
+halyard-app .hy-fact-pill.hy-tone-warning { background: var(--hyc-t-warning-bg); color: var(--hyc-t-warning-fg); }
+halyard-app .hy-fact-pill.hy-tone-danger { background: var(--hyc-t-danger-bg); color: var(--hyc-t-danger-fg); }
+halyard-app .hy-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 halyard-app .hy-header > .hy-badge { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-subtle); background: none; padding: 2px var(--rl-space-2); }
 /* A live stream is the normal state and needs no badge; Reconnecting, Sending and Gone still show. */
 halyard-app .hy-badge.hy-live { display: none; }

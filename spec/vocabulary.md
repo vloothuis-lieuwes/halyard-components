@@ -251,7 +251,8 @@ more contrast) and colour vision setting.
 
 ### 2.2 Tones and scales
 
-**Tones.** One list of tones, everywhere a `tone` appears:
+**Tones.** One list of tones, everywhere a `tone` appears. Its values are
+those of the core enum `tone` (core 17), which page facts use:
 
 | Tone | Meaning | Icon |
 |---|---|---|
@@ -671,12 +672,13 @@ Decorations that no longer apply are dropped.
 A decoration is presentation only (core 20). A client may always ignore
 one, so a page must make sense without it. `surface@1` and `shade@1`
 apply to every block and every markup kind. So do `tone@1` and `color@1`.
-`thumb@1` applies to `record@1` blocks only. `icon@1` applies to `record@1` blocks and `tab@1` markup only. `pin@1` applies to `record@1` blocks, and counts on a `nav@1` page only. `looks@1` applies to
+`thumb@1` applies to `record@1` blocks only. `icon@1` applies to `record@1` and `text@1` blocks and `tab@1` markup only. `pin@1` applies to `record@1` blocks, and counts on a `nav@1` page only. `looks@1` applies to
 `record@1`, `halyard.input@1`, `flow@1` and `chart@1` blocks only (section 8.1).
 
 - `surface@1` puts a surface under the item. `variant` is `plain` (no
-  background or border), `card` (a raised panel) or `well` (a sunken
-  panel). `inset` is the space between the edge and the content. `tone`
+  background or border), `card` (a raised panel), `well` (a sunken
+  panel) or `pill` (a small rounded badge around a short text, such as a
+  status beside a page title). `inset` is the space between the edge and the content. `tone`
   colours the background and the border, from the tones of section 2.2.
 - `shade@1` tints the item for emphasis. Its `tone` uses the tones of
   section 2.2.
@@ -706,7 +708,7 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
   - A client that does not load Markdown images, such as a terminal,
     draws no thumbnail.
 - `icon@1` draws a symbol before the label of a `record@1`, such as a
-  sidebar entry, or of a `tab@1`. Its `name` is from the icon set (section 10). A client
+  sidebar entry, of a `tab@1`, or before the text of a `text@1`. Its `name` is from the icon set (section 10). A client
   draws no icon for an unknown name.
 - `pin@1` keeps an entry of a `nav@1` page in reach, such as a tab in a
   phone tab bar (sections 11.1 and 17.1). It has no props. Elsewhere it

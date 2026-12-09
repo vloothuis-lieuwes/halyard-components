@@ -1,36 +1,36 @@
-Ratio card                    │ Ratio card
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ ▌ On time ─────────────────────────────────────────────────────────────────────────────
-                              │     ✓ On time
- WORK                         │     18 / 24 (75%)
-  ▣ Inbox                   3 │       Platform
-  ★ Next action               │       On time: 10 / 12 (83%)
-  # Bugs                  ▲ 5 │       Support
-  ▥ Board                     │       On time: 8 / 12 (67%)
-  ═ Gantt                     │
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Ratio card                                                                           │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ ▌ On time ─────────────────────────────────────────────────────────────────────────  │
+│  WORK                        ││     ✓ On time                                                                        │
+│   ▣ Inbox                  3 ││     18 / 24 (75%)                                                                    │
+│   ★ Next action              ││       Platform                                                                       │
+│   # Bugs                 ▲ 5 ││       On time: 10 / 12 (83%)                                                         │
+│   ▥ Board                    ││       Support                                                                        │
+│   ═ Gantt                    ││       On time: 8 / 12 (67%)                                                          │
+│   ▦ Calendar                 ││                                                                                      │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · esc back · tab pane · q quit · ? help

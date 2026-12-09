@@ -1,36 +1,36 @@
-Document view                 │ Document view
- ◂ Engineering ▸              │ / Show  (none)
- (AD) Ann de Vries · (BK) Ba… │ ────────────────────────────────────────────────────────────────────────────────────────
-                              │   Document
- WORK                         │     Document: Specification
-  ▣ Inbox                   3 │     [ Show ]
-  ★ Next action               │
-  # Bugs                  ▲ 5 │   Specification
-  ▥ Board                     │   ▌ spec.pdf ⤓
-  ═ Gantt                     │   ▌   Cached: 2026-12-03 09:00
-  ▦ Calendar                  │     Login revamp
-  ◫ Dashboard                 │
-                              │     Scope: sessions and tokens.
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Document view                                                                        │
+│  (AD) Ann de Vries · (BK) B… ││ / Show  (none)                                                                       │
+│                              ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│  WORK                        ││   Document                                                                           │
+│   ▣ Inbox                  3 ││     Document: Specification                                                          │
+│   ★ Next action              ││     [ Show ]                                                                         │
+│   # Bugs                 ▲ 5 ││                                                                                      │
+│   ▥ Board                    ││   Specification                                                                      │
+│   ═ Gantt                    ││   ▌ spec.pdf ⤓                                                                       │
+│   ▦ Calendar                 ││   ▌   Cached: 2026-12-03 09:00                                                       │
+│   ◫ Dashboard                ││     Login revamp                                                                     │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││     Scope: sessions and tokens.                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter spec.pdf · p page · / filter · esc back · tab pane · q quit · ? help

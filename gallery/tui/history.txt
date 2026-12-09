@@ -1,36 +1,36 @@
-item: the history of a documen│ History of DOC-3
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ ▌   DOC-3 Release notes
-                              │ ▌   Versions: 3
- WORK                         │
-  ▣ Inbox                   3 │   Version 3, 3 December 2026
-  ★ Next action               │       ## 4.2
-  # Bugs                  ▲ 5 │
-  ▥ Board                     │       - Faster boards
-  ═ Gantt                     │     - - Login fix
-  ▦ Calendar                  │     + - Login stays valid after the session expires
-  ◫ Dashboard                 │     - draft
-                              │     + review
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │   Version 2, 1 December 2026
-▎ ▢ DOC-3 Release notes       │       Release
-                              │     + notes
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ History of DOC-3                                                                     │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ ▌   DOC-3 Release notes                                                              │
+│  WORK                        ││ ▌   Versions: 3                                                                      │
+│   ▣ Inbox                  3 ││                                                                                      │
+│   ★ Next action              ││   Version 3, 3 December 2026                                                         │
+│   # Bugs                 ▲ 5 ││       ## 4.2                                                                         │
+│   ▥ Board                    ││                                                                                      │
+│   ═ Gantt                    ││       - Faster boards                                                                │
+│   ▦ Calendar                 ││     - - Login fix                                                                    │
+│   ◫ Dashboard                ││     + - Login stays valid after the session expires                                  │
+│                              ││     - draft                                                                          │
+│  OPEN WORK                   ││     + review                                                                         │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│ ▎ ▢ DOC-3 Release notes      ││   Version 2, 1 December 2026                                                         │
+│                              ││       Release                                                                        │
+│  MORE                        ││     + notes                                                                          │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · p page · esc back · tab pane · q quit · ? help

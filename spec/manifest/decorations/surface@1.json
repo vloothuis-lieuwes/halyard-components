@@ -6,10 +6,11 @@
       "values": [
         "plain",
         "card",
-        "well"
+        "well",
+        "pill"
       ],
       "default": "plain",
-      "doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
+      "doc": "plain: no background or border. card: a raised panel. well: a sunken panel. pill: a small rounded badge, for a short text such as a status."
     },
     "inset": {
       "type": "enum",

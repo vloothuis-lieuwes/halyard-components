@@ -314,3 +314,26 @@ describe("halyard-components.presence@1", () => {
     expect(hue("Ann")).toBeLessThan(360);
   });
 });
+
+describe("text@1 as a pill", () => {
+  it("draws an untitled text with its icon and tone inside a pill surface", async () => {
+    const page = fixturePage("item.json");
+    page.blocks.push({
+      id: "status",
+      type: "halyard-components.text@1",
+      props: { text: "In review" },
+      decor: [
+        { name: "halyard-components.surface@1", props: { variant: "pill", tone: "waiting" } },
+        { name: "halyard-components.tone@1", props: { tone: "waiting" } },
+        { name: "halyard-components.icon@1", props: { name: "clock" } },
+      ],
+    });
+    const { app } = await mount(page, new FakeServer());
+    const box = app.querySelector('.hy-decor-box.hy-surface--pill')!;
+    expect(box).not.toBeNull();
+    const p = box.querySelector('[data-hy-block="status"] .hy-text')!;
+    expect(text(p)).toContain("In review");
+    expect(p.querySelector(".hy-text-icon")).not.toBeNull();
+    expect(p.querySelector(".hy-tone-icon")).not.toBeNull();
+  });
+});

@@ -1,36 +1,36 @@
-Gallery app: Thread  │ Field comment badge › Field comment badge
-  Field comment badge│ ─────────────────────────────────────────────────────────────────────────────────────────────────
-                     │ ▌   TKT-12 Fix login after session expiry
-                     │ ▌   Priority: High
-                     │
-                     │   About
-                     │     Two comments on the priority.
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
+╭─ Field comment badge ───╮╭───────────────────────────────────────────────────────────────────────────────────────────╮
+│                         ││ Field comment badge › Field comment badge                                                 │
+│  Gallery app: Thread    ││ ───────────────────────────────────────────────────────────────────────────────────────── │
+│    Field comment badge  ││ ▌   TKT-12 Fix login after session expiry                                                 │
+│                         ││ ▌   Priority: High                                                                        │
+│                         ││                                                                                           │
+│                         ││   About                                                                                   │
+│                         ││     Two comments on the priority.                                                         │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+│                         ││                                                                                           │
+╰─────────────────────────╯╰───────────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · e edit · esc back · tab pane · q quit · ? help

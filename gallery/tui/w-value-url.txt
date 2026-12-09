@@ -1,36 +1,36 @@
-URL and email link            │ URL and email link
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ ▌   ORG-4 Acme B.V.
-                              │ ▌   Website: acme.example <https://acme.example>
- WORK                         │ ▌   Email: info@acme.example <mailto:info@acme.example>
-  ▣ Inbox                   3 │ ▌   Handbook: https://docs.acme.example/handbook/onboarding/first-week-checklist
-  ★ Next action               │ ▌     <https://docs.acme.example/handbook/onboarding/first-week-checklist>
-  # Bugs                  ▲ 5 │ ▌   Old site: javascript:alert(1)
-  ▥ Board                     │
-  ═ Gantt                     │   People
-  ▦ Calendar                  │     Contacts
-  ◫ Dashboard                 │         Anna de Vries
-                              │         Email: anna@acme.example <mailto:anna@acme.example>
- OPEN WORK                    │         Bas Kok
-  ▢ TKT-12 Fix login          │         Email: bas@acme.example <mailto:bas@acme.example>
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ URL and email link                                                                   │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ ▌   ORG-4 Acme B.V.                                                                  │
+│  WORK                        ││ ▌   Website: acme.example <https://acme.example>                                     │
+│   ▣ Inbox                  3 ││ ▌   Email: info@acme.example <mailto:info@acme.example>                              │
+│   ★ Next action              ││ ▌   Handbook: https://docs.acme.example/handbook/onboarding/first-week-checklist     │
+│   # Bugs                 ▲ 5 ││ ▌     <https://docs.acme.example/handbook/onboarding/first-week-checklist>           │
+│   ▥ Board                    ││ ▌   Old site: javascript:alert(1)                                                    │
+│   ═ Gantt                    ││                                                                                      │
+│   ▦ Calendar                 ││   People                                                                             │
+│   ◫ Dashboard                ││     Contacts                                                                         │
+│                              ││         Anna de Vries                                                                │
+│  OPEN WORK                   ││         Email: anna@acme.example <mailto:anna@acme.example>                          │
+│   ▢ TKT-12 Fix login         ││         Bas Kok                                                                      │
+│   ▢ DOC-3 Release notes      ││         Email: bas@acme.example <mailto:bas@acme.example>                            │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · o links · esc back · tab pane · q quit · ? help
