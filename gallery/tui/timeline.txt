@@ -1,11 +1,11 @@
 timeline                      │ Timeline
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ 1d/cell · +/- · [ ]          Dec 2026                       Jan 2027
+ (AD) Ann de Vries · (BK) Ba… │ 1d/cell · +/- · [ ]          Dec 2026                       Jan 2027
                               │                                    |      |      |      |      |      |      |      |
  WORK                         │ ▸ Core                       ━━━━━━━━━━━━━━
-  ▣ Inbox                    3│  ✓Design                     ███┊
+  ▣ Inbox                   3 │  ✓Design                     ███┊
   ★ Next action               │  ◐Build                         ██▓▓▓▓▓
-  # Bugs                   ▲ 5│ ▸ Docs                          ┊   ━━━━━
+  # Bugs                  ▲ 5 │ ▸ Docs                          ┊   ━━━━━
   ▥ Board                     │   Write guide                   ┊   ▓▓▓▓▓
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ timeline                      │ Timeline
                               │
                               │
                               │
-● static  r reload · enter open · [/] period · +/- zoom · esc back · tab pane · q quit · ? help
+ r reload · enter open · [/] period · +/- zoom · esc back · tab pane · q quit · ? help

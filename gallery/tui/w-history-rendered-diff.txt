@@ -1,11 +1,11 @@
 Rendered Markdown diff        │ Rendered diff
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Suggestion by Bas Kok
+ (AD) Ann de Vries · (BK) Ba… │   Suggestion by Bas Kok
                               │   ▌   ## Fix
  WORK                         │   ▌
-  ▣ Inbox                    3│   ▌   - Keep the refresh token
+  ▣ Inbox                   3 │   ▌   - Keep the refresh token
   ★ Next action               │   ▌ + - Retry once with `POST /token`
-  # Bugs                   ▲ 5│   ▌
+  # Bugs                  ▲ 5 │   ▌
   ▥ Board                     │   ▌   > Seen on 4.1
   ═ Gantt                     │   ▌ +  and 4.2
   ▦ Calendar                  │   ▌   .
@@ -33,4 +33,4 @@ Rendered Markdown diff        │ Rendered diff
                               │
                               │
                               │
-● static  r reload · enter Accept suggestion · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter Accept suggestion · a actions · esc back · tab pane · q quit · ? help

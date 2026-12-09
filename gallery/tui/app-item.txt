@@ -33,4 +33,4 @@ Views              │ Tickets › TKT-0HLG9H count_related() predicate lowered 
                    │
                    │
                    │
-● live  enter open · 2 Mark ready · 4 Block · b Board · x Won't do · e edit · esc back · tab pane · q quit · ? help
+ enter open · 2 Mark ready · 4 Block · b Board · x Won't do · e edit · esc back · tab pane · q quit · ? help

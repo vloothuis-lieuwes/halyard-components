@@ -1,6 +1,6 @@
 Gallery app: Thread         │ Comments on a text selection or a picture › Comments on a text selection or a picture
   Comments on a text selecti│ ──────────────────────────────────────────────────────────────────────────────────────────
-                            │ ▌ ● TKT-12 Fix login after session expiry
+                            │ ▌   TKT-12 Fix login after session expiry
                             │
                             │   About
                             │     Users are logged out when the session expires.
@@ -33,4 +33,4 @@ Gallery app: Thread         │ Comments on a text selection or a picture › Co
                             │
                             │
                             │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

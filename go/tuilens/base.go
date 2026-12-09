@@ -98,21 +98,33 @@ func isType(n *page.Node, typ string) bool {
 
 // blockItem draws a block with its registered view.
 func (b *base) blockItem(blk *halyard.Block, indent string) item {
+	return b.titledItem(blk, indent, false)
+}
+
+// titledItem draws a block with its registered view; titled tells the
+// view that the header just above already shows the block's name.
+func (b *base) titledItem(blk *halyard.Block, indent string, titled bool) item {
 	r := b.env.Renderers
 	return item{id: blk.ID, selectable: true, draw: func(w int, sel, marked bool) []string {
 		shown := blk
 		if md, ok := b.ticked[blk.ID]; ok {
 			shown = withMarkdown(blk, md)
 		}
-		return blockLines(r, shown, w, sel, marked, indent, b.p.Problems[blk.ID])
+		return blockLines(r, shown, w, sel, marked, indent, b.p.Problems[blk.ID], titled)
 	}}
+}
+
+// soleTitled reports whether markup m holds only one block, named as m:
+// its header then names the block too.
+func soleTitled(m *halyard.Markup, children []*page.Node) bool {
+	return len(children) == 1 && children[0].Block != nil && m.Name() != "" && children[0].Block.Name() == m.Name()
 }
 
 // blockLines draws a block through the renderers, with the selection and
 // bulk marks in the gutter.
-func blockLines(r *tui.Renderers, blk *halyard.Block, w int, sel, marked bool, indent string, problem bool) []string {
+func blockLines(r *tui.Renderers, blk *halyard.Block, w int, sel, marked bool, indent string, problem, titled bool) []string {
 	width := max(10, w-2-len(indent))
-	lines := wrapHanging(tui.Clip(r.DrawBlock(blk, width, sel), 64<<10), width)
+	lines := wrapHanging(tui.Clip(r.DrawBlockTitled(blk, width, sel, titled), 64<<10), width)
 	if len(lines) > 200 {
 		lines = append(lines[:200], stDim.Render("…"))
 	}
@@ -172,8 +184,11 @@ func (v *listLens) SetPage(p *tui.LensPage) {
 }
 
 func (v *listLens) View(width, height int, st tui.LensState) string {
+	return idle(v.view(width, height, st), st.Focused)
+}
+
+func (v *listLens) view(width, height int, st tui.LensState) string {
 	v.height = height
-	v.l.hideSel = !st.Focused
 	var lines []string
 	if v.head != nil {
 		lines = v.head(width)
@@ -285,6 +300,10 @@ func (b *base) outline(n *page.Node, depth int, items []item) []item {
 			continue
 		}
 		items = append(items, b.markupItem(c.Markup, depth, ind))
+		if soleTitled(c.Markup, c.Children) {
+			items = append(items, b.titledItem(c.Children[0].Block, ind+"  ", true))
+			continue
+		}
 		items = b.outline(c, depth+1, items)
 	}
 	return items

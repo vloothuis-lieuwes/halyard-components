@@ -1,11 +1,11 @@
 table                         │ All tickets
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title        Status  Priority  Effort
+ (AD) Ann de Vries · (BK) Ba… │                  Status  Priority  Effort
                               │ ────────────────────────────────────────────────────────────────────────────────────────
  WORK                         │ ▌ Ready (2)
-  ▣ Inbox                    3│   ◷ Fix login    ready   high           m
+  ▣ Inbox                   3 │   ◷ Fix login    ready   high           m
   ★ Next action               │   ◷ Write docs   ready   low            s
-  # Bugs                   ▲ 5│   Done (1)
+  # Bugs                  ▲ 5 │   Done (1)
   ▥ Board                     │   ✓ Ship v1      done    high          xl
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ table                         │ All tickets
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

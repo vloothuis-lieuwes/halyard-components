@@ -1,11 +1,11 @@
 Changes and audit log         │ Changes
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title            Summary                     User          When
+ (AD) Ann de Vries · (BK) Ba… │                      Summary                     User          When
                               │ ────────────────────────────────────────────────────────────────────────────────────────
  WORK                         │ ▌ Changes (120)
-  ▣ Inbox                    3│   ● Updated TKT-12   Status Ready → In progress  Ann de Vries  Dec 3, 2026, 9:20 AM
-  ★ Next action               │   ● Created TKT-15   From the import             Import bot    Dec 2, 2026, 7:00 AM
-  # Bugs                   ▲ 5│
+  ▣ Inbox                   3 │     Updated TKT-12   Status Ready → In progress  Ann de Vries  Dec 3, 2026, 9:20 AM
+  ★ Next action               │     Created TKT-15   From the import             Import bot    Dec 2, 2026, 7:00 AM
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Changes and audit log         │ Changes
                               │
                               │
                               │
-● static  r reload · enter open · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · esc back · tab pane · q quit · ? help

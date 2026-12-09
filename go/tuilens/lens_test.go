@@ -910,7 +910,7 @@ func TestTimelinePlanAndMarkers(t *testing.T) {
 	if !strings.Contains(out, "░░▓▓▓▓▓▒▒ ▼") {
 		t.Fatalf("row:\n%s", out)
 	}
-	if !strings.Contains(out, "plan 2026-12-02 – 2026-12-08, ends 2 days after · ▼ ✗ Commit") {
+	if !strings.Contains(out, "plan 2026-12-02 – 2026-12-08, ends 2 days after · ▼ ! Commit") {
 		t.Fatalf("footer:\n%s", out)
 	}
 	if strings.Contains(raw, "\x1b[2J") || strings.Contains(out, "Bad") {
@@ -1153,7 +1153,7 @@ func TestDashboardTileCells(t *testing.T) {
 	h := newHarness(t, &p)
 	act := h.v.(tui.LensActivator)
 	out := ansi.Strip(h.view(100, 20))
-	for _, want := range []string{"Title", "Ready", "Review", "High", "Medium"} {
+	for _, want := range []string{"Ready", "Review", "High", "Medium"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("%q missing:\n%s", want, out)
 		}

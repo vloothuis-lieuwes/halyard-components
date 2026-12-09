@@ -255,6 +255,10 @@ func (v *itemLens) downloads(items []item) []item {
 
 // View draws the rows, with the reading aids when the page offers them.
 func (v *itemLens) View(width, height int, st tui.LensState) string {
+	return idle(v.view(width, height, st), st.Focused)
+}
+
+func (v *itemLens) view(width, height int, st tui.LensState) string {
 	if v.nav.offer.Any() && height > 2 {
 		return v.navView(width, height, st)
 	}

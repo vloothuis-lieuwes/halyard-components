@@ -315,6 +315,10 @@ func (t *timeline) Key(k string) (bool, tea.Cmd) {
 }
 
 func (t *timeline) View(width, height int, st tui.LensState) string {
+	return idle(t.view(width, height, st), st.Focused)
+}
+
+func (t *timeline) view(width, height int, st tui.LensState) string {
 	out := t.listLens.View(width, height-1, st)
 	var foot []string
 	if note := t.notes[t.l.selected()]; note != "" {

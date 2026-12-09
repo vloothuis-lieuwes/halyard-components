@@ -1,11 +1,11 @@
 Keyboard shortcuts            │ Keyboard shortcuts                                                                 n New
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title             Status         Assignee  Due
+ (AD) Ann de Vries · (BK) Ba… │                       Status         Assignee  Due
                               │ ────────────────────────────────────────────────────────────────────────────────────────
- WORK                         │   ● TKT-12 Fix login   In progress   Bas Kok   Dec 10, 2026
-  ▣ Inbox                    3│
+ WORK                         │     TKT-12 Fix login   In progress   Bas Kok   Dec 10, 2026
+  ▣ Inbox                   3 │
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Keyboard shortcuts            │ Keyboard shortcuts                            
                               │
                               │
                               │
-● static  r reload · enter open · o Open · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · o Open · a actions · esc back · tab pane · q quit · ? help

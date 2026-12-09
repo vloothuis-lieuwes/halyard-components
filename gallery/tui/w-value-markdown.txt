@@ -1,11 +1,11 @@
 Markdown body                 │ Markdown body
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │
  WORK                         │   Description
-  ▣ Inbox                    3│     Users are logged out when the session expires.
+  ▣ Inbox                   3 │     Users are logged out when the session expires.
   ★ Next action               │
-  # Bugs                   ▲ 5│     Related: TKT-9 Session store </w/value-relation>
+  # Bugs                  ▲ 5 │     Related: TKT-9 Session store </w/value-relation>
   ▥ Board                     │
   ═ Gantt                     │     Fix
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Markdown body                 │ Markdown body
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

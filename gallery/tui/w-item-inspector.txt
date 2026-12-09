@@ -1,9 +1,9 @@
 Gallery app: Item  │ Detail side panel › Detail side panel
   Detail side panel│ ───────────────────────────────────────────────────────────────────────────────────────────────────
-                   │     Title                Status         Assignee      Due
+                   │                          Status         Assignee      Due
                    │ ───────────────────────────────────────────────────────────────────────────────────────────────────
-                   │   ● TKT-12 Fix login      In progress   Bas Kok       Dec 10, 2026
-                   │   ● TKT-14 Rate limiter   Ready         Ann de Vries  Dec 14, 2026
+                   │     TKT-12 Fix login      In progress   Bas Kok       Dec 10, 2026
+                   │     TKT-14 Rate limiter   Ready         Ann de Vries  Dec 14, 2026
                    │
                    │
                    │
@@ -33,4 +33,4 @@ Gallery app: Item  │ Detail side panel › Detail side panel
                    │
                    │
                    │
-● static  r reload · enter open · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · esc back · tab pane · q quit · ? help

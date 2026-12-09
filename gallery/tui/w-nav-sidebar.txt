@@ -1,11 +1,11 @@
 Sidebar                       │ Sidebar                                                                              New
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│  WORK
+ (AD) Ann de Vries · (BK) Ba… │  WORK
                               │   ▣ Inbox                                                                              3
  WORK                         │   ✱ Bugs                                                                             ▲ 5
-  ▣ Inbox                    3│ ▎ ▥ Board
+  ▣ Inbox                   3 │ ▎ ▥ Board
   ★ Next action               │     ▭ Platform
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │  PILES
   ═ Gantt                     │   ★ Favourites                                                                         2
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Sidebar                       │ Sidebar                                       
                               │
                               │
                               │
-● static  r reload · enter open · a actions · p page · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · p page · esc back · tab pane · q quit · ? help

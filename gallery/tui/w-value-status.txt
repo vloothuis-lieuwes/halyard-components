@@ -1,11 +1,11 @@
 Status with moves             │ Status with moves
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │ ▌   Status:  In progress
  WORK                         │
-  ▣ Inbox                    3│   About
+  ▣ Inbox                   3 │   About
   ★ Next action               │     Moves depend on the current state.
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Status with moves             │ Status with moves
                               │
                               │
                               │
-● static  r reload · enter open · e edit · esc back · tab pane · q quit · ? help
+ r reload · enter open · e edit · esc back · tab pane · q quit · ? help

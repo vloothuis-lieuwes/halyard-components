@@ -1,11 +1,11 @@
 Sidebar footer                │ Sidebar footer
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│  SYSTEM
+ (AD) Ann de Vries · (BK) Ba… │  SYSTEM
                               │   ⛓ main · synced
  WORK                         │   ▤ Conflicts                                                                        ▲ 2
-  ▣ Inbox                    3│   ⚙ Settings
+  ▣ Inbox                   3 │   ⚙ Settings
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Sidebar footer                │ Sidebar footer
                               │
                               │
                               │
-● static  r reload · enter open · a actions · p page · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · p page · esc back · tab pane · q quit · ? help

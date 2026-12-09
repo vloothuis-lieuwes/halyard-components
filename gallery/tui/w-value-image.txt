@@ -1,11 +1,11 @@
 Image                         │ Image
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● DOC-8 Office floor plan
+ (AD) Ann de Vries · (BK) Ba… │ ▌   DOC-8 Office floor plan
                               │
  WORK                         │   Picture
-  ▣ Inbox                    3│     [image: Floor plan of the second floor] </files/DOC-8/floor.png>
+  ▣ Inbox                   3 │     [image: Floor plan of the second floor] </files/DOC-8/floor.png>
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Image                         │ Image
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

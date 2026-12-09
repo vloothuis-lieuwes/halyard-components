@@ -1,11 +1,11 @@
 Coloured select               │ Coloured select
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │     TKT-12 Fix login after session expiry
                               │
  WORK                         │   Fields
-  ▣ Inbox                    3│   ▌ Status: In progress
+  ▣ Inbox                   3 │   ▌ Status: In progress
   ★ Next action               │     Priority: High (read-only)
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Coloured select               │ Coloured select
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

@@ -1,17 +1,17 @@
 calendar: a month of releases,│ Calendar
  ◂ Engineering ▸              │ / Period  view:month  anchor:2026-12-01
- (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Ba… │ ────────────────────────────────────────────────────────────────────────────────────────
                               │   Period
- WORK                         │   ▌ View: Month
-  ▣ Inbox                    3│     Date: 2026-12-01
+ WORK                         │     View: Month
+  ▣ Inbox                   3 │     Date: 2026-12-01
   ★ Next action               │     [ Period ]
-  # Bugs                   ▲ 5│   ◐ SPR-8 Sprint 8 ›
-  ▥ Board                     │     Dates: 2026-11-30 to 2026-12-11
-  ═ Gantt                     │     2026-11-30 → 2026-12-11
+  # Bugs                  ▲ 5 │ ▌ ◐ SPR-8 Sprint 8 ›
+  ▥ Board                     │ ▌   Dates: 2026-11-30 to 2026-12-11
+  ═ Gantt                     │ ▌   2026-11-30 → 2026-12-11
 ▎ ▦ Calendar                  │   ▲ REL-4 Release 4.2 ›
   ◫ Dashboard                 │     Dates: 2026-12-10
                               │     2026-12-10 → 2026-12-10
- OPEN WORK                    │   ● MTG-31 Planning ›
+ OPEN WORK                    │     MTG-31 Planning ›
   ▢ TKT-12 Fix login          │     Time: 2026-12-14 09:30 to 10:30 · Room: Harbour
   ▢ DOC-3 Release notes       │     2026-12-14T09:30:00+01:00 → 2026-12-14T10:30:00+01:00
                               │   ◷ Office closed ›
@@ -33,4 +33,4 @@ calendar: a month of releases,│ Calendar
                               │
                               │
                               │
-● static  r reload · enter edit · [ Previous · ] Next · / filter · esc back · tab pane · q quit · ? help
+ r reload · enter open · [ Previous · ] Next · a actions · / filter · esc back · tab pane · q quit · ? help

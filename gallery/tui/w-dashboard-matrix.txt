@@ -1,14 +1,14 @@
 Matrix card                   │ Matrix card
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ Priority by status ──────────────────────────────────────────────────────────────────
-                              │       Title    Ready  Doing  Review  Done
- WORK                         │     ● High      3      1      0       5
-  ▣ Inbox                    3│     ● Medium    4      2      1       8
-  ★ Next action               │     ● Low       6      0      0       2
-  # Bugs                   ▲ 5│
+ (AD) Ann de Vries · (BK) Ba… │ ▌ Priority by status ──────────────────────────────────────────────────────────────────
+                              │                Ready  Doing  Review  Done
+ WORK                         │       High      3      1      0       5
+  ▣ Inbox                   3 │       Medium    4      2      1       8
+  ★ Next action               │       Low       6      0      0       2
+  # Bugs                  ▲ 5 │
   ▥ Board                     │   Open bugs ───────────────────────────────────────────────────────────────────────────
-  ═ Gantt                     │     ▲ Open bugs
-  ▦ Calendar                  │     17  +3
+  ═ Gantt                     │     ▲ 17  +3
+  ▦ Calendar                  │
   ◫ Dashboard                 │
                               │
  OPEN WORK                    │
@@ -33,4 +33,4 @@ Matrix card                   │ Matrix card
                               │
                               │
                               │
-● static  r reload · enter open · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · esc back · tab pane · q quit · ? help

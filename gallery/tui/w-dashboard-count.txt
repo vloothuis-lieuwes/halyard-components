@@ -1,11 +1,11 @@
 Count card                    │ Count card
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ Open bugs ───────────────────────────────────────────────────────────────────────────
-                              │     ▲ Open bugs
- WORK                         │     17  +3
-  ▣ Inbox                    3│
-  ★ Next action               │   Estimate left ───────────────────────────────────────────────────────────────────────
-  # Bugs                   ▲ 5│     126 h
+ (AD) Ann de Vries · (BK) Ba… │ ▌ Open bugs ───────────────────────────────────────────────────────────────────────────
+                              │     ▲ 17  +3
+ WORK                         │
+  ▣ Inbox                   3 │   Estimate left ───────────────────────────────────────────────────────────────────────
+  ★ Next action               │     126 h
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Count card                    │ Count card
                               │
                               │
                               │
-● static  r reload · enter open · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · esc back · tab pane · q quit · ? help

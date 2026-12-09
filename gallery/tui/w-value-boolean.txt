@@ -1,11 +1,11 @@
 Boolean                       │ Boolean
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│     Title                Billable  Blocker
+ (AD) Ann de Vries · (BK) Ba… │                          Billable  Blocker
                               │ ────────────────────────────────────────────────────────────────────────────────────────
- WORK                         │   ● TKT-12 Fix login     Yes       No
-  ▣ Inbox                    3│   ● TKT-14 Rate limiter  No        Yes
+ WORK                         │     TKT-12 Fix login     Yes       No
+  ▣ Inbox                   3 │     TKT-14 Rate limiter  No        Yes
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Boolean                       │ Boolean
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

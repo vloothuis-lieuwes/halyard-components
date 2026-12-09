@@ -1,12 +1,12 @@
 Truncated column and view text│ Truncated column
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ Showing open work of the platform team.
+ (AD) Ann de Vries · (BK) Ba… │ Showing open work of the platform team.
                               │ Ready (14)
  WORK                         │ ────────────────────────────────────────────────────────────────────────────────────────
-  ▣ Inbox                    3│ ● TKT-12
+  ▣ Inbox                   3 │   TKT-12
   ★ Next action               │  Fix login
-  # Bugs                   ▲ 5│
-  ▥ Board                     │ ● TKT-14
+  # Bugs                  ▲ 5 │
+  ▥ Board                     │   TKT-14
   ═ Gantt                     │  Rate limiter
   ▦ Calendar                  │
   ◫ Dashboard                 │   +12 more
@@ -33,4 +33,4 @@ Truncated column and view text│ Truncated column
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

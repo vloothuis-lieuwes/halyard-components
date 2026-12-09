@@ -1,11 +1,11 @@
 Text                          │ Text
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │ ▌   Owner team: Platform
  WORK                         │
-  ▣ Inbox                    3│   Fields
+  ▣ Inbox                   3 │   Fields
   ★ Next action               │     Details
-  # Bugs                   ▲ 5│       Title: Fix login after session expiry
+  # Bugs                  ▲ 5 │       Title: Fix login after session expiry
   ▥ Board                     │       Component: auth-service
   ═ Gantt                     │       Reporter: Ann de Vries
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Text                          │ Text
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

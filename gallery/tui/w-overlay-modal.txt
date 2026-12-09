@@ -1,11 +1,11 @@
 Modal form                    │ New ticket
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ Title *: —
+ (AD) Ann de Vries · (BK) Ba… │ ▌ Title *: —
                               │   Type: Bug
  WORK                         │   Description: —
-  ▣ Inbox                    3│   [ Create ]
+  ▣ Inbox                   3 │   [ Create ]
   ★ Next action               │   [ Create and add another ]
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Modal form                    │ New ticket
                               │
                               │
                               │
-● static  r reload · enter edit · esc back · tab pane · q quit · ? help
+ r reload · enter edit · esc back · tab pane · q quit · ? help

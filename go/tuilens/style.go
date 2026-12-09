@@ -57,6 +57,28 @@ func highlight(s string, selected bool, width int) string {
 	return stSel.Render(ansi.Strip(fit(s, width)))
 }
 
+// selSGR starts a selected line (stSel); idleSGR replaces it in a pane
+// without the keyboard, so only the focused pane shows the reversed bar
+// and the selection elsewhere stays in view, underlined.
+var (
+	selSGR  = strings.TrimSuffix(stSel.Render("x"), "x\x1b[m")
+	idleSGR = "\x1b[4m"
+)
+
+// idle returns s, a lens view, with its selection drawn as idle when the
+// pane is not focused.
+func idle(s string, focused bool) string {
+	if focused {
+		return s
+	}
+	if selSGR != "" {
+		s = strings.ReplaceAll(s, selSGR, idleSGR)
+	}
+	// The gutter marker of the list lenses turns dim.
+	s = strings.ReplaceAll(s, tui.Styles.Marker.Render("▌◆"), tui.Styles.Dim.Render("▌")+tui.Styles.Marker.Render("◆"))
+	return strings.ReplaceAll(s, tui.Styles.Marker.Render("▌ "), tui.Styles.Dim.Render("▌ "))
+}
+
 // window returns the first item to draw so that cur shows among n items
 // with room for h, keeping top when it still works.
 func window(top, cur, n, h int) int {

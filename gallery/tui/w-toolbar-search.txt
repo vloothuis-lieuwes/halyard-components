@@ -1,12 +1,12 @@
 Search view                   │ Search
  ◂ Engineering ▸              │ / Search  (none)
- (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Ba… │ ────────────────────────────────────────────────────────────────────────────────────────
                               │   2 results
- WORK                         │ ▌ Search: login
-  ▣ Inbox                    3│   [ Search ]
-  ★ Next action               │   ● TKT-12 Fix login ›
-  # Bugs                   ▲ 5│     Type: Ticket · Owner: Platform
-  ▥ Board                     │   ● EPC-2 Login revamp ›
+ WORK                         │   Search: login
+  ▣ Inbox                   3 │   [ Search ]
+  ★ Next action               │ ▌   TKT-12 Fix login ›
+  # Bugs                  ▲ 5 │ ▌   Type: Ticket · Owner: Platform
+  ▥ Board                     │     EPC-2 Login revamp ›
   ═ Gantt                     │     Type: Epic · Owner: Platform
   ▦ Calendar                  │
   ◫ Dashboard                 │
@@ -33,4 +33,4 @@ Search view                   │ Search
                               │
                               │
                               │
-● static  r reload · enter edit · space select · / filter · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · space select · / filter · esc back · tab pane · q quit · ? help

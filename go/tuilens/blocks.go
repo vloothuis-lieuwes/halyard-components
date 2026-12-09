@@ -235,6 +235,9 @@ func viewText(it tui.Item[vocab.TextV1]) string {
 // its badge (the record's field values) and its tone@1.
 type navEntry struct {
 	icon, badge, tone string
+	// short is the first word of the first field value, such as a count:
+	// the badge when the label needs room.
+	short string
 }
 
 // navEntryOf reads a record of a nav@1 page.
@@ -246,7 +249,13 @@ func navEntryOf(b *halyard.Block) navEntry {
 			vals = append(vals, one(f.Value))
 		}
 	}
-	return navEntry{icon: vocab.DecorIcon(b.Decor), badge: strings.Join(vals, " · "), tone: vocab.DecorTone(b.Decor)}
+	e := navEntry{icon: vocab.DecorIcon(b.Decor), badge: strings.Join(vals, " · "), tone: vocab.DecorTone(b.Decor)}
+	if len(vals) > 0 {
+		if w := strings.Fields(vals[0]); len(w) > 0 {
+			e.short = w[0]
+		}
+	}
+	return e
 }
 
 // menuLine draws a sidebar entry: icon, label, then the badge at the end.
@@ -259,6 +268,15 @@ func menuLine(label string, p navEntry, width int, current bool) string {
 		badge = toneColor(p.tone).Render(text)
 	}
 	left := icon(p.icon) + " " + label
+	// The label wins over a long badge: when the label would be cut, the
+	// badge shrinks to its first value.
+	if lw := lipgloss.Width(left); badge != "" && p.short != "" && p.short != p.badge && lw > width-lipgloss.Width(text)-1 {
+		text = p.short
+		if i := toneIcon(p.tone); i != "" {
+			text = i + " " + text
+		}
+		badge = toneColor(p.tone).Render(text)
+	}
 	if current {
 		left = stCurrent.Render(left)
 	}
@@ -291,6 +309,13 @@ func viewMetric(it tui.Item[vocab.MetricV1]) string {
 	}
 	if p.Delta != "" {
 		s += "  " + c.Render(one(p.Delta))
+	}
+	if it.Titled {
+		// The section header above already names it.
+		if i := toneIcon(tone); i != "" {
+			s = toneDot(tone) + " " + s
+		}
+		return s
 	}
 	head := stDim.Render(it.Block.Name())
 	if i := toneIcon(tone); i != "" {

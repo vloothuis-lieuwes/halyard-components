@@ -33,4 +33,4 @@ Gallery app: Navigation│ Sidebar flyout › Sidebar flyout
                        │
                        │
                        │
-● static  r reload · enter open · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · esc back · tab pane · q quit · ? help

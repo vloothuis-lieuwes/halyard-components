@@ -1,13 +1,13 @@
 Relation                      │ Relation
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │ ▌   Epic: EPC-2 Login revamp · Assignee: Bas Kok
  WORK                         │
-  ▣ Inbox                    3│   Related
+  ▣ Inbox                   3 │   Related
   ★ Next action               │     Blocks
-  # Bugs                   ▲ 5│       ● TKT-9 Session store
+  # Bugs                  ▲ 5 │         TKT-9 Session store
   ▥ Board                     │         Status: Open
-  ═ Gantt                     │       ● TKT-20 Release 4.2
+  ═ Gantt                     │         TKT-20 Release 4.2
   ▦ Calendar                  │         Status: Planned
   ◫ Dashboard                 │
                               │
@@ -33,4 +33,4 @@ Relation                      │ Relation
                               │
                               │
                               │
-● static  r reload · enter open · e edit · esc back · tab pane · q quit · ? help
+ r reload · enter open · e edit · esc back · tab pane · q quit · ? help

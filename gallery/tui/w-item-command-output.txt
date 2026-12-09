@@ -1,16 +1,16 @@
 Command output                │ Command output
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Export
+ (AD) Ann de Vries · (BK) Ba… │   Export
                               │     ✓ Export to CSV
  WORK                         │       reading 120 tickets
-  ▣ Inbox                    3│       writing tickets.csv
+  ▣ Inbox                   3 │       writing tickets.csv
   ★ Next action               │       done in 1.2 s
-  # Bugs                   ▲ 5│   ▌ tickets.csv ⤓
+  # Bugs                  ▲ 5 │   ▌ tickets.csv ⤓
   ▥ Board                     │   ▌   Size: 48 kB
   ═ Gantt                     │
   ▦ Calendar                  │   Script error
   ◫ Dashboard                 │     rules.lua:42: attempt to index a nil value (field 'owner')
-                              │     ✗ Stack  failed
+                              │     ! Stack  failed
  OPEN WORK                    │       rules.lua:42 in function 'route'
   ▢ TKT-12 Fix login          │       rules.lua:10 in main chunk
   ▢ DOC-3 Release notes       │
@@ -33,4 +33,4 @@ Command output                │ Command output
                               │
                               │
                               │
-● static  r reload · enter tickets.csv · esc back · tab pane · q quit · ? help
+ r reload · enter tickets.csv · esc back · tab pane · q quit · ? help

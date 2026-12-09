@@ -1,11 +1,11 @@
 Detail header                 │ Detail header
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │ ▌   Kind: bug · Owner: Platform team · Status:  In progress
  WORK                         │
-  ▣ Inbox                    3│   Viewing
+  ▣ Inbox                   3 │   Viewing
   ★ Next action               │     (AD) Ann de Vries · (BK) Bas Kok
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Detail header                 │ Detail header
                               │
                               │
                               │
-● static  r reload · enter open · n Next · delete Delete · a actions · p page · esc back · tab pane · q quit · ? help
+ r reload · enter open · n Next · delete Delete · a actions · p page · esc back · tab pane · q quit · ? help

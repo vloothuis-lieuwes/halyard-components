@@ -1,11 +1,11 @@
 Banners and callouts          │ Banners
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ You see the data as it was on Dec 1, 2026. ›
+ (AD) Ann de Vries · (BK) Ba… │ ▌ You see the data as it was on Dec 1, 2026. ›
                               │   This workspace is read only during the migration.
  WORK                         │   Drag a card to change its status.
-  ▣ Inbox                    3│
+  ▣ Inbox                   3 │
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Banners and callouts          │ Banners
                               │
                               │ ! Sync is 2 hours behind.
                               │
-● static  r reload · enter open · a actions · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · esc back · tab pane · q quit · ? help

@@ -261,7 +261,7 @@ more contrast) and colour vision setting.
 | `waiting` | held up, waiting on something | clock |
 | `success` | done, or went well | tick |
 | `warning` | needs attention soon, such as due or overdue | triangle with ! |
-| `danger` | failed, blocked, or will do harm | cross in a circle |
+| `danger` | failed, blocked, or will do harm | cross in a circle; a terminal draws `!`, since a cross beside a value reads as "no" |
 
 A client draws every tone other than `neutral` with its colour and its
 icon, so colour alone never carries a tone: beside the label of a block,

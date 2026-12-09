@@ -1,11 +1,11 @@
 Space and world switcher      │ Space switcher
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│  ◂ Engineering ▸
+ (AD) Ann de Vries · (BK) Ba… │  ◂ Engineering ▸
                               │  ◂ Live ▸
  WORK                         │
-  ▣ Inbox                    3│  WORK
+  ▣ Inbox                   3 │  WORK
   ★ Next action               │   ⌂ Home
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Space and world switcher      │ Space switcher
                               │
                               │
                               │
-● static  r reload · enter open · h/l switch · esc back · tab pane · q quit · ? help
+ r reload · enter open · h/l switch · esc back · tab pane · q quit · ? help

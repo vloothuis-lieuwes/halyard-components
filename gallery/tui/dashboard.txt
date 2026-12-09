@@ -1,11 +1,11 @@
 dashboard: metrics, a chart an│ Dashboard
  ◂ Engineering ▸              │ / Range  (none)
- (AD) Ann de Vries · (BK) Bas…│ ────────────────────────────────────────────────────────────────────────────────────────
+ (AD) Ann de Vries · (BK) Ba… │ ────────────────────────────────────────────────────────────────────────────────────────
                               │   Range
- WORK                         │   ▌ Since: —
-  ▣ Inbox                    3│     [ Range ]
+ WORK                         │     Since: —
+  ▣ Inbox                   3 │     [ Range ]
   ★ Next action               │
-  # Bugs                   ▲ 5│   ▲ Bugs · Show bugs ›
+  # Bugs                  ▲ 5 │   ▲ Bugs · Show bugs ›
   ▥ Board                     │     ▲ Open bugs
   ═ Gantt                     │     5  +2
   ▦ Calendar                  │
@@ -19,18 +19,18 @@ dashboard: metrics, a chart an│ Dashboard
   ⌕ Search                    │
   ⚙ Settings                  │   Status
                               │     Tickets by status
-                              │       Ready ███████████████                                                     9
-                              │       Doing ████████████████████                                                12
-                              │       Done  ███████████████████████████████████████████████████████████████████ 40
+                              │       Ready █████████                                9
+                              │       Doing ████████████                             12
+                              │       Done  ████████████████████████████████████████ 40
                               │       ▲ Bug  ■ Ticket
                               │
                               │   Overdue
-                              │     ▲ TKT-12 Fix login ›
-                              │       Kind: bug · Due: 2026-11-28
+                              │   ▌ ▲ TKT-12 Fix login ›
+                              │   ▌   Kind: bug · Due: 2026-11-28
                               │     ◷ TKT-15 Rotate keys ›
                               │       Due: 2026-12-01
                               │
                               │   Throughput
                               │     Closed per week
                               │       Closed ▂▅▁█ 7…14
-● static  r reload · enter edit · / filter · esc back · tab pane · q quit · ? help
+ r reload · enter open · a actions · / filter · esc back · tab pane · q quit · ? help

@@ -238,6 +238,10 @@ func (b *board) Key(k string) (bool, tea.Cmd) {
 }
 
 func (b *board) View(width, height int, st tui.LensState) string {
+	return idle(b.view(width, height, st), st.Focused)
+}
+
+func (b *board) view(width, height int, st tui.LensState) string {
 	b.selCount = 0
 	if len(b.rows) == 0 {
 		return stDim.Render("  No lanes.")

@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
 
@@ -107,31 +106,12 @@ func (d *dashboard) items() []item {
 			items = append(items, d.tileTable(cols, blocks)...)
 			continue
 		}
+		titled := soleTitled(c.Markup, c.Children)
 		for _, b := range blocks {
-			it := d.blockItem(b, "  ")
-			if b.Name() == c.Markup.Name() {
-				it = withoutHead(it, b.Name())
-			}
-			items = append(items, it)
+			items = append(items, d.titledItem(b, "  ", titled))
 		}
 	}
 	return items
-}
-
-// withoutHead drops the block's label line when it repeats the tile
-// header just above it.
-func withoutHead(it item, label string) item {
-	draw := it.draw
-	it.draw = func(w int, sel, marked bool) []string {
-		lines := draw(w, sel, marked)
-		if len(lines) < 2 || strings.TrimSpace(ansi.Strip(ansi.TruncateLeft(lines[0], 2, ""))) != label {
-			return lines
-		}
-		// The first line holds the selection and bulk marks: keep its gutter.
-		lines[1] = ansi.Truncate(lines[0], 2, "") + ansi.TruncateLeft(lines[1], 2, "")
-		return lines[1:]
-	}
-	return it
 }
 
 // tileTable returns the heading and the row lines of a tile table,

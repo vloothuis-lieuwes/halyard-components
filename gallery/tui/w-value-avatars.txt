@@ -1,11 +1,11 @@
 Avatars and presence          │ Avatars and presence
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │
  WORK                         │   Viewing
-  ▣ Inbox                    3│     (AD) Ann de Vries · (BK) Bas Kok · (CJ) Cor Jansen · (TB) ⚙ Triage bot
+  ▣ Inbox                   3 │     (AD) Ann de Vries · (BK) Bas Kok · (CJ) Cor Jansen · (TB) ⚙ Triage bot
   ★ Next action               │
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Avatars and presence          │ Avatars and presence
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

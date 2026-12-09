@@ -1,11 +1,11 @@
 Session stepper               │ Session stepper
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│   Session: Release decision  ✓ Proposed → ● Discussing → ○ Decided
+ (AD) Ann de Vries · (BK) Ba… │   Session: Release decision  ✓ Proposed → ● Discussing → ○ Decided
                               │
  WORK                         │   Planner agent  2026-12-03T09:00:00Z
-  ▣ Inbox                    3│     Proposal: ship 2.4 on Thursday.
+  ▣ Inbox                   3 │     Proposal: ship 2.4 on Thursday.
   ★ Next action               │
-  # Bugs                   ▲ 5│ ▌ Ann de Vries  2026-12-03T09:20:00Z
+  # Bugs                  ▲ 5 │ ▌ Ann de Vries  2026-12-03T09:20:00Z
   ▥ Board                     │ ▌   Agreed, once the migration test passes.
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Session stepper               │ Session stepper
                               │
                               │
                               │
-● static  r reload · enter open · esc back · tab pane · q quit · ? help
+ r reload · enter open · esc back · tab pane · q quit · ? help

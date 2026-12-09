@@ -1,11 +1,11 @@
 Page header and back bar      │ Page header
  ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Bas…│ ▌ ● TKT-12 Fix login after session expiry
+ (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
                               │ ▌   Position: 3 of 12
  WORK                         │
-  ▣ Inbox                    3│   About
+  ▣ Inbox                   3 │   About
   ★ Next action               │     Steps through the list it was opened from.
-  # Bugs                   ▲ 5│
+  # Bugs                  ▲ 5 │
   ▥ Board                     │
   ═ Gantt                     │
   ▦ Calendar                  │
@@ -33,4 +33,4 @@ Page header and back bar      │ Page header
                               │
                               │
                               │
-● static  r reload · enter open · n Next · p page · esc back · tab pane · q quit · ? help
+ r reload · enter open · n Next · p page · esc back · tab pane · q quit · ? help
