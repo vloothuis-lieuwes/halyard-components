@@ -193,3 +193,28 @@ func TestMarkdownDeepNesting(t *testing.T) {
 		}
 	}
 }
+
+// The passage looks like the block view: blank lines between blocks and
+// each run's style, but no style on Extra runs.
+func TestPassageKeepsTheLook(t *testing.T) {
+	src := "## Plan\n\nSome **bold** words and a [link](https://x.test).\n\n- [ ] one"
+	lines := textPassage(tui.Item[vocab.TextV1]{Props: vocab.TextV1{Markdown: src, Text: src}})
+	if len(lines) != 3 || lines[0].Gap || !lines[1].Gap || !lines[2].Gap {
+		t.Fatalf("gaps: %+v", lines)
+	}
+	if !lines[0].Runs[0].Style.GetBold() {
+		t.Fatalf("the heading is not bold: %+v", lines[0].Runs)
+	}
+	var bold, extra bool
+	for _, r := range lines[1].Runs {
+		if r.Text == "bold" {
+			bold = r.Style.GetBold()
+		}
+		if r.Extra && r.Style.GetBold() {
+			extra = true
+		}
+	}
+	if !bold || extra {
+		t.Fatalf("runs: %+v", lines[1].Runs)
+	}
+}
