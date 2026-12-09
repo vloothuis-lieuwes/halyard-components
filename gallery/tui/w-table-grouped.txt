@@ -1,36 +1,36 @@
-Grouped table                 │ Grouped table
- ◂ Engineering ▸              │ / Filter  (none)
- (AD) Ann de Vries · (BK) Ba… │ ────────────────────────────────────────────────────────────────────────────────────────
-                              │   Filter
- WORK                         │     Search: —
-  ▣ Inbox                   3 │     Sort: Due, earliest
-  ★ Next action               │     [ Filter ]
-  # Bugs                  ▲ 5 │
-  ▥ Board                     │   Open (5) · Show more ›
-  ═ Gantt                     │   ▌   TKT-12 Fix login ›
-  ▦ Calendar                  │   ▌   Status:  In progress  · Assignee: Bas Kok · Due: Dec 10, 2026
-  ◫ Dashboard                 │       TKT-14 Rate limiter ›
-                              │       Status:  Ready  · Assignee: Ann de Vries · Due: Dec 14, 2026
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │   Done (1)
-  ▢ DOC-3 Release notes       │       TKT-9 Session store ›
-                              │       Status:  Done  · Assignee: Ann de Vries · Due: Dec 1, 2026
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Grouped table                                                                        │
+│  (AD) Ann de Vries · (BK) B… ││ / Filter  (none)                                                                     │
+│                              ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│  WORK                        ││   Filter                                                                             │
+│   ▣ Inbox                  3 ││     Search: —                                                                        │
+│   ★ Next action              ││     Sort: Due, earliest                                                              │
+│   # Bugs                 ▲ 5 ││     [ Filter ]                                                                       │
+│   ▥ Board                    ││                                                                                      │
+│   ═ Gantt                    ││   Open (5) · Show more ›                                                             │
+│   ▦ Calendar                 ││   ▌   TKT-12 Fix login ›                                                             │
+│   ◫ Dashboard                ││   ▌   Status:  In progress  · Assignee: Bas Kok · Due: Dec 10, 2026                  │
+│                              ││       TKT-14 Rate limiter ›                                                          │
+│  OPEN WORK                   ││       Status:  Ready  · Assignee: Ann de Vries · Due: Dec 14, 2026                   │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││   Done (1)                                                                           │
+│                              ││       TKT-9 Session store ›                                                          │
+│  MORE                        ││       Status:  Done  · Assignee: Ann de Vries · Due: Dec 1, 2026                     │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · o Open · / filter · esc back · tab pane · q quit · ? help

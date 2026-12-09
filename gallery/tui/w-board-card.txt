@@ -1,36 +1,36 @@
-Board card                    │ Board card
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ Ready (2)
-                              │ ────────────────────────────────────────────────────────────────────────────────────────
- WORK                         │   TKT-12
-  ▣ Inbox                   3 │  Fix login after session expiry
-  ★ Next action               │  bug · Claimed by Bas Kok · Bas Kok · Dec 10, 2026 ·  High
-  # Bugs                  ▲ 5 │
-  ▥ Board                     │  Remember the release freeze
-  ═ Gantt                     │  From Dec 18 to Jan 4.
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Board card                                                                           │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ Ready (2)                                                                            │
+│  WORK                        ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│   ▣ Inbox                  3 ││   TKT-12                                                                             │
+│   ★ Next action              ││  Fix login after session expiry                                                      │
+│   # Bugs                 ▲ 5 ││  bug · Claimed by Bas Kok · Bas Kok · Dec 10, 2026 ·  High                           │
+│   ▥ Board                    ││                                                                                      │
+│   ═ Gantt                    ││  Remember the release freeze                                                         │
+│   ▦ Calendar                 ││  From Dec 18 to Jan 4.                                                               │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · a actions · esc back · tab pane · q quit · ? help

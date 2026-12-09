@@ -1,36 +1,36 @@
-Multi-select tags             │ Multi-select tags
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login
-                              │ ▌   Labels:  auth   regression   customer
- WORK                         │
-  ▣ Inbox                   3 │   Related
-  ★ Next action               │     Blocks
-  # Bugs                  ▲ 5 │         TKT-9 Session store
-  ▥ Board                     │         Labels:  backend   infra
-  ═ Gantt                     │         TKT-20 Release 4.2
-  ▦ Calendar                  │         Labels: auth, backend, frontend, infra, docs, release
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Multi-select tags                                                                    │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ ▌   TKT-12 Fix login                                                                 │
+│  WORK                        ││ ▌   Labels:  auth   regression   customer                                            │
+│   ▣ Inbox                  3 ││                                                                                      │
+│   ★ Next action              ││   Related                                                                            │
+│   # Bugs                 ▲ 5 ││     Blocks                                                                           │
+│   ▥ Board                    ││         TKT-9 Session store                                                          │
+│   ═ Gantt                    ││         Labels:  backend   infra                                                     │
+│   ▦ Calendar                 ││         TKT-20 Release 4.2                                                           │
+│   ◫ Dashboard                ││         Labels: auth, backend, frontend, infra, docs, release                        │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · esc back · tab pane · q quit · ? help

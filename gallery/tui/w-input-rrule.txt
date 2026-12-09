@@ -1,36 +1,36 @@
-Recurrence builder            │ Recurrence builder
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │   ↻ Every week on Monday
-                              │
- WORK                         │   Repeat
-  ▣ Inbox                   3 │   ▌ Every: 1
-  ★ Next action               │     Unit: weeks
-  # Bugs                  ▲ 5 │     On: Mon
-  ▥ Board                     │     Starting from: 2026-12-07
-  ═ Gantt                     │
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Recurrence builder                                                                   │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││   ↻ Every week on Monday                                                             │
+│  WORK                        ││                                                                                      │
+│   ▣ Inbox                  3 ││   Repeat                                                                             │
+│   ★ Next action              ││   ▌ Every: 1                                                                         │
+│   # Bugs                 ▲ 5 ││     Unit: weeks                                                                      │
+│   ▥ Board                    ││     On: Mon                                                                          │
+│   ═ Gantt                    ││     Starting from: 2026-12-07                                                        │
+│   ▦ Calendar                 ││                                                                                      │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter edit · esc back · tab pane · q quit · ? help

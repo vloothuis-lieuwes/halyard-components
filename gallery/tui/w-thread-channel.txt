@@ -1,36 +1,36 @@
-Channel messages              │ Channel messages
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │   Planner agent  2026-12-03T09:00:00Z
-                              │     Proposal: split TKT-12 in two tickets.
- WORK                         │
-  ▣ Inbox                   3 │     Effort │ Risk
-  ★ Next action               │     5 h │ low
-  # Bugs                  ▲ 5 │
-  ▥ Board                     │ ▌ Ann de Vries  2026-12-03T09:20:00Z
-  ═ Gantt                     │ ▌   Approved.
-  ▦ Calendar                  │
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Channel messages                                                                     │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││   Planner agent  2026-12-03T09:00:00Z                                                │
+│  WORK                        ││     Proposal: split TKT-12 in two tickets.                                           │
+│   ▣ Inbox                  3 ││                                                                                      │
+│   ★ Next action              ││     Effort │ Risk                                                                    │
+│   # Bugs                 ▲ 5 ││     5 h │ low                                                                        │
+│   ▥ Board                    ││                                                                                      │
+│   ═ Gantt                    ││ ▌ Ann de Vries  2026-12-03T09:20:00Z                                                 │
+│   ▦ Calendar                 ││ ▌   Approved.                                                                        │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · a actions · esc back · tab pane · q quit · ? help

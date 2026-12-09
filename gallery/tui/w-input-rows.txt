@@ -1,36 +1,36 @@
-Rows editor                   │ Rows editor
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │   Invoice lines (3)
-                              │   ▌   Hosting
- WORK                         │   ▌   Qty: 1 · Unit: month · Price: € 1,500.00 · Amount: € 1,500.00
-  ▣ Inbox                   3 │       Backups
-  ★ Next action               │       Qty: 3 · Unit: month · Price: € 120.00 · Amount: € 360.00
-  # Bugs                  ▲ 5 │       Setup
-  ▥ Board                     │       Qty: 6 · Unit: hour · Price: € 95.00 · Amount: € 570.00
-  ═ Gantt                     │
-  ▦ Calendar                  │   Add an invoice line
-  ◫ Dashboard                 │     Add row… *: —
-                              │     [ Add row ]
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Rows editor                                                                          │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││   Invoice lines (3)                                                                  │
+│  WORK                        ││   ▌   Hosting                                                                        │
+│   ▣ Inbox                  3 ││   ▌   Qty: 1 · Unit: month · Price: € 1,500.00 · Amount: € 1,500.00                  │
+│   ★ Next action              ││       Backups                                                                        │
+│   # Bugs                 ▲ 5 ││       Qty: 3 · Unit: month · Price: € 120.00 · Amount: € 360.00                      │
+│   ▥ Board                    ││       Setup                                                                          │
+│   ═ Gantt                    ││       Qty: 6 · Unit: hour · Price: € 95.00 · Amount: € 570.00                        │
+│   ▦ Calendar                 ││                                                                                      │
+│   ◫ Dashboard                ││   Add an invoice line                                                                │
+│                              ││     Add row… *: —                                                                    │
+│  OPEN WORK                   ││     [ Add row ]                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter actions · e edit · a actions · esc back · tab pane · q quit · ? help

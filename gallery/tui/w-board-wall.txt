@@ -1,36 +1,36 @@
-Wall                          │ Wall
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ Customer A (2)                             │Customer B (1)
-                              │ ───────────────────────────────────────────│───────────────────────────────────────────
- WORK                         │   TKT-12                                   │  TKT-15
-  ▣ Inbox                   3 │  Fix login                                 │ Audit log
-  ★ Next action               │                                            │
-  # Bugs                  ▲ 5 │   TKT-14                                   │
-  ▥ Board                     │  Rate limiter                              │
-  ═ Gantt                     │                                            │
-  ▦ Calendar                  │
-  ◫ Dashboard                 │ Customer C (1)                             │Unsorted (1)
-                              │ ───────────────────────────────────────────│───────────────────────────────────────────
- OPEN WORK                    │   TKT-9                                    │  TKT-20
-  ▢ TKT-12 Fix login          │  Session store                             │ Release 4.2
-  ▢ DOC-3 Release notes       │                                            │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Wall                                                                                 │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ Customer A (2)                           │Customer B (1)                             │
+│  WORK                        ││ ─────────────────────────────────────────│─────────────────────────────────────────  │
+│   ▣ Inbox                  3 ││   TKT-12                                 │  TKT-15                                   │
+│   ★ Next action              ││  Fix login                               │ Audit log                                 │
+│   # Bugs                 ▲ 5 ││                                          │                                           │
+│   ▥ Board                    ││   TKT-14                                 │                                           │
+│   ═ Gantt                    ││  Rate limiter                            │                                           │
+│   ▦ Calendar                 ││                                          │                                           │
+│   ◫ Dashboard                ││                                                                                      │
+│                              ││ Customer C (1)                           │Unsorted (1)                               │
+│  OPEN WORK                   ││ ─────────────────────────────────────────│─────────────────────────────────────────  │
+│   ▢ TKT-12 Fix login         ││   TKT-9                                  │  TKT-20                                   │
+│   ▢ DOC-3 Release notes      ││  Session store                           │ Release 4.2                               │
+│                              ││                                          │                                           │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · h/l lane · esc back · tab pane · q quit · ? help

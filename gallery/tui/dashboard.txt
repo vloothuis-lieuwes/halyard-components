@@ -1,36 +1,36 @@
-dashboard: metrics, a chart an│ Dashboard
- ◂ Engineering ▸              │ / Range  (none)
- (AD) Ann de Vries · (BK) Ba… │ ────────────────────────────────────────────────────────────────────────────────────────
-                              │   Range
- WORK                         │     Since: —
-  ▣ Inbox                   3 │     [ Range ]
-  ★ Next action               │
-  # Bugs                  ▲ 5 │   ▲ Bugs · Show bugs ›
-  ▥ Board                     │     ▲ Open bugs
-  ═ Gantt                     │     5  +2
-  ▦ Calendar                  │
-▎ ◫ Dashboard                 │   Speed
-                              │     ✓ Cycle time
- OPEN WORK                    │     3.4 days  -0.6
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │   Work in progress
-                              │     In progress
- MORE                         │     12
-  ⌕ Search                    │
-  ⚙ Settings                  │   Status
-                              │     Tickets by status
-                              │       Ready █████████                                9
-                              │       Doing ████████████                             12
-                              │       Done  ████████████████████████████████████████ 40
-                              │       ▲ Bug  ■ Ticket
-                              │
-                              │   Overdue
-                              │   ▌ ▲ TKT-12 Fix login ›
-                              │   ▌   Kind: bug · Due: 2026-11-28
-                              │     ◷ TKT-15 Rotate keys ›
-                              │       Due: 2026-12-01
-                              │
-                              │   Throughput
-                              │     Closed per week
-                              │       Closed ▂▅▁█ 7…14
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Dashboard                                                                            │
+│  (AD) Ann de Vries · (BK) B… ││ / Range  (none)                                                                      │
+│                              ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│  WORK                        ││   Range                                                                              │
+│   ▣ Inbox                  3 ││     Since: —                                                                         │
+│   ★ Next action              ││     [ Range ]                                                                        │
+│   # Bugs                 ▲ 5 ││                                                                                      │
+│   ▥ Board                    ││   ▲ Bugs · Show bugs ›                                                               │
+│   ═ Gantt                    ││     ▲ Open bugs                                                                      │
+│   ▦ Calendar                 ││     5  +2                                                                            │
+│ ▎ ◫ Dashboard                ││                                                                                      │
+│                              ││   Speed                                                                              │
+│  OPEN WORK                   ││     ✓ Cycle time                                                                     │
+│   ▢ TKT-12 Fix login         ││     3.4 days  -0.6                                                                   │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││   Work in progress                                                                   │
+│  MORE                        ││     In progress                                                                      │
+│   ⌕ Search                   ││     12                                                                               │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││   Status                                                                             │
+│                              ││     Tickets by status                                                                │
+│                              ││       Ready █████████                                9                               │
+│                              ││       Doing ████████████                             12                              │
+│                              ││       Done  ████████████████████████████████████████ 40                              │
+│                              ││       ▲ Bug  ■ Ticket                                                                │
+│                              ││                                                                                      │
+│                              ││   Overdue                                                                            │
+│                              ││   ▌ ▲ TKT-12 Fix login ›                                                             │
+│                              ││   ▌   Kind: bug · Due: 2026-11-28                                                    │
+│                              ││     ◷ TKT-15 Rotate keys ›                                                           │
+│                              ││       Due: 2026-12-01                                                                │
+│                              ││                                                                                      │
+│                              ││   Throughput                                                                         │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · a actions · / filter · esc back · tab pane · q quit · ? help

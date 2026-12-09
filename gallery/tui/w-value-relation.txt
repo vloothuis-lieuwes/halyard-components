@@ -1,36 +1,36 @@
-Relation                      │ Relation
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │ ▌   TKT-12 Fix login after session expiry
-                              │ ▌   Epic: EPC-2 Login revamp · Assignee: Bas Kok
- WORK                         │
-  ▣ Inbox                   3 │   Related
-  ★ Next action               │     Blocks
-  # Bugs                  ▲ 5 │         TKT-9 Session store
-  ▥ Board                     │         Status: Open
-  ═ Gantt                     │         TKT-20 Release 4.2
-  ▦ Calendar                  │         Status: Planned
-  ◫ Dashboard                 │
-                              │
- OPEN WORK                    │
-  ▢ TKT-12 Fix login          │
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Relation                                                                             │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││ ▌   TKT-12 Fix login after session expiry                                            │
+│  WORK                        ││ ▌   Epic: EPC-2 Login revamp · Assignee: Bas Kok                                     │
+│   ▣ Inbox                  3 ││                                                                                      │
+│   ★ Next action              ││   Related                                                                            │
+│   # Bugs                 ▲ 5 ││     Blocks                                                                           │
+│   ▥ Board                    ││         TKT-9 Session store                                                          │
+│   ═ Gantt                    ││         Status: Open                                                                 │
+│   ▦ Calendar                 ││         TKT-20 Release 4.2                                                           │
+│   ◫ Dashboard                ││         Status: Planned                                                              │
+│                              ││                                                                                      │
+│  OPEN WORK                   ││                                                                                      │
+│   ▢ TKT-12 Fix login         ││                                                                                      │
+│   ▢ DOC-3 Release notes      ││                                                                                      │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · enter open · e edit · esc back · tab pane · q quit · ? help

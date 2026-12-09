@@ -1,36 +1,36 @@
-outline: a job log, a flow dia│ Analyze
- ◂ Engineering ▸              │ ────────────────────────────────────────────────────────────────────────────────────────
- (AD) Ann de Vries · (BK) Ba… │   Numbers
-                              │     ▲ Lead time
- WORK                         │     6.1 days  +0.4
-  ▣ Inbox                   3 │     Ready → Doing    ████████████████████████████████████████████████████████ 40
-  ★ Next action               │     Doing → Done     ███████████████████████████████████████████████▌         34
-  # Bugs                  ▲ 5 │     Doing → Won't do ████▏                                                    3
-  ▥ Board                     │
-  ═ Gantt                     │   Jobs
-  ▦ Calendar                  │     ◐ Import from remote  running…
-  ◫ Dashboard                 │       … 212 earlier lines
-                              │       fetching 120 records
- OPEN WORK                    │       updated 7, created 2
-  ▢ TKT-12 Fix login          │       warning: TKT-40 skipped (conflict)
-  ▢ DOC-3 Release notes       │
-                              │
- MORE                         │
-  ⌕ Search                    │
-  ⚙ Settings                  │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
+╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸             ││ Analyze                                                                              │
+│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│                              ││   Numbers                                                                            │
+│  WORK                        ││     ▲ Lead time                                                                      │
+│   ▣ Inbox                  3 ││     6.1 days  +0.4                                                                   │
+│   ★ Next action              ││     Ready → Doing    ████████████████████████████████████████████████████ 40         │
+│   # Bugs                 ▲ 5 ││     Doing → Done     ████████████████████████████████████████████▏        34         │
+│   ▥ Board                    ││     Doing → Won't do ███▉                                                 3          │
+│   ═ Gantt                    ││                                                                                      │
+│   ▦ Calendar                 ││   Jobs                                                                               │
+│   ◫ Dashboard                ││     ◐ Import from remote  running…                                                   │
+│                              ││       … 212 earlier lines                                                            │
+│  OPEN WORK                   ││       fetching 120 records                                                           │
+│   ▢ TKT-12 Fix login         ││       updated 7, created 2                                                           │
+│   ▢ DOC-3 Release notes      ││       warning: TKT-40 skipped (conflict)                                             │
+│                              ││                                                                                      │
+│  MORE                        ││                                                                                      │
+│   ⌕ Search                   ││                                                                                      │
+│   ⚙ Settings                 ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
  r reload · esc back · tab pane · q quit · ? help
