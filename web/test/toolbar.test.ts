@@ -58,6 +58,50 @@ describe("query forms on list lenses (vocabulary 5.1)", () => {
     expect(server.fetched.at(-1)).toBe("/s/projecten/p/verantwoordelijkheidsgebied/AOR-UZBB/board?q=kpi");
   });
 
+  it("keeps what the user typed after it opens the query, until the box loses focus (core 10.1)", async () => {
+    // On the board's own path, the query updates the page in place.
+    const page = { ...relaPage("rela-board.json"), path: "/s/projecten/p/verantwoordelijkheidsgebied/AOR-UZBB/board" };
+    const { app, server } = await mount(page, undefined, board);
+    const box = (): HTMLInputElement => app.querySelector<HTMLInputElement>('.hyc-toolbar input[type="search"]')!;
+    const input = box();
+    vi.useFakeTimers();
+    box().dispatchEvent(new FocusEvent("focus"));
+    box().value = "kpi ";
+    box().dispatchEvent(new Event("input"));
+    await vi.advanceTimersByTimeAsync(300);
+    vi.useRealTimers();
+    await settle(app);
+    // The server does not echo the query, so its page still says "".
+    expect(server.fetched.at(-1)).toBe("/s/projecten/p/verantwoordelijkheidsgebied/AOR-UZBB/board?q=kpi%20");
+    expect(box()).toBe(input);
+    expect(box().value).toBe("kpi ");
+    box().dispatchEvent(new FocusEvent("blur"));
+    await settle(app);
+    expect(box().value).toBe("");
+  });
+
+  it("sends the search text with a sort chosen during the pause, and on blur", async () => {
+    const page = { ...relaPage("rela-board.json"), path: "/s/projecten/p/verantwoordelijkheidsgebied/AOR-UZBB/board" };
+    const { app, server } = await mount(page, undefined, board);
+    const box = (): HTMLInputElement => app.querySelector<HTMLInputElement>('.hyc-toolbar input[type="search"]')!;
+    box().dispatchEvent(new FocusEvent("focus"));
+    box().value = "kpi";
+    box().dispatchEvent(new Event("input"));
+    const select = app.querySelector<HTMLSelectElement>(".hyc-sort select")!;
+    select.value = "-vervaldatum";
+    select.dispatchEvent(new Event("change"));
+    await settle(app);
+    expect(server.fetched.at(-1)).toBe("/s/projecten/p/verantwoordelijkheidsgebied/AOR-UZBB/board?q=kpi&sort=-vervaldatum");
+    const n = server.fetched.length;
+    box().value = "kpis";
+    box().dispatchEvent(new Event("input"));
+    box().dispatchEvent(new FocusEvent("blur"));
+    await settle(app);
+    // Blur opens the query at once, without waiting for the pause.
+    expect(server.fetched.length).toBe(n + 1);
+    expect(server.fetched.at(-1)).toContain("?q=kpis");
+  });
+
   it("draws the timeline's search form as the toolbar and keeps the period controls", async () => {
     const { app } = await mount(relaPage("rela-timeline.json"), undefined, timeline);
     expect(app.querySelector(".hyc-page-forms")).toBeNull();
