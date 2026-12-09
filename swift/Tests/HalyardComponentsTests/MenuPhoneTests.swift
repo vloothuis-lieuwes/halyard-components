@@ -6,9 +6,8 @@ import Testing
 @testable import HalyardUI
 
 private func entry(_ id: String, pin: Bool = true, href: String = "", type: String = "halyard-components.record@1") -> TreeNode {
-    var b = Block(id: ID(stringLiteral: id), type: type, label: id, props: ["href": .string(href)])
-    if pin { b.decor = [Decoration(name: "halyard-components.pin@1", props: [:])] }
-    return TreeNode(block: b)
+    // An entry that is not main carries a label starting with "~"; nav reads it.
+    TreeNode(block: Block(id: ID(stringLiteral: id), type: type, label: pin ? id : "~" + id, props: ["href": .string(href)]))
 }
 
 private func section(_ entries: [TreeNode]) -> TreeNode {
@@ -24,13 +23,14 @@ private func nav(_ b: Block) -> (action: Action, path: String)? {
     let id = b.id.string
     if id == "none" { return nil }
     var a = Action(id: "open", kind: "open", label: "", scope: Scope(level: "block"), to: "/" + id)
+    if b.label?.hasPrefix("~") != true { a.weight = "main" }
     if id == "region" { a.region = "peek" }
     if id == "task" { a.intent = "task" }
     let path = id == "bad" ? "//evil" : id.hasPrefix("same") ? "/same" : "/" + id
     return (a, path)
 }
 
-@Test func pinnedEntriesFollowTheRule() {
+@Test func mainEntriesFollowTheRule() {
     let root = TreeNode(children: [
         entry("lead"),
         section([

@@ -657,3 +657,27 @@ func TestLayoutMarkupDrawsInOneColumn(t *testing.T) {
 		}
 	}
 }
+
+func TestMenuFailureKeepsEntriesAndRetries(t *testing.T) {
+	f := newFake(fixture(t, "board"))
+	f.menuDown = true
+	m := load(t, f, "/board")
+	if len(m.entries) != 0 || m.menuErr == "" {
+		t.Fatalf("entries %v, menuErr %q", m.entries, m.menuErr)
+	}
+	if h := strings.Join(m.header(), "\n"); !strings.Contains(h, "ctrl+r retry") {
+		t.Errorf("header shows no retry: %s", h)
+	}
+	f.mu.Lock()
+	f.menuDown = false
+	f.mu.Unlock()
+	drain(m, press(m, "ctrl+r"))
+	if len(m.entries) != 2 || m.menuErr != "" {
+		t.Fatalf("after retry: entries %v, menuErr %q", m.entries, m.menuErr)
+	}
+	// A later failure of the same menu keeps the shown entries.
+	m.Update(menuMsg{path: m.menuPath, err: errors.New("down")})
+	if len(m.entries) != 2 || m.menuErr == "" {
+		t.Errorf("after failure: entries %v, menuErr %q", m.entries, m.menuErr)
+	}
+}

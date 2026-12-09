@@ -1190,7 +1190,7 @@ const manifestJSON = `{
 			]
 		},
 		"nav@1": {
-			"doc": "Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
+			"doc": "The menu page (core 10.6) as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.",
 			"blocks": [
 				"halyard-components.record@1",
 				"halyard-components.places@1",
@@ -1310,12 +1310,6 @@ const manifestJSON = `{
 				"halyard-components.chart@1"
 			]
 		},
-		"pin@1": {
-			"doc": "Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.",
-			"appliesTo": [
-				"halyard-components.record@1"
-			]
-		},
 		"shade@1": {
 			"doc": "A tint over the item, for emphasis. It colours the background of the block box or the markup region.",
 			"props": {
@@ -1422,9 +1416,6 @@ const manifestJSON = `{
 					"doc": "The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text."
 				}
 			}
-		},
-		"sidebar@1": {
-			"doc": "App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail."
 		}
 	}
 }`
@@ -1464,22 +1455,20 @@ const (
 	TypeGrowV1      = "halyard-components.grow@1"
 	TypeIconV1      = "halyard-components.icon@1"
 	TypeLooksV1     = "halyard-components.looks@1"
-	TypePinV1       = "halyard-components.pin@1"
 	TypeShadeV1     = "halyard-components.shade@1"
 	TypeSurfaceV1   = "halyard-components.surface@1"
 	TypeThumbV1     = "halyard-components.thumb@1"
 	TypeToneV1      = "halyard-components.tone@1"
 	TypeFlyoutV1    = "halyard-components.flyout@1"
 	TypeInspectorV1 = "halyard-components.inspector@1"
-	TypeSidebarV1   = "halyard-components.sidebar@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeChartV1, TypeDiffV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypePinV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1, TypeSidebarV1}
+var Names = []string{TypeChartV1, TypeDiffV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
-var Decorations = []string{TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypePinV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1}
+var Decorations = []string{TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1}
 
 // Axes is struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.
 type Axes struct {
@@ -2987,7 +2976,7 @@ func (v ItemV1) Encode() map[string]any {
 	return m
 }
 
-// NavV1 holds the props of lens nav@1. Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.
+// NavV1 holds the props of lens nav@1. The menu page (core 10.6) as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.
 type NavV1 struct {
 }
 
@@ -3231,27 +3220,6 @@ func (v LooksV1) Encode() map[string]any {
 	return m
 }
 
-// PinV1 holds the props of decoration pin@1. Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.
-type PinV1 struct {
-}
-
-// DecodePinV1 decodes the props of decoration pin@1. ok is false when a
-// core prop is missing or bad.
-func DecodePinV1(props map[string]any) (v PinV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindDecoration, TypePinV1, props)
-	return pinV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func pinV1FromValue(_ any) PinV1 {
-	return PinV1{}
-}
-
-// Encode returns the props of v, writing every member.
-func (v PinV1) Encode() map[string]any {
-	m := map[string]any{}
-	return m
-}
-
 // ShadeV1 holds the props of decoration shade@1. A tint over the item, for emphasis. It colours the background of the block box or the markup region.
 type ShadeV1 struct {
 	// The tint, as the vocabulary's tones.
@@ -3459,26 +3427,5 @@ func (v InspectorV1) Encode() map[string]any {
 	m := map[string]any{
 		"label": v.Label,
 	}
-	return m
-}
-
-// SidebarV1 holds the props of region sidebar@1. App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail.
-type SidebarV1 struct {
-}
-
-// DecodeSidebarV1 decodes the props of region sidebar@1. ok is false when a
-// core prop is missing or bad.
-func DecodeSidebarV1(props map[string]any) (v SidebarV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindRegion, TypeSidebarV1, props)
-	return sidebarV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func sidebarV1FromValue(_ any) SidebarV1 {
-	return SidebarV1{}
-}
-
-// Encode returns the props of v, writing every member.
-func (v SidebarV1) Encode() map[string]any {
-	m := map[string]any{}
 	return m
 }

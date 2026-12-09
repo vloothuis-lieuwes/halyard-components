@@ -1,7 +1,8 @@
 /*
  * The vocabulary fixtures in the full app, without a server: an in-memory
- * fetch serves each passing fixture page at its path, with the sidebar
- * fixture in the sidebar region of the shell. Submits are refused. For
+ * fetch serves each passing fixture page at its path. The shell's menu page
+ * lists every fixture; pages under /s/eng/ use the sidebar fixture as their
+ * menu (core 10.6). Submits are refused. For
  * looking at the renderers: `npm run demo` and open /fixtures.html.
  */
 import type { Page, Shell } from "@sourcehaven/halyard";
@@ -24,7 +25,7 @@ const LOOKS: Record<string, { color?: { slot: number; of: number }; tone?: strin
   bug: { color: { slot: 8, of: 8 } },
 };
 const pages = new Map<string, Page>();
-const nav: Shell["nav"] = [];
+const entries: { label: string; path: string }[] = [];
 for (const f of Object.values(files)) {
   if (f.check !== "ok") continue;
   const p = structuredClone(f.page);
@@ -35,10 +36,23 @@ for (const f of Object.values(files)) {
     const fieldLooks = (props?.fields ?? []).filter((x) => LOOKS[x.value.toLowerCase()]).map((x) => ({ field: x.field, ...LOOKS[x.value.toLowerCase()] }));
     if (fieldLooks.length) b.props = { ...(b.props as object), fieldLooks };
   }
+  if (p.path.startsWith("/s/eng/") && !p.path.endsWith("_side") && p.menu === undefined) p.menu = "/s/eng/_side";
   pages.set(p.path, p);
   pages.set(p.path.split("?")[0]!, p);
-  if (!p.path.endsWith("_side")) nav.push({ label: f.name.split(":")[0]!, path: p.path, group: "Fixtures" });
+  entries.push({ label: f.name.split(":")[0]!, path: p.path });
 }
+
+/** The menu page: one section with an entry and an open action per fixture. */
+const menu: Page = {
+  halyard: "2.1",
+  path: "/_menu",
+  title: "Fixtures",
+  position: "m1",
+  blocks: entries.map((e, i) => ({ id: `e${i}`, type: "halyard.entry@1", label: e.label })),
+  markup: entries.length ? [{ id: "fixtures", kind: "halyard.section@1", label: "Fixtures", start: "e0", end: `e${entries.length - 1}` }] : [],
+  actions: entries.map((e, i) => ({ id: `go-e${i}`, kind: "open", label: e.label, to: e.path, scope: { level: "block", target: `e${i}` } })),
+};
+pages.set(menu.path, menu);
 
 const json = (v: unknown, status = 200): Response => new Response(JSON.stringify(v), { status, headers: { "Content-Type": "application/json" } });
 
@@ -47,7 +61,7 @@ async function fixtures(input: RequestInfo | URL): Promise<Response> {
   const u = new URL(String(input), location.href);
   switch (u.pathname) {
     case "/demo/shell":
-      return json({ halyard: "2.1", title: "Fixtures", home: "/s/eng/dashboard", regions: [{ id: "nav", type: "halyard-components.sidebar@1", path: "/s/eng/_side" }], nav });
+      return json({ halyard: "2.1", title: "Fixtures", home: "/s/eng/dashboard", menu: menu.path } satisfies Shell);
     case "/demo/page": {
       const path = u.searchParams.get("path") ?? "";
       const p = pages.get(path) ?? pages.get(path.split("?")[0]!);

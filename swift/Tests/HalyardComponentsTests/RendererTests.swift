@@ -161,7 +161,7 @@ import Testing
 
 @MainActor @Test func regionTypesAreClaimed() {
     let caps = Renderers.components().caps
-    for name in ["halyard-components.sidebar@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] { #expect(caps.contains(name), "\(name)") }
+    for name in ["halyard-components.flyout@1", "halyard-components.inspector@1"] { #expect(caps.contains(name), "\(name)") }
 }
 
 @MainActor @Test func flyoutIsATransientOverlayWithTwoPages() throws {
@@ -174,8 +174,6 @@ import Testing
     // An overlay entry carries no path (vocabulary 17).
     #expect(r.accepts(Region(id: "fly", type: "halyard-components.flyout@1")))
     #expect(!r.accepts(Region(id: "fly", type: "halyard-components.flyout@1", path: "/x")))
-    let side = try #require(r.regionStyle("halyard-components.sidebar@1"))
-    #expect(side.placement == .leading && side.pages == 1 && !side.transient)
 }
 
 @Test func ownTextsFollowTheShellLang() {
@@ -263,7 +261,7 @@ import Testing
     #expect(d.thumb == "https://evil.example/a.png" && thumbPath(d.thumb) == nil)
     #expect(d.color?.slot == 3)
     #expect(valueLook(d.looks, "f") == .tone(.success))
-    #expect(decorIcon(b.decor) == "inbox" && !decorPin(b.decor))
+    #expect(decorIcon(b.decor) == "inbox")
     #expect(decorTone([Decoration(name: "halyard-components.tone@1", props: ["tone": .string("loud")])]) == "neutral")
 }
 

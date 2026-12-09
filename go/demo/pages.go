@@ -31,6 +31,8 @@ func (s *store) page(path string, caps manifest.Caps) (*halyard.Page, error) {
 	case u.Path == "/board":
 		limit, _ := strconv.Atoi(u.Query().Get("limit"))
 		p = s.board(path, u.Query().Get("swim") == "priority", limit)
+	case u.Path == menuPath:
+		p = s.menu(path)
 	case u.Path == "/timeline":
 		p = s.timeline(path)
 	case u.Path == "/table":

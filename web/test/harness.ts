@@ -7,7 +7,7 @@ import { registerComponents } from "../src/register";
 /** An in-memory Halyard server for tests: pages by path, recorded submits and fetches. */
 export class FakeServer {
   pages: Record<string, Page> = {};
-  shell: Shell = { halyard: "2.1", title: "Test", home: "/", nav: [] };
+  shell: Shell = { halyard: "2.1", title: "Test", home: "/" };
   submits: Submit[] = [];
   fetched: string[] = [];
   answer: (s: Submit) => Promise<Outcome> = async () => ({ outcome: "stored" });

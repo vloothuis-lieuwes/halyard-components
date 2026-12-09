@@ -16,8 +16,8 @@ import (
 // The reading aids of an item page (vocabulary 11.8): a jump list of the
 // sections and a stepper over the changes in its diff@1 blocks, both under
 // the g prefix of core 10.4. g c opens the contents, g n and g N step to
-// the next and previous change, and g l lists the changes. A shell nav
-// entry with the same key wins, because the app reads the prefix first.
+// the next and previous change, and g l lists the changes. A menu entry
+// with the same key wins, because the app reads the prefix first.
 
 // recountEvery is the least time between two recounts.
 const recountEvery = 250 * time.Millisecond

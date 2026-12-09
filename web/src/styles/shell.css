@@ -29,9 +29,6 @@ halyard-app .hy-menu-group-head + .hy-actions .hy-act::before { content: "+"; fo
 halyard-app .hy-menu-group-head + .hy-actions .hy-act-labels { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 halyard-app .hy-menu-group-head + .hy-actions kbd { display: none; }
 @media (hover: none) { halyard-app .hy-menu-group-head + .hy-actions { opacity: 1; } }
-halyard-app .hy-nav-group { padding: 0 var(--rl-space-3) var(--rl-space-3); }
-halyard-app .hy-nav-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-halyard-app .hy-nav-heading { margin: var(--rl-space-3) 0 var(--rl-space-1); padding: 0 var(--rl-space-2); font-size: var(--rl-font-size-sm); color: var(--rl-color-text-subtle); }
 halyard-app .hy-nav-item[aria-current="page"] { background: var(--rl-color-sidebar-active); }
 halyard-app .hy-side { flex: 1 0 auto; display: flex; flex-direction: column; }
 /* The drag handle on the sidebar's edge (role=separator; arrow keys resize, double-click resets). */

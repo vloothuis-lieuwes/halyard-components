@@ -40,15 +40,9 @@ func New(hub *server.Hub, seed uint64) (*Server, error) {
 	return &Server{st: st, hub: hub, rnd: rand.New(rand.NewPCG(seed, seed^0x9e3779b97f4a7c15))}, nil
 }
 
-// Shell returns the navigation.
+// Shell returns the shell; the menu page lists the views (core 10.6).
 func (s *Server) Shell(context.Context) (*halyard.Shell, error) {
-	return &halyard.Shell{Halyard: halyard.Version, Title: "Tickets", Home: "/board", Nav: []halyard.NavItem{
-		{Label: "Board", Path: "/board", Group: "Views"},
-		{Label: "Board by priority", Path: "/board?swim=priority", Group: "Views"},
-		{Label: "Board, 5 per lane", Path: "/board?limit=5", Group: "Views"},
-		{Label: "Timeline", Path: "/timeline", Group: "Views"},
-		{Label: "Table", Path: "/table", Group: "Views"},
-	}}, nil
+	return &halyard.Shell{Halyard: halyard.Version, Title: "Tickets", Home: "/board", Menu: menuPath}, nil
 }
 
 // Page builds the page at path for a client that renders caps.

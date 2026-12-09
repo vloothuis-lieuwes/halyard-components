@@ -20,6 +20,8 @@ type fake struct {
 	submits []*halyard.Submit
 	answer  func(*halyard.Submit) *halyard.Outcome
 	frames  chan *halyard.Frame
+	// menuDown makes the menu page fail to load.
+	menuDown bool
 }
 
 func newFake(pages ...*halyard.Page) *fake {
@@ -31,11 +33,27 @@ func newFake(pages ...*halyard.Page) *fake {
 }
 
 func (f *fake) Shell(context.Context) (*halyard.Shell, error) {
-	return &halyard.Shell{Halyard: "2.0", Title: "T", Nav: []halyard.NavItem{
-		{Label: "Board", Path: "/board"}, {Label: "Item", Path: "/item/T-1"}}}, nil
+	return &halyard.Shell{Halyard: "2.0", Title: "T", Menu: "/_menu"}, nil
 }
 
+// fakeMenu is the fake's menu page: entries Board and Item.
+var fakeMenu = &halyard.Page{Halyard: "2.0", Path: "/_menu", Title: "Menu", Position: "m",
+	Blocks: []halyard.Block{{ID: "board", Type: "halyard.entry@1", Label: "Board"}, {ID: "item", Type: "halyard.entry@1", Label: "Item"}},
+	Actions: []halyard.Action{
+		{ID: "go-board", Kind: halyard.KindOpen, Label: "Board", To: "/board", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "board"}}},
+		{ID: "go-item", Kind: halyard.KindOpen, Label: "Item", To: "/item/T-1", Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "item"}}},
+	}}
+
 func (f *fake) Page(_ context.Context, path string) (*halyard.Page, error) {
+	if path == fakeMenu.Path {
+		f.mu.Lock()
+		down := f.menuDown
+		f.mu.Unlock()
+		if down {
+			return nil, &client.ProblemError{Status: 503, Problem: halyard.Problem{Code: halyard.CodeUnavailable}}
+		}
+		return page.Clone(fakeMenu), nil
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.fetched = append(f.fetched, path)

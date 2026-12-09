@@ -261,14 +261,14 @@ describe("halyard-components.nav@1", () => {
     expect(s.fetched.length).toBe(before);
   });
 
-  it("works as a sidebar region and pins an unlabelled last section at the end", async () => {
+  it("works as the menu page and pins an unlabelled last section at the end", async () => {
     const side = fixturePage("menu.json");
     const last = side.markup![side.markup!.length - 1]!;
     delete (last as { label?: string }).label;
     const s = server();
     s.pages[side.path] = side;
-    const main: Page = { ...blank("/s/eng/board", "Board"), regions: [{ id: "nav", type: T.sidebar, path: side.path }] };
-    s.pages["/s/eng/inbox"] = { ...blank("/s/eng/inbox", "Inbox"), regions: [{ id: "nav", type: T.sidebar, path: side.path }] };
+    const main: Page = { ...blank("/s/eng/board", "Board"), menu: side.path };
+    s.pages["/s/eng/inbox"] = { ...blank("/s/eng/inbox", "Inbox"), menu: side.path };
     const { app } = await mount(main, s, opts());
     const nav = app.querySelector(".hy-sidebar .hy-menu-lens")!;
     expect(nav).not.toBeNull();

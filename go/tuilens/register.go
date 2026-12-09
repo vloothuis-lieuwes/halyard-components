@@ -60,7 +60,6 @@ func Register(r *tui.Renderers, opts ...Option) {
 
 	// Region types (vocabulary 17): placement, navigation rule, pages shown
 	// and whether the region closes when the screen changes.
-	tui.Region(r, vocab.TypeSidebarV1, tui.Leading, shell.RegionReset)
 	tui.Region(r, vocab.TypeFlyoutV1, tui.Overlay, shell.RegionReset, tui.RegionPages(2), tui.Transient())
 	tui.Region(r, vocab.TypeInspectorV1, tui.Trailing, shell.RegionPush)
 

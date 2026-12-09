@@ -5,7 +5,7 @@
   "covers": "Core: input: longtext with format: markdown (6.5.2) on a form page opened with intent: task (10.1); the editor's formatting toolbar.",
   "check": "ok",
   "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Description\n  - ! halyard-components.text@1: Description\n",
-  "click": ["[data-hy-screen] [data-hy-block=\"body\"] .hy-title-link"],
+  "click": ["[data-hy-screen]:not([data-hy-menu]) [data-hy-block=\"body\"] .hy-title-link"],
   "page": {
     "halyard": "2.0",
     "path": "/w/input-markdown-modal",

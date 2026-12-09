@@ -33,9 +33,8 @@ export const MAX_OPTIONS = 50;
 /**
  * Registers the `halyard-components.nav@1` lens and the `halyard-components.places@1` block
  * (vocabulary 11.1). The lens draws its record@1 blocks as entries and
- * claims every page action: it draws them in its own "+" menu. icon@1 and
- * pin@1 draw nothing themselves; the lens reads icon@1, and pin@1 is for a
- * phone tab bar, which this client does not draw.
+ * claims every page action: it draws them in its own "+" menu. icon@1
+ * draws nothing itself; the lens reads it.
  */
 export function registerMenu(r: Renderers): void {
   r.lens(
