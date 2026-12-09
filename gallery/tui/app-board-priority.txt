@@ -1,36 +1,36 @@
-╭─ Tickets ─────────────╮╭─────────────────────────────────────────────────────────────────────────────────────────────╮
-│                       ││ Tickets › Board by priority                                                 n Create ticket │
-│  Views                ││ ─────────────────────────────────────────────────────────────────────────────────────────── │
-│    Board              ││ ▸ critical (0)                                                                              │
-│    Board by priority  ││ Backlog (0)                  │Ready (0)                    │Planning (0)                    │
-│    Board, 5 per lane  ││ ─────────────────────────────│─────────────────────────────│─────────────────────────────   │
-│    Timeline           ││   (empty)                    │  (empty)                    │  (empty)                       │
-│    Table              ││   lanes 1–3 of 7 · ←/→                                                                      │
-│                       ││ ▸ high (3)                                                                                  │
-│                       ││ Backlog (2)                  │Ready (0)                    │Planning (0)                    │
-│                       ││ ─────────────────────────────│─────────────────────────────│─────────────────────────────   │
-│                       ││ ◷ TKT-2FDTJE                 │  (empty)                    │  (empty)                       │
-│                       ││  Read-gate scope command pay…│                             │                                │
-│                       ││  enhancement · high · m      │                             │                                │
-│                       ││   ↓ 1                        │                             │                                │
-│                       ││   lanes 1–3 of 7 · ←/→                                                                      │
-│                       ││ ▸ medium (43)                                                                               │
-│                       ││ Backlog (18)                 │Ready (4)                    │Planning (0)                    │
-│                       ││ ─────────────────────────────│─────────────────────────────│─────────────────────────────   │
-│                       ││ ◷ TKT-0IGI4V                 │◷ TKT-2N9T4TQ                │  (empty)                       │
-│                       ││  Flush-on-author-change: syn…│ Derive postgres indexes fro…│                                │
-│                       ││  enhancement · medium · m    │ enhancement · medium · m    │                                │
-│                       ││   ↓ 17                       │  ↓ 3                        │                                │
-│                       ││   lanes 1–3 of 7 · ←/→                                                                      │
-│                       ││ ▸ low (26)                                                                                  │
-│                       ││ Backlog (10)                 │Ready (6)                    │Planning (2)                    │
-│                       ││ ─────────────────────────────│─────────────────────────────│─────────────────────────────   │
-│                       ││ ◷ TKT-0HLG9H                 │◷ TKT-0K5YH                  │◷ TKT-2NO1LXC                   │
-│                       ││  count_related() predicate l…│ Add documents: block + e2e …│ rela test: stub and record …   │
-│                       ││  enhancement · low · l       │ test · low · m              │ enhancement · low · s          │
-│                       ││   ↓ 9                        │  ↓ 5                        │  ↓ 1                           │
-│                       ││   lanes 1–3 of 7 · ←/→                                                                      │
-│                       ││                                                                                             │
-│                       ││                                                                                             │
-╰───────────────────────╯╰─────────────────────────────────────────────────────────────────────────────────────────────╯
- enter open · h/l lane · w No swimlanes · a actions · esc back · tab pane · q quit · ? help
+╭─ Tickets ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  VIEWS                       ││ Board by priority                                                    n Create ticket │
+│ ▎   Board                    ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│     Board by priority        ││ ▸ critical (0)                                                                       │
+│     Board, 5 per lane        ││ Backlog (0)                │Ready (0)                  │Planning (0)                 │
+│     Timeline                 ││ ───────────────────────────│───────────────────────────│───────────────────────────  │
+│     Table                    ││   (empty)                  │  (empty)                  │  (empty)                    │
+│                              ││   lanes 1–3 of 7 · ←/→                                                               │
+│                              ││ ▸ high (3)                                                                           │
+│                              ││ Backlog (2)                │Ready (0)                  │Planning (0)                 │
+│                              ││ ───────────────────────────│───────────────────────────│───────────────────────────  │
+│                              ││ ◷ TKT-2FDTJE               │  (empty)                  │  (empty)                    │
+│                              ││  Read-gate scope command p…│                           │                             │
+│                              ││  enhancement · high · m    │                           │                             │
+│                              ││   ↓ 1                      │                           │                             │
+│                              ││   lanes 1–3 of 7 · ←/→                                                               │
+│                              ││ ▸ medium (43)                                                                        │
+│                              ││ Backlog (18)               │Ready (4)                  │Planning (0)                 │
+│                              ││ ───────────────────────────│───────────────────────────│───────────────────────────  │
+│                              ││ ◷ TKT-0IGI4V               │◷ TKT-2N9T4TQ              │  (empty)                    │
+│                              ││  Flush-on-author-change: s…│ Derive postgres indexes f…│                             │
+│                              ││  enhancement · medium · m  │ enhancement · medium · m  │                             │
+│                              ││   ↓ 17                     │  ↓ 3                      │                             │
+│                              ││   lanes 1–3 of 7 · ←/→                                                               │
+│                              ││ ▸ low (26)                                                                           │
+│                              ││ Backlog (10)               │Ready (6)                  │Planning (2)                 │
+│                              ││ ───────────────────────────│───────────────────────────│───────────────────────────  │
+│                              ││ ◷ TKT-0HLG9H               │◷ TKT-0K5YH                │◷ TKT-2NO1LXC                │
+│                              ││  count_related() predicate…│ Add documents: block + e2…│ rela test: stub and recor…  │
+│                              ││  enhancement · low · l     │ test · low · m            │ enhancement · low · s       │
+│                              ││   ↓ 9                      │  ↓ 5                      │  ↓ 1                        │
+│                              ││   lanes 1–3 of 7 · ←/→                                                               │
+│                              ││                                                                                      │
+│                              ││                                                                                      │
+╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
+ enter open · h/l lane · w No swimlanes · a actions · esc back · g b Board · g t Timeline · g l Table · ? help

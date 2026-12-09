@@ -97,7 +97,14 @@ The pull request then shows the change as a text diff.
 ## Checks on a pull request
 
 The Gallery workflow takes every shot and compares it with the published
-gallery of `main`. The job summary lists the changed shots. The
+gallery of `main`. The job summary lists the changed shots.
+
+A pull request only shoots the clients its changed files can affect: the
+`changes` job in `.github/workflows/gallery.yml` maps paths to clients. A
+change to `web/` shoots only the web client; a change to the gallery server,
+fixtures, spec or shared Go code shoots all of them. The site takes the shots
+of a skipped client from the published gallery, and the job summary names
+the skipped clients. A push to `main` always shoots every client. The
 **gallery-site** artifact holds the site: changed shots have a red border,
 and the shot from `main`. A changed PNG of the same size also gets a picture
 of the changed pixels. Turn on "Changed
