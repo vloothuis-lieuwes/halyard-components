@@ -500,17 +500,26 @@ func mdPassage(src string, lines []mdLine, marksOK bool) []tui.PassageLine {
 		toRune[len(src)] = n
 	}
 	var out []tui.PassageLine
+	gap := false
 	for _, l := range lines {
 		if l.kind == lineBlank || l.kind == lineRule || len(l.runs) == 0 {
+			gap = true
 			continue
 		}
-		pl := tui.PassageLine{Lead: l.lead, Hang: l.hang}
+		// The look of the block view: a blank line where it has one, and
+		// each run's style.
+		pl := tui.PassageLine{Lead: l.lead, Hang: l.hang, Gap: gap}
+		gap = false
 		for _, r := range l.runs {
 			at := -1
 			if marksOK && r.src >= 0 && r.src+len(r.text) <= len(src) {
 				at = toRune[r.src]
 			}
-			pl.Runs = append(pl.Runs, tui.PassageRun{Text: r.text, Src: at, Extra: r.extra})
+			run := tui.PassageRun{Text: r.text, Src: at, Extra: r.extra}
+			if !r.extra {
+				run.Style = r.flags.style()
+			}
+			pl.Runs = append(pl.Runs, run)
 		}
 		out = append(out, pl)
 	}
