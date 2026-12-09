@@ -8,7 +8,7 @@
 │   # Bugs                 ▲ 5 ││                                                                                      │
 │   ▥ Board                    ││   Specification                                                                      │
 │   ═ Gantt                    ││   ▌ spec.pdf ⤓                                                                       │
-│   ▦ Calendar                 ││   ▌   Cached: 2026-12-03 10:00                                                       │
+│   ▦ Calendar                 ││   ▌   Cached: 2026-12-03 09:00                                                       │
 │   ◫ Dashboard                ││     Login revamp                                                                     │
 │                              ││                                                                                      │
 │  OPEN WORK                   ││     Scope: sessions and tokens.                                                      │
