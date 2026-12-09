@@ -819,7 +819,9 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 /* ---- Markdown editor of longtext inputs and the composer (mdeditor.ts) ---- */
 hyc-md-editor { position: relative; display: block; }
 .hyc-md-editor[hidden] { display: none; }
-.hyc-md-editor { border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); }
+.hyc-md-editor { position: relative; border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); }
+/* The placeholder of an empty editor (core 6.5): drawn over the content, never part of it. */
+.hyc-md-editor.hyc-md-empty::before { content: attr(data-placeholder); position: absolute; padding: var(--rl-space-2) var(--rl-space-3); color: var(--rl-color-text-muted); pointer-events: none; white-space: pre-wrap; }
 .hyc-md-editor:focus-within { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
 .hyc-md-content { min-height: 6em; padding: var(--rl-space-2) var(--rl-space-3); outline: none; white-space: pre-wrap; }
 .hyc-md-content p { margin: 0 0 var(--rl-space-2); }

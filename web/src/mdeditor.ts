@@ -63,8 +63,10 @@ export type MdControl = Pick<InputControl, "id" | "labelId" | "part" | "value" |
  * redraw.
  */
 export class HycMdEditor extends LitElement {
-  static override properties = { control: { attribute: false }, toolbar: { type: Boolean } };
+  static override properties = { control: { attribute: false }, toolbar: { type: Boolean }, placeholder: { attribute: false } };
   declare control: MdControl | null;
+  /** Example text shown while the editor is empty; never a value (core 6.5). */
+  declare placeholder: string;
   /** Whether the editor shows its formatting toolbar. */
   declare toolbar: boolean;
 
@@ -89,6 +91,7 @@ export class HycMdEditor extends LitElement {
     super();
     this.control = null;
     this.toolbar = false;
+    this.placeholder = "";
     this.addEventListener("keydown", (e) => this.key(e), { capture: true });
     this.addEventListener("focusout", (e) => {
       if (!this.contains(e.relatedTarget as Node | null)) this.close();
@@ -173,6 +176,7 @@ export class HycMdEditor extends LitElement {
     if (!c || this.handle !== h) return;
     h.dom.id = c.id;
     h.dom.setAttribute("aria-labelledby", c.labelId);
+    if (this.placeholder) h.dom.setAttribute("aria-placeholder", this.placeholder);
     // A label does not focus a contenteditable by itself.
     this.label = document.getElementById(c.labelId);
     this.label?.addEventListener("click", this.focusEditor);
@@ -386,12 +390,13 @@ export class HycMdEditor extends LitElement {
       : nothing;
     return html`${this.handle
         ? nothing
-        : html`<textarea id=${c.id} rows="4" .value=${live(c.value)}
+        : html`<textarea id=${c.id} rows="4" placeholder=${this.placeholder || nothing} .value=${live(c.value)}
             @input=${(e: Event) => {
               const v = (e.target as HTMLTextAreaElement).value;
               this.lastSet = v;
               c.set(v);
-            }}></textarea>`}${bar}<div class="hyc-md-editor" ?hidden=${!this.handle} ${ref((el) => (this.mount = (el as HTMLElement | undefined) ?? null))}></div>${list}`;
+            }}></textarea>`}${bar}<div class=${this.placeholder && c.value === "" ? "hyc-md-editor hyc-md-empty" : "hyc-md-editor"}
+            data-placeholder=${this.placeholder || nothing} ?hidden=${!this.handle} ${ref((el) => (this.mount = (el as HTMLElement | undefined) ?? null))}></div>${list}`;
   }
 }
 
@@ -404,7 +409,7 @@ declare global {
 }
 
 /** The control of a `longtext` input with `format: markdown`. */
-export const markdownInput: InputRenderer = (c) => html`<hyc-md-editor .control=${c} toolbar></hyc-md-editor>`;
+export const markdownInput: InputRenderer = (c) => html`<hyc-md-editor .control=${c} .placeholder=${c.props.placeholder} toolbar></hyc-md-editor>`;
 
 /** Registers the Markdown editor for `longtext` inputs with `format: markdown` (core 6.5). */
 export function registerMarkdownEditor(r: Renderers): void {

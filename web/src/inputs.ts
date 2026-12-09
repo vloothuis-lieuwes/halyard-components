@@ -1,5 +1,5 @@
 import { colorInput, type InputRenderer, type Renderers } from "@sourcehaven/halyard/lit";
-import { html } from "lit";
+import { html, nothing } from "lit";
 import { registerMarkdownEditor } from "./mdeditor";
 
 /** The app input types of this vocabulary (vocabulary 18). */
@@ -17,8 +17,8 @@ const LOCAL = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$/;
  */
 export const datetimeInput: InputRenderer = (c) =>
   c.props.value === "" || LOCAL.test(c.props.value)
-    ? html`<input id=${c.id} type="datetime-local" step="60" ?required=${c.props.required} .value=${c.value} />`
-    : html`<input id=${c.id} type="text" ?required=${c.props.required} .value=${c.value} />`;
+    ? html`<input id=${c.id} type="datetime-local" step="60" ?required=${c.props.required} placeholder=${c.props.placeholder || nothing} .value=${c.value} />`
+    : html`<input id=${c.id} type="text" ?required=${c.props.required} placeholder=${c.props.placeholder || nothing} .value=${c.value} />`;
 
 /** Registers the controls of the app input types (vocabulary 18). */
 export function registerInputs(r: Renderers): void {

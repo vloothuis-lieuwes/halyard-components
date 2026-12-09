@@ -22,6 +22,16 @@ describe("app input types", () => {
     expect(server.submits[0]!.values).toEqual({ starts: "2026-12-08T14:00", ends: "2026-12-08T15:30" });
   });
 
+  it("shows the placeholder in an empty date and time and does not send it", async () => {
+    const page = fixturePage("widgets/input-datetime.json");
+    page.blocks[1]!.props!["placeholder"] = "<b>ends</b>";
+    const { app } = await show(page);
+    const ends = app.querySelectorAll<HTMLInputElement>('input[type="datetime-local"]')[1]!;
+    expect(ends.getAttribute("placeholder")).toBe("<b>ends</b>");
+    expect(app.querySelector("b")).toBeNull();
+    expect(app.querySelectorAll<HTMLInputElement>('input[type="datetime-local"]')[0]!.hasAttribute("placeholder")).toBe(false);
+  });
+
   it("keeps a date and time in another form as text", async () => {
     const page = fixturePage("widgets/input-datetime.json");
     page.blocks[0]!.props!["value"] = "2026-12-08T14:00:00Z";

@@ -85,6 +85,32 @@ describe("<hyc-md-editor> on its own", () => {
     expect(f.focused).toBe(1);
   });
 
+  it("shows the placeholder only while empty and never sets it as the value", async () => {
+    const f = fake();
+    useFactory(f.factory);
+    const { el, sets } = editor({ value: "" });
+    el.placeholder = "Beschrijving:";
+    await settle(el as never);
+    const box = el.querySelector(".hyc-md-editor")!;
+    expect(box.classList.contains("hyc-md-empty")).toBe(true);
+    expect(box.getAttribute("data-placeholder")).toBe("Beschrijving:");
+    expect(f.handle.dom.getAttribute("aria-placeholder")).toBe("Beschrijving:");
+    expect(f.made).toEqual([""]);
+    expect(sets).toEqual([]);
+    el.control = { ...el.control!, value: "x" };
+    await settle(el as never);
+    expect(box.classList.contains("hyc-md-empty")).toBe(false);
+  });
+
+  it("puts the placeholder on the textarea until the editor loads", async () => {
+    useFactory(() => new Promise<EditorHandle>(() => {}));
+    const { el } = editor({ value: "" });
+    el.placeholder = "Acceptatiecriteria:";
+    await settle(el as never);
+    expect(el.querySelector("textarea")!.getAttribute("placeholder")).toBe("Acceptatiecriteria:");
+    expect(el.querySelector("textarea")!.value).toBe("");
+  });
+
   it("sets the draft for an edit and replaces the text only for a new value", async () => {
     const f = fake();
     useFactory(f.factory);
