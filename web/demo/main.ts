@@ -10,6 +10,9 @@ import { registerComponents } from "../src/index";
 import "../src/style.css";
 import "../src/theme";
 
+// The inspection toolbar, in development only.
+if (import.meta.env.DEV) void import("@sourcehaven/halyard/lit/inspect");
+
 const app = document.querySelector("halyard-app")!;
 app.routing = "hash";
 app.renderers = registerComponents(new Renderers());
