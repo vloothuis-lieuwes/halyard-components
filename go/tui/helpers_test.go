@@ -20,6 +20,8 @@ type fake struct {
 	submits []*halyard.Submit
 	answer  func(*halyard.Submit) *halyard.Outcome
 	frames  chan *halyard.Frame
+	// menuDown makes the menu page fail to load.
+	menuDown bool
 }
 
 func newFake(pages ...*halyard.Page) *fake {
@@ -44,6 +46,12 @@ var fakeMenu = &halyard.Page{Halyard: "2.0", Path: "/_menu", Title: "Menu", Posi
 
 func (f *fake) Page(_ context.Context, path string) (*halyard.Page, error) {
 	if path == fakeMenu.Path {
+		f.mu.Lock()
+		down := f.menuDown
+		f.mu.Unlock()
+		if down {
+			return nil, &client.ProblemError{Status: 503, Problem: halyard.Problem{Code: halyard.CodeUnavailable}}
+		}
 		return page.Clone(fakeMenu), nil
 	}
 	f.mu.Lock()

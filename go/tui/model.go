@@ -46,9 +46,12 @@ type Model struct {
 	// entries (core 10.6); the header lists them and tab cycles them.
 	menuPath string
 	entries  []action.MenuEntry
-	history       []string
-	gen           int
-	loadErr       error
+	// menuErr is why the menu page did not load; the shown entries stay
+	// and ctrl+r retries.
+	menuErr string
+	history []string
+	gen     int
+	loadErr error
 
 	confirmed *halyard.Page
 	pending   []inFlight
@@ -184,9 +187,15 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case menuMsg:
 		if msg.path == m.menuPath {
-			m.entries = nil
-			if r, err := action.NewResolver(msg.page); msg.err == nil && err == nil {
-				m.entries = r.MenuEntries()
+			err := msg.err
+			var r *action.Resolver
+			if err == nil {
+				r, err = action.NewResolver(msg.page)
+			}
+			if err != nil {
+				m.menuErr = err.Error()
+			} else {
+				m.menuErr, m.entries = "", r.MenuEntries()
 			}
 		}
 	case pageMsg:
@@ -235,7 +244,7 @@ func (m *Model) syncMenu() tea.Cmd {
 	if path == m.menuPath {
 		return nil
 	}
-	m.menuPath, m.entries = path, nil
+	m.menuPath, m.entries, m.menuErr = path, nil, ""
 	if path == "" {
 		return nil
 	}
@@ -247,6 +256,10 @@ func (m *Model) syncMenu() tea.Cmd {
 
 func (m *Model) reload() tea.Cmd {
 	m.status = "Reloading"
+	if m.menuErr != "" {
+		m.menuPath = "" // fetch the menu again
+		return tea.Batch(m.fetch(), m.syncMenu())
+	}
 	return m.fetch()
 }
 

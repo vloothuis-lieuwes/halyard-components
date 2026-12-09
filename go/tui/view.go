@@ -167,6 +167,9 @@ func (m *Model) header() []string {
 		}
 		tabs = append(tabs, s)
 	}
+	if m.menuErr != "" {
+		tabs = append(tabs, stDim.Render("menu: "+m.menuErr+" · ctrl+r retry"))
+	}
 	title := m.path()
 	info := ""
 	if m.view != nil {
