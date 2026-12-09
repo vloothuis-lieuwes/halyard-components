@@ -98,7 +98,8 @@ function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
   for (const b of blocks) for (const f of blockProps(b).fields) if (f.field && !seen.has(f.field) && f.value !== nameOf(b)) seen.set(f.field, f.label || f.field);
   // At most 50 columns (vocabulary 13).
   const columns = [...seen].slice(0, 50).map(([field, label]) => ({ field, label }));
-  return html`<table class="hy-tile-table">
+  // The table scrolls inside its tile, so many or wide columns never widen the dashboard.
+  return html`<div class="hy-tile-scroll"><table class="hy-tile-table">
     <thead>
       <tr>
         <th scope="col">${t("title")}</th>
@@ -130,7 +131,7 @@ function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
         </tr>`;
       })}
     </tbody>
-  </table>`;
+  </table></div>`;
 }
 
 /**
