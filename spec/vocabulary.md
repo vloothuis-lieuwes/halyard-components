@@ -34,7 +34,7 @@ never information. For example, a record's dates are in its `span` prop
 | `timeline@1` | `record@1` blocks with a valid `span`, optionally inside `group@1` markup. | A time axis with bars, group summary bars and `depends@1` arrows. The client owns zoom and scrolling. |
 | `item@1` | `Page.subject` set. A `record@1` block first, then markup. | A detail page: the lead, then the header, sections of fields and text, related lists and tabs. |
 | `table@1` | `record@1` blocks, optionally inside `group@1` markup. `Page.props.columns` lists the columns. | A table with optional group headings. |
-| `nav@1` | Root children are `group@1` or `section@1` markup holding `record@1` blocks, as entries, and `group@1` markup nested up to 3 levels deep. A page lead may come first (see Lead below). | A sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
+| `nav@1` | Root children are `group@1` or `section@1` markup holding `record@1` blocks, as entries, and `group@1` markup nested up to 3 levels deep. A page lead may come first (see Lead below). | The menu page (core 10.6) as a sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
 | `calendar@1` | `record@1` blocks with a valid `span`. No markup. `Page.props.anchor`, when set, is a date. | A month, week or day grid of events (section 11.2). |
 | `dashboard@1` | Root children are `group@1` markup, one card each. A group holds `metric@1`, `chart@1` and `record@1` blocks. | A grid of cards (section 11.3). |
 | `thread@1` | `message@1` blocks, oldest first, optionally inside `group@1` markup, such as one group per day. Groups hold blocks only. A page lead may come first (see Lead below). | A conversation, oldest message at the top, under its lead (section 11.4). |
@@ -87,7 +87,7 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
 - `key`, `fields`, `text` (`record@1`): the facts of the item. A short fact such as a kind or a claim is a field; `looks@1` can colour it.
   A client draws them as the lens sees fit. Section 8 describes the
   decorations that add a state, a colour, an image or a look to a record
-  (`tone@1`, `color@1`, `thumb@1`, `looks@1`, `icon@1`, `pin@1`).
+  (`tone@1`, `color@1`, `thumb@1`, `looks@1`, `icon@1`).
 - `href` (`record@1`): an address the entry opens, honoured only by the
   `nav@1` lens (section 15). Every other lens ignores it.
 - `fieldLinks` (`record@1`): a link per
@@ -672,7 +672,7 @@ Decorations that no longer apply are dropped.
 A decoration is presentation only (core 20). A client may always ignore
 one, so a page must make sense without it. `surface@1` and `shade@1`
 apply to every block and every markup kind. So do `tone@1` and `color@1`.
-`thumb@1` applies to `record@1` blocks only. `icon@1` applies to `record@1` and `text@1` blocks and `tab@1` markup only. `pin@1` applies to `record@1` blocks, and counts on a `nav@1` page only. `looks@1` applies to
+`thumb@1` applies to `record@1` blocks only. `icon@1` applies to `record@1` and `text@1` blocks and `tab@1` markup only. `looks@1` applies to
 `record@1`, `halyard.input@1`, `flow@1` and `chart@1` blocks only (section 8.1).
 
 - `surface@1` puts a surface under the item. `variant` is `plain` (no
@@ -710,9 +710,6 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
 - `icon@1` draws a symbol before the label of a `record@1`, such as a
   sidebar entry, of a `tab@1`, or before the text of a `text@1`. Its `name` is from the icon set (section 10). A client
   draws no icon for an unknown name.
-- `pin@1` keeps an entry of a `nav@1` page in reach, such as a tab in a
-  phone tab bar (sections 11.1 and 17.1). It has no props. Elsewhere it
-  is dropped. The web client has no tab bar and does not claim it.
 - `looks@1` says how parts of the item look, by key. Its `looks` is a
   list of `look` structs: a `key`, and a recognition colour (`color`, a
   swatch, section 2.1), a tone (`tone`) or a place on a scale (`scale`,
@@ -838,23 +835,17 @@ does not break readers.
 
 ## 11. Types
 
-### 11.1 Sidebar
+### 11.1 Menu
 
-The `nav@1` lens draws a `record@1` as one sidebar entry: icon (`icon@1`),
+The `nav@1` lens draws the menu page (core 10.6) as a sidebar. It draws a
+`record@1` as one sidebar entry: icon (`icon@1`),
 label and, at the end, badges. Each non-empty value in the record's
 `fields` is a badge. Its accessible name is "label: value". `looks@1`
 can colour a badge per field key with a tone. The entry's `tone@1`
 colours the entry and its badges.
-Selecting the entry runs its first navigation action: the first block
-action that applies to it, is not a `submit` and has `to`. Its other actions
-go in a context menu.
-
-The current entry is derived, not sent. The client takes the path of the
-top screen without its query. Each entry has the `to` of its first
-navigation action, without its query, as its prefix. An entry is current
-when the path equals the prefix, or starts with the prefix followed by
-`/`. When several entries match, the longest prefix wins, and then the
-first entry. The client updates the mark on every navigation.
+Selecting the entry runs its entry action (core 10.6). Its other actions
+go in a context menu. The current entry follows core 10.6; the client
+updates the mark on every navigation.
 
 A `group@1` inside a section or group of a `nav@1` page indents its
 entries one level. At most 3 levels are allowed (`vocab.MaxNavDepth`,
@@ -862,21 +853,13 @@ entries one level. At most 3 levels are allowed (`vocab.MaxNavDepth`,
 label, when it has one, is a sub-heading. Without a label it only
 indents.
 
-`pin@1` on an entry says the user needs this destination in reach at all
-times, such as a tab on a phone (17.1). It is the server's choice. A
-client that always shows the whole nav page MAY ignore it. A client
-honours at most 3 pinned entries, in page order, and ignores the rest. It
-does not honour an entry that:
+A main entry (core 10.6) is a record whose entry action has weight
+`main`, such as a tab on a phone (17.1). Unlike core, the `nav@1` lens
+does not honour a main entry in a nested group, or one with an `href`
+(an external link, 15).
 
-- sits in a nested group, not at the top level of a section of the page;
-- has an `href` (an external link, 15);
-- has no navigation action, or whose navigation action opens a `region`
-  or has `intent: task`;
-- has a path that breaks the core 10.1 path rules, or the same path as an
-  earlier pinned entry.
-
-An `open` action of the nav page with weight `main`, such as "New task",
-is a quick action. A phone shows at most 3, with valid paths, on the Home
+A page action (scope `page`) of kind `open` and weight `main` on the menu
+page, such as "New task", is a quick action. A phone shows at most 3, with valid paths, on the Home
 tab (17.1).
 
 `places@1` is a choice between places, such as spaces. In the `nav@1`
@@ -885,7 +868,7 @@ the lead below it. The client draws
 it as a picker showing the selected option's label, or the block's label
 when `selected` is -1 or out of range. Choosing another option opens the
 option's `path` as a new stack bottom: the client replaces the whole stack
-with that path, as for a shell `nav` entry (core 10.1). Before it replaces
+with that path, as for a menu entry (core 10.6). Before it replaces
 a stack that holds a form with unsaved edits, it asks the user. The client
 does not offer an option whose path breaks the core 10.1 path rules.
 
@@ -1165,7 +1148,7 @@ in the contents as list items, never as the stepper's text.
 
 The terminal uses only the `g` prefix, so no bare key clashes with an
 action key, and the user can turn it off with the other single-key
-shortcuts. A shell nav entry with the same key wins.
+shortcuts. A menu key (core 10.4) with the same key wins.
 
 **Safety.** The aids read the page and send nothing to the server.
 
@@ -1317,7 +1300,7 @@ dashboard card to the dashboard's columns.
   lens ignores it. It is a stopgap until core has an open-url action.
   Unlike a Markdown link (section 12), the web client
   opens an entry of another origin without asking: the entry comes from
-  the server's own nav page, not from user text, and the browser shows its
+  the server's own menu page, not from user text, and the browser shows its
   address as for any link. The server sends no credentials in it.
 - **View text.** A `text@1` block in the lead (section 1) is view text,
   drawn above the lens body. The web client shows its text only, and its
@@ -1423,44 +1406,41 @@ whether it is transient. It claims only the types it registers.
 
 | Type | Placement | Rule | Pages | Transient | Phone |
 |---|---|---|---|---|---|
-| `sidebar@1` | leading | reset | 1 | no | The tab bar and the Menu tab (17.1) |
 | `flyout@1` | overlay | reset | 2 | yes | A sheet |
 | `inspector@1` | trailing | push | 1 | no | A sheet behind a button named by `label` |
 
-- `sidebar@1` is app or space navigation, usually a `nav@1` page. It
-  draws only the top page of its region stack.
-- `flyout@1` is a quick look opened from the sidebar. It shows over the
-  main screen, beside the sidebar, only while it holds a page, so its
+- `flyout@1` is a quick look opened from the menu (core 10.6). It shows
+  over the main screen, beside the menu, only while it holds a page, so its
   region entries carry no `path`. A row in its list opens the entity in
   the same region, so the entity shows beside the list: the two top pages
   side by side, the older one first. It closes when the screen changes.
-  The web client slides the flyout out from under the sidebar, and the
+  The web client slides the flyout out from under the menu, and the
   entity out from under the list. In the web and SwiftUI clients the list
-  keeps the width of a sidebar page; the entity takes the free width up
+  keeps the width of the menu; the entity takes the free width up
   to about a page, so it can be read and edited in place.
 - `inspector@1` shows details of the selected row or the current record.
   It draws the top page with a back control.
 
 The web, TUI and SwiftUI runtimes in core draw each region page with a
-close control. They draw an overlay region beside the sidebar, over the
+close control. They draw an overlay region beside the menu, over the
 main screen, which does not move; a terminal draws it as a column after
-the sidebar instead. Escape closes the top page of an overlay region (web,
+the menu instead. Escape closes the top page of an overlay region (web,
 macOS, iPadOS). With 2 pages, each page is live, and a client without room
 for 2 draws only the top page; a terminal always draws only the top page.
 A query form or an `open` action on a region page that leads to the same
 page with another query updates that page in place. The inspector's sheet
 and back control still need runtime support in core.
 
-### 17.1 Sidebar on a phone
+### 17.1 Menu on a phone
 
-A phone draws a `sidebar@1` region as the tab bar of core 10. Its page,
-usually a `nav@1`, gives the tabs:
+A phone draws the menu page (core 10.6), usually a `nav@1` page, as the
+tab bar of core 10:
 
 - Home: the shell `home`. The page's `places@1` is the title menu of the
   Home tab's first screen, so it never scrolls away. Choosing an option
   resets every tab's stack (core 10).
-- Pinned: one tab per honoured `pin@1` entry (11.1), with the entry's
-  label, icon and badges. Its stack starts at the entry's path.
+- Main: one tab per honoured main entry (core 10.6, 11.1), with the
+  entry's label, icon and badges. Its stack starts at the entry's path.
 - Menu: the whole page. The `places@1` is its title menu too, not a row.
   A section with a heading folds; the client remembers which are open. A
   section without a heading stays open. The current entry (11.1) follows
@@ -1469,7 +1449,7 @@ usually a `nav@1`, gives the tabs:
 - Search: when the shell has `search` (core 10.5).
 
 The page's quick actions (11.1) show as a "+" menu on the Home tab. The
-other actions of the page show in the Menu tab's toolbar. Without pinned
+other actions of the page show in the Menu tab's toolbar. Without main
 entries, the tabs are Home, Menu and Search.
 
 ## 18. Input types

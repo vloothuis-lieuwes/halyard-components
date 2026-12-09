@@ -743,7 +743,7 @@ func TestRegionTypesAreClaimed(t *testing.T) {
 	r := tui.NewRenderers()
 	Register(r, WithDisplay(testDisplay))
 	caps := r.Caps()
-	for _, name := range []string{vocab.TypeSidebarV1, vocab.TypeFlyoutV1, vocab.TypeInspectorV1} {
+	for _, name := range []string{vocab.TypeFlyoutV1, vocab.TypeInspectorV1} {
 		if !caps.Has(name) {
 			t.Errorf("caps miss %s", name)
 		}

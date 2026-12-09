@@ -114,11 +114,6 @@ func Icon(name string) (halyard.Decoration, bool) {
 	return halyard.Decoration{Name: TypeIconV1, Props: IconV1{Name: name}.Encode()}, true
 }
 
-// Pin returns a pin@1 decoration.
-func Pin() halyard.Decoration {
-	return halyard.Decoration{Name: TypePinV1, Props: PinV1{}.Encode()}
-}
-
 // DecorIcon returns the name of the first icon@1 in decor, or "".
 func DecorIcon(decor []halyard.Decoration) string {
 	for _, d := range decor {
@@ -128,14 +123,4 @@ func DecorIcon(decor []halyard.Decoration) string {
 		}
 	}
 	return ""
-}
-
-// DecorPin reports whether decor has a pin@1.
-func DecorPin(decor []halyard.Decoration) bool {
-	for _, d := range decor {
-		if d.Name == TypePinV1 {
-			return true
-		}
-	}
-	return false
 }

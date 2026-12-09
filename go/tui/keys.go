@@ -4,7 +4,7 @@ import (
 	"slices"
 
 	tea "github.com/charmbracelet/bubbletea"
-	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -91,20 +91,20 @@ const helpText = "arrows move · enter open · . actions · space pick up (board
 	"tab views · backspace back · L list · ctrl+r reload · q quit"
 
 func (m *Model) cycleNav(forward bool) tea.Cmd {
-	if m.shell == nil || len(m.shell.Nav) == 0 {
+	if len(m.entries) == 0 {
 		return nil
 	}
-	i := slices.IndexFunc(m.shell.Nav, func(n halyard.NavItem) bool { return n.Path == m.path() })
+	i := slices.IndexFunc(m.entries, func(e action.MenuEntry) bool { return e.Path == m.path() })
 	switch {
 	case i < 0:
 		i = 0
 	case forward:
-		i = (i + 1) % len(m.shell.Nav)
+		i = (i + 1) % len(m.entries)
 	default:
-		i = (i - 1 + len(m.shell.Nav)) % len(m.shell.Nav)
+		i = (i - 1 + len(m.entries)) % len(m.entries)
 	}
 	m.history = m.history[:0]
-	return m.navigate(m.shell.Nav[i].Path)
+	return m.navigate(m.entries[i].Path)
 }
 
 type menu struct {

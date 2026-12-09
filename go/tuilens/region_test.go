@@ -64,7 +64,7 @@ func TestFlyoutIsAnOverlay(t *testing.T) {
 	p := &halyard.Page{Halyard: halyard.Version, Path: "/home", Title: "Home", Position: "p1",
 		Blocks: []halyard.Block{{ID: "b", Type: "halyard.text@1", Label: "Welcome"}},
 		Regions: []halyard.Region{
-			{ID: "nav", Type: vocab.TypeSidebarV1, Path: "/home"},
+			{ID: "detail", Type: vocab.TypeInspectorV1, Path: "/home"},
 			{ID: "fly", Type: vocab.TypeFlyoutV1, Path: "/home"},
 		}}
 	h, err := server.Handler(onePage{p}, server.Options{Catalog: vocab.Catalog})

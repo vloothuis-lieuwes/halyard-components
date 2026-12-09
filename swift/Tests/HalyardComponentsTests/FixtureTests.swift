@@ -64,7 +64,7 @@ func everyTypeDecodes(_ f: Fixture) throws {
         "halyard-components.stack@1", "halyard-components.grid@1",
         "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.surface@1", "halyard-components.shade@1",
         "halyard-components.tone@1", "halyard-components.color@1", "halyard-components.thumb@1", "halyard-components.looks@1", "halyard-components.icon@1",
-        "halyard-components.pin@1", "halyard-components.colspan@1", "halyard-components.grow@1"]
+        "halyard-components.colspan@1", "halyard-components.grow@1"]
     {
         #expect(caps.contains(name), "caps lack \(name)")
     }

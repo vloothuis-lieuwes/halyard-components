@@ -13,6 +13,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/client/shell"
 	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
 	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/domain/frame"
@@ -41,6 +42,10 @@ type Model struct {
 
 	width, height int
 	shell         *halyard.Shell
+	// menuPath and entries are the current screen's menu page and its
+	// entries (core 10.6); the header lists them and tab cycles them.
+	menuPath string
+	entries  []action.MenuEntry
 	history       []string
 	gen           int
 	loadErr       error
@@ -112,6 +117,11 @@ type (
 		err error
 	}
 	restreamMsg struct{ gen int }
+	menuMsg     struct {
+		path string
+		page *halyard.Page
+		err  error
+	}
 )
 
 // Init loads the shell and the start page.
@@ -170,6 +180,14 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case shellMsg:
 		if msg.err == nil {
 			m.shell = msg.shell
+			return m, m.syncMenu()
+		}
+	case menuMsg:
+		if msg.path == m.menuPath {
+			m.entries = nil
+			if r, err := action.NewResolver(msg.page); msg.err == nil && err == nil {
+				m.entries = r.MenuEntries()
+			}
 		}
 	case pageMsg:
 		return m, m.onPage(msg)
@@ -207,7 +225,24 @@ func (m *Model) onPage(msg pageMsg) tea.Cmd {
 	m.setConfirmed(msg.page)
 	m.takeFocus()
 	m.wantFocus = ""
-	return m.startStream()
+	return tea.Batch(m.startStream(), m.syncMenu())
+}
+
+// syncMenu fetches the menu of the current screen when its path changed
+// (core 10.6).
+func (m *Model) syncMenu() tea.Cmd {
+	path := shell.MenuOf(m.shell, m.confirmed)
+	if path == m.menuPath {
+		return nil
+	}
+	m.menuPath, m.entries = path, nil
+	if path == "" {
+		return nil
+	}
+	return func() tea.Msg {
+		p, err := m.c.Page(m.ctx, path)
+		return menuMsg{path: path, page: p, err: err}
+	}
 }
 
 func (m *Model) reload() tea.Cmd {
@@ -370,6 +405,10 @@ func sanitizeMsg(msg tea.Msg) tea.Msg {
 		x.err = scrubErr(x.err)
 		return x
 	case pageMsg:
+		sanitize(x.page)
+		x.err = scrubErr(x.err)
+		return x
+	case menuMsg:
 		sanitize(x.page)
 		x.err = scrubErr(x.err)
 		return x

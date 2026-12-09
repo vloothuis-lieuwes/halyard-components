@@ -54,11 +54,6 @@ func decorLooks(_ decor: [Decoration]?) -> [Components.Look] {
     decorProps(decor, Components.LooksV1.typeName).map { Components.LooksV1($0).looks } ?? []
 }
 
-/// Whether decor has a pin@1.
-func decorPin(_ decor: [Decoration]?) -> Bool {
-    decorProps(decor, Components.PinV1.typeName) != nil
-}
-
 /// A small rounded label, as the SPA draws badges.
 struct Chip: View {
     let text: String

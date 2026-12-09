@@ -42,20 +42,20 @@ func newHandler(stories []Story) (http.Handler, error) {
 		}
 		if s.Status != "" {
 			// The gallery app: every screen together, without the
-			// fixtures' side page; the shell nav lists them.
+			// fixtures' side page; the menu page lists them.
 			app.add(s.page, nil)
 			app.addMore(s.more)
 			label := s.Title
 			if s.Group == groupWidgets {
 				label = "Index"
 			}
-			app.nav = append(app.nav, halyard.NavItem{Label: label, Path: s.page.Path, Group: s.Group})
+			app.menu = append(app.menu, menuItem{label, s.page.Path, s.Group})
 			if !strings.HasPrefix(s.Base, "/story/") {
 				continue
 			}
 		}
 		one := &pages{title: s.Title, home: s.Path, pages: map[string]*halyard.Page{}}
-		one.nav = []halyard.NavItem{{Label: shortTitle(s.Title), Path: s.Path, Group: s.Group}}
+		one.menu = []menuItem{{shortTitle(s.Title), s.Path, s.Group}}
 		one.add(s.page, side)
 		one.addMore(s.more)
 		if side != nil && s.page.Path != side.Path {
@@ -71,7 +71,7 @@ func newHandler(stories []Story) (http.Handler, error) {
 			if _, dup := all.pages[s.page.Path]; !dup {
 				all.add(s.page, side)
 				if s.page.Path != sidePath {
-					all.nav = append(all.nav, halyard.NavItem{Label: shortTitle(s.Title), Path: s.page.Path, Group: "Fixtures"})
+					all.menu = append(all.menu, menuItem{shortTitle(s.Title), s.page.Path, "Fixtures"})
 				}
 			}
 		}
@@ -104,17 +104,17 @@ func newHandler(stories []Story) (http.Handler, error) {
 type pages struct {
 	title string
 	home  string
-	nav   []halyard.NavItem
+	menu  []menuItem
 	pages map[string]*halyard.Page
 	// outcomes are the fixed answers to submits, by page path.
 	outcomes map[string]*halyard.Outcome
 }
 
-// add stores p, with side in a sidebar region when it has no regions.
+// add stores p, with side as its menu page (core 10.6) when it names none.
 func (ps *pages) add(p, side *halyard.Page) {
 	c := clone(p)
-	if side != nil && c.Regions == nil && c.Path != side.Path {
-		c.Regions = []halyard.Region{{ID: "nav", Type: vocab.TypeSidebarV1, Path: side.Path}}
+	if side != nil && c.Menu == "" && c.Path != side.Path {
+		c.Menu = side.Path
 	}
 	ps.pages[c.Path] = c
 }
@@ -133,10 +133,17 @@ func (ps *pages) addMore(more []morePage) {
 }
 
 func (ps *pages) Shell(context.Context) (*halyard.Shell, error) {
-	return &halyard.Shell{Halyard: halyard.Version, Title: ps.title, Home: ps.home, Nav: ps.nav}, nil
+	sh := &halyard.Shell{Halyard: halyard.Version, Title: ps.title, Home: ps.home}
+	if len(ps.menu) > 0 {
+		sh.Menu = menuPath
+	}
+	return sh, nil
 }
 
 func (ps *pages) Page(_ context.Context, path string, _ manifest.Caps) (*halyard.Page, error) {
+	if path == menuPath && len(ps.menu) > 0 {
+		return menuPage(ps.title, ps.menu), nil
+	}
 	if p, ok := ps.pages[path]; ok {
 		return clone(p), nil
 	}

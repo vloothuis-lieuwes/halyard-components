@@ -52,7 +52,6 @@ export const T = {
   record: "halyard-components.record@1",
   text: "halyard-components.text@1",
   icon: "halyard-components.icon@1",
-  pin: "halyard-components.pin@1",
   places: "halyard-components.places@1",
   metric: "halyard-components.metric@1",
   chart: "halyard-components.chart@1",
@@ -79,7 +78,6 @@ export const T = {
   entry: "halyard.entry@1",
   section: "halyard.section@1",
   related: "halyard.related@1",
-  sidebar: "halyard-components.sidebar@1",
   flyout: "halyard-components.flyout@1",
   inspector: "halyard-components.inspector@1",
 } as const satisfies Record<string, (typeof names)[number] | (typeof baseline.names)[number]>;

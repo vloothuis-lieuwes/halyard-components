@@ -29,19 +29,20 @@ func hasHeading(label: String, actions: Int) -> Bool {
     !label.isEmpty || actions > 0
 }
 
-/// The entries of a nav page a phone keeps in reach (section 11.1): the
-/// record@1 entries with pin@1 at the top level of a root section or group,
-/// with no `href`, whose first navigation action has no `region` and no
-/// `intent` `task`, at most 3 in page order with distinct valid paths. nav
-/// gives an entry's first navigation action and its path.
+/// The main entries of a nav page (core 10.6, section 11.1): the record@1
+/// entries at the top level of a root section or group, with no `href`,
+/// whose entry action has weight `main`, no `region` and no `intent`
+/// `task`, at most 3 in page order with distinct valid paths. nav gives an
+/// entry's entry action and its path. Core picks the tabs; these give them
+/// their symbol and badge.
 func menuMains(_ root: TreeNode, nav: (Block) -> (action: Action, path: String)?)
     -> [(block: Block, props: Components.RecordV1, path: String)]
 {
     var out: [(block: Block, props: Components.RecordV1, path: String)] = []
     let top = root.children.filter { $0.markup != nil }.flatMap { blocks($0) }
     for b in top where b.type == recordType && out.count < PhoneTabs.maxMain {
-        guard decorPin(b.decor), let p = Components.RecordV1.decode(b.props), p.href.isEmpty,
-            let n = nav(b), n.action.region == nil, n.action.intent != "task", validPath(n.path),
+        guard let p = Components.RecordV1.decode(b.props), p.href.isEmpty,
+            let n = nav(b), n.action.weight == "main", n.action.region == nil, n.action.intent != "task", validPath(n.path),
             !out.contains(where: { $0.path == n.path })
         else { continue }
         out.append((b, p, n.path))
@@ -62,8 +63,8 @@ func menuQuickActions(_ actions: [Action], path: (Action) -> String?) -> [PhoneA
     }.prefix(PhoneTabs.maxActions).map { $0 }
 }
 
-/// What a nav page gives a phone's tab bar (section 17.1): its pinned
-/// entries, its places@1 switcher and its quick actions.
+/// What a nav page gives a phone's tab bar (section 17.1): the symbol and
+/// badge of its main entries, its places@1 switcher and its quick actions.
 @MainActor
 func menuPhoneTabs(_ item: LensItem<Components.NavV1>) -> PhoneTabs {
     let mains = menuMains(item.root) { b in

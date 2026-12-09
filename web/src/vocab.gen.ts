@@ -1185,7 +1185,7 @@ export const manifest: Manifest = {
       ]
     },
     "nav@1": {
-      "doc": "Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
+      "doc": "The menu page (core 10.6) as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.",
       "blocks": [
         "halyard-components.record@1",
         "halyard-components.places@1",
@@ -1305,12 +1305,6 @@ export const manifest: Manifest = {
         "halyard-components.chart@1"
       ]
     },
-    "pin@1": {
-      "doc": "Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.",
-      "appliesTo": [
-        "halyard-components.record@1"
-      ]
-    },
     "shade@1": {
       "doc": "A tint over the item, for emphasis. It colours the background of the block box or the markup region.",
       "props": {
@@ -1417,18 +1411,15 @@ export const manifest: Manifest = {
           "doc": "The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text."
         }
       }
-    },
-    "sidebar@1": {
-      "doc": "App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail."
     }
   }
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.pin@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1", "halyard-components.sidebar@1"] as const;
+export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
-export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.pin@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1"] as const;
+export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1"] as const;
 
 /** Struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class. */
 export interface Axes {
@@ -2046,7 +2037,7 @@ export function encodeItemV1(v: ItemV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "item@1", v);
 }
 
-/** The props of lens nav@1. Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it. */
+/** The props of lens nav@1. The menu page (core 10.6) as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry. */
 export interface NavV1 {
 }
 
@@ -2188,20 +2179,6 @@ export function encodeLooksV1(v: LooksV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "looks@1", v);
 }
 
-/** The props of decoration pin@1. Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped. */
-export interface PinV1 {
-}
-
-/** Decodes the props of decoration pin@1. */
-export function decodePinV1(props: unknown): DecodeResult<PinV1> {
-  return decodeProps<PinV1>(manifest, "decoration", "pin@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodePinV1(v: PinV1): Record<string, unknown> {
-  return encodeProps(manifest, "decoration", "pin@1", v);
-}
-
 /** The props of decoration shade@1. A tint over the item, for emphasis. It colours the background of the block box or the markup region. */
 export interface ShadeV1 {
   /** The tint, as the vocabulary's tones. */
@@ -2298,19 +2275,5 @@ export function decodeInspectorV1(props: unknown): DecodeResult<InspectorV1> {
 /** Returns the props of v, writing every member. */
 export function encodeInspectorV1(v: InspectorV1): Record<string, unknown> {
   return encodeProps(manifest, "region", "inspector@1", v);
-}
-
-/** The props of region sidebar@1. App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail. */
-export interface SidebarV1 {
-}
-
-/** Decodes the props of region sidebar@1. */
-export function decodeSidebarV1(props: unknown): DecodeResult<SidebarV1> {
-  return decodeProps<SidebarV1>(manifest, "region", "sidebar@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeSidebarV1(v: SidebarV1): Record<string, unknown> {
-  return encodeProps(manifest, "region", "sidebar@1", v);
 }
 

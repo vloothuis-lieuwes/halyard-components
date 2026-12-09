@@ -160,14 +160,12 @@ func window(lines []string, focus, h int) []string {
 
 func (m *Model) header() []string {
 	var tabs []string
-	if m.shell != nil {
-		for _, n := range m.shell.Nav {
-			s := " " + n.Label + " "
-			if n.Path == m.path() {
-				s = stSel.Render(s)
-			}
-			tabs = append(tabs, s)
+	for _, n := range m.entries {
+		s := " " + n.Label + " "
+		if n.Path == m.path() {
+			s = stSel.Render(s)
 		}
+		tabs = append(tabs, s)
 	}
 	title := m.path()
 	info := ""

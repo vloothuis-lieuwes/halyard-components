@@ -35,14 +35,19 @@ describe("applyQuery", () => {
 });
 
 describe("flyout@1 (vocabulary 17)", () => {
-  /** A screen with a flyout and a nav entry that opens the rela board in it. */
+  /** A screen with a flyout and a menu entry that opens the rela board in it. */
   async function openFlyout(): Promise<{ app: HalyardAppElement; server: FakeServer; board: Page }> {
     const board = relaPage("rela-board.json");
     // Its query form leads to this path, so a query is the same page.
     board.path += "/board";
     const server = new FakeServer();
     server.pages[board.path] = board;
-    server.shell = { ...server.shell, nav: [{ label: "Board", path: board.path, region: "fly" }] };
+    server.shell = { ...server.shell, menu: "/_menu" };
+    server.pages["/_menu"] = {
+      halyard: "2.1", path: "/_menu", title: "Menu", position: "m1",
+      blocks: [{ id: "board", type: "halyard.entry@1", label: "Board" }],
+      actions: [{ id: "go", kind: "open", label: "Board", to: board.path, region: "fly", scope: { level: "block", target: "board" } }],
+    } as Page;
     const home: Page = {
       halyard: "2.1", path: "/home", title: "Home", position: "p1",
       blocks: [{ id: "b", type: "halyard.text@1", label: "Welcome" }],
@@ -50,7 +55,7 @@ describe("flyout@1 (vocabulary 17)", () => {
     } as Page;
     const { app } = await mount(home, server, { setup: (a) => registerBoard(a.renderers) });
     expect(app.querySelector(".hy-regions-overlay")).toBeNull();
-    [...app.querySelectorAll<HTMLElement>(".hy-nav-item")].find((e) => e.textContent?.trim() === "Board")!.click();
+    app.querySelector<HTMLElement>('[data-hy-menu] [data-hy-id="board"] .hy-open')!.click();
     await settle(app);
     return { app, server, board };
   }

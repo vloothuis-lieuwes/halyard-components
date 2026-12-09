@@ -83,7 +83,6 @@ extension Renderers {
 
         link(Components.DownloadV1.self) { DownloadView(item: $0) }
 
-        region("halyard-components.sidebar@1", placement: .leading, rule: regionReset, tabs: true)
         region("halyard-components.flyout@1", placement: .overlay, rule: regionReset, pages: 2, transient: true)
         region("halyard-components.inspector@1", placement: .trailing, rule: regionPush)
 
@@ -96,12 +95,11 @@ extension Renderers {
         }
         // These draw nothing themselves: the views and lenses read them in
         // place (vocabulary 8). colspan@1 and grow@1 are read by the layout
-        // kinds and the dashboard; pin@1 by a phone's tab bar.
+        // kinds and the dashboard.
         decoration(Components.ToneV1.self) { content, _ in content }
         decoration(Components.ColorV1.self) { content, _ in content }
         decoration(Components.ThumbV1.self) { content, _ in content }
         decoration(Components.IconV1.self) { content, _ in content }
-        decoration(Components.PinV1.self) { content, _ in content }
         decoration(Components.ColspanV1.self) { content, _ in content }
         decoration(Components.GrowV1.self) { content, _ in content }
         decoration(Components.ShadeV1.self) { content, p in ShadeDecoration(content: content, props: p) }
