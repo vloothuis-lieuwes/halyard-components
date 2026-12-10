@@ -210,3 +210,39 @@ export function pathTo(root: TreeNode, id: string): TreeNode[] | null {
   }
   return null;
 }
+
+/** Where the headings of the contents entries are, in px from the same origin. */
+export interface EntryView {
+  /** The entry ids in page order, each with the top of its drawn heading, or null when it is not drawn. */
+  heads: readonly { id: string; top: number | null }[];
+  /** The visible part of the scroll area, below anything stuck over it. */
+  top: number;
+  bottom: number;
+  /** How far the area can still scroll down, or null when it cannot scroll. */
+  left: number | null;
+  /** The entry the user chose, or "". */
+  chosen: string;
+}
+
+/** How far a heading may sit above the view and still count as in it, in px. */
+const SLACK = 4;
+
+/**
+ * The current entry of the contents (vocabulary 11.8), or "" with no
+ * drawn heading. The chosen entry while its heading is in view; otherwise
+ * the last entry whose heading is above a line, and the first entry when
+ * none is. The line is a third of the way down the view and moves to its
+ * bottom over the last screenful of scrolling, so each heading can become
+ * current and the last one is current at the end.
+ */
+export function currentEntry(v: EntryView): string {
+  const drawn = v.heads.filter((h): h is { id: string; top: number } => h.top !== null);
+  if (drawn.length === 0) return "";
+  const height = Math.max(0, v.bottom - v.top);
+  if (v.chosen && drawn.some((h) => h.id === v.chosen && h.top >= v.top - SLACK && h.top < v.bottom)) return v.chosen;
+  const end = v.left === null || height === 0 ? 0 : Math.min(1, Math.max(0, 1 - v.left / height));
+  const line = v.top + height / 3 + ((height * 2) / 3) * end;
+  let cur = drawn[0]!.id;
+  for (const h of drawn) if (h.top <= line) cur = h.id;
+  return cur;
+}

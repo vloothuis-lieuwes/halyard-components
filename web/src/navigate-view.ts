@@ -2,7 +2,7 @@ import type { TreeNode } from "@sourcehaven/halyard";
 import { html, nothing, type TemplateResult } from "lit";
 import { t } from "./i18n";
 import { classOf } from "./layout";
-import { buildNav, keepChange, pathTo, RECOUNT_MS, type NavChange, type NavModel, type NavOffer } from "./navigate";
+import { buildNav, currentEntry, keepChange, pathTo, RECOUNT_MS, type NavChange, type NavModel, type NavOffer } from "./navigate";
 import { openTab } from "./tabs-view";
 import { icon } from "./ui";
 import type { Part } from "./view";
@@ -39,6 +39,11 @@ export class NavState {
   change: NavChange | null = null;
   /** The id of the current entry. */
   entry = "";
+  /** The entry the user chose, kept current until the user scrolls, and the scroll position it was chosen at. */
+  private chosen = "";
+  private chosenAt = 0;
+  /** The element that scrolls the body, or null for the window; found again on each count. */
+  private area: HTMLElement | null = null;
   wide = false;
   /** Whether the page has a leading aside (vocabulary 11.9): the side column then shows without the aids too. */
   asides = false;
@@ -93,6 +98,7 @@ export class NavState {
   recount(): void {
     this.last = Date.now();
     if (!this.root) return;
+    this.area = scrollArea(this.host);
     const model = buildNav(this.root, (tabs) => this.openTab(tabs));
     if (this.change) {
       this.cur = keepChange(this.change, model.changes);
@@ -101,11 +107,13 @@ export class NavState {
     const sig = JSON.stringify([model, this.cur]);
     const announce = this.pending;
     this.pending = "";
-    if (sig === this.sig && !announce) return;
-    this.sig = sig;
-    this.model = model;
-    if (announce) this.announce = announce;
-    this.host.requestUpdate();
+    if (sig !== this.sig || announce) {
+      this.sig = sig;
+      this.model = model;
+      if (announce) this.announce = announce;
+      this.host.requestUpdate();
+    }
+    this.updateEntry();
   }
 
   /** The open tab of a run of tabs, as its tab bar shows it. */
@@ -141,19 +149,37 @@ export class NavState {
     this.schedule();
   }
 
-  /** Moves the view and the focus to the heading of entry id. */
+  /** Moves the view and the focus to the heading of entry id, and makes it current. */
   async goToEntry(id: string): Promise<void> {
     this.contentsOpen = false;
     this.entry = id;
+    this.chosen = id;
     this.reveal(id);
     this.host.requestUpdate();
     await this.host.updateComplete;
-    const section = this.byData("[data-hy-section]", "hySection", id);
-    const head = section?.querySelector<HTMLElement>(":scope > .hy-mhead .hy-fold") ?? section?.querySelector<HTMLElement>(":scope > .hy-mhead .hy-mtitle");
-    if (!section || !head) return;
-    section.scrollIntoView?.({ block: "start" });
-    if (!head.matches("button")) head.tabIndex = -1;
-    head.focus({ preventScroll: true });
+    const head = this.headings().get(id);
+    if (!head) return;
+    // The lens draws a section, the core a section for markup in a form.
+    (head.closest("section") ?? head).scrollIntoView?.({ block: "start" });
+    this.chosenAt = this.scrollTop();
+    const target = head.querySelector<HTMLElement>(".hy-fold") ?? head.querySelector<HTMLElement>(".hy-mtitle");
+    if (!target) return;
+    if (!target.matches("button")) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+
+  /**
+   * The drawn heading of each markup by id: the lens and the core draw
+   * one .hy-mhead per markup. Server ids are compared, never put in a
+   * selector.
+   */
+  private headings(): Map<string, HTMLElement> {
+    const out = new Map<string, HTMLElement>();
+    for (const h of this.host.querySelectorAll<HTMLElement>(".hy-mhead[data-hy-markup]")) {
+      const id = h.dataset["hyMarkup"] ?? "";
+      if (!out.has(id)) out.set(id, h);
+    }
+    return out;
   }
 
   /** Opens the closed parts around block or markup id, and id itself. */
@@ -191,24 +217,37 @@ export class NavState {
     return target;
   }
 
-  /** The current entry: the last entry whose heading is above the top of the view. */
+  private scrollTop(): number {
+    return this.area ? this.area.scrollTop : window.scrollY;
+  }
+
+  /** Finds the current entry from the drawn headings and the view (vocabulary 11.8), and redraws when it changed. */
   updateEntry(): void {
     if (!this.offer.contents || this.model.entries.length === 0) return;
-    const top = this.host.querySelector(".hyc-nav-bar")?.getBoundingClientRect().bottom ?? 0;
-    const ids = new Set(this.model.entries.map((e) => e.id));
-    let cur = "";
-    for (const s of this.host.querySelectorAll<HTMLElement>("[data-hy-section]")) {
-      const id = s.dataset["hySection"] ?? "";
-      if (ids.has(id) && s.getBoundingClientRect().top <= top + 1) cur = id;
-    }
-    if (cur && cur !== this.entry) {
+    // A scroll by the user ends a choice; the move to the chosen heading does not.
+    if (this.chosen && Math.abs(this.scrollTop() - this.chosenAt) > 8) this.chosen = "";
+    const heads = this.headings();
+    const area = this.area;
+    const box = area ? area.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    let top = Math.max(0, box.top);
+    const bottom = Math.min(window.innerHeight, box.bottom);
+    // A stuck toolbar hides what is under it.
+    const bar = this.host.querySelector(".hyc-nav-bar")?.getBoundingClientRect();
+    if (bar && bar.height > 0 && bar.top <= top + 1) top = Math.max(top, bar.bottom);
+    const se = area ?? document.scrollingElement;
+    const left = se && se.scrollHeight > se.clientHeight ? Math.max(0, se.scrollHeight - se.clientHeight - se.scrollTop) : null;
+    const topOf = (h: HTMLElement | undefined): number | null => (h && h.getClientRects().length > 0 ? h.getBoundingClientRect().top : null);
+    const cur = currentEntry({ heads: this.model.entries.map((e) => ({ id: e.id, top: topOf(heads.get(e.id)) })), top, bottom, left, chosen: this.chosen });
+    if (cur !== this.entry) {
       this.entry = cur;
       this.host.requestUpdate();
     }
   }
 
   /** Reads the scroll position at most once a frame. */
-  readonly onScroll = (): void => {
+  readonly onScroll = (e: Event): void => {
+    // Other scrolling boxes, such as the side column, do not move the body.
+    if (e.target instanceof Element && e.target !== this.area && !e.target.contains(this.host)) return;
     if (this.frame || typeof requestAnimationFrame === "undefined") return;
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
@@ -240,6 +279,15 @@ export class NavState {
     this.observer = null;
     this.observed = null;
   }
+}
+
+/** The nearest ancestor of el that is styled to scroll vertically, or null for the window. */
+function scrollArea(el: Element): HTMLElement | null {
+  for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    const y = getComputedStyle(p).overflowY;
+    if (y === "auto" || y === "scroll") return p;
+  }
+  return null;
 }
 
 /** How many units past the last match the search for a change looks. */
