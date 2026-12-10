@@ -44,6 +44,8 @@ export class NavState {
   private chosenAt = 0;
   /** The element that scrolls the body, or null for the window; found again on each count. */
   private area: HTMLElement | null = null;
+  /** The drawn headings by markup id, kept until the next redraw. */
+  private heads: Map<string, HTMLElement> | null = null;
   wide = false;
   /** Whether the page has a leading aside (vocabulary 11.9): the side column then shows without the aids too. */
   asides = false;
@@ -76,6 +78,7 @@ export class NavState {
 
   /** After each redraw: count again soon, keep the mark, and watch the width. */
   afterUpdate(): void {
+    this.heads = null;
     if (!this.framed) return;
     if (this.active) {
       this.schedule();
@@ -153,14 +156,20 @@ export class NavState {
   async goToEntry(id: string): Promise<void> {
     this.contentsOpen = false;
     this.entry = id;
-    this.chosen = id;
+    this.chosen = "";
     this.reveal(id);
     this.host.requestUpdate();
     await this.host.updateComplete;
     const head = this.headings().get(id);
     if (!head) return;
-    // The lens draws a section, the core a section for markup in a form.
-    (head.closest("section") ?? head).scrollIntoView?.({ block: "start" });
+    // The heading itself: the nearest section may belong to an outer part.
+    head.scrollIntoView?.({ block: "start" });
+    // A toolbar that wrapped to more lines than the scroll margin allows for still covers the heading.
+    const bar = this.host.querySelector(".hyc-nav-bar")?.getBoundingClientRect();
+    const over = bar && bar.height > 0 ? bar.bottom - head.getBoundingClientRect().top : 0;
+    if (over > 0) (this.area ?? window).scrollBy?.(0, -over);
+    // The choice starts after the move, so the move does not end it.
+    this.chosen = id;
     this.chosenAt = this.scrollTop();
     const target = head.querySelector<HTMLElement>(".hy-fold") ?? head.querySelector<HTMLElement>(".hy-mtitle");
     if (!target) return;
@@ -174,11 +183,14 @@ export class NavState {
    * selector.
    */
   private headings(): Map<string, HTMLElement> {
+    // The core redraws a form on its own, so a cached heading may be gone.
+    if (this.heads && [...this.heads.values()].every((h) => h.isConnected)) return this.heads;
     const out = new Map<string, HTMLElement>();
     for (const h of this.host.querySelectorAll<HTMLElement>(".hy-mhead[data-hy-markup]")) {
       const id = h.dataset["hyMarkup"] ?? "";
       if (!out.has(id)) out.set(id, h);
     }
+    this.heads = out;
     return out;
   }
 
@@ -225,6 +237,8 @@ export class NavState {
   updateEntry(): void {
     if (!this.offer.contents || this.model.entries.length === 0) return;
     // A scroll by the user ends a choice; the move to the chosen heading does not.
+    // The area changes when the layout does, such as at the narrow breakpoint.
+    if (this.area && this.area.scrollHeight <= this.area.clientHeight) this.area = scrollArea(this.host);
     if (this.chosen && Math.abs(this.scrollTop() - this.chosenAt) > 8) this.chosen = "";
     const heads = this.headings();
     const area = this.area;
@@ -275,6 +289,8 @@ export class NavState {
   disconnect(): void {
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
+    if (this.frame) cancelAnimationFrame(this.frame);
+    this.frame = 0;
     this.observer?.disconnect();
     this.observer = null;
     this.observed = null;

@@ -355,11 +355,31 @@ describe("the aids on the web", () => {
     el.nav.updateEntry();
     await settle(app);
     expect(current()).toEqual([["Notes", "location"]]);
+    // A scroll by the user ends the choice.
+    window.scrollTo(0, 50);
+    el.nav.updateEntry();
+    await settle(app);
+    window.scrollTo(0, 0);
+    expect(current()).toEqual([["State", "location"]]);
+    entries()[3]!.click();
+    await settle(app);
     // A heading that is not shown is never current.
     const notes = [...app.querySelectorAll<HTMLElement>(".hy-mhead[data-hy-markup]")].find((h) => h.dataset["hyMarkup"] === "sec:notes")!;
     notes.getClientRects = () => [] as unknown as DOMRectList;
     el.nav.updateEntry();
     await settle(app);
     expect(current()).toEqual([["State", "location"]]);
+    // Scrolling another box, such as the side column, does not count.
+    let reads = 0;
+    el.nav.updateEntry = () => void reads++;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+    app.querySelector(".hyc-side")!.dispatchEvent(new Event("scroll"));
+    await frame();
+    await frame();
+    expect(reads).toBe(0);
+    document.dispatchEvent(new Event("scroll"));
+    await frame();
+    await frame();
+    expect(reads).toBe(1);
   });
 });

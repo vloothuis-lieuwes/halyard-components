@@ -1112,11 +1112,12 @@ already holds, so they never drift from it.
 - The client marks the current entry. Where it tracks what is on
   screen, the current entry is the last entry whose heading is above a
   line near the top of the view; the web puts the line a third of the
-  way down. Over the last screenful of scrolling the line moves to the
-  bottom of the view, so the last heading in view is current at the end
-  of the page. When no heading is above the line, the first entry is
-  current. An entry whose heading is not drawn, such as one inside a
-  collapsed group, is skipped.
+  way down. On a page that scrolls, the line moves to the bottom of the
+  view over the last screenful, so the last heading in view is current
+  at the end. On a page that does not scroll, the line stays put. When
+  no heading is above the line, the first entry is current. An entry
+  whose heading is not drawn, such as one inside a collapsed group, is
+  skipped.
 - Choosing an entry makes it current until the user scrolls. The
   terminal and Swift clients mark the entry the user last chose.
 - The mark is not announced when it changes. On the web it is
