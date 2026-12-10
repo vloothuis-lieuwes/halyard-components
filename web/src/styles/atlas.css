@@ -101,7 +101,6 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 .hy-atlas .hyc-nav-entry { padding: 7px 8px; font-size: 14px; line-height: 22px; border-radius: 4px; }
 .hy-atlas .hyc-nav-entry[aria-current] { background: var(--rl-color-sidebar-bg); }
 .hy-atlas .hyc-nav-entry.hyc-nav-entry--level0 { padding: 6px 8px; font-size: 12px; line-height: 18px; color: var(--hya-label); }
-.hy-atlas .hyc-nav-entry--level0[aria-current] { background: none; }
 /* The change stepper: a wide box with "n of m", then previous and next. */
 .hy-atlas .hyc-nav-changes { flex: 1; flex-wrap: wrap; gap: 8px; }
 .hy-atlas .hyc-nav-compare { font-size: 14px; color: var(--hya-label); font-weight: 500; }

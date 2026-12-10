@@ -1,7 +1,7 @@
 import { tree, type Page } from "@sourcehaven/halyard";
 import type { HalyardAppElement } from "@sourcehaven/halyard/lit/app";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildNav, changeRuns, keepChange, MAX_CHANGES, MAX_ENTRIES, MAX_HUNKS, navigateOf } from "../src/navigate";
+import { buildNav, changeRuns, currentEntry, keepChange, MAX_CHANGES, MAX_ENTRIES, MAX_HUNKS, navigateOf } from "../src/navigate";
 import type { ItemElement } from "../src/item";
 import { fixturePage } from "./fixtures";
 import { clickText, FakeServer, mount, settle } from "./harness";
@@ -132,6 +132,47 @@ describe("counting", () => {
   });
 });
 
+describe("the current entry", () => {
+  const heads = (...tops: (number | null)[]) => tops.map((top, i) => ({ id: `e${i}`, top }));
+  const at = (h: ReturnType<typeof heads>, more: Partial<Parameters<typeof currentEntry>[0]> = {}) =>
+    currentEntry({ heads: h, top: 0, bottom: 900, left: 5000, chosen: "", ...more });
+
+  it("is the last entry whose heading is above a line a third down the view", () => {
+    expect(at(heads(155, 195, 679))).toBe("e1");
+    expect(at(heads(-500, -20, 299, 301))).toBe("e2");
+    expect(at(heads(100, 250, 330), { top: 100, bottom: 700 })).toBe("e1");
+  });
+
+  it("is the first entry before any heading is above the line, and none without headings", () => {
+    expect(at(heads(400, 800))).toBe("e0");
+    expect(at(heads(null, 400))).toBe("e1");
+    expect(at(heads(null, null))).toBe("");
+    expect(at([])).toBe("");
+  });
+
+  it("skips entries whose heading is not drawn", () => {
+    expect(at(heads(-100, null, 500))).toBe("e0");
+  });
+
+  it("moves the line to the bottom over the last screenful, so the last heading is current at the end", () => {
+    const h = heads(-100, 100, 500, 700);
+    expect(at(h, { left: 900 })).toBe("e1");
+    expect(at(h, { left: 450 })).toBe("e2");
+    expect(at(h, { left: 0 })).toBe("e3");
+    // A page that cannot scroll keeps the line a third down.
+    expect(at(h, { left: null })).toBe("e1");
+  });
+
+  it("keeps a chosen entry while its heading is in view", () => {
+    expect(at(heads(-100, 100, 200), { chosen: "e0" })).toBe("e2");
+    expect(at(heads(-100, 100, 200), { chosen: "e1" })).toBe("e1");
+    expect(at(heads(-100, 100, 600), { left: 0, chosen: "e1" })).toBe("e1");
+    // A heading stuck just under the top still counts as in view.
+    expect(at(heads(-100, -3, 200), { chosen: "e1" })).toBe("e1");
+    expect(at(heads(-100, 100, 200), { chosen: "gone" })).toBe("e2");
+  });
+});
+
 /** Waits for the debounced recount. */
 const recount = async (app: HalyardAppElement): Promise<void> => {
   await new Promise((r) => setTimeout(r, 300));
@@ -228,6 +269,10 @@ describe("the aids on the web", () => {
     const head = app.querySelector('[data-hy-section="p:measures"] .hy-fold');
     expect(document.activeElement).toBe(head);
     expect(head!.getAttribute("aria-expanded")).toBe("true");
+    // The popover marks the chosen entry.
+    app.querySelector<HTMLButtonElement>('[data-hyc-open="contents"]')!.click();
+    await settle(app);
+    expect([...app.querySelectorAll(".hyc-nav-popover .hyc-nav-entry[aria-current]")].map(text)).toEqual(["Measures, changed"]);
   });
 
   it("draws labels and change text as text", async () => {
@@ -269,5 +314,72 @@ describe("the aids on the web", () => {
     app.querySelector<HTMLElement>('[data-tab="tab:files"]')!.click();
     await recount(app);
     expect(status(app)).toBe("1 changes");
+  });
+
+  it("marks the section on screen with aria-current, also for parts in a form", async () => {
+    const page = fixturePage("item-form-section.json");
+    page.props = { navigate: ["contents"] };
+    page.markup = [
+      ...page.markup!,
+      { id: "g:due", kind: "halyard-components.group@1", label: "When", parent: "form:task", start: "in:due", end: "in:due" },
+      { id: "g:status", kind: "halyard-components.group@1", label: "State", parent: "form:task", start: "in:status", end: "in:status" },
+    ];
+    const { app } = await mount(page);
+    const el = app.querySelector<ItemElement>("hyc-item")!;
+    el.nav.wide = true;
+    el.requestUpdate();
+    await recount(app);
+    const entries = () => [...app.querySelectorAll<HTMLButtonElement>(".hyc-nav-entry")];
+    expect(entries().map(text)).toEqual(["Task details", "When", "State", "Notes"]);
+    // The core draws the form and the groups in it.
+    expect(app.querySelector('section.hy-markup[data-hy-id="g:due"] .hy-mhead[data-hy-markup="g:due"]')).not.toBeNull();
+    const tops: Record<string, number> = { "sec:task": 10, "g:due": 60, "g:status": 600, "sec:notes": 1200 };
+    for (const h of app.querySelectorAll<HTMLElement>(".hy-mhead[data-hy-markup]")) {
+      const id = h.dataset["hyMarkup"]!;
+      if (!(id in tops)) continue;
+      h.getBoundingClientRect = () => ({ top: tops[id]!, bottom: tops[id]! + 20 }) as DOMRect;
+      h.getClientRects = () => [h.getBoundingClientRect()] as unknown as DOMRectList;
+    }
+    const current = () => entries().filter((e) => e.hasAttribute("aria-current")).map((e) => [text(e), e.getAttribute("aria-current")]);
+    el.nav.recount();
+    await settle(app);
+    expect(current()).toEqual([["When", "location"]]);
+    Object.assign(tops, { "sec:task": -700, "g:due": -650, "g:status": -100, "sec:notes": 500 });
+    el.nav.updateEntry();
+    await settle(app);
+    expect(current()).toEqual([["State", "location"]]);
+    // Choosing an entry moves the focus to its heading and makes it current, though its heading is below the line.
+    entries()[3]!.click();
+    await settle(app);
+    expect(document.activeElement?.closest(".hy-mhead")?.getAttribute("data-hy-markup")).toBe("sec:notes");
+    el.nav.updateEntry();
+    await settle(app);
+    expect(current()).toEqual([["Notes", "location"]]);
+    // A scroll by the user ends the choice.
+    window.scrollTo(0, 50);
+    el.nav.updateEntry();
+    await settle(app);
+    window.scrollTo(0, 0);
+    expect(current()).toEqual([["State", "location"]]);
+    entries()[3]!.click();
+    await settle(app);
+    // A heading that is not shown is never current.
+    const notes = [...app.querySelectorAll<HTMLElement>(".hy-mhead[data-hy-markup]")].find((h) => h.dataset["hyMarkup"] === "sec:notes")!;
+    notes.getClientRects = () => [] as unknown as DOMRectList;
+    el.nav.updateEntry();
+    await settle(app);
+    expect(current()).toEqual([["State", "location"]]);
+    // Scrolling another box, such as the side column, does not count.
+    let reads = 0;
+    el.nav.updateEntry = () => void reads++;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+    app.querySelector(".hyc-side")!.dispatchEvent(new Event("scroll"));
+    await frame();
+    await frame();
+    expect(reads).toBe(0);
+    document.dispatchEvent(new Event("scroll"));
+    await frame();
+    await frame();
+    expect(reads).toBe(1);
   });
 });

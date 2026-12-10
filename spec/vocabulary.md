@@ -1109,9 +1109,19 @@ already holds, so they never drift from it.
 - An entry is **changed** when its markup holds a `diff@1` with an
   `insert` or `delete` hunk. The client stresses it, for example in bold,
   and tells assistive technology. A terminal adds a marker such as `•`.
-- The current entry is the deepest entry whose heading is the last one
-  above the top of the view. A client that cannot tell, such as a
-  terminal, marks the entry the user last chose.
+- The client marks the current entry. Where it tracks what is on
+  screen, the current entry is the last entry whose heading is above a
+  line near the top of the view; the web puts the line a third of the
+  way down. On a page that scrolls, the line moves to the bottom of the
+  view over the last screenful, so the last heading in view is current
+  at the end. On a page that does not scroll, the line stays put. When
+  no heading is above the line, the first entry is current. An entry
+  whose heading is not drawn, such as one inside a collapsed group, is
+  skipped.
+- Choosing an entry makes it current until the user scrolls. The
+  terminal and Swift clients mark the entry the user last chose.
+- The mark is not announced when it changes. On the web it is
+  `aria-current="location"`.
 - Choosing an entry moves the view and the focus to its heading.
 
 **Changes.**

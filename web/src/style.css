@@ -556,7 +556,7 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hyc-nav-aside { min-width: 0; }
 .hyc-nav-title { margin: 0 0 var(--rl-space-2); font-size: var(--rl-font-size-sm); font-weight: var(--rl-font-weight-semibold); color: var(--rl-color-text-muted); text-transform: uppercase; letter-spacing: .06em; }
 .hyc-nav-note { font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); margin: var(--rl-space-2) 0 0; }
-.hyc-nav [data-hy-section] { scroll-margin-top: 3.5rem; }
+.hyc-nav [data-hy-section], .hyc-nav .hy-mhead { scroll-margin-top: 3.5rem; }
 .hyc-change { border-radius: 2px; }
 .hyc-change--current { outline: 2px solid var(--rl-color-accent, currentColor); outline-offset: 2px; }
 .hy-diff-unit[data-op] { border-left: 3px solid var(--rl-color-border); padding-left: var(--rl-space-2); margin-left: calc(-1 * var(--rl-space-2) - 3px); }
