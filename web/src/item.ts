@@ -17,7 +17,7 @@ import { navBar, navFrame, NavState } from "./navigate-view";
 import { t } from "./i18n";
 
 /**
- * Whether form markup m has the same label as its enclosing section
+ * Whether form markup m has the same label as its enclosing section or tab
  * (trimmed, exact text). Like a form label that repeats the page title
  * (core 6.5), the lens then hides the visible label; the form element keeps
  * it as its accessible name.
@@ -95,7 +95,7 @@ function itemNodes(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
 function itemParts(r: Renderers, view: ViewContext, el: ItemElement, nodes: TreeNode[], depth: number, section?: string): View[] {
   const folds = new Map(partFolds(nodes).map((f, i) => [nodes[i]!, f]));
   return segments(nodes).map((seg) => {
-    if (seg.kind === "tabs") return tabBar(view, seg.tabs, (n) => html`${itemNodes(r, view, el, n.children, depth + 1)}`);
+    if (seg.kind === "tabs") return tabBar(view, seg.tabs, (n) => html`${itemNodes(r, view, el, n.children, depth + 1, n.markup?.label)}`);
     const n = seg.node;
     // Form markup is drawn by the core client, so a form inside a section
     // gets the core's inputs, buttons and autosave (core 6.5, 6.5.4). The
@@ -137,7 +137,9 @@ function itemParts(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
 
 /** The `halyard-components.item@1` lens over one tree: its parts in page order. No block is special by its position (vocabulary 1, Item pages). */
 function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement, bar?: Part): TemplateResult {
-  return html`<div class="hy-item">${itemNodes(r, view, el, root.children, 0, undefined, bar)}</div>`;
+  // An open tab is the section of its children: a form that repeats the tab's label hides it.
+  const section = root.markup?.kind === T.tab ? root.markup.label : undefined;
+  return html`<div class="hy-item">${itemNodes(r, view, el, root.children, 0, section, bar)}</div>`;
 }
 
 /** Registers the `halyard-components.item@1` lens. */

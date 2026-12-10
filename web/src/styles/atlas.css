@@ -1,0 +1,125 @@
+/*
+ * The Atlas theme: the look of the Atlas design. Inter at 14 px, 12 px grey
+ * labels over square fields, light-blue main buttons, a flat sidebar and a
+ * grey rule under the open tab. Put class `hy-atlas` on the root element to
+ * use it. It changes looks only: a page draws the same parts with or without
+ * it, and light and dark still follow `light`, `dark` and the system.
+ */
+:root.hy-atlas {
+  --rl-font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --rl-font-size-xs: 12px;
+  --rl-font-size-sm: 13px;
+  --rl-font-size-md: 14px;
+  --rl-font-size-lg: 16px;
+  --rl-font-size-xl: 18px;
+  --rl-radius-md: 4px;
+  --rl-control-height: 36px;
+  --rl-sidebar-width: 288px;
+  --rl-color-accent: #6696f5;
+  --rl-color-accent-hover: #4f84f2;
+  --rl-color-focus: #4f84f2;
+  /* Grey of labels, closed tabs and step names: #74798b keeps 4.5:1 on white, where the design's #8f929c does not. */
+  --hya-label: #74798b;
+  --hya-line: #74798b;
+  --hy-step-mark: 23px;
+  --hy-font: var(--rl-font-size-md) / 22px var(--rl-font-family);
+}
+/* In dark, labels and rules take the dark tokens. */
+html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(--rl-color-text-muted); }
+@media (prefers-color-scheme: dark) {
+  html.hy-atlas:not(.light) { --hya-label: var(--rl-color-text-subtle); --hya-line: var(--rl-color-text-muted); }
+}
+
+/* Header: a plain title, a small status pill, no rule under it. */
+.hy-atlas halyard-app .hy-header { border-bottom: 0; padding: 12px var(--hy-gutter) 0; min-height: 52px; }
+.hy-atlas halyard-app .hy-header .hy-title { font-size: 18px; font-weight: 500; line-height: 24px; }
+.hy-atlas halyard-app .hy-fact-pill { padding: 0 8px; font-size: 12px; line-height: 20px; font-weight: 500; gap: 6px; }
+.hy-atlas halyard-app .hy-fact-pill[class*="hy-tone-"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.hy-atlas halyard-app summary.hy-menu-text { min-height: 28px; padding: 0 8px; font-size: 14px; font-weight: 500; border-radius: 4px; }
+.hy-atlas halyard-app .hy-screen > .hy-page { padding-top: 12px; }
+
+/* Tabs: grey labels, the open one dark with a dark rule; the bar's rule runs the width of the page. */
+.hy-atlas .hy-tab-bar { gap: 16px; border-bottom-color: var(--rl-color-border); }
+/* A page's own tab bar runs its rule the width of the page. */
+.hy-atlas .hy-screen > .hy-page .hy-tab-bar:not(.hy-tab-panel .hy-tab-bar, .hy-placed .hy-tab-bar) { margin: 0 calc(-1 * var(--hy-gutter)); padding: 0 var(--hy-gutter); }
+.hy-atlas .hy-tab { padding: 3px 8px 8px; font-size: 14px; font-weight: 500; line-height: 22px; color: var(--hya-label); }
+.hy-atlas .hy-tab:hover, .hy-atlas .hy-tab--open { color: var(--rl-color-text); }
+.hy-atlas .hy-tab--open { border-bottom-color: var(--hya-line); }
+.hy-atlas .hy-tabs { gap: 24px; }
+
+/* Steps: the bar alone, as in the design; the block's label stays the group's accessible name. */
+.hy-atlas .hy-item .hy-steps-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hy-atlas .hy-step { color: var(--hya-label); font-size: 14px; font-weight: 500; }
+.hy-atlas .hy-step--current { color: var(--rl-color-text); font-weight: 600; }
+.hy-atlas .hy-step-mark { border: 1px solid var(--rl-color-border-strong); font-size: 13px; font-weight: 500; }
+.hy-atlas .hy-step--done .hy-step-mark { background: var(--rl-color-status-green); border-color: var(--rl-color-status-green); color: var(--rl-color-text-inverse); }
+.hy-atlas .hy-step--current .hy-step-mark { background: var(--rl-color-accent); border-color: var(--rl-color-accent); color: var(--rl-color-text-inverse); }
+.hy-atlas .hy-step--next .hy-step-mark { border-style: solid; border-color: var(--rl-color-border-strong); }
+.hy-atlas .hy-item .hy-step + .hy-step::before { background: var(--rl-color-border); }
+
+/* Forms: small grey labels over square fields; buttons start the line under a rule. */
+.hy-atlas .hy-input > label, .hy-atlas .hy-input > .hy-input-label { font-size: 12px; line-height: 18px; font-weight: 500; color: var(--hya-label); }
+.hy-atlas .hy-input input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .hy-atlas .hy-input select, .hy-atlas .hy-input textarea { min-height: 36px; padding: 6px 12px; border-color: var(--rl-color-border); border-radius: 4px; line-height: 22px; }
+.hy-atlas .hy-input select { appearance: none; padding-inline-end: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2374798b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 10px center; background-size: 14px 14px; background-repeat: no-repeat; }
+.hy-atlas .hy-input select:dir(rtl) { background-position: left 10px center; }
+.hy-atlas .hy-input textarea::placeholder, .hy-atlas .hy-input input::placeholder { color: var(--hya-label); }
+.hy-atlas .hy-form { max-width: 800px; gap: 16px; }
+.hy-atlas .hy-form .hy-placed.hc-grid { --hc-gap: 8px; row-gap: 16px; }
+.hy-atlas .hy-form > .hy-buttons { justify-content: flex-start; gap: 12px; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--rl-color-border); }
+.hy-atlas .hy-buttons button, .hy-atlas .hy-act:not(.hy-act--small) { min-height: 36px; padding: 0 16px; border-radius: 4px; font-size: 14px; font-weight: 500; }
+.hy-atlas halyard-app .hy-buttons button:not(.hy-main):not(.hy-danger) { border-color: var(--rl-color-border); }
+.hy-atlas halyard-app .hy-buttons button.hy-danger { background: var(--rl-color-bg); border-color: var(--rl-color-status-red); color: var(--rl-color-status-red); }
+.hy-atlas halyard-app .hy-buttons button.hy-danger:hover { background: var(--rl-color-danger-bg); border-color: var(--rl-color-status-red); }
+.hy-atlas .hy-act { box-shadow: inset 0 0 0 1px var(--rl-color-border); border-radius: 4px; }
+.hy-atlas .hy-act--main { box-shadow: none; }
+.hy-atlas .hy-act--decline { box-shadow: inset 0 0 0 1px var(--rl-color-status-red); color: var(--rl-color-status-red); }
+
+/* Item body: flat sections, no nesting indent, medium headings without rules. */
+.hy-atlas .hy-item .hy-markup .hy-markup { margin-left: 0; }
+.hy-atlas .hy-item .hy-markup-header { font-size: 16px; font-weight: 500; }
+.hy-atlas .hy-item .hy-markup .hy-markup .hy-markup-header { font-size: 14px; }
+.hy-atlas .hy-item-section > .hy-mhead { border-bottom: 0; padding-bottom: 0; }
+.hy-atlas .hy-item-section > .hy-mhead .hy-mtitle { font-size: 18px; font-weight: 600; }
+.hy-atlas .hy-item .hy-diff-label { font-size: 12px; color: var(--hya-label); }
+.hy-atlas .hy-item .hy-diff-body { font-size: 16px; line-height: 21px; }
+
+/* A record card beside other content. */
+.hy-atlas .hy-item .hy-placed .hy-block--record { border-width: 1px; padding: 12px 16px; border-radius: 4px; }
+.hy-atlas .hy-item .hy-placed .hy-block--record .hy-tone-dot { display: none; }
+.hy-atlas .hy-item .hy-placed .hy-block--record .hy-title { font-size: 14px; font-weight: 500; }
+.hy-atlas .hy-item .hy-placed .hy-block--record .hy-fields { grid-template-columns: minmax(90px, auto) 1fr; gap: 14px 16px; margin-top: 12px; }
+.hy-atlas .hy-item .hy-placed .hy-block--record dt { color: var(--hya-label); }
+
+/* Reading aids: the contents column as the design's index. */
+.hy-atlas .hyc-nav--wide { grid-template-columns: minmax(0, 1fr) 266px; column-gap: 40px; }
+.hy-atlas .hyc-nav-list > li + li { margin-top: 24px; }
+.hy-atlas .hyc-nav-entry { padding: 7px 8px; font-size: 14px; line-height: 22px; border-radius: 4px; }
+.hy-atlas .hyc-nav-entry[aria-current] { background: var(--rl-color-sidebar-bg); }
+.hy-atlas .hyc-nav-entry.hyc-nav-entry--level0 { padding: 6px 8px; font-size: 12px; line-height: 18px; color: var(--hya-label); }
+.hy-atlas .hyc-nav-entry--level0[aria-current] { background: none; }
+/* The change stepper: a wide box with "n of m", then previous and next. */
+.hy-atlas .hyc-nav-changes { flex: 1; flex-wrap: wrap; gap: 8px; }
+.hy-atlas .hyc-nav-compare { font-size: 14px; color: var(--hya-label); font-weight: 500; }
+.hy-atlas .hyc-nav-status { order: 1; flex: 1; max-width: 683px; min-height: 36px; display: flex; align-items: center; padding: 6px 12px; font-size: 14px; border-radius: 4px; color: var(--hya-label); }
+.hy-atlas .hyc-nav-changes > [data-hyc-step="previous"] { order: 2; }
+.hy-atlas .hyc-nav-changes > [data-hyc-step="next"] { order: 3; }
+.hy-atlas .hyc-nav-changes > .hyc-nav-pop { order: 4; }
+.hy-atlas .hyc-nav-changes > .hy-icon-button, .hy-atlas .hyc-nav-button { width: auto; min-width: 36px; height: 36px; border: 1px solid var(--rl-color-border); border-radius: 4px; }
+
+/* Sidebar. */
+.hy-atlas .hy-menu-lens { padding: 0 8px 8px; }
+.hy-atlas .hy-menu-sections { gap: 16px; }
+.hy-atlas .hy-menu-group-head { padding: 6px 8px; margin: 0; font-size: 12px; line-height: 18px; color: var(--hya-label); }
+.hy-atlas .hy-nav-item { padding: 5px 8px; gap: 8px; font-size: 14px; line-height: 22px; border-radius: 4px; }
+.hy-atlas .hy-nav-icon { width: 14px; height: 14px; color: var(--rl-kit-grey-700); }
+
+/* The menu page's head names the app, so the shell's title would repeat it. */
+.hy-atlas halyard-app .hy-shell-title:has(+ .hy-menu-page) { display: none; }
+.hy-atlas .hy-menu-head { min-height: 52px; padding: 8px 0 8px; }
+.hy-atlas .hy-menu-title { font-weight: 500; }
+.hy-atlas halyard-app .hy-sidebar-footer { border-top: 0; }
+/* A record in a form needs no rule of its own: the buttons' rule follows. */
+.hy-atlas .hy-form .hy-block--record { border-bottom: 0; }
+/* The menu fills the sidebar, so its unlabelled last section sits at the bottom. */
+.hy-atlas halyard-app .hy-menu-page, .hy-atlas halyard-app .hy-menu-page > .hy-region-page, .hy-atlas .hy-menu-page .hy-lens--nav, .hy-atlas .hy-menu-lens { flex: 1 0 auto; display: flex; flex-direction: column; }
+.hy-atlas .hy-menu-lens > .hy-side-footer { margin-top: auto; padding-top: 16px; }

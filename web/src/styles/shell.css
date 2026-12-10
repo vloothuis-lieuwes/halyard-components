@@ -5,6 +5,8 @@
  * should not be mixed.
  */
 
+/* The app fills the window: no page margin around it. */
+body:has(> halyard-app) { margin: 0; }
 halyard-app { display: block; }
 halyard-app .hy-app { display: flex; height: 100vh; }
 
