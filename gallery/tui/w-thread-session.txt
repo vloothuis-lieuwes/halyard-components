@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Session stepper                                                                      │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││   Session: Release decision  ✓ Proposed → ● Discussing → ○ Decided                   │
-│  WORK                        ││                                                                                      │
-│   ▣ Inbox                  3 ││   Planner agent  2026-12-03T09:00:00Z                                                │
-│   ★ Next action              ││     Proposal: ship 2.4 on Thursday.                                                  │
-│   # Bugs                 ▲ 5 ││                                                                                      │
-│   ▥ Board                    ││ ▌ Ann de Vries  2026-12-03T09:20:00Z                                                 │
-│   ═ Gantt                    ││ ▌   Agreed, once the migration test passes.                                          │
-│   ▦ Calendar                 ││                                                                                      │
-│   ◫ Dashboard                ││                                                                                      │
-│                              ││                                                                                      │
-│  OPEN WORK                   ││                                                                                      │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Session stepper                                                                                      │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   Session: Release decision  ✓ Proposed → ● Discussing → ○ Decided                                   │
+│  WORK                            ││                                                                                                      │
+│   ▣ Inbox                      3 ││   Planner agent  2026-12-03T09:00:00Z                                                                │
+│   ★ Next action                  ││     Proposal: ship 2.4 on Thursday.                                                                  │
+│   # Bugs                     ▲ 5 ││                                                                                                      │
+│   ▥ Board                        ││ ▌ Ann de Vries  2026-12-03T09:20:00Z                                                                 │
+│   ═ Gantt                        ││ ▌   Agreed, once the migration test passes.                                                          │
+│   ▦ Calendar                     ││                                                                                                      │
+│   ◫ Dashboard                    ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  OPEN WORK                       ││                                                                                                      │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help

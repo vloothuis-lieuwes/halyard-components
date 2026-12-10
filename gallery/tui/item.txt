@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ T-1                                                                                  │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌ ◷ T-1 Fix login                                                                    │
-│  WORK                        ││ ▌   Kind: bug · Status: ready · Priority: high                                       │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   About                                                                              │
-│   # Bugs                 ▲ 5 ││     Users cannot log in.                                                             │
-│   ▥ Board                    ││                                                                                      │
-│   ═ Gantt                    ││   Related                                                                            │
-│   ▦ Calendar                 ││     Depends on                                                                       │
-│   ◫ Dashboard                ││       ✓ T-2 Write docs                                                               │
-│                              ││         Status: done                                                                 │
-│  OPEN WORK                   ││     Blocks                                                                           │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · 1 Start · b Board · e edit · p page · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ T-1                                                                                                  │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌ ◷ T-1 Fix login                                                                                    │
+│  WORK                            ││ ▌   Kind: bug · Status: ready · Priority: high                                                       │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   About                                                                                              │
+│   # Bugs                     ▲ 5 ││     Users cannot log in.                                                                             │
+│   ▥ Board                        ││                                                                                                      │
+│   ═ Gantt                        ││   Related                                                                                            │
+│   ▦ Calendar                     ││     Depends on                                                                                       │
+│   ◫ Dashboard                    ││       ✓ T-2 Write docs                                                                               │
+│                                  ││         Status: done                                                                                 │
+│  OPEN WORK                       ││     Blocks                                                                                           │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · 1 Start · b Board · e edit · p page · esc menu · tab pane · q quit · ? help

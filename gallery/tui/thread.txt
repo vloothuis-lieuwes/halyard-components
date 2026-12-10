@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Comments on TKT-12                                                                   │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││   2 December 2026 (2)                                                                │
-│  WORK                        ││     Ann de Vries  2026-12-02T10:14:00+01:00                                          │
-│   ▣ Inbox                  3 ││       Login fails after the session expires. See TKT-9 </s/eng/e/TKT-9>.             │
-│   ★ Next action              ││       (+1 2)                                                                         │
-│   # Bugs                 ▲ 5 ││   ▌ Bas Kok  2026-12-02T11:02:00+01:00 (edited)                                      │
-│   ▥ Board                    ││   ▌   Reproduced. The refresh token is dropped.                                      │
-│   ═ Gantt                    ││                                                                                      │
-│   ▦ Calendar                 ││   3 December 2026 (2)                                                                │
-│   ◫ Dashboard                ││     ! Triage bot  2026-12-03T08:00:00+01:00                                          │
-│                              ││       Marked as blocking release 4.2.                                                │
-│  OPEN WORK                   ││     Ann de Vries  2026-12-03T09:41:00+01:00                                          │
-│ ▎ ▢ TKT-12 Fix login         ││       Upstream issue: https://example.org/issues/77                                  │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││   Comment                                                                            │
-│  MORE                        ││     Comment *: —                                                                     │
-│   ⌕ Search                   ││     [ Comment ]                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter actions · a actions · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Comments on TKT-12                                                                                   │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   2 December 2026 (2)                                                                                │
+│  WORK                            ││     Ann de Vries  2026-12-02T10:14:00+01:00                                                          │
+│   ▣ Inbox                      3 ││       Login fails after the session expires. See TKT-9 </s/eng/e/TKT-9>.                             │
+│   ★ Next action                  ││       (+1 2)                                                                                         │
+│   # Bugs                     ▲ 5 ││   ▌ Bas Kok  2026-12-02T11:02:00+01:00 (edited)                                                      │
+│   ▥ Board                        ││   ▌   Reproduced. The refresh token is dropped.                                                      │
+│   ═ Gantt                        ││                                                                                                      │
+│   ▦ Calendar                     ││   3 December 2026 (2)                                                                                │
+│   ◫ Dashboard                    ││     ! Triage bot  2026-12-03T08:00:00+01:00                                                          │
+│                                  ││       Marked as blocking release 4.2.                                                                │
+│  OPEN WORK                       ││     Ann de Vries  2026-12-03T09:41:00+01:00                                                          │
+│ ▎ ▢ TKT-12 Fix login             ││       Upstream issue: https://example.org/issues/77                                                  │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││   Comment                                                                                            │
+│  MORE                            ││     Comment *: —                                                                                     │
+│   ⌕ Search                       ││     [ Comment ]                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter actions · a actions · esc menu · tab pane · q quit · ? help

@@ -1,36 +1,36 @@
-╭─ Tickets ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  VIEWS                       ││ Board                                                                n Create ticket │
-│ ▎   Board                    ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│     Board by priority        ││ Backlog (30)               │Ready (10)                 │Planning (2)                 │
-│     Board, 5 per lane        ││ ───────────────────────────│───────────────────────────│───────────────────────────  │
-│     Timeline                 ││ ◷ TKT-0HLG9H               │◷ TKT-0K5YH                │◷ TKT-2NO1LXC                │
-│     Table                    ││  count_related() predicate…│ Add documents: block + e2…│ rela test: stub and recor…  │
-│                              ││  enhancement · low · l     │ test · low · m            │ enhancement · low · s       │
-│                              ││ ◷ TKT-0IGI4V               │◷ TKT-00SFFP               │◷ TKT-6GRZHXD                │
-│                              ││  Flush-on-author-change: s…│ Filter-bar controls are t…│ Remote pull hardening aft…  │
-│                              ││  enhancement · medium · m  │ refactor · low · m        │ enhancement · low · m       │
-│                              ││ ◷ TKT-0VJ0HV               │◷ TKT-1Q8CL8               │                             │
-│                              ││  Single-relation routes ar…│ Sort lists by a roll-up   │                             │
-│                              ││  enhancement · medium · m  │ enhancement · low · l     │                             │
-│                              ││ ◷ TKT-0ZXW0Z               │◷ TKT-2N9T4TQ              │                             │
-│                              ││  List page write affordanc…│ Derive postgres indexes f…│                             │
-│                              ││  enhancement · medium · m  │ enhancement · medium · m  │                             │
-│                              ││ ◷ TKT-00QR1J               │◷ TKT-3CHTKV7              │                             │
-│                              ││  Channel composer @ mentio…│ Count nav status markers …│                             │
-│                              ││  enhancement · medium · m  │ enhancement · medium · m  │                             │
-│                              ││ ◷ TKT-1J5KEV               │◷ TKT-4GYJ8ER              │                             │
-│                              ││  appbuild: make the databa…│ rela test: execution trac…│                             │
-│                              ││  refactor · medium · s     │ enhancement · medium · l  │                             │
-│                              ││ ◷ TKT-1LFQ                 │◷ TKT-5LCNM                │                             │
-│                              ││  Clone-and-publish commit …│ Consolidate script path p…│                             │
-│                              ││  refactor · low · s        │ refactor · low · m        │                             │
-│                              ││ ◷ TKT-1LO3KU               │◷ TKT-6ETQ                 │                             │
-│                              ││  Declarative date triggers…│ Rename V1View{Add,Link}In…│                             │
-│                              ││  enhancement · medium · m  │ refactor · low · m        │                             │
-│                              ││ ◷ TKT-2EST91Z              │◷ TKT-7DJ2O                │                             │
-│                              ││  Postgres search sorts eve…│ Migrate handlers to snaps…│                             │
-│                              ││  enhancement · low · m     │ refactor · low · m        │                             │
-│                              ││   ↓ 21                     │  ↓ 1                      │                             │
-│                              ││   lanes 1–3 of 7 · ←/→                                                               │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- enter open · h/l lane · m Move · o Open · x Won't do · w Swimlanes by priority · e edit · esc back · ? help
+╭─ Tickets ────────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  VIEWS                           ││ Board                                                                                n Create ticket │
+│ ▎   Board                        ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│     Board by priority            ││ Backlog (30)            │Ready (10)              │Planning (2)            │! Blocked (0)             │
+│     Board, 5 per lane            ││ ────────────────────────│────────────────────────│────────────────────────│────────────────────────  │
+│     Timeline                     ││ ◷ TKT-0HLG9H            │◷ TKT-0K5YH             │◷ TKT-2NO1LXC           │  (empty)                 │
+│     Table                        ││  count_related() predic…│ Add documents: block +…│ rela test: stub and re…│                          │
+│                                  ││  enhancement · low · l  │ test · low · m         │ enhancement · low · s  │                          │
+│                                  ││ ◷ TKT-0IGI4V            │◷ TKT-00SFFP            │◷ TKT-6GRZHXD           │                          │
+│                                  ││  Flush-on-author-change…│ Filter-bar controls ar…│ Remote pull hardening …│                          │
+│                                  ││  enhancement · medium ·…│ refactor · low · m     │ enhancement · low · m  │                          │
+│                                  ││ ◷ TKT-0VJ0HV            │◷ TKT-1Q8CL8            │                        │                          │
+│                                  ││  Single-relation routes…│ Sort lists by a roll-up│                        │                          │
+│                                  ││  enhancement · medium ·…│ enhancement · low · l  │                        │                          │
+│                                  ││ ◷ TKT-0ZXW0Z            │◷ TKT-2N9T4TQ           │                        │                          │
+│                                  ││  List page write afford…│ Derive postgres indexe…│                        │                          │
+│                                  ││  enhancement · medium ·…│ enhancement · medium ·…│                        │                          │
+│                                  ││ ◷ TKT-00QR1J            │◷ TKT-3CHTKV7           │                        │                          │
+│                                  ││  Channel composer @ men…│ Count nav status marke…│                        │                          │
+│                                  ││  enhancement · medium ·…│ enhancement · medium ·…│                        │                          │
+│                                  ││ ◷ TKT-1J5KEV            │◷ TKT-4GYJ8ER           │                        │                          │
+│                                  ││  appbuild: make the dat…│ rela test: execution t…│                        │                          │
+│                                  ││  refactor · medium · s  │ enhancement · medium ·…│                        │                          │
+│                                  ││ ◷ TKT-1LFQ              │◷ TKT-5LCNM             │                        │                          │
+│                                  ││  Clone-and-publish comm…│ Consolidate script pat…│                        │                          │
+│                                  ││  refactor · low · s     │ refactor · low · m     │                        │                          │
+│                                  ││ ◷ TKT-1LO3KU            │◷ TKT-6ETQ              │                        │                          │
+│                                  ││  Declarative date trigg…│ Rename V1View{Add,Link…│                        │                          │
+│                                  ││  enhancement · medium ·…│ refactor · low · m     │                        │                          │
+│                                  ││ ◷ TKT-2EST91Z           │◷ TKT-7DJ2O             │                        │                          │
+│                                  ││  Postgres search sorts …│ Migrate handlers to sn…│                        │                          │
+│                                  ││  enhancement · low · m  │ refactor · low · m     │                        │                          │
+│                                  ││   ↓ 21                  │  ↓ 1                   │                        │                          │
+│                                  ││   lanes 1–4 of 7 · ←/→                                                                               │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ enter open · h/l lane · o Open · x Won't do · w Swimlanes by priority · e edit · a actions · esc menu · g b Board · g t Timeline · ? help

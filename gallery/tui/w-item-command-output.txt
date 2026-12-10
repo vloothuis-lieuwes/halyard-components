@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Command output                                                                       │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││   Export                                                                             │
-│  WORK                        ││     ✓ Export to CSV                                                                  │
-│   ▣ Inbox                  3 ││       reading 120 tickets                                                            │
-│   ★ Next action              ││       writing tickets.csv                                                            │
-│   # Bugs                 ▲ 5 ││       done in 1.2 s                                                                  │
-│   ▥ Board                    ││   ▌ tickets.csv ⤓                                                                    │
-│   ═ Gantt                    ││   ▌   Size: 48 kB                                                                    │
-│   ▦ Calendar                 ││                                                                                      │
-│   ◫ Dashboard                ││   Script error                                                                       │
-│                              ││     rules.lua:42: attempt to index a nil value (field 'owner')                       │
-│  OPEN WORK                   ││     ! Stack  failed                                                                  │
-│   ▢ TKT-12 Fix login         ││       rules.lua:42 in function 'route'                                               │
-│   ▢ DOC-3 Release notes      ││       rules.lua:10 in main chunk                                                     │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter tickets.csv · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Command output                                                                                       │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   Export                                                                                             │
+│  WORK                            ││     ✓ Export to CSV                                                                                  │
+│   ▣ Inbox                      3 ││       reading 120 tickets                                                                            │
+│   ★ Next action                  ││       writing tickets.csv                                                                            │
+│   # Bugs                     ▲ 5 ││       done in 1.2 s                                                                                  │
+│   ▥ Board                        ││   ▌ tickets.csv ⤓                                                                                    │
+│   ═ Gantt                        ││   ▌   Size: 48 kB                                                                                    │
+│   ▦ Calendar                     ││                                                                                                      │
+│   ◫ Dashboard                    ││   Script error                                                                                       │
+│                                  ││     rules.lua:42: attempt to index a nil value (field 'owner')                                       │
+│  OPEN WORK                       ││     ! Stack  failed                                                                                  │
+│   ▢ TKT-12 Fix login             ││       rules.lua:42 in function 'route'                                                               │
+│   ▢ DOC-3 Release notes          ││       rules.lua:10 in main chunk                                                                     │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter tickets.csv · esc menu · tab pane · q quit · ? help

@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Conflict resolution                                                                  │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││   Description                                                                        │
-│  WORK                        ││       Keep the refresh token                                                         │
-│   ▣ Inbox                  3 ││     -  for 30 days                                                                   │
-│   ★ Next action              ││     +  for 7 days                                                                    │
-│   # Bugs                 ▲ 5 ││       .                                                                              │
-│   ▥ Board                    ││                                                                                      │
-│   ═ Gantt                    ││   Resolve                                                                            │
-│   ▦ Calendar                 ││   ▌ Status: Ours: In progress                                                        │
-│   ◫ Dashboard                ││     Description: Keep the refresh token for 7 days.                                  │
-│                              ││     [ Apply ]                                                                        │
-│  OPEN WORK                   ││                                                                                      │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter edit · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Conflict resolution                                                                                  │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   Description                                                                                        │
+│  WORK                            ││       Keep the refresh token                                                                         │
+│   ▣ Inbox                      3 ││     -  for 30 days                                                                                   │
+│   ★ Next action                  ││     +  for 7 days                                                                                    │
+│   # Bugs                     ▲ 5 ││       .                                                                                              │
+│   ▥ Board                        ││                                                                                                      │
+│   ═ Gantt                        ││   Resolve                                                                                            │
+│   ▦ Calendar                     ││   ▌ Status: Ours: In progress                                                                        │
+│   ◫ Dashboard                    ││     Description: Keep the refresh token for 7 days.                                                  │
+│                                  ││     [ Apply ]                                                                                        │
+│  OPEN WORK                       ││                                                                                                      │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter edit · esc menu · tab pane · q quit · ? help

@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Rows                                                                                 │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌   INV-204 Invoice INV-204                                                          │
-│  WORK                        ││ ▌   Total: € 1,860.00                                                                │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   Lines                                                                              │
-│   # Bugs                 ▲ 5 ││     Invoice lines                                                                    │
-│   ▥ Board                    ││         Hosting                                                                      │
-│   ═ Gantt                    ││         Qty: 1 · Price: € 1,500.00                                                   │
-│   ▦ Calendar                 ││       ▲ Backups                                                                      │
-│   ◫ Dashboard                ││         Qty: 3 · Price: € 120.00                                                     │
-│                              ││         Price is below the agreed minimum.                                           │
-│  OPEN WORK                   ││                                                                                      │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Rows                                                                                                 │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌   INV-204 Invoice INV-204                                                                          │
+│  WORK                            ││ ▌   Total: € 1,860.00                                                                                │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   Lines                                                                                              │
+│   # Bugs                     ▲ 5 ││     Invoice lines                                                                                    │
+│   ▥ Board                        ││         Hosting                                                                                      │
+│   ═ Gantt                        ││         Qty: 1 · Price: € 1,500.00                                                                   │
+│   ▦ Calendar                     ││       ▲ Backups                                                                                      │
+│   ◫ Dashboard                    ││         Qty: 3 · Price: € 120.00                                                                     │
+│                                  ││         Price is below the agreed minimum.                                                           │
+│  OPEN WORK                       ││                                                                                                      │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help
