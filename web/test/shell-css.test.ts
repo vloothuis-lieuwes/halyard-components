@@ -27,3 +27,15 @@ describe("shell stylesheet", () => {
     expect(reduced).toMatch(/\.hy-leaving \{ animation: hyc-flyout-fade-back var\(--rl-duration-fast\)/);
   });
 });
+
+const atlas = readFileSync(`${import.meta.dirname}/../src/styles/atlas.css`, "utf8");
+
+describe("danger actions in a button row", () => {
+  it("puts them last by visual order only", () => {
+    expect(shell).toContain("halyard-app .hy-form > .hy-buttons > button.hy-danger { order: 1; }");
+  });
+
+  it("sets them apart at the far end in the Atlas theme", () => {
+    expect(atlas).toContain(".hy-atlas .hy-form > .hy-buttons:has(> button:not(.hy-danger)) > button.hy-danger:not(.hy-danger ~ .hy-danger) { margin-inline-start: auto; }");
+  });
+});

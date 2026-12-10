@@ -218,6 +218,9 @@ halyard-app dialog.hy-dialog::backdrop { background: var(--rl-color-scrim); }
 halyard-app dialog.hy-dialog h2 { margin: 0; font-size: var(--rl-font-size-lg); font-weight: var(--rl-font-weight-semibold); }
 halyard-app dialog.hy-dialog form { display: flex; flex-direction: column; gap: var(--rl-space-4); }
 halyard-app .hy-buttons { display: flex; justify-content: flex-end; gap: var(--rl-space-2); }
+/* A form's danger actions go last in its row. Visual order only: the reading and focus order stay the action
+   order, so a server that wants them last for everyone lists them last (core may later draw them last). */
+halyard-app .hy-form > .hy-buttons > button.hy-danger { order: 1; }
 halyard-app .hy-buttons button { min-height: var(--rl-control-height); padding: 0 var(--rl-space-4); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); font: inherit; color: var(--rl-color-text); cursor: pointer; }
 halyard-app .hy-buttons button.hy-main { background: var(--rl-color-accent); border-color: var(--rl-color-accent); color: var(--rl-color-text-inverse); }
 halyard-app .hy-buttons button.hy-main:hover { background: var(--rl-color-accent-hover); border-color: var(--rl-color-accent-hover); }
