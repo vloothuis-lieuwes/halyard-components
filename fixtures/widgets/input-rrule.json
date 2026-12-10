@@ -21,7 +21,7 @@
       {"id": "form:f", "kind": "halyard.form@1", "label": "Repeat", "start": "in:n", "end": "in:start"}
     ],
     "actions": [
-      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main", "commit": "change"}
+      {"id": "save", "kind": "submit", "label": "Save", "form": "form:f", "scope": {"level": "markup", "target": "form:f"}, "weight": "main", "commit": "change"}
     ]
   }
 }

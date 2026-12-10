@@ -22,8 +22,8 @@
       {"id": "form:note", "kind": "halyard.form@1", "label": "Add a note", "parent": "sec:notes", "start": "in:note", "end": "in:note"}
     ],
     "actions": [
-      {"id": "save:task", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:task"}, "touches": ["due", "status"], "commit": "change"},
-      {"id": "note:add", "kind": "submit", "label": "Add note", "weight": "main", "scope": {"level": "markup", "target": "form:note"}}
+      {"id": "save:task", "kind": "submit", "label": "Save", "form": "form:task", "scope": {"level": "markup", "target": "form:task"}, "touches": ["due", "status"], "commit": "change"},
+      {"id": "note:add", "kind": "submit", "label": "Add note", "weight": "main", "form": "form:note", "scope": {"level": "markup", "target": "form:note"}}
     ]
   }
 }

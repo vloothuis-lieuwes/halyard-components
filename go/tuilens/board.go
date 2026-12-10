@@ -214,8 +214,8 @@ func (b *board) formLabel(id string) string {
 
 // addColumnLabel returns the label of the add-column form's submit action.
 func (b *board) addColumnLabel() string {
-	for _, a := range b.p.Res.MarkupActions(b.forms.AddColumn) {
-		if a.Kind == halyard.KindSubmit && b.p.Res.IsFormAction(a, b.forms.AddColumn) {
+	for _, a := range b.p.Res.FormActions(b.forms.AddColumn) {
+		if a.Kind == halyard.KindSubmit {
 			return one(a.Label)
 		}
 	}

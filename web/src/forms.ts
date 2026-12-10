@@ -39,7 +39,7 @@ export function pageForms(r: Resolver, root: TreeNode): PageForm[] {
     const id = node.markup!.id;
     const inputs = r.formInputs(id);
     if (!inputs) continue;
-    const actions = r.markupActions(id).filter((a) => r.isFormAction(a, id));
+    const actions = r.formActions(id);
     const fields = inputs.map((i) => ({
       name: i.props.name,
       label: i.block.label || i.props.name,

@@ -23,7 +23,7 @@
       {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "parent": "s:f", "start": "in:title", "end": "in:est", "v": {"title": "a1", "owner": "a1", "estimate": "a1"}}
     ],
     "actions": [
-      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "commit": "change", "touches": ["title", "owner", "estimate"]}
+      {"id": "save", "kind": "submit", "label": "Save", "form": "form:f", "scope": {"level": "markup", "target": "form:f"}, "commit": "change", "touches": ["title", "owner", "estimate"]}
     ]
   }
 }

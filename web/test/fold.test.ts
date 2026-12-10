@@ -86,7 +86,7 @@ describe("collapsed group@1", () => {
       { id: "p:note", kind: "halyard-components.group@1", label: "Notes", start: "in:note", end: "in:note", props: { collapsed: true } },
       { id: "f:note", kind: "halyard.form@1", label: "Add a note", parent: "p:note", start: "in:note", end: "in:note" },
     );
-    page.actions = [{ id: "save", kind: "submit", label: "Save", weight: "main", scope: { level: "markup", target: "f:note" } }];
+    page.actions = [{ id: "save", kind: "submit", label: "Save", weight: "main", form: "f:note", scope: { level: "markup", target: "f:note" } }];
     const { app } = await mount(page);
     expect(fold(app, "p:note")).toBeNull();
     expect(app.querySelector('[data-hy-section="p:note"] input')).not.toBeNull();

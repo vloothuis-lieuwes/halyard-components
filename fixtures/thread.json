@@ -22,7 +22,7 @@
       {"id": "form:comment", "kind": "halyard.form@1", "label": "Comment", "start": "in:comment:text", "end": "in:comment:text"}
     ],
     "actions": [
-      {"id": "comment", "kind": "submit", "label": "Comment", "weight": "main", "scope": {"level": "markup", "target": "form:comment"}, "key": "c"},
+      {"id": "comment", "kind": "submit", "label": "Comment", "weight": "main", "form": "form:comment", "scope": {"level": "markup", "target": "form:comment"}, "key": "c"},
       {"id": "react", "kind": "submit", "label": "React", "scope": {"level": "block", "target": {"type": "halyard-components.message@1"}}},
       {"id": "edit", "kind": "submit", "label": "Edit", "scope": {"level": "block"}},
       {"id": "delete", "kind": "submit", "label": "Delete", "weight": "decline", "scope": {"level": "block"}}

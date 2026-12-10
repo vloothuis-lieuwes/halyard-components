@@ -24,7 +24,7 @@
       {"id": "s:ev", "kind": "halyard.section@1", "label": "Events", "start": "ev", "end": "ev"}
     ],
     "actions": [
-      {"id": "complete", "kind": "submit", "label": "Complete step", "scope": {"level": "markup", "target": "form:step"}, "weight": "main"},
+      {"id": "complete", "kind": "submit", "label": "Complete step", "form": "form:step", "scope": {"level": "markup", "target": "form:step"}, "weight": "main"},
       {"id": "cancel", "kind": "submit", "label": "Cancel run", "scope": {"level": "page"}, "weight": "danger", "confirm": "Cancel this run?"}
     ]
   }

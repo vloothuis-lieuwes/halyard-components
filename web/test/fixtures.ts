@@ -52,7 +52,7 @@ export function addForm(page: Page, id: string, label: string, action: Omit<Acti
   page.blocks = end ? [...page.blocks, ...blocks] : [...blocks, ...page.blocks];
   const m: Markup = { id: form, kind: "halyard.form@1", label, start: blocks[0]!.id, end: blocks.at(-1)!.id };
   page.markup = end ? [...(page.markup ?? []), m] : [m, ...(page.markup ?? [])];
-  page.actions = [...(page.actions ?? []), { ...action, scope: { level: "markup", target: form } } as Action];
+  page.actions = [...(page.actions ?? []), { ...action, form, scope: { level: "markup", target: form } } as Action];
   return form;
 }
 

@@ -21,7 +21,7 @@ describe("applyQuery", () => {
     const openQuery = vi.fn();
     const open = vi.fn();
     const view = new ViewContext({ openQuery, open } as unknown as Host);
-    const query = { id: "q", kind: "open", label: "Search", to: "/x", scope: { level: "markup", target: "form:q" } } as Action;
+    const query = { id: "q", kind: "open", label: "Search", to: "/x", form: "form:q", scope: { level: "markup", target: "form:q" } } as Action;
     applyQuery(view, { id: "form:q", label: "Search", node: { children: [] } as never, fields: [], query }, { q: "kpi" });
     expect(openQuery).toHaveBeenCalledWith(query, "form:q", { q: "kpi" });
     expect(open).not.toHaveBeenCalled();

@@ -17,7 +17,7 @@
       {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:epic", "end": "in:epic"}
     ],
     "actions": [
-      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+      {"id": "save", "kind": "submit", "label": "Save", "form": "form:f", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
     ]
   },
   "more": [
@@ -46,7 +46,7 @@
           {"id": "form:new", "kind": "halyard.form@1", "label": "New epic", "start": "in:title", "end": "in:title"}
         ],
         "actions": [
-          {"id": "create", "kind": "submit", "label": "Create", "scope": {"level": "markup", "target": "form:new"}, "weight": "main"}
+          {"id": "create", "kind": "submit", "label": "Create", "form": "form:new", "scope": {"level": "markup", "target": "form:new"}, "weight": "main"}
         ]
       },
       "outcome": {"outcome": "stored", "dismiss": true, "choice": {"value": "EPC-7", "label": "EPC-7 Website relaunch"}}

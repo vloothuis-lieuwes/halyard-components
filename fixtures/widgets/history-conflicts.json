@@ -20,7 +20,7 @@
       {"id": "form:r", "kind": "halyard.form@1", "label": "Resolve", "start": "in:status", "end": "in:body"}
     ],
     "actions": [
-      {"id": "apply", "kind": "submit", "label": "Apply", "scope": {"level": "markup", "target": "form:r"}, "weight": "main"}
+      {"id": "apply", "kind": "submit", "label": "Apply", "form": "form:r", "scope": {"level": "markup", "target": "form:r"}, "weight": "main"}
     ]
   }
 }

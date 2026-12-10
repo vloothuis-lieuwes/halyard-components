@@ -15,7 +15,7 @@ func claimedActions(_ lens: String, _ page: Page) -> Set<ID> {
     case "halyard-components.calendar@1":
         return Set(calendarSteps(actions, page).map(\.id))
     case "halyard-components.timeline@1":
-        let forms = pageForms(page, r.root, actions: r.markupActions)
+        let forms = pageForms(page, r.root)
         guard let p = PeriodControls(page: page, forms: forms, pageActions: actions) else { return [] }
         return Set([p.previous?.id, p.next?.id].compactMap { $0 })
     default:

@@ -21,7 +21,7 @@
       {"id": "form:edit", "kind": "halyard.form@1", "label": "Edit", "start": "in:title", "end": "in:jira"}
     ],
     "actions": [
-      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:edit"}, "weight": "main"}
+      {"id": "save", "kind": "submit", "label": "Save", "form": "form:edit", "scope": {"level": "markup", "target": "form:edit"}, "weight": "main"}
     ]
   }
 }

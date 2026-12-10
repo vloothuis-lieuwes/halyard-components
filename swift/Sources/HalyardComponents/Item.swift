@@ -316,8 +316,7 @@ struct ItemNodes: View {
                     // stays the form's accessibility label.
                     VStack(alignment: .leading, spacing: 8) {
                         if repeatsSectionLabel(m, section) {
-                            let form = Set(item.formActions(m.id).map(\.id))
-                            let actions = item.markupActions(m.id).filter { !form.contains($0.id) }
+                            let actions = item.markupActions(m.id).filter { $0.formID != m.id }
                             if !actions.isEmpty { HStack { Spacer(); ActionMenu(actions: actions, subject: m.id) } }
                         } else {
                             item.header(for: m)

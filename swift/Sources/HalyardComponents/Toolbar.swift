@@ -21,13 +21,13 @@ struct PageForm {
 /// unknown type stays unknown, so the form is not a toolbar form.
 func inputKind(_ i: FormInput) -> String { i.props.input.isEmpty ? "text" : i.props.input }
 
-/// The page forms of root that offer form actions, in page order. actions
-/// gives the offered markup actions of a form.
-func pageForms(_ page: Page, _ root: TreeNode, actions: (ID) -> [Action]) -> [PageForm] {
+/// The page forms of root that offer form actions, in page order, each
+/// with its form's actions wherever they are drawn (spec 6.5).
+func pageForms(_ page: Page, _ root: TreeNode) -> [PageForm] {
     guard let r = try? Resolver(page) else { return [] }
     return root.children.compactMap { n in
         guard isPageForm(n), let m = n.markup, let inputs = r.form(m.id) else { return nil }
-        let acts = actions(m.id).filter { r.isFormAction($0, m.id) }
+        let acts = r.formActions(m.id)
         return PageForm(id: m.id, label: m.label ?? "", inputs: inputs,
             query: acts.first { $0.kind == "open" }, submit: acts.first { $0.kind == "submit" })
     }
@@ -249,11 +249,11 @@ struct ListToolbar {
 
 extension LensItem {
     /// The page forms of the page that offer form actions.
-    func pageFormList() -> [PageForm] { HalyardComponents.pageForms(page, root) { markupActions($0) } }
+    func pageFormList() -> [PageForm] { HalyardComponents.pageForms(page, root) }
 
     /// Opens a toolbar query through the core client.
     func run(_ r: QueryRequest?) {
-        if let r { query(r.action, form: r.form, values: r.values) }
+        if let r { query(r.action, values: r.values) }
     }
 }
 

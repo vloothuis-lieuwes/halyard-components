@@ -19,7 +19,7 @@
       {"id": "form:p", "kind": "halyard.form@1", "label": "Proposed by the planner", "start": "in:prio", "end": "in:lbl"}
     ],
     "actions": [
-      {"id": "apply", "kind": "submit", "label": "Apply", "scope": {"level": "markup", "target": "form:p"}, "weight": "main"}
+      {"id": "apply", "kind": "submit", "label": "Apply", "form": "form:p", "scope": {"level": "markup", "target": "form:p"}, "weight": "main"}
     ]
   }
 }

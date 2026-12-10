@@ -25,8 +25,8 @@
       {"id": "form:src", "kind": "halyard.form@1", "label": "Sources", "start": "in:src", "end": "in:src"}
     ],
     "actions": [
-      {"id": "period", "kind": "open", "label": "Period", "scope": {"level": "markup", "target": "form:period"}, "to": "/w/calendar-month"},
-      {"id": "src", "kind": "open", "label": "Sources", "scope": {"level": "markup", "target": "form:src"}, "to": "/w/calendar-month"},
+      {"id": "period", "kind": "open", "label": "Period", "form": "form:period", "scope": {"level": "markup", "target": "form:period"}, "to": "/w/calendar-month"},
+      {"id": "src", "kind": "open", "label": "Sources", "form": "form:src", "scope": {"level": "markup", "target": "form:src"}, "to": "/w/calendar-month"},
       {"id": "prev", "kind": "open", "label": "Previous", "scope": {"level": "page"}, "to": "/w/calendar-month?anchor=2026-11-01", "key": "["},
       {"id": "next", "kind": "open", "label": "Next", "scope": {"level": "page"}, "to": "/w/calendar-month?anchor=2027-01-01", "key": "]"},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/calendar-preview"},

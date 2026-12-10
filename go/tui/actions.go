@@ -147,7 +147,7 @@ func (m *Model) run(e entry) tea.Cmd {
 	switch {
 	case a.Scope.Level == halyard.LevelGesture && a.Scope.Gesture == halyard.GestureDrop:
 		return m.openDropForm(e)
-	case m.res.IsFormAction(a, e.subject):
+	case action.IsFormAction(a):
 		return m.openPageForm(e)
 	case a.Kind != halyard.KindSubmit:
 		to, ok := m.res.Fill(a, e.subject, "")
@@ -162,9 +162,10 @@ func (m *Model) run(e entry) tea.Cmd {
 	return m.submit(e, "", nil)
 }
 
-// openPageForm opens the dialog over the inputs of the page form that
-// form action e runs on (spec 6.5).
+// openPageForm opens the dialog over the inputs of the form that form
+// action e names; the form is its subject (spec 6.5).
 func (m *Model) openPageForm(e entry) tea.Cmd {
+	e.subject = e.a.Form
 	inputs, ok := formInputs(m.res, e.subject)
 	if !ok {
 		m.status = "This action is not available."
@@ -185,20 +186,8 @@ func (m *Model) formEntry(id string) (entry, bool) {
 	if form == "" {
 		return entry{}, false
 	}
-	var acts, main []*halyard.Action
-	for _, a := range m.res.MarkupActions(form) {
-		if m.res.IsFormAction(a, form) {
-			acts = append(acts, a)
-			if a.Weight == "main" {
-				main = append(main, a)
-			}
-		}
-	}
-	switch {
-	case len(main) == 1:
-		return entry{a: main[0], subject: form}, true
-	case len(acts) == 1:
-		return entry{a: acts[0], subject: form}, true
+	if a := m.res.EnterAction(form); a != nil {
+		return entry{a: a, subject: form}, true
 	}
 	return entry{}, false
 }

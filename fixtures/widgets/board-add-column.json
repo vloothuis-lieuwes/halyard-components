@@ -33,10 +33,10 @@
     "actions": [
       {"id": "move", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"kind": "halyard-components.group@1"}, "gesture": "drop"}, "touches": ["status"], "optimistic": "move"},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/item-header"},
-      {"id": "add:ready", "kind": "submit", "label": "Add card", "weight": "main", "scope": {"level": "markup", "target": "form:add:ready"}, "props": {"lane": "l:ready"}},
-      {"id": "add:doing", "kind": "submit", "label": "Add card", "weight": "main", "scope": {"level": "markup", "target": "form:add:doing"}, "props": {"lane": "l:doing"}},
-      {"id": "add:done", "kind": "submit", "label": "Add card", "weight": "main", "scope": {"level": "markup", "target": "form:add:done"}, "props": {"lane": "l:done"}},
-      {"id": "add-column", "kind": "submit", "label": "Add column", "weight": "main", "scope": {"level": "markup", "target": "form:column"}, "props": {"lane": ""}}
+      {"id": "add:ready", "kind": "submit", "label": "Add card", "weight": "main", "form": "form:add:ready", "scope": {"level": "markup", "target": "form:add:ready"}, "props": {"lane": "l:ready"}},
+      {"id": "add:doing", "kind": "submit", "label": "Add card", "weight": "main", "form": "form:add:doing", "scope": {"level": "markup", "target": "form:add:doing"}, "props": {"lane": "l:doing"}},
+      {"id": "add:done", "kind": "submit", "label": "Add card", "weight": "main", "form": "form:add:done", "scope": {"level": "markup", "target": "form:add:done"}, "props": {"lane": "l:done"}},
+      {"id": "add-column", "kind": "submit", "label": "Add column", "weight": "main", "form": "form:column", "scope": {"level": "markup", "target": "form:column"}, "props": {"lane": ""}}
     ],
     "classes": {
       "c": {"actions": ["move"], "drop": ["*"]}

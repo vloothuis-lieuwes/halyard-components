@@ -25,8 +25,16 @@ private func addForm(_ p: inout Page, _ id: ID, _ inputs: [Block], open: String?
     m.end = inputs.last?.id
     p.markup = (p.markup ?? []) + [m]
     let scope = Scope(level: "markup", target: .string(id.string))
-    if let open { p.actions = (p.actions ?? []) + [Action(id: ID("\(id.string):open"), kind: "open", label: "Apply", scope: scope, to: open)] }
-    if submit { p.actions = (p.actions ?? []) + [Action(id: ID("\(id.string):add"), kind: "submit", label: "Add", scope: scope)] }
+    if let open {
+        var a = Action(id: ID("\(id.string):open"), kind: "open", label: "Apply", scope: scope, to: open)
+        a.form = id
+        p.actions = (p.actions ?? []) + [a]
+    }
+    if submit {
+        var a = Action(id: ID("\(id.string):add"), kind: "submit", label: "Add", scope: scope)
+        a.form = id
+        p.actions = (p.actions ?? []) + [a]
+    }
 }
 
 /// The query form of a table: search, sort, and a filter of each kind.
@@ -173,6 +181,7 @@ private func lens<P: LensProps>(_ file: String, _ type: P.Type, edit: (inout Pag
 private func addLaneForm(_ p: inout Page, _ id: ID, lane: JSONValue) {
     addForm(&p, id, [input("title-\(id.string)", "text")])
     var a = Action(id: ID("\(id.string):add"), kind: "submit", label: "Add", scope: Scope(level: "markup", target: .string(id.string)))
+    a.form = id
     a.props = ["lane": lane]
     p.actions = (p.actions ?? []) + [a]
 }
@@ -188,6 +197,7 @@ private func addLaneForm(_ p: inout Page, _ id: ID, lane: JSONValue) {
         addLaneForm(&p, "column2", lane: .string(""))
         addForm(&p, "two", [input("a", "text"), input("b", "text")])
         var a = Action(id: "two:add", kind: "submit", label: "Add", scope: Scope(level: "markup", target: .string("two")))
+        a.form = "two"
         a.props = ["lane": .string("lane:done")]
         p.actions = (p.actions ?? []) + [a]
     }

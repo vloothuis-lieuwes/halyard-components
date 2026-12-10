@@ -24,7 +24,7 @@
       {"id": "stack:aside", "kind": "halyard-components.stack@1", "parent": "stack:body", "start": "e:reviewers", "end": "e:checks", "props": {"axis": {"slim": "column", "medium": "row"}}}
     ],
     "actions": [
-      {"id": "request", "kind": "submit", "label": "Request review", "scope": {"level": "markup", "target": "form:review"}, "weight": "main"}
+      {"id": "request", "kind": "submit", "label": "Request review", "form": "form:review", "scope": {"level": "markup", "target": "form:review"}, "weight": "main"}
     ]
   }
 }

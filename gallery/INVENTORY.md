@@ -34,12 +34,12 @@ The "rela sends" column says whether rela's Halyard mapping
 | Dashboard | 8 | 7 | 1 | 0 | 0 |
 | Thread | 6 | 4 | 2 | 0 | 0 |
 | History | 4 | 4 | 0 | 0 | 0 |
-| Item | 14 | 10 | 4 | 0 | 0 |
+| Item | 15 | 11 | 4 | 0 | 0 |
 | Navigation | 8 | 7 | 1 | 0 | 0 |
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **116** | **96** | **20** | **0** | **0** |
+| **All** | **117** | **97** | **20** | **0** | **0** |
 
 ## Rows
 
@@ -184,6 +184,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Nested tree | `src/components/entity/EntityDetail.vue (display: nested)` | A containment tree with twisties, values per node and a truncation note. | Expand and collapse nodes; open a node. | Components: nested `group@1` with `collapsed` and `count` (vocabulary 2), a `record@1` per node. | Built | partial | `w-item-nested-tree` |
 | Accordion and disclosure | `pkg/data/RlAccordion.vue`<br>`pkg/common/RlDisclosure.vue`<br>`src/components/forms/SidePanel.vue` | Headed panels that open and close (+ and −), such as the side panel of a form or a folded comments panel. | Click a header to open or close it. | Components: `group@1` with `collapsed` (vocabulary 2). | Built | no | `w-item-accordion` |
 | Detail side panel | `src/components/entity/EntityDetailPanel.vue`<br>`pkg/task/RlDetailPanel.vue`<br>`pkg/overlay/RlDrawer.vue` | The item beside the list (?selected=), with expand and close. | Expand to the full page; close. | Components: the `inspector@1` region (vocabulary 17). | Covered | yes | `w-item-inspector` |
+| Aside with forms | `src/components/forms/SidePanel.vue` | A main form beside an aside that holds its Save button, two small forms of their own and the item's buttons. | Fill a form and send it with its button, wherever that is drawn; press an aside button. | Core: form actions name their form and their scope places them (6.5). Components: `stack@1` and `group@1` for the aside. | Covered | no | `w-item-aside-forms` |
 | Flow run | `src/components/flows/FlowRunCard.vue`<br>`src/views/FlowRunView.vue`<br>`src/components/flows/FlowWaiting.vue`<br>`FlowStepForm.vue` | State pill, wait reason (roles, timers), the step form, events newest first, lifecycle buttons. | Cancel, retry; fill and complete the step. | Components: `item@1` with the item's `record@1`, `log@1` for events, a core form for the step. | Covered | yes | `w-item-flow-run` |
 | Flow state diagram | `src/components/flows/FlowDiagram.vue` | A Mermaid state diagram of the flow, the current state marked. | None. | Components: `steps@1` with the states in order, the current one marked (vocabulary 11.7); loops and branches as a field of the item's record. | Built | no | `w-item-flow-diagram` |
 | Document view | `src/components/entity/DocumentsPanel.vue`<br>`src/views/DocumentView.vue` | A rendered document, a document picker, a 'cached' badge, an export menu. | Pick a document; refresh; export. | Components: `text@1` `markdown`, a query form with a `choice`, `download@1`. | Covered | yes | `w-item-document` |

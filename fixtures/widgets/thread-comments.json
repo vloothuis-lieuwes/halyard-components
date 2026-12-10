@@ -23,7 +23,7 @@
       {"id": "form:c", "kind": "halyard.form@1", "label": "Comment", "start": "in:c", "end": "in:c"}
     ],
     "actions": [
-      {"id": "post", "kind": "submit", "label": "Comment", "scope": {"level": "markup", "target": "form:c"}, "weight": "main"},
+      {"id": "post", "kind": "submit", "label": "Comment", "form": "form:c", "scope": {"level": "markup", "target": "form:c"}, "weight": "main"},
       {"id": "resolve", "kind": "submit", "label": "Resolve", "scope": {"level": "block", "target": {"type": "halyard-components.message@1"}}},
       {"id": "edit", "kind": "submit", "label": "Edit", "scope": {"level": "block", "target": {"type": "halyard-components.message@1"}}},
       {"id": "delete", "kind": "submit", "label": "Delete", "scope": {"level": "block", "target": {"type": "halyard-components.message@1"}}, "weight": "danger", "confirm": "Delete this comment?"}

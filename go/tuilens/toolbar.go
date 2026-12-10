@@ -25,8 +25,8 @@ func toolbarForm(p *halyard.Page) string {
 	for i := range p.Markup {
 		id := p.Markup[i].ID
 		query := false
-		for _, a := range res.MarkupActions(id) {
-			if res.IsFormAction(a, id) && res.IsQueryForm(a, id) {
+		for _, a := range res.FormActions(id) {
+			if action.IsQueryForm(a) {
 				query = true
 				break
 			}

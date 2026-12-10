@@ -20,19 +20,19 @@ extension LensItem {
         root.children.filter { n in isPageForm(n) && !(n.markup.map { skip.contains($0.id) } ?? true) }
     }
 
-    /// The form actions of form id: its markup actions of kind submit or
-    /// open (spec 6.5), in action order.
-    func formActions(_ id: ID) -> [Action] {
-        markupActions(id).filter { $0.scope.level == "markup" && ($0.kind == "submit" || $0.kind == "open") }
-    }
+    /// The form's actions of form id: the offered form actions that name
+    /// it, in action order, wherever their scope draws them (spec 6.5).
+    func formActions(_ id: ID) -> [Action] { (try? Resolver(page))?.formActions(id) ?? [] }
 
     /// The autosave action of form id (spec 6.5.4), as the core client finds it, or nil.
     func autosaveAction(_ id: ID) -> Action? { (try? Resolver(page))?.autosaveAction(id) }
 
-    /// The form actions of form id drawn as buttons: all but its autosave action (spec 6.5.4).
+    /// The form actions drawn as buttons after form id: those scoped to the
+    /// form itself, its autosave action left out (spec 6.5, 6.5.4). Others
+    /// are drawn where their scope places them.
     func buttonActions(_ id: ID) -> [Action] {
         let auto = autosaveAction(id)?.id
-        return formActions(id).filter { $0.id != auto }
+        return markupActions(id).filter { $0.formID == id && $0.id != auto }
     }
 }
 

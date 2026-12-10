@@ -28,7 +28,7 @@
       {"id": "set-price", "kind": "submit", "label": "Set price", "scope": {"level": "field", "target": {"type": "halyard-components.record@1"}, "field": "price"}, "optimistic": "set", "props": {"edit": {"input": "number", "min": "0", "step": "0.01"}}},
       {"id": "reorder", "kind": "submit", "label": "Move", "scope": {"level": "gesture", "target": {"kind": "halyard-components.group@1"}, "gesture": "drop"}, "optimistic": "move", "props": {"order": "manual"}},
       {"id": "remove", "kind": "submit", "label": "Remove", "weight": "danger", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}},
-      {"id": "add", "kind": "submit", "label": "Add row", "weight": "main", "scope": {"level": "markup", "target": "form:add"}}
+      {"id": "add", "kind": "submit", "label": "Add row", "weight": "main", "form": "form:add", "scope": {"level": "markup", "target": "form:add"}}
     ],
     "classes": {
       "l": {"actions": ["reorder", "remove"], "edit": ["qty", "unit", "price"], "drop": ["g:lines"]}

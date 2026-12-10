@@ -25,7 +25,7 @@
       {"id": "s:ro", "kind": "halyard.section@1", "label": "System", "start": "ro", "end": "ro"}
     ],
     "actions": [
-      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "commit": "change", "touches": ["priority", "due", "estimate"]}
+      {"id": "save", "kind": "submit", "label": "Save", "form": "form:f", "scope": {"level": "markup", "target": "form:f"}, "commit": "change", "touches": ["priority", "due", "estimate"]}
     ]
   }
 }
