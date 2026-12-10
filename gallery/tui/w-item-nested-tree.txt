@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Nested tree                                                                          │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌   EPIC-4 Login revamp                                                              │
-│  WORK                        ││ ▌   Status:  In progress  · Owner: Ann de Vries · Due: Mar 31, 2027                  │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   Work breakdown                                                                     │
-│   # Bugs                 ▲ 5 ││     ▸ Design (1)                                                                     │
-│   ▥ Board                    ││     ▾ Build (7)                                                                      │
-│   ═ Gantt                    ││       ◐ LR-3 Build                                                                   │
-│   ▦ Calendar                 ││         Status: In progress · Owner: Bas Kok                                         │
-│   ◫ Dashboard                ││       ▾ Backend (2)                                                                  │
-│                              ││         ◐ LR-5 Backend                                                               │
-│  OPEN WORK                   ││           Status: In progress · Owner: Bas Kok                                       │
-│   ▢ TKT-12 Fix login         ││         ✓ LR-7 Token refresh endpoint                                                │
-│   ▢ DOC-3 Release notes      ││           Status: Done                                                               │
-│                              ││       ▸ Frontend (2)                                                                 │
-│  MORE                        ││       +2 more                                                                        │
-│   ⌕ Search                   ││     ▸ Release (1)                                                                    │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Nested tree                                                                                          │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌   EPIC-4 Login revamp                                                                              │
+│  WORK                            ││ ▌   Status:  In progress  · Owner: Ann de Vries · Due: Mar 31, 2027                                  │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   Work breakdown                                                                                     │
+│   # Bugs                     ▲ 5 ││     ▸ Design (1)                                                                                     │
+│   ▥ Board                        ││     ▾ Build (7)                                                                                      │
+│   ═ Gantt                        ││       ◐ LR-3 Build                                                                                   │
+│   ▦ Calendar                     ││         Status: In progress · Owner: Bas Kok                                                         │
+│   ◫ Dashboard                    ││       ▾ Backend (2)                                                                                  │
+│                                  ││         ◐ LR-5 Backend                                                                               │
+│  OPEN WORK                       ││           Status: In progress · Owner: Bas Kok                                                       │
+│   ▢ TKT-12 Fix login             ││         ✓ LR-7 Token refresh endpoint                                                                │
+│   ▢ DOC-3 Release notes          ││           Status: Done                                                                               │
+│                                  ││       ▸ Frontend (2)                                                                                 │
+│  MORE                            ││       +2 more                                                                                        │
+│   ⌕ Search                       ││     ▸ Release (1)                                                                                    │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help

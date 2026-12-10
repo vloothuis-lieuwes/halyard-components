@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Truncated column                                                                     │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ Showing open work of the platform team.                                              │
-│  WORK                        ││ Ready (14)                                                                           │
-│   ▣ Inbox                  3 ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│   ★ Next action              ││   TKT-12                                                                             │
-│   # Bugs                 ▲ 5 ││  Fix login                                                                           │
-│   ▥ Board                    ││                                                                                      │
-│   ═ Gantt                    ││   TKT-14                                                                             │
-│   ▦ Calendar                 ││  Rate limiter                                                                        │
-│   ◫ Dashboard                ││                                                                                      │
-│                              ││   +12 more                                                                           │
-│  OPEN WORK                   ││ Cards over 90 days old are hidden.                                                   │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Truncated column                                                                                     │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ Showing open work of the platform team.                                                              │
+│  WORK                            ││ Ready (14)                                                                                           │
+│   ▣ Inbox                      3 ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│   ★ Next action                  ││   TKT-12                                                                                             │
+│   # Bugs                     ▲ 5 ││  Fix login                                                                                           │
+│   ▥ Board                        ││                                                                                                      │
+│   ═ Gantt                        ││   TKT-14                                                                                             │
+│   ▦ Calendar                     ││  Rate limiter                                                                                        │
+│   ◫ Dashboard                    ││                                                                                                      │
+│                                  ││   +12 more                                                                                           │
+│  OPEN WORK                       ││ Cards over 90 days old are hidden.                                                                   │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help

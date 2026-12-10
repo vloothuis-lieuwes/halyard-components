@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Version history                                                                      │
-│  (AD) Ann de Vries · (BK) B… ││ / Compare  (none)                                                                    │
-│                              ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│  WORK                        ││   Compare                                                                            │
-│   ▣ Inbox                  3 ││   ▌ From: v2                                                                         │
-│   ★ Next action              ││     To: v3                                                                           │
-│   # Bugs                 ▲ 5 ││     [ Compare ]                                                                      │
-│   ▥ Board                    ││                                                                                      │
-│   ═ Gantt                    ││   v3 · Ann de Vries · Dec 3, 2026 · Restore this version                             │
-│   ▦ Calendar                 ││     - Ready                                                                          │
-│   ◫ Dashboard                ││     + In progress                                                                    │
-│                              ││       Users are logged out                                                           │
-│  OPEN WORK                   ││     - sometimes                                                                      │
-│   ▢ TKT-12 Fix login         ││     + when the session expires                                                       │
-│   ▢ DOC-3 Release notes      ││       .                                                                              │
-│                              ││                                                                                      │
-│  MORE                        ││   v2 · Bas Kok · Dec 2, 2026 · Restore this version                                  │
-│   ⌕ Search                   ││     - Medium                                                                         │
-│   ⚙ Settings                 ││     + High                                                                           │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter edit · / filter · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Version history                                                                                      │
+│  (AD) Ann de Vries · (BK) Bas K… ││ / Compare  (none)                                                                                    │
+│                                  ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  WORK                            ││   Compare                                                                                            │
+│   ▣ Inbox                      3 ││   ▌ From: v2                                                                                         │
+│   ★ Next action                  ││     To: v3                                                                                           │
+│   # Bugs                     ▲ 5 ││     [ Compare ]                                                                                      │
+│   ▥ Board                        ││                                                                                                      │
+│   ═ Gantt                        ││   v3 · Ann de Vries · Dec 3, 2026 · Restore this version                                             │
+│   ▦ Calendar                     ││     - Ready                                                                                          │
+│   ◫ Dashboard                    ││     + In progress                                                                                    │
+│                                  ││       Users are logged out                                                                           │
+│  OPEN WORK                       ││     - sometimes                                                                                      │
+│   ▢ TKT-12 Fix login             ││     + when the session expires                                                                       │
+│   ▢ DOC-3 Release notes          ││       .                                                                                              │
+│                                  ││                                                                                                      │
+│  MORE                            ││   v2 · Bas Kok · Dec 2, 2026 · Restore this version                                                  │
+│   ⌕ Search                       ││     - Medium                                                                                         │
+│   ⚙ Settings                     ││     + High                                                                                           │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter edit · / filter · esc menu · tab pane · q quit · ? help

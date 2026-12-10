@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Comments                                                                             │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││   Dec 2, 2026                                                                        │
-│  WORK                        ││   ▌ Ann de Vries  2026-12-02T10:14:00Z                                               │
-│   ▣ Inbox                  3 ││   ▌   On 'Steps to reproduce': can you add the browser?                              │
-│   ★ Next action              ││   ▌   (+1 1)                                                                         │
-│   # Bugs                 ▲ 5 ││     Bas Kok  2026-12-02T11:02:00Z (edited)                                           │
-│   ▥ Board                    ││       Firefox 140 and Safari 19.                                                     │
-│   ═ Gantt                    ││                                                                                      │
-│   ▦ Calendar                 ││   Dec 3, 2026                                                                        │
-│   ◫ Dashboard                ││     ✓ Triage bot  2026-12-03T08:00:00Z                                               │
-│                              ││       Resolved by Ann de Vries.                                                      │
-│  OPEN WORK                   ││                                                                                      │
-│   ▢ TKT-12 Fix login         ││   Comment                                                                            │
-│   ▢ DOC-3 Release notes      ││     Comment: —                                                                       │
-│                              ││     [ Comment ]                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter actions · a actions · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Comments                                                                                             │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   Dec 2, 2026                                                                                        │
+│  WORK                            ││   ▌ Ann de Vries  2026-12-02T10:14:00Z                                                               │
+│   ▣ Inbox                      3 ││   ▌   On 'Steps to reproduce': can you add the browser?                                              │
+│   ★ Next action                  ││   ▌   (+1 1)                                                                                         │
+│   # Bugs                     ▲ 5 ││     Bas Kok  2026-12-02T11:02:00Z (edited)                                                           │
+│   ▥ Board                        ││       Firefox 140 and Safari 19.                                                                     │
+│   ═ Gantt                        ││                                                                                                      │
+│   ▦ Calendar                     ││   Dec 3, 2026                                                                                        │
+│   ◫ Dashboard                    ││     ✓ Triage bot  2026-12-03T08:00:00Z                                                               │
+│                                  ││       Resolved by Ann de Vries.                                                                      │
+│  OPEN WORK                       ││                                                                                                      │
+│   ▢ TKT-12 Fix login             ││   Comment                                                                                            │
+│   ▢ DOC-3 Release notes          ││     Comment: —                                                                                       │
+│                                  ││     [ Comment ]                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter actions · a actions · esc menu · tab pane · q quit · ? help

@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Review VW-14                                                   p·a Approve version 3 │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌ ◷ VW-14 Customer support processing                                                │
-│  WORK                        ││ ▌   Kind: review · Compared: version 3 with version 2 · Owner: Ann de Vries          │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   Basic details                                                                      │
-│   # Bugs                 ▲ 5 ││     Version 3 changes the name, the purpose and the retention of this processing.    │
-│   ▥ Board                    ││     Step through the changes with the stepper, or open a section from the contents.  │
-│   ═ Gantt                    ││     Name of the processing                                                           │
-│   ▦ Calendar                 ││         Customer                                                                     │
-│   ◫ Dashboard                ││       - service                                                                      │
-│                              ││       + support                                                                      │
-│  OPEN WORK                   ││          processing                                                                  │
-│   ▢ TKT-12 Fix login         ││     Purpose                                                                          │
-│   ▢ DOC-3 Release notes      ││         We record questions from customers so that                                   │
-│                              ││       - the team                                                                     │
-│  MORE                        ││       + support staff                                                                │
-│   ⌕ Search                   ││          can answer them.                                                            │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││         We also use the records to                                                   │
-│                              ││       + find common problems and                                                     │
-│                              ││         train new staff.                                                             │
-│                              ││                                                                                      │
-│                              ││   Legal basis                                                                        │
-│                              ││     The processing is needed to perform the contract with the customer (article      │
-│                              ││     6(1)(b)).                                                                        │
-│                              ││                                                                                      │
-│                              ││     No special categories of data are processed.                                     │
-│                              ││       Contract                                                                       │
-│                              ││                                                                                      │
-│                              ││   Retention                                                                          │
-│                              ││     Records are removed after the retention period below. Backups follow the same    │
-│                              ││   9 changes · g n next · g N previous · g l list · g c contents                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · p page · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Review VW-14                                                                   p·a Approve version 3 │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌ ◷ VW-14 Customer support processing                                                                │
+│  WORK                            ││ ▌   Kind: review · Compared: version 3 with version 2 · Owner: Ann de Vries                          │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   Basic details                                                                                      │
+│   # Bugs                     ▲ 5 ││     Version 3 changes the name, the purpose and the retention of this processing. Step through the   │
+│   ▥ Board                        ││     changes with the stepper, or open a section from the contents.                                   │
+│   ═ Gantt                        ││     Name of the processing                                                                           │
+│   ▦ Calendar                     ││         Customer                                                                                     │
+│   ◫ Dashboard                    ││       - service                                                                                      │
+│                                  ││       + support                                                                                      │
+│  OPEN WORK                       ││          processing                                                                                  │
+│   ▢ TKT-12 Fix login             ││     Purpose                                                                                          │
+│   ▢ DOC-3 Release notes          ││         We record questions from customers so that                                                   │
+│                                  ││       - the team                                                                                     │
+│  MORE                            ││       + support staff                                                                                │
+│   ⌕ Search                       ││          can answer them.                                                                            │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││         We also use the records to                                                                   │
+│                                  ││       + find common problems and                                                                     │
+│                                  ││         train new staff.                                                                             │
+│                                  ││                                                                                                      │
+│                                  ││   Legal basis                                                                                        │
+│                                  ││     The processing is needed to perform the contract with the customer (article 6(1)(b)).            │
+│                                  ││                                                                                                      │
+│                                  ││     No special categories of data are processed.                                                     │
+│                                  ││       Contract                                                                                       │
+│                                  ││                                                                                                      │
+│                                  ││   Retention                                                                                          │
+│                                  ││     Records are removed after the retention period below. Backups follow the same period.            │
+│                                  ││       Questions:                                                                                     │
+│                                  ││   9 changes · g n next · g N previous · g l list · g c contents                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · p page · esc menu · tab pane · q quit · ? help

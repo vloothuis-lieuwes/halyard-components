@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Rows editor                                                                          │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││   Invoice lines (3)                                                                  │
-│  WORK                        ││   ▌   Hosting                                                                        │
-│   ▣ Inbox                  3 ││   ▌   Qty: 1 · Unit: month · Price: € 1,500.00 · Amount: € 1,500.00                  │
-│   ★ Next action              ││       Backups                                                                        │
-│   # Bugs                 ▲ 5 ││       Qty: 3 · Unit: month · Price: € 120.00 · Amount: € 360.00                      │
-│   ▥ Board                    ││       Setup                                                                          │
-│   ═ Gantt                    ││       Qty: 6 · Unit: hour · Price: € 95.00 · Amount: € 570.00                        │
-│   ▦ Calendar                 ││                                                                                      │
-│   ◫ Dashboard                ││   Add an invoice line                                                                │
-│                              ││     Add row… *: —                                                                    │
-│  OPEN WORK                   ││     [ Add row ]                                                                      │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter actions · e edit · a actions · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Rows editor                                                                                          │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   Invoice lines (3)                                                                                  │
+│  WORK                            ││   ▌   Hosting                                                                                        │
+│   ▣ Inbox                      3 ││   ▌   Qty: 1 · Unit: month · Price: € 1,500.00 · Amount: € 1,500.00                                  │
+│   ★ Next action                  ││       Backups                                                                                        │
+│   # Bugs                     ▲ 5 ││       Qty: 3 · Unit: month · Price: € 120.00 · Amount: € 360.00                                      │
+│   ▥ Board                        ││       Setup                                                                                          │
+│   ═ Gantt                        ││       Qty: 6 · Unit: hour · Price: € 95.00 · Amount: € 570.00                                        │
+│   ▦ Calendar                     ││                                                                                                      │
+│   ◫ Dashboard                    ││   Add an invoice line                                                                                │
+│                                  ││     Add row… *: —                                                                                    │
+│  OPEN WORK                       ││     [ Add row ]                                                                                      │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter actions · e edit · a actions · esc menu · tab pane · q quit · ? help

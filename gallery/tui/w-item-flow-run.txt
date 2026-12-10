@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Flow run                                                                             │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││   ◷ RUN-77 Approve invoice INV-204                                                   │
-│  WORK                        ││     State:  Waiting  · Waiting for: Finance role                                     │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   Step: approve                                                                      │
-│   # Bugs                 ▲ 5 ││                                                                                      │
-│   ▥ Board                    ││     Approve                                                                          │
-│   ═ Gantt                    ││     ▌ Decision *: —                                                                  │
-│   ▦ Calendar                 ││       Note: —                                                                        │
-│   ◫ Dashboard                ││       [ Complete step ]                                                              │
-│                              ││                                                                                      │
-│  OPEN WORK                   ││   Events                                                                             │
-│   ▢ TKT-12 Fix login         ││     ✓ Events                                                                         │
-│   ▢ DOC-3 Release notes      ││       Dec 3 09:00 started by Ann de Vries                                            │
-│                              ││       Dec 3 09:01 step 'check' done                                                  │
-│  MORE                        ││       Dec 3 09:01 waiting for Finance                                                │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter edit · p page · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Flow run                                                                                             │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   ◷ RUN-77 Approve invoice INV-204                                                                   │
+│  WORK                            ││     State:  Waiting  · Waiting for: Finance role                                                     │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   Step: approve                                                                                      │
+│   # Bugs                     ▲ 5 ││                                                                                                      │
+│   ▥ Board                        ││     Approve                                                                                          │
+│   ═ Gantt                        ││     ▌ Decision *: —                                                                                  │
+│   ▦ Calendar                     ││       Note: —                                                                                        │
+│   ◫ Dashboard                    ││       [ Complete step ]                                                                              │
+│                                  ││                                                                                                      │
+│  OPEN WORK                       ││   Events                                                                                             │
+│   ▢ TKT-12 Fix login             ││     ✓ Events                                                                                         │
+│   ▢ DOC-3 Release notes          ││       Dec 3 09:00 started by Ann de Vries                                                            │
+│                                  ││       Dec 3 09:01 step 'check' done                                                                  │
+│  MORE                            ││       Dec 3 09:01 waiting for Finance                                                                │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter edit · p page · esc menu · tab pane · q quit · ? help

@@ -20,9 +20,11 @@ import (
 	"github.com/vloothuis-lieuwes/halyard-components/go/tuilens"
 )
 
-// Terminal size of every TUI shot.
+// Terminal size of every TUI shot. 140 columns is the narrowest the core
+// TUI draws the menu as a column (menuColumnWidth), so the shots show the
+// menu's lens beside the page.
 const (
-	tuiWidth  = 120
+	tuiWidth  = 140
 	tuiHeight = 36
 )
 

@@ -1,36 +1,36 @@
-╭─ Tickets ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  VIEWS                       ││ All tickets                                                                          │
-│     Board                    ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│     Board by priority        ││                                         Status       Priority  Effort  Kind          │
-│     Board, 5 per lane        ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│     Timeline                 ││ ▌ Backlog (30)                                                                       │
-│ ▎   Table                    ││   ◷ TKT-0HLG9H count_related() predic…  backlog      low            l  enhancement   │
-│                              ││   ◷ TKT-0IGI4V Flush-on-author-change…  backlog      medium         m  enhancement   │
-│                              ││   ◷ TKT-0VJ0HV Single-relation routes…  backlog      medium         m  enhancement   │
-│                              ││   ◷ TKT-0ZXW0Z List page write afford…  backlog      medium         m  enhancement   │
-│                              ││   ◷ TKT-00QR1J Channel composer @ men…  backlog      medium         m  enhancement   │
-│                              ││   ◷ TKT-1J5KEV appbuild: make the dat…  backlog      medium         s  refactor      │
-│                              ││   ◷ TKT-1LFQ Clone-and-publish commit…  backlog      low            s  refactor      │
-│                              ││   ◷ TKT-1LO3KU Declarative date trigg…  backlog      medium         m  enhancement   │
-│                              ││   ◷ TKT-2EST91Z Postgres search sorts…  backlog      low            m  enhancement   │
-│                              ││   ◷ TKT-2FDTJE Read-gate scope comman…  backlog      high           m  enhancement   │
-│                              ││   ◷ TKT-2JOU3VK Flows: on: schedule s…  backlog      medium         s  enhancement   │
-│                              ││   ◷ TKT-2TUDZH Translate the Configur…  backlog      low            l  enhancement   │
-│                              ││   ◷ TKT-2U059N One affordance resolve…  backlog      low            m  refactor      │
-│                              ││   ◷ TKT-2WVTRA Struct-derived config …  backlog      medium         l  enhancement   │
-│                              ││   ◷ TKT-3OL03W Decide whether help/sc…  backlog      low            s  docs          │
-│                              ││   ◷ TKT-3WK063 Decide whether a missi…  backlog      medium         s  enhancement   │
-│                              ││   ◷ TKT-4APGVF Access reports answer …  backlog      low            s  enhancement   │
-│                              ││   ◷ TKT-5F9V56 Expose a markdown edit…  backlog      medium         m  enhancement   │
-│                              ││   ◷ TKT-5GPFZY Converge gated search …  backlog      medium         m  chore         │
-│                              ││   ◷ TKT-5HPJC Whole-file seal/unseal …  backlog      high           m  enhancement   │
-│                              ││   ◷ TKT-5W4ISW Stores do not validate…  backlog      medium         s  enhancement   │
-│                              ││   ◷ TKT-5WSCEZ Config linting and cro…  backlog      medium         m  enhancement   │
-│                              ││   ◷ TKT-5YMHT4 Surface the legacy-sch…  backlog      low            s  enhancement   │
-│                              ││   ◷ TKT-6V17RR Configure editor for d…  backlog      low            m  enhancement   │
-│                              ││   ◷ TKT-6WPC86 rela-desktop writes a …  backlog      low           xs  chore         │
-│                              ││   ◷ TKT-6YYM Audit log: append-only J…  backlog      medium         m  enhancement   │
-│                              ││   ◷ TKT-0BHQ7R Extract Tier-B capabil…  backlog      medium         s  refactor      │
-│                              ││   ◷ TKT-0C3II2 Reject an unmatched ve…  backlog      medium         s  enhancement   │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- enter open · esc back · g b Board · g t Timeline · g l Table · tab pane · q quit · ? help
+╭─ Tickets ────────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  VIEWS                           ││ All tickets                                                                                          │
+│     Board                        ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│     Board by priority            ││                                                         Status       Priority  Effort  Kind          │
+│     Board, 5 per lane            ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│     Timeline                     ││ ▌ Backlog (30)                                                                                       │
+│ ▎   Table                        ││   ◷ TKT-0HLG9H count_related() predicate lowered into…  backlog      low            l  enhancement   │
+│                                  ││   ◷ TKT-0IGI4V Flush-on-author-change: synchronous pr…  backlog      medium         m  enhancement   │
+│                                  ││   ◷ TKT-0VJ0HV Single-relation routes are default-tai…  backlog      medium         m  enhancement   │
+│                                  ││   ◷ TKT-0ZXW0Z List page write affordances resolve re…  backlog      medium         m  enhancement   │
+│                                  ││   ◷ TKT-00QR1J Channel composer @ mention picker        backlog      medium         m  enhancement   │
+│                                  ││   ◷ TKT-1J5KEV appbuild: make the database DSN an exp…  backlog      medium         s  refactor      │
+│                                  ││   ◷ TKT-1LFQ Clone-and-publish commit semantics for s…  backlog      low            s  refactor      │
+│                                  ││   ◷ TKT-1LO3KU Declarative date triggers in automatio…  backlog      medium         m  enhancement   │
+│                                  ││   ◷ TKT-2EST91Z Postgres search sorts every match whe…  backlog      low            m  enhancement   │
+│                                  ││   ◷ TKT-2FDTJE Read-gate scope command payloads (enti…  backlog      high           m  enhancement   │
+│                                  ││   ◷ TKT-2JOU3VK Flows: on: schedule start trigger       backlog      medium         s  enhancement   │
+│                                  ││   ◷ TKT-2TUDZH Translate the Configure space and Sett…  backlog      low            l  enhancement   │
+│                                  ││   ◷ TKT-2U059N One affordance resolver and relation l…  backlog      low            m  refactor      │
+│                                  ││   ◷ TKT-2WVTRA Struct-derived config projector with c…  backlog      medium         l  enhancement   │
+│                                  ││   ◷ TKT-3OL03W Decide whether help/schema description…  backlog      low            s  docs          │
+│                                  ││   ◷ TKT-3WK063 Decide whether a missing id_type shoul…  backlog      medium         s  enhancement   │
+│                                  ││   ◷ TKT-4APGVF Access reports answer rename like the …  backlog      low            s  enhancement   │
+│                                  ││   ◷ TKT-5F9V56 Expose a markdown editor to custom app…  backlog      medium         m  enhancement   │
+│                                  ││   ◷ TKT-5GPFZY Converge gated search onto visibility.…  backlog      medium         m  chore         │
+│                                  ││   ◷ TKT-5HPJC Whole-file seal/unseal at fsstore I/O b…  backlog      high           m  enhancement   │
+│                                  ││   ◷ TKT-5W4ISW Stores do not validate face grammar on…  backlog      medium         s  enhancement   │
+│                                  ││   ◷ TKT-5WSCEZ Config linting and cross-file impact a…  backlog      medium         m  enhancement   │
+│                                  ││   ◷ TKT-5YMHT4 Surface the legacy-schema deprecation …  backlog      low            s  enhancement   │
+│                                  ││   ◷ TKT-6V17RR Configure editor for dashboard card wi…  backlog      low            m  enhancement   │
+│                                  ││   ◷ TKT-6WPC86 rela-desktop writes a minimal schema w…  backlog      low           xs  chore         │
+│                                  ││   ◷ TKT-6YYM Audit log: append-only JSONL of entity w…  backlog      medium         m  enhancement   │
+│                                  ││   ◷ TKT-0BHQ7R Extract Tier-B capability bindings off…  backlog      medium         s  refactor      │
+│                                  ││   ◷ TKT-0C3II2 Reject an unmatched verified principal…  backlog      medium         s  enhancement   │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ enter open · esc menu · g b Board · g t Timeline · g l Table · tab pane · q quit · ? help

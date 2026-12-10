@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ T-7                                                                                  │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││   ◐ T-7 Renew certificate                                                            │
-│  WORK                        ││     Status: Open                                                                     │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   Task                                                                               │
-│   # Bugs                 ▲ 5 ││                                                                                      │
-│   ▥ Board                    ││     Task details                                                                     │
-│   ═ Gantt                    ││     ▌ Due date: 2026-12-10                                                           │
-│   ▦ Calendar                 ││       Status: Open                                                                   │
-│   ◫ Dashboard                ││                                                                                      │
-│                              ││   Notes                                                                              │
-│  OPEN WORK                   ││                                                                                      │
-│   ▢ TKT-12 Fix login         ││     Add a note                                                                       │
-│   ▢ DOC-3 Release notes      ││       Note: —                                                                        │
-│                              ││       [ Add note ]                                                                   │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter edit · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ T-7                                                                                                  │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   ◐ T-7 Renew certificate                                                                            │
+│  WORK                            ││     Status: Open                                                                                     │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   Task                                                                                               │
+│   # Bugs                     ▲ 5 ││                                                                                                      │
+│   ▥ Board                        ││     Task details                                                                                     │
+│   ═ Gantt                        ││     ▌ Due date: 2026-12-10                                                                           │
+│   ▦ Calendar                     ││       Status: Open                                                                                   │
+│   ◫ Dashboard                    ││                                                                                                      │
+│                                  ││   Notes                                                                                              │
+│  OPEN WORK                       ││                                                                                                      │
+│   ▢ TKT-12 Fix login             ││     Add a note                                                                                       │
+│   ▢ DOC-3 Release notes          ││       Note: —                                                                                        │
+│                                  ││       [ Add note ]                                                                                   │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter edit · esc menu · tab pane · q quit · ? help

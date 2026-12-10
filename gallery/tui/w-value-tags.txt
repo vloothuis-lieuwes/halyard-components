@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Multi-select tags                                                                    │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌   TKT-12 Fix login                                                                 │
-│  WORK                        ││ ▌   Labels:  auth   regression   customer                                            │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   Related                                                                            │
-│   # Bugs                 ▲ 5 ││     Blocks                                                                           │
-│   ▥ Board                    ││         TKT-9 Session store                                                          │
-│   ═ Gantt                    ││         Labels:  backend   infra                                                     │
-│   ▦ Calendar                 ││         TKT-20 Release 4.2                                                           │
-│   ◫ Dashboard                ││         Labels: auth, backend, frontend, infra, docs, release                        │
-│                              ││                                                                                      │
-│  OPEN WORK                   ││                                                                                      │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Multi-select tags                                                                                    │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌   TKT-12 Fix login                                                                                 │
+│  WORK                            ││ ▌   Labels:  auth   regression   customer                                                            │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   Related                                                                                            │
+│   # Bugs                     ▲ 5 ││     Blocks                                                                                           │
+│   ▥ Board                        ││         TKT-9 Session store                                                                          │
+│   ═ Gantt                        ││         Labels:  backend   infra                                                                     │
+│   ▦ Calendar                     ││         TKT-20 Release 4.2                                                                           │
+│   ◫ Dashboard                    ││         Labels: auth, backend, frontend, infra, docs, release                                        │
+│                                  ││                                                                                                      │
+│  OPEN WORK                       ││                                                                                                      │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help

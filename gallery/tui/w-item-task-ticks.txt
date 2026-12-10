@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Tick a task in Markdown                                                              │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌   TKT-12 Fix login after session expiry                                            │
-│  WORK                        ││ ▌   Status: In progress                                                              │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   Description                                                                        │
-│   # Bugs                 ▲ 5 ││     Users are logged out when the access token expires.                              │
-│   ▥ Board                    ││                                                                                      │
-│   ═ Gantt                    ││     ☑ Reproduce on staging                                                           │
-│   ▦ Calendar                 ││     ☐ Keep the refresh token                                                         │
-│   ◫ Dashboard                ││       ☑ Store it in the keychain                                                     │
-│                              ││       ☐ Refresh before expiry                                                        │
-│  OPEN WORK                   ││     ☐ Add a test for an expired session                                              │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││   Acceptance criteria                                                                │
-│                              ││     ☑ A session survives a token refresh                                             │
-│  MORE                        ││     ☐ An expired refresh token opens the login page                                  │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Tick a task in Markdown                                                                              │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌   TKT-12 Fix login after session expiry                                                            │
+│  WORK                            ││ ▌   Status: In progress                                                                              │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   Description                                                                                        │
+│   # Bugs                     ▲ 5 ││     Users are logged out when the access token expires.                                              │
+│   ▥ Board                        ││                                                                                                      │
+│   ═ Gantt                        ││     ☑ Reproduce on staging                                                                           │
+│   ▦ Calendar                     ││     ☐ Keep the refresh token                                                                         │
+│   ◫ Dashboard                    ││       ☑ Store it in the keychain                                                                     │
+│                                  ││       ☐ Refresh before expiry                                                                        │
+│  OPEN WORK                       ││     ☐ Add a test for an expired session                                                              │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││   Acceptance criteria                                                                                │
+│                                  ││     ☑ A session survives a token refresh                                                             │
+│  MORE                            ││     ☐ An expired refresh token opens the login page                                                  │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help

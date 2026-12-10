@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Markdown body                                                                        │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌   TKT-12 Fix login after session expiry                                            │
-│  WORK                        ││                                                                                      │
-│   ▣ Inbox                  3 ││   Description                                                                        │
-│   ★ Next action              ││     Users are logged out when the session expires.                                   │
-│   # Bugs                 ▲ 5 ││                                                                                      │
-│   ▥ Board                    ││     Related: TKT-9 Session store </w/value-relation>                                 │
-│   ═ Gantt                    ││                                                                                      │
-│   ▦ Calendar                 ││     Fix                                                                              │
-│   ◫ Dashboard                ││                                                                                      │
-│                              ││     • Keep the refresh token                                                         │
-│  OPEN WORK                   ││     • Retry once with POST /token                                                    │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││     │ Seen on 4.1 and 4.2.                                                           │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Markdown body                                                                                        │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌   TKT-12 Fix login after session expiry                                                            │
+│  WORK                            ││                                                                                                      │
+│   ▣ Inbox                      3 ││   Description                                                                                        │
+│   ★ Next action                  ││     Users are logged out when the session expires.                                                   │
+│   # Bugs                     ▲ 5 ││                                                                                                      │
+│   ▥ Board                        ││     Related: TKT-9 Session store </w/value-relation>                                                 │
+│   ═ Gantt                        ││                                                                                                      │
+│   ▦ Calendar                     ││     Fix                                                                                              │
+│   ◫ Dashboard                    ││                                                                                                      │
+│                                  ││     • Keep the refresh token                                                                         │
+│  OPEN WORK                       ││     • Retry once with POST /token                                                                    │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││     │ Seen on 4.1 and 4.2.                                                                           │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help
