@@ -40,6 +40,8 @@ export class NavState {
   /** The id of the current entry. */
   entry = "";
   wide = false;
+  /** Whether the page has a leading aside (vocabulary 11.9): the side column then shows without the aids too. */
+  asides = false;
   contentsOpen = false;
   listOpen = false;
   announce = "";
@@ -62,11 +64,18 @@ export class NavState {
     return this.offer.contents || this.offer.changes;
   }
 
+  /** Whether the body is drawn in the frame with a side column: with the aids or with asides. */
+  get framed(): boolean {
+    return this.active || this.asides;
+  }
+
   /** After each redraw: count again soon, keep the mark, and watch the width. */
   afterUpdate(): void {
-    if (!this.active) return;
-    this.schedule();
-    this.mark();
+    if (!this.framed) return;
+    if (this.active) {
+      this.schedule();
+      this.mark();
+    }
     this.watchWidth();
   }
 
@@ -276,8 +285,14 @@ export function navBar(nav: NavState): TemplateResult {
   </div>`;
 }
 
-/** The aids around the body: the toolbar (unless the body holds it), the body, and the contents column when wide. */
-export function navFrame(nav: NavState, body: Part, inline = false): TemplateResult {
+/**
+ * The aids around the body: the toolbar (unless the body holds it), the
+ * side column when wide, and the body. The side column holds the lifted
+ * asides (vocabulary 11.9) above the contents. It comes before the body in
+ * the DOM, as the leading asides come first in block order, and CSS grid
+ * places it at the end side.
+ */
+export function navFrame(nav: NavState, body: Part, inline = false, asides: Part = nothing): TemplateResult {
   const { offer } = nav;
   const close = (e: KeyboardEvent): void => {
     if (e.key !== "Escape" || !(nav.contentsOpen || nav.listOpen)) return;
@@ -288,15 +303,21 @@ export function navFrame(nav: NavState, body: Part, inline = false): TemplateRes
     (e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-hyc-open="${which}"]`)?.focus();
     nav.redraw();
   };
+  const contents = offer.contents && nav.wide;
   return html`<div class="hyc-nav ${nav.wide ? "hyc-nav--wide" : ""}" @keydown=${close}>
-    ${inline ? nothing : navBar(nav)}
-    <div class="hyc-nav-main">${body}</div>
-    ${offer.contents && nav.wide
-      ? html`<nav class="hyc-nav-aside" aria-labelledby=${`${nav.uid}-title`}>
-          <h2 class="hyc-nav-title hy-visually-hidden" id=${`${nav.uid}-title`}>${t("contents")}</h2>
-          ${contentsList(nav)}
-        </nav>`
+    ${inline || !nav.active ? nothing : navBar(nav)}
+    ${nav.wide
+      ? html`<div class="hyc-side">
+          ${asides}
+          ${contents
+            ? html`<nav class="hyc-nav-aside" aria-labelledby=${`${nav.uid}-title`}>
+                <h2 class="hyc-nav-title hy-visually-hidden" id=${`${nav.uid}-title`}>${t("contents")}</h2>
+                ${contentsList(nav)}
+              </nav>`
+            : nothing}
+        </div>`
       : nothing}
+    <div class="hyc-nav-main">${body}</div>
   </div>`;
 }
 

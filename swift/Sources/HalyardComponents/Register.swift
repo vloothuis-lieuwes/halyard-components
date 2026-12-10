@@ -73,6 +73,8 @@ extension Renderers {
             LabeledHeading(label: m.label, count: m.props.count, tone: decorTone(m.markup.decor), summary: m.props.summary)
         }
         markup(Components.TabV1.self) { m in LabeledHeading(label: m.label, count: m.props.count, tone: "neutral") }
+        // An aside outside the item lens is drawn in place as a heading (vocabulary 11.9).
+        markup(Components.AsideV1.self) { m in LabeledHeading(label: m.label, count: -1, tone: "neutral") }
 
         // Layout kinds (vocabulary 16): the library draws every child in
         // block order; MarkupLayout places them for the width it is offered.

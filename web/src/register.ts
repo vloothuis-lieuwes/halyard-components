@@ -79,6 +79,8 @@ function registerMarkup(r: Renderers): void {
   r.markup(v.T.section, baseline.decodeSectionV1, (it) => markupHead(viewOf(it.host), it.markup));
   r.markup(v.T.group, v.decodeGroupV1, (it) => markupHead(viewOf(it.host), it.markup));
   r.markup(v.T.tab, v.decodeTabV1, (it) => markupHead(viewOf(it.host), it.markup));
+  // An aside outside the item lens is drawn in place: a heading with its actions when labelled (vocabulary 11.9).
+  r.markup(v.T.aside, v.decodeAsideV1, (it) => markupHead(viewOf(it.host), it.markup));
   // Layout kinds (vocabulary 16): a header only when labelled. The core
   // library draws the children in block order; place.ts says where each
   // goes, and the stylesheet picks the size class from the container's

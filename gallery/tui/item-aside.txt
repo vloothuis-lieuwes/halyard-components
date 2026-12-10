@@ -1,0 +1,36 @@
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Personnel records                                                                                    │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   ▸ Data                                                                                             │
+│  WORK                            ││       R-7 Personnel records                                                                          │
+│   ▣ Inbox                      3 ││       Owner: Mark Jansen · Status: In review                                                         │
+│   ★ Next action                  ││                                                                                                      │
+│   # Bugs                     ▲ 5 ││   ▾ Review & version                                                                                 │
+│   ▥ Board                        ││                                                                                                      │
+│   ═ Gantt                        ││     Waiting for review · Request review · Cancel                                                     │
+│   ▦ Calendar                     ││         Waiting for review                                                                           │
+│   ◫ Dashboard                    ││         Reviewer: Mark Jansen · Due date: 2026-12-12 · Version: 0.2                                  │
+│                                  ││                                                                                                      │
+│  OPEN WORK                       ││     Request review                                                                                   │
+│   ▢ TKT-12 Fix login             ││     ▌ Owner: Mark Jansen                                                                             │
+│   ▢ DOC-3 Release notes          ││       Team: Shared with team                                                                         │
+│                                  ││       Version: 0.2                                                                                   │
+│  MORE                            ││       Due date: 2026-12-12                                                                           │
+│   ⌕ Search                       ││       Description: —                                                                                 │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││     Purpose                                                                                          │
+│                                  ││       Pay salaries and keep the records the law requires.                                            │
+│                                  ││                                                                                                      │
+│                                  ││     Legal basis                                                                                      │
+│                                  ││       Contract of employment; legal obligation.                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter edit · esc menu · tab pane · q quit · ? help

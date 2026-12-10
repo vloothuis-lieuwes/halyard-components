@@ -32,7 +32,7 @@ never information. For example, a record's dates are in its `span` prop
 |---|---|---|
 | `board@1` | Root children are `group@1` markup. Either every root group holds blocks only, or every root group holds only `group@1` markup whose groups hold blocks only. | Columns of cards. A root group that holds blocks is a lane. A root group that holds groups is a swimlane row, and the groups in it are its lanes. With `layout` `wall`, the lanes wrap as a grid of panels. |
 | `timeline@1` | `record@1` blocks with a valid `span`, optionally inside `group@1` markup. | A time axis with bars, group summary bars and `depends@1` arrows. The client owns zoom and scrolling. |
-| `item@1` | `Page.subject` set. | A detail page of the item `Page.subject`: the lead, then the body in page order, such as a record of the item's fields, sections of fields and text, related lists and tabs. |
+| `item@1` | `Page.subject` set. | A detail page of the item `Page.subject`: the lead, then the body in page order, such as a record of the item's fields, sections of fields and text, related lists and tabs. Leading `aside@1` markup goes to a side column when wide (section 11.9). |
 | `table@1` | `record@1` blocks, optionally inside `group@1` markup. `Page.props.columns` lists the columns. | A table with optional group headings. |
 | `nav@1` | Root children are `group@1` or `section@1` markup holding `record@1` blocks, as entries, and `group@1` markup nested up to 3 levels deep. A page lead may come first (see Lead below). | The menu page (core 10.6) as a sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
 | `calendar@1` | `record@1` blocks with a valid `span`. No markup. `Page.props.anchor`, when set, is a date. | A month, week or day grid of events (section 11.2). |
@@ -664,7 +664,7 @@ returns `vocab.Labels` for the request's context.
 | `diff@1` | `entry@1` whose text shows the change: equal hunks as they are, deleted text as `[-text-]`, inserted text as `{+text+}`. |
 | `steps@1` | `entry@1` with one field per step: the step's label and its state, `done`, `current`, `next` or `todo`. The manifest declares this fallback in full. |
 | `log@1` | `entry@1` whose text holds the lines, one per line, after a line `(N earlier lines)` when `dropped` is more than 0. A `Status` field says `running`, `succeeded` or `failed`. |
-| `group@1`, `tab@1` | `section@1` with the same label. |
+| `group@1`, `tab@1`, `aside@1` | `section@1` with the same label. An unlabelled `aside@1` gives an unlabelled section: layout. |
 | `depends@1` | `related@1` with the label `depends`. |
 | `download@1` | `related@1` with the label `download`. That client cannot fetch the file; the outline still lists it. |
 | A lens | No lens, when the client lacks the lens or any type on the page. |
@@ -1100,7 +1100,8 @@ already holds, so they never drift from it.
 
 - Entries are `section@1` and `group@1` markup with a label that is not
   blank after trimming, two levels deep. `tab@1`, forms and
-  layout markup add no entry. The children of markup that adds no entry
+  layout markup add no entry. The contents skip `aside@1` markup and
+  everything it holds (section 11.9). The children of markup that adds no entry
   count at their parent's level. A labelled group below the second level
   adds no entry.
 - A first-level entry with children is a heading over them. The user can
@@ -1173,6 +1174,76 @@ shortcuts. A menu key (core 10.4) with the same key wins.
   present its count as proof that a change was reviewed. The count covers
   the drawn children only: changes in closed tabs are not counted, and
   the stepper does not say so.
+
+### 11.9 Aside
+
+`aside@1` markup holds content that supports what is around it: the
+state of the item, a pending request, a short summary, buttons for what
+the user is looking at. It has no props and falls back to a `section@1`
+with the same label, drawn in place.
+
+```json
+{"id": "status", "kind": "halyard-components.aside@1", "label": "Waiting for review",
+ "start": "req-1", "end": "req-1", "parent": "tab:review"}
+```
+
+**Label.** Without a label (core 4.6), an aside is layout markup: no
+outline line, no group, no actions, no chrome. With a label it is
+meaningful markup, like a section: an outline line
+(`# ! halyard-components.aside@1: label`), a group named by its label,
+and it MAY carry markup actions. A lens draws the label as a small
+heading. When the label equals the label of the aside's first block
+after trimming, the lens MAY leave the visible heading out; the label
+stays the group's accessible name, as for a form whose label repeats its
+section (core 6.5). A label blank after trimming draws no heading.
+
+**Shape.** A well-formed aside holds blocks other than input blocks, and
+unlabelled `stack@1` and `grid@1` markup. A client draws any other aside,
+such as one that holds a form, an input, a tab, a section, a group or an
+aside, in place as its fallback. Only `item@1` takes asides: in other
+lenses a root aside fails the shape check as other unexpected markup, and
+a root aside on a tabbed page makes the page not tabbed (section 1). A
+server puts asides inside a tab.
+
+**Lifting.** An aside is **leading** when it is well formed and every
+sibling before it is an aside, among the children of the open tab, or of
+the root of a page that is not tabbed (lead and page forms aside). When
+its area is `expanded` or `wide` (section 16), `item@1` draws the first 8
+leading asides in a side column, above the contents aid (section 11.8), in
+block order. The main column flows on without them. A page with asides
+and no `contents` still gets the side column, and it stays for the whole
+page while any tab has a leading aside. Every other aside, and every
+aside at `slim`, `compact` and `medium`, is drawn in place. A server
+therefore puts an aside at the top of its tab. Lifted asides resolve size
+classes against the side column's width.
+
+| Client | Side column |
+|---|---|
+| Web | One `<aside>` landmark, named by the client ("Details"), at the end side, before the main column in the DOM, placed with CSS grid. A labelled aside is a group in it. No `<aside>` element per aside markup. |
+| Swift | A column beside the body when the lens is at least 840 points wide. The user cannot hide it. |
+| Terminal | None. The terminal leaves `aside@1` out of its caps, so it gets the `section@1` fallback, drawn in place, and its contents list that section. |
+
+**Actions.** A form action (core 6.5) may be scoped to a labelled aside,
+such as the buttons of a review form next to a status card. Its `form`
+names the form it sends; the scope only places it. The lens draws an
+aside's markup actions after its last block, lifted or in place.
+
+- A server MUST put an aside and the forms its actions name in the same
+  tab, or both outside tabs. A client does not offer a form action drawn
+  in an aside while its form is not drawn.
+- When it draws an aside in place, a lens MAY draw the aside's form
+  actions with their form, after its last block, so they follow the
+  inputs. The web lens does, for forms in the body; a page form's buttons
+  stay in the aside.
+
+```json
+{"actions": [{"id": "request", "kind": "submit", "label": "Request review", "weight": "main",
+              "form": "form:review", "scope": {"level": "markup", "target": "status"}}]}
+```
+
+**Aids.** The contents skip asides, as a client gets them: a client that
+gets the section fallback lists it as a section. The changes count `diff@1` hunks
+in an aside in block order.
 
 ## 12. Markdown
 
@@ -1281,6 +1352,7 @@ that the list was cut.
 | Card table columns (section 11.3) | 50 columns per card |
 | `navigate` `contents` (section 11.8) | 200 entries per page |
 | `navigate` `changes` (section 11.8) | 2000 changes per page |
+| Lifted `aside@1` (section 11.9) | 8 per open tab, or per page without tabs; the rest are drawn in place |
 
 An edge whose node was cut is not drawn. A cut diff shows that the change
 is incomplete. `dashboard@1` `columns` is clamped to 1 to 4, and `colspan@1` on a
