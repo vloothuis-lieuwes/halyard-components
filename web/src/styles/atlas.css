@@ -64,6 +64,8 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 .hy-atlas .hy-input input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .hy-atlas .hy-input select, .hy-atlas .hy-input textarea { min-height: 36px; padding: 6px 12px; border-color: var(--rl-color-border); border-radius: 4px; line-height: 22px; }
 .hy-atlas .hy-input select { appearance: none; padding-inline-end: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2374798b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 10px center; background-size: 14px 14px; background-repeat: no-repeat; }
 .hy-atlas .hy-input select:dir(rtl) { background-position: left 10px center; }
+.hy-atlas .hyc-multi-trigger { min-height: 36px; padding: 6px 12px; border-color: var(--rl-color-border); border-radius: 4px; line-height: 22px; }
+.hy-atlas .hyc-multi-trigger svg { color: var(--hya-label); }
 .hy-atlas .hy-input textarea::placeholder, .hy-atlas .hy-input input::placeholder { color: var(--hya-label); }
 .hy-atlas .hy-form { max-width: 800px; gap: 16px; }
 .hy-atlas .hy-form .hy-placed.hc-grid { --hc-gap: 8px; row-gap: 16px; }

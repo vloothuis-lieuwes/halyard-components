@@ -589,6 +589,31 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-input > label { font-size: var(--rl-font-size-sm); font-weight: var(--rl-font-weight-medium); }
 .hy-input input:not([type="checkbox"]):not([type="file"]), .hy-input select, .hy-input textarea { width: 100%; min-height: var(--rl-control-height); font: inherit; padding: 6px var(--rl-space-3); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); color: var(--rl-color-text); }
 .hy-input input:focus, .hy-input select:focus, .hy-input textarea:focus { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
+/* The date field (datefield.ts) and the multi-choice dropdown (multichoice.ts). */
+.hyc-date, .hyc-multi { position: relative; display: block; }
+.hy-input .hyc-date input.hyc-date-text { padding-inline-end: 40px; }
+.hyc-date-button { position: absolute; inset-block: 0; inset-inline-end: 0; width: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--rl-color-text-muted); cursor: pointer; border-radius: var(--rl-radius-md); }
+.hyc-date-button:hover { color: var(--rl-color-text); }
+.hyc-date-button:focus-visible, .hyc-calendar :focus-visible, .hyc-multi-trigger:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
+.hyc-date-hint { font-size: var(--rl-font-size-sm); color: var(--rl-color-danger); }
+.hyc-calendar { position: absolute; z-index: 20; inset-block-start: calc(100% + 4px); inset-inline-end: 0; padding: var(--rl-space-3); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); box-shadow: var(--rl-shadow-lg); }
+.hyc-calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.hyc-calendar-month { font-weight: var(--rl-font-weight-semibold); }
+.hyc-calendar-head button { width: 28px; height: 28px; border: 0; background: none; border-radius: var(--rl-radius-md); cursor: pointer; color: inherit; font-size: 18px; }
+.hyc-calendar-head button:hover, .hyc-calendar td[data-day]:hover { background: var(--rl-color-bg-hover); }
+.hyc-calendar-head button:dir(rtl) { transform: scaleX(-1); }
+.hyc-calendar table { border-collapse: collapse; }
+.hyc-calendar th { width: 36px; padding: 4px 0; font-size: var(--rl-font-size-xs); font-weight: var(--rl-font-weight-medium); color: var(--rl-color-text-muted); }
+.hyc-calendar td { width: 36px; height: 32px; text-align: center; border-radius: var(--rl-radius-md); font-variant-numeric: tabular-nums; }
+.hyc-calendar td[data-day] { cursor: pointer; }
+.hyc-calendar td[aria-current="date"] { font-weight: var(--rl-font-weight-semibold); color: var(--rl-color-accent); }
+.hyc-calendar td.hyc-day-chosen, .hyc-calendar td.hyc-day-chosen:hover { background: var(--rl-color-accent); color: var(--rl-color-text-inverse); }
+.hyc-multi-trigger { width: 100%; min-height: var(--rl-control-height); display: flex; align-items: center; gap: 8px; padding: 6px var(--rl-space-3); font: inherit; text-align: start; border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); color: var(--rl-color-text); cursor: pointer; }
+.hyc-multi-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyc-multi-empty { color: var(--rl-color-text-muted); }
+.hyc-multi-trigger svg { flex: none; color: var(--rl-color-text-muted); }
+.hyc-multi-panel { position: absolute; z-index: 20; inset-inline: 0; inset-block-start: calc(100% + 4px); display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; padding: 6px var(--rl-space-3); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); box-shadow: var(--rl-shadow-lg); }
+.hyc-multi-panel .hy-check { display: flex; align-items: center; gap: 8px; min-height: 28px; }
 .hy-input fieldset { border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .hy-dialog-buttons { display: flex; justify-content: flex-end; gap: var(--rl-space-2); }
 /* Form markup (core 6.5): input blocks in the page, the form's actions after its last block. */
