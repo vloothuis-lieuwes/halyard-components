@@ -163,7 +163,7 @@ describe("field links and tags", () => {
     const page = fixturePage("item.json");
     page.blocks[0]!.props = { ...(page.blocks[0]!.props as object), fieldLinks: [{ field: "priority", href: "https://acme.example/p" }] };
     const { app } = await mount(page, new FakeServer(), { setup: (a) => registerItem(a.renderers) });
-    const field = app.querySelector('.hy-item-header [data-field="priority"]')!;
+    const field = app.querySelector('[data-hy-block="T-1"] [data-field="priority"]')!;
     expect(field.querySelector("button.hy-field-edit .hy-field-link")).toBeNull();
     expect(field.querySelector(".hy-field-link--open")!.getAttribute("title")).toBe("https://acme.example/p");
   });

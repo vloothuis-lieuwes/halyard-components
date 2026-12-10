@@ -10,7 +10,7 @@
     "position": "p9",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "T-1", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "status", "label": "Status", "value": "ready"}, {"field": "priority", "label": "Priority", "value": "high"}]}, "class": "h", "v": {"status": "s1", "priority": "p1"}, "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card"}}, {"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
+      {"id": "T-1", "type": "halyard-components.record@1", "label": "Fix login", "props": {"key": "T-1", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "status", "label": "Status", "value": "ready"}, {"field": "priority", "label": "Priority", "value": "high"}]}, "class": "h", "v": {"status": "s1", "priority": "p1"}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "waiting"}}]},
       {"id": "desc", "type": "halyard-components.text@1", "label": "Description", "props": {"text": "Users cannot log in.", "markdown": "Users **cannot** log in."}},
       {"id": "dep:T-2", "type": "halyard-components.record@1", "label": "Write docs", "props": {"key": "T-2", "fields": [{"label": "Status", "value": "done"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "success"}}], "class": "related"}
     ],
@@ -23,13 +23,13 @@
     "actions": [
       {"id": "board", "kind": "open", "label": "Board", "scope": {"level": "page"}, "key": "b", "to": "/board"},
       {"id": "wontdo", "kind": "submit", "label": "Won't do", "weight": "decline", "scope": {"level": "page"}},
-      {"id": "start", "kind": "submit", "label": "Start", "weight": "main", "key": "1", "scope": {"level": "block", "target": "header"}, "touches": ["status"]},
-      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": "header"}, "touches": ["priority"], "optimistic": "set"},
+      {"id": "start", "kind": "submit", "label": "Start", "weight": "main", "key": "1", "scope": {"level": "page"}, "touches": ["status"]},
+      {"id": "priority", "kind": "submit", "label": "Change priority", "key": "p", "scope": {"level": "field", "field": "priority", "target": "T-1"}, "touches": ["priority"], "optimistic": "set"},
       {"id": "adddep", "kind": "submit", "label": "Add dependant", "key": "a", "scope": {"level": "markup", "target": "part:blocks"}},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"class": "related"}}, "to": "/item/{props.key}"}
     ],
     "classes": {
-      "h": {"actions": ["start"], "edit": ["priority"]},
+      "h": {"edit": ["priority"]},
       "related": {}
     }
   }

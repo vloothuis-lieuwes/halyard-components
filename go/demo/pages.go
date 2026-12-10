@@ -427,18 +427,19 @@ func (s *store) table(path string) *halyard.Page {
 func (s *store) item(path string, t *Ticket) *halyard.Page {
 	p := newPage(path, t.ID+" "+t.Title, vocab.TypeItemV1)
 	p.Subject = t.ID
-	hc := halyard.Class{}
+	p.Facts = []halyard.Fact{{Label: "Status", Value: statusName[t.Status], Tone: halyard.Tone(tone(t))}, {Label: "Planned", Value: dates(t)}}
+	ic := halyard.Class{}
 	if t.Status != "done" {
-		hc.Edit = []string{"priority", "effort", "kind"}
+		ic.Edit = []string{"priority", "effort", "kind"}
 	}
-	for _, mv := range allowedMoves(t) {
-		hc.Actions = append(hc.Actions, "to:"+mv)
-	}
-	p.Classes["header"] = hc
+	p.Classes["item"] = ic
 	p.Classes["related"] = halyard.Class{}
+	// The ticket's own fields are an ordinary record. Its id is the
+	// page's subject, so a page action that touches a field sends that
+	// field's token (vocabulary 1, Item pages).
 	root := &page.Node{}
-	root.Children = append(root.Children, blockNode(halyard.Block{ID: "header", Type: vocab.TypeRecordV1, Label: t.Title,
-		Class: "header", V: t.versions(), Decor: append(surface(vocab.SurfaceV1VariantCard, vocab.SurfaceV1ToneNeutral), toneDecor(t)...),
+	root.Children = append(root.Children, blockNode(halyard.Block{ID: t.ID, Type: vocab.TypeRecordV1, Label: t.Title,
+		Class: "item", V: t.versions(), Decor: toneDecor(t),
 		Props: vocab.RecordV1{Key: t.ID,
 			Fields: []baseline.Field{field("status", "Status", statusName[t.Status]), field("priority", "Priority", t.Priority),
 				field("effort", "Effort", t.Effort), field("kind", "Kind", t.Kind), field("", "Planned", dates(t))}}.Encode()}))
@@ -465,21 +466,27 @@ func (s *store) item(path string, t *Ticket) *halyard.Page {
 		{ID: "wontdo", Label: "Won't do", Help: "Close without doing it", Weight: "decline", Key: "x", Kind: halyard.KindSubmit,
 			Scope: halyard.Scope{Level: halyard.LevelPage}},
 	}
-	main := forward(t)
+	// The moves are page actions: they act on the ticket, the page's
+	// subject. A page action has no class, so only the allowed moves are
+	// sent.
+	main, moves := forward(t), allowedMoves(t)
 	for i, st := range statuses {
+		if !slices.Contains(moves, st) {
+			continue
+		}
 		w := "other"
 		if st == main {
 			w = "main"
 		}
 		p.Actions = append(p.Actions, halyard.Action{ID: "to:" + st, Label: transitionName[st], Weight: w,
 			Key: strconv.Itoa(i + 1), Kind: halyard.KindSubmit, Touches: []string{"status"},
-			Scope: halyard.Scope{Level: halyard.LevelBlock, Target: &halyard.Target{ID: "header"}}})
+			Scope: halyard.Scope{Level: halyard.LevelPage}})
 	}
-	header := &halyard.Target{ID: "header"}
+	rec := &halyard.Target{ID: t.ID}
 	p.Actions = append(p.Actions,
-		fieldAction("priority", "Change priority", "p", "priority", header, t.ID),
-		fieldAction("effort", "Change effort", "e", "effort", header, t.ID),
-		fieldAction("kind", "Change kind", "k", "kind", header, t.ID),
+		fieldAction("priority", "Change priority", "p", "priority", rec, t.ID),
+		fieldAction("effort", "Change effort", "e", "effort", rec, t.ID),
+		fieldAction("kind", "Change kind", "k", "kind", rec, t.ID),
 		halyard.Action{ID: "adddep", Label: "Add dependant", Help: "Create a ticket that waits for this one", Key: "a",
 			Kind: halyard.KindOpen, To: "/item/" + t.ID + "/new", Intent: halyard.IntentTask, Prefetch: halyard.PrefetchIntent,
 			Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "part:blocks"}}},

@@ -5,59 +5,29 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
-	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
+// viewItem draws an item page: its parts in page order. No block is
+// special by its position (vocabulary 1, Item pages).
 func (m *Model) viewItem() ([]string, int) {
 	var lines []string
 	focus := 0
 	root := m.res.Root()
-	for i, c := range root.Children {
+	for _, c := range root.Children {
 		id := nodeID(c)
 		if id == m.focus {
 			focus = len(lines)
 		}
-		switch {
-		case i == 0 && c.Block != nil && c.Block.Type == vocab.TypeRecordV1:
-			lines = append(lines, m.headerLines(c.Block)...)
-		case c.Block != nil:
+		if c.Block != nil {
 			lines = append(lines, m.itemBlockLines(c.Block, "")...)
-		default:
+		} else {
 			lines = append(lines, m.sectionLines(c, "", &focus, len(lines))...)
 		}
 	}
 	return lines, focus
-}
-
-func (m *Model) headerLines(b *halyard.Block) []string {
-	sel := b.ID == m.focus
-	t := toneDot(props(b).Tone) + " " + stBold.Render(strings.TrimSpace(props(b).Key+"  "+blockLabel(b)))
-	if m.isPending(b.ID) {
-		t += stPending.Render("  ⋯ sending")
-	}
-	out := []string{highlight(t, sel, m.width)}
-	if sf, ok := surfaceOf(manifest.KindBlock, b.Type, b.Decor); ok {
-		out = append(out, surfaceRule(sf, ok, m.width))
-	}
-	out = append(out, m.fieldLines(b, "    ")...)
-	var acts []string
-	for _, a := range m.res.BlockActions(b.ID) {
-		if a.Kind == halyard.KindSubmit {
-			acts = append(acts, actionHint(a))
-		}
-	}
-	if len(acts) > 0 {
-		out = append(out, "    "+strings.Join(acts, "  "))
-	}
-	for _, p := range m.problemsFor(b.ID, "") {
-		if !strings.HasPrefix(p.Path, "/fields/") {
-			out = append(out, "    "+stWarn.Render("! "+problemText(p)))
-		}
-	}
-	return append(out, "")
 }
 
 func (m *Model) sectionLines(n *page.Node, ind string, focus *int, base int) []string {
@@ -108,6 +78,12 @@ func (m *Model) itemBlockLines(b *halyard.Block, ind string) []string {
 		return out
 	}
 	line := ind + m.blockTitleLine(b)
+	// A record with field actions or field problems lists its fields one
+	// per line, so each shows its keys and problems.
+	if m.fieldsAct(b) {
+		out := append([]string{highlight(line, sel, m.width)}, m.fieldLines(b, ind+"    ")...)
+		return append(out, m.textLines(b, ind)...)
+	}
 	var vals []string
 	for _, f := range props(b).Fields {
 		if f.Value != "" {
@@ -117,7 +93,12 @@ func (m *Model) itemBlockLines(b *halyard.Block, ind string) []string {
 	if len(vals) > 0 {
 		line += stDim.Render("  · " + strings.Join(vals, " · "))
 	}
-	out := []string{highlight(line, sel, m.width)}
+	return append([]string{highlight(line, sel, m.width)}, m.textLines(b, ind)...)
+}
+
+// textLines is the text of block b under its title line.
+func (m *Model) textLines(b *halyard.Block, ind string) []string {
+	var out []string
 	for _, l := range wrap(props(b).Text, m.width-len(ind)-6) {
 		if l != "" {
 			out = append(out, ind+"    "+stDim.Render(l))
@@ -146,4 +127,14 @@ func wrap(s string, w int) []string {
 		out = append(out, line)
 	}
 	return out
+}
+
+// fieldsAct reports whether a field of b has a field action or a problem.
+func (m *Model) fieldsAct(b *halyard.Block) bool {
+	for _, f := range props(b).Fields {
+		if f.Field != "" && (len(m.res.FieldActions(b.ID, f.Field)) > 0 || len(m.problemsFor(b.ID, f.Field)) > 0) {
+			return true
+		}
+	}
+	return false
 }

@@ -52,8 +52,9 @@ struct TabBar: View {
     }
 }
 
-/// item@1: the header with its actions, then sections of text, related
-/// rows, threads and diffs. Sibling tabs show as a tab bar. With
+/// item@1: the page's parts in order, such as the item's record, sections of
+/// text, related records, threads and diffs. No block is special by its
+/// position. Sibling tabs show as a tab bar. With
 /// `navigate`, the page offers its reading aids (vocabulary 11.8).
 struct ItemLens: View {
     @Environment(\.halyardStrings) private var strings
@@ -435,18 +436,12 @@ let downloadKind = "halyard-components.download@1"
 /// The block types an item page draws as a card.
 private let cardTypes: Set<String> = [recordType, "halyard.entry@1"]
 
-/// The ids of the download links whose file block is drawn as a card inside
-/// markup. The card shows the download, so the page's list of files leaves
-/// it out, as on the web.
+/// The ids of the download links whose file block is drawn as a card. The
+/// card shows the download, so the page's list of files leaves it out, as
+/// on the web.
 func cardDownloads(_ root: TreeNode, links: [Halyard.Link]) -> Set<ID> {
-    let targets = Dictionary(links.filter { $0.kind == downloadKind }.map { ($0.to, $0.id) }, uniquingKeysWith: { a, _ in a })
-    guard !targets.isEmpty else { return [] }
-    var cards: Set<ID> = []
-    func walk(_ n: TreeNode, inMarkup: Bool) {
-        if let b = n.block, inMarkup, cardTypes.contains(b.type) { cards.insert(b.id) }
-        for c in n.children { walk(c, inMarkup: inMarkup || n.markup != nil) }
-    }
-    walk(root, inMarkup: false)
+    guard links.contains(where: { $0.kind == downloadKind }) else { return [] }
+    let cards = Set(allBlocks(root).filter { cardTypes.contains($0.type) }.map(\.id))
     return Set(links.filter { $0.kind == downloadKind && cards.contains($0.to) }.map(\.id))
 }
 
@@ -481,8 +476,8 @@ struct EditCorner: View {
     }
 }
 
-/// One block on an item page: the header with its actions as buttons, rows
-/// that open, and other blocks as drawn by the registry.
+/// One block on an item page: records with every field, and other blocks as
+/// drawn by the registry.
 struct ItemBlock: View {
     @Environment(\.navStepping) private var stepping
     let item: LensItem<Components.ItemV1>
@@ -510,28 +505,6 @@ struct ItemBlock: View {
             } else {
                 item.view(for: block)
             }
-        case recordType where block.id == allBlocks(item.root).first?.id:
-            // The first record after the lead is the head of the page (vocabulary 11).
-            let edit = editAction(actions)
-            let rest = actions.filter { $0.id != edit?.id }
-            VStack(alignment: .leading, spacing: 10) {
-                item.content(for: block).environment(\.recordRole, .header)
-                if !rest.isEmpty {
-                    HStack {
-                        ForEach(rest) { a in
-                            Button(role: a.weight == "decline" ? .destructive : nil) { item.perform(a, subject: block.id) } label: {
-                                Text(verbatim: a.label)
-                            }
-                            .buttonStyle(.bordered)
-                            .tint(a.weight == "main" ? .accentColor : nil)
-                        }
-                    }
-                }
-            }
-            .padding(.bottom, 4)
-            .overlay(alignment: .topTrailing) {
-                if let edit { EditCorner(action: edit) { item.perform(edit, subject: block.id) } }
-            }
         case "halyard-components.text@1":
             // A tick is drawn as the task boxes, not in the menu (vocabulary 5.3).
             if let tick = tickAction(actions), let text = item.blockItem(block, as: Components.TextV1.self), !text.props.markdown.isEmpty {
@@ -558,14 +531,19 @@ struct ItemBlock: View {
                 item.view(for: block)
             }
         case recordType, "halyard.entry@1":
+            // Every record is drawn the same, wherever it stands (vocabulary 1, Item pages).
             let downloads = blockDownloads(item, block.id)
+            let edit = editAction(actions)
             VStack(alignment: .leading, spacing: 4) {
-                item.view(for: block).environment(\.recordRole, .row)
+                item.view(for: block).environment(\.recordRole, .detail)
                 ForEach(downloads) { l in item.view(for: l) }
             }
                 .padding(.vertical, 6)
                 .padding(.horizontal, 10)
                 .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 6))
+                .overlay(alignment: .topTrailing) {
+                    if let edit { EditCorner(action: edit) { item.perform(edit, subject: block.id) } }
+                }
         default:
             item.view(for: block)
         }

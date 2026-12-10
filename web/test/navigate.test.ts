@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { buildNav, changeRuns, keepChange, MAX_CHANGES, MAX_ENTRIES, MAX_HUNKS, navigateOf } from "../src/navigate";
 import type { ItemElement } from "../src/item";
 import { fixturePage } from "./fixtures";
-import { FakeServer, mount, settle } from "./harness";
+import { clickText, FakeServer, mount, settle } from "./harness";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -175,13 +175,13 @@ describe("the aids on the web", () => {
     const edit = (id: string, hunks: unknown[]): Page => ({ ...page, blocks: page.blocks.map((b) => (b.id === id ? { ...b, props: { ...b.props, hunks } } : b)) });
     const p2 = edit("d:name", [{ op: "insert", text: "New " }, { op: "equal", text: "x " }, { op: "delete", text: "y" }]);
     server.pages[page.path] = p2;
-    app.querySelector<HTMLButtonElement>('.hy-item-header [data-action="approve"]')!.click();
+    clickText(app, "button", "Approve version 3");
     await recount(app);
     expect(status(app)).toBe("Change 6 of 10");
     expect(window.scrollY).toBe(scroll);
     expect(app.querySelector('[data-hy-block="d:retention"] [data-hyc-change="1"]')!.classList).toContain("hyc-change--current");
     server.pages[page.path] = { ...p2, blocks: edit("d:retention", [{ op: "delete", text: "30" }, { op: "insert", text: "90" }]).blocks.map((b) => (b.id === "d:name" ? p2.blocks.find((x) => x.id === "d:name")! : b)) };
-    app.querySelector<HTMLButtonElement>('.hy-item-header [data-action="approve"]')!.click();
+    clickText(app, "button", "Approve version 3");
     await recount(app);
     expect(status(app)).toBe("8 changes");
     expect(app.querySelector(".hyc-change--current")).toBeNull();

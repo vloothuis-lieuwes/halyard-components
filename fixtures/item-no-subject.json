@@ -9,7 +9,7 @@
     "position": "p1",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login"}
+      {"id": "item", "type": "halyard-components.record@1", "label": "Fix login"}
     ]
   }
 }

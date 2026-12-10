@@ -1,12 +1,12 @@
 ╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
 │  ◂ Engineering ▸             ││ Detail header                                                                        │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌   TKT-12 Fix login after session expiry                                            │
-│  WORK                        ││ ▌   Kind: bug · Owner: Platform team · Status:  In progress                          │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   Viewing                                                                            │
-│   # Bugs                 ▲ 5 ││     (AD) Ann de Vries · (BK) Bas Kok                                                 │
-│   ▥ Board                    ││                                                                                      │
+│  (AD) Ann de Vries · (BK) B… ││ [In progress]  Owner Platform team                                                   │
+│                              ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│  WORK                        ││ ▌   TKT-12 Fix login after session expiry                                            │
+│   ▣ Inbox                  3 ││ ▌   Kind: bug · Owner: Platform team · Status:  In progress                          │
+│   ★ Next action              ││                                                                                      │
+│   # Bugs                 ▲ 5 ││   Viewing                                                                            │
+│   ▥ Board                    ││     (AD) Ann de Vries · (BK) Bas Kok                                                 │
 │   ═ Gantt                    ││                                                                                      │
 │   ▦ Calendar                 ││                                                                                      │
 │   ◫ Dashboard                ││                                                                                      │
@@ -33,4 +33,4 @@
 │                              ││                                                                                      │
 │                              ││                                                                                      │
 ╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · n Next · delete Delete · a actions · p page · esc back · tab pane · q quit · ? help
+ r reload · enter open · n Next · delete Delete · p page · esc back · tab pane · q quit · ? help

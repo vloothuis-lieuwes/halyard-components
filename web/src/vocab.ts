@@ -619,9 +619,9 @@ function checkTimeline(page: Page): ShapeCode | null {
   return ok ? null : "timeline_shape";
 }
 
+/** An item page needs only a subject: no block is special by its position (vocabulary 1, Item pages). */
 function checkItem(page: Page): ShapeCode | null {
-  const t = page.blocks[0]?.type ?? "";
-  return page.subject && (t === T.record || t === T.entry) ? null : "item_shape";
+  return page.subject ? null : "item_shape";
 }
 
 function checkTable(page: Page): ShapeCode | null {

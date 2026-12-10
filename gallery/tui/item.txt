@@ -1,5 +1,5 @@
 ╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ T-1                                                                                  │
+│  ◂ Engineering ▸             ││ T-1                                                                          1 Start │
 │  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
 │                              ││ ▌ ◷ T-1 Fix login                                                                    │
 │  WORK                        ││ ▌   Kind: bug · Status: ready · Priority: high                                       │
@@ -33,4 +33,4 @@
 │                              ││                                                                                      │
 │                              ││                                                                                      │
 ╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · 1 Start · b Board · e edit · p page · esc back · tab pane · q quit · ? help
+ r reload · enter open · b Board · e edit · p page · esc back · tab pane · q quit · ? help

@@ -10,7 +10,7 @@
     "position": "p70",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Release notes", "props": {"key": "DOC-3", "fields": [{"label": "Versions", "value": "3"}]}},
+      {"id": "DOC-3", "type": "halyard-components.record@1", "label": "Release notes", "props": {"key": "DOC-3", "fields": [{"label": "Versions", "value": "3"}]}},
       {"id": "v3", "type": "halyard-components.diff@1", "label": "Body, by Ann de Vries", "props": {"format": "markdown", "hunks": [{"op": "equal", "text": "## 4.2\n\n- Faster boards\n"}, {"op": "delete", "text": "- Login fix\n"}, {"op": "insert", "text": "- Login stays valid after the session expires\n"}]}},
       {"id": "v3:status", "type": "halyard-components.diff@1", "label": "Status, by Ann de Vries", "props": {"hunks": [{"op": "delete", "text": "draft"}, {"op": "insert", "text": "review"}]}},
       {"id": "v2", "type": "halyard-components.diff@1", "label": "Title, by Bas Kok", "props": {"hunks": [{"op": "equal", "text": "Release "}, {"op": "insert", "text": "notes"}]}}

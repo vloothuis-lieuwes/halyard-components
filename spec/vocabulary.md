@@ -32,7 +32,7 @@ never information. For example, a record's dates are in its `span` prop
 |---|---|---|
 | `board@1` | Root children are `group@1` markup. Either every root group holds blocks only, or every root group holds only `group@1` markup whose groups hold blocks only. | Columns of cards. A root group that holds blocks is a lane. A root group that holds groups is a swimlane row, and the groups in it are its lanes. With `layout` `wall`, the lanes wrap as a grid of panels. |
 | `timeline@1` | `record@1` blocks with a valid `span`, optionally inside `group@1` markup. | A time axis with bars, group summary bars and `depends@1` arrows. The client owns zoom and scrolling. |
-| `item@1` | `Page.subject` set. A `record@1` block first, then markup. | A detail page: the lead, then the header, sections of fields and text, related lists and tabs. |
+| `item@1` | `Page.subject` set. | A detail page of the item `Page.subject`: the lead, then the body in page order, such as a record of the item's fields, sections of fields and text, related lists and tabs. |
 | `table@1` | `record@1` blocks, optionally inside `group@1` markup. `Page.props.columns` lists the columns. | A table with optional group headings. |
 | `nav@1` | Root children are `group@1` or `section@1` markup holding `record@1` blocks, as entries, and `group@1` markup nested up to 3 levels deep. A page lead may come first (see Lead below). | The menu page (core 10.6) as a sidebar: the switcher and presence on top, then headed lists of entries with icons and badges (section 11.1). |
 | `calendar@1` | `record@1` blocks with a valid `span`. No markup. `Page.props.anchor`, when set, is a date. | A month, week or day grid of events (section 11.2). |
@@ -49,12 +49,24 @@ draws the lead above the lens body. In the lead, a `text@1` is view text
 
 **Records.** One block type, `record@1`, serves every lens that lists
 items. The lens decides how to draw it: a card on a board, a row in a
-table, an event in a calendar, a bar on a timeline. On an item page the
-first record after the lead is the header. A record may also stand in a `group@1` on
-an item page or a dashboard, where it is drawn as a row or a card. An action selector of the
-form `{type: record@1}` therefore also matches the header record. A
-server that targets the records below the header MUST target them by
-class or id.
+table, an event in a calendar, a bar on a timeline. A record may also
+stand on an item page or in a `group@1` on a dashboard, where it is drawn
+as a row or a card. An action selector of the form `{type: record@1}`
+matches every record on the page. A server that targets some of them MUST
+target them by class or id.
+
+**Item pages.** On an item page no block is special by its position.
+`Page.title` names the item, `Page.facts` hold its key facts, such as
+its status (core 2.2), and page actions act on it, with `Page.subject`
+as their subject (core 6.1). The item's own fields are an ordinary
+`record@1` in the body, drawn where it stands like any record on the
+page, with its field actions and its problems. When a page action
+touches fields of the item, the record that holds those fields MUST have
+the id `Page.subject`: the client takes the action's preconditions from
+the block whose id is the subject (core 7), and files the action's
+problems with it. A server SHOULD NOT offer such a page action while
+that record is not on the page, such as when it is in a closed tab: the
+client then has no tokens to send.
 
 **Tabbed pages.** In every lens of this vocabulary, a page whose root
 children, page forms aside, are all `tab@1` markup is a tabbed page. The client draws a tab
@@ -351,7 +363,7 @@ and checks access on every fetch.
 |---|---|---|---|---|---|
 | page | toolbar | toolbar | toolbar | toolbar | toolbar |
 | markup | lane header (a swimlane heading has no actions) | group row | section heading; a tab's actions above its panel while it is open | group heading | heading |
-| block | card menu, Enter opens the first navigation action | bar menu | header | row menu | item |
+| block | card menu, Enter opens the first navigation action | bar menu | with the block | row menu | item |
 | field | inline on the card field | tooltip | inline next to the field | cell; with `props.edit`, an input in the cell (section 5.2) | inline |
 | gesture `drop` | drag a card to a lane (a group that holds no group) | not used | not used | drag a row within or between groups (section 3) | not used |
 | gesture `drag` | not used | drag or resize a bar | not used | not used | not used |
@@ -600,7 +612,7 @@ value of `props.icon`.
 |---|---|---|
 | `board@1` | `board_shape` | A root child is not a `group@1`, the root groups are a mix of groups that hold blocks and groups that hold groups, a swimlane holds anything but `group@1` markup, or a lane holds markup. |
 | `timeline@1` | `timeline_shape` | A block is neither `entry@1` nor a `record@1` with a valid `span`. |
-| `item@1` | `item_shape` | No `subject`, or the first block after the lead is neither `record@1` nor `entry@1`. |
+| `item@1` | `item_shape` | No `subject`. |
 | `table@1` | `table_shape` | No `columns`, or a block is neither `record@1` nor `entry@1`. |
 | `nav@1` | `nav_shape` | A root child is neither a `group@1` or `section@1` that holds only `record@1` and `entry@1` blocks and `group@1` markup, nor a lead block (see Lead in section 1). Or groups nest deeper than 3 levels (`vocab.MaxNavDepth`, `MAX_NAV_DEPTH`). |
 | `calendar@1` | `calendar_shape` | The page has markup other than page forms, `anchor` is set and is not a date, or a block is neither `entry@1` nor a `record@1` with a valid `span`. |
@@ -730,7 +742,7 @@ What a decoration covers depends on the lens:
 |---|---|---|
 | Outline | The block's box. | The whole section, heading included. |
 | `board@1` | The card. | A lane: the whole column. A swimlane heading: the whole swimlane. |
-| `item@1` | The header or the block. | The whole section or group. A tab: its panel, not its button. |
+| `item@1` | The block. | The whole section or group. A tab: its panel, not its button. |
 | `table@1` | The row. | The group's heading row. |
 | `timeline@1` | The row's label. | The group's label. |
 | `nav@1` | The entry's row. | The whole section, heading included. |
@@ -742,12 +754,10 @@ The table and timeline draw rows on a shared grid, not as one box. There a
 decoration colours the row and has no inset.
 
 The web client draws `surface@1` and `shade@1`. Of the two, the TUI claims only `surface@1`. It
-draws it as a rule: under a lane's title, and under the header on an item
-page. It ignores a surface elsewhere. It does not claim `shade@1`, since a
+draws it as a rule under a lane's title. It ignores a surface elsewhere. It does not claim `shade@1`, since a
 terminal cannot tint a region.
 
-The demo board puts a `well`, `danger` surface on the Blocked lane. The
-item page puts a `card` surface on the header block.
+The demo board puts a `well`, `danger` surface on the Blocked lane.
 
 ### 8.1 Coloured choice values
 
@@ -1067,7 +1077,7 @@ open one step. A step that is a link has a `path` instead.
 
 **Loops and branches.** A flow with loops or branches still draws as one
 line of steps, in the order the server sends. The server also lists the
-transitions in a field of another block, such as the item's header, so
+transitions in a field of another block, such as the item's record, so
 the outline shows them.
 
 ### 11.8 Reading aids

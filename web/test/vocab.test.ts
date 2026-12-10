@@ -254,8 +254,10 @@ describe("shape check of the rela lenses", () => {
     ["board metric in the lead", page(T.board, [metric, b("a", T.record)], [m("l", T.group, "a", "a")]), "board_shape"],
     ["table lead", page(T.table, [b("x", T.text), b("a", T.record)], [], { columns: [{ field: "f", label: "F" }] }), "ok"],
     ["timeline lead", page(T.timeline, [b("p", T.places), bar("a", "2026-12-01", "2026-12-02")]), "ok"],
-    ["item header after the lead", { ...page(T.item, [b("x", T.text), b("a", T.record)]), subject: "a" }, "ok"],
-    ["item text only", { ...page(T.item, [b("x", T.text)]), subject: "x" }, "item_shape"],
+    ["item record after the lead", { ...page(T.item, [b("x", T.text), b("a", T.record)]), subject: "a" }, "ok"],
+    ["item text only", { ...page(T.item, [b("x", T.text)]), subject: "x" }, "ok"],
+    ["item message first", { ...page(T.item, [msg("m"), b("a", T.record)]), subject: "x" }, "ok"],
+    ["item no subject", page(T.item, [b("a", T.record)]), "item_shape"],
     ["dashboard lead", page(T.dashboard, [b("x", T.text), metric], [m("g", T.group, "m", "m")]), "ok"],
     ["thread text first", page(T.thread, [b("x", T.text), msg("a")]), "ok"],
     ["thread nested group", page(T.thread, [msg("a")], [m("d", T.group, "a", "a"), m("e", T.group, "a", "a", "d")]), "thread_shape"],
@@ -297,6 +299,6 @@ describe("tabbed pages", () => {
       { id: "t1", kind: "halyard-components.tab@1", label: "Overview" },
       { id: "t2", kind: "halyard-components.tab@1", label: "History" },
     ]);
-    expect(checkLens(empty as never)).toBe("item_shape");
+    expect(checkLens(empty as never)).toBe("ok");
   });
 });

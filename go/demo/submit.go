@@ -39,7 +39,7 @@ func needsInput(subject, to string) *refusal {
 func fromForm(sub *halyard.Submit) bool { return strings.HasPrefix(sub.Subject, "form:") }
 
 // subject maps a submit to its ticket: a block whose id is a ticket id, else
-// the page's subject (the item header, its sections and page actions).
+// the page's subject (its sections and page actions).
 func (s *store) subject(p *halyard.Page, sub *halyard.Submit) *Ticket {
 	if t := s.byID[sub.Subject]; t != nil {
 		return t

@@ -838,7 +838,7 @@ export const manifest: Manifest = {
       ]
     },
     "record@1": {
-      "doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
+      "doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, a card on an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
       "props": {
         "fieldLinks": {
           "type": "list<fieldlink>",
@@ -1161,7 +1161,7 @@ export const manifest: Manifest = {
       ]
     },
     "item@1": {
-      "doc": "A detail page. Page.subject is set and the first block is a record@1 or an entry@1, drawn as the head. Sections hold text and related items.",
+      "doc": "A detail page of the item Page.subject. Page.title names it, Page.facts and page actions belong to it. The body holds its fields as an ordinary record@1, and sections of text and related items.",
       "props": {
         "navigate": {
           "type": "list<string>",
@@ -1793,7 +1793,7 @@ export function encodePresenceV1(v: PresenceV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "presence@1", v);
 }
 
-/** The props of block record@1. An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1. */
+/** The props of block record@1. An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, a card on an item page, a bar or event on a timeline or calendar. Fallback: entry@1. */
 export interface RecordV1 {
   /** Addresses of field values, such as a website. At most one per field. The value is still in fields. */
   fieldLinks: Fieldlink[];
@@ -2021,7 +2021,7 @@ export function encodeDashboardV1(v: DashboardV1): Record<string, unknown> {
   return encodeProps(manifest, "lens", "dashboard@1", v);
 }
 
-/** The props of lens item@1. A detail page. Page.subject is set and the first block is a record@1 or an entry@1, drawn as the head. Sections hold text and related items. */
+/** The props of lens item@1. A detail page of the item Page.subject. Page.title names it, Page.facts and page actions belong to it. The body holds its fields as an ordinary record@1, and sections of text and related items. */
 export interface ItemV1 {
   /** The reading aids the client offers on the page: contents (a list of the sections), changes (a stepper over the changes in diff@1 blocks), or both. Unknown values are ignored. Empty: none. */
   navigate: string[];

@@ -13,7 +13,7 @@
     "subject": "invoice-approval",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Invoice approval", "props": {"key": "FLOW-3", "fields": [{"field": "current", "label": "Current", "value": "Approve"}, {"field": "transitions", "label": "Transitions", "value": "Draft to Check, Check to Approve, Check to Draft, Approve to Paid, Approve to Draft"}]}},
+      {"id": "invoice-approval", "type": "halyard-components.record@1", "label": "Invoice approval", "props": {"key": "FLOW-3", "fields": [{"field": "current", "label": "Current", "value": "Approve"}, {"field": "transitions", "label": "Transitions", "value": "Draft to Check, Check to Approve, Check to Draft, Approve to Paid, Approve to Draft"}]}},
       {"id": "states", "type": "halyard-components.steps@1", "label": "States", "props": {"steps": [{"label": "Draft", "state": "done"}, {"label": "Check", "state": "done"}, {"label": "Approve", "state": "current"}, {"label": "Paid", "state": "next"}]}}
     ]
   }

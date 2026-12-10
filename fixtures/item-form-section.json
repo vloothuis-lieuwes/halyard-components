@@ -10,7 +10,7 @@
     "position": "p3",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Renew certificate", "props": {"key": "T-7", "fields": [{"field": "status", "label": "Status", "value": "Open"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}]},
+      {"id": "T-7", "type": "halyard-components.record@1", "label": "Renew certificate", "props": {"key": "T-7", "fields": [{"field": "status", "label": "Status", "value": "Open"}]}, "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "active"}}]},
       {"id": "in:due", "type": "halyard.input@1", "label": "Due date", "props": {"name": "due", "input": "date", "value": "2026-12-10"}},
       {"id": "in:status", "type": "halyard.input@1", "label": "Status", "props": {"name": "status", "input": "choice", "value": "open", "choices": [{"value": "open", "label": "Open"}, {"value": "done", "label": "Done"}]}},
       {"id": "in:note", "type": "halyard.input@1", "label": "Note", "props": {"name": "note", "input": "longtext"}}

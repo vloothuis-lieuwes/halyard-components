@@ -13,7 +13,7 @@
     "subject": "REL-4",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Release 4.2", "props": {"key": "REL-4", "fields": [{"field": "date", "label": "Date", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}},
+      {"id": "REL-4", "type": "halyard-components.record@1", "label": "Release 4.2", "props": {"key": "REL-4", "fields": [{"field": "date", "label": "Date", "value": "Dec 10, 2026", "kind": "date", "raw": "2026-12-10"}]}},
       {"id": "t", "type": "halyard-components.text@1", "label": "About", "props": {"text": "Freeze starts two days before."}}
     ],
     "markup": [

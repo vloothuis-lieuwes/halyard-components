@@ -112,7 +112,8 @@ private func checkShape(_ p: Page, _ root: TreeNode, _ lens: String) -> String? 
     case "halyard-components.timeline@1":
         if !barsOK(p) { return "timeline_shape" }
     case "halyard-components.item@1":
-        guard !(p.subject ?? "").isEmpty, let first = p.blocks.first, type(first, recordType, "halyard.entry@1") else { return "item_shape" }
+        // Only a subject: no block is special by its position (vocabulary 1, Item pages).
+        if (p.subject ?? "").isEmpty { return "item_shape" }
     case "halyard-components.table@1":
         let columns = p.props?["columns"]?.arrayValue ?? []
         if columns.isEmpty || !p.blocks.allSatisfy({ type($0, recordType, "halyard.entry@1") }) { return "table_shape" }

@@ -40,10 +40,10 @@ func thumbPath(_ thumb: String) -> String? {
 }
 
 /// How a lens draws a record@1 (vocabulary 2): a card on a board, a row in
-/// a list, the head of an item page, a bar outside a timeline or calendar.
-/// auto draws a record with a valid span as a bar, else as a row.
+/// a list, every field on an item page, a bar outside a timeline or
+/// calendar. auto draws a record with a valid span as a bar, else as a row.
 enum RecordRole: Sendable {
-    case auto, card, row, header, bar
+    case auto, card, row, detail, bar
 }
 
 extension EnvironmentValues {
@@ -79,7 +79,7 @@ struct RecordView: View {
         switch role {
         case .card: RecordCard(item: item, decor: d)
         case .row: RecordRow(item: item, decor: d)
-        case .header: RecordHeader(item: item, decor: d)
+        case .detail: RecordDetail(item: item, decor: d)
         case .bar: RecordBar(item: item, decor: d)
         case .auto:
             if let span = item.props.span, validSpan(span) {
@@ -156,21 +156,20 @@ struct RecordRow: View {
     }
 }
 
-/// The head of an item page: key, title and fields with inline edits.
-struct RecordHeader: View {
+/// A record on an item page: tone, key, label, text and every field, with
+/// inline edits.
+struct RecordDetail: View {
     let item: BlockItem<Components.RecordV1>
     let decor: RecordDecor
 
     var body: some View {
         let p = item.props
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 ToneDot(tone: decor.tone)
-                KeyText(key: p.key)
-            }
-            HStack(alignment: .top, spacing: 8) {
                 Thumb(path: decor.thumb)
-                Text(verbatim: item.label).font(.title2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                KeyText(key: p.key)
+                Text(verbatim: item.label).font(.headline).fixedSize(horizontal: false, vertical: true)
             }
             if !p.text.isEmpty { Text(verbatim: p.text).foregroundStyle(.secondary) }
             if !p.fields.isEmpty {

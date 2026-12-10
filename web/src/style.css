@@ -201,8 +201,6 @@
 .hy-fields dt { color: var(--rl-color-text-muted); }
 .hy-fields dt::after { content: ":"; }
 .hy-fields dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.hy-fields--inline { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.hy-fields--inline .hy-field { display: flex; gap: 6px; align-items: center; }
 .hy-block > .hy-actions { margin-top: var(--rl-space-2); }
 /* A block's edit action as a pen in its top-right corner (vocabulary 5.4), as rela's inline edit.
    The rail is as tall as the pen and gives that height back, so the pen overlays the first line
@@ -210,9 +208,7 @@
 .hy-edit-rail { --hy-edit-size: 26px; position: sticky; top: var(--rl-space-1); z-index: var(--rl-z-sticky); display: flex; justify-content: flex-end; height: var(--hy-edit-size); margin-bottom: calc(-1 * var(--hy-edit-size)); pointer-events: none; }
 .hy-edit-corner { box-sizing: border-box; width: var(--hy-edit-size); height: var(--hy-edit-size); pointer-events: auto; border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-sm); background: var(--rl-color-bg); opacity: 0; transition: opacity var(--rl-duration-fast); }
 .hy-has-edit:hover .hy-edit-corner, .hy-has-edit:focus-within .hy-edit-corner, .hy-has-edit.hy-selected .hy-edit-corner { opacity: 1; }
-.hy-has-edit > .hy-block-head, .hy-has-edit > .hy-item-title { padding-right: 32px; }
-.hy-item-header.hy-has-edit { position: relative; }
-.hy-item-header > .hy-edit-rail { position: absolute; top: 0; right: 0; margin: 0; }
+.hy-has-edit > .hy-block-head { padding-right: 32px; }
 @media (pointer: coarse) { .hy-edit-rail { --hy-edit-size: var(--rl-tap-target, 44px); } .hy-edit-corner { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hy-edit-corner { transition: none; } }
 .hy-menu { position: relative; margin-left: auto; }
@@ -328,13 +324,6 @@ h2.hy-mtitle { font-size: var(--rl-font-size-lg); }
 
 /* ---- Item page ---- */
 .hy-item { display: flex; flex-direction: column; gap: var(--rl-space-6); max-width: 1100px; }
-.hy-item-header { display: flex; flex-direction: column; gap: var(--rl-space-2); outline: none; }
-.hy-item-header:focus-visible { box-shadow: var(--hy-focus); border-radius: var(--rl-radius-md); }
-.hy-item-eyebrow { display: flex; align-items: center; gap: 8px; text-transform: uppercase; }
-.hy-item-eyebrow .hy-key { font: var(--rl-font-size-xs) var(--rl-font-family); font-weight: var(--rl-font-weight-semibold); letter-spacing: .06em; color: var(--rl-color-text-muted); }
-.hy-item-title { margin: 0; font-size: var(--rl-font-size-xl); font-weight: var(--rl-font-weight-semibold); }
-.hy-item-header .hy-fields { grid-template-columns: 130px 1fr; gap: var(--rl-space-3) var(--rl-space-2); font-size: var(--rl-font-size-md); }
-.hy-item-header .hy-fields dt::after { content: none; }
 .hy-item-section > .hy-mhead { border-bottom: 1px solid var(--rl-color-border); padding-bottom: var(--rl-space-3); margin-bottom: var(--rl-space-3); }
 .hy-item-section > .hy-mhead .hy-mtitle { font-size: var(--rl-font-size-lg); }
 .hy-item-part { margin: var(--rl-space-3) 0 0; }
@@ -660,7 +649,7 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
    inset only applies to a box. A lens that cannot wrap puts the same classes
    on one element (see decorClasses). */
 .hy-decor-box { min-width: 0; }
-.hy-decor-box > .hy-block, .hy-decor-box > .hy-item-header, .hy-decor-box > .hy-outline-markup { margin: 0; }
+.hy-decor-box > .hy-block, .hy-decor-box > .hy-outline-markup { margin: 0; }
 .hy-surface--inset-none { --hy-surface-inset: 0; }
 .hy-surface--inset-sm { --hy-surface-inset: var(--hy-inset-sm); }
 .hy-surface--inset-md { --hy-surface-inset: var(--hy-inset-md); }
@@ -699,7 +688,7 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-tag .hy-tone-icon { color: inherit; }
 /* A tone icon (vocabulary 2.2) in the tone's text colour, beside a label or before a value. */
 .hy-tone-icon { display: inline-block; flex: none; color: var(--hyc-fg); vertical-align: -2px; }
-.hy-block-head .hy-tone-icon, .hy-item-eyebrow .hy-tone-icon, .hy-mhead > .hy-tone-icon { align-self: center; }
+.hy-block-head .hy-tone-icon, .hy-mhead > .hy-tone-icon { align-self: center; }
 .hy-tile-title .hy-tone-icon, .hy-chart-legend .hy-tone-icon, .hy-cal-event .hy-tone-icon, .hy-tl-bar-label .hy-tone-icon { margin-right: 4px; }
 .hy-tl-flag.hy-tl-flag--icon { width: auto; height: auto; left: -6px; top: -1px; clip-path: none; background: var(--rl-color-bg); border-radius: 50%; line-height: 0; }
 .hy-tl-flag.hy-tl-flag--icon .hy-tone-icon { display: block; }

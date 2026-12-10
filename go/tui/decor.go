@@ -17,8 +17,8 @@ var surfaceColor = map[string]string{
 }
 
 // surfaceOf returns the outermost surface@1 this client draws on an item.
-// The terminal draws a surface only as a rule: a lane's rule under its
-// title and a rule under an item header. It ignores every other decoration.
+// The terminal draws a surface only as a rule under a lane's title. It
+// ignores every other decoration.
 func surfaceOf(k manifest.Kind, typ string, decor []halyard.Decoration) (vocab.SurfaceV1, bool) {
 	for _, d := range page.DecorFor(vocab.Catalog, caps, k, typ, decor) {
 		if d.Name == vocab.TypeSurfaceV1 {

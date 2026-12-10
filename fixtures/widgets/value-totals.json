@@ -13,7 +13,7 @@
     "subject": "INV-204",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Invoice INV-204", "props": {"key": "INV-204"}},
+      {"id": "INV-204", "type": "halyard-components.record@1", "label": "Invoice INV-204", "props": {"key": "INV-204"}},
       {"id": "l1", "type": "halyard-components.record@1", "label": "Hosting", "props": {"fields": [{"field": "price", "label": "Price", "value": "€ 1,500.00", "kind": "money", "raw": "1500.00", "currency": "EUR"}]}},
       {"id": "l2", "type": "halyard-components.record@1", "label": "Backups", "props": {"fields": [{"field": "price", "label": "Price", "value": "€ 360.00", "kind": "money", "raw": "360.00", "currency": "EUR"}]}},
       {"id": "tot", "type": "halyard.entry@1", "label": "Totals", "props": {"fields": [{"field": "sub", "label": "Subtotal", "value": "€ 1,860.00", "kind": "money", "raw": "1860.00", "currency": "EUR"}, {"field": "vat", "label": "VAT 21%", "value": "€ 390.60", "kind": "money", "raw": "390.60", "currency": "EUR"}, {"field": "total", "label": "Total", "value": "€ 2,250.60", "kind": "money", "raw": "2250.60", "currency": "EUR"}]}}

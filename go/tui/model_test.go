@@ -350,14 +350,14 @@ func TestItemFieldProblemShownNextToField(t *testing.T) {
 	f := newFake(fixture(t, "item"))
 	f.answer = func(s *halyard.Submit) *halyard.Outcome {
 		return &halyard.Outcome{Outcome: halyard.Refused, Refused: []halyard.Problem{
-			{Code: halyard.CodeStale, Subject: "header", Path: "/fields/priority", Detail: "Changed elsewhere."}}}
+			{Code: halyard.CodeStale, Subject: "T-1", Path: "/fields/priority", Detail: "Changed elsewhere."}}}
 	}
 	m := load(t, f, "/item/T-1")
-	if m.focus != "header" {
+	if m.focus != "T-1" {
 		t.Fatalf("focus %s", m.focus)
 	}
 	typeKeys(m, "p", "right", "enter")
-	if m.fieldValue("header", "priority") != "high" {
+	if m.fieldValue("T-1", "priority") != "high" {
 		t.Error("not rolled back")
 	}
 	for _, line := range strings.Split(m.View(), "\n") {
@@ -596,7 +596,7 @@ func TestCapsListTheRegistry(t *testing.T) {
 }
 
 func TestSurfaceDrawsARule(t *testing.T) {
-	cases := []string{"board", "item"}
+	cases := []string{"board"}
 	for _, name := range cases {
 		t.Run(name, func(t *testing.T) {
 			p := fixture(t, name)
@@ -679,5 +679,16 @@ func TestMenuFailureKeepsEntriesAndRetries(t *testing.T) {
 	m.Update(menuMsg{path: m.menuPath, err: errors.New("down")})
 	if len(m.entries) != 2 || m.menuErr == "" {
 		t.Errorf("after failure: entries %v, menuErr %q", m.entries, m.menuErr)
+	}
+}
+
+// The page's facts follow its title (core 2.2).
+func TestFactsFollowTheTitle(t *testing.T) {
+	p := fixture(t, "widgets/item-header")
+	m := load(t, newFake(p), p.Path)
+	m.width = 140
+	h := strings.Join(m.header(), "\n")
+	if !strings.Contains(h, "In progress") || !strings.Contains(h, "Platform team") {
+		t.Errorf("no facts in the header:\n%s", h)
 	}
 }
