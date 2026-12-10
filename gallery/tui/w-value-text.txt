@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Text                                                                                 │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌   TKT-12 Fix login after session expiry                                            │
-│  WORK                        ││ ▌   Owner team: Platform                                                             │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   Fields                                                                             │
-│   # Bugs                 ▲ 5 ││     Details                                                                          │
-│   ▥ Board                    ││       Title: Fix login after session expiry                                          │
-│   ═ Gantt                    ││       Component: auth-service                                                        │
-│   ▦ Calendar                 ││       Reporter: Ann de Vries                                                         │
-│   ◫ Dashboard                ││                                                                                      │
-│                              ││                                                                                      │
-│  OPEN WORK                   ││                                                                                      │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Text                                                                                                 │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌   TKT-12 Fix login after session expiry                                                            │
+│  WORK                            ││ ▌   Owner team: Platform                                                                             │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   Fields                                                                                             │
+│   # Bugs                     ▲ 5 ││     Details                                                                                          │
+│   ▥ Board                        ││       Title: Fix login after session expiry                                                          │
+│   ═ Gantt                        ││       Component: auth-service                                                                        │
+│   ▦ Calendar                     ││       Reporter: Ann de Vries                                                                         │
+│   ◫ Dashboard                    ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  OPEN WORK                       ││                                                                                                      │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help

@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Analyze                                                                              │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││   Numbers                                                                            │
-│  WORK                        ││     ▲ Lead time                                                                      │
-│   ▣ Inbox                  3 ││     6.1 days  +0.4                                                                   │
-│   ★ Next action              ││     Ready → Doing    ████████████████████████████████████████████████████ 40         │
-│   # Bugs                 ▲ 5 ││     Doing → Done     ████████████████████████████████████████████▏        34         │
-│   ▥ Board                    ││     Doing → Won't do ███▉                                                 3          │
-│   ═ Gantt                    ││                                                                                      │
-│   ▦ Calendar                 ││   Jobs                                                                               │
-│   ◫ Dashboard                ││     ◐ Import from remote  running…                                                   │
-│                              ││       … 212 earlier lines                                                            │
-│  OPEN WORK                   ││       fetching 120 records                                                           │
-│   ▢ TKT-12 Fix login         ││       updated 7, created 2                                                           │
-│   ▢ DOC-3 Release notes      ││       warning: TKT-40 skipped (conflict)                                             │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Analyze                                                                                              │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   Numbers                                                                                            │
+│  WORK                            ││     ▲ Lead time                                                                                      │
+│   ▣ Inbox                      3 ││     6.1 days  +0.4                                                                                   │
+│   ★ Next action                  ││     Ready → Doing    ████████████████████████████████████████████████████████████████████ 40         │
+│   # Bugs                     ▲ 5 ││     Doing → Done     █████████████████████████████████████████████████████████▊           34         │
+│   ▥ Board                        ││     Doing → Won't do █████                                                                3          │
+│   ═ Gantt                        ││                                                                                                      │
+│   ▦ Calendar                     ││   Jobs                                                                                               │
+│   ◫ Dashboard                    ││     ◐ Import from remote  running…                                                                   │
+│                                  ││       … 212 earlier lines                                                                            │
+│  OPEN WORK                       ││       fetching 120 records                                                                           │
+│   ▢ TKT-12 Fix login             ││       updated 7, created 2                                                                           │
+│   ▢ DOC-3 Release notes          ││       warning: TKT-40 skipped (conflict)                                                             │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · esc menu · tab pane · q quit · ? help

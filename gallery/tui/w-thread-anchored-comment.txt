@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Comments on a text selection or a picture                                            │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌   TKT-12 Fix login after session expiry                                            │
-│  WORK                        ││                                                                                      │
-│   ▣ Inbox                  3 ││   About                                                                              │
-│   ★ Next action              ││     Users are logged out when the session expires.                                   │
-│   # Bugs                 ▲ 5 ││                                                                                      │
-│   ▥ Board                    ││     Steps to reproduce:                                                              │
-│   ═ Gantt                    ││                                                                                      │
-│   ▦ Calendar                 ││     • Sign in on the web app                                                         │
-│   ◫ Dashboard                ││     • Wait 30 minutes, then reload the page                                          │
-│                              ││                                                                                      │
-│  OPEN WORK                   ││   Comments                                                                           │
-│   ▢ TKT-12 Fix login         ││     Ann de Vries  2026-12-02T10:14:00Z                                               │
-│   ▢ DOC-3 Release notes      ││       On 'logged out': is this only on mobile?                                       │
-│                              ││     Bas Kok  2026-12-02T11:02:00Z                                                    │
-│  MORE                        ││       On 'Wait 30 minutes': 20 minutes is enough.                                    │
-│   ⌕ Search                   ││     ▲ Cor Smit  2026-12-03T08:00:00Z                                                 │
-│   ⚙ Settings                 ││       Detached: on 'clear the cookies', which the description no longer has.         │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Comments on a text selection or a picture                                                            │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌   TKT-12 Fix login after session expiry                                                            │
+│  WORK                            ││                                                                                                      │
+│   ▣ Inbox                      3 ││   About                                                                                              │
+│   ★ Next action                  ││     Users are logged out when the session expires.                                                   │
+│   # Bugs                     ▲ 5 ││                                                                                                      │
+│   ▥ Board                        ││     Steps to reproduce:                                                                              │
+│   ═ Gantt                        ││                                                                                                      │
+│   ▦ Calendar                     ││     • Sign in on the web app                                                                         │
+│   ◫ Dashboard                    ││     • Wait 30 minutes, then reload the page                                                          │
+│                                  ││                                                                                                      │
+│  OPEN WORK                       ││   Comments                                                                                           │
+│   ▢ TKT-12 Fix login             ││     Ann de Vries  2026-12-02T10:14:00Z                                                               │
+│   ▢ DOC-3 Release notes          ││       On 'logged out': is this only on mobile?                                                       │
+│                                  ││     Bas Kok  2026-12-02T11:02:00Z                                                                    │
+│  MORE                            ││       On 'Wait 30 minutes': 20 minutes is enough.                                                    │
+│   ⌕ Search                       ││     ▲ Cor Smit  2026-12-03T08:00:00Z                                                                 │
+│   ⚙ Settings                     ││       Detached: on 'clear the cookies', which the description no longer has.                         │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help

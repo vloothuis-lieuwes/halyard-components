@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Inbox                                                                     n New note │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││   Welcome                                                                            │
-│  WORK                        ││     Start here.                                                                      │
-│ ▎ ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   To do                                                                              │
-│   # Bugs                 ▲ 5 ││                                                                                      │
-│   ▥ Board                    ││     Urgent                                                                           │
-│   ═ Gantt                    ││     ▌ ▲ Fix login ›                                                                  │
-│   ▦ Calendar                 ││     ▌   Kind: bug · Priority: high                                                   │
-│   ◫ Dashboard                ││     Write docs                                                                       │
-│                              ││       Status: ready                                                                  │
-│  OPEN WORK                   ││       Guide for new users                                                            │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││   Done                                                                               │
-│                              ││                                                                                      │
-│  MORE                        ││   related: Fix login → Write docs                                                    │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││ ! Some items are hidden.                                                             │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · e edit · a actions · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Inbox                                                                                     n New note │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   Welcome                                                                                            │
+│  WORK                            ││     Start here.                                                                                      │
+│ ▎ ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   To do                                                                                              │
+│   # Bugs                     ▲ 5 ││                                                                                                      │
+│   ▥ Board                        ││     Urgent                                                                                           │
+│   ═ Gantt                        ││     ▌ ▲ Fix login ›                                                                                  │
+│   ▦ Calendar                     ││     ▌   Kind: bug · Priority: high                                                                   │
+│   ◫ Dashboard                    ││     Write docs                                                                                       │
+│                                  ││       Status: ready                                                                                  │
+│  OPEN WORK                       ││       Guide for new users                                                                            │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││   Done                                                                                               │
+│                                  ││                                                                                                      │
+│  MORE                            ││   related: Fix login → Write docs                                                                    │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││ ! Some items are hidden.                                                                             │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · e edit · a actions · esc menu · tab pane · q quit · ? help

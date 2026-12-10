@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ External reference                                                                   │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││     TKT-12 Fix login                                                                 │
-│  WORK                        ││     Jira: PLAT-881 <https://jira.example/browse/PLAT-881> · Zendesk: -               │
-│   ▣ Inbox                  3 ││                                                                                      │
-│   ★ Next action              ││   Edit                                                                               │
-│   # Bugs                 ▲ 5 ││   ▌ Title *: Fix login                                                               │
-│   ▥ Board                    ││     Jira: PLAT-881 (read-only)                                                       │
-│   ═ Gantt                    ││       Set by the Jira sync                                                           │
-│   ▦ Calendar                 ││     [ Save ]                                                                         │
-│   ◫ Dashboard                ││                                                                                      │
-│                              ││                                                                                      │
-│  OPEN WORK                   ││                                                                                      │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter edit · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ External reference                                                                                   │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││     TKT-12 Fix login                                                                                 │
+│  WORK                            ││     Jira: PLAT-881 <https://jira.example/browse/PLAT-881> · Zendesk: -                               │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   Edit                                                                                               │
+│   # Bugs                     ▲ 5 ││   ▌ Title *: Fix login                                                                               │
+│   ▥ Board                        ││     Jira: PLAT-881 (read-only)                                                                       │
+│   ═ Gantt                        ││       Set by the Jira sync                                                                           │
+│   ▦ Calendar                     ││     [ Save ]                                                                                         │
+│   ◫ Dashboard                    ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  OPEN WORK                       ││                                                                                                      │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter edit · esc menu · tab pane · q quit · ? help

@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Calendar week                                                                        │
-│  (AD) Ann de Vries · (BK) B… ││ / Period  (none)                                                                     │
-│                              ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│  WORK                        ││   Period                                                                             │
-│   ▣ Inbox                  3 ││     View: Week                                                                       │
-│   ★ Next action              ││     Date: 2026-12-07                                                                 │
-│   # Bugs                 ▲ 5 ││     [ Period ]                                                                       │
-│   ▥ Board                    ││                                                                                      │
-│   ═ Gantt                    ││   Sources                                                                            │
-│   ▦ Calendar                 ││   ▌ Sources: Sprints, Releases, Meetings                                             │
-│   ◫ Dashboard                ││     [ Sources ]                                                                      │
-│                              ││   ◐ SPR-8 Sprint 8 ›                                                                 │
-│  OPEN WORK                   ││     Dates: Nov 30 to Dec 11                                                          │
-│   ▢ TKT-12 Fix login         ││     2026-11-30 → 2026-12-11                                                          │
-│   ▢ DOC-3 Release notes      ││     REL-4 Release 4.2 ›                                                              │
-│                              ││     Date: Dec 10                                                                     │
-│  MORE                        ││     2026-12-10 → 2026-12-10                                                          │
-│   ⌕ Search                   ││     Planning ›                                                                       │
-│   ⚙ Settings                 ││     Time: 10:00 to 11:00                                                             │
-│                              ││     2026-12-07T10:00:00Z → 2026-12-07T11:00:00Z                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter edit · [ Previous · ] Next · / filter · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Calendar week                                                                                        │
+│  (AD) Ann de Vries · (BK) Bas K… ││ / Period  (none)                                                                                     │
+│                                  ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  WORK                            ││   Period                                                                                             │
+│   ▣ Inbox                      3 ││     View: Week                                                                                       │
+│   ★ Next action                  ││     Date: 2026-12-07                                                                                 │
+│   # Bugs                     ▲ 5 ││     [ Period ]                                                                                       │
+│   ▥ Board                        ││                                                                                                      │
+│   ═ Gantt                        ││   Sources                                                                                            │
+│   ▦ Calendar                     ││   ▌ Sources: Sprints, Releases, Meetings                                                             │
+│   ◫ Dashboard                    ││     [ Sources ]                                                                                      │
+│                                  ││   ◐ SPR-8 Sprint 8 ›                                                                                 │
+│  OPEN WORK                       ││     Dates: Nov 30 to Dec 11                                                                          │
+│   ▢ TKT-12 Fix login             ││     2026-11-30 → 2026-12-11                                                                          │
+│   ▢ DOC-3 Release notes          ││     REL-4 Release 4.2 ›                                                                              │
+│                                  ││     Date: Dec 10                                                                                     │
+│  MORE                            ││     2026-12-10 → 2026-12-10                                                                          │
+│   ⌕ Search                       ││     Planning ›                                                                                       │
+│   ⚙ Settings                     ││     Time: 10:00 to 11:00                                                                             │
+│                                  ││     2026-12-07T10:00:00Z → 2026-12-07T11:00:00Z                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter edit · p page · / filter · esc menu · tab pane · q quit · ? help

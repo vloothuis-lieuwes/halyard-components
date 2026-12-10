@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ Inbox                                                                                │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││                                         Channel          Since                       │
-│  WORK                        ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│   ▣ Inbox                  3 ││ ▌ Waiting for you (1)                                                                │
-│   ★ Next action              ││   ▲ Planner agent asks: split TKT-12?   TKT-12 planning  Dec 3, 2026                 │
-│   # Bugs                 ▲ 5 ││   Mentions (1)                                                                       │
-│   ▥ Board                    ││     Bas Kok mentioned you               TKT-14           Dec 2, 2026                 │
-│   ═ Gantt                    ││                                                                                      │
-│   ▦ Calendar                 ││                                                                                      │
-│   ◫ Dashboard                ││                                                                                      │
-│                              ││                                                                                      │
-│  OPEN WORK                   ││                                                                                      │
-│   ▢ TKT-12 Fix login         ││                                                                                      │
-│   ▢ DOC-3 Release notes      ││                                                                                      │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · space select · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Inbox                                                                                                │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││                                         Channel          Since                                       │
+│  WORK                            ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│   ▣ Inbox                      3 ││ ▌ Waiting for you (1)                                                                                │
+│   ★ Next action                  ││   ▲ Planner agent asks: split TKT-12?   TKT-12 planning  Dec 3, 2026                                 │
+│   # Bugs                     ▲ 5 ││   Mentions (1)                                                                                       │
+│   ▥ Board                        ││     Bas Kok mentioned you               TKT-14           Dec 2, 2026                                 │
+│   ═ Gantt                        ││                                                                                                      │
+│   ▦ Calendar                     ││                                                                                                      │
+│   ◫ Dashboard                    ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  OPEN WORK                       ││                                                                                                      │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · space select · esc menu · tab pane · q quit · ? help

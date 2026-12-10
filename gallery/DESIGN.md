@@ -39,7 +39,7 @@ pull request the site marks the pictures that changed against `main`.
   each client falls back to the outline, in their own group.
 - **TUI shots run in process.** `gallery tui` runs the real terminal app
   (`tui.Run` with `tuilens`) with its output in a virtual terminal
-  (`charmbracelet/x/vt`) at 120×36, with no input, so the app sends no
+  (`charmbracelet/x/vt`) at 140×36, with no input, so the app sends no
   terminal queries. A small writer turns `\n` into `\r\n`, as a terminal
   driver does. The screen is written as SVG for the site and as plain text
   to `gallery/tui/`. The text files are committed; CI fails when they are

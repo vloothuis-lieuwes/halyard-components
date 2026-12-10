@@ -1,36 +1,36 @@
-╭─ Engineering ────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸             ││ File attachments                                                                     │
-│  (AD) Ann de Vries · (BK) B… ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│                              ││ ▌   TKT-12 Fix login after session expiry                                            │
-│  WORK                        ││                                                                                      │
-│   ▣ Inbox                  3 ││   Attachments                                                                        │
-│   ★ Next action              ││     session.har                                                                      │
-│   # Bugs                 ▲ 5 ││       Size: 1.5 MB                                                                   │
-│   ▥ Board                    ││       Type: HAR archive                                                              │
-│   ═ Gantt                    ││     login-screen.png                                                                 │
-│   ▦ Calendar                 ││       Size: 240 kB                                                                   │
-│   ◫ Dashboard                ││       Type: PNG image                                                                │
-│                              ││                                                                                      │
-│  OPEN WORK                   ││   Downloads                                                                          │
-│   ▢ TKT-12 Fix login         ││   ⤓ session.har  enter to save                                                       │
-│   ▢ DOC-3 Release notes      ││   ⤓ login-screen.png  enter to save                                                  │
-│                              ││                                                                                      │
-│  MORE                        ││                                                                                      │
-│   ⌕ Search                   ││                                                                                      │
-│   ⚙ Settings                 ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-│                              ││                                                                                      │
-╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc back · tab pane · q quit · ? help
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ File attachments                                                                                     │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌   TKT-12 Fix login after session expiry                                                            │
+│  WORK                            ││                                                                                                      │
+│   ▣ Inbox                      3 ││   Attachments                                                                                        │
+│   ★ Next action                  ││     session.har                                                                                      │
+│   # Bugs                     ▲ 5 ││       Size: 1.5 MB                                                                                   │
+│   ▥ Board                        ││       Type: HAR archive                                                                              │
+│   ═ Gantt                        ││     login-screen.png                                                                                 │
+│   ▦ Calendar                     ││       Size: 240 kB                                                                                   │
+│   ◫ Dashboard                    ││       Type: PNG image                                                                                │
+│                                  ││                                                                                                      │
+│  OPEN WORK                       ││   Downloads                                                                                          │
+│   ▢ TKT-12 Fix login             ││   ⤓ session.har  enter to save                                                                       │
+│   ▢ DOC-3 Release notes          ││   ⤓ login-screen.png  enter to save                                                                  │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help
