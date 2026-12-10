@@ -10,6 +10,9 @@ import { registerComponents } from "../src/index";
 import "../src/style.css";
 import "../src/theme";
 
+// VITE_HALYARD_THEME=atlas draws the demo in the Atlas theme.
+if (import.meta.env.VITE_HALYARD_THEME === "atlas") document.documentElement.classList.add("hy-atlas");
+
 // The inspection toolbar, in development only.
 if (import.meta.env.DEV) void import("@sourcehaven/halyard/lit/inspect");
 

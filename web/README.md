@@ -109,6 +109,11 @@ and external menu entries follow vocabulary 12 and 15 (`markdown.ts`,
 the root element. Override colours with the `--hy-*` and `--rl-*` custom
 properties.
 
+Class `hy-atlas` on the root element draws the Atlas design: Inter at
+14 px, 12 px grey labels over square fields, light-blue main buttons and a
+flat sidebar. It changes looks only. The demo uses it when started with
+`VITE_HALYARD_THEME=atlas`.
+
 ## Demo
 
 `npm run demo` serves two pages on http://localhost:5175:

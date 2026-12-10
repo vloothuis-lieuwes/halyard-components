@@ -6,6 +6,7 @@
  */
 @import "./styles/tokens.css";
 @import "./styles/shell.css";
+@import "./styles/atlas.css";
 
 /* Slot, tone and scale colours in every mode: vite.palette.ts puts paletteCSS() of src/palette.ts here at build. */
 /* @hyc-palette */
@@ -79,6 +80,8 @@
 .hy-nav-item:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -2px; }
 .hy-nav-icon { width: 16px; height: 16px; color: var(--rl-color-text); }
 .hy-nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A group whose entries have no icons keeps no room for one. */
+.hy-menu-group:not(:has(.hy-nav-icon:not(:empty))) .hy-nav-icon:empty { display: none; }
 .hy-nav-badge { display: inline-flex; align-items: center; gap: 5px; font-size: var(--rl-font-size-xs); color: var(--rl-color-accent); font-variant-numeric: tabular-nums; }
 .hy-nav-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rl-color-accent); }
 .hy-nav-item:is(.hy-tone--danger, .hy-tone--warning) .hy-nav-badge { color: var(--hy-tone-fg); }
@@ -117,6 +120,15 @@
 .hy-step--next { color: var(--rl-color-text); }
 .hy-step--next .hy-step-mark { border-style: dashed; border-color: var(--rl-color-accent); }
 .hy-avatar--more { background: var(--rl-color-bg-active); color: var(--rl-color-text-muted); }
+/* In an item, steps are a bar across the body: the label above, each mark above its name, a line between the marks. */
+.hy-item .hy-steps { display: flex; flex-direction: column; align-items: stretch; }
+.hy-item .hy-steps-list { flex-wrap: nowrap; align-items: flex-start; gap: 0; }
+.hy-item .hy-step { position: relative; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.hy-item .hy-step-link { flex-direction: column; }
+.hy-item .hy-step + .hy-step::before { position: absolute; top: calc(var(--hy-step-mark, 18px) / 2); inset-inline-end: 50%; width: 100%; margin: 0; }
+.hy-item .hy-step-mark { position: relative; width: var(--hy-step-mark, 18px); height: var(--hy-step-mark, 18px); }
+.hy-item .hy-step--todo .hy-step-mark, .hy-item .hy-step--next .hy-step-mark { background: var(--rl-color-bg); }
+.hy-item .hy-step-label { overflow-wrap: anywhere; }
 
 .hy-segmented { display: flex; gap: 2px; padding: 2px; border-radius: var(--rl-radius-md); background: var(--rl-color-bg-hover); }
 .hy-segmented button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: 1; padding: 4px 10px; border: 0; border-radius: var(--rl-radius-sm); background: transparent; font: inherit; font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); cursor: pointer; white-space: nowrap; }

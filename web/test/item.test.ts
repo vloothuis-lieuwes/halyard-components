@@ -157,6 +157,19 @@ describe("halyard-components.item@1", () => {
     expect(css).toContain(".hyc-form-repeats-section > .hy-markup > .hy-form > .hy-markup-header > .hy-content { display: none; }");
   });
 
+  it("hides a form label that repeats the label of its open tab", async () => {
+    const page = fixturePage("item-form.json");
+    const ms = page.markup!.filter((m) => m.id !== "sec:task");
+    ms.unshift({ id: "tab:task", kind: T.tab, label: "Task details", start: "T-7", end: "in:note", props: { open: true } });
+    for (const m of ms) if (m.id === "form:task" || m.id === "sec:notes") m.parent = "tab:task";
+    page.markup = ms;
+    const { app } = await show(page);
+    expect(app.querySelector(".hy-tab-bar")).not.toBeNull();
+    const form = app.querySelector('.hyc-form-repeats-section form[data-hy-form="form:task"]');
+    expect(form?.getAttribute("aria-label")).toBe("Task details");
+    expect(app.querySelector('.hyc-form-repeats-section form[data-hy-form="form:note"]')).toBeNull();
+  });
+
   it("keeps a form label that differs from its section label", async () => {
     const { app } = await show(fixturePage("item-form.json"));
     expect(app.querySelector(".hyc-form-repeats-section")).toBeNull();
