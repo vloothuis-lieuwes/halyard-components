@@ -30,6 +30,11 @@ type board struct {
 	// start; selFirst and selCount are the focused item's lines in the
 	// last View (tui.LensLines).
 	lineBase, selFirst, selCount int
+	// folds holds the user's choice to open or close a lane, kept while
+	// the lane's `collapsed` prop is unchanged (vocabulary 2).
+	folds map[string]fold
+	// foldable: some lane has `collapsed` set, so every lane has a twisty.
+	foldable bool
 }
 
 type brow struct {
@@ -49,7 +54,60 @@ type cardKey struct {
 	selected, marked bool
 }
 
-func newBoard(env tui.LensEnv) tui.LensView { return &board{base: base{env: env}} }
+func newBoard(env tui.LensEnv) tui.LensView {
+	return &board{base: base{env: env}, folds: map[string]fold{}}
+}
+
+// closed reports whether lane ln is drawn closed: the user's choice while
+// its `collapsed` prop is unchanged, else the prop.
+func (b *board) closed(ln blane) bool {
+	f, ok := b.folds[ln.m.ID]
+	if !ok {
+		return ln.props.Collapsed
+	}
+	if f.prop != ln.props.Collapsed {
+		delete(b.folds, ln.m.ID)
+		return ln.props.Collapsed
+	}
+	return f.closed
+}
+
+// shown returns the cards of lane ln the board draws: none while it is
+// closed.
+func (b *board) shown(ln blane) []*halyard.Block {
+	if b.closed(ln) {
+		return nil
+	}
+	return ln.cards
+}
+
+// focusedLane returns the lane whose heading has the focus.
+func (b *board) focusedLane() (blane, bool) {
+	r, c, i := b.pos()
+	if i >= 0 || r >= len(b.rows) || c >= len(b.rows[r].lanes) || b.rows[r].lanes[c].m.ID != b.focus {
+		return blane{}, false
+	}
+	return b.rows[r].lanes[c], true
+}
+
+// fold opens or closes the lane whose heading has the focus, and reports
+// whether there was one to change.
+func (b *board) fold(closed bool) bool {
+	ln, ok := b.focusedLane()
+	if !ok || !b.foldable || b.closed(ln) == closed {
+		return false
+	}
+	b.folds[ln.m.ID] = fold{prop: ln.props.Collapsed, closed: closed}
+	return true
+}
+
+// Activate opens or closes the lane whose heading has the focus.
+func (b *board) Activate() (bool, tea.Cmd) {
+	if ln, ok := b.focusedLane(); ok && b.foldable {
+		return b.fold(!b.closed(ln)), nil
+	}
+	return false, nil
+}
 
 func (b *board) SetPage(p *tui.LensPage) {
 	b.setPage(p)
@@ -74,6 +132,7 @@ func (b *board) SetPage(p *tui.LensPage) {
 		return out
 	}
 	b.forms = vocab.BoardLaneForms(p.Res)
+	b.foldable = false
 	root := b.root()
 	if vocab.Swimlanes(root) {
 		for _, g := range root.Children {
@@ -89,22 +148,29 @@ func (b *board) SetPage(p *tui.LensPage) {
 			b.where[row.group.ID] = [3]int{r, -1, -1}
 		}
 		for c, ln := range row.lanes {
+			b.foldable = b.foldable || ln.props.Collapsed
 			b.where[ln.m.ID] = [3]int{r, c, -1}
 			for i, card := range ln.cards {
 				b.where[card.ID] = [3]int{r, c, i}
 			}
 		}
 	}
-	if _, ok := b.where[b.focus]; !ok {
+	w, ok := b.where[b.focus]
+	switch {
+	case !ok:
 		b.focus = b.first()
+	case w[1] >= 0 && w[2] >= 0 && b.closed(b.rows[w[0]].lanes[w[1]]):
+		// A card of a lane the server closed: the focus moves to its
+		// heading.
+		b.focus = b.rows[w[0]].lanes[w[1]].m.ID
 	}
 }
 
 func (b *board) first() string {
 	for _, row := range b.rows {
 		for _, ln := range row.lanes {
-			if len(ln.cards) > 0 {
-				return ln.cards[0].ID
+			if cs := b.shown(ln); len(cs) > 0 {
+				return cs[0].ID
 			}
 		}
 		if len(row.lanes) > 0 {
@@ -186,7 +252,19 @@ func (b *board) Key(k string) (bool, tea.Cmd) {
 	if len(lanes) == 0 {
 		return false, nil
 	}
-	cards := func(c int) int { return len(lanes[c].cards) }
+	cards := func(c int) int { return len(b.shown(lanes[c])) }
+	// On a lane heading, left closes an open lane and right opens a
+	// closed one; otherwise they move to the next lane.
+	switch k {
+	case "left", "h":
+		if b.fold(true) {
+			return true, nil
+		}
+	case "right", "l":
+		if b.fold(false) {
+			return true, nil
+		}
+	}
 	switch k {
 	case "left", "h":
 		c = max(c-1, 0)
@@ -392,8 +470,12 @@ func (b *board) laneLines(ln blane, w, h int, st tui.LensState) []string {
 		title = toneDot(tone) + " " + title
 	}
 	head := stBold.Render(title)
-	if ln.props.Collapsed {
+	closed := b.closed(ln)
+	switch {
+	case closed:
 		head = stDim.Render("▸ ") + head
+	case b.foldable:
+		head = stDim.Render("▾ ") + head
 	}
 	if b.focus == ln.m.ID {
 		b.selFirst, b.selCount = b.lineBase, 1
@@ -403,7 +485,7 @@ func (b *board) laneLines(ln blane, w, h int, st tui.LensState) []string {
 		out = append(out, stDim.Render(cut(one(ln.props.Summary), w)))
 	}
 	out = append(out, stDim.Render(strings.Repeat("─", w)))
-	if ln.props.Collapsed {
+	if closed {
 		return append(out, stDim.Render(cut("  collapsed", w)))
 	}
 	if len(ln.cards) == 0 {

@@ -63,18 +63,27 @@ func pageText(p *halyard.Page, prop string, width, most int) []string {
 	return lines
 }
 
-// tabsOf returns the root tab markup when every root child is a tab.
+// tabsOf returns the root tab markup when every root child, page forms
+// aside, is a tab (vocabulary 1).
 func tabsOf(p *halyard.Page) ([]*page.Node, *page.Node) {
 	root, err := page.Tree(p)
-	if err != nil || len(root.Children) == 0 {
+	if err != nil {
 		return nil, nil
 	}
+	var tabs []*page.Node
 	for _, c := range root.Children {
-		if !isKind(c, vocab.TypeTabV1) {
+		switch {
+		case isKind(c, vocab.TypeTabV1):
+			tabs = append(tabs, c)
+		case c.Markup != nil && action.IsForm(c.Markup):
+		default:
 			return nil, nil
 		}
 	}
-	return root.Children, root
+	if len(tabs) == 0 {
+		return nil, nil
+	}
+	return tabs, root
 }
 
 func (t *tabbed) SetPage(p *tui.LensPage) {
@@ -92,6 +101,11 @@ func (t *tabbed) SetPage(p *tui.LensPage) {
 					p = rest
 				}
 			}
+		}
+	}
+	if id := toolbarForm(p.Page); id != "" {
+		if rest, err := withoutForm(p, id); err == nil {
+			p = rest
 		}
 	}
 	nodes, _ := tabsOf(p.Page)
@@ -275,12 +289,50 @@ func (t *tabbed) leadLines(width, most int) []string {
 
 // withoutBlocks is p without the blocks in ids.
 func withoutBlocks(p *tui.LensPage, ids map[string]bool) (*tui.LensPage, error) {
+	return without(p, ids, nil)
+}
+
+// withoutForm returns p without form markup id and what it holds: the
+// toolbar form, which the core draws as the filter line.
+func withoutForm(p *tui.LensPage, id string) (*tui.LensPage, error) {
+	root, err := page.Tree(p.Page)
+	if err != nil {
+		return nil, err
+	}
+	blocks, marks := map[string]bool{}, map[string]bool{}
+	var walk func(n *page.Node, in bool)
+	walk = func(n *page.Node, in bool) {
+		in = in || n.Markup != nil && n.Markup.ID == id
+		if in && n.Block != nil {
+			blocks[n.Block.ID] = true
+		}
+		if in && n.Markup != nil {
+			marks[n.Markup.ID] = true
+		}
+		for _, c := range n.Children {
+			walk(c, in)
+		}
+	}
+	walk(root, false)
+	return without(p, blocks, marks)
+}
+
+// without returns p without the blocks and markup with the ids given.
+func without(p *tui.LensPage, ids, marks map[string]bool) (*tui.LensPage, error) {
 	cut := func(pg *halyard.Page) *halyard.Page {
 		out := page.Clone(pg)
 		out.Blocks = out.Blocks[:0]
 		for _, b := range pg.Blocks {
 			if !ids[b.ID] {
 				out.Blocks = append(out.Blocks, b)
+			}
+		}
+		if len(marks) > 0 {
+			out.Markup = out.Markup[:0]
+			for _, m := range pg.Markup {
+				if !marks[m.ID] {
+					out.Markup = append(out.Markup, m)
+				}
 			}
 		}
 		return out

@@ -566,6 +566,9 @@ func viewGroup(it tui.MarkupItem) string {
 
 func viewTab(it tui.MarkupItem) string {
 	p, _, _ := vocab.DecodeTabV1(it.Markup.Props)
+	if p.Open {
+		return "▾ " + markupTitle(it, p.Count, "")
+	}
 	return "▸ " + markupTitle(it, p.Count, "")
 }
 
