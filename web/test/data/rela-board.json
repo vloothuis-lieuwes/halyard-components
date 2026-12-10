@@ -29,7 +29,7 @@
   "actions": [
     {"id": "open", "kind": "open", "label": "Openen", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/s/projecten/entity/taak/{id}", "region": "inspector"},
     {"id": "move", "kind": "submit", "label": "Verplaatsen", "scope": {"level": "gesture", "target": {"kind": "halyard-components.group@1"}, "gesture": "drop"}, "touches": ["status"], "submit": true},
-    {"id": "filter", "kind": "open", "label": "Filteren", "scope": {"level": "markup", "target": "form:filter"}, "key": "f", "to": "/s/projecten/p/verantwoordelijkheidsgebied/AOR-UZBB/board"},
+    {"id": "filter", "kind": "open", "label": "Filteren", "form": "form:filter", "scope": {"level": "markup", "target": "form:filter"}, "key": "f", "to": "/s/projecten/p/verantwoordelijkheidsgebied/AOR-UZBB/board"},
     {"id": "fold:lane:todo", "kind": "open", "label": "Inklappen", "scope": {"level": "markup", "target": "lane:todo"}, "to": "/s/projecten/p/verantwoordelijkheidsgebied/AOR-UZBB/board?anchor=AOR-UZBB&fold=todo&scope_page=verantwoordelijkheidsgebied&scope_tab=board"},
     {"id": "fold:lane:wachten", "kind": "open", "label": "Uitklappen", "scope": {"level": "markup", "target": "lane:wachten"}, "to": "/s/projecten/p/verantwoordelijkheidsgebied/AOR-UZBB/board?anchor=AOR-UZBB&fold=wachten&scope_page=verantwoordelijkheidsgebied&scope_tab=board"},
     {"id": "fold:lane:bezig", "kind": "open", "label": "Inklappen", "scope": {"level": "markup", "target": "lane:bezig"}, "to": "/s/projecten/p/verantwoordelijkheidsgebied/AOR-UZBB/board?anchor=AOR-UZBB&fold=bezig&scope_page=verantwoordelijkheidsgebied&scope_tab=board"},

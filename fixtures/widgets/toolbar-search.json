@@ -22,7 +22,7 @@
       {"id": "form:q", "kind": "halyard.form@1", "label": "Search", "start": "in:q", "end": "in:q"}
     ],
     "actions": [
-      {"id": "q", "kind": "open", "label": "Search", "scope": {"level": "markup", "target": "form:q"}, "to": "/w/toolbar-search"},
+      {"id": "q", "kind": "open", "label": "Search", "form": "form:q", "scope": {"level": "markup", "target": "form:q"}, "to": "/w/toolbar-search"},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/item-header"},
       {"id": "pile", "kind": "submit", "label": "Add to pile", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "many": true}
     ],

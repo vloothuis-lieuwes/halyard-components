@@ -21,7 +21,7 @@
       {"id": "form:period", "kind": "halyard.form@1", "label": "Period", "start": "in:period:view", "end": "in:period:anchor"}
     ],
     "actions": [
-      {"id": "period", "kind": "open", "label": "Period", "scope": {"level": "markup", "target": "form:period"}, "to": "/s/eng/calendar"},
+      {"id": "period", "kind": "open", "label": "Period", "form": "form:period", "scope": {"level": "markup", "target": "form:period"}, "to": "/s/eng/calendar"},
       {"id": "prev", "kind": "open", "label": "Previous", "scope": {"level": "page"}, "key": "[", "to": "/s/eng/calendar?view=month&anchor=2026-11-01"},
       {"id": "next", "kind": "open", "label": "Next", "scope": {"level": "page"}, "key": "]", "to": "/s/eng/calendar?view=month&anchor=2027-01-01"},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/s/eng/e/{id}"},

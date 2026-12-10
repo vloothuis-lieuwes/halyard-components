@@ -1,0 +1,36 @@
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Merge request !213                                                                                   │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   Details                                                                                            │
+│  WORK                            ││   ▌ Title *: Rate limit the login endpoint                                                           │
+│   ▣ Inbox                      3 ││     Description: Adds a token bucket per client address.  Closes #208.                               │
+│   ★ Next action                  ││                                                                                                      │
+│   # Bugs                     ▲ 5 ││   Merge request · Save changes · Pin · Lock discussion · Delete                                      │
+│   ▥ Board                        ││     Reviewers ›                                                                                      │
+│   ═ Gantt                        ││       Ada Jansen: Approved                                                                           │
+│   ▦ Calendar                     ││     Labels ›                                                                                         │
+│   ◫ Dashboard                    ││       No labels                                                                                      │
+│                                  ││     Milestone ›                                                                                      │
+│  OPEN WORK                       ││       No milestone                                                                                   │
+│   ▢ TKT-12 Fix login             ││     Assignee                                                                                         │
+│   ▢ DOC-3 Release notes          ││       Unassigned                                                                                     │
+│                                  ││     (AJ) Ada Jansen · (BK) Bas Kok                                                                   │
+│  MORE                            ││     Notifications                                                                                    │
+│   ⌕ Search                       ││       You get updates on this merge request.                                                         │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││     Due date                                                                                         │
+│                                  ││       Due date                                                                                       │
+│                                  ││         No due date set.                                                                             │
+│                                  ││       Due date: —                                                                                    │
+│                                  ││       [ Set ]                                                                                        │
+│                                  ││                                                                                                      │
+│                                  ││     Dependencies                                                                                     │
+│                                  ││       Dependencies                                                                                   │
+│                                  ││         No dependencies set.                                                                         │
+│                                  ││       Dependency: —                                                                                  │
+│                                  ││       [ Add ]                                                                                        │
+│                                  ││     Reference                                                                                        │
+│                                  ││       platform/api!213                                                                               │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter edit · esc menu · tab pane · q quit · ? help

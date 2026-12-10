@@ -17,7 +17,7 @@
       {"id": "form:f", "kind": "halyard.form@1", "label": "Details", "start": "in:due", "end": "in:due"}
     ],
     "actions": [
-      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+      {"id": "save", "kind": "submit", "label": "Save", "form": "form:f", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
     ]
   }
 }

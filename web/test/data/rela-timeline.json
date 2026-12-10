@@ -54,8 +54,8 @@
     {"id": "form:period", "kind": "halyard.form@1", "label": "Periode", "start": "form:period:view", "end": "form:period:anchor"}
   ],
   "actions": [
-    {"id": "view", "kind": "open", "label": "Filter", "scope": {"level": "markup", "target": "form:view"}, "key": "f", "to": "/s/projecten/gantt/portfolio"},
-    {"id": "period", "kind": "open", "label": "Periode", "scope": {"level": "markup", "target": "form:period"}, "to": "/s/projecten/gantt/portfolio"},
+    {"id": "view", "kind": "open", "label": "Filter", "form": "form:view", "scope": {"level": "markup", "target": "form:view"}, "key": "f", "to": "/s/projecten/gantt/portfolio"},
+    {"id": "period", "kind": "open", "label": "Periode", "form": "form:period", "scope": {"level": "markup", "target": "form:period"}, "to": "/s/projecten/gantt/portfolio"},
     {"id": "open:0", "kind": "open", "label": "Openen", "scope": {"level": "block", "target": {"class": "t:initiatief"}}, "to": "/s/projecten/entity/initiatief/{id}"},
     {"id": "open:1", "kind": "open", "label": "Openen", "scope": {"level": "block", "target": {"class": "t:opdracht"}}, "to": "/s/projecten/entity/opdracht/{id}"},
     {"id": "open:2", "kind": "open", "label": "Openen", "scope": {"level": "block", "target": {"class": "t:taak"}}, "to": "/s/projecten/entity/taak/{id}"},

@@ -564,7 +564,7 @@ func submitForm(t *testing.T, c *client.Client, fp *halyard.Page, values map[str
 	for i := range fp.Markup {
 		form := fp.Markup[i].ID
 		for _, a := range r.MarkupActions(form) {
-			if !r.IsFormAction(a, form) || a.Kind != halyard.KindSubmit {
+			if action.FormOf(a) != form || a.Kind != halyard.KindSubmit {
 				continue
 			}
 			vals, err := r.FormValues(form, values)

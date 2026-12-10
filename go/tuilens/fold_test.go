@@ -73,7 +73,7 @@ func TestToolbarFormKeepsLens(t *testing.T) {
 	}
 	p.Markup = append(p.Markup, halyard.Markup{ID: "form:q", Kind: "halyard.form@1", Label: "Filter", Start: "in:q", End: "in:q"})
 	p.Actions = append(p.Actions, halyard.Action{ID: "q", Kind: halyard.KindOpen, Label: "Filter", To: "/w/board",
-		Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "form:q"}}})
+		Form: "form:q", Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "form:q"}}})
 	if !check(vocab.TypeBoardV1)(&p) {
 		t.Fatal("the board check refuses its toolbar form")
 	}

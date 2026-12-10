@@ -1,0 +1,52 @@
+{
+  "name": "Aside with forms and actions",
+  "group": "item",
+  "status": "covered",
+  "covers": "Core: form actions placed by scope (core 6.5). The Save button of the main form sits in the aside; the aside holds two small forms and its own buttons.",
+  "check": "ok",
+  "outline": "# Details\n  - Title: Rate limit the login endpoint\n  - Description: Adds a token bucket per client address.\n\nCloses #208.\n# ! halyard-components.group@1: Merge request\n  - Reviewers\n    Ada Jansen: Approved\n  - Labels\n    > No labels\n  - Milestone\n    > No milestone\n  - Assignee\n    > Unassigned\n  - ! halyard-components.presence@1: 2 participants\n  - Notifications\n    > You get updates on this merge request.\n  # Due date\n    - Due date\n      > No due date set.\n    - Due date\n  # Dependencies\n    - Dependencies\n      > No dependencies set.\n    - Dependency\n  - Reference\n    > platform/api!213\n",
+  "page": {
+    "halyard": "2.1",
+    "path": "/w/item-aside-forms",
+    "title": "Merge request !213",
+    "position": "p1",
+    "blocks": [
+      {"id": "in:title", "type": "halyard.input@1", "label": "Title", "props": {"name": "title", "required": true, "value": "Rate limit the login endpoint"}},
+      {"id": "in:desc", "type": "halyard.input@1", "label": "Description", "props": {"name": "description", "input": "longtext", "format": "markdown", "value": "Adds a token bucket per client address.\n\nCloses #208."}},
+      {"id": "e:reviewers", "type": "halyard.entry@1", "label": "Reviewers", "class": "edit", "props": {"fields": [{"label": "Ada Jansen", "value": "Approved"}]}},
+      {"id": "e:labels", "type": "halyard.entry@1", "label": "Labels", "class": "edit", "props": {"text": "No labels"}},
+      {"id": "e:milestone", "type": "halyard.entry@1", "label": "Milestone", "class": "edit", "props": {"text": "No milestone"}},
+      {"id": "e:assignee", "type": "halyard.entry@1", "label": "Assignee", "class": "assignee", "props": {"text": "Unassigned"}},
+      {"id": "e:people", "type": "halyard-components.presence@1", "label": "2 participants", "props": {"people": [{"name": "Ada Jansen"}, {"name": "Bas Kok"}]}},
+      {"id": "e:notify", "type": "halyard.entry@1", "label": "Notifications", "class": "notify", "props": {"text": "You get updates on this merge request."}},
+      {"id": "e:due", "type": "halyard.entry@1", "label": "Due date", "props": {"text": "No due date set."}},
+      {"id": "in:due", "type": "halyard.input@1", "label": "Due date", "props": {"name": "due", "input": "date"}},
+      {"id": "e:deps", "type": "halyard.entry@1", "label": "Dependencies", "props": {"text": "No dependencies set."}},
+      {"id": "in:dep", "type": "halyard.input@1", "label": "Dependency", "props": {"name": "dependency", "input": "relation", "source": "/w/item-aside-forms/deps", "placeholder": "Add a dependency"}},
+      {"id": "e:ref", "type": "halyard.entry@1", "label": "Reference", "props": {"text": "platform/api!213"}}
+    ],
+    "markup": [
+      {"id": "stack:body", "kind": "halyard-components.stack@1", "start": "in:title", "end": "e:ref", "props": {"axis": {"slim": "column", "expanded": "row"}}},
+      {"id": "form:edit", "kind": "halyard.form@1", "label": "Details", "parent": "stack:body", "start": "in:title", "end": "in:desc"},
+      {"id": "side", "kind": "halyard-components.group@1", "label": "Merge request", "parent": "stack:body", "start": "e:reviewers", "end": "e:ref"},
+      {"id": "form:due", "kind": "halyard.form@1", "label": "Due date", "parent": "side", "start": "e:due", "end": "in:due"},
+      {"id": "form:deps", "kind": "halyard.form@1", "label": "Dependencies", "parent": "side", "start": "e:deps", "end": "in:dep"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save changes", "weight": "main", "form": "form:edit", "scope": {"level": "markup", "target": "side"}},
+      {"id": "edit", "kind": "open", "label": "Edit", "to": "/w/item-aside-forms/edit/{id}", "intent": "task", "scope": {"level": "block", "target": {"class": "edit"}}},
+      {"id": "assign", "kind": "submit", "label": "Assign to me", "scope": {"level": "block", "target": "e:assignee"}},
+      {"id": "unsubscribe", "kind": "submit", "label": "Unsubscribe", "scope": {"level": "block", "target": "e:notify"}},
+      {"id": "set-due", "kind": "submit", "label": "Set", "form": "form:due", "scope": {"level": "markup", "target": "form:due"}},
+      {"id": "add-dep", "kind": "submit", "label": "Add", "form": "form:deps", "scope": {"level": "markup", "target": "form:deps"}},
+      {"id": "pin", "kind": "submit", "label": "Pin", "scope": {"level": "markup", "target": "side"}},
+      {"id": "lock", "kind": "submit", "label": "Lock discussion", "scope": {"level": "markup", "target": "side"}},
+      {"id": "delete", "kind": "submit", "label": "Delete", "weight": "danger", "confirm": "Delete this merge request?", "scope": {"level": "markup", "target": "side"}}
+    ],
+    "classes": {
+      "edit": {},
+      "assignee": {"actions": ["assign"]},
+      "notify": {"actions": ["unsubscribe"]}
+    }
+  }
+}

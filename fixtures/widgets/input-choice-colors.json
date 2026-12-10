@@ -22,7 +22,7 @@
       {"id": "form:f", "kind": "halyard.form@1", "label": "Fields", "parent": "s:f", "start": "in:status", "end": "in:prio", "v": {"status": "a1", "priority": "a1"}}
     ],
     "actions": [
-      {"id": "save", "kind": "submit", "label": "Save", "scope": {"level": "markup", "target": "form:f"}, "commit": "change", "touches": ["status"]}
+      {"id": "save", "kind": "submit", "label": "Save", "form": "form:f", "scope": {"level": "markup", "target": "form:f"}, "commit": "change", "touches": ["status"]}
     ]
   }
 }

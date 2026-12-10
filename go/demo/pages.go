@@ -145,6 +145,7 @@ func taskPage(path, title, subject string, f *page.Node, submit halyard.Action) 
 	submit.Kind = halyard.KindSubmit
 	submit.Weight = "main"
 	submit.Scope = formScope(f.Markup.ID)
+	submit.Form = f.Markup.ID
 	p.Actions = []halyard.Action{submit}
 	return p
 }

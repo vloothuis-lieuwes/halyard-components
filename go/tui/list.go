@@ -130,12 +130,12 @@ func (m *Model) inputLine(b *halyard.Block) string {
 	return line
 }
 
-// formActionLine lists the form actions of form id after its last block
-// (spec 6.5).
+// formActionLine lists the form actions scoped to form id after its last
+// block (spec 6.5). Others are listed where their scope places them.
 func (m *Model) formActionLine(id, indent string) []string {
 	var labels []string
 	for _, a := range m.res.MarkupActions(id) {
-		if m.res.IsFormAction(a, id) {
+		if action.FormOf(a) == id {
 			labels = append(labels, "[ "+a.Label+" ]")
 		}
 	}

@@ -23,7 +23,7 @@
       {"id": "form:q", "kind": "halyard.form@1", "label": "Filter", "start": "in:q", "end": "in:sort"}
     ],
     "actions": [
-      {"id": "q", "kind": "open", "label": "Filter", "scope": {"level": "markup", "target": "form:q"}, "to": "/w/toolbar-filter"}
+      {"id": "q", "kind": "open", "label": "Filter", "form": "form:q", "scope": {"level": "markup", "target": "form:q"}, "to": "/w/toolbar-filter"}
     ],
     "classes": {
       "t": {}

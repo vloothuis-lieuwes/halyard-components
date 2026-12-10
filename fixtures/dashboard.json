@@ -29,7 +29,7 @@
       {"id": "t:flow", "kind": "halyard-components.group@1", "label": "Throughput", "start": "c:flow", "end": "c:flow", "props": {}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": 3}}]}
     ],
     "actions": [
-      {"id": "range", "kind": "open", "label": "Range", "scope": {"level": "markup", "target": "form:range"}, "to": "/s/eng/dashboard"},
+      {"id": "range", "kind": "open", "label": "Range", "form": "form:range", "scope": {"level": "markup", "target": "form:range"}, "to": "/s/eng/dashboard"},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/s/eng/e/{id}"},
       {"id": "bugs", "kind": "open", "label": "Show bugs", "scope": {"level": "markup", "target": "t:bugs"}, "to": "/s/eng/t/bug?status=open"}
     ]

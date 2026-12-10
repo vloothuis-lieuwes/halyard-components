@@ -23,7 +23,7 @@
       {"id": "s:v2", "kind": "halyard.section@1", "label": "v2 · Bas Kok · Dec 2, 2026", "start": "v2:prio", "end": "v2:prio"}
     ],
     "actions": [
-      {"id": "cmp", "kind": "open", "label": "Compare", "scope": {"level": "markup", "target": "form:cmp"}, "to": "/w/history-versions"},
+      {"id": "cmp", "kind": "open", "label": "Compare", "form": "form:cmp", "scope": {"level": "markup", "target": "form:cmp"}, "to": "/w/history-versions"},
       {"id": "restore", "kind": "submit", "label": "Restore this version", "scope": {"level": "markup", "target": {"kind": "halyard.section@1"}}, "confirm": "Restore this version?"}
     ]
   }

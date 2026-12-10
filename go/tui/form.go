@@ -309,7 +309,7 @@ func (m *Model) sendValues(f *form, vals map[string]any) tea.Cmd {
 		return m.submit(f.e, f.targetValue(), nil)
 	}
 	if f.e.a.Kind == halyard.KindOpen {
-		path, err := m.res.Query(f.e.a, f.form, vals)
+		path, err := m.res.Query(f.e.a, vals)
 		switch {
 		case errors.Is(err, action.ErrTooLong):
 			m.status = "The input is too long."

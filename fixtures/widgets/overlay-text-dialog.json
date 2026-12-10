@@ -17,8 +17,8 @@
       {"id": "form:r", "kind": "halyard.form@1", "label": "Remove message", "start": "in:why", "end": "in:why"}
     ],
     "actions": [
-      {"id": "rm", "kind": "submit", "label": "Remove", "scope": {"level": "markup", "target": "form:r"}, "weight": "danger"},
-      {"id": "cancel", "kind": "submit", "label": "Cancel", "scope": {"level": "markup", "target": "form:r"}, "weight": "decline"}
+      {"id": "rm", "kind": "submit", "label": "Remove", "form": "form:r", "scope": {"level": "markup", "target": "form:r"}, "weight": "danger"},
+      {"id": "cancel", "kind": "submit", "label": "Cancel", "form": "form:r", "scope": {"level": "markup", "target": "form:r"}, "weight": "decline"}
     ]
   }
 }

@@ -1298,7 +1298,7 @@ func TestBoardOutlineWithOtherForms(t *testing.T) {
 	p.Blocks = append(p.Blocks, halyard.Block{ID: "note", Type: vocab.TypeTextV1, Props: map[string]any{"text": "Archive"}})
 	p.Markup = append(p.Markup, halyard.Markup{ID: "form:archive", Kind: "halyard.form@1", Label: "Archive", Start: "note", End: "note"})
 	p.Actions = append(p.Actions, halyard.Action{ID: "archive", Kind: halyard.KindSubmit, Label: "Archive done",
-		Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "form:archive"}}})
+		Form: "form:archive", Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "form:archive"}}})
 	if boardFormsClaimed(&p) {
 		t.Fatal("a form without inputs is not a lane form")
 	}

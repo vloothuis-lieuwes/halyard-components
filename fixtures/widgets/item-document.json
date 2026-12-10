@@ -23,7 +23,7 @@
       {"id": "dl", "kind": "halyard-components.download@1", "from": "d", "to": "f:pdf", "props": {"path": "/files/EPC-2/spec.pdf", "name": "spec.pdf"}}
     ],
     "actions": [
-      {"id": "doc", "kind": "open", "label": "Show", "scope": {"level": "markup", "target": "form:doc"}, "to": "/w/item-document"},
+      {"id": "doc", "kind": "open", "label": "Show", "form": "form:doc", "scope": {"level": "markup", "target": "form:doc"}, "to": "/w/item-document"},
       {"id": "refresh", "kind": "submit", "label": "Refresh", "scope": {"level": "page"}}
     ]
   }

@@ -25,7 +25,7 @@
       {"id": "g:done", "kind": "halyard-components.group@1", "label": "Done", "start": "TKT-9", "end": "TKT-9", "props": {"count": 1}}
     ],
     "actions": [
-      {"id": "q", "kind": "open", "label": "Filter", "scope": {"level": "markup", "target": "form:q"}, "to": "/w/table-grouped"},
+      {"id": "q", "kind": "open", "label": "Filter", "form": "form:q", "scope": {"level": "markup", "target": "form:q"}, "to": "/w/table-grouped"},
       {"id": "open", "kind": "open", "label": "Open", "scope": {"level": "block", "target": {"type": "halyard-components.record@1"}}, "to": "/w/item-header", "key": "o"},
       {"id": "more", "kind": "open", "label": "Show more", "scope": {"level": "markup", "target": "g:open"}, "to": "/w/table-grouped?open=all", "intent": "replace"}
     ],

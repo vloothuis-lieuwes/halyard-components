@@ -53,8 +53,8 @@ func BoardLaneForms(r *action.Resolver) LaneForms {
 		}
 		var lane any
 		found := false
-		for _, a := range r.MarkupActions(id) {
-			if a.Kind == halyard.KindSubmit && r.IsFormAction(a, id) {
+		for _, a := range r.FormActions(id) {
+			if a.Kind == halyard.KindSubmit {
 				lane, found = a.Props["lane"], true
 				break
 			}
