@@ -2,34 +2,35 @@
   "name": "Detail header",
   "group": "item",
   "status": "covered",
-  "covers": "Components: item@1 with a header record@1, presence@1; page and block actions with keys.",
+  "covers": "Core: page facts, page actions with keys. Components: item@1 with the item's record@1, presence@1.",
   "check": "ok",
-  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Viewing\n  - ! halyard-components.presence@1: Viewing now\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Viewing\n  - ! halyard-components.presence@1: Viewing now\nfact Status: In progress\nfact Owner: Platform team\n",
   "page": {
-    "halyard": "2.0",
+    "halyard": "2.1",
     "path": "/w/item-header",
     "title": "Detail header",
     "position": "p1",
     "subject": "TKT-12",
+    "facts": [{"label": "Status", "value": "In progress", "tone": "active"}, {"label": "Owner", "value": "Platform team"}],
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "owner", "label": "Owner", "value": "Platform team"}, {"field": "status", "label": "Status", "value": "In progress"}]}, "class": "h", "decor": [{"name": "halyard-components.surface@1", "props": {"variant": "card"}}, {"name": "halyard-components.looks@1", "props": {"looks": [{"key": "status", "color": {"slot": 1, "of": 8}}]}}]},
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "kind", "label": "Kind", "value": "bug"}, {"field": "owner", "label": "Owner", "value": "Platform team"}, {"field": "status", "label": "Status", "value": "In progress"}]}, "class": "h", "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "status", "color": {"slot": 1, "of": 8}}]}}]},
       {"id": "online", "type": "halyard-components.presence@1", "label": "Viewing now", "props": {"people": [{"name": "Ann de Vries"}, {"name": "Bas Kok"}]}, "class": "auto"}
     ],
     "markup": [
       {"id": "s:who", "kind": "halyard.section@1", "label": "Viewing", "start": "online", "end": "online"}
     ],
     "actions": [
-      {"id": "title", "kind": "submit", "label": "Rename", "scope": {"level": "block", "target": "header"}, "key": "e"},
-      {"id": "fav", "kind": "submit", "label": "Add to favourites", "scope": {"level": "block", "target": "header"}},
+      {"id": "title", "kind": "submit", "label": "Rename", "scope": {"level": "page"}, "key": "e"},
+      {"id": "fav", "kind": "submit", "label": "Add to favourites", "scope": {"level": "page"}},
       {"id": "del", "kind": "submit", "label": "Delete", "scope": {"level": "page"}, "weight": "danger", "key": "Delete", "confirm": "Delete TKT-12?"},
       {"id": "prev", "kind": "open", "label": "Previous", "scope": {"level": "page"}, "to": "/w/item-fields", "key": "p"},
       {"id": "next", "kind": "open", "label": "Next", "scope": {"level": "page"}, "to": "/w/item-body", "key": "n"},
       {"id": "face", "kind": "open", "label": "Plan view", "scope": {"level": "page"}, "to": "/w/item-fields"}
     ],
     "classes": {
-      "auto": {"actions": ["title", "fav"]},
-      "h": {"actions": ["title", "fav"]}
+      "auto": {},
+      "h": {}
     }
   }
 }

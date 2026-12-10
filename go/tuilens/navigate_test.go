@@ -79,7 +79,7 @@ func TestNavContentsAndPrefix(t *testing.T) {
 	}
 	// g alone still goes to the top.
 	h.keys("g")
-	if h.v.Selected() != "header" {
+	if h.v.Selected() != "VW-14" {
 		t.Fatalf("g: %q", h.v.Selected())
 	}
 }

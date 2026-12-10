@@ -393,7 +393,7 @@ private func bar(_ props: [String: Any]) throws -> Components.RecordV1 {
     #expect(thumbPath("/" + String(repeating: "a", count: maxThumb - 1)) != nil)
 }
 
-@Test func downloadsOfCardsInMarkupShowOnTheCard() throws {
+@Test func downloadsOfCardsShowOnTheCard() throws {
     let json = """
     {"halyard": "2.1", "path": "/x", "position": "p", "title": "T", "lens": "halyard-components.item@1",
      "blocks": [
@@ -409,5 +409,5 @@ private func bar(_ props: [String: Any]) throws -> Components.RecordV1 {
      ]}
     """
     let page = try JSONDecoder().decode(Page.self, from: Data(json.utf8))
-    #expect(cardDownloads(try tree(page), links: page.links ?? []) == ["dl:pdf"])
+    #expect(cardDownloads(try tree(page), links: page.links ?? []) == ["dl:pdf", "dl:loose"])
 }

@@ -1,5 +1,5 @@
 {
-  "doc": "A detail page. Page.subject is set and the first block is a record@1 or an entry@1, drawn as the head. Sections hold text and related items.",
+  "doc": "A detail page of the item Page.subject. Page.title names it, Page.facts and page actions belong to it. The body holds its fields as an ordinary record@1, and sections of text and related items.",
   "blocks": [
     "halyard-components.record@1",
     "halyard-components.text@1",

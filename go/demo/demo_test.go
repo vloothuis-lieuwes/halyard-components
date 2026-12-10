@@ -201,11 +201,11 @@ func TestFieldStaleOnItemPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	r, _ := action.NewResolver(p)
-	acts := r.FieldActions("header", "priority")
+	acts := r.FieldActions(p.Subject, "priority")
 	if len(acts) != 1 {
 		t.Fatalf("field actions %v", acts)
 	}
-	to, ok := r.Fill(acts[0], "header", "")
+	to, ok := r.Fill(acts[0], p.Subject, "")
 	if !ok || acts[0].Intent != halyard.IntentTask {
 		t.Fatalf("field action %+v opens %q", acts[0], to)
 	}
@@ -227,8 +227,8 @@ func TestXLMustBeSplitBeforeReview(t *testing.T) {
 	cx := ctx(t)
 	p, _ := c.Page(cx, "/item/TKT-0MMJ6D1")
 	r, _ := action.NewResolver(p)
-	ea := r.FieldActions("header", "effort")[0]
-	to, _ := r.Fill(ea, "header", "")
+	ea := r.FieldActions(p.Subject, "effort")[0]
+	to, _ := r.Fill(ea, p.Subject, "")
 	fp, err := c.Page(cx, to)
 	if err != nil {
 		t.Fatal(err)
@@ -238,17 +238,23 @@ func TestXLMustBeSplitBeforeReview(t *testing.T) {
 	}
 	p, _ = c.Page(cx, p.Path)
 	r, _ = action.NewResolver(p)
-	if !slices.ContainsFunc(r.BlockActions("header"), func(a *halyard.Action) bool { return a.ID == "to:review" }) {
+	i := slices.IndexFunc(r.PageActions(), func(a *halyard.Action) bool { return a.ID == "to:review" })
+	if i < 0 {
 		t.Fatal("review not offered")
 	}
-	out, _ := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "to:review", Subject: "header",
-		Preconditions: map[string]string{"status": p.Blocks[0].V["status"]}})
+	// A page action acts on the page's subject; its preconditions come
+	// from the record whose id is the subject (vocabulary 1, Item pages).
+	pre := r.Preconditions(r.PageActions()[i], p.Subject)
+	if pre["status"] == "" {
+		t.Fatalf("no status precondition: %v", pre)
+	}
+	out, _ := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "to:review", Subject: p.Subject, Preconditions: pre})
 	if out.Outcome != halyard.Refused || !strings.Contains(out.Refused[0].Detail, "split") {
 		t.Fatalf("want split refusal, got %+v", out)
 	}
-	out, _ = c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "to:done", Subject: "header"})
+	out, _ = c.Submit(cx, &halyard.Submit{Path: p.Path, Action: "to:done", Subject: p.Subject})
 	if out.Outcome != halyard.Refused || out.Refused[0].Code != halyard.CodeUnknownAction {
-		t.Fatalf("class should fail closed: %+v", out)
+		t.Fatalf("a move that is not allowed is not on the page: %+v", out)
 	}
 }
 
@@ -468,11 +474,11 @@ func TestBaselineSubmitStillApplies(t *testing.T) {
 		t.Fatal(err)
 	}
 	r, _ := action.NewResolver(p)
-	acts := r.FieldActions("header", "priority")
+	acts := r.FieldActions(p.Subject, "priority")
 	if len(acts) != 1 {
 		t.Fatalf("field actions %v", acts)
 	}
-	to, _ := r.Fill(acts[0], "header", "")
+	to, _ := r.Fill(acts[0], p.Subject, "")
 	fp, err := c.Page(cx, to)
 	if err != nil {
 		t.Fatal(err)
@@ -503,7 +509,7 @@ func TestDecorationsFollowCaps(t *testing.T) {
 	cases := []struct {
 		path, id string
 		markup   bool
-	}{{"/board", "lane:blocked", true}, {"/item/TKT-0K5YH", "header", false}}
+	}{{"/board", "lane:blocked", true}}
 	for _, tc := range cases {
 		t.Run(tc.path, func(t *testing.T) {
 			if d := decorOf(t, full, tc.path, tc.id, tc.markup); len(d) == 0 || d[0].Name != vocab.TypeSurfaceV1 {
@@ -635,4 +641,47 @@ func TestDragTwinAsksForDates(t *testing.T) {
 		return
 	}
 	t.Fatal("no bar to reschedule")
+}
+
+// An item page has no header: the ticket's fields are a record whose id is
+// the page's subject, its moves are page actions, and its status is a page
+// fact. A move sent with an old status token is refused.
+func TestItemPageMovesAreGuarded(t *testing.T) {
+	c, _, _ := start(t)
+	cx := ctx(t)
+	p, err := c.Page(cx, "/item/TKT-0K5YH")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, code := vocab.CheckLens(p); !ok {
+		t.Fatalf("item page: %s", code)
+	}
+	if err := halyard.CheckFactsBudget(p.Facts); err != nil || len(p.Facts) == 0 || p.Facts[0].Label != "Status" {
+		t.Fatalf("facts %+v: %v", p.Facts, err)
+	}
+	r, _ := action.NewResolver(p)
+	var move *halyard.Action
+	for _, a := range r.PageActions() {
+		if strings.HasPrefix(a.ID, "to:") {
+			move = a
+			break
+		}
+	}
+	if move == nil {
+		t.Fatal("no move among the page actions")
+	}
+	for _, b := range p.Blocks {
+		if slices.ContainsFunc(r.BlockActions(b.ID), func(a *halyard.Action) bool { return a.ID == move.ID }) {
+			t.Errorf("move %s is offered on block %s", move.ID, b.ID)
+		}
+	}
+	pre := r.Preconditions(move, p.Subject)
+	if pre["status"] == "" {
+		t.Fatalf("no status precondition: %v", pre)
+	}
+	out, _ := c.Submit(cx, &halyard.Submit{Path: p.Path, Action: move.ID, Subject: p.Subject,
+		Preconditions: map[string]string{"status": pre["status"] + "x"}})
+	if out == nil || out.Outcome != halyard.Refused || out.Refused[0].Code != halyard.CodeStale {
+		t.Fatalf("want stale, got %+v", out)
+	}
 }

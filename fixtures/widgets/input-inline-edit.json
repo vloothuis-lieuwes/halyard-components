@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
       {"id": "in:title", "type": "halyard.input@1", "label": "Title", "props": {"name": "title", "value": "Fix login after session expiry"}},
       {"id": "in:owner", "type": "halyard.input@1", "label": "Owner", "props": {"name": "owner"}},
       {"id": "in:est", "type": "halyard.input@1", "label": "Estimate", "props": {"name": "estimate", "input": "number", "value": "5"}}

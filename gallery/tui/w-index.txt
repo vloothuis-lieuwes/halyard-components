@@ -10,7 +10,7 @@
 │     Date and time ›              ││     Date                                       ✓ Covered  Core: halyard.field with kind: date.       │
 │     Enum tag ›                   ││     Date and time                              ✓ Covered  Core: halyard.field with kind: instant.    │
 │     External reference ›         ││     Enum tag                                   ✓ Covered  Components: looks@1 on record@1 as a ro…   │
-│     File attachments ›           ││     External reference                         i Built    Components: fieldLinks on the header re…   │
+│     File attachments ›           ││     External reference                         i Built    Components: fieldLinks on the item's re…   │
 │     Image ›                      ││     File attachments                           ✓ Covered  Components: download@1 links to an entr…   │
 │     Inaccessible value ›         ││     Image                                      ✓ Covered  Components: text@1 markdown with an ima…   │
 │     Lease field ›                ││     Inaccessible value                         ✓ Covered  Core: the server sends the text as the …   │
@@ -22,12 +22,12 @@
 │     Rows (sub-table) ›           ││     Relation                                   ✓ Covered  Components: a field action of kind open…   │
 │     Recurrence ›                 ││     Rows (sub-table)                           ✓ Covered  Components: record@1 blocks in a group@…   │
 │     Status with moves ›          ││     Recurrence                                 ✓ Covered  Core: halyard.field value (the server w…   │
-│     Multi-select tags ›          ││     Status with moves                          ✓ Covered  Components: looks@1 on the header recor…   │
-│     Text ›                       ││     Multi-select tags                          i Built    Components: fieldTags on record@1 as th…   │
+│     Multi-select tags ›          ││     Status with moves                          ✓ Covered  Components: looks@1 on the item's recor…   │
+│     Text ›                       ││     Multi-select tags                          i Built    Components: fieldTags on record@1 on an…   │
 │     Image thumbnail ›            ││     Text                                       ✓ Covered  Core: halyard.field value.                 │
 │     Totals ›                     ││     Image thumbnail                            i Built    Components: thumb@1 on record@1 rows (v…   │
 │     URL and email link ›         ││     Totals                                     ✓ Covered  Core: halyard.entry@1 fields after the …   │
-│                                  ││     URL and email link                         i Built    Components: fieldLinks on record@1 as t…   │
+│                                  ││     URL and email link                         i Built    Components: fieldLinks on record@1 on a…   │
 │   Gallery app: Inputs            ││   Inputs (22)                                                                                        │
 │     Checkbox and switch ›        ││     Checkbox and switch                        ✓ Covered  Core: input: boolean.                      │
 │     Coloured select ›            ││     Coloured select                            i Built    halyard-components.looks@1 on a choice …   │

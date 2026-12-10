@@ -13,7 +13,7 @@
     "subject": "onboarding",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Onboarding", "props": {"fields": [{"field": "step", "label": "Step", "value": "2 of 3: Team"}]}},
+      {"id": "onboarding", "type": "halyard-components.record@1", "label": "Onboarding", "props": {"fields": [{"field": "step", "label": "Step", "value": "2 of 3: Team"}]}},
       {"id": "steps", "type": "halyard-components.steps@1", "label": "Onboarding steps", "props": {"numbered": true, "steps": [{"label": "Account", "state": "done", "path": "/w/nav-page-steps?step=account"}, {"label": "Team", "state": "current", "path": "/w/nav-page-steps?step=team"}, {"label": "Invite", "path": "/w/nav-page-steps?step=invite"}]}},
       {"id": "prompt", "type": "halyard-components.text@1", "label": "Who works with you?", "props": {"text": "Add the people of your team. You can invite them in the next step."}}
     ],

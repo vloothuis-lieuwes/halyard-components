@@ -7,6 +7,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -183,7 +184,7 @@ func (m *Model) header() []string {
 			info += " (outline forced)"
 		}
 	}
-	out := []string{strings.Join(tabs, " "), stBold.Render(title) + stDim.Render(info)}
+	out := []string{strings.Join(tabs, " "), stBold.Render(title) + m.factsText() + stDim.Render(info)}
 	switch {
 	case m.newer:
 		out = append(out, stWarn.Render("This page is newer than this client understands; showing the outline."))
@@ -247,4 +248,19 @@ func (m *Model) menuLines() []string {
 		out = append(out, line)
 	}
 	return append(out, "└ enter run · esc close")
+}
+
+// factsText is the page's facts after its title (core 2.2): each value
+// with its tone, after its label.
+func (m *Model) factsText() string {
+	facts, _ := page.Facts(m.view)
+	out := ""
+	for _, f := range facts {
+		v := f.Value
+		if f.Tone != "" && f.Tone != halyard.ToneNeutral {
+			v = toneDot(string(f.Tone)) + " " + v
+		}
+		out += "  " + stDim.Render(f.Label+":") + " " + v
+	}
+	return out
 }

@@ -1,10 +1,11 @@
 ╭─ Tickets ────────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  VIEWS                           ││ TKT-0HLG9H count_related() predicate lowered into store queries                                      │
-│     Board                        ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
-│     Board by priority            ││ ▌ ◷ TKT-0HLG9H count_related() predicate lowered into store queries                                  │
-│     Board, 5 per lane            ││ ▌   Status: Backlog · Priority: low · Effort: l · Kind: enhancement                                  │
-│     Timeline                     ││ ▌   Planned: 2026-12-01 to 2026-12-07                                                                │
-│     Table                        ││                                                                                                      │
+│  VIEWS                           ││ TKT-0HLG9H count_related() predicate lowered into store queries                         2 Mark ready │
+│     Board                        ││ [Backlog]  Planned 2026-12-01 to 2026-12-07                                                          │
+│     Board by priority            ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│     Board, 5 per lane            ││ ▌ ◷ TKT-0HLG9H count_related() predicate lowered into store queries                                  │
+│     Timeline                     ││ ▌   Status: Backlog · Priority: low · Effort: l · Kind: enhancement                                  │
+│     Table                        ││ ▌   Planned: 2026-12-01 to 2026-12-07                                                                │
+│                                  ││                                                                                                      │
 │                                  ││   About                                                                                              │
 │                                  ││     enhancement work of effort l.                                                                    │
 │                                  ││                                                                                                      │
@@ -31,6 +32,5 @@
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
-│                                  ││                                                                                                      │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
- enter open · 2 Mark ready · 4 Block · b Board · x Won't do · e edit · esc menu · g b Board · g t Timeline · g l Table · tab pane · ? help
+ enter open · b Board · x Won't do · 4 Block · e edit · esc menu · g b Board · g t Timeline · g l Table · tab pane · q quit · ? help

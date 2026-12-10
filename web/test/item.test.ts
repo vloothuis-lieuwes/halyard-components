@@ -17,54 +17,91 @@ const show = (page: Page, files?: FileTransport) =>
 const text = (el: Element | null | undefined): string => el?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 
 describe("halyard-components.item@1", () => {
-  it("draws the header, sections and parts", async () => {
+  it("draws the item's record as a card like any record, then sections and parts", async () => {
     const { app } = await show(fixturePage("item.json"));
     expect(app.querySelector(".hy-lens--item .hy-item")).not.toBeNull();
-    expect(text(app.querySelector(".hy-item-title"))).toBe("Fix login");
-    expect(text(app.querySelector(".hy-item-eyebrow .hy-key"))).toBe("T-1");
+    const card = app.querySelector('.hy-item > article.hy-block[data-hy-block="T-1"]')!;
+    expect(text(card.querySelector(".hy-title"))).toBe("Fix login");
+    expect(text(card.querySelector(".hy-key"))).toBe("T-1");
+    expect(app.querySelector(".hy-item-header, .hy-item-title")).toBeNull();
     expect(app.querySelectorAll(".hy-item-section")).toHaveLength(2);
     expect(app.querySelectorAll(".hy-item-part")).toHaveLength(2);
-    expect(app.querySelector('.hy-item-header [data-action="start"]')).not.toBeNull();
+    // A move of the item is a page action, not an action of its record.
+    const start = [...app.querySelectorAll("button")].filter((b) => text(b).includes("Start"));
+    expect(start.length).toBeGreaterThan(0);
+    expect(start.some((b) => card.contains(b))).toBe(false);
     expect(app.querySelector('[data-hy-markup="part:blocks"] [data-action="adddep"]')).not.toBeNull();
     expect(text(app.querySelector('[data-hy-section="sec:about"] .hy-markdown strong'))).toBe("cannot");
     expect(app.querySelector('[data-hy-section="part:deps"] [data-hy-block="dep:T-2"]')).not.toBeNull();
   });
 
-  it("wraps the header block in its surface", async () => {
-    const { app } = await show(fixturePage("item.json"));
+  it("wraps the item's record in its surface like any block", async () => {
+    const page = fixturePage("item.json");
+    page.blocks[0]!.decor = [...(page.blocks[0]!.decor ?? []), { name: T.surface, props: { variant: "card" } }];
+    const { app } = await show(page);
     const box = app.querySelector('.hy-decor-box[data-hy-decor="halyard-components.surface@1"]')!;
     expect(box.classList).toContain("hy-surface--card");
-    expect(box.querySelector('.hy-item-header[data-hy-block="header"]')).not.toBeNull();
+    expect(box.querySelector('article.hy-block[data-hy-block="T-1"]')).not.toBeNull();
   });
 
-  it("makes the first header field action the value itself and runs it without values", async () => {
+  it("makes the first field action of the item's record the value itself and runs it without values", async () => {
     const { app, server } = await show(fixturePage("item.json"));
-    const edit = app.querySelector<HTMLButtonElement>('.hy-item-header [data-field="priority"] button.hy-field-edit')!;
+    const edit = app.querySelector<HTMLButtonElement>('[data-hy-block="T-1"] [data-field="priority"] button.hy-field-edit')!;
     expect(edit.getAttribute("data-action")).toBe("priority");
     edit.click();
     await settle(app);
     // A server that needs a value answers needs_input (core 7.2).
-    expect(server.submits[0]).toMatchObject({ action: "priority", subject: "header", field: "priority" });
+    expect(server.submits[0]).toMatchObject({ action: "priority", subject: "T-1", field: "priority" });
     expect(server.submits[0]!.values).toBeUndefined();
   });
 
-  it("draws coloured header fields as tags", async () => {
+  it("draws coloured fields of the item's record as tags", async () => {
     const page = fixturePage("item.json");
     page.blocks[0]!.decor = [...(page.blocks[0]!.decor ?? []), { name: T.looks, props: { looks: [{ key: "status", tone: "success" }] } }];
     const { app } = await show(page);
-    const tag = app.querySelector('.hy-item-header [data-field="status"] .hy-tag')!;
+    const tag = app.querySelector('[data-hy-block="T-1"] [data-field="status"] .hy-tag')!;
     expect(tag.classList).toContain("hyc-t-success");
     expect(tag.querySelector(".hy-tone-icon")!.getAttribute("aria-label")).toBe("Success");
   });
 
-  it("selects the header on focus", async () => {
+  it("selects the item's record on focus", async () => {
     const { app } = await show(fixturePage("item.json"));
-    app.querySelector<HTMLElement>(".hy-item-header")!.focus();
+    app.querySelector<HTMLElement>('[data-hy-block="T-1"]')!.focus();
     await settle(app);
-    expect(app.querySelector(".hy-item-header")!.classList).toContain("hy-selected");
+    expect(app.querySelector('[data-hy-block="T-1"]')!.classList).toContain("hy-selected");
   });
 
-  it("lists downloads related to the header and fetches them with the file transport, never navigating", async () => {
+  it("draws a record's links where the record stands, once", async () => {
+    const page = fixturePage("item.json");
+    page.links = [{ id: "dep", kind: T.depends, from: "T-1", to: "dep:T-2" }];
+    const { app } = await show(page);
+    const lists = app.querySelectorAll(".hy-links");
+    expect(lists).toHaveLength(1);
+    expect(lists[0]!.previousElementSibling?.getAttribute("data-hy-block")).toBe("T-1");
+    expect(text(lists[0]!.querySelector(".hy-link"))).toContain("Fix login → Write docs");
+  });
+
+  it("draws a page without blocks", async () => {
+    const page = fixturePage("item.json");
+    page.blocks = [];
+    page.markup = [];
+    page.actions = (page.actions ?? []).filter((a) => a.scope.level === "page");
+    page.classes = {};
+    const { app } = await show(page);
+    expect(app.querySelector(".hy-lens--item .hy-item")).not.toBeNull();
+  });
+
+  it("draws downloads of the item's record on the file cards at the root", async () => {
+    const files: FileTransport = { upload: async () => "", download: async () => {} };
+    const page = fixturePage("widgets/value-file.json");
+    page.markup = [];
+    const { app } = await show(page, files);
+    expect(app.querySelector('.hy-item > [data-hy-block="f:har"]')).not.toBeNull();
+    expect(app.querySelector(".hy-downloads")).toBeNull();
+    expect(app.querySelector('[data-hy-block="f:har"] [data-link="dl1"]')).not.toBeNull();
+  });
+
+  it("lists downloads related to the item's record and fetches them with the file transport, never navigating", async () => {
     const calls: [string, string][] = [];
     const files: FileTransport = {
       upload: async () => "",
@@ -193,19 +230,18 @@ describe("edit action (vocabulary 5.4)", () => {
     expect(server.fetched).toContain("/w/input-markdown");
   });
 
-  it("puts the header's edit action in the header's corner", async () => {
+  it("puts the edit action of the item's record in the record's corner", async () => {
     const page = fixturePage("item.json");
-    page.actions = [...(page.actions ?? []), { id: "hedit", kind: "submit", label: "Edit item", scope: { level: "block", target: "header" }, props: { icon: "edit" } }];
-    page.classes = { ...page.classes, h: { actions: [...(page.classes?.["h"]?.actions ?? []), "hedit"] } };
+    page.actions = [...(page.actions ?? []), { id: "hedit", kind: "submit", label: "Edit item", scope: { level: "block", target: "T-1" }, props: { icon: "edit" } }];
+    page.classes = { ...page.classes, h: { ...page.classes?.["h"], actions: ["hedit"] } };
     const { app, server } = await show(page);
-    const pen = app.querySelector<HTMLButtonElement>('.hy-item-header > .hy-edit-rail [data-action="hedit"]')!;
+    const pen = app.querySelector<HTMLButtonElement>('[data-hy-block="T-1"] > .hy-edit-rail [data-action="hedit"]')!;
     expect(pen.getAttribute("aria-label")).toBe("Edit item");
     expect(pen.getAttribute("title")).toBe("Edit item");
-    expect(app.querySelector('.hy-item-header .hy-actions [data-action="hedit"]')).toBeNull();
-    expect(app.querySelector('.hy-item-header .hy-actions [data-action="start"]')).not.toBeNull();
+    expect(app.querySelector('[data-hy-block="T-1"] .hy-actions [data-action="hedit"]')).toBeNull();
     pen.click();
     await settle(app);
-    expect(server.submits[0]).toMatchObject({ action: "hedit", subject: "header" });
+    expect(server.submits[0]).toMatchObject({ action: "hedit", subject: "T-1" });
   });
 
   it("finds only the first block action whose props.icon is edit", () => {
@@ -236,10 +272,11 @@ describe("halyard-components.item@1 layout and titles", () => {
       ],
     }) as unknown as Page;
 
-  it("draws no second title when the header repeats the page title", async () => {
+  it("draws a record whose label repeats the page title like any record", async () => {
     const { app } = await show(page());
-    expect(app.querySelector(".hy-item-title")).toBeNull();
-    expect(text(app.querySelector(".hy-item-eyebrow .hy-key"))).toBe("X-1");
+    const head = app.querySelector('article.hy-block[data-hy-block="head"]')!;
+    expect(text(head.querySelector(".hy-title"))).toBe("Item X");
+    expect(text(head.querySelector(".hy-key"))).toBe("X-1");
   });
 
   it("draws grid markup with the lens's blocks and no extra row menu", async () => {

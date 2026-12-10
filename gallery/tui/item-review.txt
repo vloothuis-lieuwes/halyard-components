@@ -1,5 +1,5 @@
 ╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ◂ Engineering ▸                 ││ Review VW-14                                                                                         │
+│  ◂ Engineering ▸                 ││ Review VW-14                                                                   p·a Approve version 3 │
 │  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
 │                                  ││ ▌ ◷ VW-14 Customer support processing                                                                │
 │  WORK                            ││ ▌   Kind: review · Compared: version 3 with version 2 · Owner: Ann de Vries                          │
@@ -33,4 +33,4 @@
 │                                  ││       Questions:                                                                                     │
 │                                  ││   9 changes · g n next · g N previous · g l list · g c contents                                      │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · a actions · esc menu · tab pane · q quit · ? help
+ r reload · enter open · p page · esc menu · tab pane · q quit · ? help

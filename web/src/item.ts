@@ -1,17 +1,15 @@
-import { isLayout, nameOf, type Markup, type TreeNode } from "@sourcehaven/halyard";
+import { isLayout, type Markup, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers, View } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { claimedActions } from "./claims";
 import { splitForms } from "./forms";
 import { decorations } from "./decor";
-import { markdown } from "./markdown";
 import { defineOnce, drawBlock, StateElement, splitLead } from "./draw";
 import { segments } from "./tabs";
 import { tabBar, tabbedBody } from "./tabs-view";
-import { actionBar, decorBox, editActionOf, editCorner, fieldControls, lensFrame, linkList, markupHead, toneMark } from "./ui";
-import { PageIndex, problemsAbout, viewOf, type Part, type ViewContext } from "./view";
-import { blockProps, CHECK_OK, checkLens, decodeItemV1, lookOf, isPageForm, markupProps, partFolds, T } from "./vocab";
-import { fieldText } from "./format";
+import { decorBox, lensFrame, linkList, markupHead } from "./ui";
+import { PageIndex, viewOf, type Part, type ViewContext } from "./view";
+import { CHECK_OK, checkLens, decodeItemV1, isPageForm, markupProps, partFolds, T } from "./vocab";
 import { placeGrid, placeStack } from "./place";
 import { styleMap } from "lit/directives/style-map.js";
 import { navigateOf } from "./navigate";
@@ -32,15 +30,6 @@ export function repeatsSectionLabel(m: Markup, section: string | undefined): boo
 /** Number variables as a style map. */
 function asStyle(vars: Record<string, number>): Record<string, string> {
   return Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, String(v)]));
-}
-
-/**
- * Whether the header's name repeats the page title, which the client
- * already shows above the page (trimmed, exact text). The lens then draws
- * no second title, as it hides a form label that repeats its section.
- */
-export function repeatsTitle(name: string, title: string | undefined): boolean {
-  return name.trim() !== "" && name.trim() === (title ?? "").trim();
 }
 
 /**
@@ -140,49 +129,15 @@ function itemParts(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
         </section>`,
       );
     }
-    return n.block ? drawBlock(view, n.block) : nothing;
+    if (!n.block) return nothing;
+    // A block's links are drawn where the block stands, once: with the block they come from.
+    return html`${drawBlock(view, n.block)}${linkList(view, n.block.id, t("related"), true)}`;
   });
 }
 
-/** The `halyard-components.item@1` lens over one tree: a header (the first record@1 or entry@1 after the lead), then sections of fields and text, then related items. */
+/** The `halyard-components.item@1` lens over one tree: its parts in page order. No block is special by its position (vocabulary 1, Item pages). */
 function item(r: Renderers, view: ViewContext, root: TreeNode, el: ItemElement, bar?: Part): TemplateResult {
-  const header = PageIndex.blocksIn(root)[0]!;
-  const hp = blockProps(header);
-  const rest = root.children.filter((n) => n.block?.id !== header.id);
-  const headerActions = view.resolver.blockActions(header.id);
-  const edit = editActionOf(headerActions);
-  return html`<div class="hy-item">
-    ${decorBox(
-      decorations("block", header.type, header.decor),
-      html`<header class="hy-item-header hy-tone--${hp.tone} ${view.selected === header.id ? "hy-selected" : ""} ${edit ? "hy-has-edit" : ""}" tabindex="0" data-hy-block=${header.id}
-        @focus=${() => view.select(header.id)}>
-        ${edit ? editCorner(view, edit, { subject: header.id }) : nothing}
-        <div class="hy-item-eyebrow">
-          <span class="hy-tone-dot" aria-hidden="true"></span>
-          ${toneMark(hp.tone)}
-          ${hp.key ? html`<span class="hy-key">${hp.key}</span>` : nothing}
-        </div>
-        ${repeatsTitle(nameOf(header), view.page.title) ? nothing : html`<h2 class="hy-item-title">${nameOf(header)}</h2>`}
-        ${hp.fields.length
-          ? html`<dl class="hy-fields hy-fields--inline">
-              ${hp.fields.map(
-                (f) => html`<div class="hy-field" data-field=${f.field || nothing}>
-                  <dt>${f.label}</dt>
-                  <dd>
-                    ${fieldControls(view, fieldText(f), lookOf(hp, f.field), f.field ? view.resolver.fieldActions(header.id, f.field) : [], { subject: header.id, field: f.field }, f.label)}
-                    ${(f.field ? problemsAbout(view.problems, header.id, f.field) : []).map((p) => html`<span class="hy-field-problem" role="alert">${p.detail || p.code}</span>`)}
-                  </dd>
-                </div>`,
-              )}
-            </dl>`
-          : nothing}
-        ${hp.markdown ? markdown(view, hp.markdown) : hp.text ? html`<p class="hy-text">${hp.text}</p>` : nothing}
-        ${actionBar(view, headerActions.filter((a) => a !== edit), { subject: header.id })}
-      </header>`,
-    )}
-    ${itemNodes(r, view, el, rest, 0, undefined, bar)}
-    ${linkList(view, header.id, t("related"))}
-  </div>`;
+  return html`<div class="hy-item">${itemNodes(r, view, el, root.children, 0, undefined, bar)}</div>`;
 }
 
 /** Registers the `halyard-components.item@1` lens. */

@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
       {"id": "f:har", "type": "halyard.entry@1", "label": "session.har", "props": {"fields": [{"label": "Size", "value": "1.5 MB"}, {"label": "Type", "value": "HAR archive"}]}},
       {"id": "f:png", "type": "halyard.entry@1", "label": "login-screen.png", "props": {"fields": [{"label": "Size", "value": "240 kB"}, {"label": "Type", "value": "PNG image"}]}}
     ],
@@ -21,8 +21,8 @@
       {"id": "s:files", "kind": "halyard.section@1", "label": "Attachments", "start": "f:har", "end": "f:png"}
     ],
     "links": [
-      {"id": "dl1", "kind": "halyard-components.download@1", "from": "header", "to": "f:har", "props": {"path": "/files/TKT-12/session.har", "name": "session.har"}},
-      {"id": "dl2", "kind": "halyard-components.download@1", "from": "header", "to": "f:png", "props": {"path": "/files/TKT-12/login-screen.png", "name": "login-screen.png"}}
+      {"id": "dl1", "kind": "halyard-components.download@1", "from": "TKT-12", "to": "f:har", "props": {"path": "/files/TKT-12/session.har", "name": "session.har"}},
+      {"id": "dl2", "kind": "halyard-components.download@1", "from": "TKT-12", "to": "f:png", "props": {"path": "/files/TKT-12/login-screen.png", "name": "login-screen.png"}}
     ]
   }
 }

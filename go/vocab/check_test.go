@@ -137,8 +137,8 @@ func TestCheckLensEmptyClosedTabs(t *testing.T) {
 			{ID: "t1", Kind: "halyard-components.tab@1", Label: "Overview"},
 			{ID: "t2", Kind: "halyard-components.tab@1", Label: "History"},
 		}}
-	if good, code := vocab.CheckLens(empty); good || code != vocab.ItemShape {
-		t.Fatalf("item with only empty tabs = %v %s", good, code)
+	if good, code := vocab.CheckLens(empty); !good {
+		t.Fatalf("item with only empty tabs = %s", code)
 	}
 }
 
@@ -210,10 +210,15 @@ func TestCheckLensLead(t *testing.T) {
 			blk("a", record, nil), blk("x", text, nil)}, Markup: lane}, vocab.BoardShape},
 		{"board metric in the lead", halyard.Page{Lens: board, Blocks: []halyard.Block{
 			blk("m", "halyard-components.metric@1", nil), blk("a", record, nil)}, Markup: lane}, vocab.BoardShape},
-		{"item header after the lead", halyard.Page{Lens: "halyard-components.item@1", Subject: "a",
+		{"item record after the lead", halyard.Page{Lens: "halyard-components.item@1", Subject: "a",
 			Blocks: []halyard.Block{blk("x", text, nil), blk("a", record, nil)}}, vocab.CheckOK},
 		{"item text only", halyard.Page{Lens: "halyard-components.item@1", Subject: "x",
-			Blocks: []halyard.Block{blk("x", text, nil)}}, vocab.ItemShape},
+			Blocks: []halyard.Block{blk("x", text, nil)}}, vocab.CheckOK},
+		{"item message first", halyard.Page{Lens: "halyard-components.item@1", Subject: "x",
+			Blocks: []halyard.Block{blk("m", "halyard-components.message@1", nil), blk("a", record, nil)}}, vocab.CheckOK},
+		{"item no blocks", halyard.Page{Lens: "halyard-components.item@1", Subject: "x"}, vocab.CheckOK},
+		{"item no subject", halyard.Page{Lens: "halyard-components.item@1",
+			Blocks: []halyard.Block{blk("a", record, nil)}}, vocab.ItemShape},
 		{"thread text first", halyard.Page{Lens: "halyard-components.thread@1",
 			Blocks: []halyard.Block{blk("x", text, nil), blk("a", "halyard-components.message@1", nil)}}, vocab.CheckOK},
 	} {

@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
       {"id": "body", "type": "halyard-components.text@1", "label": "Description", "props": {"text": "Users are logged out when the session expires. Related: TKT-9. Fix: keep the refresh token.", "markdown": "Users are **logged out** when the session expires.\n\nRelated: [TKT-9 Session store](/w/value-relation)\n\n## Fix\n\n- Keep the refresh token\n- Retry once with `POST /token`\n\n> Seen on 4.1 and 4.2."}}
     ],
     "markup": [

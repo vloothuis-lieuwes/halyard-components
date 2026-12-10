@@ -253,11 +253,10 @@ func checkTimeline(p *halyard.Page) string {
 	return ""
 }
 
+// checkItem needs only a subject: no block of an item page is special by
+// its position (vocabulary 1, Item pages).
 func checkItem(p *halyard.Page) string {
-	if p.Subject == "" || len(p.Blocks) == 0 {
-		return ItemShape
-	}
-	if t := p.Blocks[0].Type; !(t == TypeRecordV1) && !(t == TypeEntry) {
+	if p.Subject == "" {
 		return ItemShape
 	}
 	return ""

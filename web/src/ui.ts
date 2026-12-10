@@ -528,23 +528,24 @@ export function downloadFailed(view: ViewContext, linkId: string): boolean {
 
 /**
  * Lists the page's links whose ends are both on the page; with subject,
- * only links that touch it. A `halyard-components.download@1` link is a download control
+ * only links that touch it, or with from only those that come from it. A
+ * `halyard-components.download@1` link is a download control
  * named after its `to` block: the client fetches `props.path` with the
  * user's credentials and saves it, never navigating (vocabulary 4). A
  * download with a bad path is left out.
  */
-export function linkList(view: ViewContext, subject = "", title = msg("links")): TemplateResult {
+export function linkList(view: ViewContext, subject = "", title = msg("links"), from = false): TemplateResult {
   const idx = view.index;
   const isDownload = (l: Link): boolean => l.kind === T.download;
   const links = (view.page.links ?? []).filter((l) => {
     if (!idx.blocks.has(l.from) || !idx.blocks.has(l.to)) return false;
     if (isDownload(l) && !validPath(decodeDownloadV1(l.props).value.path)) return false;
-    return !subject || l.from === subject || l.to === subject;
+    return !subject || l.from === subject || (!from && l.to === subject);
   });
-  // A download whose file block a lens draws as a card inside markup shows on that card instead.
+  // A download whose file block is drawn as a card shows on that card instead.
   const onCard = (l: Link): boolean => {
     const b = idx.blocks.get(l.to);
-    return !!b && CARD_TYPES.has(b.type) && blockProps(b).known && idx.markup.has(idx.parent.get(l.to) ?? "");
+    return !!b && CARD_TYPES.has(b.type) && blockProps(b).known;
   };
   const downloads = links.filter((l) => isDownload(l) && !onCard(l));
   const others = links.filter((l) => !isDownload(l));

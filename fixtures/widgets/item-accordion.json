@@ -13,7 +13,7 @@
     "subject": "REN-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Renewal Acme Corp 2027", "props": {"key": "REN-12", "fields": [{"field": "stage", "label": "Stage", "value": "Negotiation"}, {"field": "owner", "label": "Owner", "value": "Bas Kok"}]}, "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "stage", "color": {"slot": 2, "of": 8}}]}}]},
+      {"id": "REN-12", "type": "halyard-components.record@1", "label": "Renewal Acme Corp 2027", "props": {"key": "REN-12", "fields": [{"field": "stage", "label": "Stage", "value": "Negotiation"}, {"field": "owner", "label": "Owner", "value": "Bas Kok"}]}, "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "stage", "color": {"slot": 2, "of": 8}}]}}]},
       {"id": "customer", "type": "halyard.entry@1", "label": "Acme Corp", "props": {"fields": [{"label": "Segment", "value": "Enterprise"}, {"label": "Account manager", "value": "Bas Kok"}, {"label": "Since", "value": "Mar 1, 2021", "kind": "date", "raw": "2021-03-01"}]}},
       {"id": "contract", "type": "halyard.entry@1", "label": "Contract C-2024-118", "props": {"fields": [{"label": "Plan", "value": "Business, 250 seats"}, {"label": "Value", "value": "€ 48.000,00", "kind": "money", "raw": "48000", "currency": "EUR"}, {"label": "Ends", "value": "Feb 28, 2027", "kind": "date", "raw": "2027-02-28"}]}},
       {"id": "h1", "type": "halyard-components.record@1", "label": "Renewed for one year", "props": {"fields": [{"label": "Date", "value": "Mar 1, 2026", "kind": "date", "raw": "2026-03-01"}]}},

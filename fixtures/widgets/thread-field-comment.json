@@ -13,14 +13,14 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "priority", "label": "Priority", "value": "High"}]}, "class": "h"},
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "priority", "label": "Priority", "value": "High"}]}, "class": "h"},
       {"id": "t", "type": "halyard-components.text@1", "label": "About", "props": {"text": "Two comments on the priority."}, "class": "auto"}
     ],
     "markup": [
       {"id": "s:a", "kind": "halyard.section@1", "label": "About", "start": "t", "end": "t"}
     ],
     "actions": [
-      {"id": "cmt", "kind": "open", "label": "2 comments", "scope": {"level": "field", "target": "header", "field": "priority"}, "to": "/w/thread-comments", "region": "insp"}
+      {"id": "cmt", "kind": "open", "label": "2 comments", "scope": {"level": "field", "target": "TKT-12", "field": "priority"}, "to": "/w/thread-comments", "region": "insp"}
     ],
     "classes": {
       "auto": {"edit": ["priority"]},

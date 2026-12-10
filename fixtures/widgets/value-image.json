@@ -13,7 +13,7 @@
     "subject": "DOC-8",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Office floor plan", "props": {"key": "DOC-8"}},
+      {"id": "DOC-8", "type": "halyard-components.record@1", "label": "Office floor plan", "props": {"key": "DOC-8"}},
       {"id": "img", "type": "halyard-components.text@1", "label": "Floor plan", "props": {"text": "Floor plan (image)", "markdown": "![Floor plan of the second floor](/files/DOC-8/floor.png)"}}
     ],
     "markup": [

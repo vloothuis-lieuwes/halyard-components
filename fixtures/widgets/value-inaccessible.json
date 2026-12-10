@@ -13,7 +13,7 @@
     "subject": "TKT-12",
     "lens": "halyard-components.item@1",
     "blocks": [
-      {"id": "header", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "band", "label": "Salary band", "value": "🔒 inaccessible (encrypted)"}]}},
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12", "fields": [{"field": "band", "label": "Salary band", "value": "🔒 inaccessible (encrypted)"}]}},
       {"id": "e", "type": "halyard.entry@1", "label": "HR", "props": {"fields": [{"field": "band", "label": "Salary band", "value": "🔒 inaccessible (encrypted)"}, {"field": "manager", "label": "Manager", "value": "Ann de Vries"}]}}
     ],
     "markup": [
