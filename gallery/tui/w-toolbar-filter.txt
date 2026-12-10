@@ -2,14 +2,14 @@
 │  ◂ Engineering ▸             ││ Filter bar                                                                           │
 │  (AD) Ann de Vries · (BK) B… ││ / Filter  (none)                                                                     │
 │                              ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│  WORK                        ││   Filter                                                                             │
-│   ▣ Inbox                  3 ││   ▌ Search: login                                                                    │
-│   ★ Next action              ││     Status: Ready                                                                    │
-│   # Bugs                 ▲ 5 ││     Mine: [ ]                                                                        │
-│   ▥ Board                    ││     Sort: Due                                                                        │
-│   ═ Gantt                    ││     [ Filter ]                                                                       │
-│   ▦ Calendar                 ││     TKT-12 Fix login                                                                 │
-│   ◫ Dashboard                ││     Status:  Ready  · Assignee: Bas Kok · Due: Dec 10, 2026                          │
+│  WORK                        ││                       Status   Assignee  Due                                         │
+│   ▣ Inbox                  3 ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│   ★ Next action              ││     TKT-12 Fix login   Ready   Bas Kok   Dec 10, 2026                                │
+│   # Bugs                 ▲ 5 ││                                                                                      │
+│   ▥ Board                    ││                                                                                      │
+│   ═ Gantt                    ││                                                                                      │
+│   ▦ Calendar                 ││                                                                                      │
+│   ◫ Dashboard                ││                                                                                      │
 │                              ││                                                                                      │
 │  OPEN WORK                   ││                                                                                      │
 │   ▢ TKT-12 Fix login         ││                                                                                      │
@@ -33,4 +33,4 @@
 │                              ││                                                                                      │
 │                              ││                                                                                      │
 ╰──────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter edit · / filter · esc back · tab pane · q quit · ? help
+ r reload · enter open · / filter · esc back · tab pane · q quit · ? help

@@ -60,6 +60,9 @@ func (b *board) Keys() []tui.KeyHint {
 		if b.forms.ByLane[b.rows[r].lanes[c].m.ID] != "" {
 			out = append(out, hint("add", "n"))
 		}
+		if _, ok := b.focusedLane(); ok && b.foldable {
+			out = append(out, hint("fold", "enter"))
+		}
 		if len(b.rows[r].lanes) > 1 {
 			out = append(out, hint("lane", "h", "l"))
 		}

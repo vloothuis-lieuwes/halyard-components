@@ -2,13 +2,13 @@
 │  ◂ Engineering ▸             ││ Search                                                                               │
 │  (AD) Ann de Vries · (BK) B… ││ / Search  (none)                                                                     │
 │                              ││ ──────────────────────────────────────────────────────────────────────────────────── │
-│  WORK                        ││   2 results                                                                          │
-│   ▣ Inbox                  3 ││   Search: login                                                                      │
-│   ★ Next action              ││   [ Search ]                                                                         │
-│   # Bugs                 ▲ 5 ││ ▌   TKT-12 Fix login ›                                                               │
-│   ▥ Board                    ││ ▌   Type: Ticket · Owner: Platform                                                   │
-│   ═ Gantt                    ││     EPC-2 Login revamp ›                                                             │
-│   ▦ Calendar                 ││     Type: Epic · Owner: Platform                                                     │
+│  WORK                        ││ 2 results                                                                            │
+│   ▣ Inbox                  3 ││                         Type    Owner                                                │
+│   ★ Next action              ││ ──────────────────────────────────────────────────────────────────────────────────── │
+│   # Bugs                 ▲ 5 ││     TKT-12 Fix login    Ticket  Platform                                             │
+│   ▥ Board                    ││     EPC-2 Login revamp  Epic    Platform                                             │
+│   ═ Gantt                    ││                                                                                      │
+│   ▦ Calendar                 ││                                                                                      │
 │   ◫ Dashboard                ││                                                                                      │
 │                              ││                                                                                      │
 │  OPEN WORK                   ││                                                                                      │

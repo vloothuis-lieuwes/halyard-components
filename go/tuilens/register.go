@@ -77,14 +77,34 @@ func Register(r *tui.Renderers, opts ...Option) {
 	for name, open := range lenses {
 		tui.Lens(r, name, check(name), open)
 	}
-	// The board draws its lane forms itself (vocabulary 5.1).
+	// The board draws its lane forms itself, and the table, board and
+	// timeline leave their toolbar form to the core filter line
+	// (vocabulary 5.1).
 	tui.LensForms(r, vocab.TypeBoardV1, func(p *halyard.Page) []string {
-		res, err := action.NewResolver(p)
-		if err != nil {
-			return nil
-		}
-		return vocab.BoardLaneForms(res).IDs()
+		return boardForms(p)
 	})
+	for _, name := range []string{vocab.TypeTableV1, vocab.TypeTimelineV1} {
+		tui.LensForms(r, name, func(p *halyard.Page) []string {
+			if id := toolbarForm(p); id != "" {
+				return []string{id}
+			}
+			return nil
+		})
+	}
+}
+
+// boardForms are the forms the board claims: its lane forms and its
+// toolbar form.
+func boardForms(p *halyard.Page) []string {
+	res, err := action.NewResolver(p)
+	if err != nil {
+		return nil
+	}
+	ids := vocab.BoardLaneForms(res).IDs()
+	if id := toolbarForm(p); id != "" {
+		ids = append(ids, id)
+	}
+	return ids
 }
 
 // lenses are the lens views by lens name.
@@ -115,15 +135,12 @@ func check(name string) func(*halyard.Page) bool {
 }
 
 // boardFormsClaimed reports whether every form on board page p is a lane
-// form, which the board draws. A page with any other form, even one
-// without inputs, is drawn as the outline, so no form is hidden (core 6.5).
+// form, which the board draws, or its toolbar form, which the core draws
+// as the filter line. A page with any other form, even one without
+// inputs, is drawn as the outline, so no form is hidden (core 6.5).
 func boardFormsClaimed(p *halyard.Page) bool {
-	res, err := action.NewResolver(p)
-	if err != nil {
-		return false
-	}
 	claimed := map[string]bool{}
-	for _, id := range vocab.BoardLaneForms(res).IDs() {
+	for _, id := range boardForms(p) {
 		claimed[id] = true
 	}
 	for _, m := range p.Markup {
