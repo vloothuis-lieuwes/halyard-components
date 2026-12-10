@@ -690,12 +690,8 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-lanes > .hy-decor-box { flex: none; }
 .hy-decor-box > .hy-lane { width: 230px; }
 
-@media (max-width: 767px) {
-  .hy-app { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
-  .hy-sidebar { width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--rl-color-border); }
-  .hy-main-area { overflow: visible; }
-  .hy-sidebar-resize { display: none; }
-}
+/* A narrow window: the client sets .hy-narrow below 768px; shell.css draws the tab bar, menu view and sheets. */
+.hy-app.hy-narrow { display: block; height: auto; min-height: 100dvh; overflow: visible; }
 
 /* Card menu in the top right corner, so it does not push the fields down. */
 .hy-block-head .hy-menu { position: absolute; top: var(--rl-space-2); right: var(--rl-space-2); }
