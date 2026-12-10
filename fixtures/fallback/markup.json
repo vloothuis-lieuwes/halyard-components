@@ -1,7 +1,7 @@
 {
   "name": "markup",
-  "outline": "# Ready\n- A\n# Team\n- B\n# Details\n- C\n# History\n- D\n# Open work\n- E\n",
-  "declared": "# Ready\n- A\n# Team\n- B\n# Details\n- C\n# History\n- D\n# Open work\n- E\n",
+  "outline": "# Ready\n- A\n# Team\n- B\n# Details\n- C\n# History\n- D\n# Open work\n- E\n# Status\n- F\n- G\n",
+  "declared": "# Ready\n- A\n# Team\n- B\n# Details\n- C\n# History\n- D\n# Open work\n- E\n# Status\n- F\n- G\n",
   "page": {
     "halyard": "2.0",
     "path": "/markup",
@@ -12,14 +12,18 @@
       {"id": "b", "type": "halyard.entry@1", "label": "B"},
       {"id": "c", "type": "halyard.entry@1", "label": "C"},
       {"id": "d", "type": "halyard.entry@1", "label": "D"},
-      {"id": "e", "type": "halyard.entry@1", "label": "E"}
+      {"id": "e", "type": "halyard.entry@1", "label": "E"},
+      {"id": "f", "type": "halyard.entry@1", "label": "F"},
+      {"id": "g", "type": "halyard.entry@1", "label": "G"}
     ],
     "markup": [
       {"id": "lane", "kind": "halyard-components.group@1", "label": "Ready", "at": "a", "props": {"count": 1}},
       {"id": "group", "kind": "halyard-components.group@1", "label": "Team", "at": "b"},
       {"id": "part", "kind": "halyard-components.group@1", "label": "Details", "at": "c"},
       {"id": "tab", "kind": "halyard-components.tab@1", "label": "History", "at": "d", "props": {"open": true}},
-      {"id": "tile", "kind": "halyard-components.group@1", "label": "Open work", "at": "e", "props": {}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": 2}}]}
+      {"id": "tile", "kind": "halyard-components.group@1", "label": "Open work", "at": "e", "props": {}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": 2}}]},
+      {"id": "status", "kind": "halyard-components.aside@1", "label": "Status", "at": "f"},
+      {"id": "side", "kind": "halyard-components.aside@1", "at": "g"}
     ]
   }
 }

@@ -89,6 +89,8 @@ interface Scope {
   entries: [number, number];
   id: string;
   label: string;
+  /** Set inside aside@1 markup, which adds no entries. */
+  aside: boolean;
 }
 
 /**
@@ -114,9 +116,14 @@ export function buildNav(root: TreeNode, open: OpenTab): NavModel {
         i = j;
         continue;
       }
+      // An aside and all it holds add no entry; its changes count (vocabulary 11.9).
+      if (mk?.kind === T.aside) {
+        walk(n.children, level, { ...sc, aside: true });
+        continue;
+      }
       const label = mk?.label?.trim() ?? "";
-      if (mk && (mk.kind === T.section || mk.kind === T.group) && label) {
-        const inner: Scope = { entries: [...sc.entries], id: mk.id, label };
+      if (mk && !sc.aside && (mk.kind === T.section || mk.kind === T.group) && label) {
+        const inner: Scope = { entries: [...sc.entries], id: mk.id, label, aside: false };
         if (level < 2) {
           if (m.entries.length < MAX_ENTRIES) {
             inner.entries[level as 0 | 1] = m.entries.length;
@@ -130,7 +137,7 @@ export function buildNav(root: TreeNode, open: OpenTab): NavModel {
       walk(n.children, level, sc);
     }
   };
-  walk(root.children, 0, { entries: [-1, -1], id: "", label: "" });
+  walk(root.children, 0, { entries: [-1, -1], id: "", label: "", aside: false });
   return m;
 }
 

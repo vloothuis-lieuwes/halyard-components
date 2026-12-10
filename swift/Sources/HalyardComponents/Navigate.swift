@@ -73,7 +73,7 @@ func buildNav(_ root: TreeNode, open: ([TreeNode]) -> TreeNode?) -> NavModel {
     /// The entries of the first and second level around a node, or -1, and
     /// the deepest labelled section or group. Copied per node, so each node
     /// costs the same whatever its depth.
-    struct Scope { var entries = [-1, -1]; var id: ID = ""; var label = "" }
+    struct Scope { var entries = [-1, -1]; var id: ID = ""; var label = ""; var aside = false }
     func walk(_ nodes: [TreeNode], _ level: Int, _ sc: Scope) {
         var i = 0
         while i < nodes.count {
@@ -94,8 +94,15 @@ func buildNav(_ root: TreeNode, open: ([TreeNode]) -> TreeNode?) -> NavModel {
                 i = j
                 continue
             }
+            // An aside and all it holds add no entry; its changes count (vocabulary 11.9).
+            if mk.kind == asideType {
+                var inner = sc
+                inner.aside = true
+                walk(n.children, level, inner)
+                continue
+            }
             let label = (mk.label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            if (mk.kind == "halyard.section@1" || mk.kind == groupType), !label.isEmpty {
+            if !sc.aside, mk.kind == "halyard.section@1" || mk.kind == groupType, !label.isEmpty {
                 var inner = sc
                 inner.id = mk.id
                 inner.label = label

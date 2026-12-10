@@ -965,6 +965,15 @@ public enum Components: Vocabulary {
             }
           },
           "markup": {
+            "aside@1": {
+              "doc": "Content that supports what is around it, such as the state of the item or a pending request. Holds blocks other than inputs, and unlabelled stack@1 and grid@1. Unlabelled it is layout; labelled it is a group that may carry markup actions. item@1 may draw it in its side column (vocabulary 11.9). Fallback: section@1.",
+              "fallback": [
+                {
+                  "to": "halyard.section@1",
+                  "doc": "A section with the same label, drawn in place."
+                }
+              ]
+            },
             "grid@1": {
               "doc": "Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.",
               "props": {
@@ -2114,6 +2123,16 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.markdown = values["markdown"].string
             self.text = values["text"].string
+        }
+    }
+
+    /// The props of markup aside@1. Content that supports what is around it, such as the state of the item or a pending request. Holds blocks other than inputs, and unlabelled stack@1 and grid@1. Unlabelled it is layout; labelled it is a group that may carry markup actions. item@1 may draw it in its side column (vocabulary 11.9). Fallback: section@1.
+    public struct AsideV1: MarkupProps, Equatable {
+        public static let typeName = "halyard-components.aside@1"
+        public static var vocabulary: Manifest { Components.manifest }
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
         }
     }
 

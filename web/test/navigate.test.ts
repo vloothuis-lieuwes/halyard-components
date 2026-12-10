@@ -80,6 +80,19 @@ describe("counting", () => {
     expect(changeRuns([{ op: "delete", text: "a" }, { op: "equal", text: "" }, { op: "insert", text: "b" }])).toEqual([[0, 2]]);
   });
 
+  it("skips asides and all they hold, and counts their changes", () => {
+    const root: N = {
+      children: [
+        mk("-components.aside@1", "side", "Status", diff("d1", "insert", "x")),
+        mk("-components.aside@1", "bad", "", mk(".section@1", "inner", "Inner", diff("d2", "delete", "y"))),
+        mk(".section@1", "s", "Body"),
+      ],
+    };
+    const m = buildNav(root as never, first);
+    expect(m.entries.map((e) => e.id)).toEqual(["s"]);
+    expect(m.changes.map((c) => c.block)).toEqual(["d1", "d2"]);
+  });
+
   it("caps entries and changes and reports a cut diff", () => {
     const ops: string[] = [];
     for (let i = 0; i < MAX_HUNKS + 10; i++) ops.push("insert", "x", "equal", "y");

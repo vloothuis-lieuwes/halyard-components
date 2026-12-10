@@ -83,12 +83,15 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 .hy-atlas .hy-item .hy-diff-label { font-size: 12px; color: var(--hya-label); }
 .hy-atlas .hy-item .hy-diff-body { font-size: 16px; line-height: 21px; }
 
-/* A record card beside other content. */
-.hy-atlas .hy-item .hy-placed .hy-block--record { border-width: 1px; padding: 12px 16px; border-radius: 4px; }
-.hy-atlas .hy-item .hy-placed .hy-block--record .hy-tone-dot { display: none; }
-.hy-atlas .hy-item .hy-placed .hy-block--record .hy-title { font-size: 14px; font-weight: 500; }
-.hy-atlas .hy-item .hy-placed .hy-block--record .hy-fields { grid-template-columns: minmax(90px, auto) 1fr; gap: 14px 16px; margin-top: 12px; }
-.hy-atlas .hy-item .hy-placed .hy-block--record dt { color: var(--hya-label); }
+/* A record card beside other content, or in an aside. */
+.hy-atlas .hy-item .hy-placed .hy-block--record, .hy-atlas .hyc-aside .hy-block--record { border-width: 1px; padding: 12px 16px; border-radius: 4px; }
+.hy-atlas .hy-item .hy-placed .hy-block--record .hy-tone-dot, .hy-atlas .hyc-aside .hy-block--record .hy-tone-dot { display: none; }
+.hy-atlas .hy-item .hy-placed .hy-block--record .hy-title, .hy-atlas .hyc-aside .hy-block--record .hy-title { font-size: 14px; font-weight: 500; }
+.hy-atlas .hy-item .hy-placed .hy-block--record .hy-fields, .hy-atlas .hyc-aside .hy-block--record .hy-fields { grid-template-columns: minmax(90px, auto) 1fr; gap: 14px 16px; margin-top: 12px; }
+.hy-atlas .hy-item .hy-placed .hy-block--record dt, .hy-atlas .hyc-aside .hy-block--record dt { color: var(--hya-label); }
+/* An aside's buttons under a rule, as in the design's review card. */
+.hy-atlas .hyc-aside > .hy-actions { gap: 12px; padding-top: 12px; border-top: 1px solid var(--rl-color-border); }
+.hy-atlas .hyc-side { gap: 48px; }
 
 /* Reading aids: the contents column as the design's index. */
 .hy-atlas .hyc-nav--wide { grid-template-columns: minmax(0, 1fr) 266px; column-gap: 40px; }

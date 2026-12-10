@@ -211,3 +211,20 @@ func TestNavigateOfWrongType(t *testing.T) {
 		}
 	}
 }
+
+// TestBuildNavSkipsAsides: an aside and all it holds add no entry, also a
+// malformed one that holds a section; its changes count (vocabulary 11.9).
+func TestBuildNavSkipsAsides(t *testing.T) {
+	root := &page.Node{Children: []*page.Node{
+		node(vocab.TypeAsideV1, "side", "Status", diffNode("d1", "insert", "x")),
+		node(vocab.TypeAsideV1, "bad", "", node(vocab.TypeSection, "inner", "Inner", diffNode("d2", "delete", "y"))),
+		node(vocab.TypeSection, "s", "Body"),
+	}}
+	m := vocab.BuildNav(root, nil)
+	if len(m.Entries) != 1 || m.Entries[0].ID != "s" {
+		t.Errorf("entries = %+v, want only s", m.Entries)
+	}
+	if len(m.Changes) != 2 || m.Changes[0].Block != "d1" || m.Changes[1].Block != "d2" {
+		t.Errorf("changes = %+v", m.Changes)
+	}
+}

@@ -1,0 +1,38 @@
+{
+  "name": "item: an aside with a status card and the review form's buttons",
+  "check": "ok",
+  "outline": "# ! halyard-components.tab@1: Data\n  - ! halyard-components.record@1: Personnel records\n# ! halyard-components.tab@1: Review & version\n  # ! halyard-components.aside@1: Waiting for review\n    - ! halyard-components.record@1: Waiting for review\n  # Request review\n    - Owner: mark\n    - Team: shared\n    - Version: 0.2\n    - Due date: 2026-12-12\n    - Description\n  # Purpose\n    - ! halyard-components.text@1: Purpose\n  # Legal basis\n    - ! halyard-components.text@1: Legal basis\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/item/R-7",
+    "title": "Personnel records",
+    "subject": "R-7",
+    "position": "p1",
+    "lens": "halyard-components.item@1",
+    "props": {"navigate": ["contents"]},
+    "blocks": [
+      {"id": "R-7", "type": "halyard-components.record@1", "label": "Personnel records", "props": {"key": "R-7", "fields": [{"field": "owner", "label": "Owner", "value": "Mark Jansen"}, {"field": "status", "label": "Status", "value": "In review"}]}},
+      {"id": "req", "type": "halyard-components.record@1", "label": "Waiting for review", "props": {"fields": [{"label": "Reviewer", "value": "Mark Jansen"}, {"label": "Due date", "value": "2026-12-12"}, {"label": "Version", "value": "0.2"}]}},
+      {"id": "in:owner", "type": "halyard.input@1", "label": "Owner", "props": {"name": "owner", "input": "choice", "value": "mark", "choices": [{"value": "mark", "label": "Mark Jansen"}, {"value": "ann", "label": "Ann de Vries"}]}},
+      {"id": "in:team", "type": "halyard.input@1", "label": "Team", "props": {"name": "team", "input": "choice", "value": "shared", "choices": [{"value": "shared", "label": "Shared with team"}, {"value": "me", "label": "Only me"}]}},
+      {"id": "in:version", "type": "halyard.input@1", "label": "Version", "props": {"name": "version", "value": "0.2"}},
+      {"id": "in:due", "type": "halyard.input@1", "label": "Due date", "props": {"name": "due", "input": "date", "value": "2026-12-12"}},
+      {"id": "in:desc", "type": "halyard.input@1", "label": "Description", "props": {"name": "description", "input": "longtext"}, "decor": [{"name": "halyard-components.colspan@1", "props": {"cols": {"medium": 2, "expanded": 4}}}]},
+      {"id": "t:purpose", "type": "halyard-components.text@1", "label": "Purpose", "props": {"text": "Pay salaries and keep the records the law requires."}},
+      {"id": "t:basis", "type": "halyard-components.text@1", "label": "Legal basis", "props": {"text": "Contract of employment; legal obligation."}}
+    ],
+    "markup": [
+      {"id": "tab:data", "kind": "halyard-components.tab@1", "label": "Data", "start": "R-7", "end": "R-7"},
+      {"id": "tab:review", "kind": "halyard-components.tab@1", "label": "Review & version", "start": "req", "end": "t:basis", "props": {"open": true}},
+      {"id": "status", "kind": "halyard-components.aside@1", "label": "Waiting for review", "parent": "tab:review", "start": "req", "end": "req"},
+      {"id": "form:review", "kind": "halyard.form@1", "label": "Request review", "parent": "tab:review", "start": "in:owner", "end": "in:desc"},
+      {"id": "grid:review", "kind": "halyard-components.grid@1", "parent": "form:review", "start": "in:owner", "end": "in:desc", "props": {"cols": {"compact": 1, "medium": 2, "expanded": 4}}},
+      {"id": "s:purpose", "kind": "halyard.section@1", "label": "Purpose", "parent": "tab:review", "start": "t:purpose", "end": "t:purpose"},
+      {"id": "s:basis", "kind": "halyard.section@1", "label": "Legal basis", "parent": "tab:review", "start": "t:basis", "end": "t:basis"}
+    ],
+    "actions": [
+      {"id": "request", "kind": "submit", "label": "Request review", "weight": "main", "form": "form:review", "scope": {"level": "markup", "target": "status"}},
+      {"id": "cancel", "kind": "submit", "label": "Cancel", "weight": "decline", "scope": {"level": "markup", "target": "status"}}
+    ]
+  }
+}

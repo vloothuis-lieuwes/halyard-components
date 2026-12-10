@@ -120,6 +120,9 @@ type navBuilder struct {
 type scope struct {
 	entries   [2]int
 	id, label string
+	// aside is set inside aside@1 markup, which adds no entries
+	// (vocabulary 11.9).
+	aside bool
 }
 
 func (b *navBuilder) walk(parent *page.Node, level int, sc scope) {
@@ -152,7 +155,12 @@ func (b *navBuilder) walk(parent *page.Node, level int, sc scope) {
 			if t := b.open(parent, tabs); t != nil {
 				b.walk(t, level, sc)
 			}
-		case (n.Markup.Kind == TypeSection || n.Markup.Kind == TypeGroupV1) && strings.TrimSpace(n.Markup.Label) != "":
+		case n.Markup.Kind == TypeAsideV1:
+			// An aside and all it holds add no entry; its changes count.
+			inner := sc
+			inner.aside = true
+			b.walk(n, level, inner)
+		case !sc.aside && (n.Markup.Kind == TypeSection || n.Markup.Kind == TypeGroupV1) && strings.TrimSpace(n.Markup.Label) != "":
 			inner := sc
 			inner.id, inner.label = n.Markup.ID, strings.TrimSpace(n.Markup.Label)
 			next := level

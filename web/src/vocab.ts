@@ -65,6 +65,7 @@ export const T = {
   tab: "halyard-components.tab@1",
   stack: "halyard-components.stack@1",
   grid: "halyard-components.grid@1",
+  aside: "halyard-components.aside@1",
   surface: "halyard-components.surface@1",
   shade: "halyard-components.shade@1",
   colspan: "halyard-components.colspan@1",

@@ -963,6 +963,15 @@ export const manifest: Manifest = {
     }
   },
   "markup": {
+    "aside@1": {
+      "doc": "Content that supports what is around it, such as the state of the item or a pending request. Holds blocks other than inputs, and unlabelled stack@1 and grid@1. Unlabelled it is layout; labelled it is a group that may carry markup actions. item@1 may draw it in its side column (vocabulary 11.9). Fallback: section@1.",
+      "fallback": [
+        {
+          "to": "halyard.section@1",
+          "doc": "A section with the same label, drawn in place."
+        }
+      ]
+    },
     "grid@1": {
       "doc": "Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.",
       "props": {
@@ -1416,7 +1425,7 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
+export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1"] as const;
@@ -1859,6 +1868,20 @@ export function decodeTextV1(props: unknown): DecodeResult<TextV1> {
 /** Returns the props of v, writing every member. */
 export function encodeTextV1(v: TextV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "text@1", v);
+}
+
+/** The props of markup aside@1. Content that supports what is around it, such as the state of the item or a pending request. Holds blocks other than inputs, and unlabelled stack@1 and grid@1. Unlabelled it is layout; labelled it is a group that may carry markup actions. item@1 may draw it in its side column (vocabulary 11.9). Fallback: section@1. */
+export interface AsideV1 {
+}
+
+/** Decodes the props of markup aside@1. */
+export function decodeAsideV1(props: unknown): DecodeResult<AsideV1> {
+  return decodeProps<AsideV1>(manifest, "markup", "aside@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeAsideV1(v: AsideV1): Record<string, unknown> {
+  return encodeProps(manifest, "markup", "aside@1", v);
 }
 
 /** The props of markup grid@1. Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1. */

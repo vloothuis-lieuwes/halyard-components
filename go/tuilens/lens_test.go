@@ -1,6 +1,7 @@
 package tuilens
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
 	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
 	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
+	hfit "github.com/vloothuis-lieuwes/halyard/go/server/fit"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
@@ -1430,6 +1432,49 @@ func TestDashboardTileLabelOnce(t *testing.T) {
 	for _, want := range []string{"10", "Bugs", "Open bugs", "5"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("%q missing:\n%s", want, out)
+		}
+	}
+}
+
+// TestItemAsideInPlace: the terminal leaves aside@1 out of its caps, as
+// the layout kinds, so a server sends its fallback: a section with the same
+// label and id, drawn in place before the blocks after it
+// (vocabulary 11.9).
+func TestItemAsideInPlace(t *testing.T) {
+	r := tui.NewRenderers()
+	Register(r, WithDisplay(testDisplay))
+	if r.Caps().Has(vocab.TypeAsideV1) {
+		t.Fatal("aside@1 in the terminal's caps")
+	}
+	p := lensPage(vocab.TypeItemV1)
+	p.Subject = "h"
+	p.Blocks = []halyard.Block{
+		{ID: "card", Type: vocab.TypeRecordV1, Label: "Pending card"},
+		{ID: "loose", Type: vocab.TypeRecordV1, Label: "Loose card"},
+		{ID: "h", Type: vocab.TypeRecordV1, Label: "Ticket"},
+	}
+	p.Markup = []halyard.Markup{
+		{ID: "side", Kind: vocab.TypeAsideV1, Label: "Status", Start: "card", End: "card"},
+		{ID: "bare", Kind: vocab.TypeAsideV1, Start: "loose", End: "loose"},
+	}
+	p.Actions = []halyard.Action{{ID: "cancel", Kind: halyard.KindSubmit, Label: "Withdraw", Scope: halyard.Scope{Level: halyard.LevelMarkup, Target: &halyard.Target{ID: "side"}}}}
+	f := &hfit.Fallback{Catalog: vocab.Catalog, Code: vocab.Fallbacks}
+	sent, err := f.Page(context.Background(), r.Caps(), p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := newHarness(t, sent).view(100, 30)
+	st, card, loose, ticket := strings.Index(out, "Status"), strings.Index(out, "Pending card"), strings.Index(out, "Loose card"), strings.Index(out, "Ticket")
+	if st < 0 || !(st < card && card < loose && loose < ticket) {
+		t.Fatalf("order: %s", out)
+	}
+	if strings.Contains(out, "aside@1") {
+		t.Fatalf("aside not drawn as a section: %s", out)
+	}
+	// The section keeps the aside's id, so its actions still apply to it.
+	for _, m := range sent.Markup {
+		if m.ID == "side" && m.Kind != baseline.TypeSectionV1 {
+			t.Fatalf("aside sent as %s", m.Kind)
 		}
 	}
 }

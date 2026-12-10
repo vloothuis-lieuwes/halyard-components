@@ -1,0 +1,10 @@
+{
+  "doc": "Content that supports what is around it, such as the state of the item or a pending request. Holds blocks other than inputs, and unlabelled stack@1 and grid@1. Unlabelled it is layout; labelled it is a group that may carry markup actions. item@1 may draw it in its side column (vocabulary 11.9). Fallback: section@1.",
+  "props": {},
+  "fallback": [
+    {
+      "to": "halyard.section@1",
+      "doc": "A section with the same label, drawn in place."
+    }
+  ]
+}

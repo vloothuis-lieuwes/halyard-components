@@ -73,27 +73,63 @@ struct ItemLens: View {
     /// Where to move the view: set by the user's choice in an aid only.
     @State private var target: NavAnchor?
     @AccessibilityFocusState private var focus: NavAnchor?
+    /// The width the lens is drawn in, for its size class.
+    @State private var width: CGFloat = 0
+
+    /// The open tab of a run of tabs, as its tab bar shows it.
+    private func open(_ run: [TreeNode]) -> TreeNode? {
+        openTab(run, chosen: run.first?.markup.flatMap { tabs[$0.id] })
+    }
 
     var body: some View {
         let offer = NavOffer(item.props.navigate)
+        // Leading asides go to a column beside the body when the lens is
+        // expanded or wider (vocabulary 11.9). The column stays while any
+        // tab has one.
+        let side = SizeClass(width: width) >= .expanded && hasLeadingAsides(item.root)
+        let body = drawnBody(item.root, open: open)
+        let lifted = side ? leadingAsides(body) : []
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    // Notices are read first, then the side column, then the body.
                     Notices(problems: item.problems, warnings: item.warnings)
-                    ItemNodes(item: item, nodes: item.root.children, depth: 0, folds: $folds, tabChoices: $tabs, focus: $focus)
-                    let onCards = cardDownloads(item.root, links: item.page.links ?? [])
-                    let files = (item.page.links ?? []).filter { $0.kind == downloadKind && !onCards.contains($0.id) }
-                    if !files.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(verbatim: strings(.files)).font(.headline)
-                            ForEach(files) { l in item.view(for: l) }
+                        .frame(maxWidth: side ? 1212 : 900, alignment: .leading)
+                    HStack(alignment: .top, spacing: 32) {
+                        VStack(alignment: .leading, spacing: 18) {
+                            ItemNodes(item: item, nodes: item.root.children, depth: 0, folds: $folds, tabChoices: $tabs, focus: $focus,
+                                lifted: Set(lifted.compactMap { $0.markup?.id }), forms: drawnForms(item.root.children))
+                            let onCards = cardDownloads(item.root, links: item.page.links ?? [])
+                            let files = (item.page.links ?? []).filter { $0.kind == downloadKind && !onCards.contains($0.id) }
+                            if !files.isEmpty {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text(verbatim: strings(.files)).font(.headline)
+                                    ForEach(files) { l in item.view(for: l) }
+                                }
+                            }
+                        }
+                        .frame(maxWidth: 900, alignment: .leading)
+                        if side {
+                            // One group named by the client; read first, as the
+                            // leading asides come first in block order.
+                            let forms = drawnForms(body)
+                            VStack(alignment: .leading, spacing: 16) {
+                                ForEach(lifted, id: \.markup?.id) { n in
+                                    AsideView(item: item, node: n, forms: forms,
+                                        nodes: AnyView(ItemNodes(item: item, nodes: n.children, depth: 1, folds: $folds, tabChoices: $tabs, focus: $focus, forms: forms)))
+                                }
+                            }
+                            .frame(width: 280, alignment: .leading)
+                            .accessibilityElement(children: .contain)
+                            .accessibilityLabel(Text(verbatim: strings(.details)))
+                            .accessibilitySortPriority(1)
                         }
                     }
                 }
                 .padding()
-                .frame(maxWidth: 900, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .onChange(of: target) { _, t in
                 guard let t else { return }
                 target = nil
@@ -282,6 +318,10 @@ struct ItemNodes: View {
     var focus: AccessibilityFocusState<NavAnchor?>.Binding
     /// The label of the enclosing section, if any.
     var section: String? = nil
+    /// The ids of the asides the lens draws beside the body; they are left out here.
+    var lifted: Set<ID> = []
+    /// The forms drawn with these nodes, for the form actions of asides (vocabulary 11.9).
+    var forms: Set<ID> = []
 
     var body: some View {
         let tabs = nodes.filter { isKind($0.markup, "halyard-components.tab@1") }
@@ -292,8 +332,14 @@ struct ItemNodes: View {
         ForEach(Array(nodes.enumerated()), id: \.offset) { i, n in
             if let b = n.block {
                 ItemBlock(item: item, block: b)
+            } else if let m = n.markup, lifted.contains(m.id) {
+                EmptyView()
             } else if let m = n.markup {
-                if isKind(m, "halyard-components.tab@1") {
+                if asideWellFormed(n) {
+                    // An aside drawn in place (vocabulary 11.9).
+                    AsideView(item: item, node: n, forms: forms,
+                        nodes: AnyView(ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus, forms: forms)))
+                } else if isKind(m, "halyard-components.tab@1") {
                     if i == firstTab {
                         VStack(alignment: .leading, spacing: 10) {
                             TabBar(tabs: tabs, chosen: chosen, navigate: { tabNavigation(item, $0) })
@@ -303,7 +349,8 @@ struct ItemNodes: View {
                                     HStack { ForEach(actions) { a in Button { item.perform(a, subject: om.id) } label: { Text(verbatim: a.label) } } }
                                         .buttonStyle(.bordered)
                                 }
-                                ItemNodes(item: item, nodes: open.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus)
+                                ItemNodes(item: item, nodes: open.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus,
+                                    lifted: lifted, forms: drawnForms(open.children))
                             }
                         }
                     }
@@ -321,7 +368,7 @@ struct ItemNodes: View {
                         } else {
                             item.header(for: m)
                         }
-                        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus)
+                        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus, forms: forms)
                         FormButtons(item: item, form: m.id)
                     }
                     .accessibilityElement(children: .contain)
@@ -368,7 +415,8 @@ extension ItemNodes {
                 if c > shown { Text(verbatim: strings.more(Int(c) - shown)).font(.caption).foregroundStyle(.secondary) }
             }
             Spacer()
-            let actions = item.markupActions(m.id)
+            // A malformed aside offers a form action only while its form is drawn (vocabulary 11.9).
+            let actions = m.kind == asideType ? asideActions(item.markupActions(m.id), forms: forms) : item.markupActions(m.id)
             if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
         }
     }
@@ -377,7 +425,7 @@ extension ItemNodes {
         if n.children.isEmpty {
             Text(verbatim: strings(.none)).font(.callout).foregroundStyle(.tertiary)
         }
-        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus, section: m.label)
+        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus, section: m.label, forms: forms)
     }
 }
 

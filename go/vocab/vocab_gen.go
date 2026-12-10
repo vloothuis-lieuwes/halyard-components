@@ -968,6 +968,15 @@ const manifestJSON = `{
 		}
 	},
 	"markup": {
+		"aside@1": {
+			"doc": "Content that supports what is around it, such as the state of the item or a pending request. Holds blocks other than inputs, and unlabelled stack@1 and grid@1. Unlabelled it is layout; labelled it is a group that may carry markup actions. item@1 may draw it in its side column (vocabulary 11.9). Fallback: section@1.",
+			"fallback": [
+				{
+					"to": "halyard.section@1",
+					"doc": "A section with the same label, drawn in place."
+				}
+			]
+		},
 		"grid@1": {
 			"doc": "Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.",
 			"props": {
@@ -1436,6 +1445,7 @@ const (
 	TypeRecordV1    = "halyard-components.record@1"
 	TypeStepsV1     = "halyard-components.steps@1"
 	TypeTextV1      = "halyard-components.text@1"
+	TypeAsideV1     = "halyard-components.aside@1"
 	TypeGridV1      = "halyard-components.grid@1"
 	TypeGroupV1     = "halyard-components.group@1"
 	TypeStackV1     = "halyard-components.stack@1"
@@ -1464,7 +1474,7 @@ const (
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeChartV1, TypeDiffV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1}
+var Names = []string{TypeChartV1, TypeDiffV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
@@ -2647,6 +2657,27 @@ func (v TextV1) Encode() map[string]any {
 		"markdown": v.Markdown,
 		"text":     v.Text,
 	}
+	return m
+}
+
+// AsideV1 holds the props of markup aside@1. Content that supports what is around it, such as the state of the item or a pending request. Holds blocks other than inputs, and unlabelled stack@1 and grid@1. Unlabelled it is layout; labelled it is a group that may carry markup actions. item@1 may draw it in its side column (vocabulary 11.9). Fallback: section@1.
+type AsideV1 struct {
+}
+
+// DecodeAsideV1 decodes the props of markup aside@1. ok is false when a
+// core prop is missing or bad.
+func DecodeAsideV1(props map[string]any) (v AsideV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindMarkup, TypeAsideV1, props)
+	return asideV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func asideV1FromValue(_ any) AsideV1 {
+	return AsideV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v AsideV1) Encode() map[string]any {
+	m := map[string]any{}
 	return m
 }
 
