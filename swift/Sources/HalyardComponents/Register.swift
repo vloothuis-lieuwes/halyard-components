@@ -101,6 +101,8 @@ extension Renderers {
         decoration(Components.ToneV1.self) { content, _ in content }
         decoration(Components.ColorV1.self) { content, _ in content }
         decoration(Components.ThumbV1.self) { content, _ in content }
+        // On a page, thumb@1 draws its image before the title (vocabulary 8).
+        pageDecoration(Components.ThumbV1.self) { title, p in TitleThumb(path: p.path, title: title) }
         decoration(Components.IconV1.self) { content, _ in content }
         decoration(Components.ColspanV1.self) { content, _ in content }
         decoration(Components.GrowV1.self) { content, _ in content }

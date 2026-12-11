@@ -2,7 +2,7 @@ module github.com/vloothuis-lieuwes/halyard-components/gallery
 
 go 1.26.5
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 // The vocabulary and the terminal lenses in this repository.
 replace (
@@ -18,8 +18,8 @@ require (
 	github.com/charmbracelet/x/vt v0.1.2
 	github.com/vloothuis-lieuwes/halyard-components/go v0.0.0
 	github.com/vloothuis-lieuwes/halyard-components/go/tuilens v0.0.0
-	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261210075018-9aaa4a60e971
-	github.com/vloothuis-lieuwes/halyard/go/client/tui v0.0.0-20261210075018-9aaa4a60e971
+	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261211075101-d1631db12214
+	github.com/vloothuis-lieuwes/halyard/go/client/tui v0.0.0-20261211075101-d1631db12214
 )
 
 require (
@@ -50,8 +50,8 @@ require (
 	github.com/yuin/goldmark v1.8.5 // indirect
 	github.com/yuin/goldmark-emoji v1.0.5 // indirect
 	golang.org/x/image v0.45.0 // indirect
-	golang.org/x/net v0.56.0 // indirect
-	golang.org/x/sync v0.22.0 // indirect
-	golang.org/x/sys v0.47.0 // indirect
-	golang.org/x/text v0.41.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 )
