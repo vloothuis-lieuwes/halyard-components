@@ -27,12 +27,23 @@ function decorOf(n: TreeNode): readonly LayoutDecor[] | undefined {
 /**
  * stack@1: `--hc-row-<class>` is 1 where the axis is row, 0 where it is
  * column (the default). Each cell has its grow@1 share in `--hc-weight`.
+ * A content-sized block (grow@1 0) is an `hc-fit` cell: `--hc-fit` is the
+ * part of the row it may take at most, its share with weight 1, and
+ * `--hc-gaps` the gaps in the row (vocabulary 16).
  */
 export function placeStack(props: unknown, children: readonly TreeNode[]): Placement {
   const axis = raw(props, "axis");
   const vars: Record<string, number> = {};
   for (const c of CLASSES) vars[`--hc-row-${c}`] = resolveClass(axis, c, isAxis) === "row" ? 1 : 0;
-  return { class: "hc-stack", vars, cells: children.map((n) => ({ vars: { "--hc-weight": weightOf(decorOf(n)) } })) };
+  const weights = children.map((n) => weightOf(decorOf(n), !!n.block));
+  const total = weights.reduce((a, w) => a + (w || 1), 0);
+  return {
+    class: "hc-stack",
+    vars,
+    cells: weights.map((w): Placement["cells"][number] =>
+      w ? { vars: { "--hc-weight": w } } : { class: "hc-fit", vars: { "--hc-fit": 1 / total, "--hc-gaps": children.length - 1 } },
+    ),
+  };
 }
 
 /**

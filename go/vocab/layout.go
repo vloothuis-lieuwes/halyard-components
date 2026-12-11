@@ -128,7 +128,8 @@ func SplitSideBySide(c SizeClass) bool { return c >= Expanded }
 
 // Slots shares width along a row by weights. It reads only the parent's
 // width and the weights, never the children's content. A weight outside
-// 1 to 12 counts as 1.
+// 1 to 12 counts as 1, so a content-sized block (grow@1 0) gets a share
+// here; a client that draws one sizes it from its content.
 func Slots(width int, weights []any) []int {
 	if len(weights) == 0 {
 		return nil

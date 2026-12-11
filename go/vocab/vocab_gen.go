@@ -1284,7 +1284,7 @@ const manifestJSON = `{
 				"grow": {
 					"type": "integer",
 					"default": 1,
-					"doc": "The share, 1 to 12. Other values read as 1."
+					"doc": "The share, 0 to 12. 0 on a block: as wide as its content, at most the share of weight 1. On markup 0 reads as 1. Other values read as 1."
 				}
 			}
 		},
@@ -3170,7 +3170,7 @@ func (v ColspanV1) Encode() map[string]any {
 
 // GrowV1 holds the props of decoration grow@1. The share of the main axis a child of a stack@1 takes, relative to its siblings. Applies only to a direct child of stack@1 layout markup; elsewhere a client drops it.
 type GrowV1 struct {
-	// The share, 1 to 12. Other values read as 1.
+	// The share, 0 to 12. 0 on a block: as wide as its content, at most the share of weight 1. On markup 0 reads as 1. Other values read as 1.
 	Grow int64 `json:"grow"`
 }
 

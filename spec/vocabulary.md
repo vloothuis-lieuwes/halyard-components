@@ -1429,7 +1429,15 @@ Decorations for children of layout markup:
   count, so it reads the value for the `wide` class and clamps it to its
   columns.
 - `grow@1` gives a direct child of `stack@1` a share of
-  the main axis, relative to its siblings.
+  the main axis, relative to its siblings. A block with `grow@1` 0 is
+  content-sized: in a row it is as wide as its content, at most the share
+  it would get with weight 1, and its siblings share the rest. It is
+  meant for a small block such as a pill or a short text after another
+  block; a block that fills its width, such as a chart, has no useful
+  content width. On markup 0 reads as 1, because markup takes its class
+  from its slot. In a column 0 changes nothing: every child takes its
+  content's height and the full width. A client that does not know 0
+  reads it as 1, so a server cannot count on it.
 
 A client drops `colspan@1` and `grow@1` on any other item, without a
 placeholder. Without them every child gets an equal share.
@@ -1449,8 +1457,12 @@ drawn in, never from the screen:
 - Top-level layout markup gets the width of the region the page is drawn
   in. Each child gets the slot its parent gives it.
 - A parent sets each child's slot from its own width and props (`cols`,
-  `grow@1`, `colspan@1`), never from the child's content. Classes resolve
-  top-down in one pass.
+  `grow@1`, `colspan@1`), never from the content of markup. The one
+  exception is a content-sized block (`grow@1` 0), whose slot is its
+  content's width up to its weight-1 share. Its siblings share what is
+  left, so their slots, and the class of a markup sibling, depend on that
+  block's content. Classes still resolve top-down in one pass: blocks
+  have no class, so nothing feeds back into the block's own width.
 - Blocks have no class. A decoration on a block resolves against the
   layout markup that holds it.
 - A `grid@1` drops to the largest
@@ -1470,8 +1482,9 @@ union types. Clients resolve the raw props with `resolveClass` (web) and
 reports a plain value as a `type` problem.
 
 **Bounds.** The manifest format has no ranges, so this section sets them.
-Every count and weight is an integer from 1 to 12. A client ignores a
-value outside that range, as if it were not sent. With no value left, a
+Every count and weight is an integer from 1 to 12; `grow@1` also takes
+0 (content-sized). A client ignores a value outside that range, as if it
+were not sent. With no value left, a
 count or weight is 1. It also clamps a `colspan@1` to the grid's columns
 in the current class. A client never sizes anything from an unclamped
 value.

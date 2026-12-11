@@ -81,3 +81,29 @@ private func perClass(_ v: [String: Double]) -> JSONValue { .object(v.mapValues 
     #expect(cellFrames(p, width: 1000, spacing: 16) { _, _ in 20 }.rects.count == 100_000)
     #expect(Date().timeIntervalSince(start) < 2)
 }
+
+@Test func aBlockWithGrowZeroIsContentSized() {
+    let props: Props = ["axis": .string("row")]
+    let kids: [[Decoration]?] = [weight(0), weight(0), weight(0)]
+    // Only blocks: on markup 0 reads as 1.
+    let p = planLayout(.stack, props: props, width: 1000, children: kids, blocks: [true, false, true])
+    #expect(p.tracks == [0, 1, 0])
+    // Content widths, each at most the share of weight 1 (300 of 900 free).
+    let f = cellFrames(p, width: 940, spacing: 20, ideal: { [120, 0, 500][$0] }) { _, _ in 20 }
+    #expect(f.rects.map(\.width) == [120, 480, 300])
+    #expect(f.rects.map(\.minX) == [0, 140, 640])
+}
+
+@Test func aRowOfContentSizedBlocksPacksAtTheStart() {
+    let p = planLayout(.stack, props: ["axis": .string("row")], width: 1000, children: [weight(0), weight(0)], blocks: [true, true])
+    let f = cellFrames(p, width: 1000, spacing: 10, ideal: { [100, 50][$0] }) { _, _ in 20 }
+    #expect(f.rects.map(\.width) == [100, 50])
+    #expect(f.rects.map(\.minX) == [0, 110])
+}
+
+@Test func aSingleContentSizedBlockInARowKeepsItsContentWidth() {
+    let p = planLayout(.stack, props: ["axis": .string("row")], width: 800, children: [weight(0)], blocks: [true])
+    #expect(cellFrames(p, width: 800, spacing: 16, ideal: { _ in 90 }) { _, _ in 20 }.rects.map(\.width) == [90])
+    let one = planLayout(.stack, props: ["axis": .string("row")], width: 800, children: [nil])
+    #expect(cellFrames(one, width: 800, spacing: 16) { _, _ in 20 }.rects.map(\.width) == [800])
+}

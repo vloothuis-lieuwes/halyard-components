@@ -1279,7 +1279,7 @@ export const manifest: Manifest = {
         "grow": {
           "type": "integer",
           "default": 1,
-          "doc": "The share, 1 to 12. Other values read as 1."
+          "doc": "The share, 0 to 12. 0 on a block: as wide as its content, at most the share of weight 1. On markup 0 reads as 1. Other values read as 1."
         }
       }
     },
@@ -2157,7 +2157,7 @@ export function encodeColspanV1(v: ColspanV1): Record<string, unknown> {
 
 /** The props of decoration grow@1. The share of the main axis a child of a stack@1 takes, relative to its siblings. Applies only to a direct child of stack@1 layout markup; elsewhere a client drops it. */
 export interface GrowV1 {
-  /** The share, 1 to 12. Other values read as 1. */
+  /** The share, 0 to 12. 0 on a block: as wide as its content, at most the share of weight 1. On markup 0 reads as 1. Other values read as 1. */
   grow: number;
 }
 

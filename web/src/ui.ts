@@ -401,7 +401,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
     view.selected === block.id ? "hy-selected" : "",
     problems.length ? "hy-has-problem" : "",
   ];
-  return html`<article class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${block.id} aria-label=${label}
+  return html`<article class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${block.id} aria-label=${block.label || nothing}
     @focus=${sel.focus} @click=${sel.click}>
     ${edit ? editCorner(view, edit, perf) : nothing}
     <header class="hy-block-head" ?hidden=${!titled && !p.key && !p.thumb && !(opts.menu && actions.length)}>
@@ -412,7 +412,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
       ${!titled ? nothing : url ? html`<a class="hy-title hy-title-link" href=${url} @click=${follow}>${label}</a>` : html`<span class="hy-title">${label}</span>`}
       ${opts.menu && actions.length
         ? html`<details class="hy-menu">
-            <summary class="hy-menu-button" aria-haspopup="true" aria-label=${t("actionsFor", label)} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
+            <summary class="hy-menu-button" aria-haspopup="true" aria-label=${block.label ? t("actionsFor", block.label) : t("actions")} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
             <div class="hy-menu-list" @click=${closeOnClick}>
               ${actionBar(view, actions, perf, true)}
             </div>

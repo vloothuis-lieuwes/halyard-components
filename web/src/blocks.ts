@@ -70,10 +70,11 @@ function hiddenFields(fields: Field[]): TemplateResult | typeof nothing {
 
 /** A `halyard-components.metric@1`: the value large, the unit after it and the delta beside it, all as the server formatted them. */
 function metric(view: ViewContext, block: Block, p: MetricV1): TemplateResult {
-  const label = nameOf(block);
+  // Never the id: an unlabelled block has no caption (vocabulary 16).
+  const label = block.label ?? "";
   const tone = decorTone(block.decor);
   return html`<div class="hy-metric hy-tone--${tone}" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
-    ${label !== tileTitle(view, block.id) ? html`<div class="hy-metric-label">${label}</div>` : nothing}
+    ${label && label !== tileTitle(view, block.id) ? html`<div class="hy-metric-label">${label}</div>` : nothing}
     <div class="hy-metric-line">
       ${toneMark(tone)}
       <span class="hy-metric-value">${p.value}</span>
@@ -103,7 +104,7 @@ const short = (x: string): string => (x.length > 10 ? x.slice(0, 9) + "…" : x)
  * the closed palette of `chart.ts`.
  */
 function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
-  const label = nameOf(block);
+  const label = block.label ?? "";
   const series = capSeries(p.series);
   const kind = chartForm(p.shows, series.length);
   // looks@1 keyed by series label: a tone, or a swatch slot (vocabulary 8.1).
@@ -198,13 +199,13 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
 
   let body: TemplateResult;
   if (barList) {
-    body = html`<ul class="hy-bar-list" aria-label=${label}>${listRows()}</ul>`;
+    body = html`<ul class="hy-bar-list" aria-label=${block.label || nothing}>${listRows()}</ul>`;
   } else if (kind === "pie") {
-    body = html`<svg class="hy-chart-svg hy-chart-pie" viewBox=${`0 0 ${2 * R} ${2 * R}`} role="img" aria-label=${label}>
+    body = html`<svg class="hy-chart-svg hy-chart-pie" viewBox=${`0 0 ${2 * R} ${2 * R}`} role=${block.label ? "img" : nothing} aria-label=${block.label || nothing} aria-hidden=${block.label ? nothing : "true"}>
       ${slices.map((s) => svg`<path d=${s.d} fill=${s.fill} stroke="var(--rl-color-bg)" stroke-width="1"><title>${s.label}: ${s.v}</title></path>`)}
     </svg>`;
   } else {
-    body = html`<svg class="hy-chart-svg" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${label}>
+    body = html`<svg class="hy-chart-svg" viewBox=${`0 0 ${W} ${H}`} role=${block.label ? "img" : nothing} aria-label=${block.label || nothing} aria-hidden=${block.label ? nothing : "true"}>
       <g class="hy-chart-grid">
         ${ticks.map(
           (t) => svg`<line x1=${L} x2=${W - 8} y1=${y(t)} y2=${y(t)}></line>
@@ -219,7 +220,7 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
     </svg>`;
   }
   return html`<figure class="hy-chart" tabindex="0" data-hy-block=${block.id} data-kind=${kind} @focus=${() => view.select(block.id)}>
-    ${label !== tileTitle(view, block.id) ? html`<figcaption class="hy-chart-label">${label}</figcaption>` : nothing}
+    ${label && label !== tileTitle(view, block.id) ? html`<figcaption class="hy-chart-label">${label}</figcaption>` : nothing}
     ${body}
     ${!barList && (legend.length > 1 || kind === "pie")
       ? html`<ul class="hy-chart-legend">
@@ -285,7 +286,7 @@ function log(view: ViewContext, block: Block, p: LogV1): TemplateResult {
   const tone = p.state === "succeeded" ? "success" : p.state === "failed" ? "danger" : "active";
   return html`<figure class="hy-log hy-tone--${tone}" data-hy-block=${block.id} data-state=${p.state} tabindex="0" @focus=${() => view.select(block.id)}>
     <figcaption class="hy-log-head">
-      ${toneMark(tone)}<span class="hy-log-label">${nameOf(block)}</span>
+      ${toneMark(tone)}<span class="hy-log-label">${block.label ?? ""}</span>
       ${p.state === "succeeded"
         ? html`<span class="hy-log-done">${t("finished")}</span>`
         : p.state === "failed"
@@ -331,8 +332,8 @@ function flow(view: ViewContext, block: Block, p: FlowV1): TemplateResult {
     return `M ${e.x0} ${e.y0} C ${m} ${e.y0}, ${m} ${e.y1}, ${e.x1} ${e.y1}`;
   };
   return html`<figure class="hy-flow" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
-    <figcaption class="hy-chart-label">${nameOf(block)}</figcaption>
-    <svg class="hy-chart-svg" viewBox=${`-4 -4 ${FW + 8} ${FH + 8}`} role="img" aria-label=${nameOf(block)}>
+    ${block.label ? html`<figcaption class="hy-chart-label">${block.label}</figcaption>` : nothing}
+    <svg class="hy-chart-svg" viewBox=${`-4 -4 ${FW + 8} ${FH + 8}`} role=${block.label ? "img" : nothing} aria-label=${block.label || nothing} aria-hidden=${block.label ? nothing : "true"}>
       <g transform="translate(80 0)">
         ${layout.edges.map(
           (e) => svg`<path class="hy-flow-edge" d=${band(e)} stroke-width=${e.w} fill="none"><title>${label(e.from)} → ${label(e.to)}: ${e.value}</title></path>`,
@@ -367,8 +368,8 @@ function avatars(block: Block, p: PresenceV1, max = AVATARS_SHOWN): TemplateResu
   const people = p.people.slice(0, LIMITS.people);
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;
-  return html`<div class="hy-avatars" role="group" aria-label=${nameOf(block)} data-hy-block=${block.id}>
-    <span class="hy-visually-hidden">${nameOf(block)}</span>
+  return html`<div class="hy-avatars" role="group" aria-label=${block.label || nothing} data-hy-block=${block.id}>
+    ${block.label ? html`<span class="hy-visually-hidden">${block.label}</span>` : nothing}
     ${shown.map((x) => {
       const parts = [x.name, x.detail, x.agent ? t("automated") : ""].filter(Boolean);
       return html`<span class="hy-avatar ${x.agent ? "hy-avatar--agent" : ""}" style=${`--hy-avatar-hue: ${hue(x.name)}`} tabindex="0"
@@ -390,7 +391,7 @@ function avatars(block: Block, p: PresenceV1, max = AVATARS_SHOWN): TemplateResu
 function steps(view: ViewContext, block: Block, p: StepsV1): TemplateResult {
   const list = p.steps.slice(0, LIMITS.steps);
   const hidden: Record<string, string> = { done: t("stepDone"), next: t("stepNext") };
-  return html`<div class="hy-steps ${p.numbered ? "hy-steps--numbered" : ""}" role="group" aria-label=${nameOf(block)} data-hy-block=${block.id}>
+  return html`<div class="hy-steps ${p.numbered ? "hy-steps--numbered" : ""}" role="group" aria-label=${block.label || nothing} data-hy-block=${block.id}>
     ${block.label ? html`<span class="hy-steps-label" aria-hidden="true">${block.label}</span>` : nothing}
     <ol class="hy-steps-list">
       ${list.map((s, i) => {

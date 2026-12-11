@@ -88,9 +88,13 @@ function decorProp(decor: readonly LayoutDecor[] | undefined, name: string, prop
   return (p as Record<string, unknown>)[prop];
 }
 
-/** The grow@1 share of a child: 1 to 12, else 1. */
-export function weightOf(decor: readonly LayoutDecor[] | undefined): number {
+/**
+ * The grow@1 share of a child: 1 to 12, else 1. With block true, 0 is
+ * kept: a content-sized block (vocabulary 16). On markup 0 reads as 1.
+ */
+export function weightOf(decor: readonly LayoutDecor[] | undefined, block = false): number {
   const g = decorProp(decor, WEIGHT, "grow");
+  if (block && g === 0) return 0;
   return isCount(g) ? g : 1;
 }
 
