@@ -35,6 +35,8 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 .hy-atlas halyard-app .hy-header .hy-title { font-size: 18px; font-weight: 500; line-height: 24px; }
 .hy-atlas halyard-app .hy-fact-pill { padding: 0 8px; font-size: 12px; line-height: 20px; font-weight: 500; gap: 6px; }
 .hy-atlas halyard-app .hy-fact-pill[class*="hy-tone-"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+/* A surface@1 pill in the page, such as a status after a version: as small as the header pill. */
+.hy-atlas halyard-app .hy-decor-box.hy-surface--pill { padding: 0 8px; font-size: 12px; line-height: 20px; font-weight: 400; }
 .hy-atlas halyard-app summary.hy-menu-text { min-height: 28px; padding: 0 8px; font-size: 14px; font-weight: 500; border-radius: 4px; }
 .hy-atlas halyard-app .hy-screen > .hy-page { padding-top: 12px; }
 

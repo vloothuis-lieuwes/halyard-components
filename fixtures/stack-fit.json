@@ -1,0 +1,120 @@
+{
+  "name": "stack-fit",
+  "check": "ok",
+  "outline": "- ! halyard-components.text@1: v:draft\n- ! halyard-components.text@1: s:draft\n- ! halyard-components.text@1: v:live\n- ! halyard-components.text@1: s:live\n",
+  "page": {
+    "halyard": "2.1",
+    "path": "/fixtures/stack-fit",
+    "title": "Publication",
+    "subject": "proc-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {
+        "id": "v:draft",
+        "type": "halyard-components.text@1",
+        "props": {
+          "text": "Draft version 0.2"
+        },
+        "decor": [
+          {
+            "name": "halyard-components.icon@1",
+            "props": {
+              "name": "list"
+            }
+          },
+          {
+            "name": "halyard-components.grow@1",
+            "props": {
+              "grow": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "s:draft",
+        "type": "halyard-components.text@1",
+        "props": {
+          "text": "Not published"
+        },
+        "decor": [
+          {
+            "name": "halyard-components.surface@1",
+            "props": {
+              "variant": "pill",
+              "tone": "neutral"
+            }
+          },
+          {
+            "name": "halyard-components.grow@1",
+            "props": {
+              "grow": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "v:live",
+        "type": "halyard-components.text@1",
+        "props": {
+          "text": "Adopted version 0.1"
+        },
+        "decor": [
+          {
+            "name": "halyard-components.icon@1",
+            "props": {
+              "name": "list"
+            }
+          },
+          {
+            "name": "halyard-components.grow@1",
+            "props": {
+              "grow": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "s:live",
+        "type": "halyard-components.text@1",
+        "props": {
+          "text": "Published"
+        },
+        "decor": [
+          {
+            "name": "halyard-components.surface@1",
+            "props": {
+              "variant": "pill",
+              "tone": "success"
+            }
+          },
+          {
+            "name": "halyard-components.grow@1",
+            "props": {
+              "grow": 0
+            }
+          }
+        ]
+      }
+    ],
+    "markup": [
+      {
+        "id": "row:draft",
+        "kind": "halyard-components.stack@1",
+        "props": {
+          "axis": "row"
+        },
+        "start": "v:draft",
+        "end": "s:draft"
+      },
+      {
+        "id": "row:live",
+        "kind": "halyard-components.stack@1",
+        "props": {
+          "axis": "row"
+        },
+        "start": "v:live",
+        "end": "s:live"
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { Page } from "@sourcehaven/halyard";
 import { chartForm } from "../src/vocab";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -335,5 +336,31 @@ describe("text@1 as a pill", () => {
     expect(text(p)).toContain("In review");
     expect(p.querySelector(".hy-text-icon")).not.toBeNull();
     expect(p.querySelector(".hy-tone-icon")).not.toBeNull();
+    // An unlabelled block has no accessible name of its own: never its id.
+    const card = box.querySelector('article[data-hy-block="status"]')!;
+    expect(card.hasAttribute("aria-label")).toBe(false);
+    expect(app.querySelector("[aria-label='status']")).toBeNull();
+  });
+
+  it("keeps the label as the accessible name of a labelled block", async () => {
+    const page = fixturePage("item.json");
+    page.blocks.push({ id: "named", type: "halyard-components.text@1", label: "Note", props: { text: "Body" } });
+    const { app } = await mount(page, new FakeServer());
+    expect(app.querySelector('article[data-hy-block="named"]')!.getAttribute("aria-label")).toBe("Note");
+  });
+});
+
+describe("text@1 icon and pill styles", () => {
+  const css = readFileSync(`${import.meta.dirname}/../src/style.css`, "utf8");
+  const atlas = readFileSync(`${import.meta.dirname}/../src/styles/atlas.css`, "utf8");
+
+  it("draws the icon inline before the text, not on its own line", () => {
+    expect(css).toContain(".hy-text > .hy-text-icon { display: inline-block;");
+  });
+
+  it("starts a pill with a dot in its tone, grey when neutral", () => {
+    expect(css).toMatch(/\.hy-decor-box\.hy-surface--pill::before \{ content: "";[^}]*border-radius: 50%; background: var\(--hy-surface-line/);
+    expect(css).toContain(".hy-decor-box.hy-surface--pill.hy-surface--tone-neutral::before { background: var(--hyc-t-neutral-strong); }");
+    expect(atlas).toContain(".hy-atlas halyard-app .hy-decor-box.hy-surface--pill {");
   });
 });

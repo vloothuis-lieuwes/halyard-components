@@ -1281,7 +1281,7 @@ public enum Components: Vocabulary {
                 "grow": {
                   "type": "integer",
                   "default": 1,
-                  "doc": "The share, 1 to 12. Other values read as 1."
+                  "doc": "The share, 0 to 12. 0 on a block: as wide as its content, at most the share of weight 1. On markup 0 reads as 1. Other values read as 1."
                 }
               }
             },
@@ -2379,7 +2379,7 @@ public enum Components: Vocabulary {
     public struct GrowV1: DecorationProps, Equatable {
         public static let typeName = "halyard-components.grow@1"
         public static var vocabulary: Manifest { Components.manifest }
-        /// The share, 1 to 12. Other values read as 1.
+        /// The share, 0 to 12. 0 on a block: as wide as its content, at most the share of weight 1. On markup 0 reads as 1. Other values read as 1.
         public var grow: Int
 
         /// Takes decoded values, as `decodeProps` returns them.

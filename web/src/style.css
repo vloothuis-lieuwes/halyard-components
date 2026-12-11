@@ -211,6 +211,8 @@
 .hy-block .hy-tone-dot, .hy-row .hy-tone-dot { display: none; }
 .hy-block:not(.hy-tone--neutral) { border-left: 3px solid var(--hy-tone); }
 .hy-text { margin: 4px 0 0; color: var(--hy-muted); }
+/* The icon@1 of a text@1 sits inline before the text (vocabulary 8). */
+.hy-text > .hy-text-icon { display: inline-block; vertical-align: -2px; margin-right: 6px; }
 .hy-fields { margin: var(--rl-space-2) 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 8px; font-size: var(--rl-font-size-sm); }
 .hy-field { display: contents; }
 .hy-fields dt { color: var(--rl-color-text-muted); }
@@ -683,6 +685,10 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-decor-box.hy-decor--surface { padding: var(--hy-surface-inset); }
 /* pill: a small rounded badge around a short text, such as a status. It takes its own width. */
 .hy-decor-box.hy-surface--pill { display: inline-flex; align-items: center; width: fit-content; max-width: 100%; padding: 2px 10px; border-radius: 999px; background: var(--hy-surface-tint, var(--rl-color-bg-sunken)); color: var(--hy-surface-line, inherit); font-size: var(--rl-font-size-sm); font-weight: var(--rl-font-weight-medium); line-height: 20px; }
+/* A pill starts with a dot in its tone; a neutral pill has a grey dot and muted text. */
+.hy-decor-box.hy-surface--pill::before { content: ""; flex: none; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--hy-surface-line, currentColor); }
+.hy-decor-box.hy-surface--pill.hy-surface--tone-neutral { color: var(--rl-color-text-muted); }
+.hy-decor-box.hy-surface--pill.hy-surface--tone-neutral::before { background: var(--hyc-t-neutral-strong); }
 .hy-surface--pill > .hy-block { padding: 0; border: 0; background: none; box-shadow: none; color: inherit; }
 .hy-surface--pill .hy-text { display: inline-flex; align-items: center; gap: 4px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hy-decor-box.hy-surface--card > .hy-lane, .hy-decor-box.hy-surface--well > .hy-lane { background: transparent; padding: 0; }
@@ -941,6 +947,8 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
 .hy-placed.hc-stack > .hy-cell, .hy-placed.hc-grid > .hy-cell { box-sizing: border-box; min-width: 0; }
 /* stack@1: a column stack gives each cell a whole line; a row stack shares one line by weight. */
 .hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-slim); flex: calc(var(--r) * var(--hc-weight, 1) + 1 - var(--r)) 1 calc((1 - var(--r)) * 100%); }
+/* A content-sized block (grow@1 0): in a row as wide as its content, at most its share with weight 1; in a column a full line. */
+.hy-placed.hc-stack > .hy-cell.hc-fit { flex: calc(1 - var(--r)) 1 auto; min-width: calc((1 - var(--r)) * 100%); max-width: calc(var(--r) * (100% - var(--hc-gaps) * var(--hc-gap)) * var(--hc-fit) + (1 - var(--r)) * 100%); }
 @container (min-width: 360px) { .hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-compact); } }
 @container (min-width: 600px) { .hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-medium); } }
 @container (min-width: 840px) { .hy-placed.hc-stack > .hy-cell { --r: var(--hc-row-expanded); } }

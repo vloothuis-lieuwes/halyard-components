@@ -198,13 +198,13 @@ function chart(view: ViewContext, block: Block, p: ChartV1): TemplateResult {
 
   let body: TemplateResult;
   if (barList) {
-    body = html`<ul class="hy-bar-list" aria-label=${label}>${listRows()}</ul>`;
+    body = html`<ul class="hy-bar-list" aria-label=${block.label || nothing}>${listRows()}</ul>`;
   } else if (kind === "pie") {
-    body = html`<svg class="hy-chart-svg hy-chart-pie" viewBox=${`0 0 ${2 * R} ${2 * R}`} role="img" aria-label=${label}>
+    body = html`<svg class="hy-chart-svg hy-chart-pie" viewBox=${`0 0 ${2 * R} ${2 * R}`} role="img" aria-label=${block.label || nothing}>
       ${slices.map((s) => svg`<path d=${s.d} fill=${s.fill} stroke="var(--rl-color-bg)" stroke-width="1"><title>${s.label}: ${s.v}</title></path>`)}
     </svg>`;
   } else {
-    body = html`<svg class="hy-chart-svg" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${label}>
+    body = html`<svg class="hy-chart-svg" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${block.label || nothing}>
       <g class="hy-chart-grid">
         ${ticks.map(
           (t) => svg`<line x1=${L} x2=${W - 8} y1=${y(t)} y2=${y(t)}></line>
@@ -332,7 +332,7 @@ function flow(view: ViewContext, block: Block, p: FlowV1): TemplateResult {
   };
   return html`<figure class="hy-flow" tabindex="0" data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
     <figcaption class="hy-chart-label">${nameOf(block)}</figcaption>
-    <svg class="hy-chart-svg" viewBox=${`-4 -4 ${FW + 8} ${FH + 8}`} role="img" aria-label=${nameOf(block)}>
+    <svg class="hy-chart-svg" viewBox=${`-4 -4 ${FW + 8} ${FH + 8}`} role="img" aria-label=${block.label || nothing}>
       <g transform="translate(80 0)">
         ${layout.edges.map(
           (e) => svg`<path class="hy-flow-edge" d=${band(e)} stroke-width=${e.w} fill="none"><title>${label(e.from)} → ${label(e.to)}: ${e.value}</title></path>`,
@@ -367,7 +367,7 @@ function avatars(block: Block, p: PresenceV1, max = AVATARS_SHOWN): TemplateResu
   const people = p.people.slice(0, LIMITS.people);
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;
-  return html`<div class="hy-avatars" role="group" aria-label=${nameOf(block)} data-hy-block=${block.id}>
+  return html`<div class="hy-avatars" role="group" aria-label=${block.label || nothing} data-hy-block=${block.id}>
     <span class="hy-visually-hidden">${nameOf(block)}</span>
     ${shown.map((x) => {
       const parts = [x.name, x.detail, x.agent ? t("automated") : ""].filter(Boolean);
@@ -390,7 +390,7 @@ function avatars(block: Block, p: PresenceV1, max = AVATARS_SHOWN): TemplateResu
 function steps(view: ViewContext, block: Block, p: StepsV1): TemplateResult {
   const list = p.steps.slice(0, LIMITS.steps);
   const hidden: Record<string, string> = { done: t("stepDone"), next: t("stepNext") };
-  return html`<div class="hy-steps ${p.numbered ? "hy-steps--numbered" : ""}" role="group" aria-label=${nameOf(block)} data-hy-block=${block.id}>
+  return html`<div class="hy-steps ${p.numbered ? "hy-steps--numbered" : ""}" role="group" aria-label=${block.label || nothing} data-hy-block=${block.id}>
     ${block.label ? html`<span class="hy-steps-label" aria-hidden="true">${block.label}</span>` : nothing}
     <ol class="hy-steps-list">
       ${list.map((s, i) => {

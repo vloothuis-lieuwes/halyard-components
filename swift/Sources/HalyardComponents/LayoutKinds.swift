@@ -58,9 +58,12 @@ private func decorProp(_ decor: [Decoration]?, _ name: String, _ prop: String) -
     decor?.first { $0.name == name }?.props?[prop]
 }
 
-/// The grow@1 share of a child: 1 to 12, else 1.
-func weightOf(_ decor: [Decoration]?) -> Int {
-    decorProp(decor, Components.GrowV1.typeName, "grow").flatMap(layoutCount) ?? 1
+/// The grow@1 share of a child: 1 to 12, else 1. For a block 0 is kept:
+/// a content-sized block (vocabulary 16). On markup 0 reads as 1.
+func weightOf(_ decor: [Decoration]?, block: Bool = false) -> Int {
+    let raw = decorProp(decor, Components.GrowV1.typeName, "grow")
+    if block, case .number(let n)? = raw, n == 0 { return 0 }
+    return raw.flatMap(layoutCount) ?? 1
 }
 
 /// The colspan@1 columns of a grid child, or of a dashboard group, for
@@ -80,7 +83,8 @@ struct LayoutCell: Equatable {
 }
 
 /// A layout for one width: the share of each column track and a cell per
-/// child, in block order. One track means the children stack.
+/// child, in block order. One track means the children stack. A track of
+/// share 0 holds a content-sized block.
 struct LayoutPlan: Equatable {
     var tracks: [Int]
     var cells: [LayoutCell]
@@ -93,8 +97,9 @@ struct LayoutPlan: Equatable {
 /// The plan of layout markup of kind for an area width wide (vocabulary
 /// 16). It reads only the width, the raw props and the decorations of the
 /// direct children, never their content. minCell is the narrowest a grid
-/// cell may be, spacing the gap between cells.
-func planLayout(_ kind: LayoutKind, props: Props?, width: CGFloat, minCell: CGFloat = 160, spacing: CGFloat = 16, children: [[Decoration]?]) -> LayoutPlan {
+/// cell may be, spacing the gap between cells. blocks says which children
+/// are blocks: only a block can be content-sized.
+func planLayout(_ kind: LayoutKind, props: Props?, width: CGFloat, minCell: CGFloat = 160, spacing: CGFloat = 16, children: [[Decoration]?], blocks: [Bool] = []) -> LayoutPlan {
     let n = children.count
     // An area with no finite width, such as inside an HStack, stacks.
     guard width.isFinite, width >= 0 else { return .column(n) }
@@ -102,7 +107,8 @@ func planLayout(_ kind: LayoutKind, props: Props?, width: CGFloat, minCell: CGFl
     switch kind {
     case .stack:
         guard n > 1, resolveClass(props?["axis"], cls, layoutAxis) == "row" else { return .column(n) }
-        return LayoutPlan(tracks: children.map(weightOf), cells: (0..<n).map { LayoutCell(column: $0, row: 0) })
+        let tracks = children.indices.map { weightOf(children[$0], block: $0 < blocks.count && blocks[$0]) }
+        return LayoutPlan(tracks: tracks, cells: (0..<n).map { LayoutCell(column: $0, row: 0) })
     case .grid:
         let fit = Int(min(12, max(1, ((width + spacing) / max(1, minCell + spacing)).rounded(.down))))
         let cols = max(1, min(countFor(props?["cols"], cls), fit))
@@ -134,13 +140,16 @@ struct MarkupLayout: Layout {
     var kind: LayoutKind
     var props: Props?
     var decor: [[Decoration]?]
+    /// Which children are blocks, in block order.
+    var blocks: [Bool] = []
     var minCell: CGFloat = 160
     var spacing: CGFloat = 16
 
-    init(kind: LayoutKind, props: Props?, decor: [[Decoration]?], minCell: CGFloat = 160, spacing: CGFloat = 16) {
+    init(kind: LayoutKind, props: Props?, decor: [[Decoration]?], blocks: [Bool] = [], minCell: CGFloat = 160, spacing: CGFloat = 16) {
         self.kind = kind
         self.props = props
         self.decor = decor
+        self.blocks = blocks
         self.minCell = minCell
         self.spacing = spacing
     }
@@ -149,14 +158,14 @@ struct MarkupLayout: Layout {
     /// decorations, with the minimum cell scaled for Dynamic Type.
     @MainActor init<P>(_ kind: LayoutKind, _ item: PlaceItem<P>) {
         self.init(kind: kind, props: item.markup.props, decor: item.children.map { $0.block?.decor ?? $0.markup?.decor },
-                  minCell: minimumCellWidth())
+                  blocks: item.children.map { $0.block != nil }, minCell: minimumCellWidth())
     }
 
     private func frames(width: CGFloat, subviews: Subviews) -> (rects: [CGRect], size: CGSize) {
         // A child the server sent no decorations for counts as undecorated.
         let ds = (0..<subviews.count).map { $0 < decor.count ? decor[$0] : nil }
-        let plan = planLayout(kind, props: props, width: width, minCell: minCell, spacing: spacing, children: ds)
-        return cellFrames(plan, width: width, spacing: spacing) { i, w in
+        let plan = planLayout(kind, props: props, width: width, minCell: minCell, spacing: spacing, children: ds, blocks: blocks)
+        return cellFrames(plan, width: width, spacing: spacing, ideal: { subviews[$0].sizeThatFits(.unspecified).width }) { i, w in
             subviews[i].sizeThatFits(ProposedViewSize(width: w, height: nil)).height
         }
     }
@@ -185,11 +194,17 @@ struct MarkupLayout: Layout {
 /// The frame of each cell of plan in an area width wide, in block order,
 /// and the size of the whole. height gives a child's height at a width.
 /// Single-row cells set their row's height; a cell over several rows
-/// grows its last row when it needs more.
-func cellFrames(_ plan: LayoutPlan, width: CGFloat, spacing: CGFloat, height: (Int, CGFloat) -> CGFloat) -> (rects: [CGRect], size: CGSize) {
-    let total = CGFloat(plan.tracks.reduce(0, +))
+/// grows its last row when it needs more. A track of share 0 is as wide
+/// as ideal gives for its child, at most the share of weight 1; the other
+/// tracks share the rest.
+func cellFrames(_ plan: LayoutPlan, width: CGFloat, spacing: CGFloat, ideal: (Int) -> CGFloat = { _ in 0 }, height: (Int, CGFloat) -> CGFloat) -> (rects: [CGRect], size: CGSize) {
     let free = max(0, width - spacing * CGFloat(plan.tracks.count - 1))
-    let widths = plan.tracks.map { free * CGFloat($0) / total }
+    // The share of weight 1, with content-sized tracks counted as 1.
+    let one = free / CGFloat(max(1, plan.tracks.reduce(0) { $0 + max($1, 1) }))
+    var widths = plan.tracks.indices.map { plan.tracks[$0] == 0 ? min(max(0, ideal($0)), one) : 0 }
+    let rest = max(0, free - widths.reduce(0, +))
+    let grow = CGFloat(plan.tracks.reduce(0, +))
+    for (i, t) in plan.tracks.enumerated() where t > 0 { widths[i] = rest * CGFloat(t) / grow }
     var xs: [CGFloat] = []
     var x: CGFloat = 0
     for w in widths { xs.append(x); x += w + spacing }

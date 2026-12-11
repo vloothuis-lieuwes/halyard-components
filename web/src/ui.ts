@@ -401,7 +401,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
     view.selected === block.id ? "hy-selected" : "",
     problems.length ? "hy-has-problem" : "",
   ];
-  return html`<article class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${block.id} aria-label=${label}
+  return html`<article class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${block.id} aria-label=${block.label || nothing}
     @focus=${sel.focus} @click=${sel.click}>
     ${edit ? editCorner(view, edit, perf) : nothing}
     <header class="hy-block-head" ?hidden=${!titled && !p.key && !p.thumb && !(opts.menu && actions.length)}>

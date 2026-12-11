@@ -62,8 +62,10 @@ describe("fixtures", () => {
           if (b.id === m.end) break;
         }
       }
+    // The outline names an unlabelled block by its id; the web client never shows an id.
+    const unlabelled = new Set(f.page.blocks.filter((b) => !b.label).map((b) => b.id));
     for (const t of outlineContent(f.outline).titles) {
-      if (pageForms.has(t) || t === f.page.title || inLens.has(asInput(t))) continue;
+      if (pageForms.has(t) || t === f.page.title || inLens.has(asInput(t)) || unlabelled.has(t)) continue;
       expect(text, t).toContain(asInput(t));
     }
     const lens = f.page.lens ? LENS_CLASS[f.page.lens] : undefined;

@@ -24,6 +24,17 @@ describe("placements of the layout kinds (vocabulary 16)", () => {
     expect(p.cells.map((c) => c.vars?.["--hc-weight"])).toEqual([1, 1, 1, 12]);
   });
 
+  it("makes a block with grow@1 0 content-sized, capped at its share with weight 1", () => {
+    const mk = { markup: { id: "m", kind: "halyard-components.stack@1", decor: weight(0) }, children: [] } as unknown as TreeNode;
+    const p = placeStack({ axis: "row" }, [block("a", weight(0)), block("b", weight(2)), block("c", weight(0)), mk]);
+    expect(p.cells[0]).toEqual({ class: "hc-fit", vars: { "--hc-fit": 1 / 5, "--hc-gaps": 3 } });
+    expect(p.cells[1]).toEqual({ vars: { "--hc-weight": 2 } });
+    expect(p.cells[2]!.class).toBe("hc-fit");
+    // On markup 0 reads as 1: markup takes its class from its slot.
+    expect(p.cells[3]).toEqual({ vars: { "--hc-weight": 1 } });
+    expect(placeStack({}, [block("a", weight(-1))]).cells[0]).toEqual({ vars: { "--hc-weight": 1 } });
+  });
+
   it("sets grid columns per class, mobile first, with spans clamped to them", () => {
     const p = placeGrid({ cols: { compact: 1, expanded: 4 } }, [block("a", span({ medium: 3 })), block("b"), block("c", weight(5))]);
     expect(p.class).toBe("hc-grid");
@@ -50,7 +61,7 @@ describe("placements of the layout kinds (vocabulary 16)", () => {
   });
 
   it("only emits class names and number variables the core accepts", () => {
-    for (const p of [placeStack({ axis: "row" }, [block("a")]), placeGrid({ cols: 2 }, [block("a")])
+    for (const p of [placeStack({ axis: "row" }, [block("a"), block("b", weight(0))]), placeGrid({ cols: 2 }, [block("a")])
 ]) {
       for (const c of [p.class, ...p.cells.map((x) => x.class ?? "ok")]) expect(c).toMatch(/^[a-z][a-z0-9-]*$/);
       for (const vs of [p.vars, ...p.cells.map((x) => x.vars ?? {})])

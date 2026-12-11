@@ -197,7 +197,7 @@ function itemParts(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
     if (n.markup && isLayout(n.markup) && (n.markup.kind === T.grid || n.markup.kind === T.stack)) {
       const p = n.markup.kind === T.grid ? placeGrid(n.markup.props, n.children) : placeStack(n.markup.props, n.children);
       return html`<ul class="hy-blocks hy-placed ${p.class}" style=${styleMap(asStyle(p.vars))} data-hy-markup=${n.markup.id}>
-        ${n.children.map((c, i) => html`<li class="hy-cell" style=${styleMap(asStyle(p.cells[i]?.vars ?? {}))}>${itemParts(r, view, el, [c], depth, section, side)}</li>`)}
+        ${n.children.map((c, i) => html`<li class="hy-cell ${p.cells[i]?.class ?? ""}" style=${styleMap(asStyle(p.cells[i]?.vars ?? {}))}>${itemParts(r, view, el, [c], depth, section, side)}</li>`)}
       </ul>`;
     }
     if (n.markup) {
