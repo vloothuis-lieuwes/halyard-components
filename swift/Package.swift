@@ -13,7 +13,7 @@ let package = Package(
         .library(name: "RelaSettings", targets: ["RelaSettings"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/vloothuis-lieuwes/halyard", revision: "9aaa4a60e971d96576ce86f545cf271504f07ff3"),
+        .package(url: "https://github.com/vloothuis-lieuwes/halyard", revision: "40ae35d72b7f55bf516bfc4a6781eff630ff35c7"),
         .package(url: "https://github.com/vloothuis/buttermilk", revision: "25d7ff19a9af9272d4e720a7a4a9dfd630238434"),
         .package(url: "https://github.com/swiftlang/swift-markdown.git", exact: "0.9.0"),
         .package(url: "https://github.com/swiftlang/swift-cmark.git", exact: "0.9.0"),

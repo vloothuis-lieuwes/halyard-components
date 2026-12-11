@@ -1380,7 +1380,7 @@ public enum Components: Vocabulary {
               }
             },
             "thumb@1": {
-              "doc": "A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).",
+              "doc": "A small image before the label of a record, such as a picture of an attached file, or before the title of a page, such as a logo. Only a server path is loaded (vocabulary 8).",
               "props": {
                 "path": {
                   "type": "string",
@@ -1389,7 +1389,8 @@ public enum Components: Vocabulary {
                 }
               },
               "appliesTo": [
-                "halyard-components.record@1"
+                "halyard-components.record@1",
+                "page"
               ]
             },
             "tone@1": {
@@ -2484,7 +2485,7 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// The props of decoration thumb@1. A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).
+    /// The props of decoration thumb@1. A small image before the label of a record, such as a picture of an attached file, or before the title of a page, such as a logo. Only a server path is loaded (vocabulary 8).
     public struct ThumbV1: DecorationProps, Equatable {
         public static let typeName = "halyard-components.thumb@1"
         public static var vocabulary: Manifest { Components.manifest }

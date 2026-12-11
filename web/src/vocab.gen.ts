@@ -1375,7 +1375,7 @@ export const manifest: Manifest = {
       }
     },
     "thumb@1": {
-      "doc": "A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).",
+      "doc": "A small image before the label of a record, such as a picture of an attached file, or before the title of a page, such as a logo. Only a server path is loaded (vocabulary 8).",
       "props": {
         "path": {
           "type": "string",
@@ -1384,7 +1384,8 @@ export const manifest: Manifest = {
         }
       },
       "appliesTo": [
-        "halyard-components.record@1"
+        "halyard-components.record@1",
+        "page"
       ]
     },
     "tone@1": {
@@ -2238,7 +2239,7 @@ export function encodeSurfaceV1(v: SurfaceV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "surface@1", v);
 }
 
-/** The props of decoration thumb@1. A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2). */
+/** The props of decoration thumb@1. A small image before the label of a record, such as a picture of an attached file, or before the title of a page, such as a logo. Only a server path is loaded (vocabulary 8). */
 export interface ThumbV1 {
   /** A server path such as /files/DOC-8/floor.png. A client ignores any other value. */
   path: string;

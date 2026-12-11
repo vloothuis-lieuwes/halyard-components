@@ -1,7 +1,8 @@
 {
-  "doc": "A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).",
+  "doc": "A small image before the label of a record, such as a picture of an attached file, or before the title of a page, such as a logo. Only a server path is loaded (vocabulary 8).",
   "appliesTo": [
-    "halyard-components.record@1"
+    "halyard-components.record@1",
+    "page"
   ],
   "props": {
     "path": {

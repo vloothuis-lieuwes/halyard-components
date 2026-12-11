@@ -97,3 +97,29 @@ describe("thumbnails", () => {
     expect(app.querySelector("img")).toBeNull();
   });
 });
+
+describe("a page's thumbnail", () => {
+  const withPageThumb = (path: string): Page => ({
+    ...fixturePage("table.json"),
+    decor: [{ name: "halyard-components.thumb@1", props: { path } }],
+  });
+
+  it("draws the image before the page title, without text of its own", async () => {
+    const { app } = await mount(withPageThumb("/files/clients/liss.png"), new FakeServer(), { asset, setup: (a) => registerTable(a.renderers) });
+    const title = app.querySelector(".hy-main-area .hy-title")!;
+    const img = title.querySelector<HTMLImageElement>("img.hy-title-image")!;
+    expect(img.getAttribute("src")).toBe("http://localhost/h/files/clients/liss.png");
+    expect(img.getAttribute("alt")).toBe("");
+    expect(img.closest("a")).toBeNull();
+    expect(title.textContent!.trim()).toBe(fixturePage("table.json").title);
+  });
+
+  it("refuses every source but a server path", async () => {
+    for (const bad of HOSTILE) {
+      const { app } = await mount(withPageThumb(bad), new FakeServer(), { asset, setup: (a) => registerTable(a.renderers) });
+      expect(app.querySelector(".hy-title img"), JSON.stringify(bad)).toBeNull();
+      expect(app.querySelector(".hy-title")!.textContent!.trim()).toBe(fixturePage("table.json").title);
+      app.remove();
+    }
+  });
+});

@@ -15,7 +15,7 @@ import { registerThread } from "./thread";
 import { applyColorVision, type ColorVision } from "./palette";
 import { applyTheme, storedTheme } from "./theme";
 import { registerTimeline } from "./timeline";
-import { blockCard, decorBox, download, downloadFailed, icon, markupHead } from "./ui";
+import { blockCard, decorBox, download, downloadFailed, icon, markupHead, titleThumb } from "./ui";
 import { viewOf } from "./view";
 import * as v from "./vocab";
 import { t } from "./i18n";
@@ -122,10 +122,14 @@ function registerDecorations(r: Renderers): void {
   r.decoration(v.T.grow, (p) => ok(p as never), (content) => html`${content}`);
   // looks@1 colours the chosen value of a choice input (core 20.5); it draws no box.
   r.choiceColor(v.T.looks, v.decodeLooksV1, (p, value) => v.choiceToken(p.looks, value));
-  // tone@1, color@1 and thumb@1 draw nothing themselves: the lens reads
-  // them through blockProps and draws them in place. looks@1 on a record
-  // is read the same way.
-  for (const name of [v.T.tone, v.T.color, v.T.thumb]) r.decoration(name, (p) => ok(p as never), (content) => html`${content}`);
+  // tone@1, color@1 and thumb@1 draw nothing themselves on a record: the
+  // lens reads them through blockProps and draws them in place. looks@1 on
+  // a record is read the same way.
+  for (const name of [v.T.tone, v.T.color]) r.decoration(name, (p) => ok(p as never), (content) => html`${content}`);
+  // On a page, thumb@1 draws its image before the title (vocabulary 8).
+  r.decoration(v.T.thumb, v.decodeThumbV1, (content, p, at) =>
+    at.on === "page" ? html`<span class="hy-title-thumb">${titleThumb(at.asset, p.path)}${content}</span>` : html`${content}`,
+  );
   r.decoration(v.T.shade, (p) => ok(p as never), (content, props) =>
     decorBox([{ name: v.T.shade, props: v.decodeShadeV1(props).value as never }], html`${content}`),
   );

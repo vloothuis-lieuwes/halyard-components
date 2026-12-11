@@ -8,7 +8,7 @@ import { confirmExternal, markdown } from "./markdown";
 import { tickOf } from "./tasks";
 import { firstNavigation, problemsAbout, type ViewContext } from "./view";
 import { knownTone, scaleStyle, slotToken, toneIcon, toneToken, type Tone } from "./palette";
-import { blockProps, decodeDownloadV1, decorIcon, lookOf, markupProps, T, typeClass, type FieldLink, type FieldLook } from "./vocab";
+import { blockProps, decodeDownloadV1, decorIcon, lookOf, markupProps, T, thumbPath, typeClass, type FieldLink, type FieldLook } from "./vocab";
 import type { TextId } from "./i18n";
 import { t } from "./i18n";
 import { msg, type MarkItem } from "@sourcehaven/halyard/lit";
@@ -331,6 +331,19 @@ export function thumbnail(view: ViewContext, path: string): TemplateResult | typ
   if (!url) return nothing;
   return html`<img class="hy-thumb" src=${url} alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="same-origin" draggable="false"
     @load=${(e: Event) => ((e.currentTarget as HTMLElement).hidden = false)}
+    @error=${(e: Event) => ((e.currentTarget as HTMLElement).hidden = true)} />`;
+}
+
+/**
+ * The image of thumb@1 before a page title (vocabulary 8), or nothing when
+ * path is not an allowed server path. asset resolves the path, as
+ * `Host.asset`. It has no text: the title names the page.
+ */
+export function titleThumb(asset: (path: string) => string | null, path: string): TemplateResult | typeof nothing {
+  const ok = thumbPath(path);
+  const url = ok ? asset(ok) : null;
+  if (!url) return nothing;
+  return html`<img class="hy-thumb hy-title-image" src=${url} alt="" decoding="async" referrerpolicy="same-origin" draggable="false"
     @error=${(e: Event) => ((e.currentTarget as HTMLElement).hidden = true)} />`;
 }
 

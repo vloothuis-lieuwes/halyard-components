@@ -23,6 +23,31 @@ struct Thumb: View {
     }
 }
 
+/// thumb@1 on a page (vocabulary 8): the image before the page title, as
+/// high as a line of the title and at most 3 times as wide, scaled to fit.
+/// It has no text of its own: the title names the page. Only a path that
+/// thumbPath and ServerImage allow loads.
+struct TitleThumb: View {
+    let path: String
+    let title: AnyView
+    @ScaledMetric(relativeTo: .headline) private var height: CGFloat = 22
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let path = thumbPath(path) {
+                ServerImage(path, maxPixelSize: 192) { image in
+                    if let image {
+                        image.resizable().scaledToFit()
+                            .frame(maxWidth: height * 3, maxHeight: height)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+            title
+        }
+    }
+}
+
 /// The longest thumb@1 path a client loads, in UTF-8 bytes (vocabulary 13).
 let maxThumb = 2048
 

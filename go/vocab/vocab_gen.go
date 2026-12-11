@@ -1380,7 +1380,7 @@ const manifestJSON = `{
 			}
 		},
 		"thumb@1": {
-			"doc": "A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).",
+			"doc": "A small image before the label of a record, such as a picture of an attached file, or before the title of a page, such as a logo. Only a server path is loaded (vocabulary 8).",
 			"props": {
 				"path": {
 					"type": "string",
@@ -1389,7 +1389,8 @@ const manifestJSON = `{
 				}
 			},
 			"appliesTo": [
-				"halyard-components.record@1"
+				"halyard-components.record@1",
+				"page"
 			]
 		},
 		"tone@1": {
@@ -3345,7 +3346,7 @@ func (v SurfaceV1) Encode() map[string]any {
 	return m
 }
 
-// ThumbV1 holds the props of decoration thumb@1. A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).
+// ThumbV1 holds the props of decoration thumb@1. A small image before the label of a record, such as a picture of an attached file, or before the title of a page, such as a logo. Only a server path is loaded (vocabulary 8).
 type ThumbV1 struct {
 	// A server path such as /files/DOC-8/floor.png. A client ignores any other value.
 	Path string `json:"path"`

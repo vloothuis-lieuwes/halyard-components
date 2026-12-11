@@ -684,7 +684,7 @@ Decorations that no longer apply are dropped.
 A decoration is presentation only (core 20). A client may always ignore
 one, so a page must make sense without it. `surface@1` and `shade@1`
 apply to every block and every markup kind. So do `tone@1` and `color@1`.
-`thumb@1` applies to `record@1` blocks only. `icon@1` applies to `record@1` and `text@1` blocks and `tab@1` markup only. `looks@1` applies to
+`thumb@1` applies to `record@1` blocks and to pages (core 20.4) only. `icon@1` applies to `record@1` and `text@1` blocks and `tab@1` markup only. `looks@1` applies to
 `record@1`, `halyard.input@1`, `flow@1` and `chart@1` blocks only (section 8.1).
 
 - `surface@1` puts a surface under the item. `variant` is `plain` (no
@@ -719,6 +719,13 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
   - When the image fails to load, the client draws nothing in its place.
   - A client that does not load Markdown images, such as a terminal,
     draws no thumbnail.
+  - On a page, it draws the image before the page's title where the title
+    heads the screen (core 20.4), such as a logo next to "LISS panel" in
+    a phone's navigation bar. On the menu page, it goes before the name of
+    the app at the head of the menu. The same path rules apply. The image
+    is as high as a line of the title and at most 3 times as wide, scaled
+    to fit and not cropped. It comes after a back button, is not a link,
+    and has no text of its own: the title names the page.
 - `icon@1` draws a symbol before the label of a `record@1`, such as a
   sidebar entry, of a `tab@1`, or before the text of a `text@1`. Its `name` is from the icon set (section 10). A client
   draws no icon for an unknown name.
