@@ -1459,8 +1459,10 @@ drawn in, never from the screen:
 - A parent sets each child's slot from its own width and props (`cols`,
   `grow@1`, `colspan@1`), never from the content of markup. The one
   exception is a content-sized block (`grow@1` 0), whose slot is its
-  content's width up to its weight-1 share. Classes still resolve
-  top-down in one pass, because blocks have no class.
+  content's width up to its weight-1 share. Its siblings share what is
+  left, so their slots, and the class of a markup sibling, depend on that
+  block's content. Classes still resolve top-down in one pass: blocks
+  have no class, so nothing feeds back into the block's own width.
 - Blocks have no class. A decoration on a block resolves against the
   layout markup that holds it.
 - A `grid@1` drops to the largest

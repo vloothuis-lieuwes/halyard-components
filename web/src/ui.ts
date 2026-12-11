@@ -412,7 +412,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
       ${!titled ? nothing : url ? html`<a class="hy-title hy-title-link" href=${url} @click=${follow}>${label}</a>` : html`<span class="hy-title">${label}</span>`}
       ${opts.menu && actions.length
         ? html`<details class="hy-menu">
-            <summary class="hy-menu-button" aria-haspopup="true" aria-label=${t("actionsFor", label)} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
+            <summary class="hy-menu-button" aria-haspopup="true" aria-label=${block.label ? t("actionsFor", block.label) : t("actions")} @click=${(e: Event) => e.stopPropagation()}>⋯</summary>
             <div class="hy-menu-list" @click=${closeOnClick}>
               ${actionBar(view, actions, perf, true)}
             </div>

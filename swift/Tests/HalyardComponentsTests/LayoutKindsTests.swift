@@ -100,3 +100,10 @@ private func perClass(_ v: [String: Double]) -> JSONValue { .object(v.mapValues 
     #expect(f.rects.map(\.width) == [100, 50])
     #expect(f.rects.map(\.minX) == [0, 110])
 }
+
+@Test func aSingleContentSizedBlockInARowKeepsItsContentWidth() {
+    let p = planLayout(.stack, props: ["axis": .string("row")], width: 800, children: [weight(0)], blocks: [true])
+    #expect(cellFrames(p, width: 800, spacing: 16, ideal: { _ in 90 }) { _, _ in 20 }.rects.map(\.width) == [90])
+    let one = planLayout(.stack, props: ["axis": .string("row")], width: 800, children: [nil])
+    #expect(cellFrames(one, width: 800, spacing: 16) { _, _ in 20 }.rects.map(\.width) == [800])
+}

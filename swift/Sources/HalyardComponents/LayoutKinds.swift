@@ -106,7 +106,8 @@ func planLayout(_ kind: LayoutKind, props: Props?, width: CGFloat, minCell: CGFl
     let cls = SizeClass(width: width)
     switch kind {
     case .stack:
-        guard n > 1, resolveClass(props?["axis"], cls, layoutAxis) == "row" else { return .column(n) }
+        // One child in a row is a full line too, unless it is content-sized.
+        guard n > 0, resolveClass(props?["axis"], cls, layoutAxis) == "row" else { return .column(n) }
         let tracks = children.indices.map { weightOf(children[$0], block: $0 < blocks.count && blocks[$0]) }
         return LayoutPlan(tracks: tracks, cells: (0..<n).map { LayoutCell(column: $0, row: 0) })
     case .grid:

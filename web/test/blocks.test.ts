@@ -364,3 +364,26 @@ describe("text@1 icon and pill styles", () => {
     expect(atlas).toContain(".hy-atlas halyard-app .hy-decor-box.hy-surface--pill {");
   });
 });
+
+describe("unlabelled blocks", () => {
+  const unlabelled = (type: string, props: Record<string, unknown>, id: string): Page => {
+    const page = withBlock(type, props, id);
+    delete page.blocks.at(-1)!.label;
+    return page;
+  };
+
+  it.each([
+    ["halyard-components.metric@1", { value: "3" }],
+    ["halyard-components.chart@1", { shows: "compare", series: [{ label: "A", points: [{ x: "a", y: 1 }] }] }],
+    ["halyard-components.log@1", { lines: ["x"] }],
+    ["halyard-components.presence@1", { people: [{ name: "Ann" }] }],
+  ])("%s never shows or announces its id", async (type, props) => {
+    const app = await show(unlabelled(type, props, "zz:secret-id"));
+    const el = app.querySelector('[data-hy-block="zz:secret-id"]')!;
+    expect(el).not.toBeNull();
+    expect(el.textContent).not.toContain("zz:secret-id");
+    const named = [el, ...el.querySelectorAll("*")].map((e) => `${e.getAttribute("aria-label") ?? ""} ${e.getAttribute("title") ?? ""}`).join(" ");
+    expect(named).not.toContain("zz:secret-id");
+    for (const s of el.querySelectorAll("svg")) expect(s.getAttribute("role") === "img" && !s.getAttribute("aria-label")).toBe(false);
+  });
+});
