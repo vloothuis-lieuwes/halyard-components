@@ -1,6 +1,7 @@
 import { render } from "lit";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type MultiChoiceElement, type MultiControl, multiChoiceInput } from "../src/multichoice";
+import type { InputControl } from "@sourcehaven/halyard/lit";
+import { type MultiChoiceElement, multiChoiceInput } from "../src/multichoice";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -8,14 +9,17 @@ afterEach(() => {
 
 const LABELS = ["Ops", "HR", "Financieel", "Gevoelig", "Extern"];
 
-function control(n: number, values: string[], over: Partial<MultiControl> = {}): MultiControl & { set: ReturnType<typeof vi.fn> } {
+function control(n: number, values: string[], over: Partial<InputControl> = {}): InputControl & { setValues: ReturnType<typeof vi.fn>; keep: ReturnType<typeof vi.fn> } {
   return {
+    value: "",
+    values,
     id: "f-labels",
     labelId: "f-labels-label",
     part: "in:labels",
     label: "Labels",
     props: { choices: LABELS.slice(0, n).map((l) => ({ value: l.toLowerCase(), label: l })), values, required: false } as never,
     set: vi.fn(),
+    setValues: vi.fn(),
     keep: vi.fn(),
     enter: vi.fn(),
     suggest: null,
@@ -23,7 +27,7 @@ function control(n: number, values: string[], over: Partial<MultiControl> = {}):
   } as never;
 }
 
-async function draw(c: MultiControl): Promise<MultiChoiceElement> {
+async function draw(c: InputControl): Promise<MultiChoiceElement> {
   const host = document.createElement("form");
   host.innerHTML = `<span id="f-labels-label">Labels</span>`;
   document.body.append(host);
@@ -74,13 +78,13 @@ describe("multi-choice input", () => {
     expect(el.querySelector(".hyc-multi-value")!.textContent).toBe("Choose…");
   });
 
-  it("opens, toggles in choice order, and lets the checkbox change reach the form", async () => {
+  it("opens, toggles in choice order and keeps each toggle itself", async () => {
     const c = control(5, ["gevoelig"]);
     const el = await draw(c);
     const changes: Event[] = [];
     const inputs: unknown[] = [];
     el.closest("form")!.addEventListener("change", (e) => changes.push(e));
-    el.closest("form")!.addEventListener("input", (e) => inputs.push((e.target as MultiChoiceElement).value));
+    el.closest("form")!.addEventListener("input", (e) => inputs.push(e.target));
     el.querySelector<HTMLButtonElement>("button")!.click();
     await el.updateComplete;
     const panel = el.querySelector("#f-labels-list")!;
@@ -88,12 +92,14 @@ describe("multi-choice input", () => {
     expect(el.querySelector("button")!.getAttribute("aria-expanded")).toBe("true");
     const boxes = panel.querySelectorAll<HTMLInputElement>("input[type=checkbox]");
     toggle(boxes[0]!);
-    expect(c.set).toHaveBeenLastCalledWith(["ops", "gevoelig"]);
+    expect(c.setValues).toHaveBeenLastCalledWith(["ops", "gevoelig"]);
     toggle(boxes[3]!);
-    expect(c.set).toHaveBeenLastCalledWith(["ops"]);
-    expect(changes).toHaveLength(2);
-    // Only the control's own input events reach the form, each with the list.
-    expect(inputs).toEqual([["ops", "gevoelig"], ["ops"]]);
+    expect(c.setValues).toHaveBeenLastCalledWith(["ops"]);
+    expect(c.keep).toHaveBeenCalledTimes(2);
+    // The checkbox's own change does not reach the form, so the form does not keep it a second time.
+    expect(changes).toHaveLength(0);
+    // The checkbox's own input events, one choice value each, do not reach the form; core applies the list.
+    expect(inputs).toEqual([]);
     await el.updateComplete;
     expect(el.querySelector("#f-labels-chosen")!.textContent).toBe("Ops");
   });
@@ -145,7 +151,7 @@ describe("multi-choice input", () => {
     el.querySelector<HTMLButtonElement>("button")!.click();
     await el.updateComplete;
     toggle(el.querySelectorAll<HTMLInputElement>("input[type=checkbox]")[1]!);
-    expect(c.set).toHaveBeenLastCalledWith(["ops", "hr", "gone"]);
+    expect(c.setValues).toHaveBeenLastCalledWith(["ops", "hr", "gone"]);
   });
 
   it("starts closed when drawn again after removal while open", async () => {

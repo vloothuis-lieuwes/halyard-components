@@ -94,9 +94,8 @@ export class DateFieldElement extends LitElement {
 
   private set(v: string): void {
     this.current = v;
+    // Core applies a form that applies as the user types (spec 6.5.1).
     this.control?.set(v);
-    // For forms that apply as the user types: the core reads the value from this element.
-    this.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
   private onText = (e: Event): void => {

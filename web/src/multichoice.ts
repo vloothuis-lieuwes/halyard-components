@@ -1,17 +1,7 @@
-import type { InputControl } from "@sourcehaven/halyard/lit";
+import type { InputControl, InputRenderer } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
 import { t } from "./i18n";
-
-/**
- * The control of a `multichoice` input as the proposed core change hands it
- * over: the chosen values as a list, and `set` taking a list. Until core
- * passes `values`, the element starts from the input's initial `values`.
- */
-export type MultiControl = Omit<InputControl, "set" | "value"> & {
-  values?: readonly string[];
-  set(values: string[]): void;
-};
 
 /** The fewest choices drawn as a dropdown. Fewer stay a group of checkboxes, as in core. */
 export const DROPDOWN_FROM = 5;
@@ -22,13 +12,13 @@ const CHEVRON = html`<svg viewBox="0 0 24 24" width="14" height="14" fill="none"
  * A multi-choice input (core input type `multichoice`). Few choices draw as
  * checkboxes. More draw as a closed button that shows the chosen labels and
  * opens a group of checkboxes under it (WAI-ARIA APG disclosure pattern).
- * It sets the chosen values in choice order, as core does; the form keeps a
- * toggle at once through the checkbox's change event (spec 6.5.4).
+ * It sets the chosen values in choice order, as core does, and keeps each
+ * toggle at once (spec 6.5.4).
  */
 export class MultiChoiceElement extends LitElement {
   static override properties = { control: { attribute: false }, open: { state: true }, chosen: { state: true } };
 
-  control?: MultiControl;
+  control?: InputControl;
   /** The fewest choices drawn as a dropdown. */
   dropdownFrom = DROPDOWN_FROM;
   /** Whether the list is open. */
@@ -36,11 +26,6 @@ export class MultiChoiceElement extends LitElement {
   /** The chosen values, in choice order. */
   chosen: string[] = [];
   private known: readonly string[] | undefined;
-
-  /** The chosen values, for the form's live query. */
-  get value(): string[] {
-    return this.chosen;
-  }
 
   protected override createRenderRoot(): HTMLElement {
     return this;
@@ -55,9 +40,9 @@ export class MultiChoiceElement extends LitElement {
 
   protected override willUpdate(changed: PropertyValues): void {
     if (!changed.has("control")) return;
-    const v = this.control?.values ?? (this.hasUpdated ? undefined : this.control?.props.values);
+    const v = this.control?.values ?? [];
     // A list other than the one this control set, such as after Escape dropped the draft, replaces it.
-    if (v && !same(v, this.known)) {
+    if (!same(v, this.known)) {
       this.known = v;
       this.chosen = this.inOrder(v);
     }
@@ -72,13 +57,12 @@ export class MultiChoiceElement extends LitElement {
   private toggle(value: string, on: boolean): void {
     this.chosen = this.inOrder([...this.chosen.filter((x) => x !== value), ...(on ? [value] : [])]);
     this.known = this.chosen;
-    this.control?.set([...this.chosen]);
-    // For forms that apply at once: the core form reacts to the input event.
-    this.dispatchEvent(new Event("input", { bubbles: true }));
+    this.control?.setValues(this.chosen);
+    this.control?.keep();
   }
 
   private onBox = (e: Event): void => {
-    // The checkbox's own input event carries one choice value, not the list.
+    // The checkbox's own input event carries one choice value, not the list; this control sets and keeps the list.
     e.stopPropagation();
     const box = e.target as HTMLInputElement;
     this.toggle(box.value, box.checked);
@@ -142,7 +126,7 @@ export class MultiChoiceElement extends LitElement {
 
   private box(c: { value: string; label: string }): TemplateResult {
     return html`<label class="hy-check"><input type="checkbox" .value=${c.value} .checked=${live(this.chosen.includes(c.value))}
-      @input=${this.onBox} />${c.label}</label>`;
+      @input=${this.onBox} @change=${(e: Event) => e.stopPropagation()} />${c.label}</label>`;
   }
 
   protected override render(): TemplateResult {
@@ -173,5 +157,5 @@ function same(a: readonly string[], b: readonly string[] | undefined): boolean {
 
 if (!customElements.get("hyc-multi-choice")) customElements.define("hyc-multi-choice", MultiChoiceElement);
 
-/** The control of a `multichoice` input, once core lets an app replace it. */
-export const multiChoiceInput = (c: MultiControl): TemplateResult => html`<hyc-multi-choice .control=${c}></hyc-multi-choice>`;
+/** The control of a `multichoice` input (spec 6.5). */
+export const multiChoiceInput: InputRenderer = (c) => html`<hyc-multi-choice .control=${c}></hyc-multi-choice>`;

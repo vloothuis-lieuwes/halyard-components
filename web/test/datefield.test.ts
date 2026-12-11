@@ -19,7 +19,9 @@ function control(value: string, over: Partial<InputControl> = {}): InputControl 
     label: "Periodieke review",
     props: { required: false, placeholder: "" } as InputControl["props"],
     value,
+    values: [],
     set: vi.fn(),
+    setValues: vi.fn(),
     keep: vi.fn(),
     enter: vi.fn(),
     suggest: null,
@@ -58,14 +60,14 @@ describe("date field", () => {
     expect(el.querySelector(`#${input.getAttribute("aria-describedby")}`)!.textContent).toBe("dd-mm-jjjj");
   });
 
-  it("sets the ISO day for typed text, and the host's input event carries it", async () => {
+  it("sets the ISO day for typed text, and keeps the field's own input events from the form", async () => {
     const c = control("");
     const el = await draw(c);
     const seen: unknown[] = [];
-    el.parentElement!.addEventListener("input", (e) => seen.push((e.target as DateFieldElement).value));
+    el.parentElement!.addEventListener("input", (e) => seen.push(e.target));
     type(field(el), "24-12-2026");
     expect(c.set).toHaveBeenLastCalledWith("2026-12-24");
-    expect(seen).toEqual(["2026-12-24"]);
+    expect(seen).toEqual([]);
   });
 
   it("sets empty for empty text; a non-date is set as typed only on leaving, and marked then", async () => {
