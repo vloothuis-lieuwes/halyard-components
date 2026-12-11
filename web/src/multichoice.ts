@@ -16,7 +16,7 @@ const CHEVRON = html`<svg viewBox="0 0 24 24" width="14" height="14" fill="none"
  * toggle at once (spec 6.5.4).
  */
 export class MultiChoiceElement extends LitElement {
-  static override properties = { control: { attribute: false }, open: { state: true }, chosen: { state: true } };
+  static override properties = { control: { attribute: false }, dropdownFrom: { attribute: false }, open: { state: true }, chosen: { state: true } };
 
   control?: InputControl;
   /** The fewest choices drawn as a dropdown. */
@@ -135,6 +135,7 @@ export class MultiChoiceElement extends LitElement {
     const choices = c.props.choices;
     if (choices.length < this.dropdownFrom) {
       return html`<div class="hy-choices" id=${c.id} tabindex="-1" role="group" aria-labelledby=${c.labelId}>${choices.map((x) => this.box(x))}</div>`;
+      // The core label has no for (a group cannot be its target); aria-labelledby names the group.
     }
     const labels = choices.filter((x) => this.chosen.includes(x.value)).map((x) => x.label);
     const panel = `${c.id}-list`;
@@ -157,5 +158,8 @@ function same(a: readonly string[], b: readonly string[] | undefined): boolean {
 
 if (!customElements.get("hyc-multi-choice")) customElements.define("hyc-multi-choice", MultiChoiceElement);
 
-/** The control of a `multichoice` input (spec 6.5). */
-export const multiChoiceInput: InputRenderer = (c) => html`<hyc-multi-choice .control=${c}></hyc-multi-choice>`;
+/** The control of a `multichoice` input (spec 6.5): a list that opens from `from` choices, checkboxes below. */
+export const multiChoiceInput =
+  (from: number = DROPDOWN_FROM): InputRenderer =>
+  (c) =>
+    html`<hyc-multi-choice .control=${c} .dropdownFrom=${from}></hyc-multi-choice>`;

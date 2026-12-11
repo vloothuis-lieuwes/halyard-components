@@ -595,7 +595,6 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hyc-date-button { position: absolute; inset-block: 0; inset-inline-end: 0; width: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--rl-color-text-muted); cursor: pointer; border-radius: var(--rl-radius-md); }
 .hyc-date-button:hover { color: var(--rl-color-text); }
 .hyc-date-button:focus-visible, .hyc-calendar :focus-visible, .hyc-multi-trigger:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
-.hyc-date-hint { font-size: var(--rl-font-size-sm); color: var(--rl-color-danger); }
 .hyc-calendar { position: absolute; z-index: 20; inset-block-start: calc(100% + 4px); inset-inline-end: 0; padding: var(--rl-space-3); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); box-shadow: var(--rl-shadow-lg); }
 .hyc-calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .hyc-calendar-month { font-weight: var(--rl-font-weight-semibold); }

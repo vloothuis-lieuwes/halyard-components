@@ -34,6 +34,12 @@ export interface ComponentOptions {
    * touched.
    */
   colorVision?: ColorVision;
+  /**
+   * The fewest choices a multi-choice input draws as a list that opens;
+   * fewer stay checkboxes. Default 5. `Infinity` keeps checkboxes always,
+   * such as for weekday toggles.
+   */
+  multiChoiceListFrom?: number;
 }
 
 /**
@@ -63,7 +69,7 @@ export function registerComponents(r: Renderers, opts: ComponentOptions = {}): R
   registerCalendar(r);
   registerDashboard(r);
   registerTabs(r);
-  registerInputs(r);
+  registerInputs(r, { multiChoiceListFrom: opts.multiChoiceListFrom });
   return r;
 }
 

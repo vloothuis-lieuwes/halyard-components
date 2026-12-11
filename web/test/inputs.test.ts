@@ -80,9 +80,10 @@ describe("controls that replace core ones (spec 6.5)", () => {
     expect(app.querySelector(`label[for="${date.id}"]`)!.textContent).toContain("Periodieke review");
     const trigger = app.querySelector<HTMLButtonElement>("hyc-multi-choice button.hyc-multi-trigger")!;
     expect(trigger.textContent).toContain("Ops");
-    expect(app.querySelector(`label[for="${trigger.id}"]`)!.textContent).toContain("Labels");
+    expect(app.querySelector(`#${trigger.getAttribute("aria-labelledby")!.split(" ")[0]}`)!.textContent).toContain("Labels");
     date.value = "24-12-2026";
     date.dispatchEvent(new Event("input", { bubbles: true }));
+    date.dispatchEvent(new FocusEvent("blur"));
     trigger.click();
     await settle(app);
     const hr = app.querySelectorAll<HTMLInputElement>(".hyc-multi-panel input[type=checkbox]")[1]!;

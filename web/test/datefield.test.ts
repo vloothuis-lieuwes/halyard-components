@@ -60,21 +60,24 @@ describe("date field", () => {
     expect(el.querySelector(`#${input.getAttribute("aria-describedby")}`)!.textContent).toBe("dd-mm-jjjj");
   });
 
-  it("sets the ISO day for typed text, and keeps the field's own input events from the form", async () => {
+  it("sets the ISO day on leaving, not while typing, and keeps the field's own input events from the form", async () => {
     const c = control("");
     const el = await draw(c);
     const seen: unknown[] = [];
     el.parentElement!.addEventListener("input", (e) => seen.push(e.target));
     type(field(el), "24-12-2026");
+    expect(c.set).not.toHaveBeenCalled();
+    field(el).dispatchEvent(new FocusEvent("blur"));
     expect(c.set).toHaveBeenLastCalledWith("2026-12-24");
     expect(seen).toEqual([]);
   });
 
-  it("sets empty for empty text; a non-date is set as typed only on leaving, and marked then", async () => {
+  it("sets empty for empty text; a non-date is set as typed on leaving, and marked then", async () => {
     const c = control("2026-12-12");
     const el = await draw(c);
     const input = field(el);
     type(input, "");
+    key(input, "Enter");
     expect(c.set).toHaveBeenLastCalledWith("");
     type(input, "31-02-2026");
     expect(c.set).toHaveBeenLastCalledWith("");
@@ -84,7 +87,8 @@ describe("date field", () => {
     expect(c.set).toHaveBeenLastCalledWith("31-02-2026");
     await el.updateComplete;
     expect(input.getAttribute("aria-invalid")).toBe("true");
-    expect(el.querySelector(".hyc-date-hint")!.textContent).toBe("Geen datum. Typ hem als dd-mm-jjjj.");
+    // Read with the field; the form shows the visible error when it checks.
+    expect(el.querySelector(`#${input.getAttribute("aria-describedby")}`)!.textContent).toBe("Geen datum. Typ hem als dd-mm-jjjj.");
   });
 
   it("does not set partial text while typing, and sets it on Enter before the form acts", async () => {
@@ -109,10 +113,28 @@ describe("date field", () => {
     expect(input.value).toBe("05-01-2026");
   });
 
+  it("undoes typing not yet set on Escape, and passes Escape on when nothing was typed", async () => {
+    const el = await draw(control("2026-12-12"));
+    type(field(el), "13-12-20");
+    expect(key(field(el), "Escape").defaultPrevented).toBe(true);
+    await el.updateComplete;
+    expect(field(el).value).toBe("12-12-2026");
+    expect(key(field(el), "Escape").defaultPrevented).toBe(false);
+  });
+
+  it("does not set half-typed text when focus moves to its calendar button", async () => {
+    const c = control("");
+    const el = await draw(c);
+    type(field(el), "24-12-20");
+    field(el).dispatchEvent(new FocusEvent("blur", { relatedTarget: el.querySelector(".hyc-date-button") }));
+    expect(c.set).not.toHaveBeenCalled();
+  });
+
   it("shows the page's value again when it changes, such as after Escape drops the draft", async () => {
     const c = control("2026-12-12");
     const el = await draw(c);
     type(field(el), "13-12-2026");
+    key(field(el), "Enter");
     el.control = { ...c, value: "2026-12-12" };
     await el.updateComplete;
     expect(field(el).value).toBe("12-12-2026");

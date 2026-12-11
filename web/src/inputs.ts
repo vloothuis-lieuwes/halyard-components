@@ -2,7 +2,7 @@ import { colorInput, type InputRenderer, type Renderers } from "@sourcehaven/hal
 import { html, nothing } from "lit";
 import { dateInput } from "./datefield";
 import { registerMarkdownEditor } from "./mdeditor";
-import { multiChoiceInput } from "./multichoice";
+import { DROPDOWN_FROM, multiChoiceInput } from "./multichoice";
 
 /** The app input types of this vocabulary (vocabulary 18). */
 export const INPUT_COLOR = "halyard-components.color";
@@ -27,10 +27,10 @@ export const datetimeInput: InputRenderer = (c) =>
  * controls that replace core ones (spec 6.5): the date field in the
  * shell's language, the multi-choice list and the Markdown editor.
  */
-export function registerInputs(r: Renderers): void {
+export function registerInputs(r: Renderers, opts: { multiChoiceListFrom?: number } = {}): void {
   r.input(INPUT_COLOR, colorInput);
   r.input(INPUT_DATETIME, datetimeInput);
   r.input("date", dateInput);
-  r.input("multichoice", multiChoiceInput);
+  r.input("multichoice", multiChoiceInput(opts.multiChoiceListFrom ?? DROPDOWN_FROM));
   registerMarkdownEditor(r);
 }

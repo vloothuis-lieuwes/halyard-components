@@ -99,12 +99,10 @@ export class DateFieldElement extends LitElement {
   }
 
   private onText = (e: Event): void => {
+    // Typing sets nothing: Enter, leaving or a pick does (spec 6.5.4), so a form that applies as the user types runs once, on a whole date.
     e.stopPropagation();
     this.text = (e.target as HTMLInputElement).value;
     this.checked = false;
-    // Only a whole date, or no text, is set while typing, so a form that applies as the user types never gets "24-12-20".
-    const d = parseDay(this.text, datePattern(intlLocale()));
-    if (d !== null) this.set(d);
   };
 
   /** Sets what the field holds now: the date, empty, or the text that is not a date, so it is checked and never lost. */
@@ -114,7 +112,10 @@ export class DateFieldElement extends LitElement {
     if (v !== this.current) this.set(v);
   }
 
-  private onBlur = (): void => {
+  private onBlur = (e: FocusEvent): void => {
+    // Moving to the calendar button or the calendar is not leaving the field.
+    const to = e.relatedTarget as Node | null;
+    if (to && this.contains(to)) return;
     // Runs before the form's focusout keeps the input.
     this.commit();
     this.checked = true;
@@ -132,8 +133,18 @@ export class DateFieldElement extends LitElement {
     } else if (e.key === "Escape" && this.open) {
       e.preventDefault();
       this.close(false);
+    } else if (e.key === "Escape" && !e.isComposing && this.text !== this.shownText()) {
+      // Escape undoes typing not yet set; with nothing typed, it reaches the form, which drops the draft.
+      e.preventDefault();
+      this.text = this.shownText();
+      this.checked = true;
     }
   };
+
+  /** The text the field shows for its current value. */
+  private shownText(): string {
+    return partsOf(this.current) ? formatDay(this.current, datePattern(intlLocale())) : this.current;
+  }
 
   private onOutside = (e: Event): void => {
     if (!e.composedPath().includes(this)) this.close(false);
@@ -150,9 +161,10 @@ export class DateFieldElement extends LitElement {
 
   private close(focusButton: boolean): void {
     if (!this.open) return;
+    // Focus moves before the dialog goes, so its removal is not leaving the input.
+    if (focusButton) this.querySelector<HTMLElement>(".hyc-date-button")?.focus();
     this.open = false;
     document.removeEventListener("pointerdown", this.onOutside, true);
-    if (focusButton) void this.updateComplete.then(() => this.querySelector<HTMLElement>(".hyc-date-button")?.focus());
   }
 
   private pick(day: IsoDay): void {
@@ -284,7 +296,7 @@ export class DateFieldElement extends LitElement {
       ${this.open ? this.calendar(dialog) : nothing}
       <span class="hy-visually-hidden" id=${form}>${hint}</span>
     </div>
-    ${invalid ? html`<span class="hyc-date-hint" id=${err}>${t("notADate", hint)}</span>` : nothing}`;
+    ${invalid ? html`<span class="hy-visually-hidden" id=${err}>${t("notADate", hint)}</span>` : nothing}`;
   }
 }
 

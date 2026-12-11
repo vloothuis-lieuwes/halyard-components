@@ -33,7 +33,7 @@ async function draw(c: InputControl): Promise<MultiChoiceElement> {
   document.body.append(host);
   const slot = document.createElement("div");
   host.append(slot);
-  render(multiChoiceInput(c), slot);
+  render(multiChoiceInput()(c), slot);
   const el = host.querySelector<MultiChoiceElement>("hyc-multi-choice")!;
   await el.updateComplete;
   return el;
@@ -163,6 +163,16 @@ describe("multi-choice input", () => {
     host.append(el);
     await el.updateComplete;
     expect(el.querySelector("#f-labels-list")).toBeNull();
+  });
+
+  it("keeps checkboxes from any number of choices when the app asks", async () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    render(multiChoiceInput(Infinity)(control(5, [])), host);
+    const el = host.querySelector<MultiChoiceElement>("hyc-multi-choice")!;
+    await el.updateComplete;
+    expect(el.querySelectorAll("input[type=checkbox]")).toHaveLength(5);
+    expect(el.querySelector("button")).toBeNull();
   });
 
   it("escapes labels", async () => {
