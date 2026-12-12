@@ -137,7 +137,7 @@ func (g *grid) measure(blk *halyard.Block) {
 	if blk.Type == vocab.TypeRecordV1 {
 		lk = look{looks: vocab.DecorLooks(blk.Decor)}
 	}
-	g.widths[0] = max(g.widths[0], min(60, lipgloss.Width(key)+1+lipgloss.Width(blk.Name())))
+	g.widths[0] = max(g.widths[0], min(60, lipgloss.Width(key)+1+lipgloss.Width(blk.Label)))
 	for i, col := range g.cols {
 		if v := fieldValue(fs, col.Field); v != "" {
 			w := lipgloss.Width(one(v))
@@ -204,7 +204,7 @@ func (g *grid) line(b *halyard.Block, width int, marked, problem, sel bool, curs
 		tone, lk = vocab.DecorTone(b.Decor), recordLook(b, p)
 	}
 	key, _ := rowKey(b)
-	title := b.Name()
+	title := itemName(b)
 	if key != "" {
 		title = stKey.Render(key) + " " + title
 	}
@@ -413,7 +413,7 @@ func (t *table) cellLabel(id, field string) string {
 		}
 	}
 	if b := t.block(id); b != nil {
-		return b.Name() + " · " + label
+		return itemName(b) + " · " + label
 	}
 	return label
 }

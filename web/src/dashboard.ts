@@ -1,4 +1,5 @@
-import { nameOf, validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { itemName, labelOf } from "./names";
 import { plainClick, type Host, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
@@ -63,7 +64,7 @@ function tileCell(view: ViewContext, b: Block, value: string, look: ReturnType<t
   const actions = view.resolver.fieldActions(b.id, c.field);
   const first = actions[0];
   const perf = { subject: b.id, field: c.field };
-  const name = `${nameOf(b)}, ${c.label}: ${value || "—"}`;
+  const name = `${itemName(b)}, ${c.label}: ${value || "—"}`;
   const to = first && isNavigation(first) ? view.resolver.fill(first, b.id) : null;
   // A navigation whose path breaks the core path rules (10.1) is not offered.
   if (!first || (isNavigation(first) && !(to && validPath(to)))) return fieldValue(value, look);
@@ -95,7 +96,7 @@ function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
   const rows = blocks.length > 0 && blocks.every((b) => b.type === T.record);
   if (!rows) return html`${blocks.map((b) => drawBlock(view, b))}`;
   const seen = new Map<string, string>();
-  for (const b of blocks) for (const f of blockProps(b).fields) if (f.field && !seen.has(f.field) && f.value !== nameOf(b)) seen.set(f.field, f.label || f.field);
+  for (const b of blocks) for (const f of blockProps(b).fields) if (f.field && !seen.has(f.field) && (!b.label || f.value !== b.label)) seen.set(f.field, f.label || f.field);
   // At most 50 columns (vocabulary 13).
   const columns = [...seen].slice(0, 50).map(([field, label]) => ({ field, label }));
   // The table scrolls inside its tile, so many or wide columns never widen the dashboard.
@@ -117,10 +118,10 @@ function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
         };
         return html`<tr data-hy-block=${b.id} tabindex="0" @focus=${() => view.select(b.id)}>
           <th scope="row">${url
-            ? html`<a class="hy-tile-link" href=${url} @click=${follow}>${nameOf(b)}</a>`
+            ? html`<a class="hy-tile-link" href=${url} @click=${follow}>${itemName(b)}</a>`
             : action
-              ? html`<button type="button" class="hy-tile-link" @click=${follow}>${nameOf(b)}</button>`
-              : html`<span>${nameOf(b)}</span>`}</th>
+              ? html`<button type="button" class="hy-tile-link" @click=${follow}>${itemName(b)}</button>`
+              : html`<span>${labelOf(b)}</span>`}</th>
           ${columns.map((c) => {
             // A cell on a scale (vocabulary 2.2), such as a risk matrix cell, takes the scale's colours as a whole.
             const look = lookOf(p, c.field);
@@ -141,7 +142,7 @@ function tileBody(view: ViewContext, blocks: Block[]): TemplateResult {
  */
 function tile(view: ViewContext, t: Tile): TemplateResult {
   const m = t.node.markup!;
-  const title = nameOf(m);
+  const title = labelOf(m);
   const all = view.resolver.markupActions(m.id);
   const open = firstNavigation(all);
   const to = open ? view.resolver.fill(open, m.id) : null;

@@ -5,6 +5,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+	halyard "github.com/vloothuis-lieuwes/halyard/go"
 	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
 )
 
@@ -99,4 +100,13 @@ func joinLines(lines []string, height int) string {
 		lines = lines[:height]
 	}
 	return strings.Join(lines, "\n")
+}
+
+// itemName is the name of a block for a control, bar or message: its label,
+// or the neutral word "Item" without one. Never its id (core 3).
+func itemName(b *halyard.Block) string {
+	if b.Label != "" {
+		return b.Label
+	}
+	return tui.T("Item")
 }

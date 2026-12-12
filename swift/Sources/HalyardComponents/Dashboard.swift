@@ -81,7 +81,7 @@ struct TileView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 if tone != "neutral" { ToneDot(tone: tone) }
-                Text(verbatim: m.name).font(.headline)
+                Text(verbatim: m.name ?? "").font(.headline)
                 Spacer()
                 let actions = item.markupActions(m.id)
                 if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
@@ -168,11 +168,11 @@ struct TileTable: View {
     @ViewBuilder private func title(_ b: Block) -> some View {
         if let a = item.primaryAction(b.id) {
             Button { item.perform(a, subject: b.id) } label: {
-                Text(verbatim: b.name).foregroundStyle(Color.accentColor).lineLimit(1)
+                Text(verbatim: strings.itemName(b.name)).foregroundStyle(Color.accentColor).lineLimit(1)
             }
             .buttonStyle(.plain)
         } else {
-            Text(verbatim: b.name).lineLimit(1)
+            NameText(b.name).lineLimit(1)
         }
     }
 
@@ -180,7 +180,7 @@ struct TileTable: View {
         let p = Components.RecordV1.decode(b.props)
         if let row = item.blockItem(b, as: Components.RecordV1.self), let p, let f = p.fields.first(where: { $0.field == c.field }) {
             FieldValue(item: row, field: f, chip: false, look: fieldLook(looks: decorLooks(b.decor), links: p.fieldLinks, tags: p.fieldTags, field: f.field),
-                name: "\(b.name), \(c.label): \(f.value)")
+                name: "\(strings.itemName(b.name)), \(c.label): \(f.value)")
         } else {
             Text(verbatim: "")
         }
@@ -202,7 +202,7 @@ struct ChartView: View {
             } else {
                 chart(chartForm(p.shows, series: series.count), series, p.unit)
                     .frame(minHeight: 180)
-                    .accessibilityLabel(Text(verbatim: item.label))
+                    .accessibilityName(item.name)
                     .accessibilityValue(Text(verbatim: p.fields.map { "\($0.label) \($0.value)" }.joined(separator: ", ")))
             }
         }

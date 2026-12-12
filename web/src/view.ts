@@ -1,4 +1,5 @@
-import { nameOf, selectKey, tree, type Action, type Block, type Markup, type Outcome, type Page, type Performance, type Problem, type Resolver, type TreeNode } from "@sourcehaven/halyard";
+import { selectKey, tree, type Action, type Block, type Markup, type Outcome, type Page, type Performance, type Problem, type Resolver, type TreeNode } from "@sourcehaven/halyard";
+import { itemName } from "./names";
 import type { FileTransport, Host, OpenMode, View } from "@sourcehaven/halyard/lit";
 import type { TemplateResult } from "lit";
 import type { MarkdownHost } from "./markdown";
@@ -25,10 +26,9 @@ export class PageIndex {
     }
   }
 
-  /** Returns the label of a block or markup entry, or its id. */
+  /** Returns the label of a block or markup entry, or the neutral word; never its id (core 3). */
   title(id: string): string {
-    const x = this.blocks.get(id) ?? this.markup.get(id);
-    return x ? nameOf(x) : id;
+    return itemName(this.blocks.get(id) ?? this.markup.get(id));
   }
 
   /** Returns the markup ids enclosing id, innermost first. */

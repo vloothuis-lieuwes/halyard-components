@@ -54,6 +54,7 @@ func flowLayout(_ nodes: [Components.Node], _ edges: [Components.Edge]) -> FlowL
 /// list the same data as text for screen readers.
 struct FlowView: View {
     @Environment(\.halyardPalette) private var palette
+    @Environment(\.halyardStrings) private var strings
     let item: BlockItem<Components.FlowV1>
     @State private var selected: (id: ID, label: String)?
 
@@ -61,7 +62,7 @@ struct FlowView: View {
         let p = item.props
         let layout = flowLayout(p.nodes, p.edges)
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: item.label).font(.subheadline.weight(.medium))
+            NameText(item.name).font(.subheadline.weight(.medium))
                 .confirmationDialog(Text(verbatim: selected?.label ?? ""),
                     isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } }),
                     presenting: selected) { node in
@@ -75,7 +76,7 @@ struct FlowView: View {
                     .onTapGesture { at in select(at, geo.size, p.nodes, layout) }
             }
                 .frame(minHeight: 220)
-                .accessibilityLabel(Text(verbatim: item.label))
+                .accessibilityName(item.name)
                 .accessibilityValue(Text(verbatim: p.fields.map { "\($0.label) \($0.value)" }.joined(separator: ", ")))
         }
     }
@@ -92,7 +93,8 @@ struct FlowView: View {
             item.perform(nav, subject: id)
         } else if !actions.isEmpty {
             let n = nodes.first { $0.id == hit.key }
-            selected = (id, n.map { $0.label.isEmpty ? $0.id : $0.label } ?? hit.key)
+            // A node without a label is named by the neutral word, never its id (core 3).
+            selected = (id, strings.itemName(n?.label))
         }
     }
 
@@ -155,7 +157,7 @@ struct FlowView: View {
         for n in drawn {
             guard let r = frame[n.id] else { continue }
             ctx.fill(Path(roundedRect: r, cornerRadius: 2), with: .color(nodeColor(n)))
-            var text = Text(verbatim: "\(n.label.isEmpty ? n.id : n.label) \(Int(total(n.id)))")
+            var text = Text(verbatim: "\(strings.itemName(n.label)) \(Int(total(n.id)))")
             let tone = lookTone(looks, n.id)
             if let icon = Tone(tone).icon {
                 text = Text(Image(systemName: icon)).foregroundStyle(palette.tone(tone).mark) + Text(verbatim: " ") + text

@@ -50,7 +50,7 @@ struct StepsView: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: item.label))
+        .accessibilityName(item.name)
     }
 
     @ViewBuilder private var label: some View {

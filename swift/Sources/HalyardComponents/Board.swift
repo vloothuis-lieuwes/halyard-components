@@ -83,7 +83,7 @@ struct BoardLens: View {
                 HStack(spacing: 6) {
                     Image(systemName: open ? "chevron.down" : "chevron.right").font(.caption)
                     ToneDot(tone: decorTone(m.decor))
-                    Text(verbatim: m.name).font(.headline)
+                    Text(verbatim: m.name ?? "").font(.headline)
                     if let c = props?.count, c >= 0 { Text(verbatim: "\(c)").foregroundStyle(.secondary) }
                     if let s = props?.summary, !s.isEmpty { Text(verbatim: s).font(.caption).foregroundStyle(.secondary) }
                 }
@@ -126,9 +126,9 @@ struct LaneView: View {
                 VStack(spacing: 8) {
                     Button { collapsed = false } label: { Image(systemName: "chevron.right") }
                         .buttonStyle(.borderless)
-                        .accessibilityLabel(Text(verbatim: strings.open(m.name)))
+                        .accessibilityLabel(Text(verbatim: strings.open(strings.itemName(m.name))))
                     ToneDot(tone: tone)
-                    Text(verbatim: m.name).font(.headline).fixedSize().rotationEffect(.degrees(90)).frame(width: 24, height: 120)
+                    Text(verbatim: m.name ?? "").font(.headline).fixedSize().rotationEffect(.degrees(90)).frame(width: 24, height: 120)
                     Text(verbatim: count(props, cards.count)).font(.caption).foregroundStyle(.secondary)
                     if let s = props?.summary, !s.isEmpty { Text(verbatim: s).font(.caption2).foregroundStyle(.secondary) }
                 }
@@ -170,7 +170,7 @@ struct LaneView: View {
     private func header(_ m: Markup, _ p: Components.GroupV1?, _ tone: String, _ shown: Int) -> some View {
         HStack(spacing: 6) {
             ToneDot(tone: tone)
-            Text(verbatim: m.name).font(.headline)
+            Text(verbatim: m.name ?? "").font(.headline)
             Text(verbatim: count(p, shown)).foregroundStyle(.secondary)
             if let s = p?.summary, !s.isEmpty { Text(verbatim: s).font(.caption).foregroundStyle(.secondary) }
             Spacer()
@@ -178,7 +178,7 @@ struct LaneView: View {
             if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
             Button { collapsed = true } label: { Image(systemName: "chevron.left") }
                 .buttonStyle(.borderless)
-                .accessibilityLabel(Text(verbatim: strings.collapse(m.name)))
+                .accessibilityLabel(Text(verbatim: strings.collapse(strings.itemName(m.name))))
         }
         .padding(.horizontal, 4)
     }
@@ -236,7 +236,7 @@ extension CardShell {
     /// card is part of a selection that drags as one.
     var dragLabel: String {
         let n = item.selection.wrappedValue.count
-        return n > 1 && !item.bulkDropZones(for: block.id).isEmpty ? strings.cards(n) : block.name
+        return n > 1 && !item.bulkDropZones(for: block.id).isEmpty ? strings.cards(n) : strings.itemName(block.name)
     }
 }
 

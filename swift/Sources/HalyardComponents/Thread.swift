@@ -55,7 +55,7 @@ struct ThreadLens: View {
                         } else if let m = n.markup {
                             HStack {
                                 VStack { Divider() }
-                                Text(verbatim: m.name).font(.caption).foregroundStyle(.secondary).fixedSize()
+                                Text(verbatim: m.name ?? "").font(.caption).foregroundStyle(.secondary).fixedSize()
                                 VStack { Divider() }
                                 let actions = item.markupActions(m.id)
                                 if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }

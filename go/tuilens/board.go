@@ -207,7 +207,10 @@ func (b *board) pos() (r, c, i int) {
 // formLabel returns the label of the one input of lane form id.
 func (b *board) formLabel(id string) string {
 	if ins := b.p.Res.FormInputs(id); len(ins) == 1 {
-		return one(ins[0].Name())
+		if ins[0].Label == "" {
+			return tui.T("Field")
+		}
+		return one(ins[0].Label)
 	}
 	return ""
 }
@@ -548,7 +551,7 @@ func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	if key != "" {
 		l1 += " " + stKey.Render(one(key))
 	}
-	l2 := " " + c.Name()
+	l2 := " " + itemName(c)
 	l3 := " " + fields
 	if fields == "" && text != "" {
 		l3 = " " + stDim.Render(one(text))

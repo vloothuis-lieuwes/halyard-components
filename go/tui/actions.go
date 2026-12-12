@@ -227,13 +227,9 @@ func (m *Model) openDropForm(e entry) tea.Cmd {
 }
 
 func (m *Model) markupTitle(id string) string {
-	mk := m.markup(id)
-	if mk == nil {
-		return id
-	}
-	title := mk.Name()
-	if p := m.markup(m.parentOf(id)); p != nil {
-		title = p.Name() + " / " + title
+	title := m.title(id)
+	if p := m.markup(m.parentOf(id)); p != nil && p.Label != "" {
+		title = p.Label + " / " + title
 	}
 	return title
 }

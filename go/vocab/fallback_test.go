@@ -101,7 +101,7 @@ func structure(t *testing.T, p *halyard.Page) string {
 				walk(c, ind+"  ")
 				continue
 			}
-			sb.WriteString(ind + "- " + c.Block.ID + " " + c.Block.Name() + "\n")
+			sb.WriteString(ind + "- " + c.Block.ID + " " + c.Block.Label + "\n")
 		}
 	}
 	walk(root, "")

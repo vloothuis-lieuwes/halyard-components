@@ -69,12 +69,12 @@ func timelineRows(_ root: TreeNode) -> [TimelineRow] {
             if let b = c.block {
                 let p = b.type == recordType ? Components.RecordV1.decode(b.props) : nil
                 let d = p == nil ? RecordDecor() : RecordDecor(b)
-                out.append(TimelineRow(id: b.id, label: b.name, key: p?.key ?? "", tone: d.tone,
+                out.append(TimelineRow(id: b.id, label: b.name ?? "", key: p?.key ?? "", tone: d.tone,
                     span: p?.span.flatMap { SpanRange($0) }, progress: p?.span?.progress ?? -1, depth: depth, block: b,
                     plan: p.flatMap { barPlan($0) }, markers: p.map { barMarkers($0) } ?? [], color: d.color))
             } else if let m = c.markup {
                 let g = Components.GroupV1.decode(m.props)
-                out.append(TimelineRow(id: m.id, label: m.name, key: "", tone: decorTone(m.decor),
+                out.append(TimelineRow(id: m.id, label: m.name ?? "", key: "", tone: decorTone(m.decor),
                     span: g?.span.flatMap(SpanRange.init), progress: g?.span?.progress ?? -1, depth: depth, block: nil))
                 walk(c, depth + 1)
             }
@@ -276,7 +276,7 @@ struct BarTrack: View {
 
     /// The hover text of the bar: its label, the plan with the overrun in days, and the markers.
     private func tip(_ shownX: CGFloat, _ shownW: CGFloat) -> String {
-        var lines = [row.label]
+        var lines = [strings.itemName(row.label)]
         if let plan = row.plan {
             let raw = (row.block.flatMap { Components.RecordV1.decode($0.props)?.plan }).map { ($0.start, $0.end) } ?? ("", "")
             lines.append(strings.planned(raw.0, raw.1))
@@ -327,7 +327,7 @@ struct BarTrack: View {
             .offset(x: shownX)
             .gesture(drags["move"] == nil ? nil : drag("move", drags))
             .help(Text(verbatim: tip(shownX, shownW)))
-            .accessibilityLabel(Text(verbatim: row.label))
+            .accessibilityLabel(Text(verbatim: strings.itemName(row.label)))
             .accessibilityHint(Text(verbatim: tip(shownX, shownW).split(separator: "\n").dropFirst().joined(separator: ", ")))
         }
     }

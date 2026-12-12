@@ -13,7 +13,7 @@ import (
 )
 
 func viewSteps(it tui.Item[vocab.StepsV1]) string {
-	return strings.Join(stepsLines(it.Block.Name(), it.Props, it.Width), "\n")
+	return strings.Join(stepsLines(it.Block.Label, it.Props, it.Width), "\n")
 }
 
 // stepSymbols mark a step's state by shape, so it does not rely on colour.

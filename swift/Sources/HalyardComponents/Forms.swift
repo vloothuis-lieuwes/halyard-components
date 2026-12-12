@@ -53,7 +53,7 @@ struct PageForms<P>: View {
                 ForEach(Array(forms.enumerated()), id: \.offset) { _, n in
                     if let m = n.markup {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(verbatim: m.name).font(.headline)
+                            Text(verbatim: m.name ?? "").font(.headline)
                             ForEach(allBlocks(n)) { b in item.content(for: b) }
                             FormButtons(item: item, form: m.id)
                         }

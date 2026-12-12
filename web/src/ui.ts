@@ -1,4 +1,5 @@
-import { isQuote, linkName, nameOf, validPath, type Action, type Block, type Decorated, type Link, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
+import { isQuote, linkName, validPath, type Action, type Block, type Decorated, type Link, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
+import { itemName, labelOf } from "./names";
 import { html, nothing, svg, type TemplateResult } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { decorClass } from "./decor";
@@ -362,7 +363,7 @@ export interface CardOptions {
  */
 export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {}): TemplateResult {
   const p = blockProps(block);
-  const label = nameOf(block);
+  const label = labelOf(block);
   const fields = p.fields.filter((f) => f.value !== "" || f.field);
   const all = view.resolver.blockActions(block.id);
   // Behind a menu the edit action keeps its label; else it is the corner pen (vocabulary 5.4).
@@ -474,9 +475,9 @@ function blockText(view: ViewContext, block: Block, p: ReturnType<typeof blockPr
 export function unsupportedBlock(view: ViewContext, block: Block): TemplateResult {
   const sel = selectable(view, block.id);
   return html`<article class="hy-block hy-unsupported ${view.selected === block.id ? "hy-selected" : ""}" tabindex="0"
-    data-hy-block=${block.id} aria-label=${nameOf(block)} @focus=${sel.focus}>
+    data-hy-block=${block.id} aria-label=${block.label || nothing} @focus=${sel.focus}>
     <header class="hy-block-head">
-      <span class="hy-title">${nameOf(block)}</span>
+      ${block.label ? html`<span class="hy-title">${block.label}</span>` : nothing}
       <span class="hy-unsupported-type">unsupported ${block.type}</span>
     </header>
     ${actionBar(view, view.resolver.blockActions(block.id), { subject: block.id }, true)}
@@ -507,7 +508,7 @@ export function markupHead(
   const more = total !== null && shown >= 0 && total > shown ? total - shown : 0;
   const problems = problemsAbout(view.problems, m.id);
   const level = Math.min(6, Math.max(2, opts.level ?? 3));
-  const name = nameOf(m);
+  const name = labelOf(m);
   // A fold is a button inside the heading (vocabulary 2, `collapsed`): the twisty turns when it opens.
   const fold = opts.fold;
   const title = fold
@@ -645,7 +646,7 @@ export function chooseBox(view: ViewContext, b: Block, order: readonly string[])
   const chosen = view.chosen.includes(b.id);
   const off = !chosen && !view.fits(b.id);
   const why = `hy-why-${b.id}`;
-  return html`<input type="checkbox" class="hy-check" .checked=${chosen} aria-label=${t("select", nameOf(b))}
+  return html`<input type="checkbox" class="hy-check" .checked=${chosen} aria-label=${t("select", itemName(b))}
       aria-disabled=${off ? "true" : nothing} aria-describedby=${off ? why : nothing}
       @click=${(e: MouseEvent) => {
         e.stopPropagation();

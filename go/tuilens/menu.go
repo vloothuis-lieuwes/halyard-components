@@ -88,7 +88,7 @@ func (v *menuLens) entryAt(blk *halyard.Block, level int) item {
 			href = rp.Href
 		}
 		it := item{id: blk.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
-			label := blk.Name()
+			label := itemName(blk)
 			if href != "" {
 				label += " ↗"
 			}
@@ -108,7 +108,7 @@ func (v *menuLens) entryAt(blk *halyard.Block, level int) item {
 	case isType(&page.Node{Block: blk}, vocab.TypePlacesV1):
 		p, _, _ := vocab.DecodePlacesV1(blk.Props)
 		return item{id: blk.ID, selectable: true, draw: func(w int, sel, _ bool) []string {
-			return []string{highlight(" "+cut(switchLine(blk.Name(), p), w-1), sel, w)}
+			return []string{highlight(" "+cut(switchLine(blk.Label, p), w-1), sel, w)}
 		}, act: func() tea.Cmd { return v.chooseSpace(blk) }}
 	case isType(&page.Node{Block: blk}, vocab.TypePresenceV1):
 		p, _, _ := vocab.DecodePresenceV1(blk.Props)
@@ -198,7 +198,7 @@ func (v *menuLens) chooseSpace(blk *halyard.Block) tea.Cmd {
 		path := o.Path
 		cs = append(cs, tui.Choice{Label: mark + p.Options[i].Label, Run: func() tea.Cmd { return v.env.Reset(path) }})
 	}
-	return v.env.Choose(blk.Name(), cs)
+	return v.env.Choose(itemName(blk), cs)
 }
 
 // Key: left and right on the switch open the previous or next option as a

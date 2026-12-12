@@ -117,7 +117,7 @@ func (b *base) titledItem(blk *halyard.Block, indent string, titled bool) item {
 // soleTitled reports whether markup m holds only one block, named as m:
 // its header then names the block too.
 func soleTitled(m *halyard.Markup, children []*page.Node) bool {
-	return len(children) == 1 && children[0].Block != nil && m.Name() != "" && children[0].Block.Name() == m.Name()
+	return len(children) == 1 && children[0].Block != nil && m.Name() != "" && children[0].Block.Label == m.Name()
 }
 
 // blockLines draws a block through the renderers, with the selection and

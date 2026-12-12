@@ -70,9 +70,10 @@ func menuPhoneTabs(_ item: LensItem<Components.NavV1>) -> PhoneTabs {
     let mains = menuMains(item.root) { b in
         item.primaryAction(b.id).flatMap { a in item.path(of: a, subject: b.id).map { (a, $0) } }
     }
-    let tabs = mains.map { m in
+    // A main entry without a label is no menu entry (core 3, 10.6).
+    let tabs = mains.filter { $0.block.name != nil }.map { m in
         let badges = entryBadges(m.props).map(\.value)
-        return PhoneTab(id: m.block.id.string, label: m.block.name, symbol: symbol(decorIcon(m.block.decor)) ?? "circle",
+        return PhoneTab(id: m.block.id.string, label: m.block.name ?? "", symbol: symbol(decorIcon(m.block.decor)) ?? "circle",
             badge: badges.isEmpty ? nil : badges.joined(separator: " "), path: m.path)
     }
     var switcher: PhoneSwitcher?
@@ -154,7 +155,7 @@ struct MenuLens: View {
                         MenuRow(item: item, block: b, level: r.level, current: b.id == current).reviewTarget(b.id)
                     } else if let m = r.node.markup {
                         // A nested group's label is a sub-heading; without one it only indents.
-                        Text(verbatim: m.name).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(verbatim: m.name ?? "").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                             .padding(.leading, CGFloat(r.level) * 16 + 28)
                             .reviewTarget(m.id)
                     }
@@ -248,6 +249,7 @@ private struct MenuListStyle: ViewModifier {
 /// A record's non-empty field values are its badges, each coloured by the
 /// looks@1 tone of its field key or the entry's tone@1 (section 11.1).
 struct MenuRow: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.NavV1>
     let block: Block
     var level = 0
@@ -271,7 +273,7 @@ struct MenuRow: View {
                 } else {
                     Color.clear.frame(width: 20, height: 1)
                 }
-                Text(verbatim: block.name).lineLimit(1)
+                Text(verbatim: strings.itemName(block.name)).lineLimit(1)
                 if !href.isEmpty {
                     Image(systemName: "arrow.up.right.square").font(.caption).foregroundStyle(.tertiary)
                 }

@@ -32,7 +32,7 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#699e407d22f6ca909db76286f2beb7e321c0b2c9",
+    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#3c8c6e6ce32dc586ae6ec1aefe0564061312552f",
     "@types/node": "^26.6.11",
     "happy-dom": "^21.0.4",
     "lit": "^3.3.3",

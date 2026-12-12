@@ -110,7 +110,7 @@ func (m *Model) viewList() ([]string, int) {
 // inputLine draws an input block (spec 6.5): its label, the value from
 // the server and its help. Enter opens the form's dialog.
 func (m *Model) inputLine(b *halyard.Block) string {
-	line := "• " + b.Name()
+	line := "• " + inputLabel(b)
 	in, _, ok := baseline.DecodeInputV1(b.Props)
 	if !ok {
 		return line

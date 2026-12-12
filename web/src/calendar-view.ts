@@ -1,4 +1,5 @@
-import { nameOf, type Action, type Block } from "@sourcehaven/halyard";
+import { type Action, type Block } from "@sourcehaven/halyard";
+import { itemName } from "./names";
 import { splitLead } from "./draw";
 import { plainClick, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
@@ -238,7 +239,7 @@ export class HycCalendar extends LitElement {
         @dragstart=${(e: DragEvent) => this.dragStart(e, x, d, false)} @dragend=${() => this.dragEnd()}>
         <span class="hy-cal-event-line">
           ${!x.ev.allDay ? html`<span class="hy-cal-time">${timeLabel(x.ev.start)}</span>` : nothing}
-          ${toneMark(p.tone, 12)}<span class="hy-cal-event-label">${nameOf(x.block)}</span>
+          ${toneMark(p.tone, 12)}<span class="hy-cal-event-label">${itemName(x.block)}</span>
         </span>
         ${t.length ? html`<span class="hy-cal-event-tags">${t.map((f) => fieldValue(f.value, { ...lookOf(p, f.field), link: undefined }))}</span>` : nothing}
         ${lines(x.block).map((f) => html`<span class="hy-cal-event-field"><span class="hy-cal-event-field-label">${f.label}:</span> ${fieldText(f)}</span>`)}
@@ -280,7 +281,7 @@ export class HycCalendar extends LitElement {
             ${onDay(d, true).map(
               (x) => html`<a href=${ifDefined(href(x.block))} class=${evClass(x)} data-hy-block=${x.block.id} draggable=${draggable(x.block)}
                 @click=${(e: MouseEvent) => open(e, x.block)} @dragstart=${(e: DragEvent) => this.dragStart(e, x, d, false)} @dragend=${() => this.dragEnd()}
-                >${toneMark(blockProps(x.block).tone, 12)}${nameOf(x.block)}</a>`,
+                >${toneMark(blockProps(x.block).tone, 12)}${itemName(x.block)}</a>`,
             )}
           </div>`,
         )}
@@ -296,7 +297,7 @@ export class HycCalendar extends LitElement {
                 data-hy-block=${x.block.id} draggable=${draggable(x.block)}
                 @click=${(e: MouseEvent) => open(e, x.block)} @dragstart=${(e: DragEvent) => this.dragStart(e, x, d, true)} @dragend=${() => this.dragEnd()}>
                 <span class="hy-cal-time">${timeLabel(x.ev.start)}</span>
-                ${toneMark(blockProps(x.block).tone, 12)}<span class="hy-cal-event-label">${nameOf(x.block)}</span>
+                ${toneMark(blockProps(x.block).tone, 12)}<span class="hy-cal-event-label">${itemName(x.block)}</span>
               </a>`,
             )}
           </div>`,

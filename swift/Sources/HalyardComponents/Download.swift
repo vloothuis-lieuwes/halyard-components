@@ -26,7 +26,7 @@ struct DownloadView: View {
                 Task { await fetch() }
             } label: {
                 Label {
-                    Text(verbatim: item.blockLabel(item.link.to))
+                    Text(verbatim: strings.itemName(item.blockName(item.link.to)))
                 } icon: {
                     if busy { ProgressView().controlSize(.small) } else { Image(systemName: "arrow.down.circle") }
                 }

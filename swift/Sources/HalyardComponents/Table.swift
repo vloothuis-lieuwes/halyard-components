@@ -83,7 +83,7 @@ struct WideTable: View {
                     ToneDot(tone: row.decor.tone)
                     KeyText(key: row.props?.key ?? "")
                     Thumb(path: row.decor.thumb)
-                    Text(verbatim: row.block.name).lineLimit(1)
+                    NameText(row.block.name).lineLimit(1)
                 }
                 .reviewTarget(row.id)
             }
@@ -166,7 +166,7 @@ struct GroupHeading<P>: View {
         let p = Components.GroupV1.decode(markup.props)
         HStack(spacing: 6) {
             ToneDot(tone: decorTone(markup.decor))
-            Text(verbatim: markup.name)
+            Text(verbatim: markup.name ?? "")
             if let c = p?.count, c >= 0 { Text(verbatim: "\(c)").foregroundStyle(.secondary) }
             if let s = p?.summary, !s.isEmpty { Text(verbatim: s).font(.caption).foregroundStyle(.secondary) }
             if let c = p?.count, c > shown { Text(verbatim: strings.more(c - shown)).font(.caption).foregroundStyle(.secondary) }
@@ -229,7 +229,7 @@ struct CondensedRow: View {
                 ToneDot(tone: row.decor.tone)
                 KeyText(key: row.props?.key ?? "")
                 Thumb(path: row.decor.thumb)
-                Text(verbatim: row.block.name).lineLimit(2)
+                NameText(row.block.name).lineLimit(2)
                 Spacer(minLength: 4)
                 if primary != nil, !item.isSelecting {
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)

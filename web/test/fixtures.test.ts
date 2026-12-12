@@ -62,10 +62,16 @@ describe("fixtures", () => {
           if (b.id === m.end) break;
         }
       }
-    // The outline names an unlabelled block by its id; the web client never shows an id.
+    // The outline text names an unlabelled block by its id (core 13); a client never shows or announces an id (core 3).
     const unlabelled = new Set(f.page.blocks.filter((b) => !b.label).map((b) => b.id));
+    const named = [...page.querySelectorAll("[aria-label], [title]")].flatMap((e) => [e.getAttribute("aria-label"), e.getAttribute("title")]);
     for (const t of outlineContent(f.outline).titles) {
-      if (pageForms.has(t) || t === f.page.title || inLens.has(asInput(t)) || unlabelled.has(t)) continue;
+      if (unlabelled.has(t)) {
+        expect(text, `id ${t} on screen`).not.toContain(t);
+        expect(named, `id ${t} as a name`).not.toContain(t);
+        continue;
+      }
+      if (pageForms.has(t) || t === f.page.title || inLens.has(asInput(t))) continue;
       expect(text, t).toContain(asInput(t));
     }
     const lens = f.page.lens ? LENS_CLASS[f.page.lens] : undefined;

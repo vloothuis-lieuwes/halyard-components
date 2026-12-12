@@ -1,4 +1,5 @@
-import { nameOf, validPath, type Block, type Field } from "@sourcehaven/halyard";
+import { validPath, type Block, type Field } from "@sourcehaven/halyard";
+import { itemName, labelOf } from "./names";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from "lit";
 import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } from "./chart";
@@ -58,7 +59,7 @@ function tileTitle(view: ViewContext, id: string): string {
     .map((a) => view.index.markup.get(a))
     .filter((x) => x?.kind === T.group)
     .at(-1);
-  return m ? nameOf(m) : "";
+  return m ? labelOf(m) : "";
 }
 
 /** Fields as text for screen readers. */
@@ -309,7 +310,8 @@ const NW = 12;
 function flow(view: ViewContext, block: Block, p: FlowV1): TemplateResult {
   const layout = sankey(p.nodes, p.edges, FW - 160, FH, NW);
   const byId = new Map(p.nodes.map((n) => [n.id, n]));
-  const label = (id: string): string => byId.get(id)?.label ?? id;
+  // A node without a label is named by the neutral word, never its id (core 3).
+  const label = (id: string): string => itemName(byId.get(id));
   const blocks = view.index.blocks;
   const pick = (id: string): void => {
     if (!blocks.has(id)) return;

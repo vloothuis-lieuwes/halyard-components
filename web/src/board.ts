@@ -1,4 +1,5 @@
-import { dropZones, isBulkDrop, nameOf, type Action, type Block, type Markup, type Page, type TreeNode } from "@sourcehaven/halyard";
+import { dropZones, isBulkDrop, type Action, type Block, type Markup, type Page, type TreeNode } from "@sourcehaven/halyard";
+import { itemName, labelOf } from "./names";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -173,13 +174,13 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
   const strip = (l: TreeNode): TemplateResult => {
     const m = l.markup!;
     const mp = markupProps(m);
-    return html`<button type="button" class="hy-lane hy-lane--collapsed hy-tone--${mp.tone}" data-hy-lane=${m.id} aria-label=${t("open", nameOf(m))}
+    return html`<button type="button" class="hy-lane hy-lane--collapsed hy-tone--${mp.tone}" data-hy-lane=${m.id} aria-label=${t("open", itemName(m))}
       @click=${() => setOpen(m.id, true)}>
       ${mp.tone === "neutral" ? html`<span class="hy-tone-dot" aria-hidden="true"></span>` : toneMark(mp.tone, 12)}
-      <span class="hy-lane-strip-label">${nameOf(m)}</span>
+      <span class="hy-lane-strip-label">${labelOf(m)}</span>
       ${mp.count >= 0 ? html`<span class="hy-count">${mp.count}</span>` : nothing}
       ${mp.summary ? html`<span class="hy-lane-summary">${mp.summary}</span>` : nothing}
-      <span hidden>${cards(l).map((b) => html`<span>${nameOf(b)}</span>`)}</span>
+      <span hidden>${cards(l).map((b) => html`<span>${labelOf(b)}</span>`)}</span>
     </button>`;
   };
 
@@ -202,7 +203,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
         ${l.markup ? markupHead(view, l.markup, { shown: list.length, level: grouped ? 3 : 2 }) : nothing}
         ${zones.get(id) ? html`<span class="hy-drop-count">${countLabel(zones.get(id)!.subjects.length, el.group.length)}</span>` : nothing}
         ${l.markup && mp?.collapsed
-          ? html`<button type="button" class="hy-icon-button hy-lane-fold" aria-label=${t("collapse", nameOf(l.markup))} @click=${() => setOpen(id, false)}>‹</button>`
+          ? html`<button type="button" class="hy-icon-button hy-lane-fold" aria-label=${t("collapse", itemName(l.markup))} @click=${() => setOpen(id, false)}>‹</button>`
           : nothing}
       </div>
       <div class="hy-lane-cards">

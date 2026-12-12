@@ -33,7 +33,7 @@ func seriesMark(i, n int, tone string) string {
 }
 
 func viewChart(it tui.Item[vocab.ChartV1]) string {
-	label := it.Block.Name()
+	label := it.Block.Label
 	if it.Titled {
 		// The section header above already names it.
 		label = ""

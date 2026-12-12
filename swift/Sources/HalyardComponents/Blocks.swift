@@ -132,7 +132,7 @@ struct RecordCard: View {
             }
             HStack(alignment: .top, spacing: 8) {
                 Thumb(path: decor.thumb)
-                Text(verbatim: item.label).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                NameText(item.name).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
             }
             if !p.text.isEmpty {
                 Text(verbatim: p.text).font(.caption).foregroundStyle(.secondary).lineLimit(3)
@@ -169,7 +169,7 @@ struct RecordRow: View {
             Thumb(path: decor.thumb)
             KeyText(key: item.props.key)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: item.label).lineLimit(2)
+                NameText(item.name).lineLimit(2)
                 if !item.props.text.isEmpty { Text(verbatim: item.props.text).font(.caption).foregroundStyle(.secondary) }
             }
         }
@@ -196,7 +196,7 @@ struct RecordDetail: View {
                 ToneDot(tone: decor.tone)
                 Thumb(path: decor.thumb)
                 KeyText(key: p.key)
-                Text(verbatim: item.label).font(.headline).fixedSize(horizontal: false, vertical: true)
+                NameText(item.name).font(.headline).fixedSize(horizontal: false, vertical: true)
             }
             if !p.text.isEmpty { Text(verbatim: p.text).foregroundStyle(.secondary) }
             if !p.fields.isEmpty {
@@ -313,7 +313,7 @@ struct RecordBar: View {
             RoundedRectangle(cornerRadius: 2).fill(barColor(tone: decor.tone, color: decor.color, palette)).frame(width: 4, height: 16)
             ToneIcon(tone: decor.tone)
             KeyText(key: p.key)
-            Text(verbatim: item.label)
+            NameText(item.name)
             Spacer()
             ForEach(Array(p.fields.enumerated()), id: \.offset) { _, f in
                 let look = fieldLook(looks: decor.looks, links: p.fieldLinks, tags: p.fieldTags, field: f.field)
@@ -336,7 +336,7 @@ struct MetricView: View {
         let p = item.props
         let tone = Tone(decorTone(item.block.decor))
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: item.label).font(.caption).foregroundStyle(.secondary)
+            NameText(item.name).font(.caption).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 ToneIcon(tone: tone.rawValue).font(.title3)
                 Text(verbatim: p.value).font(.system(size: 30, weight: .semibold, design: .rounded))
@@ -403,7 +403,7 @@ struct DiffView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: item.label).font(.caption).foregroundStyle(.secondary)
+            NameText(item.name).font(.caption).foregroundStyle(.secondary)
             Text(diffText(item.props.hunks, palette: palette))
                 .font(item.props.format == .markdown ? .system(.callout, design: .monospaced) : .callout)
                 .textSelection(.enabled)
@@ -446,7 +446,7 @@ struct LogView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 ToneIcon(tone: logTone(p.state).rawValue)
-                Text(verbatim: item.label).font(.subheadline.weight(.medium))
+                NameText(item.name).font(.subheadline.weight(.medium))
                 Spacer()
                 switch p.state {
                 case .succeeded:
@@ -517,7 +517,7 @@ struct PresenceView: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: item.label))
+        .accessibilityName(item.name)
     }
 }
 
@@ -546,13 +546,14 @@ struct Initials: View {
 
 /// places@1: a choice between places, a menu that opens the chosen path as a new stack bottom.
 struct PlacesView: View {
+    @Environment(\.halyardStrings) private var strings
     let item: BlockItem<Components.PlacesV1>
     let reset: (String) -> Void
 
     var body: some View {
         let p = item.props
         let options = p.options.prefix(50).filter { validPath($0.path) }
-        let current = p.options.indices.contains(p.selected) ? p.options[p.selected].label : item.label
+        let current = p.options.indices.contains(p.selected) ? p.options[p.selected].label : strings.itemName(item.name)
         Menu {
             ForEach(Array(options.enumerated()), id: \.offset) { _, o in
                 Button { reset(o.path) } label: {

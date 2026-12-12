@@ -92,7 +92,7 @@ struct InlineEditCell: View {
     @FocusState private var focused: Bool
 
     private var start: String { editStart(edit, row.cell(column.field)) }
-    private var label: String { "\(row.block.name) \(column.label.isEmpty ? column.field : column.label)" }
+    private var label: String { "\(strings.itemName(row.block.name)) \(column.label.isEmpty ? column.field : column.label)" }
 
     /// The refused problems about this cell (vocabulary section 5.2).
     private var problems: [Problem] {

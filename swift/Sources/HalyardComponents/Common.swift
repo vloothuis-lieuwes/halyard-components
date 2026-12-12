@@ -2,6 +2,35 @@ import Halyard
 import HalyardUI
 import SwiftUI
 
+/// A block's or markup's name as text, or nothing without one: an id is
+/// never shown (core 3).
+struct NameText: View {
+    let name: String?
+
+    init(_ name: String?) { self.name = name }
+
+    var body: some View {
+        if let name, !name.isEmpty { Text(verbatim: name) }
+    }
+}
+
+extension UIStrings {
+    /// The name of a control, bar or message that stands for an item: its
+    /// label, or the neutral word "Item" without one. Never the id (core 3).
+    func itemName(_ name: String?) -> String {
+        if let name, !name.isEmpty { return name }
+        return self(.item)
+    }
+}
+
+extension View {
+    /// Names a group or a drawing for assistive technology when it has a
+    /// name; without one it gets none, never its id (core 3).
+    @ViewBuilder func accessibilityName(_ name: String?) -> some View {
+        if let name, !name.isEmpty { accessibilityLabel(Text(verbatim: name)) } else { self }
+    }
+}
+
 /// The SF Symbol for a vocabulary icon name (section 10), or nil for an unknown name.
 public func symbol(_ icon: String) -> String? {
     [
