@@ -98,6 +98,7 @@ struct ThreadLens: View {
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(lead.compactMap(\.block)) { b in item.view(for: b) }
                     }
+                    .environment(\.viewText, true)
                     .padding(.horizontal)
                     .padding(.vertical, 10)
                     .frame(maxWidth: .infinity, alignment: .leading)

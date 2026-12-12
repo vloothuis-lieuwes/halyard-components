@@ -7,12 +7,14 @@ import SwiftUI
 /// The app input types of this vocabulary (vocabulary 18).
 public let inputColor = "halyard-components.color"
 public let inputDatetime = "halyard-components.datetime"
+public let inputRadio = "halyard-components.radio"
 
 extension Renderers {
     /// Registers the controls of the app input types (vocabulary 18).
     mutating func addInputs() {
         input(inputColor) { ColorControl(c: $0) }
         input(inputDatetime) { DatetimeControl(c: $0) }
+        input(inputRadio) { RadioControl(c: $0) }
         addMarkdownEditor()
     }
 }
@@ -133,5 +135,70 @@ struct DatetimeControl: View {
         } else {
             c.textField(TextField(text: c.value, prompt: Text(verbatim: "YYYY-MM-DDTHH:MM")) { label })
         }
+    }
+}
+
+/// Reads a radio value (vocabulary 18): a choice value, or "" when the
+/// value is not one. Spaces around the value are ignored.
+func parseRadio(_ value: String, choices: [String]) -> String {
+    let v = value.trimmingCharacters(in: .whitespacesAndNewlines)
+    return choices.contains(v) ? v : ""
+}
+
+/// Every choice of a radio input in a row of its own, so all are in view.
+/// A tap chooses the row, sets the value and keeps the input (core 6.5.4).
+/// A read-only radio shows the same rows with the chosen one marked, and
+/// none can be tapped.
+struct RadioControl: View {
+    let c: InputControl
+
+    var body: some View {
+        let choices = c.props.choices
+        let current = parseRadio(c.value.wrappedValue, choices: choices.map(\.value))
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: c.label + (c.required && !c.readonly ? " *" : "")).accessibilityHidden(true)
+            ForEach(Array(choices.enumerated()), id: \.offset) { _, x in
+                let chosen = x.value == current
+                if c.readonly {
+                    RadioRow(label: x.label, chosen: chosen)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(chosen ? .isSelected : [])
+                } else {
+                    Button {
+                        c.value.wrappedValue = x.value
+                        c.keep()
+                    } label: {
+                        RadioRow(label: x.label, chosen: chosen)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: x.label))
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: c.label))
+    }
+}
+
+/// One choice of a radio: the indicator and the label in a bordered row.
+private struct RadioRow: View {
+    let label: String
+    let chosen: Bool
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: chosen ? "largecircle.fill.circle" : "circle")
+                .foregroundStyle(chosen ? Color.accentColor : Color.secondary)
+                .accessibilityHidden(true)
+            Text(verbatim: label).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(chosen ? Color.accentColor : Color.secondary.opacity(0.35)))
     }
 }

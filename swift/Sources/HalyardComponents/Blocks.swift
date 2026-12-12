@@ -76,6 +76,9 @@ extension EnvironmentValues {
     @Entry var recordRole: RecordRole = .auto
     /// Set inside a surface@1 pill, whose dot is the only tone mark there.
     @Entry var inPill = false
+    /// Set in a lens lead, where a text@1 is view text without a visible
+    /// label (vocabulary 15).
+    @Entry var viewText = false
 }
 
 /// The decorations a record@1 reads in place (vocabulary 8): tone@1,
@@ -268,11 +271,29 @@ extension View {
 #endif
 
 /// A piece of text, in Markdown when the server sends it, with its marks
-/// (core 3.1, vocabulary 12.2).
+/// (core 3.1, vocabulary 12.2). Its label is a heading above the text, as
+/// on the web. The core draws a label only for blocks without a view of
+/// their own, so this view draws it. In a lens lead the text is view text:
+/// the label is only its accessible name (vocabulary 15).
 struct TextBlockView: View {
+    @Environment(\.viewText) private var viewText
     let item: BlockItem<Components.TextV1>
 
     var body: some View {
+        if viewText {
+            content.accessibilityElement(children: .contain).accessibilityName(item.name)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                if let name = item.name, !name.isEmpty {
+                    Text(verbatim: name).font(.headline).accessibilityAddTraits(.isHeader)
+                }
+                content
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var content: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             // icon@1 goes before the text (vocabulary 10).
             if let s = symbol(decorIcon(item.block.decor)) { Image(systemName: s).accessibilityHidden(true) }

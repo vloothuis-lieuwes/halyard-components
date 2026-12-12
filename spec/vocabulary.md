@@ -1741,4 +1741,9 @@ Clients:
   When a save removes the focused choice, focus moves to the chosen or
   first choice, else to the group. A read-only radio is a list, with the
   chosen choice marked by a filled dot and by text for assistive
-  technology. The Swift and terminal clients draw `text`.
+  technology. The Swift client draws each choice as a button in a
+  bordered row, with an empty or a filled circle and its label. A tap
+  chooses it and keeps the input. The chosen row has the selected trait,
+  and the group is named by the input's label. A read-only radio shows
+  the same rows with the chosen one marked, and none can be tapped. The
+  terminal client draws `text`.
