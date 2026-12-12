@@ -1,8 +1,9 @@
 import Foundation
 import Testing
 
+import Halyard
 @testable import HalyardComponents
-import HalyardUI
+@testable import HalyardUI
 
 @Test func hexColoursRoundTrip() {
     let p = parseHex("#2F6FEB")
@@ -21,5 +22,16 @@ import HalyardUI
 }
 
 @MainActor @Test func inputControlsRegister() {
-    _ = Renderers.components()
+    let r = Renderers.components()
+    for type in [inputColor, inputDatetime, inputRadio] {
+        #expect(r.inputFor(Baseline.InputV1(["name": .string("x"), "input": .string(type)])) != nil, "\(type)")
+    }
+}
+
+@Test func radioValuesAreChoicesOrEmpty() {
+    let choices = ["a", "b", "c"]
+    #expect(parseRadio("b", choices: choices) == "b")
+    #expect(parseRadio(" c ", choices: choices) == "c")
+    for s in ["", "d", "A", "a,b", "ab"] { #expect(parseRadio(s, choices: choices) == "", "\(s)") }
+    #expect(parseRadio("a", choices: []) == "")
 }

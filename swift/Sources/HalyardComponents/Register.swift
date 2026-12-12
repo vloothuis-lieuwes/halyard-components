@@ -143,6 +143,7 @@ struct LeadBlocks<P>: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(blocks) { b in item.view(for: b) }
         }
+        .environment(\.viewText, true)
         .padding(.horizontal)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)

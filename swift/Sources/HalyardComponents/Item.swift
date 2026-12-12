@@ -559,6 +559,10 @@ struct ItemBlock: View {
                 let edit = editAction(actions)
                 let rest = actions.filter { $0.id != tick.id && $0.id != edit?.id }
                 VStack(alignment: .leading, spacing: 8) {
+                    // The label is a heading, as TextBlockView draws it.
+                    if let name = block.name, !name.isEmpty {
+                        Text(verbatim: name).font(.headline).accessibilityAddTraits(.isHeader)
+                    }
                     TickText(source: text.props.markdown) { index, done, label in
                         await item.submit(tick, subject: block.id, values: tickValues(index, done, label))
                     }
