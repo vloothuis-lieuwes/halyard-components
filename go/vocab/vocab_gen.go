@@ -621,6 +621,52 @@ const manifestJSON = `{
 				}
 			]
 		},
+		"flashcard@1": {
+			"doc": "A card with a front and a back that the user flips, such as a word and its translation (vocabulary 11.10). Flipping happens in the client. The block's actions show once the back shows. Fallback: entry@1 with the front and the back.",
+			"props": {
+				"alt": {
+					"type": "string",
+					"default": "",
+					"doc": "Plain text that says what the image shows. Empty: the image is decorative."
+				},
+				"back": {
+					"type": "string",
+					"default": "",
+					"doc": "The back, as Markdown (vocabulary 12)."
+				},
+				"flipped": {
+					"type": "boolean",
+					"default": false,
+					"doc": "The side the card shows first: false the front, true the back."
+				},
+				"front": {
+					"type": "string",
+					"role": "core",
+					"doc": "The front, as Markdown (vocabulary 12)."
+				},
+				"hint": {
+					"type": "string",
+					"default": "",
+					"doc": "One line of plain text on the front, such as Think first, then flip."
+				},
+				"image": {
+					"type": "string",
+					"default": "",
+					"doc": "A server path of an image on the back, such as /files/cards/heart.png. A client ignores any other value, as for thumb@1."
+				}
+			},
+			"fallback": [
+				{
+					"to": "halyard.entry@1",
+					"props": {
+						"text": {
+							"template": "{/props/front}\n\n{/props/back}"
+						}
+					},
+					"doc": "The front and the back as text, a blank line between them. Go servers write a Front and a Back field instead."
+				}
+			]
+		},
 		"flow@1": {
 			"doc": "A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.",
 			"props": {
@@ -1437,6 +1483,7 @@ var Manifest = manifest.MustParse([]byte(manifestJSON))
 const (
 	TypeChartV1     = "halyard-components.chart@1"
 	TypeDiffV1      = "halyard-components.diff@1"
+	TypeFlashcardV1 = "halyard-components.flashcard@1"
 	TypeFlowV1      = "halyard-components.flow@1"
 	TypeLogV1       = "halyard-components.log@1"
 	TypeMessageV1   = "halyard-components.message@1"
@@ -1475,7 +1522,7 @@ const (
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeChartV1, TypeDiffV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1}
+var Names = []string{TypeChartV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
@@ -2306,6 +2353,54 @@ func (v DiffV1) Encode() map[string]any {
 	m := map[string]any{
 		"format": manifest.EnumOr(v.Format, "text"),
 		"hunks":  manifest.ListValue(v.Hunks, Hunk.Encode),
+	}
+	return m
+}
+
+// FlashcardV1 holds the props of block flashcard@1. A card with a front and a back that the user flips, such as a word and its translation (vocabulary 11.10). Flipping happens in the client. The block's actions show once the back shows. Fallback: entry@1 with the front and the back.
+type FlashcardV1 struct {
+	// Plain text that says what the image shows. Empty: the image is decorative.
+	Alt string `json:"alt"`
+	// The back, as Markdown (vocabulary 12).
+	Back string `json:"back"`
+	// The side the card shows first: false the front, true the back.
+	Flipped bool `json:"flipped"`
+	// The front, as Markdown (vocabulary 12).
+	Front string `json:"front"`
+	// One line of plain text on the front, such as Think first, then flip.
+	Hint string `json:"hint"`
+	// A server path of an image on the back, such as /files/cards/heart.png. A client ignores any other value, as for thumb@1.
+	Image string `json:"image"`
+}
+
+// DecodeFlashcardV1 decodes the props of block flashcard@1. ok is false when a
+// core prop is missing or bad.
+func DecodeFlashcardV1(props map[string]any) (v FlashcardV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeFlashcardV1, props)
+	return flashcardV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func flashcardV1FromValue(v any) FlashcardV1 {
+	m := manifest.Object(v)
+	return FlashcardV1{
+		Alt:     manifest.String(m["alt"]),
+		Back:    manifest.String(m["back"]),
+		Flipped: manifest.Bool(m["flipped"]),
+		Front:   manifest.String(m["front"]),
+		Hint:    manifest.String(m["hint"]),
+		Image:   manifest.String(m["image"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v FlashcardV1) Encode() map[string]any {
+	m := map[string]any{
+		"alt":     v.Alt,
+		"back":    v.Back,
+		"flipped": v.Flipped,
+		"front":   v.Front,
+		"hint":    v.Hint,
+		"image":   v.Image,
 	}
 	return m
 }

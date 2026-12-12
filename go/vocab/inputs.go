@@ -14,6 +14,8 @@ const (
 	// InputDatetime holds a wall-clock time YYYY-MM-DDTHH:MM in the
 	// user's time zone.
 	InputDatetime = Name + ".datetime"
+	// InputOrder holds choice values in an order, joined by commas.
+	InputOrder = Name + ".order"
 )
 
 // Patterns a server sends as the pattern hint of the app input types, so
@@ -113,4 +115,45 @@ func containsTime(ts []time.Time, t time.Time) bool {
 		}
 	}
 	return false
+}
+
+// ErrOrder is returned for an InputOrder value that names a value that is
+// not a choice, names one twice, or has an empty entry.
+var ErrOrder = errors.New("vocab: not an order of the choices")
+
+// ParseOrder reads an InputOrder value: choice values joined by ",", in
+// the order the user placed them. Spaces around each value are ignored. An
+// empty or blank value gives no values. It returns ErrOrder when a value
+// is not in choices, appears twice, or is empty, as in "a,,b". It allows
+// a value that places only some of the choices; a server that needs all
+// of them checks the length.
+func ParseOrder(v string, choices []string) ([]string, error) {
+	if strings.TrimSpace(v) == "" {
+		return []string{}, nil
+	}
+	// More entries than choices cannot be an order; refuse before splitting.
+	if strings.Count(v, ",") >= len(choices) {
+		return nil, ErrOrder
+	}
+	known := make(map[string]bool, len(choices))
+	for _, c := range choices {
+		known[c] = true
+	}
+	parts := strings.Split(v, ",")
+	out := make([]string, 0, len(parts))
+	seen := make(map[string]bool, len(parts))
+	for _, p := range parts {
+		p = strings.TrimSpace(p)
+		if p == "" || !known[p] || seen[p] {
+			return nil, ErrOrder
+		}
+		seen[p] = true
+		out = append(out, p)
+	}
+	return out, nil
+}
+
+// FormatOrder returns values as an InputOrder value.
+func FormatOrder(values []string) string {
+	return strings.Join(values, ",")
 }

@@ -618,6 +618,52 @@ public enum Components: Vocabulary {
                 }
               ]
             },
+            "flashcard@1": {
+              "doc": "A card with a front and a back that the user flips, such as a word and its translation (vocabulary 11.10). Flipping happens in the client. The block's actions show once the back shows. Fallback: entry@1 with the front and the back.",
+              "props": {
+                "alt": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Plain text that says what the image shows. Empty: the image is decorative."
+                },
+                "back": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "The back, as Markdown (vocabulary 12)."
+                },
+                "flipped": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "The side the card shows first: false the front, true the back."
+                },
+                "front": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "The front, as Markdown (vocabulary 12)."
+                },
+                "hint": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "One line of plain text on the front, such as Think first, then flip."
+                },
+                "image": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "A server path of an image on the back, such as /files/cards/heart.png. A client ignores any other value, as for thumb@1."
+                }
+              },
+              "fallback": [
+                {
+                  "to": "halyard.entry@1",
+                  "props": {
+                    "text": {
+                      "template": "{/props/front}\n\n{/props/back}"
+                    }
+                  },
+                  "doc": "The front and the back as text, a blank line between them. Go servers write a Front and a Back field instead."
+                }
+              ]
+            },
             "flow@1": {
               "doc": "A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.",
               "props": {
@@ -1930,6 +1976,34 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.format = FormatValue(rawValue: values["format"].string) ?? .text
             self.hunks = values["hunks"].list.map { Components.Hunk(Optional($0).object) }
+        }
+    }
+
+    /// The props of block flashcard@1. A card with a front and a back that the user flips, such as a word and its translation (vocabulary 11.10). Flipping happens in the client. The block's actions show once the back shows. Fallback: entry@1 with the front and the back.
+    public struct FlashcardV1: BlockProps, Equatable {
+        public static let typeName = "halyard-components.flashcard@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// Plain text that says what the image shows. Empty: the image is decorative.
+        public var alt: String
+        /// The back, as Markdown (vocabulary 12).
+        public var back: String
+        /// The side the card shows first: false the front, true the back.
+        public var flipped: Bool
+        /// The front, as Markdown (vocabulary 12).
+        public var front: String
+        /// One line of plain text on the front, such as Think first, then flip.
+        public var hint: String
+        /// A server path of an image on the back, such as /files/cards/heart.png. A client ignores any other value, as for thumb@1.
+        public var image: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.alt = values["alt"].string
+            self.back = values["back"].string
+            self.flipped = values["flipped"].bool
+            self.front = values["front"].string
+            self.hint = values["hint"].string
+            self.image = values["image"].string
         }
     }
 

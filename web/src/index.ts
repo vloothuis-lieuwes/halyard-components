@@ -14,6 +14,8 @@ export { registerCalendar } from "./calendar-view";
 export { registerDashboard } from "./dashboard";
 export { registerItem } from "./item";
 export { datetimeInput, registerInputs, INPUT_COLOR, INPUT_DATETIME } from "./inputs";
+export { OrderElement, orderInput, parseOrder, INPUT_ORDER } from "./order";
+export { FlashcardElement } from "./flashcard";
 export { registerMenu } from "./menu-view";
 export { registerTable } from "./table";
 export { registerTabs } from "./tabs-view";

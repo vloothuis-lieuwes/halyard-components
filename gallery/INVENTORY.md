@@ -26,7 +26,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Category | Rows | Covered | Built | Missing | Needs core |
 |---|---|---|---|---|---|
 | Values | 24 | 20 | 4 | 0 | 0 |
-| Inputs | 21 | 17 | 4 | 0 | 0 |
+| Inputs | 22 | 17 | 5 | 0 | 0 |
 | Board | 8 | 6 | 2 | 0 | 0 |
 | Table | 6 | 5 | 1 | 0 | 0 |
 | Calendar | 3 | 3 | 0 | 0 | 0 |
@@ -34,12 +34,12 @@ The "rela sends" column says whether rela's Halyard mapping
 | Dashboard | 8 | 7 | 1 | 0 | 0 |
 | Thread | 6 | 4 | 2 | 0 | 0 |
 | History | 4 | 4 | 0 | 0 | 0 |
-| Item | 15 | 11 | 4 | 0 | 0 |
+| Item | 16 | 11 | 5 | 0 | 0 |
 | Navigation | 8 | 7 | 1 | 0 | 0 |
 | Overlays | 6 | 6 | 0 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **117** | **97** | **20** | **0** | **0** |
+| **All** | **119** | **97** | **22** | **0** | **0** |
 
 ## Rows
 
@@ -98,6 +98,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Click to edit with autosave | `pkg/common/RlInlineEdit.vue`<br>`src/components/forms/AutoSaveIndicator.vue` | The read view in a button, muted 'Empty' when blank; a spinner, tick or warning per field while saving. | Click or Enter opens; Enter or leaving saves; Escape restores. | Core: autosave forms (6.5.4): bare inputs and per-input save state. | Covered | yes | `w-input-inline-edit` |
 | Colour field | `src/views/SettingsView.vue`<br>`src/views/SettingsView.palette.ts` | Colour inputs in the palette editor of the settings page. | Pick a colour; derive the dark palette. | Components: input type `halyard-components.color` (vocabulary 18). | Built | no | `w-input-colour` |
 | Segmented control and radio group | `pkg/data/RlSegmentedControl.vue`<br>`pkg/form/RlRadioGroup.vue` | Mutually exclusive options side by side. | Arrow keys move the choice. | Core: `input: choice`. The look is the client's choice. | Covered | yes | `w-input-segmented` |
+| Order field | None: for a practice-test app | Choices to put in order: the placed ones numbered, the rest as buttons under them. | Click or Enter places a choice at the end; on a placed one it takes it back. | Components: input type `halyard-components.order` (vocabulary 18). | Built | no | `w-input-order` |
 
 ### Board
 
@@ -190,6 +191,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Document view | `src/components/entity/DocumentsPanel.vue`<br>`src/views/DocumentView.vue` | A rendered document, a document picker, a 'cached' badge, an export menu. | Pick a document; refresh; export. | Components: `text@1` `markdown`, a query form with a `choice`, `download@1`. | Covered | yes | `w-item-document` |
 | Proposed changes | `src/components/entity/LLMProposalDialog.vue`<br>`LLMBatchProposalDialog.vue` | Proposed property changes with checkboxes, grouped per item in the batch version, all unticked. | Tick changes or a whole item, then Apply. | Core: a form of `boolean` inputs and a submit. | Covered | yes | `w-item-proposal` |
 | Command output | `src/components/entity/CommandModal.vue`<br>`src/components/common/ScriptErrorPanel.vue` | Streaming output lines, a status, files to download; a script error with message, file:line and stack. | Download; copy; close. | Components: `log@1`, `download@1`, `text@1`. | Covered | yes | `w-item-command-output` |
+| Flashcard | None: for a practice-test app | A card with a front and a back, such as a word and its translation, and an optional picture on the back. | Click, Space or Enter flips it; Knew it and Not yet show once the back shows. | Components: `flashcard@1` with block actions (vocabulary 11.10). | Built | no | `w-flashcard` |
 
 ### Navigation
 
@@ -309,6 +311,7 @@ Built: marks on the Markdown of `text@1` (vocabulary 12.2), on core marks, the `
 Built: app input types (core 6.5, vocabulary 18). The core gains no input type: a vocabulary names its own, and a client without a control draws it as `text`.
 
 - **Date and time field** (`w-input-datetime`, built): `halyard-components.datetime`, a wall-clock time `YYYY-MM-DDTHH:MM` in the shell's time zone. The server converts it to and from an instant with the Go `vocab` helpers `ParseLocal` and `FormatLocal`: an untouched value keeps the stored instant, a skipped time is refused, a repeated time reads as the earlier one. It names the zone in `help` and in the field's version token. Web: a `datetime-local` input. Swift: a `DatePicker` read in UTC, with Add and Clear. Terminal: text with a placeholder. Not built: the Vue app's live preview of the zone note, which the server's `help` stands in for.
+- **Order field** (`w-input-order`, built): `halyard-components.order`, the choice values in the chosen order joined by commas, such as `c,a,b`. The server lists the values with their labels in `help` and checks the value with `ParseOrder`. Web: the placed choices as a numbered list and the others as buttons (`hyc-order`). Swift and terminal: text, as for any app type without a control.
 - **Colour field** (`w-input-colour`, built): `halyard-components.color`, `#rrggbb`. Web: the core `colorInput` (hex text with a picker dialog). Swift: hex text with a `ColorPicker`. Terminal: hex text with a colour block. The server checks it with `ParseColor`. Not built: deriving the dark palette, which is server work.
 
 ## Needs core

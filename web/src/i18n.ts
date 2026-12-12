@@ -114,6 +114,15 @@ const en = {
   nextMonth: "Next month",
   notADate: "Not a date. Type it as {0}.",
   chooseSome: "Choose…",
+  orderPlaced: "Your order",
+  orderPool: "To place",
+  orderNone: "Nothing placed yet.",
+  orderAll: "All placed.",
+  orderAdd: "Place {0}",
+  orderRemove: "Take back {0}, number {1}",
+  flip: "Flip the card",
+  cardFront: "Front",
+  cardBack: "Back",
 };
 
 export type TextId = keyof typeof en;
@@ -226,6 +235,15 @@ const nl: Record<TextId, string> = {
   nextMonth: "Volgende maand",
   notADate: "Geen datum. Typ hem als {0}.",
   chooseSome: "Kies…",
+  orderPlaced: "Jouw volgorde",
+  orderPool: "Nog te plaatsen",
+  orderNone: "Nog niets geplaatst.",
+  orderAll: "Alles geplaatst.",
+  orderAdd: "{0} plaatsen",
+  orderRemove: "{0} terugzetten, nummer {1}",
+  flip: "Kaart omdraaien",
+  cardFront: "Voorkant",
+  cardBack: "Achterkant",
 };
 
 const tables: Record<string, Record<TextId, string>> = { en, nl };

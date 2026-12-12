@@ -20,6 +20,8 @@ import (
 type Labels struct {
 	// Field labels.
 	Key, Value, Current, Author, At, Reactions, Status string
+	// Front and Back label the two sides of a flashcard.
+	Front, Back string
 	// Running, Succeeded and Failed are the values of a log's Status
 	// field.
 	Running, Succeeded, Failed string
@@ -39,6 +41,7 @@ type Labels struct {
 var English = Labels{
 	Key: "Key", Value: "Value", Current: "Current",
 	Author: "Author", At: "At", Reactions: "Reactions", Status: "Status",
+	Front: "Front", Back: "Back",
 	Running: "running", Succeeded: "succeeded", Failed: "failed", Agent: "agent", Edited: "edited", To: "to",
 	EarlierLines: func(n int64) string { return "(" + strconv.FormatInt(n, 10) + " earlier lines)" },
 }
@@ -57,6 +60,8 @@ func (l Labels) withDefaults() Labels {
 	def(&l.At, English.At)
 	def(&l.Reactions, English.Reactions)
 	def(&l.Status, English.Status)
+	def(&l.Front, English.Front)
+	def(&l.Back, English.Back)
 	def(&l.Running, English.Running)
 	def(&l.Succeeded, English.Succeeded)
 	def(&l.Failed, English.Failed)
@@ -92,7 +97,7 @@ func FallbacksWith(labels func(context.Context) Labels) []fit.CodeFallback {
 	}
 	var out []fit.CodeFallback
 	for _, t := range []string{TypeRecordV1,
-		TypeMetricV1, TypeFlowV1, TypePlacesV1, TypePresenceV1, TypeMessageV1, TypeDiffV1, TypeLogV1} {
+		TypeMetricV1, TypeFlowV1, TypePlacesV1, TypePresenceV1, TypeMessageV1, TypeDiffV1, TypeLogV1, TypeFlashcardV1} {
 		out = append(out, fit.CodeFallback{From: t, To: TypeEntry, Map: fn})
 	}
 	return out
@@ -210,6 +215,11 @@ func entryFallback(l Labels, it fit.FallbackItem) (string, halyard.Props, error)
 			status = l.Failed
 		}
 		add(l.Status, status)
+	case TypeFlashcardV1:
+		add(l.Front, str(p["front"]))
+		if b := str(p["back"]); b != "" {
+			add(l.Back, b)
+		}
 	}
 	return it.Label, e.Encode(), nil
 }
