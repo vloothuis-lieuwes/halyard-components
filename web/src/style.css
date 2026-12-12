@@ -637,17 +637,19 @@ button.hyc-order-item:hover { background: var(--rl-color-bg-hover); }
 .hy-input .hy-error { font-size: var(--rl-font-size-sm); color: var(--rl-color-danger); }
 .hyc-page-forms { margin-bottom: var(--rl-space-3, 12px); }
 .hy-input.hy-invalid input:not([type="checkbox"]):not([type="file"]), .hy-input.hy-invalid select, .hy-input.hy-invalid textarea { border-color: var(--rl-color-danger); }
-/* Autosave (core 6.5.4): where there is hover, inputs read as text until
-   hovered or focused. The negative inline margin puts the text of a bare
-   input in line with its label and with display values. */
+/* Autosave (core 6.5.4): where there is hover, an input with a value reads
+   as text until hovered or focused. An empty input (hy-empty) has nothing to
+   read, so it keeps its border: else the field could not be found. The
+   negative inline margin puts the text of a bare input in line with its
+   label and with display values. */
 @media (hover: hover) {
-  .hy-input.hy-autosave input[type="text"], .hy-input.hy-autosave input[type="date"], .hy-input.hy-autosave select, .hy-input.hy-autosave textarea { --hyc-bare-inset: calc(var(--rl-space-3) + 1px); width: calc(100% + 2 * var(--hyc-bare-inset)); margin-inline: calc(-1 * var(--hyc-bare-inset)); }
-  .hy-input.hy-autosave:not(.hy-invalid) input[type="text"], .hy-input.hy-autosave:not(.hy-invalid) input[type="date"], .hy-input.hy-autosave:not(.hy-invalid) select, .hy-input.hy-autosave:not(.hy-invalid) textarea { border-color: transparent; background-color: transparent; }
-  .hy-input.hy-autosave select { appearance: none; padding-right: calc(var(--rl-space-3) + 14px); background-image: none; }
+  .hy-input.hy-autosave:not(.hy-empty) input[type="text"], .hy-input.hy-autosave:not(.hy-empty) input[type="date"], .hy-input.hy-autosave:not(.hy-empty) select, .hy-input.hy-autosave:not(.hy-empty) textarea { --hyc-bare-inset: calc(var(--rl-space-3) + 1px); width: calc(100% + 2 * var(--hyc-bare-inset)); margin-inline: calc(-1 * var(--hyc-bare-inset)); }
+  .hy-input.hy-autosave:not(.hy-invalid):not(.hy-empty) input[type="text"], .hy-input.hy-autosave:not(.hy-invalid):not(.hy-empty) input[type="date"], .hy-input.hy-autosave:not(.hy-invalid):not(.hy-empty) select, .hy-input.hy-autosave:not(.hy-invalid):not(.hy-empty) textarea { border-color: transparent; background-color: transparent; }
+  .hy-input.hy-autosave:not(.hy-empty) select { appearance: none; padding-right: calc(var(--rl-space-3) + 14px); background-image: none; }
   .hy-input.hy-autosave input:hover, .hy-input.hy-autosave select:hover, .hy-input.hy-autosave textarea:hover, .hy-input.hy-autosave input:focus, .hy-input.hy-autosave select:focus, .hy-input.hy-autosave textarea:focus { border-color: var(--rl-color-border-strong); background-color: var(--rl-color-bg); }
   .hy-input.hy-autosave.hy-invalid input:hover, .hy-input.hy-autosave.hy-invalid select:hover, .hy-input.hy-autosave.hy-invalid textarea:hover { border-color: var(--rl-color-danger); }
   /* A bare select shows a small chevron once hovered or focused. */
-  .hy-input.hy-autosave select:hover, .hy-input.hy-autosave select:focus, .hy-input.hy-autosave.hy-invalid select { background-image: linear-gradient(45deg, transparent 50%, var(--rl-color-text-muted) 50%), linear-gradient(135deg, var(--rl-color-text-muted) 50%, transparent 50%); background-position: right calc(var(--rl-space-3) + 5px) center, right var(--rl-space-3) center; background-size: 5px 5px; background-repeat: no-repeat; }
+  .hy-input.hy-autosave:not(.hy-empty) select:hover, .hy-input.hy-autosave:not(.hy-empty) select:focus, .hy-input.hy-autosave.hy-invalid:not(.hy-empty) select { background-image: linear-gradient(45deg, transparent 50%, var(--rl-color-text-muted) 50%), linear-gradient(135deg, var(--rl-color-text-muted) 50%, transparent 50%); background-position: right calc(var(--rl-space-3) + 5px) center, right var(--rl-space-3) center; background-size: 5px 5px; background-repeat: no-repeat; }
 }
 /* A choice whose chosen value a decoration colours (choice-colors@1, core 20.5): the closed select draws as the
    coloured tag of fieldLooks, with a chevron in its text colour, also bare in autosave forms. The open list stays
@@ -670,8 +672,8 @@ button.hyc-order-item:hover { background: var(--rl-color-bg-hover); }
   .hy-input select.hy-choice-colored, .hy-input.hy-autosave select.hy-choice-colored { background-color: Field; color: FieldText; }
   .hy-input:not(.hy-invalid) select.hy-choice-colored { border-color: CanvasText; }
 }
-.hy-input .hy-save-state { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); min-height: 1lh; }
-.hy-input .hy-save-state:empty { display: none; }
+/* The save state keeps its line while empty, so buttons below an input do not move between press and release. */
+.hy-input .hy-save-state { display: block; font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); min-height: 1lh; }
 .hy-input .hy-save-state.hy-state-error { color: var(--rl-color-danger); }
 /* A form whose label repeats its section's label (item lens): no visible
    label; the form element keeps it as its accessible name. */
