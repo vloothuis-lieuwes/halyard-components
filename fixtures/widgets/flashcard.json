@@ -1,0 +1,25 @@
+{
+  "name": "Flashcard",
+  "group": "item",
+  "status": "built",
+  "covers": "Components: flashcard@1, a front and a back that the client flips, with the block's actions under the back (vocabulary 11.10).",
+  "check": "ok",
+  "outline": "- ! halyard-components.flashcard@1: Card 7 of 20\n- ! halyard-components.flashcard@1: Card 8 of 20\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/flashcard",
+    "title": "Flashcard",
+    "position": "p1",
+    "blocks": [
+      {"id": "card:7", "type": "halyard-components.flashcard@1", "label": "Card 7 of 20", "class": "card", "props": {"front": "het **hart**", "back": "the *heart*", "hint": "Think first, then flip."}},
+      {"id": "card:8", "type": "halyard-components.flashcard@1", "label": "Card 8 of 20", "class": "card", "props": {"front": "de long", "back": "the *lung*", "flipped": true}}
+    ],
+    "classes": {
+      "card": {"actions": ["knew", "notyet"]}
+    },
+    "actions": [
+      {"id": "knew", "kind": "submit", "label": "Knew it", "scope": {"level": "block", "target": {"class": "card"}}, "weight": "main"},
+      {"id": "notyet", "kind": "submit", "label": "Not yet", "scope": {"level": "block", "target": {"class": "card"}}}
+    ]
+  }
+}

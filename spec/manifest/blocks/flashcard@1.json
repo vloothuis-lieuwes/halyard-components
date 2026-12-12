@@ -1,0 +1,46 @@
+{
+  "doc": "A card with a front and a back that the user flips, such as a word and its translation (vocabulary 11.10). Flipping happens in the client. The block's actions show once the back shows. Fallback: entry@1 with the front and the back.",
+  "props": {
+    "front": {
+      "type": "string",
+      "role": "core",
+      "doc": "The front, as Markdown (vocabulary 12)."
+    },
+    "back": {
+      "type": "string",
+      "default": "",
+      "doc": "The back, as Markdown (vocabulary 12)."
+    },
+    "image": {
+      "type": "string",
+      "default": "",
+      "doc": "A server path of an image on the back, such as /files/cards/heart.png. A client ignores any other value, as for thumb@1."
+    },
+    "alt": {
+      "type": "string",
+      "default": "",
+      "doc": "Plain text that says what the image shows. Empty: the image is decorative."
+    },
+    "flipped": {
+      "type": "boolean",
+      "default": false,
+      "doc": "The side the card shows first: false the front, true the back."
+    },
+    "hint": {
+      "type": "string",
+      "default": "",
+      "doc": "One line of plain text on the front, such as Think first, then flip."
+    }
+  },
+  "fallback": [
+    {
+      "to": "halyard.entry@1",
+      "props": {
+        "text": {
+          "template": "{/props/front}\n\n{/props/back}"
+        }
+      },
+      "doc": "The front and the back as text, a blank line between them. Go servers write a Front and a Back field instead."
+    }
+  ]
+}

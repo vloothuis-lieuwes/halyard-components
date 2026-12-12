@@ -616,6 +616,52 @@ export const manifest: Manifest = {
         }
       ]
     },
+    "flashcard@1": {
+      "doc": "A card with a front and a back that the user flips, such as a word and its translation (vocabulary 11.10). Flipping happens in the client. The block's actions show once the back shows. Fallback: entry@1 with the front and the back.",
+      "props": {
+        "alt": {
+          "type": "string",
+          "default": "",
+          "doc": "Plain text that says what the image shows. Empty: the image is decorative."
+        },
+        "back": {
+          "type": "string",
+          "default": "",
+          "doc": "The back, as Markdown (vocabulary 12)."
+        },
+        "flipped": {
+          "type": "boolean",
+          "default": false,
+          "doc": "The side the card shows first: false the front, true the back."
+        },
+        "front": {
+          "type": "string",
+          "role": "core",
+          "doc": "The front, as Markdown (vocabulary 12)."
+        },
+        "hint": {
+          "type": "string",
+          "default": "",
+          "doc": "One line of plain text on the front, such as Think first, then flip."
+        },
+        "image": {
+          "type": "string",
+          "default": "",
+          "doc": "A server path of an image on the back, such as /files/cards/heart.png. A client ignores any other value, as for thumb@1."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "text": {
+              "template": "{/props/front}\n\n{/props/back}"
+            }
+          },
+          "doc": "The front and the back as text, a blank line between them. Go servers write a Front and a Back field instead."
+        }
+      ]
+    },
     "flow@1": {
       "doc": "A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge.",
       "props": {
@@ -1426,7 +1472,7 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
+export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1"] as const;
@@ -1681,6 +1727,32 @@ export function decodeDiffV1(props: unknown): DecodeResult<DiffV1> {
 /** Returns the props of v, writing every member. */
 export function encodeDiffV1(v: DiffV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "diff@1", v);
+}
+
+/** The props of block flashcard@1. A card with a front and a back that the user flips, such as a word and its translation (vocabulary 11.10). Flipping happens in the client. The block's actions show once the back shows. Fallback: entry@1 with the front and the back. */
+export interface FlashcardV1 {
+  /** Plain text that says what the image shows. Empty: the image is decorative. */
+  alt: string;
+  /** The back, as Markdown (vocabulary 12). */
+  back: string;
+  /** The side the card shows first: false the front, true the back. */
+  flipped: boolean;
+  /** The front, as Markdown (vocabulary 12). */
+  front: string;
+  /** One line of plain text on the front, such as Think first, then flip. */
+  hint: string;
+  /** A server path of an image on the back, such as /files/cards/heart.png. A client ignores any other value, as for thumb@1. */
+  image: string;
+}
+
+/** Decodes the props of block flashcard@1. */
+export function decodeFlashcardV1(props: unknown): DecodeResult<FlashcardV1> {
+  return decodeProps<FlashcardV1>(manifest, "block", "flashcard@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeFlashcardV1(v: FlashcardV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "flashcard@1", v);
 }
 
 /** The props of block flow@1. A weighted flow diagram, such as a sankey. Fallback: entry@1 with a field per edge. */

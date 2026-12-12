@@ -1,0 +1,24 @@
+{
+  "name": "Order field",
+  "group": "inputs",
+  "status": "built",
+  "covers": "Components: input type halyard-components.order, the choice values in the chosen order, joined by commas (vocabulary 18).",
+  "check": "ok",
+  "outline": "- ! halyard-components.text@1: Question 4\n# Answer\n  - Steps: b\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-order",
+    "title": "Order field",
+    "position": "p1",
+    "blocks": [
+      {"id": "q", "type": "halyard-components.text@1", "label": "Question 4", "props": {"text": "Put the steps of protein synthesis in order.", "markdown": "Put the steps of **protein synthesis** in order."}},
+      {"id": "in:steps", "type": "halyard.input@1", "label": "Steps", "props": {"name": "steps", "input": "halyard-components.order", "value": "b", "required": true, "pattern": "[a-d](,[a-d]){0,3}", "help": "Type the letters in order, such as c,a,b,d. a: Translation. b: Transcription. c: mRNA leaves the nucleus. d: The protein folds.", "choices": [{"value": "a", "label": "Translation"}, {"value": "b", "label": "Transcription"}, {"value": "c", "label": "mRNA leaves the nucleus"}, {"value": "d", "label": "The protein folds"}]}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Answer", "start": "in:steps", "end": "in:steps"}
+    ],
+    "actions": [
+      {"id": "check", "kind": "submit", "label": "Check", "form": "form:f", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+    ]
+  }
+}

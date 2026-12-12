@@ -663,6 +663,7 @@ returns `vocab.Labels` for the request's context.
 | `message@1` | `entry@1` with an `Author` field holding the author's name, an `At` field when `at` is set, a `Reactions` field such as `+1 2, eyes 1` when there are reactions, and the text. An edited message adds `(edited)` to the text. |
 | `diff@1` | `entry@1` whose text shows the change: equal hunks as they are, deleted text as `[-text-]`, inserted text as `{+text+}`. |
 | `steps@1` | `entry@1` with one field per step: the step's label and its state, `done`, `current`, `next` or `todo`. The manifest declares this fallback in full. |
+| `flashcard@1` | `entry@1` with the same label, a `Front` field with the front and a `Back` field with the back, both as Markdown source. The manifest's own fallback puts the front and the back in the text instead, a blank line between them. A client without the block shows the back at once. |
 | `log@1` | `entry@1` whose text holds the lines, one per line, after a line `(N earlier lines)` when `dropped` is more than 0. A `Status` field says `running`, `succeeded` or `failed`. |
 | `group@1`, `tab@1`, `aside@1` | `section@1` with the same label. An unlabelled `aside@1` gives an unlabelled section: layout. |
 | `depends@1` | `related@1` with the label `depends`. |
@@ -1276,6 +1277,46 @@ aside's markup actions after its last block, lifted or in place.
 gets the section fallback lists it as a section. The changes count `diff@1` hunks
 in an aside in block order.
 
+### 11.10 Flashcard
+
+`flashcard@1` is a card with a front and a back, such as a word and its
+translation in a practice test. The user flips it to see the other side.
+
+```json
+{"id": "card:7", "type": "halyard-components.flashcard@1", "label": "Card 7 of 20",
+ "props": {"front": "het **hart**", "back": "the *heart*", "hint": "Think first, then flip."}}
+```
+
+| Prop | Meaning |
+|---|---|
+| `front` | The front, as Markdown (section 12). Required. |
+| `back` | The back, as Markdown. |
+| `image` | A server path of an image on the back. The rules of `thumb@1` apply: a client loads only a server path that passes the core 10.1 path rules, with the user's credentials, and ignores any other value, such as an `https` or `data:` URL. |
+| `alt` | Plain text that says what the image shows. Empty: the image is decorative, so the back must say what the user needs. |
+| `flipped` | The side the card shows first: `false` the front, `true` the back. Default `false`. |
+| `hint` | One line of plain text on the front, such as "Think first, then flip." |
+
+**Flipping.** Flipping is the client's own state. It sends no request. A
+click on the card, or Space or Enter while the card has focus, flips it.
+A click on a link in the card follows the link and does not flip it. The
+client shows the side `flipped` names when it first draws the card, and
+again when the server sends the card with another front, back, image or
+`flipped`. So the server sets `flipped` to show the back, such as after
+an answer. The web client turns the card over with an animation, and
+switches sides at once when the user prefers reduced motion.
+
+**Actions.** The block's own actions (scope `block`), such as "Knew it"
+and "Not yet", show under the card only while the back shows. They are
+ordinary actions: the block's class lists them (core 6.3), and the
+server records the answer and sends the next card.
+A client that gets the fallback shows the back and the actions at once.
+
+**Accessibility.** The card is one focusable control that says which side
+shows. The hidden side is not read and its links take no focus.
+
+A terminal and the Swift client do not draw the block. They leave it out
+of their caps and get the fallback of section 7.
+
 ## 12. Markdown
 
 These rules apply to every Markdown prop, such as `text@1` and
@@ -1580,19 +1621,24 @@ entries, the tabs are Home, Menu and Search.
 
 ## 18. Input types
 
-This vocabulary defines two app input types (core 6.5). A client without a
-control for one draws it as `text`. The server still checks every value
+This vocabulary defines three app input types (core 6.5). A client
+without a control for one draws it as `text`. The server still checks every value
 and refuses a bad one with `invalid`.
 
 | Type | Value | Control |
 |---|---|---|
 | `halyard-components.color` | `#rrggbb` | A colour picker beside the hex text. |
 | `halyard-components.datetime` | `YYYY-MM-DDTHH:MM` | A date and time picker. |
+| `halyard-components.order` | Choice values joined by `,`, such as `c,a,b` | The choices to put in order. |
 
 ```json
 {"name": "accent", "input": "halyard-components.color", "value": "#2f6feb", "pattern": "#[0-9a-fA-F]{6}"}
 {"name": "starts", "input": "halyard-components.datetime", "value": "2026-12-08T14:00",
  "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}", "help": "Times shown in Europe/Amsterdam."}
+{"name": "steps", "input": "halyard-components.order", "value": "", "pattern": "[a-c](,[a-c]){0,2}",
+ "help": "Type the letters in order, such as c,a,b. a: Translation. b: Transcription. c: mRNA leaves the nucleus.",
+ "choices": [{"value": "a", "label": "Translation"}, {"value": "b", "label": "Transcription"},
+             {"value": "c", "label": "mRNA leaves the nucleus"}]}
 ```
 
 **Colour.** A client reads either letter case and sends what the input
@@ -1619,8 +1665,31 @@ arithmetic. The server:
   forward, with `invalid`, and reads a time that occurs twice, when they
   go back, as the earlier one.
 
-The Go package `vocab` has `FormatLocal`, `ParseLocal` and `ParseColor`
-for this.
+**Order.** The input puts its `choices` in an order, such as the steps
+of a process. The value is the values of the choices in the order the
+user placed them, joined by `,`. The empty string means that nothing is
+placed yet. A value may place only some of the choices. A client ignores
+spaces around each value.
+
+- The server uses short choice values a user can type, such as letters.
+  A choice value never contains a `,` and never starts or ends with a
+  space.
+- A client without the control draws `text`. So the server lists each
+  choice value with its label in `help`, numbered or lettered, and says
+  how to type the order.
+- The server refuses with `invalid` a value that is not an order of some
+  or all of the choices: one that names a value that is not a choice,
+  names a value twice, or has an empty entry, as in `a,,b`. A server that
+  needs every choice placed refuses a shorter order the same way.
+- The control reads an initial `value` the same way, and leaves out a
+  value that is not a choice or comes again.
+- The control marks no choice as right or wrong. A server that shows the
+  result does so in other blocks, such as `text@1` with `tone@1`.
+- A `readonly` order shows the placed choices, numbered, and nothing to
+  place or take back (core 6.5: the control draws a read-only app type).
+
+The Go package `vocab` has `FormatLocal`, `ParseLocal`, `ParseColor`,
+`ParseOrder` and `FormatOrder` for this.
 
 Clients:
 
@@ -1632,3 +1701,10 @@ Clients:
   while the value is empty, and Clear when the input is not required.
 - Terminal: a text field with a placeholder, and a colour block after a
   valid colour.
+- Order: the web client draws the placed choices as a numbered list and
+  the choices still to place as buttons under it. A click, or Enter or
+  Space on a focused button, places a choice at the end or takes a
+  placed one back. Each change sets the value and keeps the input, as a
+  pick does (core 6.5.4), so an autosave form sends it. Focus stays in
+  the same list where it can. A read-only input shows the value as core
+  shows it. The Swift and terminal clients draw `text`.

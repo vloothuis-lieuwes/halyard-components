@@ -123,3 +123,31 @@ func TestParseHostile(t *testing.T) {
 		t.Errorf("skipped day: err %v", err)
 	}
 }
+
+func TestParseOrder(t *testing.T) {
+	choices := []string{"a", "b", "c"}
+	for in, want := range map[string][]string{
+		"":        {},
+		"  ":      {},
+		"c,a,b":   {"c", "a", "b"},
+		" b , a ": {"b", "a"},
+		"a":       {"a"},
+		"b,c":     {"b", "c"},
+	} {
+		got, err := ParseOrder(in, choices)
+		if err != nil || strings.Join(got, "|") != strings.Join(want, "|") || got == nil {
+			t.Errorf("%q: got %q %v", in, got, err)
+		}
+		if err == nil && FormatOrder(got) != strings.Join(want, ",") {
+			t.Errorf("%q: format %q", in, FormatOrder(got))
+		}
+	}
+	for _, in := range []string{"a,a", "a,d", "a,,b", ",", "a,b,c,", "A", "a;b", "a,b,c,a", strings.Repeat("a,", 1<<20)} {
+		if _, err := ParseOrder(in, choices); !errors.Is(err, ErrOrder) {
+			t.Errorf("%.20q: no error", in)
+		}
+	}
+	if _, err := ParseOrder("a", nil); !errors.Is(err, ErrOrder) {
+		t.Error("no choices: a value accepted")
+	}
+}

@@ -28,7 +28,7 @@
 │     Totals ›                     ││     Image thumbnail                            i Built    Components: thumb@1 on record@1 rows (v…   │
 │     URL and email link ›         ││     Totals                                     ✓ Covered  Core: halyard.entry@1 fields after the …   │
 │                                  ││     URL and email link                         i Built    Components: fieldLinks on record@1 on a…   │
-│   Gallery app: Inputs            ││   Inputs (22)                                                                                        │
+│   Gallery app: Inputs            ││   Inputs (23)                                                                                        │
 │     Checkbox and switch ›        ││     Checkbox and switch                        ✓ Covered  Core: input: boolean.                      │
 │     Coloured select ›            ││     Coloured select                            i Built    halyard-components.looks@1 on a choice …   │
 │     Select ›                     ││     Select                                     ✓ Covered  Core: input: choice.                       │

@@ -1,0 +1,14 @@
+{
+  "name": "flashcard",
+  "outline": "- Card 3 of 12\n  Front: het hart\n  Back: *the heart*\n",
+  "declared": "- Card 3 of 12\n  > het hart\n\n*the heart*\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/flashcard",
+    "title": "flashcard",
+    "position": "p1",
+    "blocks": [
+      {"id": "c1", "type": "halyard-components.flashcard@1", "label": "Card 3 of 12", "props": {"alt": "A drawing of a heart", "back": "*the heart*", "front": "het hart", "hint": "Think first, then flip.", "image": "/files/cards/heart.png"}}
+    ]
+  }
+}

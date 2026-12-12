@@ -61,6 +61,7 @@ export const T = {
   flow: "halyard-components.flow@1",
   presence: "halyard-components.presence@1",
   steps: "halyard-components.steps@1",
+  flashcard: "halyard-components.flashcard@1",
   group: "halyard-components.group@1",
   tab: "halyard-components.tab@1",
   stack: "halyard-components.stack@1",

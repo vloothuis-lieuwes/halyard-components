@@ -613,6 +613,21 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hyc-multi-trigger svg { flex: none; color: var(--rl-color-text-muted); }
 .hyc-multi-panel { position: absolute; z-index: 20; inset-inline: 0; inset-block-start: calc(100% + 4px); display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; padding: 6px var(--rl-space-3); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); box-shadow: var(--rl-shadow-lg); }
 .hyc-multi-panel .hy-check { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+/* The order input (order.ts, vocabulary 18): the placed choices numbered, then the choices to place. */
+.hyc-order { display: flex; flex-direction: column; gap: var(--rl-space-2); }
+.hyc-order:focus { outline: none; }
+.hyc-order-head { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); }
+.hyc-order-placed { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.hyc-order-item { width: 100%; min-height: var(--rl-control-height); display: flex; align-items: center; gap: var(--rl-space-2); padding: 4px var(--rl-space-3); font: inherit; text-align: start; color: var(--rl-color-text); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); }
+button.hyc-order-item { cursor: pointer; }
+button.hyc-order-item:hover { background: var(--rl-color-bg-hover); }
+.hyc-order-n { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--rl-radius-pill); background: var(--rl-color-accent); color: var(--rl-color-text-inverse); font-size: var(--rl-font-size-xs); font-weight: var(--rl-font-weight-semibold); font-variant-numeric: tabular-nums; }
+.hyc-order-label { flex: 1; min-width: 0; }
+.hyc-order-pool { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); }
+.hyc-order-choice { min-height: var(--rl-control-height); padding: 4px var(--rl-space-3); font: inherit; color: var(--rl-color-text); background: var(--rl-color-bg); border: 1px dashed var(--rl-color-border-strong); border-radius: var(--rl-radius-md); cursor: pointer; }
+.hyc-order-choice:hover { background: var(--rl-color-bg-hover); border-style: solid; }
+.hyc-order-item:focus-visible, .hyc-order-choice:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 1px; }
+.hyc-order-empty { margin: 0; font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); }
 .hy-input fieldset { border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .hy-dialog-buttons { display: flex; justify-content: flex-end; gap: var(--rl-space-2); }
 /* Form markup (core 6.5): input blocks in the page, the form's actions after its last block. */
@@ -622,17 +637,19 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-input .hy-error { font-size: var(--rl-font-size-sm); color: var(--rl-color-danger); }
 .hyc-page-forms { margin-bottom: var(--rl-space-3, 12px); }
 .hy-input.hy-invalid input:not([type="checkbox"]):not([type="file"]), .hy-input.hy-invalid select, .hy-input.hy-invalid textarea { border-color: var(--rl-color-danger); }
-/* Autosave (core 6.5.4): where there is hover, inputs read as text until
-   hovered or focused. The negative inline margin puts the text of a bare
-   input in line with its label and with display values. */
+/* Autosave (core 6.5.4): where there is hover, an input with a value reads
+   as text until hovered or focused. An empty input (hy-empty) has nothing to
+   read, so it keeps its border: else the field could not be found. The
+   negative inline margin puts the text of a bare input in line with its
+   label and with display values. */
 @media (hover: hover) {
-  .hy-input.hy-autosave input[type="text"], .hy-input.hy-autosave input[type="date"], .hy-input.hy-autosave select, .hy-input.hy-autosave textarea { --hyc-bare-inset: calc(var(--rl-space-3) + 1px); width: calc(100% + 2 * var(--hyc-bare-inset)); margin-inline: calc(-1 * var(--hyc-bare-inset)); }
-  .hy-input.hy-autosave:not(.hy-invalid) input[type="text"], .hy-input.hy-autosave:not(.hy-invalid) input[type="date"], .hy-input.hy-autosave:not(.hy-invalid) select, .hy-input.hy-autosave:not(.hy-invalid) textarea { border-color: transparent; background-color: transparent; }
-  .hy-input.hy-autosave select { appearance: none; padding-right: calc(var(--rl-space-3) + 14px); background-image: none; }
+  .hy-input.hy-autosave:not(.hy-empty) input[type="text"], .hy-input.hy-autosave:not(.hy-empty) input[type="date"], .hy-input.hy-autosave:not(.hy-empty) select, .hy-input.hy-autosave:not(.hy-empty) textarea { --hyc-bare-inset: calc(var(--rl-space-3) + 1px); width: calc(100% + 2 * var(--hyc-bare-inset)); margin-inline: calc(-1 * var(--hyc-bare-inset)); }
+  .hy-input.hy-autosave:not(.hy-invalid):not(.hy-empty) input[type="text"], .hy-input.hy-autosave:not(.hy-invalid):not(.hy-empty) input[type="date"], .hy-input.hy-autosave:not(.hy-invalid):not(.hy-empty) select, .hy-input.hy-autosave:not(.hy-invalid):not(.hy-empty) textarea { border-color: transparent; background-color: transparent; }
+  .hy-input.hy-autosave:not(.hy-empty) select { appearance: none; padding-right: calc(var(--rl-space-3) + 14px); background-image: none; }
   .hy-input.hy-autosave input:hover, .hy-input.hy-autosave select:hover, .hy-input.hy-autosave textarea:hover, .hy-input.hy-autosave input:focus, .hy-input.hy-autosave select:focus, .hy-input.hy-autosave textarea:focus { border-color: var(--rl-color-border-strong); background-color: var(--rl-color-bg); }
   .hy-input.hy-autosave.hy-invalid input:hover, .hy-input.hy-autosave.hy-invalid select:hover, .hy-input.hy-autosave.hy-invalid textarea:hover { border-color: var(--rl-color-danger); }
   /* A bare select shows a small chevron once hovered or focused. */
-  .hy-input.hy-autosave select:hover, .hy-input.hy-autosave select:focus, .hy-input.hy-autosave.hy-invalid select { background-image: linear-gradient(45deg, transparent 50%, var(--rl-color-text-muted) 50%), linear-gradient(135deg, var(--rl-color-text-muted) 50%, transparent 50%); background-position: right calc(var(--rl-space-3) + 5px) center, right var(--rl-space-3) center; background-size: 5px 5px; background-repeat: no-repeat; }
+  .hy-input.hy-autosave:not(.hy-empty) select:hover, .hy-input.hy-autosave:not(.hy-empty) select:focus, .hy-input.hy-autosave.hy-invalid:not(.hy-empty) select { background-image: linear-gradient(45deg, transparent 50%, var(--rl-color-text-muted) 50%), linear-gradient(135deg, var(--rl-color-text-muted) 50%, transparent 50%); background-position: right calc(var(--rl-space-3) + 5px) center, right var(--rl-space-3) center; background-size: 5px 5px; background-repeat: no-repeat; }
 }
 /* A choice whose chosen value a decoration colours (choice-colors@1, core 20.5): the closed select draws as the
    coloured tag of fieldLooks, with a chevron in its text colour, also bare in autosave forms. The open list stays
@@ -655,8 +672,8 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
   .hy-input select.hy-choice-colored, .hy-input.hy-autosave select.hy-choice-colored { background-color: Field; color: FieldText; }
   .hy-input:not(.hy-invalid) select.hy-choice-colored { border-color: CanvasText; }
 }
-.hy-input .hy-save-state { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); min-height: 1lh; }
-.hy-input .hy-save-state:empty { display: none; }
+/* The save state keeps its line while empty, so buttons below an input do not move between press and release. */
+.hy-input .hy-save-state { display: block; font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); min-height: 1lh; }
 .hy-input .hy-save-state.hy-state-error { color: var(--rl-color-danger); }
 /* A form whose label repeats its section's label (item lens): no visible
    label; the form element keeps it as its accessible name. */
@@ -1005,3 +1022,24 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
 .hy-lens-lead { display: flex; flex-direction: column; gap: var(--rl-space-2); margin: 0 0 var(--rl-space-4); max-width: 860px; }
 /* In the lead a text@1 is view text: its label stays the accessible name only (vocabulary 15). */
 .hy-lens-lead .hy-block--text > .hy-block-head { display: none; }
+
+/* Flashcard (flashcard.ts, vocabulary 11.10): two faces in one grid cell that turn over. */
+.hyc-flashcard { display: flex; flex-direction: column; gap: var(--rl-space-3); max-width: 560px; }
+.hyc-card { perspective: 1200px; cursor: pointer; border-radius: var(--rl-radius-lg); }
+.hyc-card:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 3px; }
+.hyc-card-inner { display: grid; transform-style: preserve-3d; transition: transform calc(var(--rl-duration-slow) * 2) var(--rl-ease); }
+.hyc-flashcard--back .hyc-card-inner { transform: rotateY(180deg); }
+.hyc-card-face { grid-area: 1 / 1; min-height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--rl-space-3); padding: var(--rl-space-6) var(--rl-space-5); text-align: center; background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-lg); box-shadow: var(--rl-shadow-md); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hyc-card-back { transform: rotateY(180deg); background: var(--rl-color-bg-sunken); }
+.hyc-card:hover .hyc-card-face { border-color: var(--rl-color-border-strong); }
+.hyc-card-label { font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); }
+.hyc-card-front .hyc-card-text { font-size: var(--rl-font-size-xl); font-weight: var(--rl-font-weight-semibold); }
+.hyc-card-back .hyc-card-text { font-size: var(--rl-font-size-lg); }
+.hyc-card-text .hy-markdown > :first-child { margin-top: 0; }
+.hyc-card-text .hy-markdown > :last-child { margin-bottom: 0; }
+.hyc-card-hint { margin: 0; font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); }
+.hyc-card-image { max-width: 100%; max-height: 200px; object-fit: contain; border-radius: var(--rl-radius-md); }
+.hyc-flashcard > .hy-actions { justify-content: center; }
+@media (prefers-reduced-motion: reduce) {
+  .hyc-card-inner { transition: none; }
+}

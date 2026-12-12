@@ -5,6 +5,7 @@ import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from 
 import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } from "./chart";
 import "./follow";
 import { renderedDiff, sides } from "./diff";
+import { flashcard } from "./flashcard";
 import { changeRuns, navigateOf } from "./navigate";
 import { cleanLine, fieldText, initials } from "./format";
 import { slotStrong, toneIcon } from "./palette";
@@ -14,6 +15,7 @@ import {
   chartForm,
   decodeChartV1,
   decodeDiffV1,
+  decodeFlashcardV1,
   decodeFlowV1,
   decodeLogV1,
   decodeMetricV1,
@@ -40,7 +42,7 @@ export const LIMITS = { hunks: 2000, lines: 1000, people: 50, steps: 50 } as con
 /** How many avatars show before a count of the rest. */
 export const AVATARS_SHOWN = 6;
 
-/** Registers the data blocks: metric, chart, diff, log, flow, avatars and steps (vocabulary 11). */
+/** Registers the data blocks: metric, chart, diff, log, flow, avatars, steps and flashcards (vocabulary 11). */
 export function registerBlocks(r: Renderers): void {
   r.block(T.metric, decodeMetricV1, (it) => metric(viewOf(it.host), it.block, it.props));
   r.block(T.chart, decodeChartV1, (it) => chart(viewOf(it.host), it.block, it.props));
@@ -49,6 +51,7 @@ export function registerBlocks(r: Renderers): void {
   r.block(T.flow, decodeFlowV1, (it) => flow(viewOf(it.host), it.block, it.props));
   r.block(T.presence, decodePresenceV1, (it) => avatars(it.block, it.props));
   r.block(T.steps, decodeStepsV1, (it) => steps(viewOf(it.host), it.block, it.props));
+  r.block(T.flashcard, decodeFlashcardV1, (it) => flashcard(viewOf(it.host), it.block, it.props));
 }
 
 /** On a dashboard, the label of the root group@1 (the card) that holds block id, or "". A block label that repeats it is left out, as in the SPA. */
