@@ -33,6 +33,19 @@ halyard-app .hy-menu-group-head + .hy-actions kbd { display: none; }
 @media (hover: none) { halyard-app .hy-menu-group-head + .hy-actions { opacity: 1; } }
 halyard-app .hy-nav-item[aria-current="page"] { background: var(--rl-color-sidebar-active); }
 halyard-app .hy-side { flex: 1 0 auto; display: flex; flex-direction: column; }
+/* The head of the sidebar: the app's name, or the head the menu lens draws in its place (vocabulary 11.1), then the hide button. */
+halyard-app .hy-sidebar, halyard-app .hy-menu-view { position: relative; }
+halyard-app .hy-sidebar-head { flex: none; display: flex; align-items: center; gap: var(--rl-space-1); padding-right: var(--rl-space-2); }
+halyard-app .hy-sidebar-head > .hy-shell-title { flex: 1; min-width: 0; }
+halyard-app .hy-head-over { position: absolute; top: var(--rl-space-3); right: var(--rl-space-2); z-index: 1; padding: 0; }
+halyard-app .hy-menu-page-head { flex: none; display: flex; align-items: center; gap: var(--rl-space-1); min-width: 0; min-height: 52px; padding: var(--rl-space-3) 44px var(--rl-space-2) var(--rl-space-3); }
+halyard-app .hy-menu-page-head > :first-child, halyard-app .hy-menu-head-switch { min-width: 0; }
+halyard-app .hy-menu-head-switch { display: flex; align-items: center; }
+halyard-app .hy-sidebar-icon { width: 18px; height: 18px; }
+/* A hidden sidebar takes no room; the show button leads the main area. */
+halyard-app .hy-sidebar[hidden], halyard-app .hy-sidebar-resize[hidden] { display: none !important; }
+halyard-app .hy-sidebar-show { flex: none; align-self: flex-start; position: sticky; top: 0; margin: var(--rl-space-3) 0 0 var(--rl-space-2); }
+halyard-app .hy-sidebar-show[data-hy-problem]::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--rl-color-status-red); }
 /* The drag handle on the sidebar's edge (role=separator; arrow keys resize, double-click resets). */
 halyard-app .hy-sidebar-resize { flex: none; width: 7px; margin: 0 -4px 0 -3px; position: relative; z-index: 2; cursor: col-resize; touch-action: none; }
 halyard-app .hy-sidebar-resize:hover, halyard-app .hy-sidebar-resize:focus-visible, halyard-app .hy-resizing .hy-sidebar-resize { background: var(--rl-color-accent); outline: none; }

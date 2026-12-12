@@ -56,7 +56,9 @@ const key = (n: TreeNode): string => n.block?.id ?? n.markup?.id ?? "";
 
 /**
  * The sidebar: the switcher and presence first, with the page actions in a
- * "+" menu next to the switcher; then each section as a headed list of
+ * "+" menu next to the switcher; at the head of the app's sidebar the app
+ * draws the switcher and "+" menu in place of its name. Then each section
+ * as a headed list of
  * entries. An unlabelled last section is the sidebar footer (Settings,
  * About, the user): it comes last with class `hy-side-footer`, so the app
  * can pin it at the bottom.
@@ -83,17 +85,27 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
         ${entries(c, level + 1)}
       </div>`;
     });
+  const plus = actions.length
+    ? html`<details class="hy-menu hy-menu-actions" @keydown=${closeOnEscape}>
+        <summary class="hy-icon-button" aria-haspopup="true" aria-label=${t("more")} title=${t("more")}>${icon("plus")}</summary>
+        <div class="hy-menu-list" @click=${CLOSE_MENU}>${actionBar(view, actions, perf, true, msg("pageActions"))}</div>
+      </details>`
+    : nothing;
+  const switches = repeat(switcher, key, (n) => draw(n.block!));
+  // At the head of the app's sidebar, the switcher takes the place of the
+  // app's name, with the "+" menu after it (vocabulary 11.1). There the app
+  // already names the app, so the page title is left out.
+  const atHead = switcher.length ? view.host.menuHead({ title: html`<div class="hy-menu-head-switch">${switches}</div>`, after: plus }) : view.host.menuHead();
+  const head =
+    atHead && switcher.length
+      ? nothing
+      : html`<div class="hy-menu-head">
+          ${switches}
+          ${switcher.length || atHead ? nothing : html`<span class="hy-menu-title">${page.title}</span>`}
+          ${plus}
+        </div>`;
   return html`<nav class="hy-menu-lens" aria-label=${page.title}>
-    <div class="hy-menu-head">
-      ${repeat(switcher, key, (n) => draw(n.block!))}
-      ${switcher.length ? nothing : html`<span class="hy-menu-title">${page.title}</span>`}
-      ${actions.length
-        ? html`<details class="hy-menu hy-menu-actions" @keydown=${closeOnEscape}>
-            <summary class="hy-icon-button" aria-haspopup="true" aria-label=${t("more")} title=${t("more")}>${icon("plus")}</summary>
-            <div class="hy-menu-list" @click=${CLOSE_MENU}>${actionBar(view, actions, perf, true, msg("pageActions"))}</div>
-          </details>`
-        : nothing}
-    </div>
+    ${atHead && !switcher.length && !actions.length ? nothing : head}
     ${repeat(others, key, (n) => html`<div class="hy-menu-lead">${draw(n.block!)}</div>`)}
     <div class="hy-menu-sections">
       ${repeat(

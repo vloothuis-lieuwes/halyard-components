@@ -89,6 +89,25 @@ func menuPhoneTabs(_ item: LensItem<Components.NavV1>) -> PhoneTabs {
     return PhoneTabs(main: tabs, switcher: switcher, actions: actions)
 }
 
+/// The head of the sidebar for a nav@1 page whose lead holds places@1
+/// (vocabulary 11.1): the switcher, in place of the app's name, then the
+/// page actions' menu. Nil when the page has no switcher, or when the lens
+/// draws the outline instead, so the head and the page never disagree.
+@MainActor
+func menuHead(_ item: LensItem<Components.NavV1>) -> MenuHead? {
+    let switchers = menuSwitchers(item.root)
+    guard !switchers.isEmpty, checkLens(item.page, item.root, "halyard-components.nav@1") == nil else { return nil }
+    let actions = item.pageActions
+    return MenuHead(
+        title: AnyView(HStack(spacing: 4) { ForEach(switchers) { b in item.content(for: b) } }),
+        after: actions.isEmpty ? nil : AnyView(ActionMenu(actions: actions)))
+}
+
+/// The places@1 blocks of a nav page's lead.
+func menuSwitchers(_ root: TreeNode) -> [Block] {
+    blocks(root).filter { $0.type == Components.PlacesV1.typeName }
+}
+
 /// nav@1: the sidebar. The lead (places@1 and presence@1) on top, then
 /// headed lists of entries with icons and badges; a nested group@1 indents
 /// its entries. Selecting an entry runs its first navigation action, which
@@ -99,11 +118,17 @@ struct MenuLens: View {
     /// The page shows in a phone's Menu tab: the switcher is in the title
     /// menu and headed sections fold.
     @Environment(\.halyardTabbed) private var tabbed
+    /// Set at the head of a sidebar: the client draws the switcher and the
+    /// page actions there (`menuHead`), so the page leaves them out.
+    @Environment(\.halyardMenuHead) private var sidebarHead
     /// The headed sections the user opened in a phone's Menu tab, by id.
     @SceneStorage("halyard-components.menu.open") private var opened = ""
 
     var body: some View {
-        let top = blocks(item.root).filter { !tabbed || $0.type != Components.PlacesV1.typeName }
+        // The switcher is in the title menu on a phone, and at the head of a sidebar.
+        let headed = sidebarHead != nil && !menuSwitchers(item.root).isEmpty
+        let top = blocks(item.root).filter { !(tabbed || headed) || $0.type != Components.PlacesV1.typeName }
+        let rowActions = !tabbed && !headed && !item.pageActions.isEmpty
         let sections = item.root.children.filter { $0.markup != nil }
         let entries: [(id: ID, prefix: String)] = allBlocks(item.root).compactMap { b in
             guard b.type == recordType else { return nil }
@@ -112,13 +137,13 @@ struct MenuLens: View {
         }
         let current = currentEntry(entries, path: path)
         List {
-            if !top.isEmpty || (!tabbed && !item.pageActions.isEmpty) {
+            if !top.isEmpty || rowActions {
                 Section {
                     ForEach(top) { b in
                         HStack {
                             item.content(for: b)
                             Spacer()
-                            if b.id == top.first?.id, !item.pageActions.isEmpty { ActionMenu(actions: item.pageActions) }
+                            if b.id == top.first?.id, rowActions { ActionMenu(actions: item.pageActions) }
                         }
                     }
                 }
