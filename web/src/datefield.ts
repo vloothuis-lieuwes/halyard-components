@@ -215,13 +215,13 @@ export class DateFieldElement extends LitElement {
     const cal = this.querySelector<HTMLElement>(".hyc-calendar");
     const box = this.querySelector<HTMLElement>(".hyc-date");
     if (!cal || !box) return;
-    if (typeof cal.showPopover === "function" && !cal.matches(":popover-open")) cal.showPopover();
     const r = box.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) return;
-    if (!visible(box, r)) {
+    // A field that is hidden or scrolled out of sight closes its calendar.
+    if (hasLayout() && ((r.width === 0 && r.height === 0) || !visible(box, r))) {
       this.close(false);
       return;
     }
+    if (typeof cal.showPopover === "function" && !cal.matches(":popover-open")) cal.showPopover();
     const w = cal.offsetWidth;
     const h = cal.offsetHeight;
     const vw = document.documentElement.clientWidth;
@@ -229,6 +229,7 @@ export class DateFieldElement extends LitElement {
     const gap = 4;
     let top = r.bottom + gap;
     if (top + h > vh && r.top - gap - h >= 0) top = r.top - gap - h;
+    top = Math.max(gap, Math.min(top, vh - h - gap));
     // Aligned to the field's end, as the calendar button is.
     const rtl = getComputedStyle(this).direction === "rtl";
     let left = rtl ? r.left : r.right - w;
@@ -322,7 +323,7 @@ export class DateFieldElement extends LitElement {
   };
 
   /** A press on the calendar button leaves focus on the text field, as Safari does not focus a pressed button. */
-  private keepFocus = (e: PointerEvent): void => {
+  private keepFocus = (e: PointerEvent | MouseEvent): void => {
     if (e.button === 0) e.preventDefault();
   };
 
@@ -344,7 +345,7 @@ export class DateFieldElement extends LitElement {
     const month = fmt(this.view, { month: "long", year: "numeric" });
     const today = todayIn(intlTimeZone());
     const label = (d: IsoDay): string => fmt(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    return html`<div class="hyc-calendar" id=${id} popover="manual" role="dialog" aria-modal="true" aria-label=${t("chooseDate")} @keydown=${this.onDialogKey}>
+    return html`<div class="hyc-calendar" id=${id} popover="manual" tabindex="-1" role="dialog" aria-modal="true" aria-label=${t("chooseDate")} @keydown=${this.onDialogKey}>
       <div class="hyc-calendar-head">
         <button type="button" class="hy-icon-button" aria-label=${t("previousMonth")} @click=${() => this.browse(plusMonths(this.view, -1))}>‹</button>
         <span class="hyc-calendar-month" id=${`${id}-month`} aria-live="polite">${month}</span>
@@ -387,7 +388,7 @@ export class DateFieldElement extends LitElement {
         placeholder=${c.placeholder || hint} aria-invalid=${invalid ? "true" : nothing} aria-describedby=${[c.describedBy, own ? err : form].filter(Boolean).join(" ")}
         .value=${live(this.text)} @input=${this.onText} @change=${(e: Event) => e.stopPropagation()} @blur=${this.onBlur} @keydown=${this.onFieldKey} />
       <button type="button" class="hyc-date-button" aria-label=${t("chooseDate")} aria-haspopup="dialog" aria-expanded=${this.open ? "true" : "false"}
-        aria-controls=${dialog} @pointerdown=${this.keepFocus} @click=${() => (this.open ? this.close(false) : this.show())}>${CALENDAR_ICON}</button>
+        aria-controls=${dialog} @pointerdown=${this.keepFocus} @mousedown=${this.keepFocus} @click=${() => (this.open ? this.close(false) : this.show())}>${CALENDAR_ICON}</button>
       ${this.open ? this.calendar(dialog) : nothing}
       <span class="hy-visually-hidden" id=${form}>${hint}</span>
     </div>
@@ -397,9 +398,15 @@ export class DateFieldElement extends LitElement {
 
 if (!customElements.get("hyc-date-field")) customElements.define("hyc-date-field", DateFieldElement);
 
+/** Whether the page has layout: jsdom gives every box a zero size, and no field is ever out of sight there. */
+function hasLayout(): boolean {
+  return document.documentElement.clientWidth > 0;
+}
+
 /** Whether the box at r is in the viewport and not scrolled out of a scroller around el. */
 function visible(el: HTMLElement, r: DOMRect): boolean {
-  if (r.bottom < 0 || r.top > document.documentElement.clientHeight) return false;
+  const root = document.documentElement;
+  if (r.bottom < 0 || r.top > root.clientHeight || r.right < 0 || r.left > root.clientWidth) return false;
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
     const o = getComputedStyle(p);
     if (o.overflowX === "visible" && o.overflowY === "visible") continue;

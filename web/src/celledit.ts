@@ -171,7 +171,9 @@ export class HycCellEdit extends LitElement {
     // A key the date field used, such as Alt+ArrowDown or Escape on typed text, and keys in its calendar or on its button, are not moves.
     if (e.defaultPrevented) return;
     const el = e.target as HTMLInputElement | HTMLSelectElement;
-    if (this.edit?.input === "date" && !(el instanceof HTMLInputElement && el.classList.contains("hyc-date-text"))) return;
+    // On the date field's button, Escape and up and down still work as in the field.
+    const onButton = el instanceof HTMLElement && el.classList.contains("hyc-date-button") && ["Escape", "ArrowUp", "ArrowDown"].includes(e.key);
+    if (this.edit?.input === "date" && !onButton && !(el instanceof HTMLInputElement && el.classList.contains("hyc-date-text"))) return;
     const text = el instanceof HTMLInputElement && el.type === "text";
     const atStart = !text || (el.selectionStart === 0 && el.selectionEnd === 0);
     const atEnd = !text || (el.selectionStart === el.value.length && el.selectionEnd === el.value.length);

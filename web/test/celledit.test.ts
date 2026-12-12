@@ -310,6 +310,26 @@ describe("inline edit (vocabulary 5.2)", () => {
       expect(server.submits).toHaveLength(0);
     });
 
+    it("Escape on the calendar button drops the draft", async () => {
+      const server = nl();
+      const { app } = await show(dated(), server);
+      const due = field(app, "l1");
+      due.focus();
+      key(due, "ArrowDown", { altKey: true });
+      await settle(app);
+      key(app.querySelector<HTMLElement>(".hyc-calendar td[tabindex='0']")!, "Escape");
+      await settle(app);
+      const button = app.querySelector<HTMLButtonElement>("hyc-cell-edit .hyc-date-button")!;
+      expect(document.activeElement).toBe(button);
+      const cell = button.closest<HTMLElement & { draft: string | null }>("hyc-cell-edit")!;
+      cell.draft = "2027-03-03";
+      await settle(app);
+      key(button, "Escape");
+      await settle(app);
+      expect(cell.draft).toBeNull();
+      expect(server.submits).toHaveLength(0);
+    });
+
     it("gives two date cells of one row their own ids", async () => {
       const page = dated();
       page.actions!.push({ id: "set-end", kind: "submit", label: "End", scope: { level: "field", target: { type: "halyard-components.record@1" }, field: "end" }, props: { edit: { input: "date" } } } as Action);

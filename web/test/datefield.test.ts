@@ -308,6 +308,9 @@ describe("date field", () => {
     const e = new PointerEvent("pointerdown", { button: 0, bubbles: true, cancelable: true });
     el.querySelector(".hyc-date-button")!.dispatchEvent(e);
     expect(e.defaultPrevented).toBe(true);
+    const m = new MouseEvent("mousedown", { button: 0, bubbles: true, cancelable: true });
+    el.querySelector(".hyc-date-button")!.dispatchEvent(m);
+    expect(m.defaultPrevented).toBe(true);
   });
 
   it("places the calendar in the top layer and stops following when closed or removed", async () => {
@@ -318,6 +321,8 @@ describe("date field", () => {
     await el.updateComplete;
     const cal = el.querySelector<HTMLElement>(".hyc-calendar")!;
     expect(cal.getAttribute("popover")).toBe("manual");
+    // Clicks on its title or padding keep focus inside the field.
+    expect(cal.getAttribute("tabindex")).toBe("-1");
     expect(add.mock.calls.some(([t]) => t === "scroll")).toBe(true);
     el.remove();
     expect(remove.mock.calls.some(([t]) => t === "scroll")).toBe(true);

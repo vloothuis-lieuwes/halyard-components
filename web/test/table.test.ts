@@ -341,6 +341,30 @@ describe("halyard-components.table@1", () => {
       expect(app.querySelector('[data-filter="due"] .hyc-popover')).toBeNull();
     });
 
+    it("keeps the applied date in the field while its query is on its way", async () => {
+      const server = nl();
+      const { app } = await show(datePage(), server);
+      const due = await openDue(app);
+      typeIn(due, "24-12-2026");
+      enter(due);
+      const bar = app.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>("hyc-filters")!;
+      await bar.updateComplete;
+      const f = app.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('[data-filter="due"] hyc-date-field')!;
+      await f.updateComplete;
+      expect(app.querySelector<HTMLInputElement>('[data-filter="due"] input.hyc-date-text')!.value).toBe("24-12-2026");
+    });
+
+    it("sets typed text before the popover closes", async () => {
+      const server = nl();
+      const { app } = await show(datePage(), server);
+      const due = await openDue(app);
+      due.focus();
+      typeIn(due, "2-1-2027");
+      document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      await settle(app);
+      expect(server.fetched.at(-1)).toBe("/table?due=2027-01-02");
+    });
+
     it("shows a set date on its chip in the shell language", async () => {
       const { app } = await show(datePage("2026-12-24"), nl());
       expect(text(app.querySelector('[data-filter="due"] .hyc-chip-open'))).toBe("Due: 24-12-2026");

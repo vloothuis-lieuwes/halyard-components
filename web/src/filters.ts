@@ -20,11 +20,18 @@ export class FiltersElement extends StateElement {
   /** "" when closed, "+" for the property list, else `<action>\n<input>`. */
   open = "";
   readonly typing = new SearchTyping(() => this.requestUpdate());
-  /** Date filter text that is not a date, by popover key: it stays in the field until the popover closes, and is not sent. */
+  /**
+   * What a date filter's field holds that the page does not show yet, by
+   * popover key: a date on its way, until the page shows it, or text that is
+   * not a date, which is not sent. Cleared when the popover closes.
+   */
   readonly dates = new Map<string, string>();
   private readonly ids = new Map<string, string>();
 
   setOpen(v: string): void {
+    // A date field sets its typed text when it loses focus; it does so before the popover goes, as removal fires no blur in some browsers.
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active.closest("hyc-date-field") && this.contains(active)) active.blur();
     this.open = this.open === v ? "" : v;
     this.dates.clear();
     this.requestUpdate();
@@ -137,16 +144,16 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
       case "date": {
         const k = key(a, i);
         const page = String(v ?? "");
+        if (el.dates.get(k) === page) el.dates.delete(k);
         const c: DateControl = {
           id: el.idOf(k),
           value: el.dates.get(k) ?? page,
           label: i.label,
           set: (x) => {
             // Only a whole date or empty is sent; other text stays in the field, marked.
-            if (x === "" || partsOf(x)) {
-              el.dates.delete(k);
-              if (x !== page) apply(a, { [i.name]: x });
-            } else el.dates.set(k, x);
+            if (x === page) el.dates.delete(k);
+            else el.dates.set(k, x);
+            if (x !== page && (x === "" || partsOf(x))) apply(a, { [i.name]: x });
             el.requestUpdate();
           },
           keep: () => {},
