@@ -1621,7 +1621,7 @@ entries, the tabs are Home, Menu and Search.
 
 ## 18. Input types
 
-This vocabulary defines three app input types (core 6.5). A client
+This vocabulary defines four app input types (core 6.5). A client
 without a control for one draws it as `text`. The server still checks every value
 and refuses a bad one with `invalid`.
 
@@ -1630,6 +1630,7 @@ and refuses a bad one with `invalid`.
 | `halyard-components.color` | `#rrggbb` | A colour picker beside the hex text. |
 | `halyard-components.datetime` | `YYYY-MM-DDTHH:MM` | A date and time picker. |
 | `halyard-components.order` | Choice values joined by `,`, such as `c,a,b` | The choices to put in order. |
+| `halyard-components.radio` | One choice value, or empty | Every choice in view; the user takes one. |
 
 ```json
 {"name": "accent", "input": "halyard-components.color", "value": "#2f6feb", "pattern": "#[0-9a-fA-F]{6}"}
@@ -1639,6 +1640,10 @@ and refuses a bad one with `invalid`.
  "help": "Type the letters in order, such as c,a,b. a: Translation. b: Transcription. c: mRNA leaves the nucleus.",
  "choices": [{"value": "a", "label": "Translation"}, {"value": "b", "label": "Transcription"},
              {"value": "c", "label": "mRNA leaves the nucleus"}]}
+{"name": "answer", "input": "halyard-components.radio", "value": "", "pattern": "[a-c]",
+ "help": "Type one letter. a: Progesterone. b: Testosterone. c: Oestrogen.",
+ "choices": [{"value": "a", "label": "Progesterone"}, {"value": "b", "label": "Testosterone"},
+             {"value": "c", "label": "Oestrogen"}]}
 ```
 
 **Colour.** A client reads either letter case and sends what the input
@@ -1688,8 +1693,30 @@ spaces around each value.
 - A `readonly` order shows the placed choices, numbered, and nothing to
   place or take back (core 6.5: the control draws a read-only app type).
 
+**Radio.** The input takes one of its `choices`, like `choice`, but shows
+every choice at once, so a few options can be compared and taken with one
+click. Use it for a short list, such as the answers of a multiple-choice
+question. Core `choice` stays the input for a long list.
+
+- The value is one choice value. The empty string means that nothing is
+  chosen. A client ignores spaces around the value.
+- The server uses short choice values a user can type, such as letters,
+  and lists each with its label in `help`, because a client without the
+  control draws `text`. It also sends `pattern`.
+- The server refuses with `invalid` a value that is not a choice value.
+  Empty is allowed unless the input is `required`.
+- The control reads an initial `value` that is not a choice as empty.
+  Once a choice is taken, the user cannot go back to empty.
+- Choosing sets the value. It keeps the input (core 6.5.4) on a click or
+  tap, and on Space. A change made with the keyboard's arrow keys is kept
+  when focus leaves the choices, as core does for a `choice` changed with
+  the list closed, so moving through the choices does not send each one.
+- A `readonly` radio shows every choice with the chosen one marked, and
+  nothing to choose.
+- The control marks no choice as right or wrong, as for order.
+
 The Go package `vocab` has `FormatLocal`, `ParseLocal`, `ParseColor`,
-`ParseOrder` and `FormatOrder` for this.
+`ParseOrder`, `FormatOrder` and `ParseRadio` for this.
 
 Clients:
 
@@ -1706,5 +1733,12 @@ Clients:
   Space on a focused button, places a choice at the end or takes a
   placed one back. Each change sets the value and keeps the input, as a
   pick does (core 6.5.4), so an autosave form sends it. Focus stays in
-  the same list where it can. A read-only input shows the value as core
-  shows it. The Swift and terminal clients draw `text`.
+  the same list where it can. A read-only order shows the placed choices,
+  numbered, with no buttons. The Swift and terminal clients draw `text`.
+- Radio: the web client draws a native radio button per choice, each in
+  a bordered row with its label, in a group named by the input's label
+  (role `radiogroup`). The radios of one input share a name of their own.
+  When a save removes the focused choice, focus moves to the chosen or
+  first choice, else to the group. A read-only radio is a list, with the
+  chosen choice marked by a filled dot and by text for assistive
+  technology. The Swift and terminal clients draw `text`.

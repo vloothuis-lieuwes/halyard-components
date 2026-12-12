@@ -99,6 +99,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Colour field | `src/views/SettingsView.vue`<br>`src/views/SettingsView.palette.ts` | Colour inputs in the palette editor of the settings page. | Pick a colour; derive the dark palette. | Components: input type `halyard-components.color` (vocabulary 18). | Built | no | `w-input-colour` |
 | Segmented control and radio group | `pkg/data/RlSegmentedControl.vue`<br>`pkg/form/RlRadioGroup.vue` | Mutually exclusive options side by side. | Arrow keys move the choice. | Core: `input: choice`. The look is the client's choice. | Covered | yes | `w-input-segmented` |
 | Order field | None: for a practice-test app | Choices to put in order: the placed ones numbered, the rest as buttons under them. | Click or Enter places a choice at the end; on a placed one it takes it back. | Components: input type `halyard-components.order` (vocabulary 18). | Built | no | `w-input-order` |
+| Radio field | None: for a practice-test app | Every choice in a bordered row with a radio button; one taken. | A click or Space takes a choice and keeps it; arrow keys move and keep on leaving. | Components: input type `halyard-components.radio` (vocabulary 18). | Built | no | `w-input-radio` |
 
 ### Board
 
@@ -312,6 +313,7 @@ Built: app input types (core 6.5, vocabulary 18). The core gains no input type: 
 
 - **Date and time field** (`w-input-datetime`, built): `halyard-components.datetime`, a wall-clock time `YYYY-MM-DDTHH:MM` in the shell's time zone. The server converts it to and from an instant with the Go `vocab` helpers `ParseLocal` and `FormatLocal`: an untouched value keeps the stored instant, a skipped time is refused, a repeated time reads as the earlier one. It names the zone in `help` and in the field's version token. Web: a `datetime-local` input. Swift: a `DatePicker` read in UTC, with Add and Clear. Terminal: text with a placeholder. Not built: the Vue app's live preview of the zone note, which the server's `help` stands in for.
 - **Order field** (`w-input-order`, built): `halyard-components.order`, the choice values in the chosen order joined by commas, such as `c,a,b`. The server lists the values with their labels in `help` and checks the value with `ParseOrder`. Web: the placed choices as a numbered list and the others as buttons (`hyc-order`). Swift and terminal: text, as for any app type without a control.
+- **Radio field** (`w-input-radio`, built): `halyard-components.radio`, one choice value with every choice in view. The server lists the values with their labels in `help` and checks the value with `ParseRadio`. Web: a native radio per choice in a bordered row (`hyc-radio`); a read-only radio is a list with the chosen value marked. Swift and terminal: text, as for any app type without a control.
 - **Colour field** (`w-input-colour`, built): `halyard-components.color`, `#rrggbb`. Web: the core `colorInput` (hex text with a picker dialog). Swift: hex text with a `ColorPicker`. Terminal: hex text with a colour block. The server checks it with `ParseColor`. Not built: deriving the dark palette, which is server work.
 
 ## Needs core

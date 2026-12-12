@@ -1,0 +1,24 @@
+{
+  "name": "Radio field",
+  "group": "inputs",
+  "status": "built",
+  "covers": "Components: input type halyard-components.radio, one choice value with every choice in view (vocabulary 18).",
+  "check": "ok",
+  "outline": "- ! halyard-components.text@1: Question 3\n# Answer\n  - Your answer: b\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-radio",
+    "title": "Radio field",
+    "position": "p1",
+    "blocks": [
+      {"id": "q", "type": "halyard-components.text@1", "label": "Question 3", "props": {"text": "Which hormone do the testes make?", "markdown": "Which hormone do the **testes** make?"}},
+      {"id": "in:answer", "type": "halyard.input@1", "label": "Your answer", "props": {"name": "answer", "input": "halyard-components.radio", "value": "b", "pattern": "[a-d]", "help": "Type one letter. a: Progesterone. b: Testosterone. c: Oestrogen. d: A pituitary hormone.", "choices": [{"value": "a", "label": "Progesterone"}, {"value": "b", "label": "Testosterone"}, {"value": "c", "label": "Oestrogen"}, {"value": "d", "label": "A pituitary hormone"}]}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Answer", "start": "in:answer", "end": "in:answer"}
+    ],
+    "actions": [
+      {"id": "save", "kind": "submit", "label": "Save", "form": "form:f", "scope": {"level": "markup", "target": "form:f"}, "weight": "main", "commit": "change", "touches": ["answer"]}
+    ]
+  }
+}

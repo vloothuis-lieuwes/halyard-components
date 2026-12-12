@@ -209,7 +209,6 @@
 .hy-badge { display: inline-flex; align-items: center; padding: 1px var(--rl-space-2); border-radius: var(--rl-radius-sm); font-size: var(--rl-font-size-xs); font-weight: var(--rl-font-weight-medium); line-height: 18px; background: var(--rl-tag-grey-bg); color: var(--rl-tag-grey-fg); }
 .hy-tone-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--hy-tone, var(--hyc-t-neutral-strong)); }
 .hy-block .hy-tone-dot, .hy-row .hy-tone-dot { display: none; }
-.hy-block:not(.hy-tone--neutral) { border-left: 3px solid var(--hy-tone); }
 .hy-text { margin: 4px 0 0; color: var(--hy-muted); }
 /* The icon@1 of a text@1 sits inline before the text (vocabulary 8). */
 .hy-text > .hy-text-icon { display: inline-block; vertical-align: -2px; margin-right: 6px; }
@@ -628,6 +627,19 @@ button.hyc-order-item:hover { background: var(--rl-color-bg-hover); }
 .hyc-order-choice:hover { background: var(--rl-color-bg-hover); border-style: solid; }
 .hyc-order-item:focus-visible, .hyc-order-choice:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 1px; }
 .hyc-order-empty { margin: 0; font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); }
+/* Radio input (vocabulary 18): every choice in a bordered row, the chosen one in the accent colour. */
+.hyc-radio { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hyc-radio:focus { outline: none; }
+.hyc-radio-option, .hyc-radio-readonly li { display: flex; align-items: center; gap: var(--rl-space-2); min-height: var(--rl-control-height); padding: 4px var(--rl-space-3); color: var(--rl-color-text); background: var(--rl-color-bg); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); }
+.hyc-radio-option { cursor: pointer; }
+.hyc-radio-option:hover { background: var(--rl-color-bg-hover); }
+.hyc-radio-option:has(input:checked), .hyc-radio-readonly li.hyc-radio-chosen { border-color: var(--rl-color-accent); box-shadow: inset 0 0 0 1px var(--rl-color-accent); }
+/* Core sizes every input of an input block as a text field, except checkboxes; a radio keeps the browser's own look. */
+.hy-input .hyc-radio .hyc-radio-option input[type="radio"] { all: revert; flex: none; margin: 0; accent-color: var(--rl-color-accent); }
+.hyc-radio-option input:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 2px; }
+.hyc-radio-label { flex: 1; min-width: 0; }
+.hyc-radio-dot { flex: none; width: 12px; height: 12px; border-radius: var(--rl-radius-pill); border: 1px solid var(--rl-color-border-strong); }
+.hyc-radio-chosen .hyc-radio-dot { border-color: var(--rl-color-accent); background: var(--rl-color-accent); }
 .hy-input fieldset { border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .hy-dialog-buttons { display: flex; justify-content: flex-end; gap: var(--rl-space-2); }
 /* Form markup (core 6.5): input blocks in the page, the form's actions after its last block. */

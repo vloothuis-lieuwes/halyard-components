@@ -16,6 +16,8 @@ const (
 	InputDatetime = Name + ".datetime"
 	// InputOrder holds choice values in an order, joined by commas.
 	InputOrder = Name + ".order"
+	// InputRadio holds one choice value, with every choice in view.
+	InputRadio = Name + ".radio"
 )
 
 // Patterns a server sends as the pattern hint of the app input types, so
@@ -156,4 +158,24 @@ func ParseOrder(v string, choices []string) ([]string, error) {
 // FormatOrder returns values as an InputOrder value.
 func FormatOrder(values []string) string {
 	return strings.Join(values, ",")
+}
+
+// ErrRadio is returned for an InputRadio value that is not a choice value.
+var ErrRadio = errors.New("vocab: not one of the choices")
+
+// ParseRadio reads an InputRadio value: one choice value, spaces around it
+// ignored. An empty or blank value gives "" and no error; a server that
+// needs a choice checks for it. A value that is not in choices gives
+// ErrRadio.
+func ParseRadio(v string, choices []string) (string, error) {
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return "", nil
+	}
+	for _, c := range choices {
+		if c == v {
+			return v, nil
+		}
+	}
+	return "", ErrRadio
 }
