@@ -1390,7 +1390,7 @@ func TestSelectedLines(t *testing.T) {
 			name := ""
 			for _, b := range p.Blocks {
 				if b.ID == id {
-					name = b.Name()
+					name = b.Label
 				}
 			}
 			for _, m := range p.Markup {

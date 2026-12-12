@@ -96,7 +96,7 @@ func (c *calendar) SetPage(p *tui.LensPage) {
 		if !ok1 || !ok2 || t.Before(f) {
 			continue
 		}
-		e := event{id: b.ID, label: b.Name(), key: one(bp.Key), tone: vocab.DecorTone(b.Decor), color: vocab.DecorColor(b.Decor), from: day(f), to: day(t), timed: timed}
+		e := event{id: b.ID, label: itemName(b), key: one(bp.Key), tone: vocab.DecorTone(b.Decor), color: vocab.DecorColor(b.Decor), from: day(f), to: day(t), timed: timed}
 		if timed {
 			e.clock = f.Format("15:04")
 			// An end at midnight does not reach into that day.

@@ -249,9 +249,10 @@ func (m *Model) laneCells(col bcol, w, slots int) []string {
 func (m *Model) cardLines(id string, w int) []string {
 	b := m.block(id)
 	bp := props(b)
+	// Without a key the card starts with its name; never its id (core 3).
 	key := bp.Key
 	if key == "" {
-		key = id
+		key = m.title(id)
 	}
 	l1 := toneDot(bp.Tone) + " " + key
 	var fields []string

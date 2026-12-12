@@ -1,4 +1,5 @@
-import { nameOf, type Action, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { type Action, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { itemName, labelOf } from "./names";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
@@ -85,7 +86,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
   // A first column whose cells repeat every row's label is the title column: its heading names the title, and it is not drawn twice.
   const first = allCols[0];
   const titleCol: Column | null =
-    first && rows.length > 0 && rows.every((b) => (blockProps(b).fields.find((f) => f.field === first.field)?.value ?? "") === nameOf(b)) ? first : null;
+    first && rows.length > 0 && rows.every((b) => !!b.label && (blockProps(b).fields.find((f) => f.field === first.field)?.value ?? "") === b.label) ? first : null;
   const cols = titleCol ? allCols.slice(1) : allCols;
   const titleField = titleCol?.field ?? "title";
   const titleLabel = titleCol ? titleCol.label || titleCol.field : t("title");
@@ -221,7 +222,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
     const cls = ["hy-table-group", folded ? "hy-collapsed" : "", ...decorClasses(decorations("markup", m.kind, m.decor))];
     const ids = allKey === null ? [] : PageIndex.blocksIn(l.node).map((b) => b.id).filter((id) => view.selectKey(id) === allKey);
     const all = ids.length > 0 && ids.every((id) => view.chosen.includes(id));
-    const name = nameOf(m);
+    const name = itemName(m);
     return html`<tr class=${cls.filter(Boolean).join(" ")} data-depth=${l.depth} data-hy-markup=${m.id} @dragover=${(e: DragEvent) => overGroup(e, m.id)}>
       ${selecting
         ? html`<td class="hy-col-check"><input type="checkbox" .checked=${live(all)} ?disabled=${ids.length === 0} aria-label=${t("selectAllIn", name)}
@@ -248,7 +249,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
     }
     const look = lookOf(p, c.field);
     return html`<hyc-cell-edit data-row=${row} data-col=${col} .view=${view} .action=${actions[0]} .edit=${edit} .subject=${b.id} .field=${c.field}
-        .start=${editStart(edit, f)} .label=${`${nameOf(b)} ${c.label || c.field}`}></hyc-cell-edit>${fieldOpenLink(look, textOf(f))}${actionBar(view, actions.slice(1), { subject: b.id, field: c.field }, true, c.label)}${problems}`;
+        .start=${editStart(edit, f)} .label=${`${itemName(b)} ${c.label || c.field}`}></hyc-cell-edit>${fieldOpenLink(look, textOf(f))}${actionBar(view, actions.slice(1), { subject: b.id, field: c.field }, true, c.label)}${problems}`;
   };
 
   // A row with an inline edit shows a problem at /values/value at the cell that sent it.
@@ -280,12 +281,12 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
         : nothing}
       <th scope="row" class="hy-col-title">
         ${orderable(b)
-          ? html`<span class="hy-drag-handle" draggable="true" aria-label=${t("move", nameOf(b))} @dragstart=${(e: DragEvent) => dragStart(e, b)}>${icon("grip-vertical", 14)}</span>`
+          ? html`<span class="hy-drag-handle" draggable="true" aria-label=${t("move", itemName(b))} @dragstart=${(e: DragEvent) => dragStart(e, b)}>${icon("grip-vertical", 14)}</span>`
           : nothing}
         ${thumbnail(view, p.thumb)}
         ${toneMark(p.tone)}
         ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
-        ${url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${nameOf(b)}</a>` : html`<span>${nameOf(b)}</span>`}
+        ${url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${itemName(b)}</a>` : html`<span>${labelOf(b)}</span>`}
         ${problemsAbout(view.problems, b.id).filter((x) => !(x.path === "/values/value" && editable(b))).map((x) => html`<span class="hy-block-problem" role="alert">${x.detail || x.code}</span>`)}
       </th>
       ${cols.map((c, i) => html`<td class="hy-align--${c.align}" data-field=${c.field}>${cell(b, p, c, row, i)}</td>`)}

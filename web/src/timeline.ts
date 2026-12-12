@@ -1,4 +1,5 @@
-import { nameOf, type Action, type Block, type Markup, type TreeNode } from "@sourcehaven/halyard";
+import { type Action, type Block, type Markup, type TreeNode } from "@sourcehaven/halyard";
+import { itemName } from "./names";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, svg, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -238,10 +239,10 @@ export class HycTimeline extends LitElement {
         body = html`<span class="hy-tl-name" @click=${() => this.focusBar(r.block.id)}>
           ${p.tone === "neutral" ? html`<span class="hy-tone-dot hy-tone--${p.tone}" aria-hidden="true"></span>` : toneMark(p.tone, 12)}
           ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
-          ${nameOf(r.block)}
+          ${itemName(r.block)}
         </span>`;
       } else {
-        body = html`<span class="hy-tl-name hy-tl-entry" tabindex="0" data-hy-block=${r.block.id} @focus=${() => view.select(r.block.id)}>${nameOf(r.block)}</span>`;
+        body = html`<span class="hy-tl-name hy-tl-entry" tabindex="0" data-hy-block=${r.block.id} @focus=${() => view.select(r.block.id)}>${itemName(r.block)}</span>`;
       }
       return html`<div class=${cls.filter(Boolean).join(" ")} style=${styleMap({ paddingLeft: `${r.depth * 14 + 6}px` })}>${body}</div>`;
     };
@@ -265,7 +266,7 @@ export class HycTimeline extends LitElement {
         if (pr < width) overrun.push({ side: "end", left: pr, width: width - pr });
       }
       const tip = [
-        nameOf(b),
+        itemName(b),
         `${s.start} – ${s.end}`,
         ...(plan ? [t("planned", plan.start, plan.end)] : []),
         ...(before > 0 ? [t("startsBeforePlan", String(before))] : []),
@@ -290,7 +291,7 @@ export class HycTimeline extends LitElement {
               @pointercancel=${() => this.cancel()}></div>`
           : nothing;
       return html`<div class=${cls.filter(Boolean).join(" ")} tabindex="0" role="button" data-hy-block=${b.id} data-hy-bar=${b.id}
-        aria-label=${t("barSpan", nameOf(b), s.start, s.end)} title=${tip}
+        aria-label=${t("barSpan", itemName(b), s.start, s.end)} title=${tip}
         style=${styleMap({ top: `${i * ROW + 6}px`, left: `${left}px`, width: `${width}px` })}
         @focus=${() => view.select(b.id)}
         @pointerdown=${(e: PointerEvent) => this.down(e, b, "move")}
@@ -299,7 +300,7 @@ export class HycTimeline extends LitElement {
         @lostpointercapture=${() => queueMicrotask(() => this.cancel())}>
         <div class="hy-tl-fill" style=${styleMap({ width: `${(r.span.progress ?? 0) * 100}%` })}></div>
         ${overrun.map((o) => html`<div class="hy-tl-overrun hy-tl-overrun--${o.side}" style=${styleMap({ left: `${o.left}px`, width: `${o.width}px` })}></div>`)}
-        <span class="hy-tl-bar-label">${toneMark(p.tone, 12)}${nameOf(b)}</span>
+        <span class="hy-tl-bar-label">${toneMark(p.tone, 12)}${itemName(b)}</span>
         ${grip("start")}${grip("end")}
       </div>`;
     };
@@ -321,7 +322,7 @@ export class HycTimeline extends LitElement {
       const left = x(ms(span.start));
       return html`<div class="hy-tl-summary hy-tone--${markupProps(m).tone}" data-hy-summary=${m.id}
         style=${styleMap({ top: `${i * ROW + ROW / 2 - 5}px`, left: `${left}px`, width: `${Math.max(4, x(endMs(span)) - left)}px` })}
-        title=${`${nameOf(m)}: ${span.start} – ${span.end}`}>
+        title=${`${itemName(m)}: ${span.start} – ${span.end}`}>
         <div class="hy-tl-fill" style=${styleMap({ width: `${(span.progress ?? 0) * 100}%` })}></div>
       </div>`;
     };

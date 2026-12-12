@@ -63,7 +63,7 @@ func (t *timeline) rows() []item {
 	t.names = map[string]string{}
 	t.notes = map[string]string{}
 	for i := range t.page().Blocks {
-		t.names[t.page().Blocks[i].ID] = t.page().Blocks[i].Name()
+		t.names[t.page().Blocks[i].ID] = itemName(&t.page().Blocks[i])
 	}
 	for _, l := range t.page().Links {
 		if l.Kind == vocab.TypeDependsV1 {
@@ -131,7 +131,7 @@ func (t *timeline) rows() []item {
 				if key != "" {
 					label += stKey.Render(one(key)) + " "
 				}
-				return []string{t.barLine(label+blk.Name(), span, plan, marks, tone, color, w, sel)}
+				return []string{t.barLine(label+itemName(blk), span, plan, marks, tone, color, w, sel)}
 			}})
 		}
 	}

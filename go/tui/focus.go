@@ -20,21 +20,16 @@ func nodeID(n *page.Node) string {
 	return ""
 }
 
-func orID(title, id string) string {
-	if title != "" {
-		return title
-	}
-	return id
-}
-
+// title is the name of block or markup id for a message or a control:
+// its label, or the neutral word "Item". Never the id (core 3).
 func (m *Model) title(id string) string {
-	if b := m.block(id); b != nil {
-		return b.Name()
+	if b := m.block(id); b != nil && b.Label != "" {
+		return b.Label
 	}
-	if mk := m.markup(id); mk != nil {
-		return mk.Name()
+	if mk := m.markup(id); mk != nil && mk.Label != "" {
+		return mk.Label
 	}
-	return id
+	return "Item"
 }
 
 func (m *Model) parentOf(id string) string {

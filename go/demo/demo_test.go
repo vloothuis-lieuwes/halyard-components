@@ -348,7 +348,7 @@ func TestAddDependantOpensNewItem(t *testing.T) {
 		t.Fatalf("%+v", out)
 	}
 	np, err := c.Page(cx, out.To)
-	if err != nil || np.Blocks[0].Name() != "Follow-up" {
+	if err != nil || np.Blocks[0].Label != "Follow-up" {
 		t.Fatalf("%v %+v", err, np)
 	}
 }

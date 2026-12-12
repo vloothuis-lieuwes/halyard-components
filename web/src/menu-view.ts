@@ -1,4 +1,5 @@
-import { nameOf, validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { itemName, labelOf } from "./names";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -81,7 +82,7 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
       // A group@1 inside indents its entries one level, under its label if it has one.
       if (!c.markup || level >= MAX_NAV_DEPTH) return nothing;
       return html`<div class="hy-menu-sub" data-hy-markup=${c.markup.id}>
-        ${c.markup.label ? html`<h3 class="hy-menu-sub-head" style=${`padding-left: calc(var(--rl-space-2) + ${(level + 1) * 16}px)`}>${nameOf(c.markup)}</h3>` : nothing}
+        ${c.markup.label ? html`<h3 class="hy-menu-sub-head" style=${`padding-left: calc(var(--rl-space-2) + ${(level + 1) * 16}px)`}>${labelOf(c.markup)}</h3>` : nothing}
         ${entries(c, level + 1)}
       </div>`;
     });
@@ -112,7 +113,7 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
         sections,
         key,
         (s) => html`<section class="hy-menu-group" data-hy-markup=${s.markup!.id}>
-          ${s.markup!.label ? html`<h2 class="hy-menu-group-head">${nameOf(s.markup!)}</h2>` : nothing}
+          ${s.markup!.label ? html`<h2 class="hy-menu-group-head">${labelOf(s.markup!)}</h2>` : nothing}
           ${actionBar(view, view.resolver.markupActions(s.markup!.id), { subject: s.markup!.id }, true)}
           ${entries(s)}
         </section>`,
@@ -221,7 +222,7 @@ function menuItem(view: ViewContext, block: Block, level: number): TemplateResul
       @focus=${() => view.select(block.id)}
       @contextmenu=${menu}>
       ${icon(glyph(decorIcon(block.decor)), 16, "", "hy-nav-icon")}
-      <span class="hy-nav-label" title=${nameOf(block)}>${nameOf(block)}</span>
+      <span class="hy-nav-label" title=${itemName(block)}>${itemName(block)}</span>
       ${toneMark(tone, 12)}
       ${badges.map((f) => {
         const own = Object.prototype.hasOwnProperty.call(looks, f.field) ? looks[f.field]!.tone : undefined;
@@ -255,8 +256,8 @@ function switchBlock(view: ViewContext, block: Block, p: PlacesV1): TemplateResu
     .slice(0, MAX_OPTIONS)
     .map((o, i) => ({ label: o.label, path: o.path, i }))
     .filter((o) => validPath(o.path));
-  const current = p.options[p.selected]?.label || nameOf(block);
-  return html`<hyc-switch .blockId=${block.id} .label=${nameOf(block)} .current=${current} .options=${options}
+  const current = p.options[p.selected]?.label || itemName(block);
+  return html`<hyc-switch .blockId=${block.id} .label=${itemName(block)} .current=${current} .options=${options}
     .selected=${p.selected} .choose=${(path: string) => view.open(path, "reset")}></hyc-switch>`;
 }
 

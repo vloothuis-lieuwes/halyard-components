@@ -22,7 +22,7 @@ func TileColumns(blocks []*halyard.Block) ([]Column, bool) {
 		}
 		p, _, _ := DecodeRecordV1(map[string]any(b.Props))
 		for _, f := range p.Fields {
-			if f.Field == "" || seen[f.Field] || f.Value == b.Name() || len(cols) == maxTileColumns {
+			if f.Field == "" || seen[f.Field] || (b.Label != "" && f.Value == b.Label) || len(cols) == maxTileColumns {
 				continue
 			}
 			seen[f.Field] = true

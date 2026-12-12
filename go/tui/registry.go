@@ -47,11 +47,21 @@ func props(b *halyard.Block) vocab.BlockProps {
 var stUnsupported = lipgloss.NewStyle().Faint(true).Italic(true)
 
 // blockLabel is the label of b, marked when this client cannot draw it.
+// A block without a label has none; its id is never shown (core 3).
 func blockLabel(b *halyard.Block) string {
 	if !props(b).Known {
-		return b.Name() + stUnsupported.Render(" (unsupported "+b.Type+")")
+		return b.Label + stUnsupported.Render(" (unsupported "+b.Type+")")
 	}
-	return b.Name()
+	return b.Label
+}
+
+// inputLabel is the label of input block b, or the neutral word "Field"
+// without one; never its id (core 3).
+func inputLabel(b *halyard.Block) string {
+	if b.Label != "" {
+		return b.Label
+	}
+	return "Field"
 }
 
 // markupLabel is the label of mk, marked when this client cannot draw it.

@@ -337,9 +337,9 @@ func (v *itemLens) detailView(d *navDetail, width, height int) []string {
 			last = starts[c.Last+1] - 1
 		}
 	}
-	head := stHead.Render(cut(b.Name(), width-2))
+	head := stHead.Render(cut(b.Label, width-2))
 	if s := v.nav.change.Section; s != "" && first >= 0 {
-		head += stDim.Render(cut("  "+s, max(0, width-2-len(b.Name()))))
+		head += stDim.Render(cut("  "+s, max(0, width-2-len(b.Label))))
 	}
 	out := []string{"  " + head, ""}
 	h := max(1, height-len(out))

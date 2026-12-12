@@ -1,4 +1,5 @@
-import { nameOf, type TreeNode } from "@sourcehaven/halyard";
+import { type TreeNode } from "@sourcehaven/halyard";
+import { labelOf } from "./names";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
@@ -78,14 +79,14 @@ export function tabBar(view: ViewContext, tabs: TreeNode[], panel: (node: TreeNo
           const count = decodeTabV1(m.props).value.count;
           const sym = decorIcon(m.decor);
           return html`<button id=${`${el.uid}-${m.id}`} type="button" role="tab" class="hy-tab ${open ? "hy-tab--open" : ""}" aria-selected=${open ? "true" : "false"}
-            tabindex=${open ? 0 : -1} aria-busy=${m.id === el.pending ? "true" : nothing} data-tab=${m.id} @click=${() => choose(m.id)}>${sym ? icon(sym, 16) : nothing}${nameOf(m)}${count >= 0 ? html`<span class="hy-tab-count">${count}</span>` : nothing}</button>`;
+            tabindex=${open ? 0 : -1} aria-busy=${m.id === el.pending ? "true" : nothing} data-tab=${m.id} @click=${() => choose(m.id)}>${sym ? icon(sym, 16) : nothing}${labelOf(m)}${count >= 0 ? html`<span class="hy-tab-count">${count}</span>` : nothing}</button>`;
         })}
       </div>
       ${tabs.map((t) => {
         const m = t.markup!;
         const open = m.id === openId;
         return html`<div class="hy-tab-panel" role="tabpanel" aria-labelledby=${`${el.uid}-${m.id}`} data-hy-markup=${m.id} style=${styleMap({ display: open ? "" : "none" })}>
-          ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, nameOf(m))}
+          ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, labelOf(m))}
           ${panel(t, open)}
         </div>`;
       })}

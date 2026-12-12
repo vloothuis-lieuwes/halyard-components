@@ -55,6 +55,16 @@ describe("halyard-components.table@1", () => {
     expect(text(app.querySelector('[data-hy-block="T-1"] [data-field="effort"]'))).not.toContain("UTC");
   });
 
+  it("never shows or announces the id of an unlabelled row: its title link says Item (core 3)", async () => {
+    const page = fixturePage("table.json");
+    delete page.blocks[0]!.label;
+    const { app } = await show(page, new FakeServer(), "hash");
+    const row = app.querySelector('[data-hy-block="T-1"]')!;
+    expect(text(row.querySelector("a.hy-title-link"))).toBe("Item");
+    const names = [row, ...row.querySelectorAll("*")].map((e) => `${e.getAttribute("aria-label") ?? ""} ${e.getAttribute("title") ?? ""} ${e.textContent ?? ""}`).join(" ");
+    expect(names).not.toContain("T-1");
+  });
+
   it("links the title to the row's navigation action", async () => {
     const { app, server } = await show(fixturePage("table.json"), new FakeServer(), "hash");
     const link = app.querySelector<HTMLAnchorElement>('[data-hy-block="T-1"] a.hy-title-link')!;

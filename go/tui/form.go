@@ -36,7 +36,7 @@ func formInputs(r *action.Resolver, id string) ([]input, bool) {
 	}
 	out := make([]input, 0, len(fis))
 	for _, fi := range fis {
-		out = append(out, input{Name: fi.In.Name, Label: fi.Block.Name(), Type: fi.In.Input, Required: fi.In.Required,
+		out = append(out, input{Name: fi.In.Name, Label: inputLabel(fi.Block), Type: fi.In.Input, Required: fi.In.Required,
 			Readonly: fi.In.Readonly && fi.In.Input != action.InputFile, Value: action.InitialValue(fi.In), Choices: fi.In.Choices})
 	}
 	return out, true

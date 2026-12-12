@@ -32,7 +32,7 @@ struct TabBar: View {
                     } label: {
                         HStack(spacing: 4) {
                             if let s = symbol(decorIcon(m.decor)) { Image(systemName: s).accessibilityHidden(true) }
-                            Text(verbatim: m.name)
+                            Text(verbatim: m.name ?? "")
                             if count >= 0 { Text(verbatim: "\(count)").foregroundStyle(.secondary).font(.caption) }
                         }
                         .padding(.horizontal, 10)
@@ -373,7 +373,7 @@ struct ItemNodes: View {
                         FormButtons(item: item, form: m.id)
                     }
                     .accessibilityElement(children: .contain)
-                    .accessibilityLabel(Text(verbatim: m.name))
+                    .accessibilityName(m.name)
                 } else if case let pf = parts[i], pf.foldable {
                     // A part with a twisty (vocabulary 2, `collapsed`).
                     DisclosureGroup(isExpanded: expanded(m.id, prop: pf.collapsed)) {
@@ -407,7 +407,7 @@ extension ItemNodes {
     @ViewBuilder func heading(_ n: TreeNode, _ m: Markup) -> some View {
         HStack {
             ToneIcon(tone: decorTone(m.decor))
-            Text(verbatim: m.name)
+            Text(verbatim: m.name ?? "")
                 .font(depth == 0 ? .headline : .subheadline.weight(.semibold))
                 .foregroundStyle(depth == 0 ? .primary : .secondary)
             if isKind(m, groupType), let c = Components.GroupV1.decode(m.props)?.count, c >= 0 {

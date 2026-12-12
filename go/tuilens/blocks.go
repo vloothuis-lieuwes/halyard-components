@@ -204,7 +204,7 @@ func cardLike(label, key, tone string, fs []baseline.Field, text string, width i
 // span.
 func viewRecord(it tui.Item[vocab.RecordV1]) string {
 	p := it.Props
-	s := cardLike(it.Block.Name(), p.Key, vocab.DecorTone(it.Block.Decor), p.Fields, p.Text, it.Width, recordLook(it.Block, p))
+	s := cardLike(it.Block.Label, p.Key, vocab.DecorTone(it.Block.Decor), p.Fields, p.Text, it.Width, recordLook(it.Block, p))
 	if p.Span != nil {
 		s += "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
 	}
@@ -288,7 +288,7 @@ func menuLine(label string, p navEntry, width int, current bool) string {
 }
 
 func viewPlaces(it tui.Item[vocab.PlacesV1]) string {
-	return switchLine(it.Block.Name(), it.Props)
+	return switchLine(it.Block.Label, it.Props)
 }
 
 func switchLine(label string, p vocab.PlacesV1) string {
@@ -317,7 +317,7 @@ func viewMetric(it tui.Item[vocab.MetricV1]) string {
 		}
 		return s
 	}
-	head := stDim.Render(it.Block.Name())
+	head := stDim.Render(it.Block.Label)
 	if i := toneIcon(tone); i != "" {
 		head = toneDot(tone) + " " + head
 	}
@@ -325,7 +325,7 @@ func viewMetric(it tui.Item[vocab.MetricV1]) string {
 }
 
 func viewMessage(it tui.Item[vocab.MessageV1]) string {
-	return strings.Join(messageLines(it.Block.Name(), it.Props, vocab.DecorTone(it.Block.Decor), it.Width), "\n")
+	return strings.Join(messageLines(it.Block.Label, it.Props, vocab.DecorTone(it.Block.Decor), it.Width), "\n")
 }
 
 func messageLines(label string, p vocab.MessageV1, tone string, width int) []string {
@@ -411,7 +411,7 @@ func diffLinesAt(p vocab.DiffV1, width int) (out []string, starts []int) {
 }
 
 func viewLog(it tui.Item[vocab.LogV1]) string {
-	return strings.Join(logLines(it.Block.Name(), it.Props, it.Width), "\n")
+	return strings.Join(logLines(it.Block.Label, it.Props, it.Width), "\n")
 }
 
 func logLines(label string, p vocab.LogV1, width int) []string {
@@ -486,9 +486,10 @@ func flowLines(p vocab.FlowV1, width int) []string {
 		if i == maxNodes {
 			break
 		}
+		// A node without a label is named by the neutral word, never its id (core 3).
 		names[n.Id] = one(n.Label)
 		if names[n.Id] == "" {
-			names[n.Id] = one(n.Id)
+			names[n.Id] = tui.T("Item")
 		}
 	}
 	type edge struct {

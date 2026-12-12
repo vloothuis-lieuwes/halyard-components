@@ -202,6 +202,7 @@ func reschedule<P>(_ item: LensItem<P>, _ id: ID, to day: Date, calendar cal: Ca
 
 /// An event: tone bar, time for timed events, label. Tap opens it, drag moves it.
 struct EventChip<P>: View {
+    @Environment(\.halyardStrings) private var strings
     let item: LensItem<P>
     let event: CalendarEvent
     var compact = false
@@ -216,7 +217,7 @@ struct EventChip<P>: View {
                     .font(.caption2).foregroundStyle(.secondary)
             }
             ToneIcon(tone: event.decor.tone).font(.caption2)
-            Text(verbatim: event.block.name).font(.caption2).lineLimit(1)
+            Text(verbatim: strings.itemName(event.block.name)).font(.caption2).lineLimit(1)
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 1)
@@ -226,7 +227,7 @@ struct EventChip<P>: View {
         .contentShape(Rectangle())
         .onTapGesture { if let a = item.primaryAction(event.id) { item.perform(a, subject: event.id) } }
         .contextMenu { ActionItems(actions: actions) { item.perform($0, subject: event.id) } }
-        .help(Text(verbatim: ([event.block.name] + event.props.fields.map { "\($0.label): \($0.value)" }).joined(separator: "\n")))
+        .help(Text(verbatim: ([strings.itemName(event.block.name)] + event.props.fields.map { "\($0.label): \($0.value)" }).joined(separator: "\n")))
         .modifier(DraggableIf(on: item.dragAction(event.id) != nil, id: event.id.string))
     }
 
