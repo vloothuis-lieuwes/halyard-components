@@ -221,7 +221,7 @@ struct SurfaceDecoration: View {
     let props: Components.SurfaceV1
 
     var body: some View {
-        let inset: CGFloat = switch props.inset.rawValue { case "none": 0; case "small": 4; case "large": 16; default: 8 }
+        let inset = Self.inset(props.inset)
         let tone = palette.tone(props.tone.rawValue)
         let tint = props.tone == .neutral ? Color.secondary : tone.mark
         switch props.variant {
@@ -237,20 +237,47 @@ struct SurfaceDecoration: View {
                 .background(props.tone == .neutral ? Color.secondary.opacity(0.08) : tone.background, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(tint.opacity(0.25)))
         case .pill:
-            // A small rounded badge that takes its own width. It starts with
-            // a dot in its tone; a neutral pill has a grey dot and muted text.
-            HStack(spacing: 6) {
-                Circle().fill(tint).frame(width: 6, height: 6)
-                content.lineLimit(1)
-            }
-            .font(.callout.weight(.medium))
-            .foregroundStyle(props.tone == .neutral ? Color.secondary : tone.mark)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 2)
-            .background(props.tone == .neutral ? Color.secondary.opacity(0.08) : tone.background, in: Capsule())
-            .fixedSize(horizontal: true, vertical: false)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            PillView(content: content, tone: Tone(props.tone.rawValue))
         }
+    }
+
+    /// The space between the edge and the content for each inset value.
+    nonisolated static func inset(_ v: Components.SurfaceV1.InsetValue) -> CGFloat {
+        switch v {
+        case .none: 0
+        case .sm: 4
+        case .md: 8
+        case .lg: 16
+        }
+    }
+}
+
+/// The pill variant of surface@1: a small capsule around a short text, with
+/// a dot in its tone before the text, as the web's .hy-surface--pill. A
+/// neutral pill has a grey dot and muted text on a sunken background; a
+/// toned one has a tinted background, and its dot and text take the tone's
+/// strong colour. The capsule takes its own width and ignores inset.
+struct PillView: View {
+    @Environment(\.halyardPalette) private var palette
+    @ScaledMetric(relativeTo: .callout) private var dot: CGFloat = 6
+    @ScaledMetric(relativeTo: .callout) private var padX: CGFloat = 10
+    @ScaledMetric(relativeTo: .callout) private var padY: CGFloat = 2
+    let content: AnyView
+    let tone: Tone
+
+    var body: some View {
+        let entry = palette.tone(tone)
+        HStack(spacing: dot) {
+            Circle().fill(entry.mark).frame(width: dot, height: dot).accessibilityHidden(true)
+            content.lineLimit(1).truncationMode(.tail)
+        }
+        .font(.callout.weight(.medium))
+        .foregroundStyle(tone == .neutral ? Color.secondary : entry.mark)
+        .padding(.vertical, padY)
+        .padding(.horizontal, padX)
+        .background(tone == .neutral ? Color.secondary.opacity(0.12) : entry.background, in: Capsule())
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

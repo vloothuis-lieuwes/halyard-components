@@ -690,8 +690,8 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
 - `surface@1` puts a surface under the item. `variant` is `plain` (no
   background or border), `card` (a raised panel), `well` (a sunken
   panel) or `pill` (a small rounded badge around a short text, such as a
-  status beside a page title). `inset` is the space between the edge and the content. `tone`
-  colours the background and the border, from the tones of section 2.2.
+  status beside a page title). `inset` is the space between the edge and the content; a pill
+  ignores it. `tone` colours the background and the border, from the tones of section 2.2.
 - `shade@1` tints the item for emphasis. Its `tone` uses the tones of
   section 2.2.
 - `tone@1` draws a state as a colour and an icon beside the item's label,
