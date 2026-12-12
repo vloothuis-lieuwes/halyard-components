@@ -154,7 +154,7 @@ func TestParseOrder(t *testing.T) {
 
 func TestParseRadio(t *testing.T) {
 	choices := []string{"a", "b"}
-	// White space around the value, U+2028 included, is dropped, as the web client's trim does.
+	// Unicode white space around the value, U+2028 included, is dropped.
 	for in, want := range map[string]string{"": "", "  ": "", "a": "a", " b ": "b", "\u2028a": "a"} {
 		if got, err := ParseRadio(in, choices); err != nil || got != want {
 			t.Errorf("%q: got %q %v", in, got, err)

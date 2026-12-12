@@ -66,7 +66,7 @@ export class RadioElement extends LitElement {
   protected override render(): TemplateResult {
     const c = this.control;
     if (!c) return html``;
-    const choices = c.props.choices;
+    const choices = c.props.choices ?? [];
     const current = parseRadio(c.value, choices.map((x) => x.value));
     if (c.readonly) {
       return html`<ul class="hyc-radio hyc-radio-readonly" id=${c.id} tabindex="-1" aria-labelledby=${c.labelId}>
@@ -93,6 +93,15 @@ export class RadioElement extends LitElement {
       @keydown=${(e: KeyboardEvent) => {
         // Space chooses and keeps; any other key, such as an arrow, only moves.
         this.keepNext = e.key === " ";
+      }}
+      @keyup=${(e: KeyboardEvent) => {
+        // Space on the option arrow keys already chose fires no change: keep it now.
+        const r = e.target as HTMLInputElement;
+        if (e.key === " " && r.checked && this.dirty && this.control && !this.control.readonly) {
+          this.keepNext = false;
+          this.dirty = false;
+          this.control.keep();
+        }
       }}
     >
       ${choices.map(

@@ -75,6 +75,21 @@ describe("halyard-components.radio", () => {
     expect(server.submits.at(-1)?.values).toEqual({ answer: "c" });
   });
 
+  it("keeps an arrow-key change on Space", async () => {
+    const { app, server } = await mount(radioPage());
+    const c = radios(app)[2]!;
+    c.focus();
+    c.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    c.checked = true;
+    c.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle(app);
+    expect(server.submits).toHaveLength(0);
+    c.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+    c.dispatchEvent(new KeyboardEvent("keyup", { key: " ", bubbles: true }));
+    await settle(app);
+    expect(server.submits.at(-1)?.values).toEqual({ answer: "c" });
+  });
+
   it("reads an initial value that is not a choice as none", async () => {
     const { app } = await mount(radioPage((p) => (p.blocks[1]!.props!["value"] = "x")));
     expect(radios(app).some((r) => r.checked)).toBe(false);
