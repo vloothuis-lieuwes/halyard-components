@@ -302,27 +302,35 @@ func valueLook(_ looks: [Components.Look], _ key: String) -> ValueLook? {
 /// the tone's name for assistive technology.
 struct ToneIcon: View {
     @Environment(\.halyardPalette) private var palette
+    @Environment(\.inPill) private var inPill
     let tone: String
 
     var body: some View {
         let t = Tone(tone)
-        if let icon = t.icon {
+        if Self.draws(t, inPill: inPill), let icon = t.icon {
             Image(systemName: icon)
                 .imageScale(.small)
                 .foregroundStyle(palette.tone(t).mark)
                 .accessibilityLabel(Text(verbatim: t.rawValue))
         }
     }
+
+    /// Whether a tone mark draws: never in a pill, whose dot is the only
+    /// tone mark there (vocabulary 8); never for neutral, which has no icon.
+    nonisolated static func draws(_ t: Tone, inPill: Bool) -> Bool { !inPill && t.icon != nil }
 }
 
 /// The status mark of a block or markup kind: the tone icon, or a small
 /// grey dot for neutral so rows keep their alignment.
 struct ToneDot: View {
     @Environment(\.halyardPalette) private var palette
+    @Environment(\.inPill) private var inPill
     let tone: String
 
     var body: some View {
-        if Tone(tone) == .neutral {
+        if inPill {
+            EmptyView()
+        } else if Tone(tone) == .neutral {
             Circle().fill(palette.tone(.neutral).mark).frame(width: 8, height: 8).accessibilityHidden(true)
         } else {
             ToneIcon(tone: tone)

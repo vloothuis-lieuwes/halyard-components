@@ -74,6 +74,8 @@ enum RecordRole: Sendable {
 extension EnvironmentValues {
     /// How a record@1 below draws; set by the lens that places it.
     @Entry var recordRole: RecordRole = .auto
+    /// Set inside a surface@1 pill, whose dot is the only tone mark there.
+    @Entry var inPill = false
 }
 
 /// The decorations a record@1 reads in place (vocabulary 8): tone@1,

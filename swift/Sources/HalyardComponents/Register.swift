@@ -269,7 +269,7 @@ struct PillView: View {
         let entry = palette.tone(tone)
         HStack(spacing: dot) {
             Circle().fill(entry.mark).frame(width: dot, height: dot).accessibilityHidden(true)
-            content.lineLimit(1).truncationMode(.tail)
+            content.lineLimit(1).truncationMode(.tail).environment(\.inPill, true)
         }
         .font(.callout.weight(.medium))
         .foregroundStyle(tone == .neutral ? Color.secondary : entry.mark)

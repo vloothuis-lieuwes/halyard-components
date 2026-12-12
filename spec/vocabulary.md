@@ -692,6 +692,12 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
   panel) or `pill` (a small rounded badge around a short text, such as a
   status beside a page title). `inset` is the space between the edge and the content; a pill
   ignores it. `tone` colours the background and the border, from the tones of section 2.2.
+  A pill starts with a dot in its `tone`, grey for `neutral`. That dot
+  is the only tone mark the pill shows: the item's own `tone@1` icon is
+  not drawn. A client MAY keep that icon's text for assistive
+  technology, as the web client does. A server that wants a pill to show
+  a state sets it as the pill's `tone`, and, as for `tone@1`, also puts
+  the state in the text.
 - `shade@1` tints the item for emphasis. Its `tone` uses the tones of
   section 2.2.
 - `tone@1` draws a state as a colour and an icon beside the item's label,
