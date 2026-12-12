@@ -176,6 +176,17 @@ describe("autolinks", () => {
   });
 });
 
+describe("backslash escapes", () => {
+  it("make ASCII punctuation plain text", () => {
+    expect(parseInline("Niet goed\\. Kies \\*een\\* ander\\!")).toEqual([{ t: "text", text: "Niet goed. Kies *een* ander!" }]);
+    expect(parseInline("\\[x\\](/a)")).toEqual([{ t: "text", text: "[x](/a)" }]);
+    expect(parseInline("a\\b")).toEqual([{ t: "text", text: "a\\b" }]);
+  });
+  it("keep a list marker as text", () => {
+    expect(parseMarkdown("\\- geen lijst")).toEqual([{ t: "p", children: [{ t: "text", text: "- geen lijst" }] }]);
+  });
+});
+
 describe("markdown comments", () => {
   it("drops HTML comments, also over several lines, and keeps other raw HTML as text", () => {
     const md = "<!-- Voor een lezer.\nDrie vragen. -->\n# Kop\n\nA <!-- x --> b <b>c</b>";

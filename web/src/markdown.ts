@@ -46,12 +46,12 @@ export function safeHref(href: string): boolean {
 /* Spans and targets have bounded lengths, so a failed match scans at most a
    few kilobytes and parsing stays linear in the source (vocabulary 12). */
 const INLINE =
-  /`([^`]{1,1000})`|\*\*(.{1,1000}?)\*\*|__(.{1,1000}?)__|~~(.{1,1000}?)~~|\*([^*\s][^*]{0,999}?)\*|_([^_\s][^_]{0,999}?)_|!\[([^\]]{0,1000})\]\(([^)\s]{1,2048})\)|\[([^\]]{1,1000})\]\(([^)\s]{1,2048})\)|<(https?:\/\/[^>\s]{1,2048})>/g;
+  /`([^`]{1,1000})`|\*\*(.{1,1000}?)\*\*|__(.{1,1000}?)__|~~(.{1,1000}?)~~|\*([^*\s][^*]{0,999}?)\*|_([^_\s][^_]{0,999}?)_|!\[([^\]]{0,1000})\]\(([^)\s]{1,2048})\)|\[([^\]]{1,1000})\]\(([^)\s]{1,2048})\)|<(https?:\/\/[^>\s]{1,2048})>|\\([!-\/:-@[-`{-~])/g;
 
 /** The longest Markdown source drawn; the rest is cut and marked. */
 export const MAX_SOURCE = 100_000;
 
-/** Parses inline Markdown: code, strong, emphasis, strike-through, links, images and autolinks. Everything else is text. */
+/** Parses inline Markdown: code, strong, emphasis, strike-through, links, images, autolinks and backslash escapes. Everything else is text. */
 export function parseInline(src: string): Inline[] {
   const out: Inline[] = [];
   const text = (s: string): void => {
@@ -87,6 +87,9 @@ export function parseInline(src: string): Inline[] {
       const [href] = unmark(m[11]);
       if (safeHref(href)) out.push({ t: "link", href, children: [{ t: "text", text: m[11] }] });
       else text(m[11]);
+    } else if (m[12] !== undefined) {
+      // A backslash before ASCII punctuation makes it plain text (CommonMark 2.4).
+      text(m[12]);
     }
   }
   text(src.slice(at));
