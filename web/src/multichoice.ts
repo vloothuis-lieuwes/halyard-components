@@ -6,11 +6,32 @@ import { t } from "./i18n";
 /** The fewest choices drawn as a dropdown. Fewer stay a group of checkboxes, as in core. */
 export const DROPDOWN_FROM = 5;
 
+/** The most choices of a toggle set, such as the days of the week. */
+export const TOGGLES_MAX = 7;
+
+/** The longest label of a toggle set, in characters (graphemes): `Mon`, `ma`, `lun.`. */
+export const TOGGLE_LABEL_MAX = 4;
+
+const graphemes = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
+
+function length(s: string): number {
+  return graphemes ? [...graphemes.segment(s)].length : [...s].length;
+}
+
+/**
+ * Reports whether choices are a short toggle set, such as the days of the
+ * week: at most 7, each label at most 4 characters. A toggle set stays a
+ * group of checkboxes; it is not a list to pick from.
+ */
+export function isToggleSet(choices: readonly { label: string }[]): boolean {
+  return choices.length <= TOGGLES_MAX && choices.every((c) => length(c.label) <= TOGGLE_LABEL_MAX);
+}
+
 const CHEVRON = html`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
 /**
- * A multi-choice input (core input type `multichoice`). Few choices draw as
- * checkboxes. More draw as a closed button that shows the chosen labels and
+ * A multi-choice input (core input type `multichoice`). Few choices, and a
+ * short toggle set such as the days of the week, draw as checkboxes. More draw as a closed button that shows the chosen labels and
  * opens a group of checkboxes under it (WAI-ARIA APG disclosure pattern).
  * It sets the chosen values in choice order, as core does, and keeps each
  * toggle at once (spec 6.5.4).
@@ -133,7 +154,7 @@ export class MultiChoiceElement extends LitElement {
     const c = this.control;
     if (!c) return html``;
     const choices = c.props.choices;
-    if (choices.length < this.dropdownFrom) {
+    if (choices.length < this.dropdownFrom || isToggleSet(choices)) {
       return html`<div class="hy-choices" id=${c.id} tabindex="-1" role="group" aria-labelledby=${c.labelId}>${choices.map((x) => this.box(x))}</div>`;
       // The core label has no for (a group cannot be its target); aria-labelledby names the group.
     }

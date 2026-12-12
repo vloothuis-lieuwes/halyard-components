@@ -208,6 +208,141 @@ describe("inline edit (vocabulary 5.2)", () => {
     expect(server.submits[0]?.values).toEqual({ value: "false" });
   });
 
+  describe("a date cell", () => {
+    const dated = (): Page => {
+      const page = rows();
+      page.actions!.push({ id: "set-due", kind: "submit", label: "Due", scope: { level: "field", target: { type: "halyard-components.record@1" }, field: "due" }, props: { edit: { input: "date" } } } as Action);
+      (page.props!["columns"] as object[]).push({ field: "due", label: "Due" });
+      const due = ["2026-12-24", "2027-01-05"];
+      page.blocks.filter((b) => b.class === "l").forEach((b, i) => (b.props!["fields"] as object[]).push({ field: "due", label: "Due", value: due[i] ?? "", kind: "date", raw: due[i] ?? "" }));
+      page.classes!["l"]!.edit!.push("due");
+      return page;
+    };
+    const nl = (): FakeServer => {
+      const server = new FakeServer();
+      server.shell = { ...server.shell, lang: "nl", timeZone: "Europe/Amsterdam" };
+      return server;
+    };
+    const field = (app: HalyardAppElement, block: string): HTMLInputElement => cellInput(app, block, "due")!;
+
+    it("is the date field in the shell language; Enter keeps the ISO day and moves down", async () => {
+      const server = nl();
+      const { app } = await show(dated(), server);
+      const due = field(app, "l1");
+      expect(due.classList.contains("hyc-date-text")).toBe(true);
+      expect(due.value).toBe("24-12-2026");
+      expect(due.getAttribute("aria-label")).toContain("Due");
+      due.focus();
+      type(due, "31-12-2026");
+      key(due, "Enter");
+      await settle(app);
+      expect(server.submits).toHaveLength(1);
+      expect(server.submits[0]).toMatchObject({ action: "set-due", subject: "l1", field: "due", values: { value: "2026-12-31" } });
+      expect(document.activeElement).toBe(field(app, "l2"));
+    });
+
+    it("does not send text that is not a date, and marks and describes the cell", async () => {
+      const server = nl();
+      const { app } = await show(dated(), server);
+      const due = field(app, "l1");
+      due.focus();
+      type(due, "31-02-2026");
+      key(due, "Enter");
+      await settle(app);
+      expect(server.submits).toHaveLength(0);
+      const problem = app.querySelector<HTMLElement>("hyc-cell-edit .hy-field-problem")!;
+      expect(problem.textContent).toBe("Vul een geldige datum in.");
+      const now = field(app, "l1");
+      expect(now.getAttribute("aria-invalid")).toBe("true");
+      expect(now.getAttribute("aria-describedby")!.split(" ")).toContain(problem.id);
+    });
+
+    it("keeps on leaving the cell, not on moving to its calendar button", async () => {
+      const server = nl();
+      const { app } = await show(dated(), server);
+      const due = field(app, "l1");
+      due.focus();
+      type(due, "1-1-2027");
+      const button = due.parentElement!.querySelector<HTMLButtonElement>(".hyc-date-button")!;
+      due.dispatchEvent(new FocusEvent("blur", { relatedTarget: button }));
+      due.dispatchEvent(new FocusEvent("focusout", { relatedTarget: button, bubbles: true }));
+      await settle(app);
+      expect(server.submits).toHaveLength(0);
+      due.dispatchEvent(new FocusEvent("blur", { relatedTarget: null }));
+      due.dispatchEvent(new FocusEvent("focusout", { relatedTarget: null, bubbles: true }));
+      await settle(app);
+      expect(server.submits[0]?.values).toEqual({ value: "2027-01-01" });
+    });
+
+    it("keys in the calendar and Alt+ArrowDown do not move between cells; a pick keeps", async () => {
+      const server = nl();
+      const { app } = await show(dated(), server);
+      const due = field(app, "l1");
+      due.focus();
+      key(due, "ArrowDown", { altKey: true });
+      await settle(app);
+      const day = app.querySelector<HTMLElement>('.hyc-calendar td[data-day="2026-12-24"]')!;
+      expect(day).not.toBeNull();
+      key(day, "ArrowDown");
+      key(day, "ArrowLeft");
+      await settle(app);
+      expect(document.activeElement).toBe(app.querySelector('.hyc-calendar td[data-day="2026-12-30"]'));
+      key(document.activeElement as HTMLElement, "Enter");
+      await settle(app);
+      expect(server.submits[0]).toMatchObject({ subject: "l1", values: { value: "2026-12-30" } });
+      expect(document.activeElement).toBe(field(app, "l1"));
+    });
+
+    it("Escape undoes typed text and sends nothing", async () => {
+      const server = nl();
+      const { app } = await show(dated(), server);
+      const due = field(app, "l1");
+      due.focus();
+      type(due, "3-1-20");
+      const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+      due.dispatchEvent(esc);
+      await settle(app);
+      expect(esc.defaultPrevented).toBe(true);
+      expect(field(app, "l1").value).toBe("24-12-2026");
+      due.dispatchEvent(new FocusEvent("blur", { relatedTarget: null }));
+      due.dispatchEvent(new FocusEvent("focusout", { relatedTarget: null, bubbles: true }));
+      await settle(app);
+      expect(server.submits).toHaveLength(0);
+    });
+
+    it("Escape on the calendar button drops the draft", async () => {
+      const server = nl();
+      const { app } = await show(dated(), server);
+      const due = field(app, "l1");
+      due.focus();
+      key(due, "ArrowDown", { altKey: true });
+      await settle(app);
+      key(app.querySelector<HTMLElement>(".hyc-calendar td[tabindex='0']")!, "Escape");
+      await settle(app);
+      const button = app.querySelector<HTMLButtonElement>("hyc-cell-edit .hyc-date-button")!;
+      expect(document.activeElement).toBe(button);
+      const cell = button.closest<HTMLElement & { draft: string | null }>("hyc-cell-edit")!;
+      cell.draft = "2027-03-03";
+      await settle(app);
+      key(button, "Escape");
+      await settle(app);
+      expect(cell.draft).toBeNull();
+      expect(server.submits).toHaveLength(0);
+    });
+
+    it("gives two date cells of one row their own ids", async () => {
+      const page = dated();
+      page.actions!.push({ id: "set-end", kind: "submit", label: "End", scope: { level: "field", target: { type: "halyard-components.record@1" }, field: "end" }, props: { edit: { input: "date" } } } as Action);
+      (page.props!["columns"] as object[]).push({ field: "end", label: "End" });
+      page.blocks.filter((b) => b.class === "l").forEach((b) => (b.props!["fields"] as object[]).push({ field: "end", label: "End", value: "2027-02-01", kind: "date", raw: "2027-02-01" }));
+      page.classes!["l"]!.edit!.push("end");
+      const { app } = await show(page, nl());
+      const ids = [...app.querySelectorAll<HTMLInputElement>("hyc-cell-edit input.hyc-date-text")].map((i) => i.id);
+      expect(ids.length).toBeGreaterThanOrEqual(4);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+  });
+
   it("falls back to the plain field action for an unknown input, a confirm, or no props.edit", async () => {
     const page = grid();
     (action(page, "set-mon").props as { edit: object }).edit = { input: "relation" };

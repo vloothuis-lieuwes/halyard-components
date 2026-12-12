@@ -36,8 +36,9 @@ export interface ComponentOptions {
   colorVision?: ColorVision;
   /**
    * The fewest choices a multi-choice input draws as a list that opens;
-   * fewer stay checkboxes. Default 5. `Infinity` keeps checkboxes always,
-   * such as for weekday toggles.
+   * fewer stay checkboxes. Default 5. A short toggle set, such as the days
+   * of the week (at most 7 choices of at most 4 characters), stays
+   * checkboxes. `Infinity` keeps checkboxes always.
    */
   multiChoiceListFrom?: number;
 }

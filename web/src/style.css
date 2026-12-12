@@ -592,18 +592,28 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 /* The date field (datefield.ts) and the multi-choice dropdown (multichoice.ts). */
 .hyc-date, .hyc-multi { position: relative; display: block; }
 .hy-input .hyc-date input.hyc-date-text { padding-inline-end: 40px; }
+/* In a filter popover and in a table cell. */
+.hyc-popover hyc-date-field { display: block; margin: 4px; }
+.hyc-popover .hyc-date-text { box-sizing: border-box; width: 100%; font: inherit; padding-block: 4px; padding-inline: var(--rl-space-2) 36px; border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-sm); background: var(--rl-color-bg); color: inherit; }
+.hyc-popover .hyc-date-text[aria-invalid="true"] { border-color: var(--hy-problem-fg); }
+.hy-cell-edit--date hyc-date-field { display: block; flex: 1 1 auto; min-width: 8em; }
+.hy-cell-edit--date .hyc-date-button { width: 28px; }
 .hyc-date-button { position: absolute; inset-block: 0; inset-inline-end: 0; width: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--rl-color-text-muted); cursor: pointer; border-radius: var(--rl-radius-md); }
 .hyc-date-button:hover { color: var(--rl-color-text); }
 .hyc-date-button:focus-visible, .hyc-calendar :focus-visible, .hyc-multi-trigger:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
-.hyc-calendar { position: absolute; z-index: 20; inset-block-start: calc(100% + 4px); inset-inline-end: 0; padding: var(--rl-space-3); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); box-shadow: var(--rl-shadow-lg); }
+/* In the top layer (popover), placed by the field. */
+.hyc-calendar { position: fixed; z-index: 20; inset: auto; margin: 0; overflow: visible; color: inherit; padding: var(--rl-space-3); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); box-shadow: var(--rl-shadow-lg); }
 .hyc-calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .hyc-calendar-month { font-weight: var(--rl-font-weight-semibold); }
 .hyc-calendar-head button { width: 28px; height: 28px; border: 0; background: none; border-radius: var(--rl-radius-md); cursor: pointer; color: inherit; font-size: 18px; }
 .hyc-calendar-head button:hover, .hyc-calendar td[data-day]:hover { background: var(--rl-color-bg-hover); }
 .hyc-calendar-head button:dir(rtl) { transform: scaleX(-1); }
 .hyc-calendar table { border-collapse: collapse; }
+/* A calendar in a table cell does not take the table's cell rules. */
+.hyc-calendar.hyc-calendar.hyc-calendar :is(th, td) { width: 36px; height: 32px; padding: 0; border: 0; text-align: center; vertical-align: middle; white-space: nowrap; }
+.hyc-calendar.hyc-calendar.hyc-calendar th { height: auto; padding: 4px 0; font-size: var(--rl-font-size-xs); font-weight: var(--rl-font-weight-medium); color: var(--rl-color-text-muted); }
 .hyc-calendar th { width: 36px; padding: 4px 0; font-size: var(--rl-font-size-xs); font-weight: var(--rl-font-weight-medium); color: var(--rl-color-text-muted); }
-.hyc-calendar td { width: 36px; height: 32px; text-align: center; border-radius: var(--rl-radius-md); font-variant-numeric: tabular-nums; }
+.hyc-calendar td { width: 36px; height: 32px; text-align: center; border-radius: var(--rl-radius-md); font-variant-numeric: tabular-nums; color: var(--rl-color-text); }
 .hyc-calendar td[data-day] { cursor: pointer; }
 .hyc-calendar td[aria-current="date"] { font-weight: var(--rl-font-weight-semibold); color: var(--rl-color-accent); }
 .hyc-calendar td.hyc-day-chosen, .hyc-calendar td.hyc-day-chosen:hover { background: var(--rl-color-accent); color: var(--rl-color-text-inverse); }
@@ -967,12 +977,13 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
 
 /* Inline edits (vocabulary 5.2): a bare input in the cell until hover or focus, as the SPA's grid and rows editor. */
 .hy-cell-edit { display: inline-flex; align-items: center; gap: 4px; width: 100%; }
-.hy-cell-input { box-sizing: border-box; flex: 1 1 auto; min-width: 4em; width: 100%; height: var(--rl-control-height-sm, 28px); margin: -4px 0; padding: 0 var(--rl-space-2); border: 1px solid transparent; border-radius: var(--rl-radius-sm); background: transparent; font: inherit; color: inherit; text-align: inherit; }
+.hy-cell-input, .hy-cell-edit--date .hyc-date-text { box-sizing: border-box; flex: 1 1 auto; min-width: 4em; width: 100%; height: var(--rl-control-height-sm, 28px); margin: -4px 0; padding: 0 var(--rl-space-2); border: 1px solid transparent; border-radius: var(--rl-radius-sm); background: transparent; font: inherit; color: inherit; text-align: inherit; }
+.hy-cell-edit--date .hyc-date-text { padding-inline-end: 28px; }
 .hy-cell-edit--boolean .hy-cell-input { flex: 0 0 auto; width: auto; min-width: 0; height: auto; margin: 0; }
-.hy-cell-input:hover, .hy-cell-input:focus { border-color: var(--rl-color-border-strong); background: var(--rl-color-bg); }
-.hy-cell-input:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
-.hy-cell-input[aria-invalid="true"] { border-color: var(--hy-problem-fg); }
-.hy-cell-edit[data-draft] .hy-cell-input { border-color: var(--rl-color-border-strong); }
+.hy-cell-input:hover, .hy-cell-input:focus, .hy-cell-edit--date .hyc-date-text:hover, .hy-cell-edit--date .hyc-date-text:focus { border-color: var(--rl-color-border-strong); background: var(--rl-color-bg); }
+.hy-cell-input:focus-visible, .hy-cell-edit--date .hyc-date-text:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -1px; }
+.hy-cell-input[aria-invalid="true"], .hy-cell-edit--date .hyc-date-text[aria-invalid="true"] { border-color: var(--hy-problem-fg); }
+.hy-cell-edit[data-draft] .hy-cell-input, .hy-cell-edit--date[data-draft] .hyc-date-text { border-color: var(--rl-color-border-strong); }
 .hy-cell-status { display: inline-flex; flex: 0 0 auto; color: var(--rl-color-text-muted); }
 .hy-cell-status[data-status="saved"] { color: var(--rl-color-success-fg); }
 .hy-cell-status[data-status="failed"] { color: var(--hy-problem-fg); }

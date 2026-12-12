@@ -8,17 +8,43 @@ import { initialValue } from "./lensparts";
 import { SearchTyping } from "./searchtyping";
 import { icon } from "./ui";
 import type { ViewContext } from "./view";
-import { t } from "./i18n";
+import { intlLocale, t } from "./i18n";
+import { datePattern, formatDay, partsOf } from "./dates";
+import type { DateControl } from "./datefield";
+import "./datefield";
+
+let filterIds = 0;
 
 /** The state of the toolbar: which popover is open and the search text being typed. */
 export class FiltersElement extends StateElement {
   /** "" when closed, "+" for the property list, else `<action>\n<input>`. */
   open = "";
   readonly typing = new SearchTyping(() => this.requestUpdate());
+  /**
+   * What a date filter's field holds that the page does not show yet, by
+   * popover key: a date on its way, until the page shows it, or text that is
+   * not a date, which is not sent. Cleared when the popover closes.
+   */
+  readonly dates = new Map<string, string>();
+  private readonly ids = new Map<string, string>();
 
   setOpen(v: string): void {
+    // A date field sets its typed text when it loses focus; it does so before the popover goes, as removal fires no blur in some browsers.
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active.closest("hyc-date-field") && this.contains(active)) active.blur();
     this.open = this.open === v ? "" : v;
+    this.dates.clear();
     this.requestUpdate();
+  }
+
+  /** A stable element id for a popover key, which may hold any characters. */
+  idOf(k: string): string {
+    let id = this.ids.get(k);
+    if (!id) {
+      id = `hyc-filter-${++filterIds}`;
+      this.ids.set(k, id);
+    }
+    return id;
   }
 
   /** A press outside the toolbar closes the open popover. */
@@ -51,6 +77,7 @@ function valueText(i: FormField): string {
   const label = (s: string): string => i.choices.find((c) => c.value === s)?.label ?? s;
   if (Array.isArray(v)) return v.map(label).join(", ");
   if (i.type === "boolean") return "";
+  if (i.type === "date" && typeof v === "string" && partsOf(v)) return formatDay(v, datePattern(intlLocale()));
   return label(String(v));
 }
 
@@ -114,6 +141,25 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
       case "boolean":
         return html`<label class="hyc-pop-list"><input type="checkbox" .checked=${live(v === true)}
           @change=${(e: Event) => apply(a, { [i.name]: (e.target as HTMLInputElement).checked })} />${i.label}</label>`;
+      case "date": {
+        const k = key(a, i);
+        const page = String(v ?? "");
+        if (el.dates.get(k) === page) el.dates.delete(k);
+        const c: DateControl = {
+          id: el.idOf(k),
+          value: el.dates.get(k) ?? page,
+          label: i.label,
+          set: (x) => {
+            // Only a whole date or empty is sent; other text stays in the field, marked.
+            if (x === page) el.dates.delete(k);
+            else el.dates.set(k, x);
+            if (x !== page && (x === "" || partsOf(x))) apply(a, { [i.name]: x });
+            el.requestUpdate();
+          },
+          keep: () => {},
+        };
+        return html`<hyc-date-field .control=${c}></hyc-date-field>`;
+      }
       default:
         return html`<input class="hyc-pop-input" type=${i.type === "text" ? "text" : i.type} .value=${live(String(v ?? ""))} aria-label=${i.label}
           @change=${(e: Event) => apply(a, { [i.name]: (e.target as HTMLInputElement).value })} />`;
@@ -121,7 +167,7 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
   };
   const empty = (i: FormField): unknown => (i.type === "multichoice" ? [] : i.type === "boolean" ? false : "");
   const popover = (a: PageForm, i: FormField): TemplateResult => html`<div class="hyc-popover" role="dialog" aria-label=${i.label}
-    @keydown=${(e: KeyboardEvent) => e.key === "Escape" && el.setOpen("")}>
+    @keydown=${(e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && el.setOpen("")}>
     <div class="hyc-popover-head">${i.label}</div>
     ${control(a, i)}
   </div>`;

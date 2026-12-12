@@ -6,6 +6,10 @@ import { defineOnce } from "./draw";
 import { icon } from "./ui";
 import type { ViewContext } from "./view";
 import type { Edit } from "./vocab";
+import type { DateControl } from "./datefield";
+import "./datefield";
+
+let cellIds = 0;
 
 /** Milliseconds a cell says "Saved" after its change is stored. */
 export const SAVED_MS = 2000;
@@ -54,6 +58,8 @@ export class HycCellEdit extends LitElement {
   /** The value of the change that waits for its outcome, or null. */
   private pending: string | null = null;
   private savedTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The id base of this cell's elements; action, subject and field ids may hold any characters. */
+  private readonly uid = `hy-cell-${++cellIds}`;
 
   constructor() {
     super();
@@ -115,8 +121,8 @@ export class HycCellEdit extends LitElement {
       this.draft = null;
       return;
     }
-    if (e.input === "number") {
-      const props = baseline.decodeInputV1({ name: "value", input: "number", min: e.min, max: e.max, step: e.step }).value;
+    if (e.input === "number" || e.input === "date") {
+      const props = baseline.decodeInputV1({ name: "value", input: e.input, min: e.min, max: e.max, step: e.step }).value;
       const errors = checkInputs([{ block: { id: "value", type: "halyard.input@1" }, props }], () => v);
       const err = errors["value"];
       if (err) {
@@ -162,12 +168,15 @@ export class HycCellEdit extends LitElement {
   }
 
   private key = (e: KeyboardEvent): void => {
+    // A key the date field used, such as Alt+ArrowDown or Escape on typed text, and keys in its calendar or on its button, are not moves.
+    if (e.defaultPrevented) return;
     const el = e.target as HTMLInputElement | HTMLSelectElement;
+    // On the date field's button, Escape and up and down still work as in the field.
+    const onButton = el instanceof HTMLElement && el.classList.contains("hyc-date-button") && ["Escape", "ArrowUp", "ArrowDown"].includes(e.key);
+    if (this.edit?.input === "date" && !onButton && !(el instanceof HTMLInputElement && el.classList.contains("hyc-date-text"))) return;
     const text = el instanceof HTMLInputElement && el.type === "text";
     const atStart = !text || (el.selectionStart === 0 && el.selectionEnd === 0);
     const atEnd = !text || (el.selectionStart === el.value.length && el.selectionEnd === el.value.length);
-    // A date input moves between its parts with left and right.
-    const date = el instanceof HTMLInputElement && el.type === "date";
     let dir: CellMove | null = null;
     switch (e.key) {
       case "Enter":
@@ -189,10 +198,10 @@ export class HycCellEdit extends LitElement {
         dir = "down";
         break;
       case "ArrowLeft":
-        if (atStart && !date) dir = "left";
+        if (atStart) dir = "left";
         break;
       case "ArrowRight":
-        if (atEnd && !date) dir = "right";
+        if (atEnd) dir = "right";
         break;
     }
     if (!dir) return;
@@ -241,8 +250,25 @@ export class HycCellEdit extends LitElement {
           ${e.choices.map((c) => html`<option value=${c.value} .selected=${live(c.value === v)}>${c.label || c.value}</option>`)}
         </select>`;
       }
+      case "date": {
+        const c: DateControl = {
+          id: `${this.uid}-input`,
+          value: this.shown,
+          label: this.label,
+          invalid: this.problems.length > 0,
+          describedBy: this.problems.length ? err : undefined,
+          set: (v) => this.setDraft(v),
+          keep: () => void this.keep(),
+        };
+        // Clicks and focus anywhere in the field, its button and calendar included, stay in the cell and select the row.
+        return html`<hyc-date-field .control=${c} @click=${stop} @focusin=${focus} @keydown=${this.key}
+          @focusout=${(ev: FocusEvent) => {
+            const to = ev.relatedTarget as Node | null;
+            if (!to || !(ev.currentTarget as Node).contains(to)) void this.keep();
+          }}></hyc-date-field>`;
+      }
       default:
-        return html`<input type=${e.input === "date" ? "date" : "text"} inputmode=${e.input === "number" ? "decimal" : nothing} class="hy-cell-input" autocomplete="off"
+        return html`<input type="text" inputmode=${e.input === "number" ? "decimal" : nothing} class="hy-cell-input" autocomplete="off"
           .value=${live(this.shown)} aria-label=${this.label} aria-invalid=${invalid} aria-describedby=${described}
           @click=${stop} @focus=${focus} @keydown=${this.key}
           @input=${(ev: Event) => this.setDraft((ev.target as HTMLInputElement).value)}
@@ -253,7 +279,7 @@ export class HycCellEdit extends LitElement {
   protected override render(): TemplateResult | typeof nothing {
     const e = this.edit;
     if (!this.view || !this.action || !e) return nothing;
-    const err = `hy-cell-err-${this.action.id}-${this.subject}`;
+    const err = `${this.uid}-err`;
     return html`<span class="hy-cell-edit hy-cell-edit--${e.input}" data-action=${this.action.id} data-draft=${this.draft !== null ? "true" : nothing}
       aria-busy=${this.status === "saving" ? "true" : "false"}>
       ${this.control(e, err)}${this.status_()}
