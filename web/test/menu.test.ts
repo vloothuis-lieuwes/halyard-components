@@ -51,6 +51,41 @@ describe("halyard-components.nav@1", () => {
     expect(app.querySelector(".hy-menu-actions [data-action='new']")).not.toBeNull();
   });
 
+  it("draws the switcher in place of the app name at the head of the sidebar, inside the menu page's decorations", async () => {
+    const s = server();
+    const menu = { ...fixturePage("menu.json"), decor: [{ name: T.thumb, props: { path: "/logo.png", alt: "" } }] };
+    s.pages[menu.path] = menu;
+    s.shell = { ...s.shell, title: "Atlas", menu: menu.path };
+    const { app } = await mount(blank("/home"), s, { ...opts(), asset: (p) => `http://localhost/h${p}` });
+    const head = app.querySelector(".hy-sidebar nav[data-hy-menu] > .hy-menu-page-head")!;
+    expect(head.querySelector(".hy-switch-button")?.getAttribute("aria-label")).toBe("Space: Engineering");
+    // The logo comes first; the "+" menu follows the decorations.
+    const img = head.querySelector("img");
+    expect(img).not.toBeNull();
+    expect(img!.compareDocumentPosition(head.querySelector(".hy-switch-button")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(head.querySelector(":scope > .hy-menu-actions")).not.toBeNull();
+    // The name shows once: not as a row, and the lens draws no head row of its own.
+    expect(app.querySelectorAll(".hy-switch-button")).toHaveLength(1);
+    expect(app.querySelector(".hy-sidebar .hy-menu-lens > .hy-menu-head")).toBeNull();
+    const name = app.querySelector(".hy-sidebar .hy-shell-title")!;
+    expect(name.classList.contains("hy-visually-hidden")).toBe(true);
+    expect(text(name)).toBe("Atlas");
+  });
+
+  it("leaves out the page title at the head of the sidebar when the menu has no switcher", async () => {
+    const s = server();
+    const menu = fixturePage("menu.json");
+    menu.blocks = menu.blocks.filter((b) => b.type !== T.places);
+    s.pages[menu.path] = menu;
+    s.shell = { ...s.shell, title: "Atlas", menu: menu.path };
+    const { app } = await mount(blank("/home"), s, opts());
+    expect(app.querySelector(".hy-menu-page-head")).toBeNull();
+    expect(text(app.querySelector(".hy-sidebar .hy-shell-title"))).toBe("Atlas");
+    expect(app.querySelector(".hy-sidebar .hy-menu-title")).toBeNull();
+    // The "+" menu keeps its row.
+    expect(app.querySelector(".hy-sidebar .hy-menu-head .hy-menu-actions")).not.toBeNull();
+  });
+
   it("falls back to the list for an entry at the root", async () => {
     const { app } = await mount(fixturePage("menu-item-at-root.json"), server(), opts());
     expect(app.querySelector(".hy-menu-lens")).toBeNull();

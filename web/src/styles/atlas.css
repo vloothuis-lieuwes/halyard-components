@@ -121,8 +121,6 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 .hy-atlas .hy-nav-item { padding: 5px 8px; gap: 8px; font-size: 14px; line-height: 22px; border-radius: 4px; }
 .hy-atlas .hy-nav-icon { width: 14px; height: 14px; color: var(--rl-kit-grey-700); }
 
-/* The menu page's head names the app, so the shell's title would repeat it. */
-.hy-atlas halyard-app .hy-shell-title:has(+ .hy-menu-page) { display: none; }
 .hy-atlas .hy-menu-head { min-height: 52px; padding: 8px 0 8px; }
 .hy-atlas .hy-menu-title { font-weight: 500; }
 .hy-atlas halyard-app .hy-sidebar-footer { border-top: 0; }

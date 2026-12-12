@@ -235,3 +235,15 @@ private func addLaneForm(_ p: inout Page, _ id: ID, lane: JSONValue) {
     // A page that fails the lens check is drawn as the outline and claims nothing.
     #expect(claimedActions("halyard-components.timeline@1", cal).isEmpty)
 }
+
+@MainActor @Test func theNavHeadIsTheSwitcherAndThePageActions() async throws {
+    let (menu, _) = try await lens("menu.json", Components.NavV1.self) { _ in }
+    let head = try #require(menuHead(menu))
+    #expect(head.after != nil)
+    #expect(menuSwitchers(menu.root).map(\.id) == ["space"])
+    // Without places@1 the sidebar keeps the app's name.
+    let (plain, _) = try await lens("menu.json", Components.NavV1.self) { p in
+        p.blocks.removeAll { $0.type == Components.PlacesV1.typeName }
+    }
+    #expect(menuHead(plain) == nil)
+}

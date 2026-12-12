@@ -881,7 +881,15 @@ tab (17.1).
 
 `places@1` is a choice between places, such as spaces. In the `nav@1`
 lens the client draws it in the head of the sidebar, and draws the rest of
-the lead below it. The client draws
+the lead below it. When the menu page (core 10.6) has a `places@1` in its
+lead and the client draws the page as a sidebar, the switcher takes the
+place of the app's name at the head of the sidebar (core 10.6, "Head").
+The name shows once, not as a row above the switcher. The menu page's
+decorations, such as a logo, go before the switcher (core 20.4), and the
+page actions' menu follows them. A client that offers to hide the sidebar
+puts that control on the same row. A menu page without `places@1` keeps
+the app's name and leaves out its own title there. On a phone the
+switcher is the title menu instead (17.1). The client draws
 it as a picker showing the selected option's label, or the block's label
 when `selected` is -1 or out of range. Choosing another option opens the
 option's `path` as a new stack bottom: the client replaces the whole stack
