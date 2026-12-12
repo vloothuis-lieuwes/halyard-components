@@ -108,6 +108,11 @@ const en = {
   toneSuccess: "Success",
   toneWarning: "Warning",
   toneDanger: "Danger",
+  chooseDate: "Choose date",
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  notADate: "Not a date. Type it as {0}.",
+  chooseSome: "Choose…",
 };
 
 export type TextId = keyof typeof en;
@@ -214,6 +219,11 @@ const nl: Record<TextId, string> = {
   toneSuccess: "Gelukt",
   toneWarning: "Waarschuwing",
   toneDanger: "Gevaar",
+  chooseDate: "Kies datum",
+  previousMonth: "Vorige maand",
+  nextMonth: "Volgende maand",
+  notADate: "Geen datum. Typ hem als {0}.",
+  chooseSome: "Kies…",
 };
 
 const tables: Record<string, Record<TextId, string>> = { en, nl };

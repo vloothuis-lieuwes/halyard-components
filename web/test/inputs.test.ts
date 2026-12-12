@@ -1,8 +1,9 @@
 import type { Page } from "@sourcehaven/halyard";
+import { getLocale, setLocale } from "@sourcehaven/halyard/lit";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerInputs } from "../src/inputs";
 import { fixturePage } from "./fixtures";
-import { clickText, mount, settle } from "./harness";
+import { clickText, FakeServer, mount, settle } from "./harness";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -46,3 +47,66 @@ describe("app input types", () => {
     expect(app.querySelectorAll("hy-color")).toHaveLength(2);
   });
 });
+
+describe("controls that replace core ones (spec 6.5)", () => {
+  const before = getLocale();
+  afterEach(() => setLocale(before));
+
+  const page = (): Page => ({
+    halyard: "2.1",
+    path: "/v/1",
+    title: "Verwerking",
+    position: "1",
+    blocks: [
+      { id: "in:review", type: "halyard.input@1", label: "Periodieke review", props: { name: "review", input: "date", value: "2026-12-12" } },
+      {
+        id: "in:labels",
+        type: "halyard.input@1",
+        label: "Labels",
+        props: { name: "labels", input: "multichoice", values: ["ops"], choices: ["Ops", "HR", "Financieel", "Gevoelig", "Extern"].map((l) => ({ value: l.toLowerCase(), label: l })) },
+      },
+    ],
+    markup: [{ id: "f", kind: "halyard.form@1", label: "Gegevens", start: "in:review", end: "in:labels" }],
+    actions: [{ id: "save", kind: "submit", label: "Opslaan", form: "f", scope: { level: "markup", target: "f" } }],
+  });
+
+  it("draws the date in the shell language and the labels as a list, and sends the core value forms", async () => {
+    const server = new FakeServer();
+    server.shell = { ...server.shell, lang: "nl", timeZone: "Europe/Amsterdam" };
+    const { app } = await show2(page(), server);
+    const date = app.querySelector<HTMLInputElement>("hyc-date-field input.hyc-date-text")!;
+    expect(date.value).toBe("12-12-2026");
+    // The core label names the field and the list button.
+    expect(app.querySelector(`label[for="${date.id}"]`)!.textContent).toContain("Periodieke review");
+    const trigger = app.querySelector<HTMLButtonElement>("hyc-multi-choice button.hyc-multi-trigger")!;
+    expect(trigger.textContent).toContain("Ops");
+    expect(app.querySelector(`#${trigger.getAttribute("aria-labelledby")!.split(" ")[0]}`)!.textContent).toContain("Labels");
+    date.value = "24-12-2026";
+    date.dispatchEvent(new Event("input", { bubbles: true }));
+    date.dispatchEvent(new FocusEvent("blur"));
+    trigger.click();
+    await settle(app);
+    const hr = app.querySelectorAll<HTMLInputElement>(".hyc-multi-panel input[type=checkbox]")[1]!;
+    hr.checked = true;
+    hr.dispatchEvent(new Event("input", { bubbles: true }));
+    clickText(app, "button", "Opslaan");
+    await settle(app);
+    expect(server.submits[0]!.values).toEqual({ review: "2026-12-24", labels: ["ops", "hr"] });
+  });
+
+  it("does not send a date that is not one", async () => {
+    const server = new FakeServer();
+    server.shell = { ...server.shell, lang: "nl" };
+    const { app } = await show2(page(), server);
+    const date = app.querySelector<HTMLInputElement>("hyc-date-field input.hyc-date-text")!;
+    date.value = "31-02-2026";
+    date.dispatchEvent(new Event("input", { bubbles: true }));
+    date.dispatchEvent(new FocusEvent("blur"));
+    clickText(app, "button", "Opslaan");
+    await settle(app);
+    expect(server.submits).toEqual([]);
+    expect(app.querySelector(".hy-error")!.textContent).toBe("Vul een geldige datum in.");
+  });
+});
+
+const show2 = (page: Page, server: FakeServer) => mount(page, server);

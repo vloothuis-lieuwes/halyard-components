@@ -1,6 +1,8 @@
 import { colorInput, type InputRenderer, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing } from "lit";
+import { dateInput } from "./datefield";
 import { registerMarkdownEditor } from "./mdeditor";
+import { DROPDOWN_FROM, multiChoiceInput } from "./multichoice";
 
 /** The app input types of this vocabulary (vocabulary 18). */
 export const INPUT_COLOR = "halyard-components.color";
@@ -20,9 +22,15 @@ export const datetimeInput: InputRenderer = (c) =>
     ? html`<input id=${c.id} type="datetime-local" step="60" ?required=${c.props.required} placeholder=${c.props.placeholder || nothing} .value=${c.value} />`
     : html`<input id=${c.id} type="text" ?required=${c.props.required} placeholder=${c.props.placeholder || nothing} .value=${c.value} />`;
 
-/** Registers the controls of the app input types (vocabulary 18). */
-export function registerInputs(r: Renderers): void {
+/**
+ * Registers the controls of the app input types (vocabulary 18), and the
+ * controls that replace core ones (spec 6.5): the date field in the
+ * shell's language, the multi-choice list and the Markdown editor.
+ */
+export function registerInputs(r: Renderers, opts: { multiChoiceListFrom?: number } = {}): void {
   r.input(INPUT_COLOR, colorInput);
   r.input(INPUT_DATETIME, datetimeInput);
+  r.input("date", dateInput);
+  r.input("multichoice", multiChoiceInput(opts.multiChoiceListFrom ?? DROPDOWN_FROM));
   registerMarkdownEditor(r);
 }
