@@ -714,6 +714,10 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-decor-box.hy-surface--pill.hy-surface--tone-neutral { color: var(--rl-color-text-muted); }
 .hy-decor-box.hy-surface--pill.hy-surface--tone-neutral::before { background: var(--hyc-t-neutral-strong); }
 .hy-surface--pill > .hy-block { padding: 0; border: 0; background: none; box-shadow: none; color: inherit; }
+/* The pill's dot is its only visible tone mark (vocabulary 8): the item's own tone icon, at the head or before the text,
+   is hidden from sight but keeps its accessible name. Only a drawn pill (a decor box) does this, not a row with pill classes. */
+.hy-decor-box.hy-surface--pill > .hy-block > .hy-block-head > .hy-tone-icon,
+.hy-decor-box.hy-surface--pill > .hy-block .hy-text > .hy-tone-icon { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hy-surface--pill .hy-text { display: inline-flex; align-items: center; gap: 4px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hy-decor-box.hy-surface--card > .hy-lane, .hy-decor-box.hy-surface--well > .hy-lane { background: transparent; padding: 0; }
 /* The tone classes of surface@1 and shade@1 come from the palette; they draw no tone icon. */

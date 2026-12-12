@@ -317,7 +317,7 @@ describe("halyard-components.presence@1", () => {
 });
 
 describe("text@1 as a pill", () => {
-  it("draws an untitled text with its icon and tone inside a pill surface", async () => {
+  it("draws an untitled text with its icon inside a pill surface, and the pill's dot as the only tone mark", async () => {
     const page = fixturePage("item.json");
     page.blocks.push({
       id: "status",
@@ -335,11 +335,20 @@ describe("text@1 as a pill", () => {
     const p = box.querySelector('[data-hy-block="status"] .hy-text')!;
     expect(text(p)).toContain("In review");
     expect(p.querySelector(".hy-text-icon")).not.toBeNull();
-    expect(p.querySelector(".hy-tone-icon")).not.toBeNull();
+    // The text's own tone icon stays for assistive technology; the CSS below hides it from sight.
+    expect(p.querySelector(".hy-tone-icon")?.getAttribute("aria-label")).toBeTruthy();
+    expect(box.classList.contains("hy-surface--tone-waiting")).toBe(true);
     // An unlabelled block has no accessible name of its own: never its id.
     const card = box.querySelector('article[data-hy-block="status"]')!;
     expect(card.hasAttribute("aria-label")).toBe(false);
     expect(app.querySelector("[aria-label='status']")).toBeNull();
+  });
+
+  it("keeps the tone icon of a text with tone@1 outside a pill", async () => {
+    const page = fixturePage("item.json");
+    page.blocks.push({ id: "plain", type: "halyard-components.text@1", props: { text: "Late" }, decor: [{ name: "halyard-components.tone@1", props: { tone: "warning" } }] });
+    const { app } = await mount(page, new FakeServer());
+    expect(app.querySelector('[data-hy-block="plain"] .hy-tone-icon')).not.toBeNull();
   });
 
   it("keeps the label as the accessible name of a labelled block", async () => {
@@ -362,6 +371,16 @@ describe("text@1 icon and pill styles", () => {
     expect(css).toMatch(/\.hy-decor-box\.hy-surface--pill::before \{ content: "";[^}]*border-radius: 50%; background: var\(--hy-surface-line/);
     expect(css).toContain(".hy-decor-box.hy-surface--pill.hy-surface--tone-neutral::before { background: var(--hyc-t-neutral-strong); }");
     expect(atlas).toContain(".hy-atlas halyard-app .hy-decor-box.hy-surface--pill {");
+  });
+
+  it("hides the item's own tone icon in a drawn pill from sight only, not in a table row with pill classes", () => {
+    const rule = css.match(/(\.hy-decor-box\.hy-surface--pill > \.hy-block[^{]*)\{([^}]*)\}/);
+    expect(rule).not.toBeNull();
+    expect(rule![1]).toContain(".hy-text > .hy-tone-icon");
+    expect(rule![1]).toContain(".hy-block-head > .hy-tone-icon");
+    expect(rule![2]).toContain("clip-path: inset(50%)");
+    expect(rule![2]).not.toContain("display: none");
+    expect(css).not.toMatch(/(^|\n)\.hy-surface--pill \.hy-tone-icon/);
   });
 });
 

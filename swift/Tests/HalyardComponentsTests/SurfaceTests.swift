@@ -7,6 +7,12 @@ import Testing
     #expect(Components.SurfaceV1(["inset": .string("lg")]).inset == .lg)
 }
 
+@Test func aPillsDotIsTheOnlyToneMarkInIt() {
+    #expect(ToneIcon.draws(.warning, inPill: false))
+    #expect(!ToneIcon.draws(.warning, inPill: true))
+    #expect(!ToneIcon.draws(.neutral, inPill: false))
+}
+
 @Test func surfaceHasAPillVariant() {
     #expect(Components.SurfaceV1(["variant": .string("pill"), "tone": .string("success")]).variant == .pill)
 }
