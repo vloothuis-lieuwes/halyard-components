@@ -1,7 +1,7 @@
 import { render } from "lit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InputControl } from "@sourcehaven/halyard/lit";
-import { type MultiChoiceElement, multiChoiceInput } from "../src/multichoice";
+import { isToggleSet, type MultiChoiceElement, multiChoiceInput } from "../src/multichoice";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -181,5 +181,21 @@ describe("multi-choice input", () => {
     const el = await draw(c);
     expect(el.querySelector("img")).toBeNull();
     expect(el.querySelector("#f-labels-chosen")!.textContent).toBe("<img src=x>");
+  });
+
+  it("keeps a short toggle set, such as the days of the week, as checkboxes", async () => {
+    const days = (labels: string[]) => labels.map((l, i) => ({ value: `d${i}`, label: l }));
+    const en = days(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    expect(isToggleSet(en)).toBe(true);
+    expect(isToggleSet(days(["ma", "di", "wo", "do", "vr", "za", "zo"]))).toBe(true);
+    expect(isToggleSet(days(["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]))).toBe(true);
+    // Eight choices, a long label, or the Atlas labels are a list to pick from.
+    expect(isToggleSet(days(["a", "b", "c", "d", "e", "f", "g", "h"]))).toBe(false);
+    expect(isToggleSet(days(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]))).toBe(false);
+    expect(isToggleSet(LABELS.map((l) => ({ label: l })))).toBe(false);
+    const c = control(7, [], { props: { choices: en, values: [], required: false } as never });
+    const el = await draw(c);
+    expect(el.querySelector(".hyc-multi-trigger")).toBeNull();
+    expect(el.querySelectorAll(".hy-choices input[type=checkbox]")).toHaveLength(7);
   });
 });

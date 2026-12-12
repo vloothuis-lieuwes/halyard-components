@@ -33,6 +33,31 @@ function fmt(day: IsoDay, opts: Intl.DateTimeFormatOptions): string {
 }
 
 /**
+ * What a date field reads and sets: a core form input, a toolbar filter or
+ * an inline table cell. Give a new object for each draw: the field takes
+ * the value again when the object changes and the value is not the one it
+ * set.
+ */
+export interface DateControl {
+  /** The id of the text field. */
+  readonly id: string;
+  /** The value: `YYYY-MM-DD`, empty, or text that is not a date. */
+  readonly value: string;
+  /** The accessible name, when no label names the field by its id. */
+  readonly label?: string;
+  readonly required?: boolean;
+  readonly placeholder?: string;
+  /** Whether the owner marks the value as wrong, such as after a refusal. */
+  readonly invalid?: boolean;
+  /** The id of the owner's own problem text for this value. */
+  readonly describedBy?: string;
+  /** Sets the value: on Enter, on leaving the field and on a pick. */
+  set(value: string): void;
+  /** Keeps the value after a pick (spec 6.5.4). */
+  keep(): void;
+}
+
+/**
  * The date field (core input type `date`): a text field in the shell's
  * language, such as `24-12-2026` for nl, with a calendar dialog (WAI-ARIA
  * APG date picker dialog). The value it sets stays `YYYY-MM-DD`. Text that
@@ -42,7 +67,7 @@ function fmt(day: IsoDay, opts: Intl.DateTimeFormatOptions): string {
 export class DateFieldElement extends LitElement {
   static override properties = { control: { attribute: false }, open: { state: true }, view: { state: true }, text: { state: true }, checked: { state: true } };
 
-  control?: InputControl;
+  control?: DateControl;
   /** Whether the calendar is open. */
   open = false;
   /** The day that has focus in the calendar. */
@@ -67,7 +92,7 @@ export class DateFieldElement extends LitElement {
     super.disconnectedCallback();
     // Drawn again later, it starts closed, with no listener to restore.
     this.open = false;
-    document.removeEventListener("pointerdown", this.onOutside, true);
+    this.unlisten();
   }
 
   protected override willUpdate(changed: PropertyValues): void {
@@ -82,6 +107,7 @@ export class DateFieldElement extends LitElement {
   }
 
   protected override updated(): void {
+    if (this.open) this.place();
     if (this.focusDay && this.open) {
       this.focusDay = false;
       this.querySelector<HTMLElement>(`[data-day="${this.view}"]`)?.focus();
@@ -150,13 +176,76 @@ export class DateFieldElement extends LitElement {
     if (!e.composedPath().includes(this)) this.close(false);
   };
 
+  private frame = 0;
+
+  /** Follows the field on scroll and resize, at most once a frame. */
+  private onMove = (): void => {
+    if (this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      if (this.open) this.place();
+    });
+  };
+
+  private listen(): void {
+    document.addEventListener("pointerdown", this.onOutside, true);
+    // Scroll does not bubble; a capturing listener sees every scroller.
+    document.addEventListener("scroll", this.onMove, { capture: true, passive: true });
+    window.addEventListener("resize", this.onMove);
+    window.visualViewport?.addEventListener("resize", this.onMove);
+    window.visualViewport?.addEventListener("scroll", this.onMove);
+  }
+
+  private unlisten(): void {
+    document.removeEventListener("pointerdown", this.onOutside, true);
+    document.removeEventListener("scroll", this.onMove, { capture: true });
+    window.removeEventListener("resize", this.onMove);
+    window.visualViewport?.removeEventListener("resize", this.onMove);
+    window.visualViewport?.removeEventListener("scroll", this.onMove);
+    if (this.frame) cancelAnimationFrame(this.frame);
+    this.frame = 0;
+  }
+
+  /**
+   * Shows the calendar in the top layer, under the field (above it when
+   * there is no room below), so no scroller, popover or container clips or
+   * moves it. It closes when the field scrolls out of sight.
+   */
+  private place(): void {
+    const cal = this.querySelector<HTMLElement>(".hyc-calendar");
+    const box = this.querySelector<HTMLElement>(".hyc-date");
+    if (!cal || !box) return;
+    if (typeof cal.showPopover === "function" && !cal.matches(":popover-open")) cal.showPopover();
+    const r = box.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return;
+    if (!visible(box, r)) {
+      this.close(false);
+      return;
+    }
+    const w = cal.offsetWidth;
+    const h = cal.offsetHeight;
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+    const gap = 4;
+    let top = r.bottom + gap;
+    if (top + h > vh && r.top - gap - h >= 0) top = r.top - gap - h;
+    // Aligned to the field's end, as the calendar button is.
+    const rtl = getComputedStyle(this).direction === "rtl";
+    let left = rtl ? r.left : r.right - w;
+    left = Math.max(gap, Math.min(left, vw - w - gap));
+    cal.style.top = `${Math.round(top)}px`;
+    cal.style.left = `${Math.round(left)}px`;
+  }
+
   private show(): void {
     if (this.open) return;
+    // Typed text is set first, so closing the calendar by a press outside keeps it, and the grid opens at it.
+    this.commit();
     const tz = intlTimeZone();
     this.view = partsOf(this.current) ? this.current : todayIn(tz);
     this.open = true;
     this.focusDay = true;
-    document.addEventListener("pointerdown", this.onOutside, true);
+    this.listen();
   }
 
   private close(focusButton: boolean): void {
@@ -164,7 +253,7 @@ export class DateFieldElement extends LitElement {
     // Focus moves before the dialog goes, so its removal is not leaving the input.
     if (focusButton) this.querySelector<HTMLElement>(".hyc-date-button")?.focus();
     this.open = false;
-    document.removeEventListener("pointerdown", this.onOutside, true);
+    this.unlisten();
   }
 
   private pick(day: IsoDay): void {
@@ -232,6 +321,11 @@ export class DateFieldElement extends LitElement {
     }
   };
 
+  /** A press on the calendar button leaves focus on the text field, as Safari does not focus a pressed button. */
+  private keepFocus = (e: PointerEvent): void => {
+    if (e.button === 0) e.preventDefault();
+  };
+
   private onLeave = (e: FocusEvent): void => {
     if (this.open && !this.contains(e.relatedTarget as Node | null) && e.relatedTarget !== null) this.close(false);
   };
@@ -250,7 +344,7 @@ export class DateFieldElement extends LitElement {
     const month = fmt(this.view, { month: "long", year: "numeric" });
     const today = todayIn(intlTimeZone());
     const label = (d: IsoDay): string => fmt(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    return html`<div class="hyc-calendar" id=${id} role="dialog" aria-modal="true" aria-label=${t("chooseDate")} @keydown=${this.onDialogKey}>
+    return html`<div class="hyc-calendar" id=${id} popover="manual" role="dialog" aria-modal="true" aria-label=${t("chooseDate")} @keydown=${this.onDialogKey}>
       <div class="hyc-calendar-head">
         <button type="button" class="hy-icon-button" aria-label=${t("previousMonth")} @click=${() => this.browse(plusMonths(this.view, -1))}>‹</button>
         <span class="hyc-calendar-month" id=${`${id}-month`} aria-live="polite">${month}</span>
@@ -283,24 +377,42 @@ export class DateFieldElement extends LitElement {
     if (!c) return html``;
     const locale = intlLocale();
     const hint = patternHint(locale);
-    const invalid = this.checked && this.current !== "" && !partsOf(this.current);
+    const own = this.checked && this.current !== "" && !partsOf(this.current);
+    const invalid = own || !!c.invalid;
     const dialog = `${c.id}-calendar`;
     const err = `${c.id}-date-hint`;
     const form = `${c.id}-date-form`;
     return html`<div class="hyc-date" @focusout=${this.onLeave}>
-      <input id=${c.id} class="hyc-date-text" type="text" autocomplete="off" ?required=${c.props.required}
-        placeholder=${c.props.placeholder || hint} aria-invalid=${invalid ? "true" : nothing} aria-describedby=${invalid ? err : form}
+      <input id=${c.id} class="hyc-date-text" type="text" autocomplete="off" ?required=${c.required} aria-label=${c.label || nothing}
+        placeholder=${c.placeholder || hint} aria-invalid=${invalid ? "true" : nothing} aria-describedby=${[c.describedBy, own ? err : form].filter(Boolean).join(" ")}
         .value=${live(this.text)} @input=${this.onText} @change=${(e: Event) => e.stopPropagation()} @blur=${this.onBlur} @keydown=${this.onFieldKey} />
       <button type="button" class="hyc-date-button" aria-label=${t("chooseDate")} aria-haspopup="dialog" aria-expanded=${this.open ? "true" : "false"}
-        aria-controls=${dialog} @click=${() => (this.open ? this.close(false) : this.show())}>${CALENDAR_ICON}</button>
+        aria-controls=${dialog} @pointerdown=${this.keepFocus} @click=${() => (this.open ? this.close(false) : this.show())}>${CALENDAR_ICON}</button>
       ${this.open ? this.calendar(dialog) : nothing}
       <span class="hy-visually-hidden" id=${form}>${hint}</span>
     </div>
-    ${invalid ? html`<span class="hy-visually-hidden" id=${err}>${t("notADate", hint)}</span>` : nothing}`;
+    ${own ? html`<span class="hy-visually-hidden" id=${err}>${t("notADate", hint)}</span>` : nothing}`;
   }
 }
 
 if (!customElements.get("hyc-date-field")) customElements.define("hyc-date-field", DateFieldElement);
 
+/** Whether the box at r is in the viewport and not scrolled out of a scroller around el. */
+function visible(el: HTMLElement, r: DOMRect): boolean {
+  if (r.bottom < 0 || r.top > document.documentElement.clientHeight) return false;
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const o = getComputedStyle(p);
+    if (o.overflowX === "visible" && o.overflowY === "visible") continue;
+    const s = p.getBoundingClientRect();
+    if (r.bottom <= s.top || r.top >= s.bottom || r.right <= s.left || r.left >= s.right) return false;
+  }
+  return true;
+}
+
+/** The date field's control for a core input: its value, label and rules. */
+export function inputDateControl(c: InputControl): DateControl {
+  return { id: c.id, value: c.value, required: c.props.required, placeholder: c.props.placeholder, set: (v) => c.set(v), keep: () => c.keep() };
+}
+
 /** The control of a `date` input: the date field. */
-export const dateInput: InputRenderer = (c) => html`<hyc-date-field .control=${c}></hyc-date-field>`;
+export const dateInput: InputRenderer = (c) => html`<hyc-date-field .control=${inputDateControl(c)}></hyc-date-field>`;

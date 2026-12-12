@@ -1,3 +1,4 @@
+import type { HalyardAppElement } from "@sourcehaven/halyard/lit/app";
 import type { Action, Page } from "@sourcehaven/halyard";
 import { T } from "../src/vocab";
 import { afterEach, describe, expect, it } from "vitest";
@@ -263,6 +264,87 @@ describe("halyard-components.table@1", () => {
     chip.querySelector<HTMLButtonElement>(".hyc-chip-clear")!.click();
     await settle(app);
     expect(server.fetched.at(-1)).toBe("/table?sort=-priority");
+  });
+
+  describe("a date filter", () => {
+    const datePage = (due = ""): Page => {
+      const p = fixturePage("table.json");
+      addForm(p, "filter", "Filter", { id: "filter", kind: "open", label: "Filter", to: "/table" }, [
+        { name: "q", label: "Search", value: "" },
+        { name: "due", label: "Due", input: "date", value: due },
+      ]);
+      return p;
+    };
+    const nl = (): FakeServer => {
+      const server = new FakeServer();
+      server.shell = { ...server.shell, lang: "nl", timeZone: "Europe/Amsterdam" };
+      return server;
+    };
+    const openDue = async (app: HalyardAppElement): Promise<HTMLInputElement> => {
+      app.querySelector<HTMLButtonElement>(".hyc-add-filter")!.click();
+      await settle(app);
+      [...app.querySelectorAll<HTMLButtonElement>('.hyc-popover [role="menuitem"]')].find((b) => text(b) === "Due")!.click();
+      await settle(app);
+      return app.querySelector<HTMLInputElement>('[data-filter="due"] .hyc-popover hyc-date-field input.hyc-date-text')!;
+    };
+    const typeIn = (input: HTMLInputElement, v: string): void => {
+      input.value = v;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    const enter = (input: HTMLInputElement): KeyboardEvent => {
+      const e = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+      input.dispatchEvent(e);
+      return e;
+    };
+
+    it("is the date field in the shell language, named by the filter, and queries the ISO day", async () => {
+      const server = nl();
+      const { app } = await show(datePage(), server);
+      const due = await openDue(app);
+      expect(due.getAttribute("aria-label")).toBe("Due");
+      typeIn(due, "24-12-2026");
+      enter(due);
+      await settle(app);
+      expect(server.fetched.at(-1)).toBe("/table?due=2026-12-24");
+    });
+
+    it("sends nothing for text that is not a date, and keeps it marked across redraws", async () => {
+      const server = nl();
+      const { app } = await show(datePage(), server);
+      const due = await openDue(app);
+      const before = server.fetched.length;
+      typeIn(due, "31-02-2026");
+      enter(due);
+      await settle(app);
+      expect(server.fetched.length).toBe(before);
+      // A redraw of the toolbar, such as from typing in the search box, keeps the text.
+      app.querySelector<HTMLElement & { requestUpdate(): void }>("hyc-filters")!.requestUpdate();
+      await settle(app);
+      const now = app.querySelector<HTMLInputElement>('[data-filter="due"] input.hyc-date-text')!;
+      expect(now.value).toBe("31-02-2026");
+      expect(now.getAttribute("aria-invalid")).toBe("true");
+    });
+
+    it("Escape closes the calendar first, then the popover", async () => {
+      const { app } = await show(datePage(), nl());
+      const due = await openDue(app);
+      due.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true, cancelable: true }));
+      await settle(app);
+      const day = app.querySelector<HTMLElement>(".hyc-calendar td[tabindex='0']")!;
+      day.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      await settle(app);
+      expect(app.querySelector(".hyc-calendar")).toBeNull();
+      expect(app.querySelector('[data-filter="due"] .hyc-popover')).not.toBeNull();
+      const field = app.querySelector<HTMLInputElement>('[data-filter="due"] input.hyc-date-text')!;
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      await settle(app);
+      expect(app.querySelector('[data-filter="due"] .hyc-popover')).toBeNull();
+    });
+
+    it("shows a set date on its chip in the shell language", async () => {
+      const { app } = await show(datePage("2026-12-24"), nl());
+      expect(text(app.querySelector('[data-filter="due"] .hyc-chip-open'))).toBe("Due: 24-12-2026");
+    });
   });
 
   it("orders rows by hand with the drag handle", async () => {

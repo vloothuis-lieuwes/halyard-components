@@ -8,17 +8,36 @@ import { initialValue } from "./lensparts";
 import { SearchTyping } from "./searchtyping";
 import { icon } from "./ui";
 import type { ViewContext } from "./view";
-import { t } from "./i18n";
+import { intlLocale, t } from "./i18n";
+import { datePattern, formatDay, partsOf } from "./dates";
+import type { DateControl } from "./datefield";
+import "./datefield";
+
+let filterIds = 0;
 
 /** The state of the toolbar: which popover is open and the search text being typed. */
 export class FiltersElement extends StateElement {
   /** "" when closed, "+" for the property list, else `<action>\n<input>`. */
   open = "";
   readonly typing = new SearchTyping(() => this.requestUpdate());
+  /** Date filter text that is not a date, by popover key: it stays in the field until the popover closes, and is not sent. */
+  readonly dates = new Map<string, string>();
+  private readonly ids = new Map<string, string>();
 
   setOpen(v: string): void {
     this.open = this.open === v ? "" : v;
+    this.dates.clear();
     this.requestUpdate();
+  }
+
+  /** A stable element id for a popover key, which may hold any characters. */
+  idOf(k: string): string {
+    let id = this.ids.get(k);
+    if (!id) {
+      id = `hyc-filter-${++filterIds}`;
+      this.ids.set(k, id);
+    }
+    return id;
   }
 
   /** A press outside the toolbar closes the open popover. */
@@ -51,6 +70,7 @@ function valueText(i: FormField): string {
   const label = (s: string): string => i.choices.find((c) => c.value === s)?.label ?? s;
   if (Array.isArray(v)) return v.map(label).join(", ");
   if (i.type === "boolean") return "";
+  if (i.type === "date" && typeof v === "string" && partsOf(v)) return formatDay(v, datePattern(intlLocale()));
   return label(String(v));
 }
 
@@ -114,6 +134,25 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
       case "boolean":
         return html`<label class="hyc-pop-list"><input type="checkbox" .checked=${live(v === true)}
           @change=${(e: Event) => apply(a, { [i.name]: (e.target as HTMLInputElement).checked })} />${i.label}</label>`;
+      case "date": {
+        const k = key(a, i);
+        const page = String(v ?? "");
+        const c: DateControl = {
+          id: el.idOf(k),
+          value: el.dates.get(k) ?? page,
+          label: i.label,
+          set: (x) => {
+            // Only a whole date or empty is sent; other text stays in the field, marked.
+            if (x === "" || partsOf(x)) {
+              el.dates.delete(k);
+              if (x !== page) apply(a, { [i.name]: x });
+            } else el.dates.set(k, x);
+            el.requestUpdate();
+          },
+          keep: () => {},
+        };
+        return html`<hyc-date-field .control=${c}></hyc-date-field>`;
+      }
       default:
         return html`<input class="hyc-pop-input" type=${i.type === "text" ? "text" : i.type} .value=${live(String(v ?? ""))} aria-label=${i.label}
           @change=${(e: Event) => apply(a, { [i.name]: (e.target as HTMLInputElement).value })} />`;
@@ -121,7 +160,7 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
   };
   const empty = (i: FormField): unknown => (i.type === "multichoice" ? [] : i.type === "boolean" ? false : "");
   const popover = (a: PageForm, i: FormField): TemplateResult => html`<div class="hyc-popover" role="dialog" aria-label=${i.label}
-    @keydown=${(e: KeyboardEvent) => e.key === "Escape" && el.setOpen("")}>
+    @keydown=${(e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && el.setOpen("")}>
     <div class="hyc-popover-head">${i.label}</div>
     ${control(a, i)}
   </div>`;

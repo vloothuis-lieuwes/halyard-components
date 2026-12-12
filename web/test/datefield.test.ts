@@ -2,7 +2,8 @@ import type { InputControl } from "@sourcehaven/halyard/lit";
 import { getLocale, setLocale } from "@sourcehaven/halyard/lit";
 import { render } from "lit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type DateFieldElement, dateInput } from "../src/datefield";
+import { type DateControl, type DateFieldElement, dateInput } from "../src/datefield";
+import { html } from "lit";
 
 const before = getLocale();
 beforeEach(() => setLocale({ lang: "nl", locale: "nl", timeZone: "Europe/Amsterdam" }));
@@ -271,5 +272,57 @@ describe("date field", () => {
     const el = await draw(control("<img src=x onerror=alert(1)>"));
     expect(field(el).value).toBe("<img src=x onerror=alert(1)>");
     expect(el.querySelector("img")).toBeNull();
+  });
+
+  it("takes a plain date control: its label, problem and invalid mark", async () => {
+    const host = document.createElement("div");
+    host.innerHTML = `<span id="cell-err">Refused</span>`;
+    document.body.append(host);
+    const set = vi.fn();
+    const c: DateControl = { id: "cell-1", value: "2026-12-24", label: "Ann Due", invalid: true, describedBy: "cell-err", set, keep: vi.fn() };
+    const slot = document.createElement("div");
+    host.append(slot);
+    render(html`<hyc-date-field .control=${c}></hyc-date-field>`, slot);
+    const el = host.querySelector<DateFieldElement>("hyc-date-field")!;
+    await el.updateComplete;
+    const input = field(el);
+    expect(input.getAttribute("aria-label")).toBe("Ann Due");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")!.split(" ")).toContain("cell-err");
+    expect(input.value).toBe("24-12-2026");
+  });
+
+  it("sets typed text when the calendar opens, so a press outside keeps it", async () => {
+    const c = control("2026-12-12");
+    const el = await draw(c);
+    type(field(el), "5-1-2027");
+    el.querySelector<HTMLButtonElement>(".hyc-date-button")!.click();
+    await el.updateComplete;
+    expect(c.set).toHaveBeenCalledWith("2027-01-05");
+    // The grid opens at the typed day.
+    expect(el.querySelector('.hyc-calendar td[tabindex="0"]')!.getAttribute("data-day")).toBe("2027-01-05");
+  });
+
+  it("a press on the calendar button leaves focus on the field", async () => {
+    const el = await draw(control("2026-12-12"));
+    const e = new PointerEvent("pointerdown", { button: 0, bubbles: true, cancelable: true });
+    el.querySelector(".hyc-date-button")!.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(true);
+  });
+
+  it("places the calendar in the top layer and stops following when closed or removed", async () => {
+    const add = vi.spyOn(document, "addEventListener");
+    const remove = vi.spyOn(document, "removeEventListener");
+    const el = await draw(control("2026-12-12"));
+    el.querySelector<HTMLButtonElement>(".hyc-date-button")!.click();
+    await el.updateComplete;
+    const cal = el.querySelector<HTMLElement>(".hyc-calendar")!;
+    expect(cal.getAttribute("popover")).toBe("manual");
+    expect(add.mock.calls.some(([t]) => t === "scroll")).toBe(true);
+    el.remove();
+    expect(remove.mock.calls.some(([t]) => t === "scroll")).toBe(true);
+    expect(remove.mock.calls.some(([t]) => t === "pointerdown")).toBe(true);
+    add.mockRestore();
+    remove.mockRestore();
   });
 });
