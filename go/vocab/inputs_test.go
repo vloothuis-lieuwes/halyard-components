@@ -151,3 +151,21 @@ func TestParseOrder(t *testing.T) {
 		t.Error("no choices: a value accepted")
 	}
 }
+
+func TestParseRadio(t *testing.T) {
+	choices := []string{"a", "b"}
+	// Unicode white space around the value, U+2028 included, is dropped.
+	for in, want := range map[string]string{"": "", "  ": "", "a": "a", " b ": "b", "\u2028a": "a"} {
+		if got, err := ParseRadio(in, choices); err != nil || got != want {
+			t.Errorf("%q: got %q %v", in, got, err)
+		}
+	}
+	for _, in := range []string{"c", "a,b", "A", "a\u0000", strings.Repeat("a", 100000)} {
+		if _, err := ParseRadio(in, choices); !errors.Is(err, ErrRadio) {
+			t.Errorf("%q: got %v, want ErrRadio", in, err)
+		}
+	}
+	if _, err := ParseRadio("a", nil); !errors.Is(err, ErrRadio) {
+		t.Errorf("nil choices: got %v", err)
+	}
+}
