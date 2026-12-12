@@ -31,6 +31,7 @@ struct TabBar: View {
                         chosen = m.id
                     } label: {
                         HStack(spacing: 4) {
+                            if let s = symbol(decorIcon(m.decor)) { Image(systemName: s).accessibilityHidden(true) }
                             Text(verbatim: m.name)
                             if count >= 0 { Text(verbatim: "\(count)").foregroundStyle(.secondary).font(.caption) }
                         }

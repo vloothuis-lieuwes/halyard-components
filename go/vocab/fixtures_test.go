@@ -118,7 +118,9 @@ func TestGenerated(t *testing.T) {
 	}
 	gen := exec.Command("go", "run", "github.com/vloothuis-lieuwes/halyard/go/cmd/halyard",
 		"gen", "-check", "-go", "vocab_gen.go", "-package", "vocab",
-		"-ts", "../../web/src/vocab.gen.ts", "../../spec/manifest")
+		"-ts", "../../web/src/vocab.gen.ts",
+		"-swift", "../../swift/Sources/HalyardComponents/Vocabulary.gen.swift", "-swift-name", "Components",
+		"../../spec/manifest")
 	if out, err := gen.CombinedOutput(); err != nil {
 		t.Fatalf("gen -check: %v\n%s", err, out)
 	}

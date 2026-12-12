@@ -103,6 +103,7 @@ extension Renderers {
         decoration(Components.ThumbV1.self) { content, _ in content }
         // On a page, thumb@1 draws its image before the title (vocabulary 8).
         pageDecoration(Components.ThumbV1.self) { title, p in TitleThumb(path: p.path, title: title) }
+        // icon@1: the record, tab and text views draw it before the label (vocabulary 10).
         decoration(Components.IconV1.self) { content, _ in content }
         decoration(Components.ColspanV1.self) { content, _ in content }
         decoration(Components.GrowV1.self) { content, _ in content }
@@ -211,7 +212,8 @@ struct LabeledHeading: View {
     }
 }
 
-/// surface@1: a plain, card or well panel with an inset and a tone.
+/// surface@1: a plain, card or well panel with an inset and a tone, or a
+/// pill: a small rounded badge for a short text such as a status.
 /// surface@1 and shade@1 colour a background and draw no tone icon.
 struct SurfaceDecoration: View {
     @Environment(\.halyardPalette) private var palette
@@ -234,6 +236,20 @@ struct SurfaceDecoration: View {
             content.padding(inset)
                 .background(props.tone == .neutral ? Color.secondary.opacity(0.08) : tone.background, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(tint.opacity(0.25)))
+        case .pill:
+            // A small rounded badge that takes its own width. It starts with
+            // a dot in its tone; a neutral pill has a grey dot and muted text.
+            HStack(spacing: 6) {
+                Circle().fill(tint).frame(width: 6, height: 6)
+                content.lineLimit(1)
+            }
+            .font(.callout.weight(.medium))
+            .foregroundStyle(props.tone == .neutral ? Color.secondary : tone.mark)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 2)
+            .background(props.tone == .neutral ? Color.secondary.opacity(0.08) : tone.background, in: Capsule())
+            .fixedSize(horizontal: true, vertical: false)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
