@@ -271,6 +271,15 @@ struct TextBlockView: View {
     let item: BlockItem<Components.TextV1>
 
     var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // icon@1 goes before the text (vocabulary 10).
+            if let s = symbol(decorIcon(item.block.decor)) { Image(systemName: s).accessibilityHidden(true) }
+            text
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var text: some View {
         Group {
             if !markdownMarks(item).isEmpty {
                 MarkedMarkdownView(item: item, marks: markdownMarks(item))

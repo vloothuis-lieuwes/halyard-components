@@ -1196,7 +1196,7 @@ public enum Components: Vocabulary {
               ]
             },
             "nav@1": {
-              "doc": "Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.",
+              "doc": "The menu page (core 10.6) as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.",
               "blocks": [
                 "halyard-components.record@1",
                 "halyard-components.places@1",
@@ -1286,7 +1286,7 @@ public enum Components: Vocabulary {
               }
             },
             "icon@1": {
-              "doc": "A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.",
+              "doc": "A symbolic icon drawn before the label of a record or a tab, or before the text of a text block (vocabulary 10). A client that has no icon of that name draws none.",
               "props": {
                 "name": {
                   "type": "string",
@@ -1295,7 +1295,9 @@ public enum Components: Vocabulary {
                 }
               },
               "appliesTo": [
-                "halyard-components.record@1"
+                "halyard-components.record@1",
+                "halyard-components.tab@1",
+                "halyard-components.text@1"
               ]
             },
             "looks@1": {
@@ -1312,12 +1314,6 @@ public enum Components: Vocabulary {
                 "halyard.input@1",
                 "halyard-components.flow@1",
                 "halyard-components.chart@1"
-              ]
-            },
-            "pin@1": {
-              "doc": "Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.",
-              "appliesTo": [
-                "halyard-components.record@1"
               ]
             },
             "shade@1": {
@@ -1373,9 +1369,10 @@ public enum Components: Vocabulary {
                   "values": [
                     "plain",
                     "card",
-                    "well"
+                    "well",
+                    "pill"
                   ],
-                  "doc": "plain: no background or border. card: a raised panel. well: a sunken panel."
+                  "doc": "plain: no background or border. card: a raised panel. well: a sunken panel. pill: a small rounded badge, for a short text such as a status."
                 }
               }
             },
@@ -1408,7 +1405,7 @@ public enum Components: Vocabulary {
                     "warning",
                     "danger"
                   ],
-                  "doc": "The state (vocabulary 2.2). neutral draws nothing."
+                  "doc": "The state (vocabulary 2.2). The values are those of the core enum tone (core 17). neutral draws nothing."
                 }
               }
             }
@@ -1426,9 +1423,6 @@ public enum Components: Vocabulary {
                   "doc": "The name of the button that opens the inspector where it cannot show beside the main screen, such as Details. Plain text."
                 }
               }
-            },
-            "sidebar@1": {
-              "doc": "App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail."
             }
           }
         }
@@ -2300,7 +2294,7 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// The props of lens nav@1. Navigation, such as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each an entry that opens its first navigation action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The entry whose navigation path best matches the current screen is current. A record's fields are its badge text; tone@1, icon@1, looks@1 and pin@1 decorate it.
+    /// The props of lens nav@1. The menu page (core 10.6) as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.
     public struct NavV1: LensProps, Equatable {
         public static let typeName = "halyard-components.nav@1"
         public static var vocabulary: Manifest { Components.manifest }
@@ -2388,7 +2382,7 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// The props of decoration icon@1. A symbolic icon drawn before the label (vocabulary 10). A client that has no icon of that name draws none.
+    /// The props of decoration icon@1. A symbolic icon drawn before the label of a record or a tab, or before the text of a text block (vocabulary 10). A client that has no icon of that name draws none.
     public struct IconV1: DecorationProps, Equatable {
         public static let typeName = "halyard-components.icon@1"
         public static var vocabulary: Manifest { Components.manifest }
@@ -2411,16 +2405,6 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.looks = values["looks"].list.map { Components.Look(Optional($0).object) }
-        }
-    }
-
-    /// The props of decoration pin@1. Keep this entry of a nav@1 page in reach at all times, such as a tab in a phone tab bar (vocabulary 11.1). A client honours at most 3, in page order, on top-level entries whose navigation path is valid. Elsewhere it is dropped.
-    public struct PinV1: DecorationProps, Equatable {
-        public static let typeName = "halyard-components.pin@1"
-        public static var vocabulary: Manifest { Components.manifest }
-
-        /// Takes decoded values, as `decodeProps` returns them.
-        public init(_ values: Props) {
         }
     }
 
@@ -2469,12 +2453,13 @@ public enum Components: Vocabulary {
             case plain
             case card
             case well
+            case pill
         }
         /// The space between the surface's edge and its content.
         public var inset: InsetValue
         /// A colour hint for the background and the border.
         public var tone: ToneValue
-        /// plain: no background or border. card: a raised panel. well: a sunken panel.
+        /// plain: no background or border. card: a raised panel. well: a sunken panel. pill: a small rounded badge, for a short text such as a status.
         public var variant: VariantValue
 
         /// Takes decoded values, as `decodeProps` returns them.
@@ -2511,7 +2496,7 @@ public enum Components: Vocabulary {
             case warning
             case danger
         }
-        /// The state (vocabulary 2.2). neutral draws nothing.
+        /// The state (vocabulary 2.2). The values are those of the core enum tone (core 17). neutral draws nothing.
         public var tone: ToneValue
 
         /// Takes decoded values, as `decodeProps` returns them.
@@ -2540,16 +2525,6 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.label = values["label"].string
-        }
-    }
-
-    /// The props of region sidebar@1. App or space navigation with live counts, such as a list of spaces, saved views and inboxes. Wide screen: a leading column before the main screen, in place of the shell nav. Phone: the root list; choosing a row shows the main screen. Region stack: only the top page is drawn, with a close control when the stack is not empty. Navigation from a sidebar page resets the screen stack (rule reset), so choosing a row starts a new trail.
-    public struct SidebarV1: RegionProps, Equatable {
-        public static let typeName = "halyard-components.sidebar@1"
-        public static var vocabulary: Manifest { Components.manifest }
-
-        /// Takes decoded values, as `decodeProps` returns them.
-        public init(_ values: Props) {
         }
     }
 }
