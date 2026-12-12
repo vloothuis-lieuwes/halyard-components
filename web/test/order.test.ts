@@ -74,8 +74,9 @@ describe("halyard-components.order", () => {
     expect(server.submits.at(-1)?.values).toEqual({ steps: "b,d" });
   });
 
-  it("shows a read-only order without controls", async () => {
+  it("shows a read-only order as its placed choices, without controls (core 6.5)", async () => {
     const { app } = await mount(orderPage((p) => (p.blocks[1]!.props!["readonly"] = true)));
+    expect(placed(app)).toEqual(["Transcription"]);
     expect(app.querySelector(".hyc-order-pool")).toBeNull();
     expect(app.querySelector(".hyc-order button")).toBeNull();
   });

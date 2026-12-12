@@ -1685,6 +1685,8 @@ spaces around each value.
   value that is not a choice or comes again.
 - The control marks no choice as right or wrong. A server that shows the
   result does so in other blocks, such as `text@1` with `tone@1`.
+- A `readonly` order shows the placed choices, numbered, and nothing to
+  place or take back (core 6.5: the control draws a read-only app type).
 
 The Go package `vocab` has `FormatLocal`, `ParseLocal`, `ParseColor`,
 `ParseOrder` and `FormatOrder` for this.
