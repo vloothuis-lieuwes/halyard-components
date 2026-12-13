@@ -1421,6 +1421,8 @@ These rules apply to every Markdown prop, such as `text@1` and
   any other source. It shows a link with the alt text in its place, under
   the link rules above. So reading a page does not leak the reader's
   address.
+- In a dark theme a client SHOULD put a white background behind an image,
+  because drawings often have black lines and no background of their own.
 
 A terminal shows Markdown as text with simple emphasis, and a link as its
 text followed by its target. It draws the images of a `text@1` from a server
