@@ -150,6 +150,10 @@ func taskPage(path, title, subject string, f *page.Node, submit halyard.Action) 
 	return p
 }
 
+// titleKeys are the characters the title of a new ticket has buttons for
+// (vocabulary 18).
+var titleKeys = []string{"é", "è", "ë", "ï", "ö", "ü", "ç", "€", "→"}
+
 // newTicket is the form that creates a ticket, in lane when it names one.
 func (s *store) newTicket(path, lane string) *halyard.Page {
 	title := "New ticket"
@@ -161,7 +165,7 @@ func (s *store) newTicket(path, lane string) *halyard.Page {
 		}
 	}
 	f := form("form:new", "New ticket",
-		input("in:title", "Title", baseline.InputV1{Name: "title", Required: true, Help: "One line."}),
+		input("in:title", "Title", baseline.InputV1{Name: "title", Input: vocab.InputKeys, Required: true, Help: "One line.", Choices: choices(titleKeys)}),
 		input("in:priority", "Priority", baseline.InputV1{Name: "priority", Input: "choice", Value: pr, Choices: choices(priorities)}))
 	return taskPage(path, title, "", f, halyard.Action{ID: "create", Label: "Create"})
 }

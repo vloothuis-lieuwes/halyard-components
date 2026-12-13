@@ -1,0 +1,24 @@
+{
+  "name": "Keys field",
+  "group": "inputs",
+  "status": "built",
+  "covers": "Components: input type halyard-components.keys, one line of text with a button per character that is hard to type (vocabulary 18).",
+  "check": "ok",
+  "outline": "- ! halyard-components.text@1: Question 5\n# Answer\n  - Passé composé\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-keys",
+    "title": "Keys field",
+    "position": "p1",
+    "blocks": [
+      {"id": "q", "type": "halyard-components.text@1", "label": "Question 5", "props": {"text": "finir, nous", "markdown": "**finir**, nous"}},
+      {"id": "in:verb", "type": "halyard.input@1", "label": "Passé composé", "props": {"name": "verb", "input": "halyard-components.keys", "value": "", "required": true, "maxLength": 40, "placeholder": "nous ...", "help": "Type the verb with its pronoun.", "choices": [{"value": "é", "label": "é"}, {"value": "è", "label": "è"}, {"value": "ê", "label": "ê"}, {"value": "ë", "label": "ë"}, {"value": "à", "label": "à"}, {"value": "â", "label": "â"}, {"value": "ç", "label": "ç"}, {"value": "î", "label": "î"}, {"value": "ô", "label": "ô"}, {"value": "û", "label": "û"}, {"value": "œ", "label": "œ"}]}}
+    ],
+    "markup": [
+      {"id": "form:f", "kind": "halyard.form@1", "label": "Answer", "start": "in:verb", "end": "in:verb"}
+    ],
+    "actions": [
+      {"id": "check", "kind": "submit", "label": "Check", "form": "form:f", "scope": {"level": "markup", "target": "form:f"}, "weight": "main"}
+    ]
+  }
+}

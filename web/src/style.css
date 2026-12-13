@@ -637,6 +637,13 @@ button.hyc-order-item:hover { background: var(--rl-color-bg-hover); }
 .hyc-order-choice:hover { background: var(--rl-color-bg-hover); border-style: solid; }
 .hyc-order-item:focus-visible, .hyc-order-choice:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 1px; }
 .hyc-order-empty { margin: 0; font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); }
+/* Keys input (keys.ts, vocabulary 18): a text field with a button per character under it. */
+.hyc-keys { display: flex; flex-direction: column; gap: var(--rl-space-2); }
+.hyc-keys-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.hyc-key { min-width: 32px; min-height: 32px; padding: 2px var(--rl-space-2); font: inherit; color: var(--rl-color-text); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.hyc-key:hover { background: var(--rl-color-bg-hover); }
+.hyc-key:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 1px; }
+@media (pointer: coarse) { .hyc-key { min-width: 44px; min-height: 44px; } }
 /* Radio input (vocabulary 18): every choice in a bordered row, the chosen one in the accent colour. */
 .hyc-radio { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .hyc-radio:focus { outline: none; }
@@ -1057,6 +1064,8 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
 .hyc-card:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 3px; }
 .hyc-card-inner { display: grid; transform-style: preserve-3d; transition: transform calc(var(--rl-duration-slow) * 2) var(--rl-ease); }
 .hyc-flashcard--back .hyc-card-inner { transform: rotateY(180deg); }
+/* A new card shows its side at once: turning back would show the back of the new card. */
+.hyc-flashcard--still .hyc-card-inner { transition: none; }
 .hyc-card-face { grid-area: 1 / 1; min-height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--rl-space-3); padding: var(--rl-space-6) var(--rl-space-5); text-align: center; background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-lg); box-shadow: var(--rl-shadow-md); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .hyc-card-back { transform: rotateY(180deg); background: var(--rl-color-bg-sunken); }
 .hyc-card:hover .hyc-card-face { border-color: var(--rl-color-border-strong); }
@@ -1067,6 +1076,9 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
 .hyc-card-text .hy-markdown > :last-child { margin-bottom: 0; }
 .hyc-card-hint { margin: 0; font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); }
 .hyc-card-image { max-width: 100%; max-height: 200px; object-fit: contain; border-radius: var(--rl-radius-md); }
+/* In a list, core gives each row a menu with all actions of its block. The card shows them itself, on the back only. */
+.hy-row:has(> .hy-content .hyc-flashcard) > .hy-menu { display: none; }
+.hyc-card-alt { margin: 0; color: var(--rl-color-text-muted); }
 .hyc-flashcard > .hy-actions { justify-content: center; }
 @media (prefers-reduced-motion: reduce) {
   .hyc-card-inner { transition: none; }
