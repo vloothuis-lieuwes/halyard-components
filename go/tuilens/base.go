@@ -120,6 +120,23 @@ func soleTitled(m *halyard.Markup, children []*page.Node) bool {
 	return len(children) == 1 && children[0].Block != nil && m.Name() != "" && children[0].Block.Label == m.Name()
 }
 
+// titledChild reports whether the header of n, just above its child i,
+// already names it: the only block of n, or a text@1 that comes first, as
+// its label is a heading too.
+func titledChild(n *page.Node, i int) bool {
+	if i > 0 || n.Markup == nil {
+		return false
+	}
+	c := n.Children[0]
+	return soleTitled(n.Markup, n.Children) || isType(c, vocab.TypeTextV1) && n.Markup.Name() != "" && c.Block.Label == n.Markup.Name()
+}
+
+// leadItem draws a block above the body of a lens. A text@1 there is view
+// text, so its label is not shown (vocabulary 15).
+func (b *base) leadItem(blk *halyard.Block) item {
+	return b.titledItem(blk, "", blk.Type == vocab.TypeTextV1)
+}
+
 // blockLines draws a block through the renderers, with the selection and
 // bulk marks in the gutter.
 func blockLines(r *tui.Renderers, blk *halyard.Block, w int, sel, marked bool, indent string, problem, titled bool) []string {
@@ -294,16 +311,12 @@ func (b *base) outline(n *page.Node, depth int, items []item) []item {
 	for range min(depth, 8) {
 		ind += "  "
 	}
-	for _, c := range n.Children {
+	for i, c := range n.Children {
 		if c.Block != nil {
-			items = append(items, b.blockItem(c.Block, ind))
+			items = append(items, b.titledItem(c.Block, ind, titledChild(n, i)))
 			continue
 		}
 		items = append(items, b.markupItem(c.Markup, depth, ind))
-		if soleTitled(c.Markup, c.Children) {
-			items = append(items, b.titledItem(c.Children[0].Block, ind+"  ", true))
-			continue
-		}
 		items = b.outline(c, depth+1, items)
 	}
 	return items

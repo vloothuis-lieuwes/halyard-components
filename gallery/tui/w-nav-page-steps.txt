@@ -4,8 +4,8 @@
 │                                  ││ ▌   Onboarding                                                                                       │
 │  WORK                            ││ ▌   Step: 2 of 3: Team                                                                               │
 │   ▣ Inbox                      3 ││   Onboarding steps  ✓ 1. Account → ● 2. Team → · 3. Invite                                           │
-│   ★ Next action                  ││   Add the people of your team. You can invite them in the next step.                                 │
-│   # Bugs                     ▲ 5 ││                                                                                                      │
+│   ★ Next action                  ││   Who works with you?                                                                                │
+│   # Bugs                     ▲ 5 ││   Add the people of your team. You can invite them in the next step.                                 │
 │   ▥ Board                        ││                                                                                                      │
 │   ═ Gantt                        ││                                                                                                      │
 │   ▦ Calendar                     ││                                                                                                      │

@@ -3,11 +3,11 @@
 │  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
 │                                  ││ ▌                                                                                                    │
 │  WORK                            ││     Draft version 0.2                                                                                │
-│   ▣ Inbox                      3 ││     Not published                                                                                    │
+│   ▣ Inbox                      3 ││     ● Not published                                                                                  │
 │   ★ Next action                  ││                                                                                                      │
 │   # Bugs                     ▲ 5 ││                                                                                                      │
 │   ▥ Board                        ││     Adopted version 0.1                                                                              │
-│   ═ Gantt                        ││     Published                                                                                        │
+│   ═ Gantt                        ││     ● Published                                                                                      │
 │   ▦ Calendar                     ││                                                                                                      │
 │   ◫ Dashboard                    ││                                                                                                      │
 │                                  ││                                                                                                      │

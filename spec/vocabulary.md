@@ -770,9 +770,13 @@ What a decoration covers depends on the lens:
 The table and timeline draw rows on a shared grid, not as one box. There a
 decoration colours the row and has no inset.
 
-The web client draws `surface@1` and `shade@1`. Of the two, the TUI claims only `surface@1`. It
-draws it as a rule under a lane's title. It ignores a surface elsewhere. It does not claim `shade@1`, since a
-terminal cannot tint a region.
+The web client draws `surface@1` and `shade@1`. Of the two, the terminal
+client (`go/tuilens`) claims only `surface@1`, and draws it on `text@1`: a
+`card` or a `well` as a bar at the left, with the bar and the title in its
+tone, and a `pill` as a dot in its tone before the text. It ignores a surface
+elsewhere. The demo client (`go/tui`) claims it too, and draws it as a rule
+under a lane's title. Neither claims `shade@1`, since a terminal cannot tint
+a region.
 
 The demo board puts a `well`, `danger` surface on the Blocked lane.
 
@@ -841,9 +845,12 @@ grading, such as the answers of a practice test. Its `marks` is a list of
 - The first entry for a key counts. A client reads at most 200 entries.
   An entry whose `mark` is not listed, or whose `key` is not a choice
   value, is ignored.
-- It shows the answer. A server MUST NOT send it before the answer is
-  final, such as before the user has handed in. Send it only with the
-  input `readonly`, or on a page where the answer can no longer change.
+- It shows the answer. A server MUST NOT mark a choice `correct` before
+  the answer is final, such as before the user has handed in. Send that
+  mark only with the input `readonly`, or on a page where the answer can no
+  longer change. A server MAY mark a choice the user already tried as
+  `incorrect` while the input can still be edited, such as for a second
+  attempt. So a client draws the marks in both states.
 - Presentation only: a client may ignore it. The server also puts the
   verdict in text on the page, such as a `text@1` with `tone@1` that
   says which answer is right.
@@ -861,7 +868,8 @@ colour alone:
 - SwiftUI: the row takes the success or danger tone and ends in the
   symbol `checkmark.circle.fill` or `xmark.circle.fill`. The row's
   accessibility value is "correct" or "incorrect".
-- Terminal: no radio control, so no marks.
+- Terminal: the row takes the success or danger colour, and ends in ✓ or
+  ✗, which stay where the terminal shows no colour.
 
 ### 8.2 Palettes
 
@@ -1764,7 +1772,7 @@ question. Core `choice` stays the input for a long list.
 - A `readonly` radio shows every choice with the chosen one marked, and
   nothing to choose.
 - Choices are marked as right or wrong only by `verdict@1` (section
-  8.3), which the server sends once the answer is final.
+  8.3).
 
 The Go package `vocab` has `FormatLocal`, `ParseLocal`, `ParseColor`,
 `ParseOrder`, `FormatOrder` and `ParseRadio` for this.
@@ -1777,8 +1785,8 @@ Clients:
   `DatePicker` for date, hour and minute that reads the value as a wall
   clock in UTC, so it never shifts it. The date and time control shows Add
   while the value is empty, and Clear when the input is not required.
-- Terminal: a text field with a placeholder, and a colour block after a
-  valid colour.
+- Terminal: for a colour or a date and time, a text field with a
+  placeholder, and a colour block after a valid colour.
 - Order: the web client draws the placed choices as a numbered list and
   the choices still to place as buttons under it. A click, or Enter or
   Space on a focused button, places a choice at the end or takes a
@@ -1797,4 +1805,9 @@ Clients:
   chooses it and keeps the input. The chosen row has the selected trait,
   and the group is named by the input's label. A read-only radio shows
   the same rows with the chosen one marked, and none can be tapped. The
-  terminal client draws `text`.
+  terminal client draws each choice in a row of its own with `( )` or
+  `(•)`, on the page and in the form box. The up and down arrows move over
+  the choices and change nothing. Space or Enter chooses the one under the
+  cursor and keeps the input. Choosing the chosen one again sends it again
+  only when its last change failed. A read-only radio shows the same rows
+  without a cursor.

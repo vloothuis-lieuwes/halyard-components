@@ -6,20 +6,20 @@
 │   ▣ Inbox                      3 ││                                                                                                      │
 │   ★ Next action                  ││   About                                                                                              │
 │   # Bugs                     ▲ 5 ││     (AD) Ann de Vries                                                                                │
-│   ▥ Board                        ││     Users are logged out when the session expires.                                                   │
-│   ═ Gantt                        ││                                                                                                      │
-│   ▦ Calendar                     ││     Steps in the attached log </s/eng/e/TKT-12/files/login.log>. Design: [image: flow]               │
-│   ◫ Dashboard                    ││     </s/eng/files/flow.png>                                                                          │
-│                                  ││    Depends on 2   Blocks 0   Comments 2   Attachments 1   ←/→                                        │
-│  OPEN WORK                       ││   ────────────────────────────────────────────────────────────────────────────────────────────────   │
-│ ▎ ▢ TKT-12 Fix login             ││   ✓ TKT-9 Session refresh                                                                            │
-│   ▢ DOC-3 Release notes          ││     Status: done                                                                                     │
-│                                  ││   ◐ TKT-3 Auth service                                                                               │
-│  MORE                            ││     Status: doing                                                                                    │
-│   ⌕ Search                       ││                                                                                                      │
-│   ⚙ Settings                     ││   Downloads                                                                                          │
+│   ▥ Board                        ││     Description                                                                                      │
+│   ═ Gantt                        ││     Users are logged out when the session expires.                                                   │
+│   ▦ Calendar                     ││                                                                                                      │
+│   ◫ Dashboard                    ││     Steps in the attached log </s/eng/e/TKT-12/files/login.log>. Design: [image: flow]               │
+│                                  ││     </s/eng/files/flow.png>                                                                          │
+│  OPEN WORK                       ││    Depends on 2   Blocks 0   Comments 2   Attachments 1   ←/→                                        │
+│ ▎ ▢ TKT-12 Fix login             ││   ────────────────────────────────────────────────────────────────────────────────────────────────   │
+│   ▢ DOC-3 Release notes          ││   ✓ TKT-9 Session refresh                                                                            │
+│                                  ││     Status: done                                                                                     │
+│  MORE                            ││   ◐ TKT-3 Auth service                                                                               │
+│   ⌕ Search                       ││     Status: doing                                                                                    │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││   Downloads                                                                                          │
 │                                  ││   ⤓ login.log  enter to save                                                                         │
-│                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │

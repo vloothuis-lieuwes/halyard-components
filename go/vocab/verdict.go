@@ -17,10 +17,10 @@ const MaxMarks = 200
 // Verdict returns the decoration verdict@1 (vocabulary 8.3), which marks
 // choices of a radio input as right or wrong. It keeps the first entry
 // for a key and the first MaxMarks entries, and drops an entry with an
-// empty key or an unknown mark. ok is false when nothing is left. Send it
-// only once the answer is final, such as with the input readonly, as it
-// shows the answer, and only when the client's caps include
-// TypeVerdictV1 (core 20.2).
+// empty key or an unknown mark. ok is false when nothing is left. Mark a
+// choice correct only once the answer is final, such as with the input
+// readonly, as it shows the answer. Send it only when the client's caps
+// include TypeVerdictV1 (core 20.2).
 func Verdict(marks []Mark) (d halyard.Decoration, ok bool) {
 	seen := map[string]bool{}
 	var list []Mark

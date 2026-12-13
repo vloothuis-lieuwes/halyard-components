@@ -10,11 +10,11 @@
 │   ═ Gantt                        ││   ▌   Size: 48 kB                                                                                    │
 │   ▦ Calendar                     ││                                                                                                      │
 │   ◫ Dashboard                    ││   Script error                                                                                       │
-│                                  ││     rules.lua:42: attempt to index a nil value (field 'owner')                                       │
-│  OPEN WORK                       ││     ! Stack  failed                                                                                  │
-│   ▢ TKT-12 Fix login             ││       rules.lua:42 in function 'route'                                                               │
-│   ▢ DOC-3 Release notes          ││       rules.lua:10 in main chunk                                                                     │
-│                                  ││                                                                                                      │
+│                                  ││     Error                                                                                            │
+│  OPEN WORK                       ││     rules.lua:42: attempt to index a nil value (field 'owner')                                       │
+│   ▢ TKT-12 Fix login             ││     ! Stack  failed                                                                                  │
+│   ▢ DOC-3 Release notes          ││       rules.lua:42 in function 'route'                                                               │
+│                                  ││       rules.lua:10 in main chunk                                                                     │
 │  MORE                            ││                                                                                                      │
 │   ⌕ Search                       ││                                                                                                      │
 │   ⚙ Settings                     ││                                                                                                      │

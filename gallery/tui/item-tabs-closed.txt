@@ -5,8 +5,8 @@
 │  WORK                            ││   ────────────────────────────────────────────────────────────────────────────────────────────────   │
 │   ▣ Inbox                      3 ││ ▌   TKT-9 Fix login                                                                                  │
 │   ★ Next action                  ││ ▌   Status: open                                                                                     │
-│   # Bugs                     ▲ 5 ││   The login form rejects valid passwords.                                                            │
-│   ▥ Board                        ││                                                                                                      │
+│   # Bugs                     ▲ 5 ││   Description                                                                                        │
+│   ▥ Board                        ││   The login form rejects valid passwords.                                                            │
 │   ═ Gantt                        ││                                                                                                      │
 │   ▦ Calendar                     ││                                                                                                      │
 │   ◫ Dashboard                    ││                                                                                                      │

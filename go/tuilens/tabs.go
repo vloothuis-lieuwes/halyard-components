@@ -275,11 +275,12 @@ func (t *tabbed) Activate() (bool, tea.Cmd) {
 	return false, nil
 }
 
-// leadLines draws the lead blocks in at most most lines.
+// leadLines draws the lead blocks in at most most lines. A text@1 there is
+// view text, so its label is not shown (vocabulary 15).
 func (t *tabbed) leadLines(width, most int) []string {
 	var out []string
 	for _, b := range t.lead {
-		out = append(out, wrapHanging(tui.Clip(t.env.Renderers.DrawBlock(b, width, false), 64<<10), width)...)
+		out = append(out, wrapHanging(tui.Clip(t.env.Renderers.DrawBlockTitled(b, width, false, true), 64<<10), width)...)
 	}
 	if most > 0 && len(out) > most {
 		out = append(out[:most-1], stDim.Render("…"))

@@ -1,16 +1,16 @@
 ╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ◂ Engineering ▸                 ││ Graded radio field                                                                                   │
 │  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
-│                                  ││   Which hormone do the testes make?                                                                  │
-│  WORK                            ││   Your answer: a (read-only)                                                                         │
-│   ▣ Inbox                      3 ││   Not right. The answer is Testosterone.                                                             │
-│   ★ Next action                  ││                                                                                                      │
-│   # Bugs                     ▲ 5 ││                                                                                                      │
-│   ▥ Board                        ││                                                                                                      │
-│   ═ Gantt                        ││                                                                                                      │
+│                                  ││   Question 3                                                                                         │
+│  WORK                            ││   Which hormone do the testes make?                                                                  │
+│   ▣ Inbox                      3 ││   Your answer                                                                                        │
+│   ★ Next action                  ││     (•) Progesterone ✗                                                                               │
+│   # Bugs                     ▲ 5 ││     ( ) Testosterone ✓                                                                               │
+│   ▥ Board                        ││     ( ) Oestrogen                                                                                    │
+│   ═ Gantt                        ││     ( ) A pituitary hormone                                                                          │
 │   ▦ Calendar                     ││                                                                                                      │
-│   ◫ Dashboard                    ││                                                                                                      │
-│                                  ││                                                                                                      │
+│   ◫ Dashboard                    ││   ! Result                                                                                           │
+│                                  ││   Not right. The answer is Testosterone.                                                             │
 │  OPEN WORK                       ││                                                                                                      │
 │   ▢ TKT-12 Fix login             ││                                                                                                      │
 │   ▢ DOC-3 Release notes          ││                                                                                                      │

@@ -4,12 +4,12 @@
 │                                  ││ ▌   TKT-12 Fix login after session expiry                                                            │
 │  WORK                            ││                                                                                                      │
 │   ▣ Inbox                      3 ││   Notes                                                                                              │
-│   ★ Next action                  ││     1. Log in.                                                                                       │
-│   # Bugs                     ▲ 5 ││     2. Wait 30 minutes until the session expires.                                                    │
-│   ▥ Board                        ││     3. Click any link.                                                                               │
-│   ═ Gantt                        ││                                                                                                      │
-│   ▦ Calendar                     ││     The login page shows again and the refresh token is gone.                                        │
-│   ◫ Dashboard                    ││                                                                                                      │
+│   ★ Next action                  ││     Steps to reproduce                                                                               │
+│   # Bugs                     ▲ 5 ││     1. Log in.                                                                                       │
+│   ▥ Board                        ││     2. Wait 30 minutes until the session expires.                                                    │
+│   ═ Gantt                        ││     3. Click any link.                                                                               │
+│   ▦ Calendar                     ││                                                                                                      │
+│   ◫ Dashboard                    ││     The login page shows again and the refresh token is gone.                                        │
 │                                  ││                                                                                                      │
 │  OPEN WORK                       ││                                                                                                      │
 │   ▢ TKT-12 Fix login             ││                                                                                                      │

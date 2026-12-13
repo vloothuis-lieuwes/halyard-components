@@ -33,7 +33,7 @@ func newThread(env tui.LensEnv) tui.LensView {
 			}
 			if slices.Contains(vocab.LeadTypes, c.Block.Type) {
 				// The lead comes first, such as the session's steps (vocabulary 15).
-				items = append(items, t.blockItem(c.Block, ""), blank())
+				items = append(items, t.leadItem(c.Block), blank())
 				continue
 			}
 			items = append(items, t.messageItem(c.Block))
@@ -89,7 +89,7 @@ func (d *dashboard) items() []item {
 	var items []item
 	for i, c := range d.root().Children {
 		if c.Markup == nil {
-			items = append(items, d.blockItem(c.Block, ""))
+			items = append(items, d.leadItem(c.Block))
 			continue
 		}
 		if i > 0 {
@@ -106,9 +106,10 @@ func (d *dashboard) items() []item {
 			items = append(items, d.tileTable(cols, blocks)...)
 			continue
 		}
-		titled := soleTitled(c.Markup, c.Children)
-		for _, b := range blocks {
-			items = append(items, d.titledItem(b, "  ", titled))
+		for i, b := range c.Children {
+			if b.Block != nil {
+				items = append(items, d.titledItem(b.Block, "  ", titledChild(c, i)))
+			}
 		}
 	}
 	return items

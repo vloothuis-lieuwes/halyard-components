@@ -1,14 +1,14 @@
 ╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ◂ Engineering ▸                 ││ Banners                                                                                              │
 │  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
-│                                  ││ ▌ You see the data as it was on Dec 1, 2026. ›                                                       │
-│  WORK                            ││   This workspace is read only during the migration.                                                  │
-│   ▣ Inbox                      3 ││   Drag a card to change its status.                                                                  │
-│   ★ Next action                  ││                                                                                                      │
-│   # Bugs                     ▲ 5 ││                                                                                                      │
+│                                  ││ ▌ ┃ Showing the state at Dec 1, 2026 ›                                                               │
+│  WORK                            ││ ▌ ┃ You see the data as it was on Dec 1, 2026.                                                       │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   ┃ Read only                                                                                        │
+│   # Bugs                     ▲ 5 ││   ┃ This workspace is read only during the migration.                                                │
 │   ▥ Board                        ││                                                                                                      │
-│   ═ Gantt                        ││                                                                                                      │
-│   ▦ Calendar                     ││                                                                                                      │
+│   ═ Gantt                        ││   ┃ Tip                                                                                              │
+│   ▦ Calendar                     ││   ┃ Drag a card to change its status.                                                                │
 │   ◫ Dashboard                    ││                                                                                                      │
 │                                  ││                                                                                                      │
 │  OPEN WORK                       ││                                                                                                      │

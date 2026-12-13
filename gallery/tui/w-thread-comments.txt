@@ -13,7 +13,7 @@
 │                                  ││       Resolved by Ann de Vries.                                                                      │
 │  OPEN WORK                       ││                                                                                                      │
 │   ▢ TKT-12 Fix login             ││   Comment                                                                                            │
-│   ▢ DOC-3 Release notes          ││     Comment: —                                                                                       │
+│   ▢ DOC-3 Release notes          ││     —                                                                                                │
 │                                  ││     [ Comment ]                                                                                      │
 │  MORE                            ││                                                                                                      │
 │   ⌕ Search                       ││                                                                                                      │
