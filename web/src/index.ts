@@ -15,6 +15,7 @@ export { copyText, registerCopy, MAX_COPY } from "./copy";
 export { registerDashboard } from "./dashboard";
 export { registerItem } from "./item";
 export { datetimeInput, registerInputs, INPUT_COLOR, INPUT_DATETIME } from "./inputs";
+export { keysInput, keyEntries, INPUT_KEYS, MAX_KEYS, MAX_KEY_LENGTH } from "./keys";
 export { OrderElement, orderInput, parseOrder, INPUT_ORDER } from "./order";
 export { RadioElement, radioInput, parseRadio, INPUT_RADIO } from "./radio";
 export { FlashcardElement } from "./flashcard";

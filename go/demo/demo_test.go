@@ -13,6 +13,7 @@ import (
 	"github.com/vloothuis-lieuwes/halyard/go/client"
 	"github.com/vloothuis-lieuwes/halyard/go/client/outline"
 	"github.com/vloothuis-lieuwes/halyard/go/domain/action"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/baseline"
 	"github.com/vloothuis-lieuwes/halyard/go/domain/frame"
 	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
 	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
@@ -683,5 +684,27 @@ func TestItemPageMovesAreGuarded(t *testing.T) {
 		Preconditions: map[string]string{"status": pre["status"] + "x"}})
 	if out == nil || out.Outcome != halyard.Refused || out.Refused[0].Code != halyard.CodeStale {
 		t.Fatalf("want stale, got %+v", out)
+	}
+}
+
+func TestNewTicketTitleHasKeys(t *testing.T) {
+	c, _, _ := start(t)
+	p, err := c.Page(ctx(t), "/new")
+	if err != nil {
+		t.Fatal(err)
+	}
+	in, _, ok := baseline.DecodeInputV1(p.Blocks[0].Props)
+	if !ok || in.Input != vocab.InputKeys || len(in.Choices) == 0 {
+		t.Fatalf("title input: %+v", in)
+	}
+	var keys []string
+	for _, c := range in.Choices {
+		keys = append(keys, c.Value)
+	}
+	if err := vocab.CheckKeys(keys); err != nil {
+		t.Errorf("%q: %v", keys, err)
+	}
+	if out := submitForm(t, c, p, map[string]any{"title": "Café → terras"}); out.Outcome != halyard.Stored {
+		t.Errorf("%+v", out)
 	}
 }

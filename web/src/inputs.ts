@@ -1,6 +1,7 @@
 import { colorInput, type InputRenderer, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing } from "lit";
 import { dateInput } from "./datefield";
+import { INPUT_KEYS, keysInput } from "./keys";
 import { registerMarkdownEditor } from "./mdeditor";
 import { DROPDOWN_FROM, multiChoiceInput } from "./multichoice";
 import { INPUT_ORDER, orderInput } from "./order";
@@ -9,7 +10,7 @@ import { INPUT_RADIO, radioInput } from "./radio";
 /** The app input types of this vocabulary (vocabulary 18). */
 export const INPUT_COLOR = "halyard-components.color";
 export const INPUT_DATETIME = "halyard-components.datetime";
-export { INPUT_ORDER, INPUT_RADIO };
+export { INPUT_KEYS, INPUT_ORDER, INPUT_RADIO };
 
 const LOCAL = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$/;
 
@@ -33,6 +34,7 @@ export const datetimeInput: InputRenderer = (c) =>
 export function registerInputs(r: Renderers, opts: { multiChoiceListFrom?: number } = {}): void {
   r.input(INPUT_COLOR, colorInput);
   r.input(INPUT_DATETIME, datetimeInput);
+  r.input(INPUT_KEYS, keysInput);
   r.input(INPUT_ORDER, orderInput);
   r.input(INPUT_RADIO, radioInput);
   r.input("date", dateInput);
