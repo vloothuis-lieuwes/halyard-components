@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-import Halyard
+@testable import Halyard
 @testable import HalyardComponents
 @testable import HalyardUI
 
@@ -34,4 +34,32 @@ import Halyard
     #expect(parseRadio(" c ", choices: choices) == "c")
     for s in ["", "d", "A", "a,b", "ab"] { #expect(parseRadio(s, choices: choices) == "", "\(s)") }
     #expect(parseRadio("a", choices: []) == "")
+}
+
+@MainActor @Test func verdictIsClaimedAndMarksChoices() throws {
+    let r = Renderers.components()
+    #expect(r.caps.contains("halyard-components.verdict@1"))
+    let f = try #require(fixtures().first { $0.file == "widgets/input-radio-verdict.json" })
+    let answer = try #require(f.page.blocks.first { $0.id == "in:answer" })
+    let marks = verdictMarks(r.controlDecor(answer), choices: ["a", "b", "c", "d"])
+    #expect(marks == ["a": .incorrect, "b": .correct])
+}
+
+@MainActor @Test func verdictKeepsTheFirstKnownMarkPerChoice() {
+    let r = Renderers.components()
+    func entry(_ k: String, _ m: String) -> JSONValue { .object(["key": .string(k), "mark": .string(m)]) }
+    var b = Block(id: "in:x", type: "halyard.input@1")
+    b.decor = [
+        Halyard.Decoration(name: "halyard-components.verdict@1",
+                           props: ["marks": .array([entry("a", "maybe"), entry("a", "correct"), entry("a", "incorrect"), entry("x", "correct")])]),
+        Halyard.Decoration(name: "halyard-components.verdict@1", props: ["marks": .array([entry("b", "correct")])]),
+    ]
+    #expect(verdictMarks(r.controlDecor(b), choices: ["a", "b"]) == ["a": .correct])
+    // On a block that is not an input it does not apply.
+    b.type = "halyard-components.record@1"
+    #expect(verdictMarks(r.controlDecor(b), choices: ["a", "b"]).isEmpty)
+    let many: [JSONValue] = (0..<201).map { entry("v\($0)", "correct") }
+    b.type = "halyard.input@1"
+    b.decor = [Halyard.Decoration(name: "halyard-components.verdict@1", props: ["marks": .array(many)])]
+    #expect(verdictMarks(r.controlDecor(b), choices: ["v199", "v200"]) == ["v199": .correct])
 }

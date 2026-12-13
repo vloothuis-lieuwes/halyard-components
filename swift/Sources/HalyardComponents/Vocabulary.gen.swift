@@ -283,6 +283,25 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "mark": {
+              "doc": "Whether one choice of an input is right or wrong, for verdict@1.",
+              "members": {
+                "key": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "A choice value of the input."
+                },
+                "mark": {
+                  "type": "enum",
+                  "role": "core",
+                  "values": [
+                    "correct",
+                    "incorrect"
+                  ],
+                  "doc": "correct: a right answer. incorrect: a wrong answer. An entry with another value is dropped."
+                }
+              }
+            },
             "marker": {
               "doc": "A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.",
               "members": {
@@ -1454,6 +1473,19 @@ public enum Components: Vocabulary {
                   "doc": "The state (vocabulary 2.2). The values are those of the core enum tone (core 17). neutral draws nothing."
                 }
               }
+            },
+            "verdict@1": {
+              "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.",
+              "props": {
+                "marks": {
+                  "type": "list<mark>",
+                  "default": [],
+                  "doc": "At most 200. The first entry for a key counts."
+                }
+              },
+              "appliesTo": [
+                "halyard.input@1"
+              ]
             }
           },
           "regions": {
@@ -1709,6 +1741,24 @@ public enum Components: Vocabulary {
             self.key = values["key"].string
             self.scale = values["scale"].map { Components.Scale(Optional($0).object) }
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
+        }
+    }
+
+    /// Struct mark. Whether one choice of an input is right or wrong, for verdict@1.
+    public struct Mark: Equatable, Sendable {
+        public enum MarkValue: String, Sendable, CaseIterable {
+            case correct
+            case incorrect
+        }
+        /// A choice value of the input.
+        public var key: String
+        /// correct: a right answer. incorrect: a wrong answer. An entry with another value is dropped.
+        public var mark: MarkValue
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.key = values["key"].string
+            self.mark = MarkValue(rawValue: values["mark"].string) ?? .correct
         }
     }
 
@@ -2576,6 +2626,19 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
+        }
+    }
+
+    /// The props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.
+    public struct VerdictV1: DecorationProps, Equatable {
+        public static let typeName = "halyard-components.verdict@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// At most 200. The first entry for a key counts.
+        public var marks: [Components.Mark]
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.marks = values["marks"].list.map { Components.Mark(Optional($0).object) }
         }
     }
 

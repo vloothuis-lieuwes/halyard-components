@@ -650,6 +650,12 @@ button.hyc-order-item:hover { background: var(--rl-color-bg-hover); }
 .hyc-radio-label { flex: 1; min-width: 0; }
 .hyc-radio-dot { flex: none; width: 12px; height: 12px; border-radius: var(--rl-radius-pill); border: 1px solid var(--rl-color-border-strong); }
 .hyc-radio-chosen .hyc-radio-dot { border-color: var(--rl-color-accent); background: var(--rl-color-accent); }
+/* verdict@1 (vocabulary 8.3): a marked choice is tinted and has a text glyph, which forced colours keep. */
+.hyc-radio [data-verdict="correct"] { --hyc-verdict-bg: var(--rl-color-success-bg); --hyc-verdict-fg: var(--rl-color-success-fg); }
+.hyc-radio [data-verdict="incorrect"] { --hyc-verdict-bg: var(--rl-color-danger-bg); --hyc-verdict-fg: var(--rl-color-danger); }
+.hyc-radio .hyc-radio-option[data-verdict], .hyc-radio.hyc-radio-readonly li[data-verdict] { background: var(--hyc-verdict-bg); border-color: var(--hyc-verdict-fg); }
+.hyc-radio .hyc-radio-option[data-verdict]:has(input:checked), .hyc-radio.hyc-radio-readonly li.hyc-radio-chosen[data-verdict] { box-shadow: inset 0 0 0 1px var(--hyc-verdict-fg); }
+.hyc-radio-verdict { flex: none; font-weight: 700; color: var(--hyc-verdict-fg); }
 .hy-input fieldset { border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .hy-dialog-buttons { display: flex; justify-content: flex-end; gap: var(--rl-space-2); }
 /* Form markup (core 6.5): input blocks in the page, the form's actions after its last block. */

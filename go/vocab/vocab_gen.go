@@ -286,6 +286,25 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"mark": {
+			"doc": "Whether one choice of an input is right or wrong, for verdict@1.",
+			"members": {
+				"key": {
+					"type": "string",
+					"role": "core",
+					"doc": "A choice value of the input."
+				},
+				"mark": {
+					"type": "enum",
+					"role": "core",
+					"values": [
+						"correct",
+						"incorrect"
+					],
+					"doc": "correct: a right answer. incorrect: a wrong answer. An entry with another value is dropped."
+				}
+			}
+		},
 		"marker": {
 			"doc": "A mark at one moment on a bar's row, such as a commit date. Presentation only: the date is also in fields.",
 			"members": {
@@ -1457,6 +1476,19 @@ const manifestJSON = `{
 					"doc": "The state (vocabulary 2.2). The values are those of the core enum tone (core 17). neutral draws nothing."
 				}
 			}
+		},
+		"verdict@1": {
+			"doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.",
+			"props": {
+				"marks": {
+					"type": "list<mark>",
+					"default": [],
+					"doc": "At most 200. The first entry for a key counts."
+				}
+			},
+			"appliesTo": [
+				"halyard.input@1"
+			]
 		}
 	},
 	"regions": {
@@ -1517,16 +1549,17 @@ const (
 	TypeSurfaceV1   = "halyard-components.surface@1"
 	TypeThumbV1     = "halyard-components.thumb@1"
 	TypeToneV1      = "halyard-components.tone@1"
+	TypeVerdictV1   = "halyard-components.verdict@1"
 	TypeFlyoutV1    = "halyard-components.flyout@1"
 	TypeInspectorV1 = "halyard-components.inspector@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeChartV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeFlyoutV1, TypeInspectorV1}
+var Names = []string{TypeChartV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeFlyoutV1, TypeInspectorV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
-var Decorations = []string{TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1}
+var Decorations = []string{TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1}
 
 // Axes is struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.
 type Axes struct {
@@ -1906,6 +1939,38 @@ func (v Look) Encode() map[string]any {
 	}
 	if v.Scale != nil {
 		m["scale"] = v.Scale.Encode()
+	}
+	return m
+}
+
+// Mark is struct mark. Whether one choice of an input is right or wrong, for verdict@1.
+type Mark struct {
+	// A choice value of the input.
+	Key string `json:"key"`
+	// correct: a right answer. incorrect: a wrong answer. An entry with another value is dropped.
+	Mark string `json:"mark"`
+}
+
+// Enum values of Mark.
+const (
+	MarkMarkCorrect   = "correct"
+	MarkMarkIncorrect = "incorrect"
+)
+
+// MarkFromValue converts a decoded mark.
+func MarkFromValue(v any) Mark {
+	m := manifest.Object(v)
+	return Mark{
+		Key:  manifest.String(m["key"]),
+		Mark: manifest.String(m["mark"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Mark) Encode() map[string]any {
+	m := map[string]any{
+		"key":  v.Key,
+		"mark": v.Mark,
 	}
 	return m
 }
@@ -3504,6 +3569,34 @@ func toneV1FromValue(v any) ToneV1 {
 func (v ToneV1) Encode() map[string]any {
 	m := map[string]any{
 		"tone": manifest.EnumOr(v.Tone, "neutral"),
+	}
+	return m
+}
+
+// VerdictV1 holds the props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.
+type VerdictV1 struct {
+	// At most 200. The first entry for a key counts.
+	Marks []Mark `json:"marks"`
+}
+
+// DecodeVerdictV1 decodes the props of decoration verdict@1. ok is false when a
+// core prop is missing or bad.
+func DecodeVerdictV1(props map[string]any) (v VerdictV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeVerdictV1, props)
+	return verdictV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func verdictV1FromValue(v any) VerdictV1 {
+	m := manifest.Object(v)
+	return VerdictV1{
+		Marks: manifest.List(m["marks"], MarkFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v VerdictV1) Encode() map[string]any {
+	m := map[string]any{
+		"marks": manifest.ListValue(v.Marks, Mark.Encode),
 	}
 	return m
 }

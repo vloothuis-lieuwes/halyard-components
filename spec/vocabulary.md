@@ -687,6 +687,7 @@ one, so a page must make sense without it. `surface@1` and `shade@1`
 apply to every block and every markup kind. So do `tone@1` and `color@1`.
 `thumb@1` applies to `record@1` blocks and to pages (core 20.4) only. `icon@1` applies to `record@1` and `text@1` blocks and `tab@1` markup only. `looks@1` applies to
 `record@1`, `halyard.input@1`, `flow@1` and `chart@1` blocks only (section 8.1).
+`verdict@1` applies to `halyard.input@1` blocks only (section 8.3).
 
 - `surface@1` puts a surface under the item. `variant` is `plain` (no
   background or border), `card` (a raised panel), `well` (a sunken
@@ -746,6 +747,8 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
   scale with a step wins over a swatch. The first entry for a key counts.
   A client reads at most 200 entries. Presentation only: the value is in
   `fields`, and a client may ignore the look.
+- `verdict@1` marks choices of an input as right or wrong, by choice
+  value (section 8.3).
 
 `shade@1` replaces the `highlight@1` markup kind. To emphasise a range,
 put `shade@1` on the markup that spans it.
@@ -813,6 +816,52 @@ turns a slot into a colour:
 - Terminal: in the row of choices of the edit form, the chosen label,
   still in brackets, on the slot's background with its text colour. The
   field's row on the page shows the label without colour.
+
+### 8.3 Right and wrong choices
+
+`verdict@1` on a `halyard.input@1` marks choices as right or wrong after
+grading, such as the answers of a practice test. Its `marks` is a list of
+`mark` structs:
+
+- `key`: a choice value of the input;
+- `mark`: `correct` or `incorrect`.
+
+```json
+{"id": "in:answer", "type": "halyard.input@1", "label": "Your answer",
+ "props": {"name": "answer", "input": "halyard-components.radio", "value": "a", "readonly": true,
+           "choices": [{"value": "a", "label": "Progesterone"}, {"value": "b", "label": "Testosterone"}]},
+ "decor": [{"name": "halyard-components.verdict@1",
+            "props": {"marks": [{"key": "a", "mark": "incorrect"}, {"key": "b", "mark": "correct"}]}}]}
+```
+
+- It has no box. The control of the input draws it (core 6.5): in this
+  vocabulary, the `halyard-components.radio` control (section 18). A
+  client claims it in its caps only when it has that control. A client
+  without the control ignores it, and so does any other control.
+- The first entry for a key counts. A client reads at most 200 entries.
+  An entry whose `mark` is not listed, or whose `key` is not a choice
+  value, is ignored.
+- It shows the answer. A server MUST NOT send it before the answer is
+  final, such as before the user has handed in. Send it only with the
+  input `readonly`, or on a page where the answer can no longer change.
+- Presentation only: a client may ignore it. The server also puts the
+  verdict in text on the page, such as a `text@1` with `tone@1` that
+  says which answer is right.
+- A server sends it only when the client's caps include it (core 20.2).
+  The Go package `vocab` has `Verdict`, which builds it, and the
+  constants `MarkCorrect` and `MarkIncorrect`.
+
+Each client marks a choice in two ways, so the mark does not rest on
+colour alone:
+
+- Web: the row takes the success or danger tone, and ends in a text
+  glyph, ✓ or ✗, which forced colours keep. The glyph is hidden from
+  assistive technology, which reads "correct" or "incorrect" in the
+  user's language instead.
+- SwiftUI: the row takes the success or danger tone and ends in the
+  symbol `checkmark.circle.fill` or `xmark.circle.fill`. The row's
+  accessibility value is "correct" or "incorrect".
+- Terminal: no radio control, so no marks.
 
 ### 8.2 Palettes
 
@@ -1416,6 +1465,7 @@ that the list was cut.
 | `places@1` `options` | 50 options |
 | `steps@1` `steps` | 50 steps |
 | `looks@1` `looks` | 200 entries per decoration |
+| `verdict@1` `marks` | 200 entries per decoration |
 | `fieldLinks` | 50 links per block |
 | `fieldTags` | 200 tags per block |
 | `thumb@1` `path` | 2048 characters |
@@ -1713,7 +1763,8 @@ question. Core `choice` stays the input for a long list.
   the list closed, so moving through the choices does not send each one.
 - A `readonly` radio shows every choice with the chosen one marked, and
   nothing to choose.
-- The control marks no choice as right or wrong, as for order.
+- Choices are marked as right or wrong only by `verdict@1` (section
+  8.3), which the server sends once the answer is final.
 
 The Go package `vocab` has `FormatLocal`, `ParseLocal`, `ParseColor`,
 `ParseOrder`, `FormatOrder` and `ParseRadio` for this.

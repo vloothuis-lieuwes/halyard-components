@@ -8,6 +8,7 @@ enum CMsg: CaseIterable, Sendable {
     case stepDone, stepCurrent, stepNext, marker
     case enterNumber, title
     case contents, details, changes, previousChange, nextChange, noChanges, incomplete, listIncomplete, changed
+    case radioCorrect, radioIncorrect
 }
 
 let componentTables: [String: [CMsg: String]] = [
@@ -21,6 +22,7 @@ let componentTables: [String: [CMsg: String]] = [
         .enterNumber: "Enter a number.", .title: "Title",
         .contents: "Contents", .details: "Details", .changes: "Changes", .previousChange: "Previous change", .nextChange: "Next change",
         .noChanges: "No changes", .incomplete: "(incomplete)", .listIncomplete: "The list is incomplete.", .changed: "changed",
+        .radioCorrect: "correct", .radioIncorrect: "incorrect",
     ],
     "nl": [
         .edited: "bewerkt", .agent: " (agent)", .finished: "Klaar", .failed: "Mislukt", .running: "Bezig", .files: "Bestanden", .name: "Naam",
@@ -32,6 +34,7 @@ let componentTables: [String: [CMsg: String]] = [
         .enterNumber: "Vul een getal in.", .title: "Titel",
         .contents: "Inhoud", .details: "Details", .changes: "Wijzigingen", .previousChange: "Vorige wijziging", .nextChange: "Volgende wijziging",
         .noChanges: "Geen wijzigingen", .incomplete: "(onvolledig)", .listIncomplete: "De lijst is onvolledig.", .changed: "gewijzigd",
+        .radioCorrect: "goed", .radioIncorrect: "fout",
     ],
 ]
 
