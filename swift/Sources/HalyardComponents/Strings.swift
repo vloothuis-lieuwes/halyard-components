@@ -10,6 +10,8 @@ enum CMsg: CaseIterable, Sendable {
     case contents, details, changes, previousChange, nextChange, noChanges, incomplete, listIncomplete, changed
     case radioCorrect, radioIncorrect
     case copyFailed
+    case orderPlaced, orderPool, orderNone, orderAll
+    case flip, cardFront, cardBack
 }
 
 let componentTables: [String: [CMsg: String]] = [
@@ -25,6 +27,8 @@ let componentTables: [String: [CMsg: String]] = [
         .noChanges: "No changes", .incomplete: "(incomplete)", .listIncomplete: "The list is incomplete.", .changed: "changed",
         .radioCorrect: "correct", .radioIncorrect: "incorrect",
         .copyFailed: "Copying did not work. Nothing was copied.",
+        .orderPlaced: "Your order", .orderPool: "To place", .orderNone: "Nothing placed yet.", .orderAll: "All placed.",
+        .flip: "Flip the card", .cardFront: "Front", .cardBack: "Back",
     ],
     "nl": [
         .edited: "bewerkt", .agent: " (agent)", .finished: "Klaar", .failed: "Mislukt", .running: "Bezig", .files: "Bestanden", .name: "Naam",
@@ -38,6 +42,8 @@ let componentTables: [String: [CMsg: String]] = [
         .noChanges: "Geen wijzigingen", .incomplete: "(onvolledig)", .listIncomplete: "De lijst is onvolledig.", .changed: "gewijzigd",
         .radioCorrect: "goed", .radioIncorrect: "fout",
         .copyFailed: "Kopiëren is niet gelukt. Er is niets gekopieerd.",
+        .orderPlaced: "Jouw volgorde", .orderPool: "Nog te plaatsen", .orderNone: "Nog niets geplaatst.", .orderAll: "Alles geplaatst.",
+        .flip: "Kaart omdraaien", .cardFront: "Voorkant", .cardBack: "Achterkant",
     ],
 ]
 
@@ -57,6 +63,14 @@ extension UIStrings {
         if all.count <= 120 { return nl ? "Gekopieerd: “\(s)”" : "Copied: “\(s)”" }
         let part = "\(String(all.prefix(80))) … \(String(all.suffix(30)))"
         return nl ? "\(all.count) tekens gekopieerd: “\(part)”" : "Copied \(all.count) characters: “\(part)”"
+    }
+
+    /// "Place Translation", the button of a choice to place (vocabulary 18).
+    func orderAdd(_ label: String) -> String { nl ? "\(label) plaatsen" : "Place \(label)" }
+
+    /// "Take back Translation, number 2", the button of a placed choice.
+    func orderRemove(_ label: String, _ n: Int) -> String {
+        nl ? "\(label) terugzetten, nummer \(n)" : "Take back \(label), number \(n)"
     }
 
     /// "12 earlier lines".

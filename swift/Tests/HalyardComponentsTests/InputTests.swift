@@ -23,7 +23,7 @@ import Testing
 
 @MainActor @Test func inputControlsRegister() {
     let r = Renderers.components()
-    for type in [inputColor, inputDatetime, inputRadio] {
+    for type in [inputColor, inputDatetime, inputOrder, inputRadio] {
         #expect(r.inputFor(Baseline.InputV1(["name": .string("x"), "input": .string(type)])) != nil, "\(type)")
     }
 }
