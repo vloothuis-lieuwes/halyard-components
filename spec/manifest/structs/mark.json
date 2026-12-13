@@ -1,0 +1,19 @@
+{
+  "doc": "Whether one choice of an input is right or wrong, for verdict@1.",
+  "members": {
+    "key": {
+      "type": "string",
+      "role": "core",
+      "doc": "A choice value of the input."
+    },
+    "mark": {
+      "type": "enum",
+      "role": "core",
+      "values": [
+        "correct",
+        "incorrect"
+      ],
+      "doc": "correct: a right answer. incorrect: a wrong answer. An entry with another value is dropped."
+    }
+  }
+}

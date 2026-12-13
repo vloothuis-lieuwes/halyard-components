@@ -1,6 +1,6 @@
 import type { Page } from "@sourcehaven/halyard";
 import { afterEach, describe, expect, it } from "vitest";
-import { parseRadio } from "../src/radio";
+import { parseRadio, verdictMarks } from "../src/radio";
 import { fixturePage } from "./fixtures";
 import { clickText, mount, settle } from "./harness";
 
@@ -24,6 +24,28 @@ describe("parseRadio", () => {
     expect(parseRadio(" b ", ["a", "b"])).toBe("b");
     expect(parseRadio("x", ["a", "b"])).toBe("");
     expect(parseRadio("a,b", ["a", "b"])).toBe("");
+  });
+});
+
+const VERDICT = "halyard-components.verdict@1";
+
+describe("verdictMarks", () => {
+  it("keeps the first known mark per choice of the first verdict", () => {
+    const decor = [
+      { name: VERDICT, props: { marks: [{ key: "a", mark: "incorrect" }, { key: "a", mark: "correct" }, { key: "x", mark: "correct" }, { key: "b", mark: "correct" }] } },
+      { name: VERDICT, props: { marks: [{ key: "c", mark: "correct" }] } },
+    ];
+    expect([...verdictMarks(decor, ["a", "b", "c"])]).toEqual([
+      ["a", "incorrect"],
+      ["b", "correct"],
+    ]);
+  });
+
+  it("drops an unknown mark and reads at most 200 entries", () => {
+    expect(verdictMarks([{ name: VERDICT, props: { marks: [{ key: "a", mark: "maybe" }] } }], ["a"]).size).toBe(0);
+    const marks = Array.from({ length: 201 }, (_, i) => ({ key: String(i), mark: "correct" }));
+    expect(verdictMarks([{ name: VERDICT, props: { marks } }], ["200"]).size).toBe(0);
+    expect(verdictMarks([{ name: VERDICT, props: { marks } }], ["199"]).size).toBe(1);
   });
 });
 
@@ -115,5 +137,35 @@ describe("halyard-components.radio", () => {
     clickText(app, "button", "Save");
     await settle(app);
     expect(server.submits.at(-1)?.values).toEqual({ answer: "a" });
+  });
+
+  it("marks graded choices of a read-only radio as right or wrong (verdict@1)", async () => {
+    const { app } = await mount(fixturePage("widgets/input-radio-verdict.json"));
+    const rows = [...app.querySelectorAll(".hyc-radio-readonly li")];
+    expect(rows.map((li) => li.getAttribute("data-verdict"))).toEqual(["incorrect", "correct", null, null]);
+    expect(text(rows[0])).toBe("Progesterone (chosen)✗ incorrect");
+    expect(text(rows[1])).toBe("Testosterone✓ correct");
+    expect(rows[0]!.querySelector(".hyc-radio-verdict")!.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("claims verdict@1 and draws no box for it", async () => {
+    const { app } = await mount(fixturePage("widgets/input-radio-verdict.json"));
+    expect(app.renderers!.caps).toContain(VERDICT);
+    expect(app.querySelector(".hy-unsupported")).toBeNull();
+    expect(app.querySelectorAll(".hyc-radio-readonly")).toHaveLength(1);
+  });
+
+  it("draws a verdict that a page update adds", async () => {
+    const page = radioPage((p) => (p.actions![0] = { ...p.actions![0]!, commit: undefined, touches: undefined }));
+    const { app, server } = await mount(page);
+    expect(app.querySelector("[data-verdict]")).toBeNull();
+    const graded = structuredClone(page);
+    graded.blocks[1]!.decor = [{ name: VERDICT, props: { marks: [{ key: "b", mark: "correct" }] } }];
+    server.pages[page.path] = graded;
+    clickText(app, "button", "Save");
+    await settle(app);
+    const marked = app.querySelector<HTMLElement>(".hyc-radio-option[data-verdict]")!;
+    expect(marked.getAttribute("data-verdict")).toBe("correct");
+    expect(text(marked)).toBe("Testosterone✓ correct");
   });
 });

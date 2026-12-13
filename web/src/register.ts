@@ -129,6 +129,8 @@ function registerDecorations(r: Renderers): void {
   r.decoration(v.T.grow, (p) => ok(p as never), (content) => html`${content}`);
   // looks@1 colours the chosen value of a choice input (core 20.5); it draws no box.
   r.choiceColor(v.T.looks, v.decodeLooksV1, (p, value) => v.choiceToken(p.looks, value));
+  // verdict@1 draws no box: the radio control reads it from its decor (vocabulary 8.3).
+  r.decoration(v.T.verdict, (p) => ok(p as never), (content) => html`${content}`);
   // tone@1, color@1 and thumb@1 draw nothing themselves on a record: the
   // lens reads them through blockProps and draws them in place. looks@1 on
   // a record is read the same way.

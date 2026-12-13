@@ -145,33 +145,62 @@ func parseRadio(_ value: String, choices: [String]) -> String {
     return choices.contains(v) ? v : ""
 }
 
+/// The most entries of a verdict@1 a client reads (vocabulary 13).
+let maxVerdictMarks = 200
+
+/// Whether a choice is right or wrong (verdict@1, vocabulary 8.3).
+enum Verdict: String, Sendable {
+    case correct, incorrect
+}
+
+/// The marks of the first verdict@1 in decor (vocabulary 8.3), by choice
+/// value: of its first 200 entries, the first per key whose key is one of
+/// choices. An entry with an unknown mark is ignored.
+func verdictMarks(_ decor: [Decorated], choices: [String]) -> [String: Verdict] {
+    guard let d = decor.first(where: { $0.name == Components.VerdictV1.typeName }) else { return [:] }
+    var out: [String: Verdict] = [:]
+    for m in d.props["marks"].list.prefix(maxVerdictMarks) {
+        let o = Optional(m).object
+        let key = o["key"].string
+        guard out[key] == nil, choices.contains(key), let v = Verdict(rawValue: o["mark"].string) else { continue }
+        out[key] = v
+    }
+    return out
+}
+
 /// Every choice of a radio input in a row of its own, so all are in view.
 /// A tap chooses the row, sets the value and keeps the input (core 6.5.4).
 /// A read-only radio shows the same rows with the chosen one marked, and
-/// none can be tapped.
+/// none can be tapped. verdict@1 on the input marks choices as right or
+/// wrong (vocabulary 8.3).
 struct RadioControl: View {
     let c: InputControl
+    @Environment(\.halyardStrings) private var strings
 
     var body: some View {
         let choices = c.props.choices
         let current = parseRadio(c.value.wrappedValue, choices: choices.map(\.value))
+        let marks = verdictMarks(c.decor, choices: choices.map(\.value))
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: c.label + (c.required && !c.readonly ? " *" : "")).accessibilityHidden(true)
             ForEach(Array(choices.enumerated()), id: \.offset) { _, x in
                 let chosen = x.value == current
+                let verdict = marks[x.value]
                 if c.readonly {
-                    RadioRow(label: x.label, chosen: chosen)
+                    RadioRow(label: x.label, chosen: chosen, verdict: verdict)
                         .accessibilityElement(children: .combine)
+                        .accessibilityValue(Text(verbatim: verdict.map(verdictText) ?? ""))
                         .accessibilityAddTraits(chosen ? .isSelected : [])
                 } else {
                     Button {
                         c.value.wrappedValue = x.value
                         c.keep()
                     } label: {
-                        RadioRow(label: x.label, chosen: chosen)
+                        RadioRow(label: x.label, chosen: chosen, verdict: verdict)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(verbatim: x.label))
+                    .accessibilityValue(Text(verbatim: verdict.map(verdictText) ?? ""))
                     .accessibilityAddTraits(chosen ? .isSelected : [])
                 }
             }
@@ -180,25 +209,41 @@ struct RadioControl: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: c.label))
     }
+
+    private func verdictText(_ v: Verdict) -> String {
+        strings(v == .correct ? .radioCorrect : .radioIncorrect)
+    }
 }
 
 /// One choice of a radio: the indicator and the label in a bordered row.
+/// A choice marked by verdict@1 is tinted and ends in a symbol that shows
+/// without colour too.
 private struct RadioRow: View {
     let label: String
     let chosen: Bool
+    var verdict: Verdict?
+    @Environment(\.halyardPalette) private var palette
 
     var body: some View {
+        let tone = verdict.map { palette.tone($0 == .correct ? .success : .danger) }
+        let edge = tone?.mark ?? (chosen ? Color.accentColor : Color.secondary.opacity(0.35))
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: chosen ? "largecircle.fill.circle" : "circle")
                 .foregroundStyle(chosen ? Color.accentColor : Color.secondary)
                 .accessibilityHidden(true)
             Text(verbatim: label).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
+            if let verdict, let tone {
+                Image(systemName: verdict == .correct ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    .foregroundStyle(tone.mark)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tone?.background ?? Color.clear, in: RoundedRectangle(cornerRadius: 8))
         .contentShape(Rectangle())
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(chosen ? Color.accentColor : Color.secondary.opacity(0.35)))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(edge, lineWidth: chosen && verdict != nil ? 2 : 1))
     }
 }

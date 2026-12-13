@@ -1,0 +1,21 @@
+{
+  "name": "Graded radio field",
+  "group": "inputs",
+  "status": "built",
+  "covers": "Components: decoration halyard-components.verdict@1 on a read-only halyard-components.radio input, each marked choice right or wrong (vocabulary 8.3).",
+  "check": "ok",
+  "outline": "- ! halyard-components.text@1: Question 3\n- Your answer: a\n- ! halyard-components.text@1: Result\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/input-radio-verdict",
+    "title": "Graded radio field",
+    "position": "p1",
+    "blocks": [
+      {"id": "q", "type": "halyard-components.text@1", "label": "Question 3", "props": {"text": "Which hormone do the testes make?", "markdown": "Which hormone do the **testes** make?"}},
+      {"id": "in:answer", "type": "halyard.input@1", "label": "Your answer", "props": {"name": "answer", "input": "halyard-components.radio", "value": "a", "readonly": true, "choices": [{"value": "a", "label": "Progesterone"}, {"value": "b", "label": "Testosterone"}, {"value": "c", "label": "Oestrogen"}, {"value": "d", "label": "A pituitary hormone"}]},
+       "decor": [{"name": "halyard-components.verdict@1", "props": {"marks": [{"key": "a", "mark": "incorrect"}, {"key": "b", "mark": "correct"}]}}]},
+      {"id": "result", "type": "halyard-components.text@1", "label": "Result", "props": {"text": "Not right. The answer is Testosterone."},
+       "decor": [{"name": "halyard-components.tone@1", "props": {"tone": "danger"}}]}
+    ]
+  }
+}
