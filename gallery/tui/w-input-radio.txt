@@ -1,16 +1,16 @@
 ╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ◂ Engineering ▸                 ││ Radio field                                                                                          │
 │  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
-│                                  ││   Which hormone do the testes make?                                                                  │
-│  WORK                            ││                                                                                                      │
-│   ▣ Inbox                      3 ││   Answer                                                                                             │
-│   ★ Next action                  ││   ▌ Your answer: b                                                                                   │
-│   # Bugs                     ▲ 5 ││   ▌   Type one letter. a: Progesterone. b: Testosterone. c: Oestrogen. d: A pituitary hormone.       │
-│   ▥ Board                        ││                                                                                                      │
-│   ═ Gantt                        ││                                                                                                      │
-│   ▦ Calendar                     ││                                                                                                      │
-│   ◫ Dashboard                    ││                                                                                                      │
-│                                  ││                                                                                                      │
+│                                  ││   Question 3                                                                                         │
+│  WORK                            ││   Which hormone do the testes make?                                                                  │
+│   ▣ Inbox                      3 ││                                                                                                      │
+│   ★ Next action                  ││   Answer                                                                                             │
+│   # Bugs                     ▲ 5 ││   ▌ Your answer                                                                                      │
+│   ▥ Board                        ││   ▌   ( ) Progesterone                                                                               │
+│   ═ Gantt                        ││   ▌ › (•) Testosterone                                                                               │
+│   ▦ Calendar                     ││   ▌   ( ) Oestrogen                                                                                  │
+│   ◫ Dashboard                    ││   ▌   ( ) A pituitary hormone                                                                        │
+│                                  ││   ▌   Type one letter. a: Progesterone. b: Testosterone. c: Oestrogen. d: A pituitary hormone.       │
 │  OPEN WORK                       ││                                                                                                      │
 │   ▢ TKT-12 Fix login             ││                                                                                                      │
 │   ▢ DOC-3 Release notes          ││                                                                                                      │
@@ -33,4 +33,4 @@
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter edit · esc menu · tab pane · q quit · ? help
+ r reload · enter choose · esc menu · tab pane · q quit · ? help

@@ -4,8 +4,8 @@
 │                                  ││ ▌   DOC-8 Office floor plan                                                                          │
 │  WORK                            ││                                                                                                      │
 │   ▣ Inbox                      3 ││   Picture                                                                                            │
-│   ★ Next action                  ││     [image: Floor plan of the second floor] </files/DOC-8/floor.png>                                 │
-│   # Bugs                     ▲ 5 ││                                                                                                      │
+│   ★ Next action                  ││     Floor plan                                                                                       │
+│   # Bugs                     ▲ 5 ││     [image: Floor plan of the second floor] </files/DOC-8/floor.png>                                 │
 │   ▥ Board                        ││                                                                                                      │
 │   ═ Gantt                        ││                                                                                                      │
 │   ▦ Calendar                     ││                                                                                                      │

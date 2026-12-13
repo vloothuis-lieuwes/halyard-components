@@ -7,6 +7,7 @@
 │     Table                        ││ ▌   Planned: 2026-12-01 to 2026-12-07                                                                │
 │                                  ││                                                                                                      │
 │                                  ││   About                                                                                              │
+│                                  ││     Description                                                                                      │
 │                                  ││     enhancement work of effort l.                                                                    │
 │                                  ││                                                                                                      │
 │                                  ││   Related                                                                                            │
@@ -15,7 +16,6 @@
 │                                  ││       ◷ TKT-0IGI4V Flush-on-author-change: synchronous pre-edit version capture at author            │
 │                                  ││         boundaries (pgstore)                                                                         │
 │                                  ││         Status: Backlog · Planned: 2026-12-08 to 2026-12-11                                          │
-│                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │

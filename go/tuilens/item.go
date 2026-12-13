@@ -80,7 +80,7 @@ func (v *itemLens) walk(n *page.Node, parent string, depth int, items []item) []
 				}
 			}
 		case c.Block != nil:
-			items = append(items, v.blockItem(c.Block, ind))
+			items = append(items, v.titledItem(c.Block, ind, titledChild(n, i)))
 		default:
 			if depth == 0 && len(items) > 0 {
 				items = append(items, blank())

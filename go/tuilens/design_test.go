@@ -46,6 +46,23 @@ func TestTitledChartLeavesItsTitleOut(t *testing.T) {
 	}
 }
 
+// A text right under a header with its name does not repeat it, also when
+// more blocks follow. Another block then keeps its title.
+func TestTitledChild(t *testing.T) {
+	m := &halyard.Markup{ID: "s", Label: "Legal basis"}
+	text := &page.Node{Block: &halyard.Block{ID: "a", Type: vocab.TypeTextV1, Label: "Legal basis"}}
+	chart := &page.Node{Block: &halyard.Block{ID: "b", Type: vocab.TypeChartV1, Label: "Legal basis"}}
+	if n := (&page.Node{Markup: m, Children: []*page.Node{text, text}}); !titledChild(n, 0) || titledChild(n, 1) {
+		t.Fatal("want only the first text titled")
+	}
+	if titledChild(&page.Node{Markup: m, Children: []*page.Node{chart, text}}, 0) {
+		t.Fatal("a chart with a sibling is titled")
+	}
+	if titledChild(&page.Node{Children: []*page.Node{text}}, 0) {
+		t.Fatal("titled without a header")
+	}
+}
+
 func TestSoleTitled(t *testing.T) {
 	m := &halyard.Markup{ID: "s", Label: "Open bugs"}
 	same := &page.Node{Block: &halyard.Block{ID: "b", Label: "Open bugs"}}

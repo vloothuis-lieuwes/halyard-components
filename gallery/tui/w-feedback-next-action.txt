@@ -1,8 +1,8 @@
 ╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ◂ Engineering ▸                 ││ Next action                                                                                          │
 │  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
-│                                  ││ ▌ TKT-14 waits for your review since yesterday. ›                                                    │
-│  WORK                            ││                                                                                                      │
+│                                  ││ ▌ ┃ Review TKT-14 ›                                                                                  │
+│  WORK                            ││ ▌ ┃ TKT-14 waits for your review since yesterday.                                                    │
 │   ▣ Inbox                      3 ││                                                                                                      │
 │   ★ Next action                  ││                                                                                                      │
 │   # Bugs                     ▲ 5 ││                                                                                                      │
