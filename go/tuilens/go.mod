@@ -10,8 +10,8 @@ require (
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/vloothuis-lieuwes/halyard-components/go v0.0.0
-	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261213132558-d1c914082548
-	github.com/vloothuis-lieuwes/halyard/go/client/tui v0.0.0-20261213132558-d1c914082548
+	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261213155734-6dc9a72aaf72
+	github.com/vloothuis-lieuwes/halyard/go/client/tui v0.0.0-20261213155734-6dc9a72aaf72
 	github.com/yuin/goldmark v1.8.5
 )
 
