@@ -87,10 +87,14 @@ import SwiftUI
 /// The session context of page, for drawing its blocks one by one.
 @MainActor func stageContext(_ page: Page) async throws -> (PageContext, StubClient) {
     let client = StubClient(page)
+    return (try await stageContext(page, client), client)
+}
+
+@MainActor func stageContext(_ page: Page, _ client: any SessionClient) async throws -> PageContext {
     let r = Renderers.components()
     let session = PageSession(client: client, path: page.path, options: r.optimisticOptions)
     try await session.load()
-    return (PageContext(session: session, renderers: r) { _, _ in }, client)
+    return PageContext(session: session, renderers: r, client: client, hooks: ScreenHooks(navigate: { _, _ in }))
 }
 
 /// The rows of blocks, as a page draws them.

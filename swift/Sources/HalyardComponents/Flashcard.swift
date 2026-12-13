@@ -41,9 +41,10 @@ struct CardSide: Equatable {
 }
 
 /// Whether a tap on the text of Markdown source may be for the text itself:
-/// it may hold a link, or code that scrolls.
+/// it may hold a link, or code that scrolls. An image from the server is none.
 func takesTaps(_ source: String) -> Bool {
-    ["](", "<", "```", "~~~"].contains { source.contains($0) }
+    let text = source.replacing(#/!\[[^\[\]]*\]\(\/[^()]*\)/#, with: "")
+    return ["](", "<", "```", "~~~"].contains { text.contains($0) }
 }
 
 /// A card with a front and a back (vocabulary 11.10). A tap on the card or
@@ -115,7 +116,9 @@ private struct CardFace: View {
                 .accessibilityValue(Text(verbatim: strings(back ? .cardBack : .cardFront)))
             }
             Spacer(minLength: 0)
-            if back, let path = thumbPath(p.image) { CardImage(path: path, alt: p.alt) }
+            if back, let path = thumbPath(p.image) {
+                ServerPicture(path, alt: p.alt, maxHeight: 200).multilineTextAlignment(.center).allowsHitTesting(false)
+            }
             MarkdownView(source)
                 .font(back ? .title3 : .title2.weight(.semibold))
                 .multilineTextAlignment(.center)
@@ -151,27 +154,6 @@ private struct CardPaper: View {
             .contentShape(shape)
             .onTapGesture(perform: flip)
             .accessibilityHidden(true)
-    }
-}
-
-/// The image on a card's back, or its `alt` text while there is none: it is
-/// still loading, it failed, or this client cannot draw it, as with SVG.
-private struct CardImage: View {
-    let path: String
-    let alt: String
-
-    var body: some View {
-        ServerImage(path, maxPixelSize: 1200) { image in
-            if let image {
-                image.resizable().scaledToFit().frame(maxHeight: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .accessibilityLabel(Text(verbatim: alt))
-                    .accessibilityHidden(alt.isEmpty)
-            } else if !alt.isEmpty {
-                Text(verbatim: alt).font(.callout).italic().foregroundStyle(.secondary).multilineTextAlignment(.center)
-            }
-        }
-        .allowsHitTesting(false)
     }
 }
 

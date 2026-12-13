@@ -128,12 +128,6 @@ private func page(_ blocks: [Block]) throws -> Page {
 #endif
 
 @Test func textWithLinksOrCodeKeepsItsTaps() {
-    for s in ["[a](/b)", "<https://a.example>", "![a](/b.svg)", "```\ncode\n```"] { #expect(takesTaps(s), "\(s)") }
-    for s in ["het **hart**", "a [b] c", ""] { #expect(!takesTaps(s), "\(s)") }
-}
-
-/// This client cannot draw SVG: ImageIO does not read it, so `alt` shows.
-@Test func svgDoesNotDecode() {
-    let svg = "<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='4' height='4'/></svg>"
-    #expect(decodeThumbnail(Data(svg.utf8), maxPixelSize: 64) == nil)
+    for s in ["[a](/b)", "<https://a.example>", "![a](https://a.example/b.svg)", "[![a](/b.svg)](/c)", "```\ncode\n```"] { #expect(takesTaps(s), "\(s)") }
+    for s in ["het **hart**", "a [b] c", "![a](/b.svg)", ""] { #expect(!takesTaps(s), "\(s)") }
 }
