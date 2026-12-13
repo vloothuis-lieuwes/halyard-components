@@ -211,6 +211,8 @@ halyard-app .hy-blocks > .hy-row.hy-busy { opacity: 0.65; }
 /* A click on the row opens it. The title is the link; a row without a title link has its own, shown with keyboard focus. */
 halyard-app .hy-blocks > .hy-row > .hy-open:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 halyard-app .hy-blocks > .hy-row:has(> .hy-content a.hy-title-link) > .hy-open { display: none; }
+/* The block draws its actions as buttons, so a menu with the same ones adds nothing. A menu with groups has more: marks and drop targets. */
+halyard-app .hy-blocks > .hy-row:has(> .hy-content > .hy-block > .hy-actions) > .hy-menu:not(:has(.hy-menu-group)) { display: none; }
 halyard-app .hy-blocks > .hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 2px; border-radius: var(--rl-radius-md); }
 halyard-app .hy-markup { margin: var(--rl-space-5) 0; }
 halyard-app .hy-markup .hy-markup { margin: var(--rl-space-3) 0 var(--rl-space-3) var(--rl-space-4); }
