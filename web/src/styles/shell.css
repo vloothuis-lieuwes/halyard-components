@@ -208,6 +208,9 @@ halyard-app .hy-blocks > .hy-row { display: flex; align-items: flex-start; gap: 
 halyard-app .hy-blocks > .hy-row > .hy-content { flex: 1; min-width: 0; }
 halyard-app .hy-blocks > .hy-row.hy-highlight > .hy-content > * { box-shadow: 0 0 0 2px var(--rl-color-focus); }
 halyard-app .hy-blocks > .hy-row.hy-busy { opacity: 0.65; }
+/* A click on the row opens it. The title is the link; a row without a title link has its own, shown with keyboard focus. */
+halyard-app .hy-blocks > .hy-row > .hy-open:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+halyard-app .hy-blocks > .hy-row:has(> .hy-content a.hy-title-link) > .hy-open { display: none; }
 halyard-app .hy-blocks > .hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: 2px; border-radius: var(--rl-radius-md); }
 halyard-app .hy-markup { margin: var(--rl-space-5) 0; }
 halyard-app .hy-markup .hy-markup { margin: var(--rl-space-3) 0 var(--rl-space-3) var(--rl-space-4); }
