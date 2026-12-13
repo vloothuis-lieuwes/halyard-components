@@ -3,17 +3,17 @@
 │  (AD) Ann de Vries · (BK) Bas K… ││ / Show  (none)                                                                                       │
 │                                  ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  WORK                            ││   Document                                                                                           │
-│   ▣ Inbox                      3 ││     Document: Specification                                                                          │
+│   ▣ Inbox                      3 ││     Specification                                                                                    │
 │   ★ Next action                  ││     [ Show ]                                                                                         │
 │   # Bugs                     ▲ 5 ││                                                                                                      │
 │   ▥ Board                        ││   Specification                                                                                      │
 │   ═ Gantt                        ││   ▌ spec.pdf ⤓                                                                                       │
 │   ▦ Calendar                     ││   ▌   Cached: 2026-12-03 09:00                                                                       │
-│   ◫ Dashboard                    ││     Login revamp                                                                                     │
-│                                  ││                                                                                                      │
-│  OPEN WORK                       ││     Scope: sessions and tokens.                                                                      │
+│   ◫ Dashboard                    ││                                                                                                      │
+│                                  ││     Specification                                                                                    │
+│  OPEN WORK                       ││     Login revamp                                                                                     │
 │   ▢ TKT-12 Fix login             ││                                                                                                      │
-│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││     Scope: sessions and tokens.                                                                      │
 │                                  ││                                                                                                      │
 │  MORE                            ││                                                                                                      │
 │   ⌕ Search                       ││                                                                                                      │

@@ -13,10 +13,11 @@ import (
 )
 
 // Register adds the vocabulary and every lens, block view, markup header,
-// link kind and region type of this package to r. It claims three
+// link kind and region type of this package to r. It claims five
 // decorations: looks@1, which colours the chosen value of a choice input
-// (core 20.5) and the fields of a record, and tone@1 and icon@1, which the
-// block views read from a block's decor.
+// (core 20.5) and the fields of a record; tone@1, icon@1 and surface@1,
+// which the block views read from a block's decor; and verdict@1, which the
+// radio control draws.
 //
 // Register also sets how colours are drawn for every view of the package:
 // the display of WithDisplay, else the one DetectDisplay finds on the
@@ -40,7 +41,7 @@ func Register(r *tui.Renderers, opts ...Option) {
 	r.Vocabulary(vocab.Manifest)
 
 	tui.Block(r, vocab.TypeRecordV1, vocab.DecodeRecordV1, viewRecord)
-	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText, tui.WithPassage(textPassage))
+	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText, tui.WithPassage(textPassage), tui.WithHeading[vocab.TextV1]())
 	tui.Block(r, vocab.TypePlacesV1, vocab.DecodePlacesV1, viewPlaces)
 	tui.Block(r, vocab.TypeMetricV1, vocab.DecodeMetricV1, viewMetric)
 	tui.Block(r, vocab.TypeChartV1, vocab.DecodeChartV1, viewChart)
@@ -66,6 +67,10 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.ChoiceColor(r, vocab.TypeLooksV1, choiceColor)
 	tui.Decoration(r, vocab.TypeToneV1)
 	tui.Decoration(r, vocab.TypeIconV1)
+	tui.Decoration(r, vocab.TypeSurfaceV1)
+	tui.Decoration(r, vocab.TypeVerdictV1)
+
+	registerCopy(r)
 
 	// App input types (vocabulary 18).
 	tui.Input(r, vocab.InputColor, tui.InputControl{Placeholder: "#rrggbb", Swatch: func(v string) (string, bool) {
@@ -73,6 +78,7 @@ func Register(r *tui.Renderers, opts ...Option) {
 		return c, err == nil
 	}})
 	tui.Input(r, vocab.InputDatetime, tui.InputControl{Placeholder: "YYYY-MM-DDTHH:MM"})
+	tui.Input(r, vocab.InputRadio, tui.InputControl{Choices: true, Marks: verdictMarks})
 
 	for name, open := range lenses {
 		tui.Lens(r, name, check(name), open)

@@ -8,7 +8,7 @@
 │   # Bugs                     ▲ 5 ││     [ Period ]                                                                                       │
 │   ▥ Board                        ││                                                                                                      │
 │   ═ Gantt                        ││   Sources                                                                                            │
-│   ▦ Calendar                     ││   ▌ Sources: Sprints, Releases, Meetings                                                             │
+│   ▦ Calendar                     ││   ▌ Sprints, Releases, Meetings                                                                      │
 │   ◫ Dashboard                    ││     [ Sources ]                                                                                      │
 │                                  ││   ◐ SPR-8 Sprint 8 ›                                                                                 │
 │  OPEN WORK                       ││     Dates: Nov 30 to Dec 11                                                                          │

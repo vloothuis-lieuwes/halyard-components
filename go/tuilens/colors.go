@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -11,6 +12,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
 	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
+	"github.com/vloothuis-lieuwes/halyard/go/domain/page"
 
 	"github.com/vloothuis-lieuwes/halyard-components/go/palette"
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
@@ -209,8 +211,15 @@ func toneStyle(tone string, strong bool) lipgloss.Style {
 // toneColor is the style of text in tone. An unknown tone is neutral.
 func toneColor(tone string) lipgloss.Style { return toneStyle(tone, false) }
 
-// toneDot is the status mark of tone: its icon in the tone's colour, or a
-// grey dot for neutral.
+// toneBar is the style of the bar or dot of a surface in tone; neutral is
+// dim.
+func toneBar(tone string) lipgloss.Style {
+	if toneIcon(tone) == "" {
+		return stDim
+	}
+	return toneStyle(tone, true)
+}
+
 // toneDot is the tone's icon in its colour, or a blank cell for a row
 // without a tone, so rows stay aligned without a column of identical dots.
 func toneDot(tone string) string {
@@ -308,6 +317,36 @@ func scaleValue(value string, sc vocab.Scale) string {
 		return value
 	}
 	return lipgloss.NewStyle().Background(lipgloss.Color(p.BG)).Foreground(lipgloss.Color(p.FG)).Render(" " + value + " ")
+}
+
+// verdictMarks are the marks that verdict@1 gives the choices of a radio
+// input, by choice value (vocabulary 8.3): ✓ in the success colour and ✗ in
+// the danger colour. The first decoration counts, of its first
+// vocab.MaxMarks entries the first for a value. An entry with another mark
+// is ignored.
+func verdictMarks(decor []page.Decorated) map[string]tui.ChoiceMark {
+	i := slices.IndexFunc(decor, func(d page.Decorated) bool { return d.Name == vocab.TypeVerdictV1 })
+	if i < 0 {
+		return nil
+	}
+	v, _, _ := vocab.DecodeVerdictV1(decor[i].Props)
+	out := map[string]tui.ChoiceMark{}
+	for _, m := range v.Marks[:min(len(v.Marks), vocab.MaxMarks)] {
+		if _, ok := out[m.Key]; ok {
+			continue
+		}
+		switch m.Mark {
+		case vocab.MarkCorrect:
+			out[m.Key] = toneMark("✓", vocab.ToneSuccess)
+		case vocab.MarkIncorrect:
+			out[m.Key] = toneMark("✗", vocab.ToneDanger)
+		}
+	}
+	return out
+}
+
+func toneMark(glyph, tone string) tui.ChoiceMark {
+	return tui.ChoiceMark{Glyph: glyph, Style: toneColor(tone), GlyphStyle: toneStyle(tone, true).Bold(true)}
 }
 
 // choiceColor is the colour that looks@1 gives a value of a choice input

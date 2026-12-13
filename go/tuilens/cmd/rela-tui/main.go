@@ -6,7 +6,8 @@
 //
 // A bearer token, when the server needs one, is read from HALYARD_TOKEN.
 // -palette safe, or HALYARD_PALETTE=safe, draws recognition colours and
-// scales in the colour vision palette.
+// scales in the colour vision palette. -images=false leaves images as
+// their alt text.
 package main
 
 import (
@@ -30,6 +31,7 @@ func main() {
 	logPath := flag.String("log", "", "write type names of unsupported types to this file")
 	start := flag.String("open", "", "page path to open first, instead of the home page")
 	pal := flag.String("palette", "", "palette of recognition colours: standard or safe (default from "+tuilens.PaletteEnv+")")
+	images := flag.Bool("images", true, "draw images; with -images=false their alt text stays, for example for a screen reader")
 	flag.Parse()
 
 	var opts []tuilens.Option
@@ -67,6 +69,7 @@ func main() {
 		Insecure:  *insecure,
 		HTTP:      hc,
 		Start:     *start,
+		NoImages:  !*images,
 	})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "rela-tui:", err)

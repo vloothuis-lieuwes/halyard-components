@@ -362,7 +362,7 @@ struct MarkdownEditorControl: View {
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
-                Text(verbatim: c.label + (c.required ? " *" : ""))
+                if !c.labelHidden { Text(verbatim: c.label + (c.required ? " *" : "")) }
                 Spacer()
                 if let preview = c.preview {
                     Toggle(strings(.preview), isOn: preview).toggleStyle(.button).controlSize(.small)

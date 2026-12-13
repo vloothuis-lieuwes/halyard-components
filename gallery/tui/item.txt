@@ -5,14 +5,14 @@
 │  WORK                            ││ ▌   Kind: bug · Status: ready · Priority: high                                                       │
 │   ▣ Inbox                      3 ││                                                                                                      │
 │   ★ Next action                  ││   About                                                                                              │
-│   # Bugs                     ▲ 5 ││     Users cannot log in.                                                                             │
-│   ▥ Board                        ││                                                                                                      │
-│   ═ Gantt                        ││   Related                                                                                            │
-│   ▦ Calendar                     ││     Depends on                                                                                       │
-│   ◫ Dashboard                    ││       ✓ T-2 Write docs                                                                               │
-│                                  ││         Status: done                                                                                 │
-│  OPEN WORK                       ││     Blocks                                                                                           │
-│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   # Bugs                     ▲ 5 ││     Description                                                                                      │
+│   ▥ Board                        ││     Users cannot log in.                                                                             │
+│   ═ Gantt                        ││                                                                                                      │
+│   ▦ Calendar                     ││   Related                                                                                            │
+│   ◫ Dashboard                    ││     Depends on                                                                                       │
+│                                  ││       ✓ T-2 Write docs                                                                               │
+│  OPEN WORK                       ││         Status: done                                                                                 │
+│   ▢ TKT-12 Fix login             ││     Blocks                                                                                           │
 │   ▢ DOC-3 Release notes          ││                                                                                                      │
 │                                  ││                                                                                                      │
 │  MORE                            ││                                                                                                      │

@@ -92,6 +92,8 @@ type mdRun struct {
 	src   int
 	extra bool // drawn, but not displayed text: a link target, raw HTML
 	flags mdFlags
+	// image is the server path of an image; text is then its alt text.
+	image string
 }
 
 type lineKind uint8
@@ -118,6 +120,7 @@ type mdBuild struct {
 	src   []byte
 	lines []mdLine
 	cur   *mdLine
+	table bool // in a table, where no image is drawn
 }
 
 // prefix is the lead and hang of a block, plain and styled.
@@ -249,6 +252,8 @@ func (b *mdBuild) block(n ast.Node, p prefix, flags mdFlags) {
 			}
 		}
 	case *extast.Table:
+		b.table = true
+		defer func() { b.table = false }()
 		for row := n.FirstChild(); row != nil; row = row.NextSibling() {
 			rf := flags
 			if _, ok := row.(*extast.TableHeader); ok {
@@ -378,7 +383,11 @@ func (b *mdBuild) inline(n ast.Node, flags mdFlags, p prefix) {
 		b.run(mdRun{text: one(string(n.Label(b.src))), src: -1, flags: flags | fLink})
 	case *ast.Image:
 		// The web draws a picture, not its alt text: never quoted or marked.
-		b.run(mdRun{text: "[image: " + one(plainText(n, b.src)) + "] <" + one(string(n.Destination)) + ">", src: -1, extra: true})
+		r := mdRun{text: "[image: " + one(plainText(n, b.src)) + "] <" + one(string(n.Destination)) + ">", src: -1, extra: true}
+		if !b.table {
+			r.image = imagePath(n.Destination)
+		}
+		b.run(r)
 	case *ast.RawHTML:
 		var sb strings.Builder
 		for i := 0; i < n.Segments.Len(); i++ {
@@ -431,8 +440,9 @@ func mdMarks(src string, marks []halyard.Mark) []bool {
 	return out
 }
 
-// drawLines draws parsed lines at width, with marked bytes underlined.
-func drawLines(lines []mdLine, width int, marked []bool) []string {
+// drawLines draws parsed lines at width, with marked bytes underlined and
+// the images that im has ready; im may be nil.
+func drawLines(lines []mdLine, width int, marked []bool, im *drawImages) []string {
 	width = max(10, width)
 	var out []string
 	for _, l := range lines {
@@ -448,6 +458,16 @@ func drawLines(lines []mdLine, width int, marked []bool) []string {
 			}
 			out = append(out, cut(l.leadSt+sb.String(), width))
 		default:
+			if parts := im.split(l, width); parts != nil {
+				for _, p := range parts {
+					if p.image != nil {
+						out = append(out, p.rows()...)
+					} else {
+						out = append(out, drawLines([]mdLine{p.text}, width, marked, nil)...)
+					}
+				}
+				continue
+			}
 			var sb strings.Builder
 			sb.WriteString(l.leadSt)
 			for _, r := range l.runs {

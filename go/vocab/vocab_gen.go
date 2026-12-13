@@ -1478,7 +1478,7 @@ const manifestJSON = `{
 			}
 		},
 		"verdict@1": {
-			"doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.",
+			"doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.",
 			"props": {
 				"marks": {
 					"type": "list<mark>",
@@ -1489,6 +1489,23 @@ const manifestJSON = `{
 			"appliesTo": [
 				"halyard.input@1"
 			]
+		}
+	},
+	"actions": {
+		"copy@1": {
+			"doc": "Puts one line of text, or the web address of a page of this app, on the clipboard (vocabulary 19). It only writes the clipboard and sends nothing to the server or another app; the platform may share its clipboard with other apps and devices of the user. At least one of text and path is needed.",
+			"props": {
+				"path": {
+					"type": "string",
+					"default": "",
+					"doc": "A page path by the path rules of core 10.1. A client with web addresses for pages copies the address of this page instead of text."
+				},
+				"text": {
+					"type": "string",
+					"default": "",
+					"doc": "Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed."
+				}
+			}
 		}
 	},
 	"regions": {
@@ -1550,12 +1567,13 @@ const (
 	TypeThumbV1     = "halyard-components.thumb@1"
 	TypeToneV1      = "halyard-components.tone@1"
 	TypeVerdictV1   = "halyard-components.verdict@1"
+	TypeCopyV1      = "halyard-components.copy@1"
 	TypeFlyoutV1    = "halyard-components.flyout@1"
 	TypeInspectorV1 = "halyard-components.inspector@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeChartV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeFlyoutV1, TypeInspectorV1}
+var Names = []string{TypeChartV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeCopyV1, TypeFlyoutV1, TypeInspectorV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
@@ -3573,7 +3591,7 @@ func (v ToneV1) Encode() map[string]any {
 	return m
 }
 
-// VerdictV1 holds the props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.
+// VerdictV1 holds the props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.
 type VerdictV1 struct {
 	// At most 200. The first entry for a key counts.
 	Marks []Mark `json:"marks"`
@@ -3597,6 +3615,38 @@ func verdictV1FromValue(v any) VerdictV1 {
 func (v VerdictV1) Encode() map[string]any {
 	m := map[string]any{
 		"marks": manifest.ListValue(v.Marks, Mark.Encode),
+	}
+	return m
+}
+
+// CopyV1 holds the props of action copy@1. Puts one line of text, or the web address of a page of this app, on the clipboard (vocabulary 19). It only writes the clipboard and sends nothing to the server or another app; the platform may share its clipboard with other apps and devices of the user. At least one of text and path is needed.
+type CopyV1 struct {
+	// A page path by the path rules of core 10.1. A client with web addresses for pages copies the address of this page instead of text.
+	Path string `json:"path"`
+	// Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed.
+	Text string `json:"text"`
+}
+
+// DecodeCopyV1 decodes the props of action copy@1. ok is false when a
+// core prop is missing or bad.
+func DecodeCopyV1(props map[string]any) (v CopyV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindAction, TypeCopyV1, props)
+	return copyV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func copyV1FromValue(v any) CopyV1 {
+	m := manifest.Object(v)
+	return CopyV1{
+		Path: manifest.String(m["path"]),
+		Text: manifest.String(m["text"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v CopyV1) Encode() map[string]any {
+	m := map[string]any{
+		"path": v.Path,
+		"text": v.Text,
 	}
 	return m
 }

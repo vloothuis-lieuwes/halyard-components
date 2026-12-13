@@ -217,16 +217,70 @@ func recordLook(b *halyard.Block, p vocab.RecordV1) look {
 	return look{vocab.DecorLooks(b.Decor), p.FieldLinks, p.FieldTags}
 }
 
-// viewText draws text@1: Markdown, or plain text. Marks are underlined
-// (core 3.1); on Markdown only when text is the Markdown source
-// (vocabulary 12.2). The block menu lists every mark.
+// viewText draws text@1: its label as a title, then its body. A title that
+// is already on screen just above, or that the block does not have, is left
+// out. tone@1 draws its icon before the title and colours it. surface@1
+// draws a card or a well as a bar at the left, and a pill as a dot before
+// the body; its tone colours the title too.
 func viewText(it tui.Item[vocab.TextV1]) string {
+	s, tone := surfaceOf(it.Block.Decor), vocab.DecorTone(it.Block.Decor)
+	barred := s.Variant == vocab.SurfaceV1VariantCard || s.Variant == vocab.SurfaceV1VariantWell
+	if barred {
+		it.Width = max(10, it.Width-2)
+	}
+	out := textBody(it)
+	if s.Variant == vocab.SurfaceV1VariantPill {
+		out = toneBar(s.Tone).Render("●") + " " + out
+	}
+	if l := one(it.Block.Label); l != "" && !it.Titled {
+		of := tone
+		if toneIcon(of) == "" {
+			of = s.Tone
+		}
+		title := stBold.Render(l)
+		if toneIcon(of) != "" {
+			title = toneColor(of).Bold(true).Render(l)
+		}
+		if toneIcon(tone) != "" {
+			title = toneDot(tone) + " " + title
+		}
+		if out != "" {
+			title += "\n" + out
+		}
+		out = title
+	}
+	if !barred {
+		return out
+	}
+	lines := wrapHanging(out, it.Width)
+	for i, l := range lines {
+		lines[i] = toneBar(s.Tone).Render("┃") + " " + l
+	}
+	return strings.Join(lines, "\n")
+}
+
+// surfaceOf returns the first surface@1 in decor, or a plain one.
+func surfaceOf(decor []halyard.Decoration) vocab.SurfaceV1 {
+	for _, d := range decor {
+		if d.Name == vocab.TypeSurfaceV1 {
+			s, _, _ := vocab.DecodeSurfaceV1(map[string]any(d.Props))
+			return s
+		}
+	}
+	return vocab.SurfaceV1{Variant: vocab.SurfaceV1VariantPlain}
+}
+
+// textBody draws the Markdown or the plain text of text@1. Marks are
+// underlined (core 3.1); on Markdown only when text is the Markdown source
+// (vocabulary 12.2). The block menu lists every mark. Images of the server
+// are drawn once they are loaded.
+func textBody(it tui.Item[vocab.TextV1]) string {
 	marks := halyard.Marks(it.Block)
 	if it.Props.Markdown != "" {
 		if it.Props.Text != it.Props.Markdown {
 			marks = nil
 		}
-		return strings.Join(markedMarkdown(it.Props.Markdown, marks, it.Width), "\n")
+		return strings.Join(markedMarkdown(it.Props.Markdown, marks, it.Width, it.Images), "\n")
 	}
 	return tui.Marked(tui.Clip(it.Props.Text, 16<<10), marks)
 }

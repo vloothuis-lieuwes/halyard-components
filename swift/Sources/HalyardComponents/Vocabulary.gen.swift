@@ -1475,7 +1475,7 @@ public enum Components: Vocabulary {
               }
             },
             "verdict@1": {
-              "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.",
+              "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.",
               "props": {
                 "marks": {
                   "type": "list<mark>",
@@ -1486,6 +1486,23 @@ public enum Components: Vocabulary {
               "appliesTo": [
                 "halyard.input@1"
               ]
+            }
+          },
+          "actions": {
+            "copy@1": {
+              "doc": "Puts one line of text, or the web address of a page of this app, on the clipboard (vocabulary 19). It only writes the clipboard and sends nothing to the server or another app; the platform may share its clipboard with other apps and devices of the user. At least one of text and path is needed.",
+              "props": {
+                "path": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "A page path by the path rules of core 10.1. A client with web addresses for pages copies the address of this page instead of text."
+                },
+                "text": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed."
+                }
+              }
             }
           },
           "regions": {
@@ -2629,7 +2646,7 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// The props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.
+    /// The props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.
     public struct VerdictV1: DecorationProps, Equatable {
         public static let typeName = "halyard-components.verdict@1"
         public static var vocabulary: Manifest { Components.manifest }
@@ -2639,6 +2656,22 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.marks = values["marks"].list.map { Components.Mark(Optional($0).object) }
+        }
+    }
+
+    /// The props of action copy@1. Puts one line of text, or the web address of a page of this app, on the clipboard (vocabulary 19). It only writes the clipboard and sends nothing to the server or another app; the platform may share its clipboard with other apps and devices of the user. At least one of text and path is needed.
+    public struct CopyV1: ActionProps, Equatable {
+        public static let typeName = "halyard-components.copy@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// A page path by the path rules of core 10.1. A client with web addresses for pages copies the address of this page instead of text.
+        public var path: String
+        /// Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed.
+        public var text: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.path = values["path"].string
+            self.text = values["text"].string
         }
     }
 

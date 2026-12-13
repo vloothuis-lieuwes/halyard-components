@@ -1473,7 +1473,7 @@ export const manifest: Manifest = {
       }
     },
     "verdict@1": {
-      "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.",
+      "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.",
       "props": {
         "marks": {
           "type": "list<mark>",
@@ -1484,6 +1484,23 @@ export const manifest: Manifest = {
       "appliesTo": [
         "halyard.input@1"
       ]
+    }
+  },
+  "actions": {
+    "copy@1": {
+      "doc": "Puts one line of text, or the web address of a page of this app, on the clipboard (vocabulary 19). It only writes the clipboard and sends nothing to the server or another app; the platform may share its clipboard with other apps and devices of the user. At least one of text and path is needed.",
+      "props": {
+        "path": {
+          "type": "string",
+          "default": "",
+          "doc": "A page path by the path rules of core 10.1. A client with web addresses for pages copies the address of this page instead of text."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "doc": "Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed."
+        }
+      }
     }
   },
   "regions": {
@@ -1504,7 +1521,7 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
+export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1", "halyard-components.copy@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1"] as const;
@@ -2383,7 +2400,7 @@ export function encodeToneV1(v: ToneV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "tone@1", v);
 }
 
-/** The props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too. */
+/** The props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too. */
 export interface VerdictV1 {
   /** At most 200. The first entry for a key counts. */
   marks: Mark[];
@@ -2397,6 +2414,24 @@ export function decodeVerdictV1(props: unknown): DecodeResult<VerdictV1> {
 /** Returns the props of v, writing every member. */
 export function encodeVerdictV1(v: VerdictV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "verdict@1", v);
+}
+
+/** The props of action copy@1. Puts one line of text, or the web address of a page of this app, on the clipboard (vocabulary 19). It only writes the clipboard and sends nothing to the server or another app; the platform may share its clipboard with other apps and devices of the user. At least one of text and path is needed. */
+export interface CopyV1 {
+  /** A page path by the path rules of core 10.1. A client with web addresses for pages copies the address of this page instead of text. */
+  path: string;
+  /** Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed. */
+  text: string;
+}
+
+/** Decodes the props of action copy@1. */
+export function decodeCopyV1(props: unknown): DecodeResult<CopyV1> {
+  return decodeProps<CopyV1>(manifest, "action", "copy@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeCopyV1(v: CopyV1): Record<string, unknown> {
+  return encodeProps(manifest, "action", "copy@1", v);
 }
 
 /** The props of region flyout@1. A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen, while it holds a page (placement overlay); its region entries carry no path. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset). The flyout closes when the screen changes (transient). */

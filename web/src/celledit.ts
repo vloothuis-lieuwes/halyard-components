@@ -11,8 +11,8 @@ import "./datefield";
 
 let cellIds = 0;
 
-/** Milliseconds a cell says "Saved" after its change is stored. */
-export const SAVED_MS = 2000;
+/** Milliseconds a change waits before its cell says it is being saved (core 6.5.4). */
+export const SLOW_SAVE_MS = 2000;
 
 /** A direction to move between inline edits. */
 export type CellMove = "up" | "down" | "left" | "right";
@@ -23,9 +23,8 @@ export type CellMove = "up" | "down" | "left" | "right";
  * Enter or leaving for text, number and date, a pick for a choice, a toggle
  * for a boolean. A keep sends the field action with `values.value` when the
  * value differs from the cell's effective value. Escape drops the draft.
- * The cell shows whether its change is saving, saved or failed, and the
- * problems of a refusal. Arrow keys move to the next inline edit of the
- * table.
+ * The cell shows a change that takes long or failed, and the problems of a
+ * refusal. Arrow keys move to the next inline edit of the table.
  */
 export class HycCellEdit extends LitElement {
   static override properties = {
@@ -38,6 +37,7 @@ export class HycCellEdit extends LitElement {
     label: { attribute: false },
     draft: { state: true },
     status: { state: true },
+    slow: { state: true },
     problems: { state: true },
   };
   declare view: ViewContext | null;
@@ -52,12 +52,14 @@ export class HycCellEdit extends LitElement {
   declare label: string;
   /** What the user typed and did not keep yet, or null. */
   declare draft: string | null;
-  declare status: "" | "saving" | "saved" | "failed";
+  declare status: "" | "saving" | "failed";
+  /** The waiting change takes long. */
+  declare slow: boolean;
   /** The problems of the last refusal or of a failed hint. */
   declare problems: string[];
   /** The value of the change that waits for its outcome, or null. */
   private pending: string | null = null;
-  private savedTimer: ReturnType<typeof setTimeout> | undefined;
+  private slowTimer: ReturnType<typeof setTimeout> | undefined;
   /** The id base of this cell's elements; action, subject and field ids may hold any characters. */
   private readonly uid = `hy-cell-${++cellIds}`;
 
@@ -72,6 +74,7 @@ export class HycCellEdit extends LitElement {
     this.label = "";
     this.draft = null;
     this.status = "";
+    this.slow = false;
     this.problems = [];
   }
 
@@ -81,7 +84,7 @@ export class HycCellEdit extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    clearTimeout(this.savedTimer);
+    clearTimeout(this.slowTimer);
   }
 
   /** The value the cell shows: the draft, else the pending change, else the confirmed value. */
@@ -104,7 +107,7 @@ export class HycCellEdit extends LitElement {
   private setDraft(v: string): void {
     this.draft = v;
     this.problems = [];
-    if (this.status === "failed" || this.status === "saved") this.status = "";
+    if (this.status === "failed") this.status = "";
   }
 
   /** Keeps the draft: sends it when it differs from the effective value. */
@@ -133,19 +136,22 @@ export class HycCellEdit extends LitElement {
     this.pending = v;
     this.status = "saving";
     this.problems = [];
-    clearTimeout(this.savedTimer);
+    clearTimeout(this.slowTimer);
+    this.slow = false;
+    this.slowTimer = setTimeout(() => (this.slow = true), SLOW_SAVE_MS);
     const out = await view.submit(a, { subject: this.subject, field: this.field, values: { value: v } });
+    // A newer change of this cell still waits.
+    if (out?.outcome === "stored" && this.pending !== null && this.pending !== v) return;
     if (this.pending === v) this.pending = null;
+    clearTimeout(this.slowTimer);
+    this.slow = false;
     if (!out) {
       this.status = "failed";
       return;
     }
     if (out.outcome === "stored") {
       if (this.draft === v) this.draft = null;
-      this.status = "saved";
-      this.savedTimer = setTimeout(() => {
-        if (this.status === "saved") this.status = "";
-      }, SAVED_MS);
+      this.status = "";
       return;
     }
     const refused = out.refused ?? [];
@@ -213,9 +219,7 @@ export class HycCellEdit extends LitElement {
   private status_(): TemplateResult | typeof nothing {
     switch (this.status) {
       case "saving":
-        return html`<span class="hy-cell-status" data-status="saving" title=${msg("saving")}>${icon("loading", 12)}<span class="hy-visually-hidden">${msg("saving")}</span></span>`;
-      case "saved":
-        return html`<span class="hy-cell-status" data-status="saved" title=${msg("saved")}>${icon("check", 12)}<span class="hy-visually-hidden">${msg("saved")}</span></span>`;
+        return !this.slow ? nothing : html`<span class="hy-cell-status" data-status="saving" title=${msg("saving")}>${icon("loading", 12)}<span class="hy-visually-hidden">${msg("saving")}</span></span>`;
       case "failed":
         return html`<span class="hy-cell-status" data-status="failed" title=${msg("notSaved")}>${icon("alert", 12)}<span class="hy-visually-hidden">${msg("notSaved")}</span></span>`;
     }

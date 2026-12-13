@@ -1,8 +1,8 @@
 ╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ◂ Engineering ▸                 ││ Empty state                                                                                          │
 │  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
-│                                  ││ ▌ No tickets match the filter 'assignee: me'. ›                                                      │
-│  WORK                            ││                                                                                                      │
+│                                  ││ ▌ ┃ No tickets match ›                                                                               │
+│  WORK                            ││ ▌ ┃ No tickets match the filter 'assignee: me'.                                                      │
 │   ▣ Inbox                      3 ││                                                                                                      │
 │   ★ Next action                  ││                                                                                                      │
 │   # Bugs                     ▲ 5 ││                                                                                                      │

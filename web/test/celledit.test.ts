@@ -1,6 +1,7 @@
 import type { Action, Outcome, Page } from "@sourcehaven/halyard";
 import type { HalyardAppElement } from "@sourcehaven/halyard/lit/app";
 import { afterEach, describe, expect, it } from "vitest";
+import { SLOW_SAVE_MS } from "../src/celledit";
 import { registerTable } from "../src/table";
 import { actionEdit, editStart } from "../src/vocab";
 import { fixturePage } from "./fixtures";
@@ -60,7 +61,7 @@ describe("inline edit (vocabulary 5.2)", () => {
     expect(server.submits).toHaveLength(1);
     expect(server.submits[0]).toMatchObject({ action: "set-mon", subject: "ann", field: "mon", values: { value: "7.5" } });
     expect(document.activeElement).toBe(cellInput(app, "bas", "mon"));
-    expect(app.querySelector('hyc-cell-edit[data-row="0"] .hy-cell-status')?.getAttribute("data-status")).toBe("saved");
+    expect(app.querySelector('hyc-cell-edit[data-row="0"] .hy-cell-status')).toBeNull();
   });
 
   it("keeps on leaving, sends nothing for an unchanged value, and Escape drops the draft", async () => {
@@ -144,11 +145,15 @@ describe("inline edit (vocabulary 5.2)", () => {
     key(fri, "Enter");
     await settle(app);
     const cell = app.querySelector<HTMLElement>('hyc-cell-edit[data-row="0"][data-col="4"]')!;
-    expect(cell.querySelector(".hy-cell-status")?.getAttribute("data-status")).toBe("saving");
+    expect(cell.querySelector(".hy-cell-status")).toBeNull();
     expect(cell.querySelector(".hy-cell-edit")?.getAttribute("aria-busy")).toBe("true");
+    // Only a change that takes long says so.
+    await new Promise((r) => setTimeout(r, SLOW_SAVE_MS));
+    await settle(app);
+    expect(cell.querySelector(".hy-cell-status")?.getAttribute("data-status")).toBe("saving");
     release({ outcome: "stored" });
     await settle(app);
-    expect(cell.querySelector(".hy-cell-status")?.getAttribute("data-status")).toBe("saved");
+    expect(cell.querySelector(".hy-cell-status")).toBeNull();
   });
 
   it("moves between inline edits with the arrow keys", async () => {

@@ -55,10 +55,12 @@ export class RadioElement extends LitElement {
   static override properties = { control: { attribute: false } };
 
   control?: InputControl;
-  /** A pointer press or Space came before the next change: keep it at once. */
-  private keepNext = false;
+  /** An arrow key came before the next change: it only moves, so do not keep it yet. */
+  private moving = false;
   /** A change not kept yet, such as by arrow keys. */
   private dirty = false;
+  /** The value of that change. */
+  private moved = "";
   /** Focus was in the group before the last update. */
   private hadFocus = false;
 
@@ -79,15 +81,16 @@ export class RadioElement extends LitElement {
     const c = this.control;
     if (!c || c.readonly) return;
     c.set(value);
-    if (this.keepNext) {
-      this.keepNext = false;
-      this.dirty = false;
-      c.keep();
-    } else this.dirty = true;
+    this.dirty = this.moving;
+    this.moved = value;
+    this.moving = false;
+    if (!this.dirty) c.keep();
   }
 
   private leave(e: FocusEvent): void {
     if (this.contains(e.relatedTarget as Node | null)) return;
+    // The window lost focus, not the group: it has focus again when the user returns (core 6.5.4).
+    if (!document.hasFocus()) return;
     this.hadFocus = false;
     if (this.dirty && this.control && !this.control.readonly) {
       this.dirty = false;
@@ -122,16 +125,15 @@ export class RadioElement extends LitElement {
       aria-required=${c.props.required ? "true" : "false"}
       @focusin=${() => (this.hadFocus = true)}
       @focusout=${(e: FocusEvent) => this.leave(e)}
-      @pointerdown=${() => (this.keepNext = true)}
+      @pointerdown=${() => (this.moving = false)}
       @keydown=${(e: KeyboardEvent) => {
-        // Space chooses and keeps; any other key, such as an arrow, only moves.
-        this.keepNext = e.key === " ";
+        // An arrow only moves; Space, a click and assistive technology choose and keep.
+        this.moving = e.key.startsWith("Arrow");
       }}
       @keyup=${(e: KeyboardEvent) => {
         // Space on the option arrow keys already chose fires no change: keep it now.
         const r = e.target as HTMLInputElement;
         if (e.key === " " && r.checked && this.dirty && this.control && !this.control.readonly) {
-          this.keepNext = false;
           this.dirty = false;
           this.control.keep();
         }
@@ -146,6 +148,12 @@ export class RadioElement extends LitElement {
               .value=${x.value}
               .checked=${x.value === current}
               @change=${() => this.change(x.value)}
+              @click=${() => {
+                // A click on the chosen option fires no change. It keeps what arrow keys chose and
+                // sends again what failed; a kept value is not sent twice. An arrow key also
+                // clicks, before its change, but never on the chosen option.
+                if (x.value === (this.dirty ? this.moved : current)) this.change(x.value);
+              }}
             /><span class="hyc-radio-label">${x.label}</span>${verdictView(marks.get(x.value))}
           </label>`,
       )}

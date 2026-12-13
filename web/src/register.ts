@@ -4,6 +4,7 @@ import { html, nothing } from "lit";
 import { registerBlocks } from "./blocks";
 import { registerBoard } from "./board";
 import { registerCalendar } from "./calendar-view";
+import { registerCopy } from "./copy";
 import { registerDashboard } from "./dashboard";
 import { registerInputs } from "./inputs";
 import { registerItem } from "./item";
@@ -70,6 +71,7 @@ export function registerComponents(r: Renderers, opts: ComponentOptions = {}): R
   registerCalendar(r);
   registerDashboard(r);
   registerTabs(r);
+  registerCopy(r);
   registerInputs(r, { multiChoiceListFrom: opts.multiChoiceListFrom });
   return r;
 }

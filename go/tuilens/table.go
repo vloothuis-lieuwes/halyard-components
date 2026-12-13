@@ -2,6 +2,7 @@ package tuilens
 
 import (
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -34,15 +35,24 @@ type cellID struct{ row, field string }
 type cellEdit struct {
 	value string
 	state editState
+	// since is when the value was sent; slow is set once it waits long.
+	since time.Time
+	slow  bool
 }
 
 type editState int
 
 const (
 	editSaving editState = iota
-	editSaved
 	editFailed
 )
+
+// slowSave is how long a change waits before its cell says that it is
+// being saved (core 6.5.4).
+var slowSave = 2 * time.Second
+
+// slowSaveMsg makes the app draw again once a change has waited slowSave.
+type slowSaveMsg struct{}
 
 func newTable(env tui.LensEnv) tui.LensView {
 	t := &table{edits: map[cellID]cellEdit{}}
@@ -345,15 +355,14 @@ func (t *table) prompt(a *halyard.Action, e vocab.Edit, id, field, label, value 
 // outcome: saved when stored, failed (keeping v) when refused or not sent.
 func (t *table) keep(a *halyard.Action, id, field, v string) tea.Cmd {
 	c := cellID{id, field}
-	t.edits[c] = cellEdit{value: v, state: editSaving}
+	t.edits[c] = cellEdit{value: v, state: editSaving, since: time.Now()}
 	t.redraw()
-	return t.env.Submit(a, id, map[string]any{"value": v}, func(out *halyard.Outcome) tea.Cmd {
+	slow := tea.Tick(slowSave, func(time.Time) tea.Msg { return slowSaveMsg{} })
+	return tea.Batch(slow, t.env.Submit(a, id, map[string]any{"value": v}, func(out *halyard.Outcome) tea.Cmd {
 		if cur, ok := t.edits[c]; !ok || cur.value != v {
 			return nil // a newer edit of the cell is under way
 		}
 		switch {
-		case out != nil && out.Outcome == halyard.Stored:
-			t.edits[c] = cellEdit{value: v, state: editSaved}
 		case out == nil || out.Outcome == halyard.Refused:
 			t.edits[c] = cellEdit{value: v, state: editFailed}
 		default:
@@ -361,11 +370,23 @@ func (t *table) keep(a *halyard.Action, id, field, v string) tea.Cmd {
 		}
 		t.redraw()
 		return nil
-	})
+	}))
+}
+
+// View draws the table. A cell whose change takes long gets its mark.
+func (t *table) View(width, height int, st tui.LensState) string {
+	for c, ed := range t.edits {
+		if ed.state == editSaving && !ed.slow && time.Since(ed.since) >= slowSave {
+			ed.slow = true
+			t.edits[c] = ed
+			t.redraw()
+		}
+	}
+	return t.listLens.View(width, height, st)
 }
 
 // shown is the text of a cell with a kept edit: the value sent while it
-// saves or after it failed, the page's value once saved, with a mark.
+// saves or after it failed, with a mark when it takes long or failed.
 func (t *table) shown(row, field string) (string, bool) {
 	ed, ok := t.edits[cellID{row, field}]
 	if !ok {
@@ -373,21 +394,13 @@ func (t *table) shown(row, field string) (string, bool) {
 	}
 	switch ed.state {
 	case editSaving:
-		return stDim.Render(tui.Line(ed.value) + " …"), true
-	case editSaved:
-		return one(fieldValue(rowFields(t.block(row)), field)) + stDim.Render(" ✓"), true
+		mark := ""
+		if ed.slow {
+			mark = " …"
+		}
+		return stDim.Render(tui.Line(ed.value) + mark), true
 	}
 	return tui.Line(ed.value) + tui.Styles.Problem.Render(" ⚠"), true
-}
-
-// SetPage drops the saved marks: the page shows the stored values.
-func (t *table) SetPage(p *tui.LensPage) {
-	for c, ed := range t.edits {
-		if ed.state == editSaved {
-			delete(t.edits, c)
-		}
-	}
-	t.listLens.SetPage(p)
 }
 
 func (t *table) redraw() { t.l.cache = map[cacheKey][]string{} }
