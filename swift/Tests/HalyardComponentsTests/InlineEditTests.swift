@@ -66,7 +66,7 @@ private func editAction(_ edit: JSONValue, confirm: String? = nil, level: String
 }
 
 @Test func anOutcomeSetsTheCellState() {
-    #expect(EditState(Outcome(outcome: "stored")) == .saved)
+    #expect(EditState(Outcome(outcome: "stored")) == .idle)
     #expect(EditState(Outcome(outcome: "refused")) == .failed)
     #expect(EditState(nil) == .failed)
     #expect(EditState(Outcome(outcome: "needs_input")) == .idle)

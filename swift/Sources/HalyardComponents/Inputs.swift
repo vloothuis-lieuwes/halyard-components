@@ -182,7 +182,9 @@ struct RadioControl: View {
         let current = parseRadio(c.value.wrappedValue, choices: choices.map(\.value))
         let marks = verdictMarks(c.decor, choices: choices.map(\.value))
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: c.label + (c.required && !c.readonly ? " *" : "")).accessibilityHidden(true)
+            if !c.labelHidden {
+                Text(verbatim: c.label + (c.required && !c.readonly ? " *" : "")).accessibilityHidden(true)
+            }
             ForEach(Array(choices.enumerated()), id: \.offset) { _, x in
                 let chosen = x.value == current
                 let verdict = marks[x.value]

@@ -55,17 +55,15 @@ func numberProblem(_ e: Components.Edit, _ v: String, _ strings: UIStrings) -> S
     return nil
 }
 
-/// Where a kept inline edit stands: saving until the outcome, then saved
-/// or failed.
+/// Where a kept inline edit stands: saving until the outcome, then idle or
+/// failed.
 enum EditState: Equatable {
-    case idle, saving, saved, failed
+    case idle, saving, failed
 
-    /// The state after an outcome: stored is saved; refused, or nothing
-    /// sent or answered, is failed; anything else (such as needs_input,
-    /// which the app asks for) is idle.
+    /// The state after an outcome: refused, or nothing sent or answered, is
+    /// failed; anything else is idle.
     init(_ out: Outcome?) {
         switch out?.outcome {
-        case "stored": self = .saved
         case nil, "refused": self = .failed
         default: self = .idle
         }
@@ -75,7 +73,7 @@ enum EditState: Equatable {
 /// A table cell drawn as an inline edit. Text, number and date keep on
 /// Return or on leaving the field, a choice on a pick, a boolean on each
 /// toggle (core 6.5.4); typing alone never sends. Escape drops the draft.
-/// While the submit waits the cell says it is saving, then saved, or not
+/// The cell says that it is saving only when that takes long, and says not
 /// saved with the refusal's problems under the cell, keeping the value sent.
 struct InlineEditCell: View {
     @Environment(\.halyardStrings) private var strings
@@ -89,6 +87,8 @@ struct InlineEditCell: View {
     /// The last value this cell sent, so a refusal at /values/value shows here.
     @State private var sent: String?
     @State private var state = EditState.idle
+    /// The waiting change takes long.
+    @State private var slow = false
     @FocusState private var focused: Bool
 
     private var start: String { editStart(edit, row.cell(column.field)) }
@@ -113,13 +113,9 @@ struct InlineEditCell: View {
                     Image(systemName: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                         .accessibilityLabel(Text(verbatim: strings(.notSaved)))
-                } else if state == .saving {
+                } else if state == .saving, slow {
                     ProgressView().controlSize(.mini)
                         .accessibilityLabel(Text(verbatim: strings(.saving)))
-                } else if state == .saved {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel(Text(verbatim: strings(.saved)))
                 }
             }
             ForEach(Array(((hint.map { [$0] } ?? []) + problems.map { $0.detail ?? $0.code }).enumerated()), id: \.offset) { _, p in
@@ -186,7 +182,12 @@ struct InlineEditCell: View {
         draft = nil
         sent = v
         state = .saving
+        slow = false
         let item = item, action = action, subject = row.id, field = ID(column.field)
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            if sent == v, state == .saving { slow = true }
+        }
         Task { @MainActor in
             let out = await item.submit(action, subject: subject, field: field, values: ["value": .string(v)])
             // A newer keep of this cell owns the state.

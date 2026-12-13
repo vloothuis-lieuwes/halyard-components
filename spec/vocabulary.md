@@ -494,8 +494,9 @@ decoders; no type uses it.
   problem about the block at `/fields/<field>` or `/values/value`. A
   `stale` problem drops the draft, as core 6.5.4 says. `needs_input` opens
   its page (core 7.2).
-- **Drawing.** The client shows per cell whether a change is being saved,
-  is saved or failed, not by colour alone. The input's accessible name is
+- **Drawing.** The client shows at the cell a change that failed, and one
+  that takes long to save, not by colour alone. It shows nothing for a
+  stored change (core 6.5.4). The input's accessible name is
   the row label and the column label. A cell may look like text until the
   pointer is over it or it has focus (core 6.5.4).
 - **Keys.** In a table drawn as a grid, up and down move to the inline
@@ -508,8 +509,8 @@ decoders; no type uses it.
   Enter edits the cell: a one-line prompt for `text`, `number` and
   `date` (a number that fails its hints asks again with the problem), a
   menu for `choice`, a toggle for `boolean`. A kept value that differs
-  sends the action with `values.value`. The cell shows the value with a
-  mark while it saves, then saved, or failed keeping the value.
+  sends the action with `values.value`. The cell shows the value sent
+  while it saves, with a mark when that takes long or failed.
 - **Server.** The server reads `values.value` only. It checks it as any
   input value (core 7.1) and refuses a bad one with `invalid` at
   `/values/value`. It answers a submit without `values.value` with
@@ -841,9 +842,11 @@ grading, such as the answers of a practice test. Its `marks` is a list of
 - The first entry for a key counts. A client reads at most 200 entries.
   An entry whose `mark` is not listed, or whose `key` is not a choice
   value, is ignored.
-- It shows the answer. A server MUST NOT send it before the answer is
-  final, such as before the user has handed in. Send it only with the
+- It shows the answer. A server MUST NOT send `correct` before the answer
+  is final, such as before the user has handed in. Send it only with the
   input `readonly`, or on a page where the answer can no longer change.
+- While the user may still try again, a server MAY mark as `incorrect`
+  only the choices that the user tried and was told are wrong.
 - Presentation only: a client may ignore it. The server also puts the
   verdict in text on the page, such as a `text@1` with `tone@1` that
   says which answer is right.
@@ -1763,8 +1766,10 @@ question. Core `choice` stays the input for a long list.
   the list closed, so moving through the choices does not send each one.
 - A `readonly` radio shows every choice with the chosen one marked, and
   nothing to choose.
+- Choosing the chosen choice again keeps it again, so a change that
+  failed can be sent once more (core 6.5.4).
 - Choices are marked as right or wrong only by `verdict@1` (section
-  8.3), which the server sends once the answer is final.
+  8.3), which says when the server may send it.
 
 The Go package `vocab` has `FormatLocal`, `ParseLocal`, `ParseColor`,
 `ParseOrder`, `FormatOrder` and `ParseRadio` for this.

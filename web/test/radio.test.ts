@@ -1,5 +1,5 @@
 import type { Page } from "@sourcehaven/halyard";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseRadio, verdictMarks } from "../src/radio";
 import { fixturePage } from "./fixtures";
 import { clickText, mount, settle } from "./harness";
@@ -80,6 +80,56 @@ describe("halyard-components.radio", () => {
     r.click();
     await settle(app);
     expect(server.submits.at(-1)?.values).toEqual({ answer: "c" });
+  });
+
+  it("keeps an arrow-key change on a click on that option, and a click without a pointer", async () => {
+    const { app, server } = await mount(radioPage());
+    const c = radios(app)[2];
+    c!.focus();
+    c!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    c!.checked = true;
+    c!.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle(app);
+    expect(server.submits).toHaveLength(0);
+    c!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    c!.click();
+    await settle(app);
+    expect(server.submits.map((s) => s.values)).toEqual([{ answer: "c" }]);
+    radios(app)[0]!.click();
+    await settle(app);
+    expect(server.submits).toHaveLength(2);
+  });
+
+  it("sends a failed choice again on a second click, and a stored one not", async () => {
+    const { app, server } = await mount(radioPage());
+    const click = async (): Promise<void> => {
+      const r = radios(app).find((x) => x.value === "c")!;
+      r.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      r.click();
+      await settle(app);
+    };
+    server.answer = async () => ({ outcome: "refused", refused: [{ code: "unavailable", detail: "Try again." }] });
+    await click();
+    expect(server.submits).toHaveLength(1);
+    await click();
+    expect(server.submits).toHaveLength(2);
+  });
+
+  it("does not read a window that loses focus as leaving", async () => {
+    const { app, server } = await mount(radioPage());
+    const c = radios(app)[2]!;
+    c.focus();
+    c.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    c.checked = true;
+    c.dispatchEvent(new Event("change", { bubbles: true }));
+    const has = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+    c.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    await settle(app);
+    expect(server.submits).toHaveLength(0);
+    has.mockRestore();
+    c.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    await settle(app);
+    expect(server.submits).toHaveLength(1);
   });
 
   it("does not keep an arrow-key change until focus leaves the group", async () => {

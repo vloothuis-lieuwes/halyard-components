@@ -1053,7 +1053,15 @@ func TestTableInlineEdits(t *testing.T) {
 	if len(h.submitted) != 1 || h.submitted[0] != `set-tue ann {"value":"7.5"}` {
 		t.Fatalf("submitted %v", h.submitted)
 	}
-	if out := ansi.Strip(h.view(120, 20)); !strings.Contains(out, "7.5 …") {
+	if out := ansi.Strip(h.view(120, 20)); !strings.Contains(out, "7.5") || strings.Contains(out, "7.5 …") {
+		t.Fatalf("want the value sent, without a saving mark yet:\n%s", out)
+	}
+	// Only a change that takes long says so.
+	wait := slowSave
+	slowSave = 0
+	out = ansi.Strip(h.view(120, 20))
+	slowSave = wait
+	if !strings.Contains(out, "7.5 …") {
 		t.Fatalf("no saving state:\n%s", out)
 	}
 	h.thens[0](&halyard.Outcome{Outcome: halyard.Refused})
@@ -1067,13 +1075,10 @@ func TestTableInlineEdits(t *testing.T) {
 	}
 	h.prompt("8")
 	h.thens[1](&halyard.Outcome{Outcome: halyard.Stored})
-	if out := ansi.Strip(h.view(120, 20)); !strings.Contains(out, "✓") {
-		t.Fatalf("no saved state:\n%s", out)
+	if out := ansi.Strip(h.view(120, 20)); strings.Contains(out, "✓") || strings.Contains(out, "…") {
+		t.Fatalf("a stored change shows a mark:\n%s", out)
 	}
 	h.set(&p)
-	if out := ansi.Strip(h.view(120, 20)); strings.Contains(out, "✓") {
-		t.Fatalf("saved mark kept after a new page:\n%s", out)
-	}
 	// Five day cells: right stops at Friday; Total is no inline edit.
 	for range 6 {
 		h.v.Key("right")
