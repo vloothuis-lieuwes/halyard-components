@@ -277,7 +277,7 @@ halyard-app .hy-relation-list { position: absolute; z-index: var(--rl-z-menu); l
 
 /* ---- Notices and progress ---- */
 halyard-app .hy-toasts { position: fixed; right: var(--rl-space-4); bottom: var(--rl-space-4); z-index: var(--rl-z-modal); display: flex; flex-direction: column; gap: var(--rl-space-2); }
-halyard-app .hy-toast { display: flex; align-items: flex-start; gap: var(--rl-space-2); max-width: 380px; padding: var(--rl-space-3) var(--rl-space-4); border-radius: var(--rl-radius-lg); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-raised); box-shadow: var(--rl-shadow-lg); }
+halyard-app .hy-toast { display: flex; align-items: flex-start; gap: var(--rl-space-2); max-width: 380px; overflow-wrap: anywhere; padding: var(--rl-space-3) var(--rl-space-4); border-radius: var(--rl-radius-lg); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-raised); box-shadow: var(--rl-shadow-lg); }
 halyard-app .hy-progress { animation: hy-progress 1.4s ease-in-out infinite; background: var(--rl-color-accent); }
 @media (prefers-reduced-motion: reduce) {
   halyard-app .hy-progress { animation: none; }

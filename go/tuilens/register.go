@@ -67,6 +67,8 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Decoration(r, vocab.TypeToneV1)
 	tui.Decoration(r, vocab.TypeIconV1)
 
+	registerCopy(r)
+
 	// App input types (vocabulary 18).
 	tui.Input(r, vocab.InputColor, tui.InputControl{Placeholder: "#rrggbb", Swatch: func(v string) (string, bool) {
 		c, err := vocab.ParseColor(v)

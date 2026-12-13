@@ -1,0 +1,19 @@
+{
+  "doc": "How a copy@1 text is cleaned (vocabulary 19). copied is null when nothing is copied. repeat, when set, repeats text that many times.",
+  "cases": [
+    {"name": "plain text", "text": "TKT-12", "copied": "TKT-12"},
+    {"name": "empty", "text": "", "copied": null},
+    {"name": "only spaces and breaks", "text": " \n\t ", "copied": null},
+    {"name": "only hidden characters", "text": "\u200b\u202e\ufeff", "copied": null},
+    {"name": "spaces at the ends", "text": "  a b  ", "copied": "a b"},
+    {"name": "a line break cannot run a command", "text": "echo hi\nrm -rf x\n", "copied": "echo hi rm -rf x"},
+    {"name": "a run of breaks is one space", "text": "a\r\n\tb\u2028\u2029c\u0085d", "copied": "a b c d"},
+    {"name": "control characters", "text": "a\u0000\u001b]52;c;eA==\u0007b\u007f\u009bc", "copied": "a]52;c;eA==bc"},
+    {"name": "bidi controls", "text": "a\u202egpj.\u202c\u2066b\u2069\u200e\u200f\u061c", "copied": "agpj.b"},
+    {"name": "invisible characters", "text": "a\u00ad\u180e\u200b\u2060\u2064\ufeff\ufff9b", "copied": "ab"},
+    {"name": "tag characters", "text": "ok\udb40\udc41\udb40\udc42\udb40\udc7f", "copied": "ok"},
+    {"name": "joiners stay", "text": "\ud83d\udc69\u200d\ud83d\udcbb \u0645\u06cc\u200c\u062e", "copied": "\ud83d\udc69\u200d\ud83d\udcbb \u0645\u06cc\u200c\u062e"},
+    {"name": "4096 characters", "text": "\ud83d\ude00", "repeat": 4096, "copied": "\ud83d\ude00"},
+    {"name": "one more is not cut but refused", "text": "\ud83d\ude00", "repeat": 4097, "copied": null}
+  ]
+}
