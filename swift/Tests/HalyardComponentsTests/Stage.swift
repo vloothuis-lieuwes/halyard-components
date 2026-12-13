@@ -74,11 +74,24 @@ import SwiftUI
     /// Clicks the window at a point in screen coordinates.
     func click(_ at: NSPoint) {
         let p = window.convertPoint(fromScreen: at)
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            let e = NSEvent.mouseEvent(with: type, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+        func event(_ type: NSEvent.EventType) -> NSEvent? {
+            NSEvent.mouseEvent(with: type, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)
-            if let e { window.sendEvent(e) }
         }
+        guard let down = event(.leftMouseDown), let up = event(.leftMouseUp) else { return }
+        // Selectable text on macOS 15 waits for the release before the press
+        // returns, so one is in the queue first. Other views get theirs after
+        // the press. A posted event stops the current run loop, and the test
+        // run ends with its own, so this has a loop of its own.
+        CFRunLoopPerformBlock(CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue) { [window] in
+            MainActor.assumeIsolated {
+                window.postEvent(up, atStart: false)
+                window.sendEvent(down)
+                window.discardEvents(matching: .leftMouseUp, before: nil)
+                window.sendEvent(up)
+            }
+        }
+        CFRunLoopRunInMode(.defaultMode, 1, true)
     }
 
     func close() { window.close() }
