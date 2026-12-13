@@ -219,14 +219,15 @@ func recordLook(b *halyard.Block, p vocab.RecordV1) look {
 
 // viewText draws text@1: Markdown, or plain text. Marks are underlined
 // (core 3.1); on Markdown only when text is the Markdown source
-// (vocabulary 12.2). The block menu lists every mark.
+// (vocabulary 12.2). The block menu lists every mark. Images of the server
+// are drawn once they are loaded.
 func viewText(it tui.Item[vocab.TextV1]) string {
 	marks := halyard.Marks(it.Block)
 	if it.Props.Markdown != "" {
 		if it.Props.Text != it.Props.Markdown {
 			marks = nil
 		}
-		return strings.Join(markedMarkdown(it.Props.Markdown, marks, it.Width), "\n")
+		return strings.Join(markedMarkdown(it.Props.Markdown, marks, it.Width, it.Images), "\n")
 	}
 	return tui.Marked(tui.Clip(it.Props.Text, 16<<10), marks)
 }

@@ -725,8 +725,8 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
     not cropped. It is not a link: a click on the record does what it did
     before.
   - When the image fails to load, the client draws nothing in its place.
-  - A client that does not load Markdown images, such as a terminal,
-    draws no thumbnail.
+  - A terminal draws no thumbnail, nor does a client that does not load
+    Markdown images.
   - On a page, it draws the image before the page's title where the title
     heads the screen (core 20.4), such as a logo next to "LISS panel" in
     a phone's navigation bar. On the menu page, it goes before the name of
@@ -1388,7 +1388,13 @@ These rules apply to every Markdown prop, such as `text@1` and
   address.
 
 A terminal shows Markdown as text with simple emphasis, and a link as its
-text followed by its target.
+text followed by its target. It draws the images of a `text@1` from a server
+path with block characters in colour, and puts the texts of an SVG on them as
+real characters. An image keeps its aspect and is at most as wide as the text.
+The images of one text share half the height of the screen. The alt text and
+the target show while an image loads, when it fails, in a table, in other
+Markdown, when there is too little room, without colour (`NO_COLOR`) and with
+the option `-images=false`.
 
 ### 12.1 Task items
 
