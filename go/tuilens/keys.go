@@ -6,7 +6,8 @@ import (
 	"github.com/vloothuis-lieuwes/halyard-components/go/vocab"
 )
 
-// The key bar labels of the lenses (tui.KeyHint), in English and Dutch.
+// The key bar labels of the lenses (tui.KeyHint) and the texts of a card, in
+// English and Dutch.
 var keyLabels = map[string]string{
 	"links":    "koppelingen",
 	"tick":     "afvinken",
@@ -23,6 +24,12 @@ var keyLabels = map[string]string{
 	"previous": "vorige",
 	"changes":  "wijzigingen",
 	"contents": "inhoud",
+	"flip":     "omdraaien",
+
+	"Front":                "Voorkant",
+	"Back":                 "Achterkant",
+	"Enter or Space: flip": "Enter of spatie: omdraaien",
+	"image":                "afbeelding",
 }
 
 // say answers label en in the app's language.

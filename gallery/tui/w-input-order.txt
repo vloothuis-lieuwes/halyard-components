@@ -5,14 +5,14 @@
 │  WORK                            ││   Put the steps of protein synthesis in order.                                                       │
 │   ▣ Inbox                      3 ││                                                                                                      │
 │   ★ Next action                  ││   Answer                                                                                             │
-│   # Bugs                     ▲ 5 ││   ▌ Steps *: b                                                                                       │
-│   ▥ Board                        ││   ▌   Type the letters in order, such as c,a,b,d. a: Translation. b: Transcription. c: mRNA leaves   │
-│   ═ Gantt                        ││   ▌     the nucleus. d: The protein folds.                                                           │
-│   ▦ Calendar                     ││     [ Check ]                                                                                        │
-│   ◫ Dashboard                    ││                                                                                                      │
-│                                  ││                                                                                                      │
-│  OPEN WORK                       ││                                                                                                      │
-│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   # Bugs                     ▲ 5 ││   ▌ Steps *                                                                                          │
+│   ▥ Board                        ││   ▌   1. Transcription                                                                               │
+│   ═ Gantt                        ││   ▌ › ·  Translation                                                                                 │
+│   ▦ Calendar                     ││   ▌   ·  mRNA leaves the nucleus                                                                     │
+│   ◫ Dashboard                    ││   ▌   ·  The protein folds                                                                           │
+│                                  ││   ▌   Type the letters in order, such as c,a,b,d. a: Translation. b: Transcription. c: mRNA leaves   │
+│  OPEN WORK                       ││   ▌     the nucleus. d: The protein folds.                                                           │
+│   ▢ TKT-12 Fix login             ││     [ Check ]                                                                                        │
 │   ▢ DOC-3 Release notes          ││                                                                                                      │
 │                                  ││                                                                                                      │
 │  MORE                            ││                                                                                                      │
@@ -33,4 +33,4 @@
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter edit · esc menu · tab pane · q quit · ? help
+ r reload · enter place · esc menu · tab pane · q quit · ? help

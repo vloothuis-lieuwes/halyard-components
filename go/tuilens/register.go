@@ -52,6 +52,8 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Block(r, vocab.TypePresenceV1, vocab.DecodePresenceV1, viewPresence)
 	tui.Block(r, vocab.TypeStepsV1, vocab.DecodeStepsV1, viewSteps)
 
+	tui.Block(r, vocab.TypeFlashcardV1, vocab.DecodeFlashcardV1, viewFlashcard, tui.WithControl(flashcardControl))
+
 	tui.Markup(r, vocab.TypeGroupV1, viewGroup)
 	tui.Markup(r, vocab.TypeTabV1, viewTab)
 
@@ -78,6 +80,7 @@ func Register(r *tui.Renderers, opts ...Option) {
 		return c, err == nil
 	}})
 	tui.Input(r, vocab.InputDatetime, tui.InputControl{Placeholder: "YYYY-MM-DDTHH:MM"})
+	tui.Input(r, vocab.InputOrder, tui.InputControl{Choices: true, Ordered: true})
 	tui.Input(r, vocab.InputRadio, tui.InputControl{Choices: true, Marks: verdictMarks})
 
 	for name, open := range lenses {
