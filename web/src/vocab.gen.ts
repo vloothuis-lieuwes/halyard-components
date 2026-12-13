@@ -1473,7 +1473,7 @@ export const manifest: Manifest = {
       }
     },
     "verdict@1": {
-      "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.",
+      "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.",
       "props": {
         "marks": {
           "type": "list<mark>",
@@ -2383,7 +2383,7 @@ export function encodeToneV1(v: ToneV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "tone@1", v);
 }
 
-/** The props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too. */
+/** The props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too. */
 export interface VerdictV1 {
   /** At most 200. The first entry for a key counts. */
   marks: Mark[];

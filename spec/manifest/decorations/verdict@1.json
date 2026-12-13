@@ -1,5 +1,5 @@
 {
-  "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.",
+  "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.",
   "appliesTo": [
     "halyard.input@1"
   ],

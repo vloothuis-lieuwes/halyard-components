@@ -1475,7 +1475,7 @@ public enum Components: Vocabulary {
               }
             },
             "verdict@1": {
-              "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.",
+              "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.",
               "props": {
                 "marks": {
                   "type": "list<mark>",
@@ -2629,7 +2629,7 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// The props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.
+    /// The props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.
     public struct VerdictV1: DecorationProps, Equatable {
         public static let typeName = "halyard-components.verdict@1"
         public static var vocabulary: Manifest { Components.manifest }

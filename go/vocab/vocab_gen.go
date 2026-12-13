@@ -1478,7 +1478,7 @@ const manifestJSON = `{
 			}
 		},
 		"verdict@1": {
-			"doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.",
+			"doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.",
 			"props": {
 				"marks": {
 					"type": "list<mark>",
@@ -3573,7 +3573,7 @@ func (v ToneV1) Encode() map[string]any {
 	return m
 }
 
-// VerdictV1 holds the props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send it only once the answer is final, and put the verdict in text elsewhere on the page too.
+// VerdictV1 holds the props of decoration verdict@1. Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.
 type VerdictV1 struct {
 	// At most 200. The first entry for a key counts.
 	Marks []Mark `json:"marks"`
