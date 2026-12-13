@@ -310,3 +310,9 @@ halyard-app .hy-narrow summary.hy-menu-button::after { content: ""; position: ab
   halyard-app .hy-header, halyard-app .hy-bar { position: static; }
   halyard-app .hy-screen > .hy-page { --hy-sticky-top: 0px; }
 }
+
+/* Drawings often have black lines on no background, so in dark a picture gets a white one (vocabulary 12). */
+:root.dark :is(.hy-markdown img, .hyc-card-image) { background: #fff; padding: 8px; border-radius: 8px; box-sizing: border-box; }
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) :is(.hy-markdown img, .hyc-card-image) { background: #fff; padding: 8px; border-radius: 8px; box-sizing: border-box; }
+}

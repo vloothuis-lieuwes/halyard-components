@@ -169,3 +169,21 @@ func TestParseRadio(t *testing.T) {
 		t.Errorf("nil choices: got %v", err)
 	}
 }
+
+func TestCheckKeys(t *testing.T) {
+	many := strings.Split(strings.Repeat("é", MaxKeys), "")
+	long := strings.Repeat("😀", MaxKeyLength)
+	for _, in := range [][]string{nil, {"é", "ç", "qu", "<b>"}, {long}, many} {
+		if err := CheckKeys(in); err != nil {
+			t.Errorf("%q: %v", in, err)
+		}
+	}
+	for _, v := range []string{"", " ", "a b", "\u00a0", "\n", "\x00", "\x1b[m", "\u200b", "\u202e", "\u00ad", "\u2028", "\xff", long + "a"} {
+		if err := CheckKeys([]string{"a", v}); !errors.Is(err, ErrKeys) {
+			t.Errorf("%q: got %v, want ErrKeys", v, err)
+		}
+	}
+	if err := CheckKeys(append(many, "a")); !errors.Is(err, ErrKeys) {
+		t.Errorf("too many: got %v", err)
+	}
+}

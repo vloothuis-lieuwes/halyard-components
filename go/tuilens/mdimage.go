@@ -52,6 +52,9 @@ func imagesOf(im imageDrawer, lines []mdLine, size int) *drawImages {
 
 // draw returns the drawing of path in at most width cells.
 func (d *drawImages) draw(path string, width int) ([]string, bool) {
+	if d == nil {
+		return nil, false
+	}
 	lines, ok := d.im.Draw(path, width, d.share)
 	if !ok {
 		return nil, false

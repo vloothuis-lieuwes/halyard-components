@@ -68,6 +68,8 @@ extension Renderers {
         block(Components.FlowV1.self) { FlowView(item: $0) }
         block(Components.PresenceV1.self) { PresenceView(item: $0) }
         block(Components.StepsV1.self) { StepsView(item: $0) }
+        // The card shows its actions on its back only, so nothing around it offers them (vocabulary 11.10).
+        block(Components.FlashcardV1.self, ownControls: true) { FlashcardView(item: $0) }
         block(Components.PlacesV1.self) { item in PlacesView(item: item, reset: item.reset) }
 
         markup(Components.GroupV1.self) { m in

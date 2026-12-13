@@ -7,6 +7,7 @@ import SwiftUI
 /// The app input types of this vocabulary (vocabulary 18).
 public let inputColor = "halyard-components.color"
 public let inputDatetime = "halyard-components.datetime"
+public let inputOrder = "halyard-components.order"
 public let inputRadio = "halyard-components.radio"
 
 extension Renderers {
@@ -14,6 +15,7 @@ extension Renderers {
     mutating func addInputs() {
         input(inputColor) { ColorControl(c: $0) }
         input(inputDatetime) { DatetimeControl(c: $0) }
+        input(inputOrder) { OrderControl(c: $0) }
         input(inputRadio) { RadioControl(c: $0) }
         addMarkdownEditor()
     }

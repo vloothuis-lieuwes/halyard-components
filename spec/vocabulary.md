@@ -664,7 +664,7 @@ returns `vocab.Labels` for the request's context.
 | `message@1` | `entry@1` with an `Author` field holding the author's name, an `At` field when `at` is set, a `Reactions` field such as `+1 2, eyes 1` when there are reactions, and the text. An edited message adds `(edited)` to the text. |
 | `diff@1` | `entry@1` whose text shows the change: equal hunks as they are, deleted text as `[-text-]`, inserted text as `{+text+}`. |
 | `steps@1` | `entry@1` with one field per step: the step's label and its state, `done`, `current`, `next` or `todo`. The manifest declares this fallback in full. |
-| `flashcard@1` | `entry@1` with the same label, a `Front` field with the front and a `Back` field with the back, both as Markdown source. The manifest's own fallback puts the front and the back in the text instead, a blank line between them. A client without the block shows the back at once. |
+| `flashcard@1` | `entry@1` with the same label, a `Front` field with the front and a `Back` field with the back, both as Markdown source. The manifest's own fallback puts the front and the back in the text instead, a blank line between them. The fallback shows the back at once. The web, Swift and terminal clients draw the block itself (section 11.10). |
 | `log@1` | `entry@1` whose text holds the lines, one per line, after a line `(N earlier lines)` when `dropped` is more than 0. A `Status` field says `running`, `succeeded` or `failed`. |
 | `group@1`, `tab@1`, `aside@1` | `section@1` with the same label. An unlabelled `aside@1` gives an unlabelled section: layout. |
 | `depends@1` | `related@1` with the label `depends`. |
@@ -1350,7 +1350,7 @@ translation in a practice test. The user flips it to see the other side.
 | `front` | The front, as Markdown (section 12). Required. |
 | `back` | The back, as Markdown. |
 | `image` | A server path of an image on the back. The rules of `thumb@1` apply: a client loads only a server path that passes the core 10.1 path rules, with the user's credentials, and ignores any other value, such as an `https` or `data:` URL. |
-| `alt` | Plain text that says what the image shows. Empty: the image is decorative, so the back must say what the user needs. |
+| `alt` | Plain text that says what the image shows. The client shows this text in place of the image when the image does not load or the client cannot draw it. Empty: the image is decorative, so the back must say what the user needs. |
 | `flipped` | The side the card shows first: `false` the front, `true` the back. Default `false`. |
 | `hint` | One line of plain text on the front, such as "Think first, then flip." |
 
@@ -1358,22 +1358,48 @@ translation in a practice test. The user flips it to see the other side.
 click on the card, or Space or Enter while the card has focus, flips it.
 A click on a link in the card follows the link and does not flip it. The
 client shows the side `flipped` names when it first draws the card, and
-again when the server sends the card with another front, back, image or
-`flipped`. So the server sets `flipped` to show the back, such as after
-an answer. The web client turns the card over with an animation, and
-switches sides at once when the user prefers reduced motion.
+again when the server sends the card with another block id, front, back,
+image or `flipped`. So the server sets `flipped` to show the back, such
+as after an answer.
+
+The client picks the side before it draws the new card, so the back of
+the new card never shows by accident. The web client turns the card over
+with an animation when the user flips it. It shows a new card without
+that animation. When the user prefers reduced motion, the sides always
+switch at once.
 
 **Actions.** The block's own actions (scope `block`), such as "Knew it"
 and "Not yet", show under the card only while the back shows. They are
 ordinary actions: the block's class lists them (core 6.3), and the
-server records the answer and sends the next card.
-A client that gets the fallback shows the back and the actions at once.
+server records the answer and sends the next card. While the front shows,
+their keys do nothing and assistive technology does not find them.
 
-**Accessibility.** The card is one focusable control that says which side
-shows. The hidden side is not read and its links take no focus.
+**One block id per turn.** In a session with many cards, the server gives
+each turn its own block id, such as `card-12` for the twelfth card done.
+The number goes up with every card and never starts again, also when the
+same card comes back. The scope of the actions and the outcome's `focus`
+name the new id. This has two effects:
 
-A terminal and the Swift client do not draw the block. They leave it out
-of their caps and get the fallback of section 7.
+- A second tap on an action of the old card gets `unknown_action`. It
+  does not answer the next card.
+- The new card shows its own side, also when its text is the same.
+
+**Accessibility.** The card has one control that flips it and says which
+side shows. The hidden side is not read and its links take no focus. The
+links on the side that shows stay reachable.
+
+**Clients.**
+
+- Web: the card is the control. A click, or Space or Enter while it has
+  focus, flips it.
+- Swift: a tap on the card flips it. For assistive technology the card is
+  a container with a Flip button that names the side, then the text and
+  links of that side. The client announces the new side after a flip.
+- Terminal: the card takes focus, and Enter or Space flips it.
+
+A server sends a client without the block the fallback of section 7. A
+client that gets the block but does not know it shows the block with all
+its props. Both show the back and the actions at once.
 
 ## 12. Markdown
 
@@ -1395,6 +1421,8 @@ These rules apply to every Markdown prop, such as `text@1` and
   any other source. It shows a link with the alt text in its place, under
   the link rules above. So reading a page does not leak the reader's
   address.
+- In a dark theme a client SHOULD put a white background behind an image,
+  because drawings often have black lines and no background of their own.
 
 A terminal shows Markdown as text with simple emphasis, and a link as its
 text followed by its target. It draws the images of a `text@1` from a server
@@ -1487,6 +1515,7 @@ that the list was cut.
 | `copy@1` `text` | 4096 characters; a longer text is not copied at all |
 | `record@1` `markers` | 20 markers per record |
 | `edit` `choices` | 200 choices per action |
+| `choices` of a `halyard-components.keys` input (section 18) | 40 entries; each 1 to 8 code points. A longer entry is left out, not cut |
 | Card table columns (section 11.3) | 50 columns per card |
 | `navigate` `contents` (section 11.8) | 200 entries per page |
 | `navigate` `changes` (section 11.8) | 2000 changes per page |
@@ -1687,7 +1716,7 @@ entries, the tabs are Home, Menu and Search.
 
 ## 18. Input types
 
-This vocabulary defines four app input types (core 6.5). A client
+This vocabulary defines five app input types (core 6.5). A client
 without a control for one draws it as `text`. The server still checks every value
 and refuses a bad one with `invalid`.
 
@@ -1695,6 +1724,7 @@ and refuses a bad one with `invalid`.
 |---|---|---|
 | `halyard-components.color` | `#rrggbb` | A colour picker beside the hex text. |
 | `halyard-components.datetime` | `YYYY-MM-DDTHH:MM` | A date and time picker. |
+| `halyard-components.keys` | Any text of one line | A text field with buttons that insert characters. |
 | `halyard-components.order` | Choice values joined by `,`, such as `c,a,b` | The choices to put in order. |
 | `halyard-components.radio` | One choice value, or empty | Every choice in view; the user takes one. |
 
@@ -1702,6 +1732,8 @@ and refuses a bad one with `invalid`.
 {"name": "accent", "input": "halyard-components.color", "value": "#2f6feb", "pattern": "#[0-9a-fA-F]{6}"}
 {"name": "starts", "input": "halyard-components.datetime", "value": "2026-12-08T14:00",
  "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}", "help": "Times shown in Europe/Amsterdam."}
+{"name": "verb", "input": "halyard-components.keys", "value": "", "maxLength": 40,
+ "choices": [{"value": "é", "label": "é"}, {"value": "ç", "label": "ç"}, {"value": "ê", "label": "ê"}]}
 {"name": "steps", "input": "halyard-components.order", "value": "", "pattern": "[a-c](,[a-c]){0,2}",
  "help": "Type the letters in order, such as c,a,b. a: Translation. b: Transcription. c: mRNA leaves the nucleus.",
  "choices": [{"value": "a", "label": "Translation"}, {"value": "b", "label": "Transcription"},
@@ -1735,6 +1767,31 @@ arithmetic. The server:
 - refuses a time the clocks skip, such as 02:30 on the night they go
   forward, with `invalid`, and reads a time that occurs twice, when they
   go back, as the earlier one.
+
+**Keys.** The input is one line of text, as core `text`, with help for
+characters that are hard to type. Its `choices` are those characters, such
+as `é` and `ç` in a French test. A client can draw a button for each one.
+
+- The value is free text. It can hold characters that are not in
+  `choices`. The server treats it as any text: it checks it, and never
+  trusts or draws it as markup.
+- Each entry of `choices` is 1 to 8 code points. It has no white space
+  (Unicode `White_Space`), control characters (`Cc`) or format characters
+  (`Cf`, such as bidi controls). There are at most 40 entries (section
+  13). A client leaves out an entry that breaks these rules. The Go
+  function `CheckKeys` checks them for the server.
+- The button shows the entry's `value`, so the user sees what it inserts.
+  A server sets `label` to the same text. A client ignores another label.
+- A button inserts the `value` at the cursor, or in place of the selected
+  text. The cursor goes after it. Focus stays in the field.
+- A button only changes the draft, as typing does. It never keeps the
+  input (core 6.5.4) and never sends the form. In an autosave form the
+  input is kept on Enter or when focus leaves the field.
+- `maxLength` counts code points, as in core. A button does nothing when
+  the text would get longer than `maxLength`.
+- A `readonly` input shows its value and no buttons.
+- A client without the buttons draws `text`. Nothing is lost, so `help`
+  does not need to list the characters.
 
 **Order.** The input puts its `choices` in an order, such as the steps
 of a process. The value is the values of the choices in the order the
@@ -1785,7 +1842,7 @@ question. Core `choice` stays the input for a long list.
   8.3), which says when the server may send it.
 
 The Go package `vocab` has `FormatLocal`, `ParseLocal`, `ParseColor`,
-`ParseOrder`, `FormatOrder` and `ParseRadio` for this.
+`ParseOrder`, `FormatOrder`, `ParseRadio` and `CheckKeys` for this.
 
 Clients:
 
@@ -1797,13 +1854,24 @@ Clients:
   while the value is empty, and Clear when the input is not required.
 - Terminal: for a colour or a date and time, a text field with a
   placeholder, and a colour block after a valid colour.
+- Keys: the web client draws the text field with a row of buttons under
+  it. The buttons are in a group named after the input, and each has a name
+  such as "Insert é". They are at least 32 pixels high, and at least 44
+  on a touch screen. The Tab key skips them, because the characters can
+  also be typed; assistive technology finds them. The Swift and terminal
+  clients draw a text field without buttons: their keyboards have the
+  characters.
 - Order: the web client draws the placed choices as a numbered list and
   the choices still to place as buttons under it. A click, or Enter or
   Space on a focused button, places a choice at the end or takes a
   placed one back. Each change sets the value and keeps the input, as a
   pick does (core 6.5.4), so an autosave form sends it. Focus stays in
   the same list where it can. A read-only order shows the placed choices,
-  numbered, with no buttons. The Swift and terminal clients draw `text`.
+  numbered, with no buttons. The Swift client draws the same two lists,
+  and a tap places a choice or takes it back. The terminal client draws
+  one list, in which each placed choice shows its number. Enter or Space
+  places the choice under the cursor at the end, or takes it back. In both
+  clients each change also sets the value and keeps the input.
 - Radio: the web client draws a native radio button per choice, each in
   a bordered row with its label, in a group named by the input's label
   (role `radiogroup`). The radios of one input share a name of their own.

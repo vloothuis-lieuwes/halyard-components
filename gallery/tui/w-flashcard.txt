@@ -1,20 +1,20 @@
 ╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ◂ Engineering ▸                 ││ Flashcard                                                                                            │
 │  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
-│                                  ││ ▌ Card 7 of 20                                                                                       │
-│  WORK                            ││ ▌   het **hart**                                                                                     │
-│   ▣ Inbox                      3 ││ ▌                                                                                                    │
-│   ★ Next action                  ││ ▌   the *heart*                                                                                      │
-│   # Bugs                     ▲ 5 ││   Card 8 of 20                                                                                       │
-│   ▥ Board                        ││     de long                                                                                          │
-│   ═ Gantt                        ││                                                                                                      │
-│   ▦ Calendar                     ││     the *lung*                                                                                       │
-│   ◫ Dashboard                    ││                                                                                                      │
-│                                  ││                                                                                                      │
-│  OPEN WORK                       ││                                                                                                      │
-│   ▢ TKT-12 Fix login             ││                                                                                                      │
-│   ▢ DOC-3 Release notes          ││                                                                                                      │
-│                                  ││                                                                                                      │
+│                                  ││ ▌ ╭─ Card 7 of 20 ─────────────────────────────────────── Front ─╮                                   │
+│  WORK                            ││ ▌ │                                                              │                                   │
+│   ▣ Inbox                      3 ││ ▌ │                           het hart                           │                                   │
+│   ★ Next action                  ││ ▌ │                                                              │                                   │
+│   # Bugs                     ▲ 5 ││ ▌ │                   Think first, then flip.                    │                                   │
+│   ▥ Board                        ││ ▌ │                                                              │                                   │
+│   ═ Gantt                        ││ ▌ ╰─────────────────────────────────────── Enter or Space: flip ─╯                                   │
+│   ▦ Calendar                     ││   ╭─ Card 8 of 20 ──────────────────────────────────────── Back ─╮                                   │
+│   ◫ Dashboard                    ││   │                                                              │                                   │
+│                                  ││   │                                                              │                                   │
+│  OPEN WORK                       ││   │                           the lung                           │                                   │
+│   ▢ TKT-12 Fix login             ││   │                                                              │                                   │
+│   ▢ DOC-3 Release notes          ││   │                                                              │                                   │
+│                                  ││   ╰─────────────────────────────────────── Enter or Space: flip ─╯                                   │
 │  MORE                            ││                                                                                                      │
 │   ⌕ Search                       ││                                                                                                      │
 │   ⚙ Settings                     ││                                                                                                      │
@@ -33,4 +33,4 @@
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter actions · a actions · esc menu · tab pane · q quit · ? help
+ enter/space flip · r reload · esc menu · tab pane · q quit · ? help

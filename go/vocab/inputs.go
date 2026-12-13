@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // App input types of this vocabulary (vocabulary 18, core 6.5).
@@ -18,6 +20,9 @@ const (
 	InputOrder = Name + ".order"
 	// InputRadio holds one choice value, with every choice in view.
 	InputRadio = Name + ".radio"
+	// InputKeys holds one line of text. Its choices are characters that a
+	// client can insert with a button.
+	InputKeys = Name + ".keys"
 )
 
 // Patterns a server sends as the pattern hint of the app input types, so
@@ -178,4 +183,35 @@ func ParseRadio(v string, choices []string) (string, error) {
 		}
 	}
 	return "", ErrRadio
+}
+
+// Limits of the choices of an InputKeys input (vocabulary 13).
+const (
+	// MaxKeys is the most entries.
+	MaxKeys = 40
+	// MaxKeyLength is the most code points of one entry.
+	MaxKeyLength = 8
+)
+
+// ErrKeys is returned for entries that an InputKeys input may not have.
+var ErrKeys = errors.New("vocab: not the entries of a keys input")
+
+// CheckKeys checks the choice values of an InputKeys input: at most MaxKeys
+// entries, each of 1 to MaxKeyLength code points without white space,
+// control or format characters. It returns ErrKeys when one breaks a limit;
+// a client leaves such an entry out. The value the user sends is free text:
+// the server checks it as it checks any text.
+func CheckKeys(values []string) error {
+	if len(values) > MaxKeys {
+		return ErrKeys
+	}
+	for _, v := range values {
+		if v == "" || !utf8.ValidString(v) || utf8.RuneCountInString(v) > MaxKeyLength ||
+			strings.ContainsFunc(v, func(r rune) bool {
+				return unicode.IsSpace(r) || unicode.In(r, unicode.Cc, unicode.Cf)
+			}) {
+			return ErrKeys
+		}
+	}
+	return nil
 }

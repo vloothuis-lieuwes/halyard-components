@@ -241,7 +241,9 @@ func markedInline(_ text: String, runs: [[Int]], run: inout Int) -> AttributedSt
     var out = AttributedString()
     for r in parsed.runs {
         var attrs = r.attributes
-        if let image = attrs.imageURL {
+        // An image from a server path is drawn as one (vocabulary 12), without marks.
+        let picture = attrs.imageURL.map { $0.scheme == nil && allowedLink($0) } ?? false
+        if let image = attrs.imageURL, !picture {
             attrs.imageURL = nil
             // A remote image becomes a link the user confirms; never loaded.
             if image.scheme?.lowercased() == "http" || image.scheme?.lowercased() == "https" { attrs.link = image }
@@ -254,7 +256,7 @@ func markedInline(_ text: String, runs: [[Int]], run: inout Int) -> AttributedSt
             guard !piece.isEmpty else { return }
             var a = AttributedString(piece)
             a.mergeAttributes(attrs)
-            if runs.indices.contains(run), !runs[run].isEmpty {
+            if !picture, runs.indices.contains(run), !runs[run].isEmpty {
                 a.backgroundColor = Color.yellow.opacity(0.35)
                 if attrs.link == nil { a.link = URL(string: "halyard-mark:\(run)") }
             }
@@ -330,17 +332,17 @@ struct MarkedMarkdownView: View {
     @ViewBuilder private func view(_ b: MarkedBlock, _ text: AttributedString) -> some View {
         switch b {
         case .heading(let level, _):
-            Text(text).font(level <= 1 ? .title2.bold() : level == 2 ? .title3.bold() : .headline)
+            MarkdownInline(text).font(level <= 1 ? .title2.bold() : level == 2 ? .title3.bold() : .headline)
         case .paragraph:
-            Text(text)
+            MarkdownInline(text)
         case .item(let marker, let depth, _):
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: marker).foregroundStyle(.secondary)
-                Text(text)
+                MarkdownInline(text)
             }
             .padding(.leading, CGFloat(depth) * 16)
         case .quote:
-            Text(text).foregroundStyle(.secondary).padding(.leading, 10)
+            MarkdownInline(text).foregroundStyle(.secondary).padding(.leading, 10)
                 .overlay(alignment: .leading) { Rectangle().fill(.tertiary).frame(width: 3) }
         case .code:
             Text(text).font(.system(.callout, design: .monospaced)).padding(8)

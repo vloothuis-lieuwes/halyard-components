@@ -60,6 +60,7 @@ jobs:
 
   swift:
     runs-on: macos-15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: swift
