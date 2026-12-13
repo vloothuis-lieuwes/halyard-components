@@ -16,16 +16,18 @@ const maxMarkdown = 16 << 10
 // section 12): headings bold, emphasis, code in colour, lists with
 // bullets, tables with ruled cells, and each link or image as its text
 // followed by its target. HTML comments are dropped, as on the web; other
-// raw HTML stays text. Images are never loaded. The source must come
+// raw HTML stays text. It draws no images (see viewText). The source must come
 // from the cleaned page; it is cleaned again here.
 func markdown(src string, width int) []string {
-	return drawLines(parseMarkdown(src), width, nil)
+	return drawLines(parseMarkdown(src), width, nil, nil)
 }
 
-// markedMarkdown is markdown with the marks underlined (vocabulary 12.2).
-// A source that is cut or changed by cleaning draws no marks.
-func markedMarkdown(src string, marks []halyard.Mark, width int) []string {
-	return drawLines(parseMarkdown(src), width, mdMarks(src, marks))
+// markedMarkdown is markdown with the marks underlined (vocabulary 12.2)
+// and, when im is set, its images drawn. A source that is cut or changed by
+// cleaning draws no marks.
+func markedMarkdown(src string, marks []halyard.Mark, width int, im imageDrawer) []string {
+	lines := parseMarkdown(src)
+	return drawLines(lines, width, mdMarks(src, marks), imagesOf(im, lines, len(src)))
 }
 
 // isFence reports whether a trimmed line opens or closes fenced code.

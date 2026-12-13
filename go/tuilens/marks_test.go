@@ -75,7 +75,7 @@ func TestMarkedMarkdown(t *testing.T) {
 	a, b := at("logged out")
 	c, d := at("30 minutes")
 	e, f := at("text\n```\ncode here\n```\naf")
-	out := strings.Join(markedMarkdown(src, []halyard.Mark{mk(a, b), mk(c, d), mk(e, f)}, 80), "\n")
+	out := strings.Join(markedMarkdown(src, []halyard.Mark{mk(a, b), mk(c, d), mk(e, f)}, 80, nil), "\n")
 	plain := ansi.Strip(out)
 	for _, want := range []string{"Users are logged out when", "☐ Wait 30 minutes", "Heading text", "  code here", "after"} {
 		if !strings.Contains(plain, want) {
@@ -105,7 +105,7 @@ func TestMarksWorstCase(t *testing.T) {
 		marks = append(marks, mk(i*7, len(src)-i*5))
 	}
 	start := time.Now()
-	lines := markedMarkdown(src, marks, 80)
+	lines := markedMarkdown(src, marks, 80, nil)
 	if d := time.Since(start); d > time.Second {
 		t.Fatalf("took %v", d)
 	}
@@ -138,7 +138,7 @@ func TestTextMarksNeedTheSource(t *testing.T) {
 func TestMarkedMarkdownLinkTarget(t *testing.T) {
 	src := "see [the docs](/docs/page) now"
 	i := strings.Index(src, "docs/page")
-	out := strings.Join(markedMarkdown(src, []halyard.Mark{mk(i, i+4), mk(i+6, len(src))}, 80), "\n")
+	out := strings.Join(markedMarkdown(src, []halyard.Mark{mk(i, i+4), mk(i+6, len(src))}, 80, nil), "\n")
 	if plain := ansi.Strip(out); !strings.Contains(plain, "</docs/page>") || strings.ContainsAny(plain, "") {
 		t.Errorf("target not clean: %q", plain)
 	}
@@ -147,7 +147,7 @@ func TestMarkedMarkdownLinkTarget(t *testing.T) {
 	}
 
 	long := strings.Repeat("x\n", maxMarkdown/2-8)
-	out = strings.Join(markedMarkdown(long, []halyard.Mark{mk(0, 3)}, 80), "\n")
+	out = strings.Join(markedMarkdown(long, []halyard.Mark{mk(0, 3)}, 80, nil), "\n")
 	if strings.Contains(out, "\x1b[4m") {
 		t.Error("marks drawn on a source cut after marking")
 	}

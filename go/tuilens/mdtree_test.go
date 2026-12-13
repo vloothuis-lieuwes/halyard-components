@@ -141,7 +141,7 @@ func TestPassageWorstCase(t *testing.T) {
 	table += strings.Repeat("|\n", (maxMarkdown-len(table))/2)
 	for _, src := range []string{src, wide, table, "> " + strings.ReplaceAll(wide, "\n", "\n> "), "- " + strings.ReplaceAll(wide, "\n", "\n  ")} {
 		start := time.Now()
-		out := markedMarkdown(src, marks, 80)
+		out := markedMarkdown(src, marks, 80, nil)
 		textPassage(tui.Item[vocab.TextV1]{Props: vocab.TextV1{Markdown: src, Text: src}})
 		if d := time.Since(start); d > time.Second {
 			t.Fatalf("took %v", d)
@@ -157,7 +157,7 @@ func TestPassageWorstCase(t *testing.T) {
 // Alt text is not displayed text: never marked.
 func TestImageAltIsNotMarked(t *testing.T) {
 	src := "see ![alt text](/c.png) end"
-	out := strings.Join(markedMarkdown(src, []halyard.Mark{mk(0, len([]rune(src)))}, 80), "\n")
+	out := strings.Join(markedMarkdown(src, []halyard.Mark{mk(0, len([]rune(src)))}, 80, nil), "\n")
 	if strings.Contains(strings.Join(underlined(out), "|"), "alt") {
 		t.Fatalf("alt text underlined: %q", out)
 	}
