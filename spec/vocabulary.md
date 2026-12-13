@@ -2,8 +2,8 @@
 
 Core: Halyard 2.0.
 
-This vocabulary names the lenses, block types, markup kinds, link kinds and
-decorations that the `halyard-components` libraries draw.
+This vocabulary names the lenses, block types, markup kinds, link kinds,
+decorations and action kinds that the `halyard-components` libraries draw.
 
 `manifest/` defines every type and its props, one file per type: the
 member types, which props are core and which are optional, and their
@@ -671,6 +671,7 @@ returns `vocab.Labels` for the request's context.
 | `download@1` | `related@1` with the label `download`. That client cannot fetch the file; the outline still lists it. |
 | A lens | No lens, when the client lacks the lens or any type on the page. |
 | A decoration | Removed (core 20.2). Nothing takes its place. |
+| `copy@1` | None. The server leaves the action out (core 18.3), so the page also shows what it copies. |
 
 Block ids, classes, tokens and the outline tree stay the same. Core
 rewrites action selectors (manifest 6.5): a selector that names a type the
@@ -1483,6 +1484,7 @@ that the list was cut.
 | `fieldLinks` | 50 links per block |
 | `fieldTags` | 200 tags per block |
 | `thumb@1` `path` | 2048 characters |
+| `copy@1` `text` | 4096 characters; a longer text is not copied at all |
 | `record@1` `markers` | 20 markers per record |
 | `edit` `choices` | 200 choices per action |
 | Card table columns (section 11.3) | 50 columns per card |
@@ -1819,3 +1821,68 @@ Clients:
   cursor and keeps the input. Choosing the chosen one again sends it again
   only when its last change failed. A read-only radio shows the same rows
   without a cursor.
+
+## 19. Action kinds
+
+An action kind of this vocabulary runs on the client only, under the rules
+of core 6.1.3 and 6.1.4.
+
+### 19.1 Copy
+
+`copy@1` puts one line of text on the clipboard, such as a link to the page
+or an item's number. It only writes the clipboard, and sends nothing to the
+server.
+
+What the client copies:
+
+1. The web address of `path`, when `path` follows the path rules of core
+   10.1 and the client has web addresses for pages. The client makes the
+   address as it makes its own links, as an absolute address. It MUST use
+   only an `http` or `https` address of its own origin.
+2. Otherwise `text`, cleaned as described below.
+3. When neither is left, the client does not offer the action.
+
+The web client has web addresses, unless its app gives pages none. The
+Swift and terminal clients have none and copy `text`. A server that wants
+every client to offer the action sends `text` too.
+
+The client cleans `text`:
+
+- A text of more than 4096 characters (code points) counts as no text. The
+  client never cuts it: half a command or half an address can do something
+  else than the whole.
+- Each run of tabs and line breaks becomes one space, so pasting into a
+  shell runs nothing by itself.
+- Control characters, bidi controls and characters that draw nothing are
+  removed, as they could hide text. The zero-width joiner and non-joiner
+  stay: emoji and some scripts need them.
+- Spaces at both ends are removed.
+
+`fixtures/copy/text.json` holds the cases every client passes. The Go
+package `vocab` has `Copy`, which builds the action, and `CopyText`, which
+cleans a text.
+
+After the copy, the client says what it copied. It shows the whole text up
+to 120 characters. Of a longer text it shows the length, the start and the
+end. When the copy fails, the client says so.
+
+Rules for servers:
+
+- Do not use `copy@1` for a secret: the client shows what it copies, and a
+  device may share its clipboard with other devices.
+- Show on the page what the user must be able to copy. A client without the
+  kind does not get the action.
+- Name in `label` what is copied, such as "Copy link".
+
+Clients:
+
+- Web: the browser's clipboard API, called within the click. On a page
+  without `https` that API is missing, and the client uses the browser's
+  copy command, as plain text. When the browser refuses, the client tries
+  nothing else. It shows the text, to select and copy by hand, when it has
+  at most 300 characters.
+- SwiftUI: the general pasteboard of the device, as plain text.
+- Terminal: the escape sequence OSC 52, which carries the text as base64
+  only. A terminal does not answer whether it took the text, so the status
+  line says the text was sent to the terminal's clipboard. Some terminals
+  ignore it or ask the user first. The client never reads the clipboard.

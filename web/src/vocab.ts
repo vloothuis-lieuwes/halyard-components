@@ -76,6 +76,7 @@ export const T = {
   thumb: "halyard-components.thumb@1",
   looks: "halyard-components.looks@1",
   verdict: "halyard-components.verdict@1",
+  copy: "halyard-components.copy@1",
   depends: "halyard-components.depends@1",
   download: "halyard-components.download@1",
   entry: "halyard.entry@1",

@@ -1,0 +1,28 @@
+{
+  "name": "Copy a link or text",
+  "group": "overlay",
+  "status": "built",
+  "covers": "Components: action kind copy@1 (vocabulary 19).",
+  "check": "ok",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# About\n  - ! halyard-components.text@1: About\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/overlay-copy",
+    "title": "Copy a link or text",
+    "position": "p1",
+    "subject": "TKT-12",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "TKT-12", "type": "halyard-components.record@1", "label": "Fix login after session expiry", "props": {"key": "TKT-12"}},
+      {"id": "t", "type": "halyard-components.text@1", "label": "About", "props": {"text": "Copy the address of this page, its number or the branch name."}}
+    ],
+    "markup": [
+      {"id": "s:a", "kind": "halyard.section@1", "label": "About", "start": "t", "end": "t"}
+    ],
+    "actions": [
+      {"id": "cp-link", "kind": "halyard-components.copy@1", "label": "Copy link", "scope": {"level": "page"}, "weight": "main", "props": {"path": "/w/overlay-copy", "text": "TKT-12 Fix login after session expiry"}},
+      {"id": "cp-id", "kind": "halyard-components.copy@1", "label": "Copy number", "scope": {"level": "page"}, "props": {"text": "TKT-12"}},
+      {"id": "cp-branch", "kind": "halyard-components.copy@1", "label": "Copy branch name", "scope": {"level": "block", "target": "t"}, "props": {"text": "tkt-12-fix-login-after-session-expiry"}}
+    ]
+  }
+}

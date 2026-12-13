@@ -36,10 +36,10 @@ The "rela sends" column says whether rela's Halyard mapping
 | History | 4 | 4 | 0 | 0 | 0 |
 | Item | 16 | 11 | 5 | 0 | 0 |
 | Navigation | 8 | 7 | 1 | 0 | 0 |
-| Overlays | 6 | 6 | 0 | 0 | 0 |
+| Overlays | 7 | 6 | 1 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **120** | **97** | **23** | **0** | **0** |
+| **All** | **121** | **97** | **24** | **0** | **0** |
 
 ## Rows
 
@@ -213,6 +213,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Kind | Vue component | What it shows | Interactions | Halyard | Status | rela sends | Story |
 |---|---|---|---|---|---|---|---|
 | Action menus | `src/components/entity/EntityActionsMenu.vue`<br>`ExportMenu.vue`<br>`CopyMenu.vue`<br>`ConversionMenu.vue`<br>`FaceMenu.vue`<br>`src/components/common/SpaceCreateMenu.vue`<br>`pkg/overlay/RlMenu.vue` | Menus of sectioned actions: ⋯, Export, Copy, Convert, Create. | Arrow keys, Home, End, Escape. | Components: actions grouped by `props.menu` (vocabulary 15). | Covered | yes | `w-overlay-menu` |
+| Copy a link or text | `src/components/entity/CopyMenu.vue` | Copy actions: the address of the page, or a text such as its number. | Copy; a notice says what was copied. | Components: action kind `copy@1` (vocabulary 19). | Built | no | `w-overlay-copy` |
 | Command palette | `src/components/ui/CommandPaletteModal.vue`<br>`pkg/overlay/RlCommandPalette.vue` | A quick-jump search over items with a spinner. | Cmd+K; type; arrows; Enter; Escape. | Core: shell `search` (10.5); the client draws the palette. This story shows the search page it reads. | Covered | yes | `w-overlay-palette` |
 | Keyboard shortcuts | `src/components/ui/KeyboardShortcutsModal.vue`<br>`pkg/data/RlKbd.vue` | Groups of shortcuts: global, navigation, list, detail, form. | ? opens it; Escape closes. | Core: action `key` hints; the client lists them in its help. | Covered | yes | `w-overlay-shortcuts` |
 | Confirm dialog | `src/components/ui/ConfirmModal.vue`<br>`pkg/common/RlConfirmDialog.vue` | A destructive question with Cancel focused. | Confirm; Cancel; Escape. | Core: action `confirm` (6.1.5). | Covered | yes | `w-overlay-confirm` |

@@ -9,6 +9,7 @@ enum CMsg: CaseIterable, Sendable {
     case enterNumber, title
     case contents, details, changes, previousChange, nextChange, noChanges, incomplete, listIncomplete, changed
     case radioCorrect, radioIncorrect
+    case copyFailed
 }
 
 let componentTables: [String: [CMsg: String]] = [
@@ -23,6 +24,7 @@ let componentTables: [String: [CMsg: String]] = [
         .contents: "Contents", .details: "Details", .changes: "Changes", .previousChange: "Previous change", .nextChange: "Next change",
         .noChanges: "No changes", .incomplete: "(incomplete)", .listIncomplete: "The list is incomplete.", .changed: "changed",
         .radioCorrect: "correct", .radioIncorrect: "incorrect",
+        .copyFailed: "Copying did not work. Nothing was copied.",
     ],
     "nl": [
         .edited: "bewerkt", .agent: " (agent)", .finished: "Klaar", .failed: "Mislukt", .running: "Bezig", .files: "Bestanden", .name: "Naam",
@@ -35,6 +37,7 @@ let componentTables: [String: [CMsg: String]] = [
         .contents: "Inhoud", .details: "Details", .changes: "Wijzigingen", .previousChange: "Vorige wijziging", .nextChange: "Volgende wijziging",
         .noChanges: "Geen wijzigingen", .incomplete: "(onvolledig)", .listIncomplete: "De lijst is onvolledig.", .changed: "gewijzigd",
         .radioCorrect: "goed", .radioIncorrect: "fout",
+        .copyFailed: "Kopiëren is niet gelukt. Er is niets gekopieerd.",
     ],
 ]
 
@@ -45,6 +48,15 @@ extension UIStrings {
 
     func callAsFunction(_ m: CMsg) -> String {
         componentTables[lang]?[m] ?? componentTables["en"]![m]!
+    }
+
+    /// What was copied (vocabulary 19): all of a short text; the length, the
+    /// start and the end of a longer one.
+    func copied(_ s: String) -> String {
+        let all = s.unicodeScalars
+        if all.count <= 120 { return nl ? "Gekopieerd: “\(s)”" : "Copied: “\(s)”" }
+        let part = "\(String(all.prefix(80))) … \(String(all.suffix(30)))"
+        return nl ? "\(all.count) tekens gekopieerd: “\(part)”" : "Copied \(all.count) characters: “\(part)”"
     }
 
     /// "12 earlier lines".

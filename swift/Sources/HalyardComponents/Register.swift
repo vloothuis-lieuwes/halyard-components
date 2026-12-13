@@ -90,6 +90,7 @@ extension Renderers {
         region("halyard-components.inspector@1", placement: .trailing, rule: regionPush)
 
         addInputs()
+        addCopy()
         decoration(Components.SurfaceV1.self) { content, p in SurfaceDecoration(content: content, props: p) }
         // looks@1 colours the chosen value of a choice input (core 20.5); it draws no box.
         // On a record, a flow and a chart the views read it in place.

@@ -1,0 +1,15 @@
+{
+  "doc": "Puts one line of text, or the web address of a page of this app, on the clipboard (vocabulary 19). It only writes the clipboard and sends nothing to the server or another app; the platform may share its clipboard with other apps and devices of the user. At least one of text and path is needed.",
+  "props": {
+    "text": {
+      "type": "string",
+      "default": "",
+      "doc": "Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed."
+    },
+    "path": {
+      "type": "string",
+      "default": "",
+      "doc": "A page path by the path rules of core 10.1. A client with web addresses for pages copies the address of this page instead of text."
+    }
+  }
+}
