@@ -35,7 +35,7 @@ describe("danger actions in a button row", () => {
     expect(shell).toContain("halyard-app .hy-form > .hy-buttons > button.hy-danger { order: 1; }");
   });
 
-  it("sets them apart at the far end in the Atlas theme", () => {
-    expect(atlas).toContain(".hy-atlas .hy-form > .hy-buttons:has(> button:not(.hy-danger)) > button.hy-danger:not(.hy-danger ~ .hy-danger) { margin-inline-start: auto; }");
+  it("sets them apart at the far end of a form with inputs in the Atlas theme", () => {
+    expect(atlas).toContain(".hy-atlas .hy-form:has(.hy-input) > .hy-buttons:has(> button:not(.hy-danger)) > button.hy-danger:not(.hy-danger ~ .hy-danger) { margin-inline-start: auto; }");
   });
 });
