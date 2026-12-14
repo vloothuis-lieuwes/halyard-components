@@ -413,7 +413,9 @@ extension ItemNodes {
     /// the page, and its actions. With implied, the label is not drawn.
     @ViewBuilder func heading(_ n: TreeNode, _ m: Markup, implied: Bool = false) -> some View {
         // A malformed aside offers a form action only while its form is drawn (vocabulary 11.9).
-        let actions = m.kind == asideType ? asideActions(item.markupActions(m.id), forms: forms) : item.markupActions(m.id)
+        let all = m.kind == asideType ? asideActions(item.markupActions(m.id), forms: forms) : item.markupActions(m.id)
+        let comments = commentAction(m, all)
+        let actions = all.filter { $0.id != comments?.id }
         let count = isKind(m, groupType) ? Components.GroupV1.decode(m.props)?.count ?? -1 : -1
         HStack {
             ToneIcon(tone: decorTone(m.decor))
@@ -424,6 +426,7 @@ extension ItemNodes {
                     .font(depth == 0 ? .headline : .subheadline.weight(.semibold))
                     .foregroundStyle(depth == 0 ? .primary : .secondary)
             }
+            if let c = comments { CommentButton(action: c) { item.perform(c, subject: m.id) } }
             if count >= 0 {
                 Text(verbatim: "\(count)").font(.caption).foregroundStyle(.secondary)
                 let shown = blockCount(n)
@@ -432,7 +435,7 @@ extension ItemNodes {
             Spacer()
             if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
         }
-        .noRoom(implied && count < 0 && actions.isEmpty && Tone(decorTone(m.decor)).icon == nil, spacing: 8)
+        .noRoom(implied && count < 0 && all.isEmpty && Tone(decorTone(m.decor)).icon == nil, spacing: 8)
     }
 
     @ViewBuilder func children(_ n: TreeNode, _ m: Markup, implied: Bool = false) -> some View {
@@ -518,6 +521,43 @@ func cardDownloads(_ root: TreeNode, links: [Halyard.Link]) -> Set<ID> {
 /// (vocabulary 5.4): the first block action whose `props.icon` is `edit`.
 func editAction(_ actions: [Action]) -> Action? {
     actions.first { $0.scope.level == "block" && $0.props?["icon"] == .string("edit") }
+}
+
+/// The comment action of section@1 or group@1 markup m among its markup
+/// actions (vocabulary 5.5): the first `open` action without a form whose
+/// `props.icon` is `comment`.
+func commentAction(_ m: Markup, _ actions: [Action]) -> Action? {
+    guard m.kind == groupType || m.kind == "halyard.section@1" else { return nil }
+    return actions.first {
+        $0.scope.level == "markup" && $0.kind == "open" && ($0.formID ?? "").isEmpty && $0.props?["icon"] == .string("comment")
+    }
+}
+
+/// The drawn count of a comment action (vocabulary 5.5): nil for 0, no
+/// count or a bad one.
+func commentCount(_ a: Action) -> String? {
+    guard let v = a.props?["count"]?.numberValue, v >= 1, v == v.rounded() else { return nil }
+    return v > 99 ? "99+" : String(Int(v))
+}
+
+/// A comment action as a speech bubble with its count (vocabulary 5.5). The
+/// label is the accessible name and, with the key hint, the tooltip.
+struct CommentButton: View {
+    let action: Action
+    let run: () -> Void
+
+    var body: some View {
+        let tip = (action.key ?? "").isEmpty ? action.label : "\(action.label) (\(action.key ?? ""))"
+        Button(action: run) {
+            HStack(spacing: 3) {
+                Image(systemName: "bubble.left")
+                if let n = commentCount(action) { Text(verbatim: n).font(.caption).monospacedDigit() }
+            }
+        }
+        .buttonStyle(.borderless)
+        .help(Text(verbatim: tip))
+        .accessibilityLabel(Text(verbatim: action.label))
+    }
 }
 
 /// A block's edit action as a pen in its top-right corner (vocabulary 5.4).

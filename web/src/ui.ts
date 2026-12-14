@@ -124,6 +124,44 @@ export function editActionOf(actions: readonly Action[]): Action | null {
 }
 
 /**
+ * The comment action of a section@1 or group@1 among its markup actions
+ * (vocabulary 5.5): the first `open` action without a form whose
+ * `props.icon` is `comment`; or null.
+ */
+export function commentActionOf(m: Markup, actions: readonly Action[]): Action | null {
+  if (m.kind !== T.group && m.kind !== T.section) return null;
+  return actions.find((a) => a.scope.level === "markup" && a.kind === "open" && !a.form && a.props?.["icon"] === "comment") ?? null;
+}
+
+/** The drawn count of a comment action (vocabulary 5.5): "" for 0, no count or a bad one. */
+export function commentCount(a: Action): string {
+  const n = a.props?.["count"];
+  return typeof n !== "number" || !Number.isInteger(n) || n < 1 ? "" : n > 99 ? "99+" : String(n);
+}
+
+/**
+ * A comment action as a speech bubble with its count, in the heading row of
+ * markup id (vocabulary 5.5). The label is its accessible name and, with the
+ * key hint, its tooltip. It is a real link when the action has a URL.
+ */
+function commentButton(view: ViewContext, a: Action, id: string): TemplateResult {
+  const url = view.actionHref(a, id);
+  const tip = a.key ? `${a.label} (${a.key})` : a.label;
+  const count = commentCount(a);
+  const cls = `hy-icon-button hyc-comments${count ? " hyc-comments--some" : ""}`;
+  const body = html`${icon("message", 16)}${count ? html`<span class="hyc-comments-count" aria-hidden="true">${count}</span>` : nothing}`;
+  const click = (e: MouseEvent): void => {
+    e.stopPropagation();
+    if (url && (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)) return;
+    e.preventDefault();
+    view.run(a, { subject: id });
+  };
+  return url
+    ? html`<a href=${url} class=${cls} aria-label=${a.label} title=${tip} aria-keyshortcuts=${a.key ?? nothing} data-action=${a.id} @click=${click}>${body}</a>`
+    : html`<button type="button" class=${cls} aria-label=${a.label} title=${tip} aria-keyshortcuts=${a.key ?? nothing} data-action=${a.id} @click=${click}>${body}</button>`;
+}
+
+/**
  * The edit action of a block as a pen in the block's top-right corner
  * (vocabulary 5.4). The label is its accessible name and, with the key
  * hint, its tooltip. The rail keeps the pen in view while a long block
@@ -522,16 +560,18 @@ export function markupHead(
     : name;
   // An implied label is for assistive technology only, unless it is the fold's button (vocabulary 8.4).
   const implied = !!opts.implied && !fold;
+  const all = opts.actions === false ? [] : (opts.offer ?? ((as) => as))(view.resolver.markupActions(m.id));
+  const comments = commentActionOf(m, all);
   const cls = `hy-mtitle${implied ? " hyc-implied" : ""}`;
   const head =
     level === 2 ? html`<h2 class=${cls}>${title}</h2>` : level === 3 ? html`<h3 class=${cls}>${title}</h3>` : level === 4 ? html`<h4 class=${cls}>${title}</h4>` : html`<h5 class=${cls}>${title}</h5>`;
   return html`<div class="hy-mhead hy-mhead--${typeClass(m.kind)} hy-tone--${mp.tone} ${implied ? "hyc-mhead--implied" : ""} ${fold ? (fold.open ? "hy-mhead--open" : "hy-mhead--closed") : ""}" data-hy-markup=${m.id}>
-    ${toneMark(mp.tone)}${head}
+    ${toneMark(mp.tone)}${head}${comments ? commentButton(view, comments, m.id) : nothing}
     ${opts.supported === false || !mp.known ? html`<span class="hy-unsupported-type">unsupported ${m.kind}</span>` : nothing}
     ${total !== null ? html`<span class="hy-count" aria-label=${t("items", total)}>${total}</span>` : nothing}
     ${more ? html`<span class="hy-more">${t("moreCount", more)}</span>` : nothing}
     ${mp.summary ? html`<span class="hy-lane-summary">${mp.summary}</span>` : nothing}
-    ${opts.actions === false ? nothing : actionBar(view, (opts.offer ?? ((as) => as))(view.resolver.markupActions(m.id)), { subject: m.id }, true, name)}
+    ${actionBar(view, all.filter((a) => a !== comments), { subject: m.id }, true, name)}
     ${problems.map((p) => html`<span class="hy-block-problem" role="alert">${p.detail || p.code}</span>`)}
   </div>`;
 }

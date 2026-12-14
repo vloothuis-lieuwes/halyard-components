@@ -585,8 +585,8 @@ description.
 ```
 
 Core 6.1 leaves the props of core kinds free-form. As for `props.tick`
-(section 5.3), this section defines the value. A client ignores any other
-value of `props.icon`.
+(section 5.3), this section defines the value. Section 5.5 defines
+`comment` for headings. A client ignores any other value of `props.icon`.
 
 - Only the block's first edit action counts.
 - Where a client draws a block's actions as buttons with the block, not
@@ -604,6 +604,41 @@ value of `props.icon`.
   the block's menu.
 - Where it is drawn as the pen, the edit action is not the block's title
   link, even when it is the first navigation action.
+
+### 5.5 Comment action
+
+An `open` action without `form`, scoped to `halyard.section@1` or
+`group@1` markup, whose `props.icon` is `comment`, is the markup's
+**comment action**: it opens the comments about that markup, for example a
+`thread@1` page.
+
+```json
+{"id": "comments-recipients", "kind": "open", "intent": "task", "label": "2 comments on Recipients",
+ "to": "/items/7/comments/recipients",
+ "scope": {"level": "markup", "target": "part:recipients"},
+ "props": {"icon": "comment", "count": 2}}
+```
+
+- `props.count` is how many comments there are: an integer, 0 or more. A
+  client reads any other value as absent.
+- The label MUST state the count, when there is one, and name the markup,
+  so it makes sense in a menu and in a list of links.
+- The count and the label MUST cover only comments the user may read.
+- Only the markup's first comment action counts.
+- `item@1` draws the comment action in the markup's heading row, as an
+  icon button with a speech bubble: after the heading text, before the
+  group's own `count`, and outside the button that folds the part. The
+  label is the button's accessible name and, with the `key` hint, its
+  tooltip. The bubble has a contrast of at least 3:1. Other lenses with a
+  heading row MAY do the same.
+- A `count` above 0 is drawn with the bubble, above 99 as `99+`. It is
+  hidden from assistive technology, since the label states it. With 0 or
+  no count, the client draws the bubble alone.
+- It is never the navigation action that a dashboard card runs (section
+  11.3).
+- Elsewhere, such as in a menu, and in a client that does not know the
+  value, it is a plain markup action with its label. So is it in the
+  terminal.
 
 ## 6. Lens shape check
 

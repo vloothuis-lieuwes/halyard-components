@@ -232,6 +232,10 @@
 .hy-has-edit > .hy-block-head { padding-right: 32px; }
 @media (pointer: coarse) { .hy-edit-rail { --hy-edit-size: var(--rl-tap-target, 44px); } .hy-edit-corner { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hy-edit-corner { transition: none; } }
+/* A heading's comment action: a speech bubble with its count (vocabulary 5.5). */
+.hyc-comments { gap: 4px; text-decoration: none; font-size: var(--rl-font-size-sm); font-variant-numeric: tabular-nums; }
+.hyc-comments--some { color: var(--rl-color-text); }
+@media (pointer: coarse) { .hyc-comments { min-width: var(--rl-tap-target, 44px); min-height: var(--rl-tap-target, 44px); } }
 .hy-menu { position: relative; margin-left: auto; }
 .hy-menu-button { font: inherit; border: 0; background: none; cursor: pointer; padding: 0 4px; border-radius: 4px; color: var(--hy-muted); }
 .hy-menu-list { position: absolute; right: 0; top: 100%; z-index: var(--rl-z-menu); padding: 4px; background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-raised); border-radius: var(--rl-radius-lg); box-shadow: var(--rl-shadow-lg); }
@@ -503,6 +507,7 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hy-reaction { display: inline-flex; gap: 4px; padding: 1px 8px; border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-pill); font-size: var(--rl-font-size-xs); }
 .hy-reaction--mine { border-color: var(--rl-color-accent); background: var(--rl-color-bg-selected); }
 .hy-composer { display: flex; flex-direction: column; gap: var(--rl-space-2); align-items: flex-end; }
+.hy-composer > hyc-md-editor { width: 100%; }
 .hy-composer textarea { width: 100%; padding: var(--rl-space-2) var(--rl-space-3); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); font: inherit; color: inherit; resize: vertical; }
 .hy-empty { color: var(--rl-color-text-muted); }
 .hy-diff { margin: 0; outline: none; }

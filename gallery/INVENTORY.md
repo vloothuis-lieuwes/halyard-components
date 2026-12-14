@@ -190,6 +190,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Detail side panel | `src/components/entity/EntityDetailPanel.vue`<br>`pkg/task/RlDetailPanel.vue`<br>`pkg/overlay/RlDrawer.vue` | The item beside the list (?selected=), with expand and close. | Expand to the full page; close. | Components: the `inspector@1` region (vocabulary 17). | Covered | yes | `w-item-inspector` |
 | Aside with forms | `src/components/forms/SidePanel.vue` | A main form beside an aside that holds its Save button, two small forms of their own and the item's buttons. | Fill a form and send it with its button, wherever that is drawn; press an aside button. | Core: form actions name their form and their scope places them (6.5). Components: `stack@1` and `group@1` for the aside. | Covered | no | `w-item-aside-forms` |
 | Implied labels and field icons | None: for a review request form | A request form with buttons but no visible heading, and a card whose reviewer and version have an icon in place of the label. | None. | Components: decoration `halyard-components.implied@1` (vocabulary 8.4); `icon` in `halyard-components.looks@1` (vocabulary 8). | Built | no | `w-item-implied-labels` |
+| Comments on a section | None: for a review of a register entry | A speech bubble with the number of comments beside a section's heading. | Click opens the comments. | Components: the comment action, a markup action with `props.icon` `comment` (vocabulary 5.5). | Built | no | `w-item-comments` |
 | Flow run | `src/components/flows/FlowRunCard.vue`<br>`src/views/FlowRunView.vue`<br>`src/components/flows/FlowWaiting.vue`<br>`FlowStepForm.vue` | State pill, wait reason (roles, timers), the step form, events newest first, lifecycle buttons. | Cancel, retry; fill and complete the step. | Components: `item@1` with the item's `record@1`, `log@1` for events, a core form for the step. | Covered | yes | `w-item-flow-run` |
 | Flow state diagram | `src/components/flows/FlowDiagram.vue` | A Mermaid state diagram of the flow, the current state marked. | None. | Components: `steps@1` with the states in order, the current one marked (vocabulary 11.7); loops and branches as a field of the item's record. | Built | no | `w-item-flow-diagram` |
 | Document view | `src/components/entity/DocumentsPanel.vue`<br>`src/views/DocumentView.vue` | A rendered document, a document picker, a 'cached' badge, an export menu. | Pick a document; refresh; export. | Components: `text@1` `markdown`, a query form with a `choice`, `download@1`. | Covered | yes | `w-item-document` |
@@ -285,6 +286,12 @@ Built: `collapsed` and `count` on `group@1` (vocabulary 2).
 
 - **Nested tree** (`w-item-nested-tree`, built): nested `group@1` markup is the tree, one group per node with the node's `record@1` (its values) first and its children after it. `collapsed` draws a group closed: the item lens shows its heading with a twisty and its count, and hides its children until the user opens it. When one group of a level has `collapsed`, every group of that level has a twisty. The user's choice holds for the life of the screen; a frame changes it only when it changes the prop. `count` larger than the blocks in the group shows '+N more' (the truncation note). Web: the heading is a button with `aria-expanded`. Swift: a `DisclosureGroup`. Terminal: `▸` and `▾`; Enter toggles, right opens, left closes. A group that holds an input block never folds (core 6.5). Not built: the section-wide note that the tree hit its size limit.
 - **Accordion and disclosure** (`w-item-accordion`, built): sibling groups with `collapsed`, the first open and the others closed. Each opens on its own; there is no "one open at a time" mode.
+
+### Comments on a section
+
+Built: the comment action (vocabulary 5.5). No manifest change: `props.icon` and `props.count` are props of a core `open` action, which core 6.1 leaves free-form.
+
+- **Comments on a section** (`w-item-comments`, built): web and Swift draw the bubble and its count in the heading row. Terminal: a plain markup action with its label, which states the count.
 
 ### Implied labels and label icons
 

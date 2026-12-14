@@ -1,0 +1,31 @@
+{
+  "name": "Comments on a section",
+  "group": "item",
+  "status": "built",
+  "covers": "Components: the comment action of a section or group (props.icon comment, vocabulary 5.5) is a speech bubble with its count beside the heading; it opens the comments as a task. Without comments the bubble stands alone. Other markup actions stay as they are.",
+  "check": "ok",
+  "outline": "- ! halyard-components.record@1: Payroll\n# Recipients\n  - ! halyard-components.text@1: recipients\n# ! halyard-components.group@1: Purpose\n  - ! halyard-components.text@1: purpose\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/item-comments",
+    "title": "Comments on a section",
+    "position": "p1",
+    "subject": "REG-7",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "REG-7", "type": "halyard-components.record@1", "label": "Payroll", "props": {"key": "REG-7"}},
+      {"id": "recipients", "type": "halyard-components.text@1", "label": "", "props": {"text": "Tax office, pension fund"}},
+      {"id": "purpose", "type": "halyard-components.text@1", "label": "", "props": {"text": "Paying salaries"}}
+    ],
+    "markup": [
+      {"id": "s:recipients", "kind": "halyard.section@1", "label": "Recipients", "start": "recipients", "end": "recipients"},
+      {"id": "g:purpose", "kind": "halyard-components.group@1", "label": "Purpose", "start": "purpose", "end": "purpose"}
+    ],
+    "classes": {},
+    "actions": [
+      {"id": "c:recipients", "kind": "open", "label": "2 comments on Recipients", "scope": {"level": "markup", "target": "s:recipients"}, "to": "/w/thread-comments", "intent": "task", "props": {"icon": "comment", "count": 2}},
+      {"id": "history", "kind": "open", "label": "History", "scope": {"level": "markup", "target": "s:recipients"}, "to": "/w/table-grouped"},
+      {"id": "c:purpose", "kind": "open", "label": "Comment on Purpose", "scope": {"level": "markup", "target": "g:purpose"}, "to": "/w/thread-comments", "intent": "task", "props": {"icon": "comment", "count": 0}}
+    ]
+  }
+}
