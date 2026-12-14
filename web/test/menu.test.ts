@@ -51,6 +51,24 @@ describe("halyard-components.nav@1", () => {
     expect(app.querySelector(".hy-menu-actions [data-action='new']")).not.toBeNull();
   });
 
+  it("puts the actions of a labelled section in a menu on its heading's line", async () => {
+    const page = fixturePage("menu.json");
+    const sec = page.markup!.find((m) => m.label === "Work")!;
+    page.actions!.push({ id: "add", kind: "open", label: "Add work", to: "/s/eng/new", scope: { level: "markup", target: sec.id } } as never);
+    const { app } = await mount(page, server(), opts());
+    const group = app.querySelector(`.hy-menu-group[data-hy-markup="${sec.id}"]`)!;
+    const menu = group.querySelector<HTMLDetailsElement>(".hy-menu-group-row > details")!;
+    expect(menu.querySelector("summary")!.getAttribute("aria-label")).toBe("More: Work");
+    expect(group.querySelectorAll('[data-action="add"]')).toHaveLength(1);
+    // A section without actions has no menu.
+    expect(app.querySelectorAll(".hy-menu-group-row details")).toHaveLength(1);
+    menu.open = true;
+    menu.querySelector<HTMLElement>('[data-action="add"]')!.click();
+    await settle(app);
+    expect(menu.open).toBe(false);
+    expect(app.querySelector(".hy-header")!.textContent).toContain("X");
+  });
+
   it("draws the switcher in place of the app name at the head of the sidebar, inside the menu page's decorations", async () => {
     const s = server();
     const menu = { ...fixturePage("menu.json"), decor: [{ name: T.thumb, props: { path: "/logo.png", alt: "" } }] };

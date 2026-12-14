@@ -245,7 +245,8 @@ export class NavState {
     const box = area ? area.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
     let top = Math.max(0, box.top);
     const bottom = Math.min(window.innerHeight, box.bottom);
-    // A stuck toolbar hides what is under it.
+    // The app's header and a stuck toolbar hide what is under them.
+    top += parseFloat(getComputedStyle(this.host).getPropertyValue("--hy-sticky-top")) || 0;
     const bar = this.host.querySelector(".hyc-nav-bar")?.getBoundingClientRect();
     if (bar && bar.height > 0 && bar.top <= top + 1) top = Math.max(top, bar.bottom);
     const se = area ?? document.scrollingElement;
@@ -429,29 +430,31 @@ function stepper(nav: NavState): TemplateResult {
   const id = `${nav.uid}-changes`;
   return html`<div class="hyc-nav-changes" role="group" aria-label=${t("changes")}>
     <span class="hyc-nav-compare" aria-hidden="true">${t("compare")}</span>
-    <button type="button" class="hy-icon-button" data-hyc-step="previous" aria-label=${t("previousChange")} title=${t("previousChange")}
-      ?disabled=${m === 0 || nav.cur === 0} @click=${() => nav.step(-1)}>${icon("chevron-up")}</button>
-    <span class="hyc-nav-status">${status}${incomplete || changesCut ? html` <span class="hyc-nav-incomplete">${t("incomplete")}</span>` : nothing}</span>
-    <button type="button" class="hy-icon-button" data-hyc-step="next" aria-label=${t("nextChange")} title=${t("nextChange")}
-      ?disabled=${m === 0 || nav.cur === m - 1} @click=${() => nav.step(1)}>${icon("chevron-down")}</button>
-    <div class="hyc-nav-pop">
-      <button type="button" class="hyc-nav-button" data-hyc-open="list" aria-expanded=${nav.listOpen ? "true" : "false"} aria-controls=${id} ?disabled=${m === 0}
-        @click=${() => {
-          nav.listOpen = !nav.listOpen;
-          nav.contentsOpen = false;
-          nav.redraw();
-        }}>${t("changeList")}${icon("chevron-down", 14)}</button>
-      ${nav.listOpen
-        ? html`<ol class="hyc-popover hyc-nav-popover hyc-nav-changelist" id=${id}>
-            ${changes.map(
-              (c, i) => html`<li>
-                <button type="button" aria-current=${i === nav.cur ? "true" : nothing} @click=${() => void nav.goToChange(i)}>
-                  ${c.section ? html`<span class="hyc-nav-section">${c.section}</span>` : nothing}<span class="hyc-nav-text">${c.text}</span>
-                </button>
-              </li>`,
-            )}
-          </ol>`
-        : nothing}
+    <div class="hyc-nav-box">
+      <button type="button" class="hy-icon-button" data-hyc-step="previous" aria-label=${t("previousChange")} title=${t("previousChange")}
+        ?disabled=${m === 0 || nav.cur === 0} @click=${() => nav.step(-1)}>${icon("chevron-up")}</button>
+      <span class="hyc-nav-status">${status}${incomplete || changesCut ? html` <span class="hyc-nav-incomplete">${t("incomplete")}</span>` : nothing}</span>
+      <button type="button" class="hy-icon-button" data-hyc-step="next" aria-label=${t("nextChange")} title=${t("nextChange")}
+        ?disabled=${m === 0 || nav.cur === m - 1} @click=${() => nav.step(1)}>${icon("chevron-down")}</button>
+      <div class="hyc-nav-pop">
+        <button type="button" class="hyc-nav-button" data-hyc-open="list" aria-expanded=${nav.listOpen ? "true" : "false"} aria-controls=${id} ?disabled=${m === 0}
+          @click=${() => {
+            nav.listOpen = !nav.listOpen;
+            nav.contentsOpen = false;
+            nav.redraw();
+          }}>${t("changeList")}${icon("chevron-down", 14)}</button>
+        ${nav.listOpen
+          ? html`<ol class="hyc-popover hyc-nav-popover hyc-nav-changelist" id=${id}>
+              ${changes.map(
+                (c, i) => html`<li>
+                  <button type="button" aria-current=${i === nav.cur ? "true" : nothing} @click=${() => void nav.goToChange(i)}>
+                    ${c.section ? html`<span class="hyc-nav-section">${c.section}</span>` : nothing}<span class="hyc-nav-text">${c.text}</span>
+                  </button>
+                </li>`,
+              )}
+            </ol>`
+          : nothing}
+      </div>
     </div>
   </div>`;
 }

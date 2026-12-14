@@ -105,14 +105,17 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 .hy-atlas .hyc-nav-entry { padding: 7px 8px; font-size: 14px; line-height: 22px; border-radius: 4px; }
 .hy-atlas .hyc-nav-entry[aria-current] { background: var(--rl-color-sidebar-bg); }
 .hy-atlas .hyc-nav-entry.hyc-nav-entry--level0 { padding: 6px 8px; font-size: 12px; line-height: 18px; color: var(--hya-label); }
-/* The change stepper: a wide box with "n of m", then previous and next. */
+/* The change stepper: one box with "n of m", then previous, next and the list. */
+/* The label above the box makes the bar taller. */
+.hy-atlas .hyc-nav { --hyc-nav-bar-room: 5.75rem; }
 .hy-atlas .hyc-nav-changes { flex: 1; flex-wrap: wrap; gap: 8px; }
 .hy-atlas .hyc-nav-compare { font-size: 14px; color: var(--hya-label); font-weight: 500; }
-.hy-atlas .hyc-nav-status { order: 1; flex: 1; max-width: 683px; min-height: 36px; display: flex; align-items: center; padding: 6px 12px; font-size: 14px; border-radius: 4px; color: var(--hya-label); }
-.hy-atlas .hyc-nav-changes > [data-hyc-step="previous"] { order: 2; }
-.hy-atlas .hyc-nav-changes > [data-hyc-step="next"] { order: 3; }
-.hy-atlas .hyc-nav-changes > .hyc-nav-pop { order: 4; }
-.hy-atlas .hyc-nav-changes > .hy-icon-button, .hy-atlas .hyc-nav-button { width: auto; min-width: 36px; height: 36px; border: 1px solid var(--rl-color-border); border-radius: 4px; }
+.hy-atlas .hyc-nav-box { flex: 1; display: flex; align-items: center; gap: 4px; max-width: 683px; min-height: 36px; padding: 0 4px 0 12px; border: 1px solid var(--rl-color-border); border-radius: 4px; }
+.hy-atlas .hyc-nav-status { order: 1; flex: 1; min-width: 0; padding: 6px 0; border: 0; font-size: 14px; color: var(--hya-label); }
+.hy-atlas .hyc-nav-box > [data-hyc-step="previous"] { order: 2; }
+.hy-atlas .hyc-nav-box > [data-hyc-step="next"] { order: 3; }
+.hy-atlas .hyc-nav-box > .hyc-nav-pop { order: 4; }
+.hy-atlas .hyc-nav-box .hyc-nav-button { border: 0; }
 
 /* Sidebar. */
 .hy-atlas .hy-menu-lens { padding: 0 8px 8px; }

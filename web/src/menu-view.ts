@@ -1,4 +1,4 @@
-import { validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
+import { validPath, type Block, type Markup, type TreeNode } from "@sourcehaven/halyard";
 import { itemName, labelOf } from "./names";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
@@ -86,12 +86,7 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
         ${entries(c, level + 1)}
       </div>`;
     });
-  const plus = actions.length
-    ? html`<details class="hy-menu hy-menu-actions" @keydown=${closeOnEscape}>
-        <summary class="hy-icon-button" aria-haspopup="true" aria-label=${t("more")} title=${t("more")}>${icon("plus")}</summary>
-        <div class="hy-menu-list" @click=${CLOSE_MENU}>${actionBar(view, actions, perf, true, msg("pageActions"))}</div>
-      </details>`
-    : nothing;
+  const plus = actions.length ? moreMenu("plus", t("more"), actionBar(view, actions, perf, true, msg("pageActions"))) : nothing;
   const switches = repeat(switcher, key, (n) => draw(n.block!));
   // At the head of the app's sidebar, the switcher takes the place of the
   // app's name, with the "+" menu after it (vocabulary 11.1). There the app
@@ -113,8 +108,7 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
         sections,
         key,
         (s) => html`<section class="hy-menu-group" data-hy-markup=${s.markup!.id}>
-          ${s.markup!.label ? html`<h2 class="hy-menu-group-head">${labelOf(s.markup!)}</h2>` : nothing}
-          ${actionBar(view, view.resolver.markupActions(s.markup!.id), { subject: s.markup!.id }, true)}
+          ${sectionHead(view, s.markup!)}
           ${entries(s)}
         </section>`,
       )}
@@ -126,6 +120,29 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
         </section>`
       : nothing}
   </nav>`;
+}
+
+/**
+ * The head of a section: its label, with the section's actions in a "…"
+ * menu at the end of the line (vocabulary 11.1). Without a label there is
+ * no line to put the menu on, so the actions are buttons.
+ */
+function sectionHead(view: ViewContext, m: Markup): unknown {
+  const bar = actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true);
+  if (!m.label) return bar;
+  const label = labelOf(m);
+  return html`<div class="hy-menu-group-row">
+    <h2 class="hy-menu-group-head">${label}</h2>
+    ${bar === nothing ? nothing : moreMenu("ellipsis", `${t("more")}: ${label}`, bar)}
+  </div>`;
+}
+
+/** An icon button, named label, that opens a menu of actions. */
+function moreMenu(glyphName: string, label: string, bar: unknown): TemplateResult {
+  return html`<details class="hy-menu hy-menu-actions" @keydown=${closeOnEscape}>
+    <summary class="hy-icon-button" aria-haspopup="true" aria-label=${label} title=${label}>${icon(glyphName)}</summary>
+    <div class="hy-menu-list" @click=${CLOSE_MENU}>${bar}</div>
+  </details>`;
 }
 
 /** Closes the `details` menu that holds the event target. */

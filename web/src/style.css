@@ -72,6 +72,8 @@
 .hy-menu-sections { display: flex; flex-direction: column; gap: var(--rl-space-6); padding-top: var(--rl-space-1); }
 .hy-menu-group { display: flex; flex-direction: column; }
 .hy-menu-group-head { margin: 0 0 var(--rl-space-1); padding: 0 var(--rl-space-2); font-size: var(--rl-font-size-sm); font-weight: var(--rl-font-weight-normal); color: var(--rl-color-text-subtle); }
+.hy-menu-group-row { display: flex; align-items: center; gap: var(--rl-space-2); margin-bottom: var(--rl-space-1); }
+.hy-menu-group-row > .hy-menu-group-head { flex: 1; min-width: 0; margin-bottom: 0; }
 .hy-menu-group > .hy-actions { padding: 0 var(--rl-space-2) var(--rl-space-1); }
 .hy-nav-row { position: relative; }
 .hy-nav-item { position: relative; display: flex; align-items: center; gap: var(--rl-space-3); width: 100%; padding: 6px var(--rl-space-2); border: 0; border-radius: var(--rl-radius-md); background: transparent; font: inherit; font-size: var(--rl-font-size-md); color: var(--rl-color-text); text-align: left; text-decoration: none; cursor: pointer; }
@@ -120,12 +122,12 @@
 .hy-step--next { color: var(--rl-color-text); }
 .hy-step--next .hy-step-mark { border-style: dashed; border-color: var(--rl-color-accent); }
 .hy-avatar--more { background: var(--rl-color-bg-active); color: var(--rl-color-text-muted); }
-/* In an item, steps are a bar across the body: the label above, each mark above its name, a line between the marks. */
+/* In an item, steps are a bar across the body: the label above, each mark above its name, a line from the edge of one mark to the edge of the next. */
 .hy-item .hy-steps { display: flex; flex-direction: column; align-items: stretch; }
 .hy-item .hy-steps-list { flex-wrap: nowrap; align-items: flex-start; gap: 0; }
 .hy-item .hy-step { position: relative; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .hy-item .hy-step-link { flex-direction: column; }
-.hy-item .hy-step + .hy-step::before { position: absolute; top: calc(var(--hy-step-mark, 18px) / 2); inset-inline-end: 50%; width: 100%; margin: 0; }
+.hy-item .hy-step + .hy-step::before { position: absolute; top: calc(var(--hy-step-mark, 18px) / 2); inset-inline-end: calc(50% + var(--hy-step-mark, 18px) / 2); width: calc(100% - var(--hy-step-mark, 18px)); margin: 0; }
 .hy-item .hy-step-mark { position: relative; width: var(--hy-step-mark, 18px); height: var(--hy-step-mark, 18px); }
 .hy-item .hy-step--todo .hy-step-mark, .hy-item .hy-step--next .hy-step-mark { background: var(--rl-color-bg); }
 .hy-item .hy-step-label { overflow-wrap: anywhere; }
@@ -540,6 +542,8 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hyc-nav-bar { position: sticky; top: var(--hy-sticky-top, 0px); z-index: var(--rl-z-sticky, 2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-3); padding: var(--rl-space-2) 0; background: var(--rl-color-bg); }
 .hyc-nav-bar:not(:has(button)) { display: none; }
 .hyc-nav-changes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+/* A theme can draw the parts of the stepper as one box. */
+.hyc-nav-box { display: contents; }
 .hyc-nav-compare { flex-basis: 100%; font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); }
 .hyc-nav-status { font-size: var(--rl-font-size-sm); font-variant-numeric: tabular-nums; min-width: 12em; padding: 4px var(--rl-space-3); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); color: var(--rl-color-text-muted); }
 .hyc-nav-incomplete { color: var(--rl-color-text-muted); }
@@ -563,7 +567,7 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hyc-nav-aside { min-width: 0; }
 .hyc-nav-title { margin: 0 0 var(--rl-space-2); font-size: var(--rl-font-size-sm); font-weight: var(--rl-font-weight-semibold); color: var(--rl-color-text-muted); text-transform: uppercase; letter-spacing: .06em; }
 .hyc-nav-note { font-size: var(--rl-font-size-sm); color: var(--rl-color-text-muted); margin: var(--rl-space-2) 0 0; }
-.hyc-nav [data-hy-section], .hyc-nav .hy-mhead { scroll-margin-top: 3.5rem; }
+.hyc-nav [data-hy-section], .hyc-nav .hy-mhead { scroll-margin-top: calc(var(--hy-sticky-top, 0px) + var(--hyc-nav-bar-room, 3.5rem)); }
 .hyc-change { border-radius: 2px; }
 .hyc-change--current { outline: 2px solid var(--rl-color-accent, currentColor); outline-offset: 2px; }
 .hy-diff-unit[data-op] { border-left: 3px solid var(--rl-color-border); padding-left: var(--rl-space-2); margin-left: calc(-1 * var(--rl-space-2) - 3px); }
