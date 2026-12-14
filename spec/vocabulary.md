@@ -922,7 +922,8 @@ the page shows nowhere else. `vocab.Implied` builds it.
 - A form label that equals the label of its section or tab is left out
   only when that label is drawn.
 - Web: the heading is visually hidden. It becomes visible while it has the
-  keyboard focus, such as after a choice in the contents.
+  focus of a keyboard user, such as after a choice in the contents with the
+  keyboard.
 - SwiftUI: an element without a visible form has the label and the header
   trait.
 - Terminal: not drawn, so the label stays. A terminal has no separate text

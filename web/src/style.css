@@ -719,13 +719,15 @@ button.hyc-order-item:hover { background: var(--rl-color-bg-hover); }
 .hyc-form-repeats-section > .hy-markup > .hy-form > .hy-markup-header > .hy-content { display: none; }
 .hyc-form-repeats-section > .hy-markup > .hy-form > .hy-markup-header:not(:has(> :not(.hy-content))) { display: none; }
 /* A label that is clear without being drawn (vocabulary 8.4): for assistive
-   technology only. The heading shows while it has the keyboard focus, such
-   as after a choice in the contents. */
+   technology only. The heading shows while it has the focus of a keyboard
+   user, such as after a choice in the contents. */
 .hyc-form-implied { display: contents; }
 .hyc-form-implied > .hy-markup > .hy-form > .hy-markup-header > .hy-content,
 .hyc-implied:not(:focus-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hyc-form-implied > .hy-markup > .hy-form > .hy-markup-header:not(:has(> :not(.hy-content))),
-.hy-markup-header:has(> .hy-content:only-child > .hyc-mhead--implied > .hyc-implied:only-child:not(:focus-visible)) { margin: 0; }
+.hy-markup-header:has(> .hy-content:only-child .hyc-mhead--implied > .hyc-implied:only-child:not(:focus-visible)) { margin: 0; }
+/* The core draws a part's surface around its heading only, so a hidden one leaves no box. */
+.hy-markup-header .hy-decor:has(> .hyc-mhead--implied > .hyc-implied:only-child:not(:focus-visible)) { padding: 0; margin: 0; border: 0; background: none; box-shadow: none; }
 .hyc-mhead--implied:has(> .hyc-implied:only-child:not(:focus-visible)) { padding: 0; margin: 0; border: 0; }
 .hy-relation { position: relative; }
 .hy-relation-list { position: absolute; z-index: var(--rl-z-menu); left: 0; right: 0; top: 100%; max-height: 240px; overflow-y: auto; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border-raised); border-radius: var(--rl-radius-md); box-shadow: var(--rl-shadow-lg); }

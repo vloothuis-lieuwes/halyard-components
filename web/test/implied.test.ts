@@ -80,6 +80,15 @@ describe("implied@1 (vocabulary 8.4)", () => {
     expect(head.querySelector(".hyc-implied")).toBeNull();
   });
 
+  it("draws the label on an item page that is drawn as the outline", async () => {
+    const p = page();
+    delete p.subject;
+    const app = await show(p);
+    expect(app.querySelector("hyc-item")).toBeNull();
+    expect(app.querySelector('.hy-mhead[data-hy-markup="g:who"]')).not.toBeNull();
+    expect(app.querySelector(".hyc-implied, .hyc-form-implied")).toBeNull();
+  });
+
   it("draws the label outside the item lens", async () => {
     const p = page();
     delete p.lens;
