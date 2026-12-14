@@ -76,6 +76,7 @@ export const T = {
   thumb: "halyard-components.thumb@1",
   looks: "halyard-components.looks@1",
   verdict: "halyard-components.verdict@1",
+  implied: "halyard-components.implied@1",
   copy: "halyard-components.copy@1",
   depends: "halyard-components.depends@1",
   download: "halyard-components.download@1",
@@ -279,6 +280,30 @@ export function decorTone(decor: Block["decor"]): Tone {
 export function decorIcon(decor: Block["decor"]): string {
   const p = decorProps(decor, T.icon);
   return p === undefined ? "" : decodeIconV1(p).value.name;
+}
+
+/** Whether decor has implied@1: the label is clear without being drawn (vocabulary 8.4). */
+export function isImplied(decor: Block["decor"]): boolean {
+  return (decor ?? []).some((d) => d.name === T.implied);
+}
+
+/**
+ * The icon that stands for each field's label, by field key (vocabulary
+ * 8): from the first entry for the key, when known says the client has
+ * it. Fields that share an icon get none, as it would not tell them apart.
+ */
+export function labelIcons(looks: readonly Look[], fields: readonly { field?: string }[], known: (name: string) => boolean): Map<string, string> {
+  const read = looks.slice(0, MAX_LOOKS);
+  const out = new Map<string, string>();
+  const uses = new Map<string, number>();
+  for (const { field } of fields) {
+    const name = field ? read.find((l) => l.key === field)?.icon : "";
+    if (!name || !known(name)) continue;
+    out.set(field!, name);
+    uses.set(name, (uses.get(name) ?? 0) + 1);
+  }
+  for (const [field, name] of out) if (uses.get(name)! > 1) out.delete(field);
+  return out;
 }
 
 /** The looks of the first looks@1 in decor. */

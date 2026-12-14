@@ -112,6 +112,8 @@ extension Renderers {
         decoration(Components.ColspanV1.self) { content, _ in content }
         decoration(Components.GrowV1.self) { content, _ in content }
         decoration(Components.ShadeV1.self) { content, p in ShadeDecoration(content: content, props: p) }
+        // implied@1 draws no box: the item lens leaves the label out (vocabulary 8.4).
+        decoration(Components.ImpliedV1.self) { content, _ in content }
         // verdict@1 draws no box: the radio control reads it from its decor (vocabulary 8.3).
         decoration(Components.VerdictV1.self) { content, _ in content }
     }

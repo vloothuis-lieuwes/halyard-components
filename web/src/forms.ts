@@ -1,7 +1,7 @@
-import { initialValue, type Action, type Choice, type Outcome, type Resolver, type TreeNode } from "@sourcehaven/halyard";
+import { BASELINE_INPUT, initialValue, type Action, type Choice, type Outcome, type Resolver, type TreeNode } from "@sourcehaven/halyard";
 import { html, nothing, type TemplateResult } from "lit";
-import { isPageForm } from "./vocab";
-import type { ViewContext } from "./view";
+import { isImplied, isPageForm, T } from "./vocab";
+import { PageIndex, type ViewContext } from "./view";
 
 /** One input of a page form, as a lens draws it in its own controls. */
 export interface FormField {
@@ -133,6 +133,16 @@ export async function submitForm(view: ViewContext, f: PageForm, values: Record<
 }
 
 /**
+ * Whether form n draws no label because implied@1 says it is clear
+ * (vocabulary 8.4). An input with the form's label shows none of its own
+ * (core 6.5), so then the form draws it.
+ */
+export function impliedForm(n: TreeNode): boolean {
+  const label = n.markup?.label?.trim() ?? "";
+  return isImplied(n.markup?.decor) && !PageIndex.blocksIn(n).some((b) => b.type === BASELINE_INPUT && (b.label ?? "").trim() === label);
+}
+
+/**
  * Splits root for a lens: the tree without its page forms, and the page
  * forms the lens does not draw itself (claimed), drawn as the core client
  * draws a form, above the lens (vocabulary 1).
@@ -141,9 +151,10 @@ export function splitForms(view: ViewContext, root: TreeNode, claimed: (f: PageF
   if (!root.children.some(isPageForm)) return { root, forms: nothing };
   const drawn = new Set(pageForms(view.resolver, root).filter(claimed).map((f) => f.id));
   const rest = root.children.filter((c) => isPageForm(c) && !drawn.has(c.markup!.id));
+  const item = view.page.lens === T.item;
   return {
     root: { ...root, children: root.children.filter((c) => !isPageForm(c)) },
-    forms: rest.length ? html`<div class="hyc-page-forms">${view.tree(rest)}</div>` : nothing,
+    forms: rest.length ? html`<div class="hyc-page-forms">${rest.map((n) => (item && impliedForm(n) ? html`<div class="hyc-form-implied">${view.tree([n])}</div>` : view.tree([n])))}</div>` : nothing,
   };
 }
 

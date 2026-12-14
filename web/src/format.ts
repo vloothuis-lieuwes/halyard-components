@@ -81,6 +81,7 @@ export const ICON_MAP: Record<string, string> = {
   trash: "trash-2",
   user: "user",
   users: "users",
+  version: "layers",
 };
 
 /** Returns the glyph of a vocabulary icon name, or "" for an unknown name. */

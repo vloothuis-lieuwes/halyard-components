@@ -203,10 +203,11 @@ struct RecordDetail: View {
             }
             if !p.text.isEmpty { Text(verbatim: p.text).foregroundStyle(.secondary) }
             if !p.fields.isEmpty {
+                let symbols = labelSymbols(decor.looks, p.fields)
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
                     ForEach(Array(p.fields.enumerated()), id: \.offset) { _, f in
                         GridRow {
-                            Text(verbatim: f.label).foregroundStyle(.secondary)
+                            FieldLabel(text: f.label, symbol: symbols[f.field]).foregroundStyle(.secondary)
                             EditableField(item: item, field: f, look: fieldLook(looks: decor.looks, links: p.fieldLinks, tags: p.fieldTags, field: f.field))
                         }
                     }

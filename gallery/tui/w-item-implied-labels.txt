@@ -1,0 +1,36 @@
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Implied labels and field icons                                                                       │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││   Review                                                                                             │
+│  WORK                            ││       Waiting for review                                                                             │
+│   ▣ Inbox                      3 ││       Reviewer: Ada Jansen · Due date: 28 December 2026 · Version: 1.1                               │
+│   ★ Next action                  ││                                                                                                      │
+│   # Bugs                     ▲ 5 ││     Request a review                                                                                 │
+│   ▥ Board                        ││                                                                                                      │
+│   ═ Gantt                        ││       Reviewer and date                                                                              │
+│   ▦ Calendar                     ││       ▌ Reviewer *: Ada Jansen                                                                       │
+│   ◫ Dashboard                    ││         Due date: 2026-12-28                                                                         │
+│                                  ││       Description: Please check the retention period.                                                │
+│  OPEN WORK                       ││       [ Request a review ]                                                                           │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  MORE                            ││                                                                                                      │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter edit · esc menu · tab pane · q quit · ? help

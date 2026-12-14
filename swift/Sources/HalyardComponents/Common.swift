@@ -40,6 +40,7 @@ public func symbol(_ icon: String) -> String? {
         "inbox": "tray", "link": "link", "list": "list.bullet", "lock": "lock", "plus": "plus",
         "search": "magnifyingglass", "settings": "gearshape", "star": "star", "table": "tablecells",
         "tag": "tag", "timeline": "chart.bar.xaxis", "trash": "trash", "user": "person", "users": "person.2",
+        "version": "square.3.layers.3d",
     ][icon]
 }
 
@@ -81,6 +82,72 @@ func decorIcon(_ decor: [Decoration]?) -> String {
 /// The looks of the first looks@1 in decor.
 func decorLooks(_ decor: [Decoration]?) -> [Components.Look] {
     decorProps(decor, Components.LooksV1.typeName).map { Components.LooksV1($0).looks } ?? []
+}
+
+/// Whether decor has implied@1: the label is clear without being drawn (vocabulary 8.4).
+func isImplied(_ decor: [Decoration]?) -> Bool { decorProps(decor, Components.ImpliedV1.typeName) != nil }
+
+/// Whether form n draws no label because implied@1 says it is clear
+/// (vocabulary 8.4). An input with the form's label shows none of its own
+/// (core 6.5), so then the form draws it.
+func impliedForm(_ n: TreeNode) -> Bool {
+    let trim = { (s: String?) in (s ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+    let label = trim(n.markup?.label)
+    return isImplied(n.markup?.decor) && !allBlocks(n).contains { $0.type == "halyard.input@1" && trim($0.label) == label }
+}
+
+/// A heading whose label implied@1 leaves out (vocabulary 8.4): nothing to
+/// see, and an element with the label for assistive technology.
+struct ImpliedLabel: View {
+    let label: String
+
+    var body: some View {
+        // VoiceOver skips an element without a size.
+        Color.clear.frame(width: 1, height: 1)
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: label))
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension View {
+    /// Takes no room in a stack with this spacing, for an ImpliedLabel that stands alone.
+    func noRoom(_ alone: Bool = true, spacing: CGFloat) -> some View { padding(.bottom, alone ? -(spacing + 1) : 0) }
+}
+
+/// The symbol that stands for each field's label, by field key (vocabulary
+/// 8): from the first entry for the key, when there is a symbol of that
+/// name. Fields that share an icon get none, as it would not tell them apart.
+func labelSymbols(_ looks: [Components.Look], _ fields: [Baseline.Field]) -> [String: String] {
+    var names: [String: String] = [:]
+    var uses: [String: Int] = [:]
+    for f in fields where !f.field.isEmpty {
+        guard let name = looks.prefix(maxLooks).first(where: { $0.key == f.field })?.icon, symbol(name) != nil else { continue }
+        names[f.field] = name
+        uses[name, default: 0] += 1
+    }
+    return names.compactMapValues { uses[$0] == 1 ? symbol($0) : nil }
+}
+
+/// The label of a field: text, or the symbol that stands for it, with the
+/// label as its name and its tooltip.
+struct FieldLabel: View {
+    let text: String
+    /// What follows the label when it is drawn, such as a colon.
+    var suffix = ""
+    let symbol: String?
+
+    var body: some View {
+        if let symbol, !text.isEmpty {
+            Image(systemName: symbol)
+                .help(Text(verbatim: text))
+                // help also sets a hint; a new element drops it, so the label is read once.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: text))
+        } else {
+            Text(verbatim: text + suffix)
+        }
+    }
 }
 
 /// A small rounded label, as the SPA draws badges.
@@ -290,10 +357,11 @@ struct FieldLines<P>: View {
 
     var body: some View {
         if !fields.isEmpty {
+            let symbols = labelSymbols(looks, fields)
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(Array(fields.enumerated()), id: \.offset) { _, f in
                     HStack(spacing: 4) {
-                        Text(verbatim: "\(f.label):").font(.caption).foregroundStyle(.secondary)
+                        FieldLabel(text: f.label, suffix: ":", symbol: symbols[f.field]).font(.caption).foregroundStyle(.secondary)
                         FieldValue(item: item, field: f, look: fieldLook(looks: looks, links: links, tags: tags, field: f.field))
                     }
                 }

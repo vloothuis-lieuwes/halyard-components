@@ -1,0 +1,31 @@
+{
+  "name": "Implied labels and field icons",
+  "group": "item",
+  "status": "built",
+  "covers": "Components: decoration halyard-components.implied@1 on a form and a group in it, whose labels are not drawn (vocabulary 8.4), and icon in halyard-components.looks@1 for the labels of record fields (vocabulary 8).",
+  "check": "ok",
+  "outline": "# Review\n  - ! halyard-components.record@1: Waiting for review\n  # Request a review\n    # ! halyard-components.group@1: Reviewer and date\n      - Reviewer: Ada Jansen\n      - Due date: 2026-12-28\n    - Description: Please check the retention period.\n",
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/item-implied-labels",
+    "title": "Implied labels and field icons",
+    "subject": "OV-1",
+    "position": "p1",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "req", "type": "halyard-components.record@1", "label": "Waiting for review", "props": {"fields": [{"field": "reviewer", "label": "Reviewer", "value": "Ada Jansen"}, {"field": "due", "label": "Due date", "value": "28 December 2026", "kind": "date", "raw": "2026-12-28"}, {"field": "version", "label": "Version", "value": "1.1"}]},
+       "decor": [{"name": "halyard-components.looks@1", "props": {"looks": [{"key": "reviewer", "icon": "user"}, {"key": "version", "icon": "version"}]}}]},
+      {"id": "in:reviewer", "type": "halyard.input@1", "label": "Reviewer", "props": {"name": "reviewer", "required": true, "value": "Ada Jansen"}},
+      {"id": "in:due", "type": "halyard.input@1", "label": "Due date", "props": {"name": "due", "input": "date", "value": "2026-12-28"}},
+      {"id": "in:note", "type": "halyard.input@1", "label": "Description", "props": {"name": "note", "input": "longtext", "value": "Please check the retention period."}}
+    ],
+    "markup": [
+      {"id": "s:main", "kind": "halyard.section@1", "label": "Review", "start": "req", "end": "in:note"},
+      {"id": "form:review", "kind": "halyard.form@1", "label": "Request a review", "parent": "s:main", "start": "in:reviewer", "end": "in:note", "decor": [{"name": "halyard-components.implied@1"}]},
+      {"id": "g:who", "kind": "halyard-components.group@1", "label": "Reviewer and date", "parent": "form:review", "start": "in:reviewer", "end": "in:due", "decor": [{"name": "halyard-components.implied@1"}]}
+    ],
+    "actions": [
+      {"id": "request", "kind": "submit", "label": "Request a review", "weight": "main", "form": "form:review", "scope": {"level": "markup", "target": "form:review"}}
+    ]
+  }
+}

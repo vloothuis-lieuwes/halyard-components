@@ -2,14 +2,14 @@ import { actionForm, isLayout, type Action, type Markup, type TreeNode } from "@
 import type { Renderers, View } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { claimedActions } from "./claims";
-import { splitForms } from "./forms";
+import { impliedForm, splitForms } from "./forms";
 import { decorations } from "./decor";
 import { defineOnce, drawBlock, StateElement, splitLead } from "./draw";
 import { segments } from "./tabs";
 import { tabBar, tabbedBody } from "./tabs-view";
 import { actionBar, decorBox, lensFrame, linkList, markupHead } from "./ui";
 import { PageIndex, viewOf, type Part, type ViewContext } from "./view";
-import { CHECK_OK, checkLens, decodeItemV1, isPageForm, markupProps, partFolds, T } from "./vocab";
+import { CHECK_OK, checkLens, decodeItemV1, isImplied, isPageForm, markupProps, partFolds, T } from "./vocab";
 import { placeGrid, placeStack } from "./place";
 import { styleMap } from "lit/directives/style-map.js";
 import { navigateOf } from "./navigate";
@@ -181,11 +181,13 @@ function itemParts(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
     const n = seg.node;
     // Form markup is drawn by the core client, so a form inside a section
     // gets the core's inputs, buttons and autosave (core 6.5, 6.5.4). The
-    // core draws the form's label; the stylesheet hides it in a wrapper
-    // with class hyc-form-repeats-section.
+    // core draws the form's label; the stylesheet hides it in a wrapper:
+    // for everyone when it repeats the label above it, and for the eye only
+    // when it is implied.
     if (isPageForm(n)) {
       const tree = view.tree([n]);
-      const form = repeatsSectionLabel(n.markup!, section) ? html`<div class="hyc-form-repeats-section">${tree}</div>` : tree;
+      const wrap = repeatsSectionLabel(n.markup!, section) ? "hyc-form-repeats-section" : impliedForm(n) ? "hyc-form-implied" : "";
+      const form = wrap ? html`<div class=${wrap}>${tree}</div>` : tree;
       // Buttons of asides drawn in place follow the form's inputs (vocabulary 11.9).
       const moved = side.moved.get(n.markup!.id) ?? [];
       return moved.length ? html`${form}${moved.map((x) => html`<div class="hyc-form-moved">${actionBar(view, x.actions, { subject: x.aside })}</div>`)}` : form;
@@ -207,11 +209,12 @@ function itemParts(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
       if (!pf.foldable) el.forget(m.id);
       const closed = pf.foldable && el.closed(m.id, pf.collapsed);
       const fold = pf.foldable ? { open: !closed, toggle: () => el.setClosed(m.id, pf.collapsed, !closed) } : undefined;
+      const implied = (m.kind === T.section || m.kind === T.group) && !fold && isImplied(m.decor);
       return decorBox(
         decorations("markup", m.kind, m.decor),
         html`<section class="${depth === 0 ? "hy-item-section" : "hy-item-part"} hy-tone--${markupProps(m).tone} ${closed ? "hy-closed" : ""}" data-hy-section=${m.id}>
-          ${markupHead(view, m, { shown: PageIndex.blocksIn(n).length, level: depth + 2, fold, offer: isAside(n) ? (as) => asideActions(as, side.forms).own : undefined })}
-          ${closed ? nothing : itemNodes(r, view, el, n.children, depth + 1, side, m.label)}
+          ${markupHead(view, m, { shown: PageIndex.blocksIn(n).length, level: depth + 2, fold, implied, offer: isAside(n) ? (as) => asideActions(as, side.forms).own : undefined })}
+          ${closed ? nothing : itemNodes(r, view, el, n.children, depth + 1, side, implied ? undefined : m.label)}
         </section>`,
       );
     }

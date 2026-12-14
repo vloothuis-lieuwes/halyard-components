@@ -34,7 +34,7 @@ var icons = map[string]string{
 	"folder": "▭", "home": "⌂", "inbox": "▣", "link": "⛓", "list": "≡",
 	"lock": "⚿", "plus": "+", "search": "⌕", "settings": "⚙", "star": "★",
 	"table": "▦", "tag": "#", "timeline": "═", "trash": "✗", "user": "☺",
-	"users": "☻",
+	"users": "☻", "version": "≣",
 }
 
 func icon(name string) string {
