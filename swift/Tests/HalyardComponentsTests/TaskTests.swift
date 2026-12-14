@@ -98,3 +98,30 @@ private func taskVectors() throws -> [TaskVectors.Case] {
     #expect(editAction(actions)?.id == "edit")
     #expect(editAction(actions.filter { $0.id != "edit" }) == nil)
 }
+
+/// Vocabulary 5.5.
+@MainActor @Test func theCommentActionIsAnOpenActionOnASectionOrGroup() async throws {
+    let (item, _) = try await lensItem("widgets/item-comments.json", Components.ItemV1.self)
+    let section = try #require(item.page.markup?.first { $0.id == "s:recipients" })
+    let group = try #require(item.page.markup?.first { $0.id == "g:purpose" })
+    let found = try #require(commentAction(section, item.markupActions(section.id)))
+    #expect(found.id == "c:recipients")
+    #expect(commentCount(found) == "2")
+    let none = try #require(commentAction(group, item.markupActions(group.id)))
+    #expect(commentCount(none) == nil)
+    var tab = section
+    tab.kind = "halyard-components.tab@1"
+    #expect(commentAction(tab, item.markupActions(section.id)) == nil)
+}
+
+@Test func aBadCommentCountIsNoneAndALargeOneIsCapped() throws {
+    func count(_ json: String) throws -> String? {
+        let a = try JSONDecoder().decode(Action.self, from: Data("""
+        {"id": "c", "kind": "open", "label": "c", "scope": {"level": "markup"}, "props": {"icon": "comment", "count": \(json)}}
+        """.utf8))
+        return commentCount(a)
+    }
+    for bad in ["0", "-1", "1.5", "\"2\"", "null"] { #expect(try count(bad) == nil) }
+    #expect(try count("99") == "99")
+    #expect(try count("1e30") == "99+")
+}

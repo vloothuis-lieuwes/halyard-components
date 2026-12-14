@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { T } from "../src/vocab";
-import type { Action, Page } from "@sourcehaven/halyard";
+import type { Action, Markup, Page } from "@sourcehaven/halyard";
 import type { FileTransport } from "@sourcehaven/halyard/lit";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerItem } from "../src/item";
-import { editActionOf } from "../src/ui";
+import { commentActionOf, commentCount, editActionOf } from "../src/ui";
 import { fixturePage } from "./fixtures";
 import { FakeServer, mount, settle } from "./harness";
 
@@ -208,6 +208,61 @@ describe("halyard-components.item@1", () => {
   it("falls back to the list without a subject", async () => {
     const { app } = await show(fixturePage("item-no-subject.json"));
     expect(app.querySelector(".hy-item")).toBeNull();
+  });
+});
+
+describe("comment action (vocabulary 5.5)", () => {
+  const PATH = "widgets/item-comments.json";
+  const act = (props: Record<string, unknown>, more: Record<string, unknown> = {}): Action =>
+    ({ id: "c", kind: "open", label: "c", to: "/c", scope: { level: "markup", target: "g" }, props: { icon: "comment", ...props }, ...more }) as Action;
+
+  it("draws a speech bubble with its count after the heading and keeps other actions as buttons", async () => {
+    const { app, server } = await show(fixturePage(PATH));
+    const head = app.querySelector('.hy-mhead[data-hy-markup="s:recipients"]')!;
+    const bubble = head.querySelector<HTMLElement>('.hyc-comments[data-action="c:recipients"]')!;
+    expect(bubble.getAttribute("aria-label")).toBe("2 comments on Recipients");
+    expect(bubble.getAttribute("title")).toBe("2 comments on Recipients");
+    expect(bubble.querySelector("svg.hy-icon")).not.toBeNull();
+    expect(text(bubble.querySelector('[aria-hidden="true"].hyc-comments-count'))).toBe("2");
+    expect(bubble.previousElementSibling?.classList).toContain("hy-mtitle");
+    expect(bubble.closest(".hy-fold, .hy-mtitle")).toBeNull();
+    expect(head.querySelector('.hy-actions [data-action="c:recipients"]')).toBeNull();
+    expect(text(head.querySelector('.hy-actions [data-action="history"] .hy-act-label'))).toBe("History");
+    bubble.click();
+    await settle(app);
+    expect(server.fetched).toContain("/w/thread-comments");
+  });
+
+  it("draws the bubble alone without comments", async () => {
+    const { app } = await show(fixturePage(PATH));
+    const bubble = app.querySelector<HTMLElement>('.hyc-comments[data-action="c:purpose"]')!;
+    expect(bubble.getAttribute("aria-label")).toBe("Comment on Purpose");
+    expect(text(bubble)).toBe("");
+  });
+
+  it("draws only the first as a bubble", async () => {
+    const page = fixturePage(PATH);
+    page.actions = [...page.actions!, act({}, { id: "second", label: "Second", scope: { level: "markup", target: "s:recipients" } })];
+    const { app } = await show(page);
+    expect(app.querySelectorAll('.hy-mhead[data-hy-markup="s:recipients"] .hyc-comments')).toHaveLength(1);
+    expect(app.querySelector('.hy-actions [data-action="second"]')).not.toBeNull();
+  });
+
+  it("needs an open action without a form on a section or group", () => {
+    const g = { id: "g", kind: "halyard-components.group@1", label: "G" } as Markup;
+    expect(commentActionOf(g, [act({})])?.id).toBe("c");
+    expect(commentActionOf({ ...g, kind: "halyard.section@1" }, [act({})])?.id).toBe("c");
+    expect(commentActionOf({ ...g, kind: "halyard-components.tab@1" }, [act({})])).toBeNull();
+    expect(commentActionOf(g, [act({}, { kind: "submit" })])).toBeNull();
+    expect(commentActionOf(g, [act({}, { form: "f" })])).toBeNull();
+    expect(commentActionOf(g, [act({ icon: "edit" })])).toBeNull();
+  });
+
+  it("reads a bad count as none and caps a large one", () => {
+    for (const count of [undefined, 0, -1, 1.5, "2", null, NaN, Infinity, {}]) expect(commentCount(act({ count }))).toBe("");
+    expect(commentCount(act({ count: 1 }))).toBe("1");
+    expect(commentCount(act({ count: 99 }))).toBe("99");
+    expect(commentCount(act({ count: 1e9 }))).toBe("99+");
   });
 });
 

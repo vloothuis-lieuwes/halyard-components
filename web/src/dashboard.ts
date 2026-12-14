@@ -7,7 +7,7 @@ import { claimedActions } from "./claims";
 import { splitForms } from "./forms";
 import { decorations } from "./decor";
 import { drawBlock, splitLead } from "./draw";
-import { actionBar, decorBox, fieldControls, fieldOpenLink, fieldValue, icon, lensFrame, toneMark } from "./ui";
+import { actionBar, commentActionOf, decorBox, fieldControls, fieldOpenLink, fieldValue, icon, lensFrame, toneMark } from "./ui";
 import { scaleStyle } from "./palette";
 import { firstNavigation, isNavigation, PageIndex, viewOf, type ViewContext } from "./view";
 import { spanOf } from "./layout";
@@ -144,7 +144,9 @@ function tile(view: ViewContext, t: Tile): TemplateResult {
   const m = t.node.markup!;
   const title = labelOf(m);
   const all = view.resolver.markupActions(m.id);
-  const open = firstNavigation(all);
+  // A comment action is never the card's arrow (vocabulary 5.5).
+  const comments = commentActionOf(m, all);
+  const open = firstNavigation(all.filter((a) => a !== comments));
   const to = open ? view.resolver.fill(open, m.id) : null;
   const url = to ? view.href(to) : null;
   const rest = all.filter((a) => a !== open);

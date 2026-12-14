@@ -31,6 +31,14 @@ describe("halyard-components.dashboard@1", () => {
     expect(box.querySelector('[data-hy-markup="t:overdue"]')).not.toBeNull();
   });
 
+  it("never makes a comment action the card's arrow (vocabulary 5.5)", async () => {
+    const page = fixturePage("dashboard.json");
+    page.actions = [{ id: "c", kind: "open", label: "2 comments on Bugs", to: "/c", scope: { level: "markup", target: "t:bugs" }, props: { icon: "comment", count: 2 } }, ...page.actions!];
+    const { app } = await mount(page, undefined, setup);
+    expect(app.querySelector('[data-hy-markup="t:bugs"] .hy-tile-open')!.getAttribute("data-action")).toBe("bugs");
+    expect(app.querySelector('[data-hy-markup="t:bugs"] .hy-tile-head .hy-actions [data-action="c"]')).not.toBeNull();
+  });
+
   it("draws rows as a table, the open action as an arrow, and other blocks with their own views", async () => {
     const { app, server } = await mount(fixturePage("dashboard.json"), undefined, setup);
     const rows = [...app.querySelectorAll('[data-hy-markup="t:overdue"] .hy-tile-table tbody tr')];
