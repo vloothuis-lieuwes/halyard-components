@@ -58,6 +58,8 @@ halyard-app .hy-main-area { flex: 1; min-width: 0; height: 100%; overflow: auto;
 halyard-app .hy-screen { display: flex; flex-direction: column; min-height: 100%; }
 /* The header stays on view, so its actions are at hand anywhere on a long page. Above what sticks in the page, below its menus. */
 halyard-app .hy-header, halyard-app .hy-bar { position: sticky; top: 0; z-index: 10; }
+/* What sticks in a page stops under the header. The app measures the height. */
+halyard-app .hy-screen > .hy-page { --hy-sticky-top: var(--hy-header-height, 0px); }
 halyard-app .hy-header { display: flex; align-items: center; gap: var(--rl-space-3); min-height: 34px; padding: var(--rl-space-5) var(--hy-gutter) var(--rl-space-4); border-bottom: 1px solid var(--rl-color-border); background: var(--rl-color-bg); }
 halyard-app .hy-header .hy-title { flex: 0 1 auto; margin: 0; min-width: 0; font-size: var(--rl-font-size-xl); font-weight: var(--rl-font-weight-semibold); line-height: var(--rl-line-height-tight); }
 /* The title and the page's facts (core 2.2): facts follow the title and wrap below it. */

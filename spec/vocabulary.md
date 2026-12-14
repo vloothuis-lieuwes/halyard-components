@@ -986,6 +986,10 @@ Selecting the entry runs its entry action (core 10.6). Its other actions
 go in a context menu. The current entry follows core 10.6; the client
 updates the mark on every navigation.
 
+The actions of a labelled section go in a menu at the end of its heading's
+line, named after the section. The terminal offers them in its action
+menu.
+
 A `group@1` inside a section or group of a `nav@1` page indents its
 entries one level. At most 3 levels are allowed (`vocab.MaxNavDepth`,
 `MAX_NAV_DEPTH`); deeper nesting fails `nav_shape`. A nested group's
