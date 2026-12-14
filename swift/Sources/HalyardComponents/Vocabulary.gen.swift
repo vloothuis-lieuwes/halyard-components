@@ -258,6 +258,11 @@ public enum Components: Vocabulary {
                   "type": "swatch",
                   "doc": "A recognition colour."
                 },
+                "icon": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "On a record only: an icon name from the vocabulary icon set (vocabulary 10) that stands for the field's label. A client that has the icon draws it in place of the label; the label stays the accessible name."
+                },
                 "key": {
                   "type": "string",
                   "role": "core",
@@ -1365,6 +1370,14 @@ public enum Components: Vocabulary {
                 "halyard-components.text@1"
               ]
             },
+            "implied@1": {
+              "doc": "The item's label is clear from its content and surroundings, so item@1 leaves out the visible label. The label stays the accessible name (core 20.6, vocabulary 8.4). Do not use it for a label that states something the page shows nowhere else.",
+              "appliesTo": [
+                "halyard.form@1",
+                "halyard.section@1",
+                "halyard-components.group@1"
+              ]
+            },
             "looks@1": {
               "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
               "props": {
@@ -1745,6 +1758,8 @@ public enum Components: Vocabulary {
         }
         /// A recognition colour.
         public var color: Components.Swatch?
+        /// On a record only: an icon name from the vocabulary icon set (vocabulary 10) that stands for the field's label. A client that has the icon draws it in place of the label; the label stays the accessible name.
+        public var icon: String
         /// The part it applies to: a field key or a choice value.
         public var key: String
         /// A place on a scale. Wins over color.
@@ -1755,6 +1770,7 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.color = values["color"].map { Components.Swatch(Optional($0).object) }
+            self.icon = values["icon"].string
             self.key = values["key"].string
             self.scale = values["scale"].map { Components.Scale(Optional($0).object) }
             self.tone = ToneValue(rawValue: values["tone"].string) ?? .neutral
@@ -2533,6 +2549,16 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.name = values["name"].string
+        }
+    }
+
+    /// The props of decoration implied@1. The item's label is clear from its content and surroundings, so item@1 leaves out the visible label. The label stays the accessible name (core 20.6, vocabulary 8.4). Do not use it for a label that states something the page shows nowhere else.
+    public struct ImpliedV1: DecorationProps, Equatable {
+        public static let typeName = "halyard-components.implied@1"
+        public static var vocabulary: Manifest { Components.manifest }
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
         }
     }
 

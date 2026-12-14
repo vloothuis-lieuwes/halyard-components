@@ -3,13 +3,13 @@ import { itemName, labelOf } from "./names";
 import { html, nothing, svg, type TemplateResult } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { decorClass } from "./decor";
-import { fieldText } from "./format";
+import { fieldText, glyph } from "./format";
 import { icons } from "./icons";
 import { confirmExternal, markdown } from "./markdown";
 import { tickOf } from "./tasks";
 import { firstNavigation, problemsAbout, type ViewContext } from "./view";
 import { knownTone, scaleStyle, slotToken, toneIcon, toneToken, type Tone } from "./palette";
-import { blockProps, decodeDownloadV1, decorIcon, lookOf, markupProps, T, thumbPath, typeClass, type FieldLink, type FieldLook } from "./vocab";
+import { blockProps, decodeDownloadV1, decorIcon, decorLooks, labelIcons, lookOf, markupProps, T, thumbPath, typeClass, type FieldLink, type FieldLook } from "./vocab";
 import type { TextId } from "./i18n";
 import { t } from "./i18n";
 import { msg, type MarkItem } from "@sourcehaven/halyard/lit";
@@ -365,6 +365,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
   const p = blockProps(block);
   const label = labelOf(block);
   const fields = p.fields.filter((f) => f.value !== "" || f.field);
+  const icons = labelIcons(decorLooks(block.decor), fields, (name) => glyph(name) !== "");
   const all = view.resolver.blockActions(block.id);
   // Behind a menu the edit action keeps its label; else it is the corner pen (vocabulary 5.4).
   const edit = opts.menu ? null : editActionOf(all);
@@ -425,7 +426,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
           ${fields.map((f) => {
             const fp = f.field ? problemsAbout(view.problems, block.id, f.field) : [];
             return html`<div class="hy-field ${fp.length ? "hy-has-problem" : ""}" data-field=${f.field ?? nothing}>
-              <dt>${f.label}</dt>
+              ${fieldLabel(f.label, f.field ? icons.get(f.field) : undefined)}
               <dd>
                 ${fieldControls(view, fieldText(f), lookOf(p, f.field), f.field ? view.resolver.fieldActions(block.id, f.field) : [], { subject: block.id, field: f.field }, f.label)}
                 ${fp.map((x) => html`<span class="hy-field-problem" role="alert">${x.detail || x.code}</span>`)}
@@ -439,6 +440,11 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
     ${problems.map((x) => html`<p class="hy-block-problem" role="alert">${x.detail || x.code}</p>`)}
     ${opts.menu ? nothing : actionBar(view, actions, perf, true)}
   </article>`;
+}
+
+/** The label of a field: its text, or the icon that stands for it, named and titled by the label (vocabulary 8). */
+function fieldLabel(label: string, name: string | undefined): TemplateResult {
+  return name && label ? html`<dt class="hyc-label-icon" title=${label}>${icon(glyph(name), 16, label)}</dt>` : html`<dt>${label}</dt>`;
 }
 
 /**
@@ -498,7 +504,7 @@ export interface Fold {
 export function markupHead(
   view: ViewContext,
   m: Markup,
-  opts: { shown?: number; level?: number; supported?: boolean; fold?: Fold; actions?: boolean; offer?: (actions: Action[]) => Action[] } = {},
+  opts: { shown?: number; level?: number; supported?: boolean; implied?: boolean; fold?: Fold; actions?: boolean; offer?: (actions: Action[]) => Action[] } = {},
 ): TemplateResult {
   // Markup without a label is layout (core 4): no heading, no group, no actions.
   if (!m.label) return html``;
@@ -514,9 +520,12 @@ export function markupHead(
   const title = fold
     ? html`<button type="button" class="hy-fold" aria-expanded=${fold.open ? "true" : "false"} @click=${fold.toggle}><span class="hy-twisty" aria-hidden="true">${icon("chevron-right")}</span>${name}</button>`
     : name;
+  // An implied label is for assistive technology only, unless it is the fold's button (vocabulary 8.4).
+  const implied = !!opts.implied && !fold;
+  const cls = `hy-mtitle${implied ? " hyc-implied" : ""}`;
   const head =
-    level === 2 ? html`<h2 class="hy-mtitle">${title}</h2>` : level === 3 ? html`<h3 class="hy-mtitle">${title}</h3>` : level === 4 ? html`<h4 class="hy-mtitle">${title}</h4>` : html`<h5 class="hy-mtitle">${title}</h5>`;
-  return html`<div class="hy-mhead hy-mhead--${typeClass(m.kind)} hy-tone--${mp.tone} ${fold ? (fold.open ? "hy-mhead--open" : "hy-mhead--closed") : ""}" data-hy-markup=${m.id}>
+    level === 2 ? html`<h2 class=${cls}>${title}</h2>` : level === 3 ? html`<h3 class=${cls}>${title}</h3>` : level === 4 ? html`<h4 class=${cls}>${title}</h4>` : html`<h5 class=${cls}>${title}</h5>`;
+  return html`<div class="hy-mhead hy-mhead--${typeClass(m.kind)} hy-tone--${mp.tone} ${implied ? "hyc-mhead--implied" : ""} ${fold ? (fold.open ? "hy-mhead--open" : "hy-mhead--closed") : ""}" data-hy-markup=${m.id}>
     ${toneMark(mp.tone)}${head}
     ${opts.supported === false || !mp.known ? html`<span class="hy-unsupported-type">unsupported ${m.kind}</span>` : nothing}
     ${total !== null ? html`<span class="hy-count" aria-label=${t("items", total)}>${total}</span>` : nothing}

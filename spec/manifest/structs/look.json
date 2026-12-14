@@ -27,6 +27,11 @@
     "scale": {
       "type": "scale",
       "doc": "A place on a scale. Wins over color."
+    },
+    "icon": {
+      "type": "string",
+      "default": "",
+      "doc": "On a record only: an icon name from the vocabulary icon set (vocabulary 10) that stands for the field's label. A client that has the icon draws it in place of the label; the label stays the accessible name."
     }
   }
 }

@@ -17,7 +17,8 @@ import (
 // decorations: looks@1, which colours the chosen value of a choice input
 // (core 20.5) and the fields of a record; tone@1, icon@1 and surface@1,
 // which the block views read from a block's decor; and verdict@1, which the
-// radio control draws.
+// radio control draws. It leaves out implied@1: a terminal has no separate
+// text for assistive technology, so it draws every label (vocabulary 8.4).
 //
 // Register also sets how colours are drawn for every view of the package:
 // the display of WithDisplay, else the one DetectDisplay finds on the

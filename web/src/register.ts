@@ -1,6 +1,7 @@
 import { baseline, EDIT_CAP, MANY_CAP, NAV_CAP, UPLOAD_CAP, validPath } from "@sourcehaven/halyard";
+import type { Markup, Page } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
-import { html, nothing } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { registerBlocks } from "./blocks";
 import { registerBoard } from "./board";
 import { registerCalendar } from "./calendar-view";
@@ -17,7 +18,7 @@ import { applyColorVision, type ColorVision } from "./palette";
 import { applyTheme, storedTheme } from "./theme";
 import { registerTimeline } from "./timeline";
 import { blockCard, decorBox, download, downloadFailed, icon, markupHead, titleThumb } from "./ui";
-import { viewOf } from "./view";
+import { viewOf, type ViewContext } from "./view";
 import * as v from "./vocab";
 import { t } from "./i18n";
 
@@ -83,10 +84,21 @@ function registerCards(r: Renderers): void {
   r.block(v.T.text, v.decodeTextV1, (it) => blockCard(viewOf(it.host), it.block));
 }
 
+const itemPages = new WeakMap<Page, boolean>();
+
+/** Whether the item lens draws page: a page that fails its shape check is drawn as the outline. Kept per page, as each heading asks. */
+function onItemPage(page: Page): boolean {
+  let ok = itemPages.get(page);
+  if (ok === undefined) itemPages.set(page, (ok = page.lens === v.T.item && v.checkLens(page) === v.CHECK_OK));
+  return ok;
+}
+
 /** Markup kinds in the list layout: a heading with count, summary and actions. Lenses draw them their own way. */
 function registerMarkup(r: Renderers): void {
-  r.markup(v.T.section, baseline.decodeSectionV1, (it) => markupHead(viewOf(it.host), it.markup));
-  r.markup(v.T.group, v.decodeGroupV1, (it) => markupHead(viewOf(it.host), it.markup));
+  // The core draws the parts of a form with these, also on an item page (vocabulary 8.4).
+  const part = (view: ViewContext, m: Markup): TemplateResult => markupHead(view, m, { implied: v.isImplied(m.decor) && onItemPage(view.page) });
+  r.markup(v.T.section, baseline.decodeSectionV1, (it) => part(viewOf(it.host), it.markup));
+  r.markup(v.T.group, v.decodeGroupV1, (it) => part(viewOf(it.host), it.markup));
   r.markup(v.T.tab, v.decodeTabV1, (it) => markupHead(viewOf(it.host), it.markup));
   // An aside outside the item lens is drawn in place: a heading with its actions when labelled (vocabulary 11.9).
   r.markup(v.T.aside, v.decodeAsideV1, (it) => markupHead(viewOf(it.host), it.markup));
@@ -133,6 +145,8 @@ function registerDecorations(r: Renderers): void {
   r.choiceColor(v.T.looks, v.decodeLooksV1, (p, value) => v.choiceToken(p.looks, value));
   // verdict@1 draws no box: the radio control reads it from its decor (vocabulary 8.3).
   r.decoration(v.T.verdict, (p) => ok(p as never), (content) => html`${content}`);
+  // implied@1 draws nothing itself: the item lens and markupHead leave the label out (vocabulary 8.4).
+  r.decoration(v.T.implied, (p) => ok(p as never), (content) => html`${content}`);
   // tone@1, color@1 and thumb@1 draw nothing themselves on a record: the
   // lens reads them through blockProps and draws them in place. looks@1 on
   // a record is read the same way.

@@ -1,0 +1,9 @@
+{
+  "doc": "The item's label is clear from its content and surroundings, so item@1 leaves out the visible label. The label stays the accessible name (core 20.6, vocabulary 8.4). Do not use it for a label that states something the page shows nowhere else.",
+  "appliesTo": [
+    "halyard.form@1",
+    "halyard.section@1",
+    "halyard-components.group@1"
+  ],
+  "props": {}
+}

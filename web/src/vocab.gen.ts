@@ -256,6 +256,11 @@ export const manifest: Manifest = {
           "type": "swatch",
           "doc": "A recognition colour."
         },
+        "icon": {
+          "type": "string",
+          "default": "",
+          "doc": "On a record only: an icon name from the vocabulary icon set (vocabulary 10) that stands for the field's label. A client that has the icon draws it in place of the label; the label stays the accessible name."
+        },
         "key": {
           "type": "string",
           "role": "core",
@@ -1363,6 +1368,14 @@ export const manifest: Manifest = {
         "halyard-components.text@1"
       ]
     },
+    "implied@1": {
+      "doc": "The item's label is clear from its content and surroundings, so item@1 leaves out the visible label. The label stays the accessible name (core 20.6, vocabulary 8.4). Do not use it for a label that states something the page shows nowhere else.",
+      "appliesTo": [
+        "halyard.form@1",
+        "halyard.section@1",
+        "halyard-components.group@1"
+      ]
+    },
     "looks@1": {
       "doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
       "props": {
@@ -1521,10 +1534,10 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1", "halyard-components.copy@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
+export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1", "halyard-components.copy@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
-export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1"] as const;
+export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1"] as const;
 
 /** Struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class. */
 export interface Axes {
@@ -1626,6 +1639,8 @@ export interface Hunk {
 export interface Look {
   /** A recognition colour. */
   color?: Swatch;
+  /** On a record only: an icon name from the vocabulary icon set (vocabulary 10) that stands for the field's label. A client that has the icon draws it in place of the label; the label stays the accessible name. */
+  icon: string;
   /** The part it applies to: a field key or a choice value. */
   key: string;
   /** A place on a scale. Wins over color. */
@@ -2314,6 +2329,20 @@ export function decodeIconV1(props: unknown): DecodeResult<IconV1> {
 /** Returns the props of v, writing every member. */
 export function encodeIconV1(v: IconV1): Record<string, unknown> {
   return encodeProps(manifest, "decoration", "icon@1", v);
+}
+
+/** The props of decoration implied@1. The item's label is clear from its content and surroundings, so item@1 leaves out the visible label. The label stays the accessible name (core 20.6, vocabulary 8.4). Do not use it for a label that states something the page shows nowhere else. */
+export interface ImpliedV1 {
+}
+
+/** Decodes the props of decoration implied@1. */
+export function decodeImpliedV1(props: unknown): DecodeResult<ImpliedV1> {
+  return decodeProps<ImpliedV1>(manifest, "decoration", "implied@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeImpliedV1(v: ImpliedV1): Record<string, unknown> {
+  return encodeProps(manifest, "decoration", "implied@1", v);
 }
 
 /** The props of decoration looks@1. How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1). */

@@ -10,7 +10,7 @@ const MaxLooks = 200
 
 // Looks returns the decoration looks@1 (vocabulary 8.1) for the decor of
 // a record or a choice input. It keeps the first entry for a key and the
-// first MaxLooks entries, and drops an entry that draws nothing. ok is
+// first MaxLooks entries, and drops an entry with no look and no icon. ok is
 // false when nothing is left, so the item gets no decoration. Send it
 // only when the client's caps include TypeLooksV1 (core 20.2).
 func Looks(looks []Look) (d halyard.Decoration, ok bool) {
@@ -20,7 +20,7 @@ func Looks(looks []Look) (d halyard.Decoration, ok bool) {
 		if l.Key == "" || seen[l.Key] {
 			continue
 		}
-		if _, kind := lookKind(l); kind == LookNone {
+		if _, kind := lookKind(l); kind == LookNone && l.Icon == "" {
 			continue
 		}
 		seen[l.Key] = true
@@ -104,6 +104,16 @@ func DecorThumb(decor []halyard.Decoration) string {
 		}
 	}
 	return ""
+}
+
+// Implied returns the decoration implied@1 (vocabulary 8.4) for the decor
+// of a form, a section or a group: its label is clear from what is around
+// it, so the client need not show it. The label stays the accessible name.
+// Do not use it for a label that states something the page shows nowhere
+// else. Send it only when the client's caps include TypeImpliedV1 (core
+// 20.2).
+func Implied() halyard.Decoration {
+	return halyard.Decoration{Name: TypeImpliedV1}
 }
 
 // Icon returns an icon@1 decoration, or false for an empty name.

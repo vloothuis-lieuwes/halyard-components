@@ -363,7 +363,10 @@ struct ItemNodes: View {
                     // out, as one that repeats the page title (spec 6.5); it
                     // stays the form's accessibility label.
                     VStack(alignment: .leading, spacing: 8) {
-                        if repeatsSectionLabel(m, section) {
+                        let repeats = repeatsSectionLabel(m, section)
+                        if repeats || impliedForm(n) {
+                            // Implied (vocabulary 8.4): the label stays a heading for assistive technology.
+                            if !repeats { ImpliedLabel(label: m.name ?? "").noRoom(spacing: 8) }
                             let actions = item.markupActions(m.id).filter { $0.formID != m.id }
                             if !actions.isEmpty { HStack { Spacer(); ActionMenu(actions: actions, subject: m.id) } }
                         } else {
@@ -385,8 +388,8 @@ struct ItemNodes: View {
                     .onChange(of: pf.collapsed) { folds[m.id] = nil }
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
-                        heading(n, m).reviewTarget(m.id).modifier(EntryAnchor(id: m.id, focus: focus))
-                        children(n, m)
+                        heading(n, m, implied: impliedPart(m)).reviewTarget(m.id).modifier(EntryAnchor(id: m.id, focus: focus))
+                        children(n, m, implied: impliedPart(m))
                     }
                     // A part without a twisty keeps no choice.
                     .onAppear { if folds[m.id] != nil { folds[m.id] = nil } }
@@ -403,30 +406,40 @@ extension ItemNodes {
         Binding(get: { !(folds[id]?.closed ?? prop) }, set: { folds[id] = Fold(closed: !$0) })
     }
 
-    /// A section or group heading: its tone@1, label, count, what is not on the page, and its actions.
-    @ViewBuilder func heading(_ n: TreeNode, _ m: Markup) -> some View {
+    /// Whether section or group m draws no label because implied@1 says it is clear (vocabulary 8.4).
+    func impliedPart(_ m: Markup) -> Bool { (m.kind == groupType || m.kind == "halyard.section@1") && isImplied(m.decor) }
+
+    /// A section or group heading: its tone@1, label, count, what is not on
+    /// the page, and its actions. With implied, the label is not drawn.
+    @ViewBuilder func heading(_ n: TreeNode, _ m: Markup, implied: Bool = false) -> some View {
+        // A malformed aside offers a form action only while its form is drawn (vocabulary 11.9).
+        let actions = m.kind == asideType ? asideActions(item.markupActions(m.id), forms: forms) : item.markupActions(m.id)
+        let count = isKind(m, groupType) ? Components.GroupV1.decode(m.props)?.count ?? -1 : -1
         HStack {
             ToneIcon(tone: decorTone(m.decor))
-            Text(verbatim: m.name ?? "")
-                .font(depth == 0 ? .headline : .subheadline.weight(.semibold))
-                .foregroundStyle(depth == 0 ? .primary : .secondary)
-            if isKind(m, groupType), let c = Components.GroupV1.decode(m.props)?.count, c >= 0 {
-                Text(verbatim: "\(c)").font(.caption).foregroundStyle(.secondary)
+            if implied {
+                ImpliedLabel(label: m.name ?? "")
+            } else {
+                Text(verbatim: m.name ?? "")
+                    .font(depth == 0 ? .headline : .subheadline.weight(.semibold))
+                    .foregroundStyle(depth == 0 ? .primary : .secondary)
+            }
+            if count >= 0 {
+                Text(verbatim: "\(count)").font(.caption).foregroundStyle(.secondary)
                 let shown = blockCount(n)
-                if c > shown { Text(verbatim: strings.more(Int(c) - shown)).font(.caption).foregroundStyle(.secondary) }
+                if count > shown { Text(verbatim: strings.more(Int(count) - shown)).font(.caption).foregroundStyle(.secondary) }
             }
             Spacer()
-            // A malformed aside offers a form action only while its form is drawn (vocabulary 11.9).
-            let actions = m.kind == asideType ? asideActions(item.markupActions(m.id), forms: forms) : item.markupActions(m.id)
             if !actions.isEmpty { ActionMenu(actions: actions, subject: m.id) }
         }
+        .noRoom(implied && count < 0 && actions.isEmpty && Tone(decorTone(m.decor)).icon == nil, spacing: 8)
     }
 
-    @ViewBuilder func children(_ n: TreeNode, _ m: Markup) -> some View {
+    @ViewBuilder func children(_ n: TreeNode, _ m: Markup, implied: Bool = false) -> some View {
         if n.children.isEmpty {
             Text(verbatim: strings(.none)).font(.callout).foregroundStyle(.tertiary)
         }
-        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus, section: m.label, forms: forms)
+        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus, section: implied ? nil : m.label, forms: forms)
     }
 }
 

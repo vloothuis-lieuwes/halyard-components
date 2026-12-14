@@ -137,7 +137,7 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
     (section 2.1).
   - Tags take the place of a field look (`looks@1`, section 8) and of a
     field link on the same field. A field link without tags keeps the
-    field's look.
+    field's look. The look's `icon` stays, since it is for the label.
 - `markdown` (`text@1`, `message@1`): Markdown source. A client that
   renders Markdown uses it in place of `text`. Servers MUST also send
   `text` for the outline. Section 12 has the rules.
@@ -690,6 +690,7 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
 `thumb@1` applies to `record@1` blocks and to pages (core 20.4) only. `icon@1` applies to `record@1` and `text@1` blocks and `tab@1` markup only. `looks@1` applies to
 `record@1`, `halyard.input@1`, `flow@1` and `chart@1` blocks only (section 8.1).
 `verdict@1` applies to `halyard.input@1` blocks only (section 8.3).
+`implied@1` applies to `halyard.form@1`, `halyard.section@1` and `group@1` markup only (section 8.4).
 
 - `surface@1` puts a surface under the item. `variant` is `plain` (no
   background or border), `card` (a raised panel), `well` (a sunken
@@ -749,8 +750,26 @@ apply to every block and every markup kind. So do `tone@1` and `color@1`.
   scale with a step wins over a swatch. The first entry for a key counts.
   A client reads at most 200 entries. Presentation only: the value is in
   `fields`, and a client may ignore the look.
+  - On a record, a look may also have an `icon`, a name from the icon set
+    (section 10). It stands for the label of the field: a client that
+    draws the label beside the value draws the icon in its place. The
+    label stays the accessible name of the icon, and is its tooltip where
+    the client has tooltips. The icon works with any other look of the
+    value, and with a field link or tags.
+  - A client draws the label when it has no icon of that name, or when
+    another field it draws on the same record has the same icon: the icon
+    alone would not tell the two apart.
+  - A client ignores the icon where it draws no label beside the value,
+    such as in a table cell, and on an input, a flow and a chart. A
+    terminal always draws the label, because it has no separate text for
+    assistive technology.
+  - A server uses it only where the icon and the value are clear together,
+    such as a person icon before a person's name. The field needs a key.
+    A key alone does not make a field editable (section 5).
 - `verdict@1` marks choices of an input as right or wrong, by choice
   value (section 8.3).
+- `implied@1` says that the label of its markup is clear from what is
+  around it (section 8.4).
 
 `shade@1` replaces the `highlight@1` markup kind. To emphasise a range,
 put `shade@1` on the markup that spans it.
@@ -872,6 +891,44 @@ colour alone:
 - Terminal: the row takes the success or danger colour, and ends in ✓ or
   ✗, which stay where the terminal shows no colour.
 
+### 8.4 Implied labels
+
+`implied@1` says that the label of a form, a section or a group is clear
+from its content and its surroundings (core 20.6). It has no props.
+`item@1` then draws no visible label for that part, and neither do the
+forms on its page and the parts in them. Everywhere else the label is
+drawn.
+
+```json
+{"id": "form:review", "kind": "halyard.form@1", "label": "Request a review",
+ "decor": [{"name": "halyard-components.implied@1"}]}
+```
+
+Use it for a form that must have a label to have buttons (core 6.5), or
+for a part of a long form whose inputs already say what it is about. A
+server MUST NOT use it on a label that states a fact, a state or a warning
+the page shows nowhere else. `vocab.Implied` builds it.
+
+- The label stays available to assistive technology as a heading. It is
+  also still the accessible name of a form, the label of its entry in the
+  contents (section 11.8) and the name in messages. For section 11.8 the
+  heading counts as drawn.
+- The client leaves out the label text only. The tone mark, the count, the
+  summary, the actions and the problems of the heading stay.
+- The client draws the label after all when the part has a twisty
+  (section 2, `collapsed`), since the label is its control. It also does
+  when an input in the form has the same label after trimming, since the
+  input then shows no label of its own (core 6.5).
+- A form label that equals the label of its section or tab is left out
+  only when that label is drawn.
+- Web: the heading is visually hidden. It becomes visible while it has the
+  focus of a keyboard user, such as after a choice in the contents with the
+  keyboard.
+- SwiftUI: an element without a visible form has the label and the header
+  trait.
+- Terminal: not drawn, so the label stays. A terminal has no separate text
+  for assistive technology.
+
 ### 8.2 Palettes
 
 `spec/palette.json` is the reference palette: per slot, tone and mode a
@@ -909,7 +966,7 @@ The `icon@1` decoration `name` names a symbol from this set:
 `archive`, `bell`, `board`, `bug`, `calendar`, `chart`, `clock`,
 `dashboard`, `document`, `flow`, `folder`, `home`, `inbox`, `link`,
 `list`, `lock`, `plus`, `search`, `settings`, `star`, `table`, `tag`,
-`timeline`, `trash`, `user`, `users`.
+`timeline`, `trash`, `user`, `users`, `version`.
 
 Each client maps the names to its own symbols. A client draws no icon for
 an unknown name or a name it has no symbol for. Adding a name to the set

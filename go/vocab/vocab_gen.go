@@ -261,6 +261,11 @@ const manifestJSON = `{
 					"type": "swatch",
 					"doc": "A recognition colour."
 				},
+				"icon": {
+					"type": "string",
+					"default": "",
+					"doc": "On a record only: an icon name from the vocabulary icon set (vocabulary 10) that stands for the field's label. A client that has the icon draws it in place of the label; the label stays the accessible name."
+				},
 				"key": {
 					"type": "string",
 					"role": "core",
@@ -1368,6 +1373,14 @@ const manifestJSON = `{
 				"halyard-components.text@1"
 			]
 		},
+		"implied@1": {
+			"doc": "The item's label is clear from its content and surroundings, so item@1 leaves out the visible label. The label stays the accessible name (core 20.6, vocabulary 8.4). Do not use it for a label that states something the page shows nowhere else.",
+			"appliesTo": [
+				"halyard.form@1",
+				"halyard.section@1",
+				"halyard-components.group@1"
+			]
+		},
 		"looks@1": {
 			"doc": "How parts of the item look, by key: on a record a field key, on a choice input a choice value (core 20.5), on a flow a node id, on a chart a series label. A recognition colour, a tone or a place on a scale (vocabulary 8.1).",
 			"props": {
@@ -1561,6 +1574,7 @@ const (
 	TypeColspanV1   = "halyard-components.colspan@1"
 	TypeGrowV1      = "halyard-components.grow@1"
 	TypeIconV1      = "halyard-components.icon@1"
+	TypeImpliedV1   = "halyard-components.implied@1"
 	TypeLooksV1     = "halyard-components.looks@1"
 	TypeShadeV1     = "halyard-components.shade@1"
 	TypeSurfaceV1   = "halyard-components.surface@1"
@@ -1573,11 +1587,11 @@ const (
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeChartV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeCopyV1, TypeFlyoutV1, TypeInspectorV1}
+var Names = []string{TypeChartV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeImpliedV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeCopyV1, TypeFlyoutV1, TypeInspectorV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
-var Decorations = []string{TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1}
+var Decorations = []string{TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeImpliedV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1}
 
 // Axes is struct axes. A direction per size class (vocabulary 16). Resolved like cols; the raw props may also be a plain string for every class.
 type Axes struct {
@@ -1916,6 +1930,8 @@ func (v Hunk) Encode() map[string]any {
 type Look struct {
 	// A recognition colour.
 	Color *Swatch `json:"color,omitempty"`
+	// On a record only: an icon name from the vocabulary icon set (vocabulary 10) that stands for the field's label. A client that has the icon draws it in place of the label; the label stays the accessible name.
+	Icon string `json:"icon"`
 	// The part it applies to: a field key or a choice value.
 	Key string `json:"key"`
 	// A place on a scale. Wins over color.
@@ -1940,6 +1956,7 @@ func LookFromValue(v any) Look {
 	m := manifest.Object(v)
 	return Look{
 		Color: manifest.Optional(m["color"], SwatchFromValue),
+		Icon:  manifest.String(m["icon"]),
 		Key:   manifest.String(m["key"]),
 		Scale: manifest.Optional(m["scale"], ScaleFromValue),
 		Tone:  manifest.String(m["tone"]),
@@ -1949,6 +1966,7 @@ func LookFromValue(v any) Look {
 // Encode returns v as JSON values, writing every member.
 func (v Look) Encode() map[string]any {
 	m := map[string]any{
+		"icon": v.Icon,
 		"key":  v.Key,
 		"tone": manifest.EnumOr(v.Tone, "neutral"),
 	}
@@ -3399,6 +3417,27 @@ func (v IconV1) Encode() map[string]any {
 	m := map[string]any{
 		"name": v.Name,
 	}
+	return m
+}
+
+// ImpliedV1 holds the props of decoration implied@1. The item's label is clear from its content and surroundings, so item@1 leaves out the visible label. The label stays the accessible name (core 20.6, vocabulary 8.4). Do not use it for a label that states something the page shows nowhere else.
+type ImpliedV1 struct {
+}
+
+// DecodeImpliedV1 decodes the props of decoration implied@1. ok is false when a
+// core prop is missing or bad.
+func DecodeImpliedV1(props map[string]any) (v ImpliedV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindDecoration, TypeImpliedV1, props)
+	return impliedV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func impliedV1FromValue(_ any) ImpliedV1 {
+	return ImpliedV1{}
+}
+
+// Encode returns the props of v, writing every member.
+func (v ImpliedV1) Encode() map[string]any {
+	m := map[string]any{}
 	return m
 }
 

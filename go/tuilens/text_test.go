@@ -126,3 +126,13 @@ func TestVerdictMarks(t *testing.T) {
 		t.Errorf("without colour: %+v", m)
 	}
 }
+
+// A terminal draws every label: it has no separate text for assistive
+// technology (vocabulary 8.4).
+func TestNoImpliedLabels(t *testing.T) {
+	r := tui.NewRenderers()
+	Register(r)
+	if r.Caps().Has(vocab.TypeImpliedV1) {
+		t.Error("caps hold implied@1")
+	}
+}
