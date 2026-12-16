@@ -1,4 +1,5 @@
-import type { Block } from "@sourcehaven/halyard";
+import { tabbedBody } from "./tabs-view";
+import type { Block, TreeNode } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -32,26 +33,30 @@ export function registerThread(r: Renderers): void {
       const { root, forms } = splitForms(view, it.root, (f) => f.id === composer?.id);
       // The lead, such as the session's steps, stays above the conversation (vocabulary 15).
       const lead = leadOf(root);
-      const nodes = root.children.slice(lead.length);
-      const content = html`${repeat(
-        nodes,
-        (n) => n.block?.id ?? n.markup?.id ?? "",
-        (n) =>
-          n.markup
-            ? html`<section class="hy-thread-group" data-hy-markup=${n.markup.id}>
-                ${markupHead(view, n.markup, { level: 3 })}
-                ${repeat(n.children.filter((c) => c.block), (c) => c.block!.id, (c) => draw(c.block!))}
-              </section>`
-            : n.block
-              ? draw(n.block)
-              : nothing,
-      )}${nodes.length ? nothing : html`<p class="hy-empty">${t("noMessages")}</p>`}`;
+      const body = { ...root, children: root.children.slice(lead.length) };
+      const conversation = (node: TreeNode) => {
+        const nodes = node.children;
+        const content = html`${repeat(
+          nodes,
+          (n) => n.block?.id ?? n.markup?.id ?? "",
+          (n) =>
+            n.markup
+              ? html`<section class="hy-thread-group" data-hy-markup=${n.markup.id}>
+                  ${markupHead(view, n.markup, { level: 3 })}
+                  ${repeat(n.children.filter((c) => c.block), (c) => c.block!.id, (c) => draw(c.block!))}
+                </section>`
+              : n.block
+                ? draw(n.block)
+                : nothing,
+        )}${nodes.length ? nothing : html`<p class="hy-empty">${t("noMessages")}</p>`}`;
+        return html`<hyc-follow .kind=${"thread"} .content=${content}></hyc-follow>`;
+      };
       return lensFrame(
         view,
         T.thread,
         html`${forms}<div class="hy-thread">
           ${lead.length ? html`<div class="hy-thread-lead">${lead.map((n) => draw(n.block!))}</div>` : nothing}
-          <hyc-follow .kind=${"thread"} .content=${content}></hyc-follow>
+          ${tabbedBody(view, body, conversation)}
           ${composer ? html`<hyc-composer .view=${view} .form=${composer}></hyc-composer>` : nothing}
         </div>`,
       );

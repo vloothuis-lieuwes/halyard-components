@@ -187,3 +187,24 @@ describe("halyard-components.thread@1", () => {
     }
   });
 });
+
+describe("thread tabs", () => {
+  it("keeps the composer and grouped messages when navigating between views", async () => {
+    const page = fixturePage("thread.json");
+    const groups = page.markup!.slice(0, 2);
+    page.markup = [
+      { id: "discussion", kind: "halyard-components.tab@1", label: "Discussion", start: "c1", end: "c4", props: { open: true } },
+      { id: "details", kind: "halyard-components.tab@1", label: "Details" },
+      ...groups.map((m) => ({ ...m, parent: "discussion" })),
+      page.markup![2]!,
+    ];
+    page.actions = [...(page.actions ?? []), { id: "fill", kind: "open", label: "Show", scope: { level: "markup", target: "details" }, to: "/details" }];
+    const server = new FakeServer();
+    const { app } = await mount(page, server, opts);
+    expect(app.querySelectorAll('[role="tabpanel"] .hy-message')).toHaveLength(4);
+    expect(app.querySelectorAll("hyc-composer")).toHaveLength(1);
+    app.querySelectorAll<HTMLElement>('[role="tab"]')[1]!.click();
+    await settle(app);
+    expect(server.fetched).toContain("/details");
+  });
+});
