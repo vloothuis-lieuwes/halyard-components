@@ -18,11 +18,12 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": [
+    "./src/*.ts",
     "*.css",
     "./dist/halyard-components.js"
   ],
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && tsc -p tsconfig.build.json && node test/bundle.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "demo": "vite --config demo/vite.config.ts"
