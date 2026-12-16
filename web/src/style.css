@@ -415,7 +415,7 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 
 /* ---- Calendar ---- */
 .hy-calendar { display: flex; flex-direction: column; gap: var(--rl-space-3); }
-.hy-cal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--rl-space-3); }
+.hy-cal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rl-space-3); }
 .hy-cal-nav { display: flex; align-items: center; gap: var(--rl-space-2); }
 .hy-cal-title { margin: 0 0 0 var(--rl-space-3); font-size: var(--rl-font-size-xl); font-weight: var(--rl-font-weight-semibold); }
 .hy-cal-month { border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); overflow: hidden; }

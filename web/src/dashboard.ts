@@ -1,3 +1,4 @@
+import { tabbedBody } from "./tabs-view";
 import { validPath, type Block, type TreeNode } from "@sourcehaven/halyard";
 import { itemName, labelOf } from "./names";
 import { plainClick, type Host, type Renderers } from "@sourcehaven/halyard/lit";
@@ -187,15 +188,14 @@ function dashboard(host: Host, all: TreeNode): TemplateResult {
   const { root: body, lead } = splitLead(view, all);
   const { root, forms } = splitForms(view, body, () => false);
   const cols = Math.min(4, Math.max(1, decodeDashboardV1(view.page.props ?? {}).value.columns || 3));
-  const loose = root.children.filter((n) => n.block);
-  return lensFrame(
-    view,
-    T.dashboard,
-    html`${lead}${forms}<div class="hy-dashboard" style=${styleMap({ "--hy-dash-cols": String(cols) })}>
-      ${layoutTiles(root, cols).map((t) => tile(view, t))}
+  const grid = (node: TreeNode) => {
+    const loose = node.children.filter((n) => n.block);
+    return html`<div class="hy-dashboard" style=${styleMap({ "--hy-dash-cols": String(cols) })}>
+      ${layoutTiles(node, cols).map((t) => tile(view, t))}
       ${loose.length ? html`<div class="hy-tile-loose">${loose.map((n) => drawBlock(view, n.block!))}</div>` : nothing}
-    </div>`,
-  );
+    </div>`;
+  };
+  return lensFrame(view, T.dashboard, html`${lead}${forms}${tabbedBody(view, root, grid)}`);
 }
 
 /** Registers the `halyard-components.dashboard@1` lens. */
