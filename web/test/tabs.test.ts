@@ -1,6 +1,8 @@
 import type { Page } from "@sourcehaven/halyard";
 import type { HalyardAppElement } from "@sourcehaven/halyard/lit/app";
 import { afterEach, describe, expect, it } from "vitest";
+import { registerCalendar } from "../src/calendar-view";
+import { registerDashboard } from "../src/dashboard";
 import { registerBoard } from "../src/board";
 import { registerItem } from "../src/item";
 import { registerTable } from "../src/table";
@@ -16,6 +18,8 @@ const show = (page: Page, server = new FakeServer()) =>
   mount(page, server, {
     setup: (app) => {
       registerBoard(app.renderers);
+      registerCalendar(app.renderers);
+      registerDashboard(app.renderers);
       registerTable(app.renderers);
       registerItem(app.renderers);
       registerTabs(app.renderers);
@@ -179,5 +183,27 @@ describe("tab icons", () => {
     expect(tab(app, "tab:a").querySelector("svg")).not.toBeNull();
     expect(tab(app, "tab:b").querySelector("svg")).toBeNull();
     expect(text(tab(app, "tab:a"))).toContain("Open");
+  });
+});
+
+describe("tabbed planning views", () => {
+  it.each([
+    ["calendar.json", "SPR-8", "HOL-1", ".hy-calendar", "Release 4.2"],
+    ["dashboard.json", "m:bugs", "c:flow", ".hy-dashboard", "Status"],
+  ])("keeps the query form and draws the open tab of %s", async (file, start, end, selector, label) => {
+    const page = fixturePage(file);
+    const [form, ...tiles] = page.markup!;
+    page.markup = [
+      form!,
+      { id: "tab:a", kind: "halyard-components.tab@1", label: "Plan", start, end, props: { open: true } },
+      { id: "tab:b", kind: "halyard-components.tab@1", label: "Other" },
+      ...tiles.map((m) => ({ ...m, parent: "tab:a" })),
+    ];
+    page.actions = [...(page.actions ?? []), { id: "fill", kind: "open", label: "Show", scope: { level: "markup", target: "tab:b" }, to: "/other" }];
+    const { app, server } = await show(page);
+    expect(text(panel(app, "tab:a").querySelector(selector))).toContain(label);
+    tab(app, "tab:b").click();
+    await settle(app);
+    expect(server.fetched).toContain("/other");
   });
 });

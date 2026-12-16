@@ -1,4 +1,5 @@
-import { type Action, type Block } from "@sourcehaven/halyard";
+import { tabbedBody } from "./tabs-view";
+import { flatten, type Action, type Block } from "@sourcehaven/halyard";
 import { itemName } from "./names";
 import { splitLead } from "./draw";
 import { plainClick, type Renderers } from "@sourcehaven/halyard/lit";
@@ -65,7 +66,8 @@ const dayNum = (d: Day): number => parseDay(d)!.getDate();
  * stylesheet applies; the lens hands it the view on every draw.
  */
 export class HycCalendar extends LitElement {
-  static override properties = { view: { attribute: false } };
+  static override properties = { view: { attribute: false }, blocks: { attribute: false } };
+  declare blocks: readonly Block[];
   declare view: ViewContext;
   expanded = new Set<Day>();
   dragging: { id: string; grab: Day; offsetMin: number } | null = null;
@@ -127,7 +129,7 @@ export class HycCalendar extends LitElement {
     this.requestUpdate();
     if (!g) return;
     e.preventDefault();
-    const x = itemsOf(this.view.page.blocks).find((i) => i.block.id === g.id);
+    const x = itemsOf(this.blocks).find((i) => i.block.id === g.id);
     const a = x && dragAction(this.view, x.block);
     const s = x && blockProps(x.block).span;
     if (!x || !a || !s) return;
@@ -163,7 +165,7 @@ export class HycCalendar extends LitElement {
     const views = period?.fields.find((i) => i.name === "view")?.choices ?? [];
     const searchInput = period?.fields.find((i) => i.type === "text") ?? null;
     const sources = forms.find(isSourceForm) ?? null;
-    const items = itemsOf(view.page.blocks);
+    const items = itemsOf(this.blocks);
     const selected = view.selected;
 
     /* The period form opens its query path: the same page with another query updates in place. */
@@ -381,9 +383,10 @@ export function registerCalendar(r: Renderers): void {
     decodeCalendarV1,
     (it) => {
       const view = viewOf(it.host);
-      const { lead } = splitLead(view, it.root);
-      const { forms } = splitForms(view, it.root, (f) => isPeriodForm(f) || isSourceForm(f));
-      return lensFrame(view, T.calendar, html`${lead}${forms}<hyc-calendar .view=${view}></hyc-calendar>`);
+      const { root: body, lead } = splitLead(view, it.root);
+      const { root, forms } = splitForms(view, body, (f) => isPeriodForm(f) || isSourceForm(f));
+      return lensFrame(view, T.calendar, html`${lead}${forms}${tabbedBody(view, root, (node) =>
+        html`<hyc-calendar .view=${view} .blocks=${flatten({ children: node.children }).blocks}></hyc-calendar>`)}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.calendar, page) },
   );
