@@ -45,7 +45,7 @@ extension Renderers {
         lens(Components.ItemV1.self) { item in checked(item, "halyard-components.item@1") { item in ItemLens(item: item) } }
         // The nav lens draws its lead itself: places@1 in its head (vocabulary 11.1).
         // At the head of the sidebar the switcher takes the place of the app's name.
-        lens(Components.NavV1.self, head: menuHead) { item in checked(item, "halyard-components.nav@1", lead: false) { item in MenuLens(item: item) } }
+        lens(Components.NavV1.self, head: menuHead) { item in checked(item, "halyard-components.nav@1", lead: false) { item in Tabbed(item: item) { MenuLens(item: $0) } } }
         lens(Components.CalendarV1.self, claims: { claimedActions("halyard-components.calendar@1", $0) }) { item in
             checked(item, "halyard-components.calendar@1") { item in
                 ViewText(footer: item.props.footer) { Tabbed(item: item) { CalendarLens(item: $0) } }

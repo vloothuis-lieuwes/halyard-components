@@ -123,7 +123,7 @@ var lenses = map[string]func(tui.LensEnv) tui.LensView{
 	vocab.TypeTableV1:     withText(newTable),
 	vocab.TypeTimelineV1:  withText(newTimeline),
 	vocab.TypeItemV1:      newItem,
-	vocab.TypeNavV1:       newMenu,
+	vocab.TypeNavV1:       withTabs(newMenu),
 	vocab.TypeCalendarV1:  withText(newCalendar),
 	vocab.TypeDashboardV1: withText(newDashboard),
 	vocab.TypeThreadV1:    withTabs(newThread),

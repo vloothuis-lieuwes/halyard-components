@@ -78,14 +78,14 @@ export function tabBar(view: ViewContext, tabs: TreeNode[], panel: (node: TreeNo
           const open = m.id === openId;
           const count = decodeTabV1(m.props).value.count;
           const sym = decorIcon(m.decor);
-          return html`<button id=${`${el.uid}-${m.id}`} type="button" role="tab" class="hy-tab ${open ? "hy-tab--open" : ""}" aria-selected=${open ? "true" : "false"}
+          return html`<button id=${`${el.uid}-tab-${m.id}`} type="button" role="tab" aria-controls=${`${el.uid}-panel-${m.id}`} class="hy-tab ${open ? "hy-tab--open" : ""}" aria-selected=${open ? "true" : "false"}
             tabindex=${open ? 0 : -1} aria-busy=${m.id === el.pending ? "true" : nothing} data-tab=${m.id} @click=${() => choose(m.id)}>${sym ? icon(sym, 16) : nothing}${labelOf(m)}${count >= 0 ? html`<span class="hy-tab-count">${count}</span>` : nothing}</button>`;
         })}
       </div>
       ${tabs.map((t) => {
         const m = t.markup!;
         const open = m.id === openId;
-        return html`<div class="hy-tab-panel" role="tabpanel" aria-labelledby=${`${el.uid}-${m.id}`} data-hy-markup=${m.id} style=${styleMap({ display: open ? "" : "none" })}>
+        return html`<div class="hy-tab-panel" role="tabpanel" id=${`${el.uid}-panel-${m.id}`} aria-labelledby=${`${el.uid}-tab-${m.id}`} data-hy-markup=${m.id} style=${styleMap({ display: open ? "" : "none" })}>
           ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true, labelOf(m))}
           ${panel(t, open)}
         </div>`;

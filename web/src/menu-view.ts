@@ -4,6 +4,7 @@ import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { claimedActions } from "./claims";
+import { tabbedBody } from "./tabs-view";
 import { splitForms } from "./forms";
 import { defineOnce, drawBlock } from "./draw";
 import { glyph } from "./format";
@@ -71,9 +72,6 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
   const switcher = lead.filter((n) => n.block!.type === T.places);
   const others = lead.filter((n) => n.block!.type !== T.places);
   const all = roots.filter((n) => n.markup);
-  const last = all[all.length - 1];
-  const footer = all.length > 1 && last && !last.markup!.label ? last : null;
-  const sections = all.filter((n) => n !== footer);
   const actions = view.host.pageActions();
   const perf = page.subject ? { subject: page.subject } : {};
   const entries = (s: TreeNode, level = 0): unknown =>
@@ -103,22 +101,29 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
   return html`<nav class="hy-menu-lens" aria-label=${page.title}>
     ${atHead && !switcher.length && !actions.length ? nothing : head}
     ${repeat(others, key, (n) => html`<div class="hy-menu-lead">${draw(n.block!)}</div>`)}
-    <div class="hy-menu-sections">
-      ${repeat(
-        sections,
-        key,
-        (s) => html`<section class="hy-menu-group" data-hy-markup=${s.markup!.id}>
-          ${sectionHead(view, s.markup!)}
-          ${entries(s)}
-        </section>`,
-      )}
-    </div>
-    ${footer
-      ? html`<section class="hy-menu-group hy-menu-footer hy-side-footer" data-hy-markup=${footer.markup!.id}>
-          ${actionBar(view, view.resolver.markupActions(footer.markup!.id), { subject: footer.markup!.id }, true)}
-          ${entries(footer)}
-        </section>`
-      : nothing}
+    ${tabbedBody(view, { children: all }, (node) => {
+      const last = node.children[node.children.length - 1];
+      const footer = node.children.length > 1 && last && !last.markup!.label ? last : null;
+      const sections = node.children.filter((n) => n !== footer);
+      return html`
+        <div class="hy-menu-sections">
+          ${repeat(
+            sections,
+            key,
+            (s) => html`<section class="hy-menu-group" data-hy-markup=${s.markup!.id}>
+              ${sectionHead(view, s.markup!)}
+              ${entries(s)}
+            </section>`,
+          )}
+        </div>
+        ${footer
+          ? html`<section class="hy-menu-group hy-menu-footer hy-side-footer" data-hy-markup=${footer.markup!.id}>
+              ${actionBar(view, view.resolver.markupActions(footer.markup!.id), { subject: footer.markup!.id }, true)}
+              ${entries(footer)}
+            </section>`
+          : nothing}
+      `;
+    })}
   </nav>`;
 }
 
