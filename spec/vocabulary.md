@@ -141,7 +141,11 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
 - `markdown` (`text@1`, `message@1`): Markdown source. A client that
   renders Markdown uses it in place of `text`. Servers MUST also send
   `text` for the outline. Section 12 has the rules.
-- `span` (`record@1`, `group@1`): ISO 8601 dates or date-times. `end` is
+- `span` (`record@1`, `group@1`): ISO 8601 calendar dates (`YYYY-MM-DD`)
+  or date-times with seconds and a zone (`YYYY-MM-DDThh:mm:ssZ` or
+  `YYYY-MM-DDThh:mm:ss±hh:mm`). Seconds may have a decimal fraction
+  starting with a dot. Reject nonexistent dates and hours outside 00–23
+  before converting the offset. `end` is
   inclusive for dates. `progress` is 0 to 1, or -1 when unknown. On a
   group, `span` is the server's summary of the group. Clients MUST NOT
   compute it from the bars on the page, because the page may not hold

@@ -2,6 +2,7 @@ package vocab
 
 import (
 	"errors"
+	"regexp"
 	"time"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
@@ -127,9 +128,15 @@ func (p Period) Span() Span {
 	return s
 }
 
+// time.Parse also accepts single-digit hours, comma fractions and out-of-range offsets.
+var instantSyntax = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$`)
+
 func parseTime(s string) (time.Time, bool, error) {
 	if t, err := time.Parse(time.DateOnly, s); err == nil {
 		return t, true, nil
+	}
+	if !instantSyntax.MatchString(s) {
+		return time.Time{}, false, errors.New("invalid date-time")
 	}
 	t, err := time.Parse(time.RFC3339, s)
 	return t, false, err
