@@ -146,6 +146,35 @@ describe("halyard-components.board@1", () => {
     expect(server.submits[0]!.values).toBeUndefined();
   });
 
+  it.each(["center", "edge", "keyboard", "not offered"])("keeps grouping distinct from ordering on the wall (%s)", async (method) => {
+    const page = fixturePage("board.json");
+    page.props = { layout: "wall" };
+    const move = page.actions!.find((a) => a.id === "move")!;
+    move.props = { order: "manual", onto: method === "not offered" ? [] : ["T-2", "T-3", "missing"] };
+    page.classes!["closed"] = { drop: ["lane:ready", "lane:done"] };
+    const { app, server } = await show(page);
+    const source = app.querySelector('[data-hy-block="T-3"]')!.closest(".hy-card-slot")!;
+    if (method === "keyboard") {
+      source.querySelector<HTMLButtonElement>(".hy-card-grip")!.click();
+      await settle(app);
+      const opts = [...app.querySelectorAll<HTMLButtonElement>("dialog.hyc-placement fieldset button")];
+      expect(opts.filter((b) => b.textContent?.includes("Group with"))).toHaveLength(1);
+      opts.find((b) => b.textContent?.includes("Group with Write docs"))!.click();
+    } else {
+      fire(source, "dragstart");
+      await settle(app);
+      const slot = lane(app, "lane:ready").querySelectorAll<HTMLElement>(".hy-card-slot")[1]!;
+      slot.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
+      fire(slot, "dragover", { clientY: method === "edge" ? 5 : 45 });
+      await settle(app);
+      expect(slot.classList.contains("hy-drop-onto")).toBe(method === "center");
+      fire(slot, "drop");
+    }
+    await settle(app);
+    const values = method === "edge" || method === "not offered" ? { before: "T-2" } : { onto: "T-2" };
+    expect(server.submits).toMatchObject([{ action: "move", subject: "T-3", target: "lane:ready", values }]);
+  });
+
   it("sends before when a card is dropped onto a place in a lane", async () => {
     const page = fixturePage("board.json");
     const move = page.actions!.find((a) => a.id === "move")!;

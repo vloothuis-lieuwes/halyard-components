@@ -1034,6 +1034,11 @@ public enum Components: Vocabulary {
                   "default": false,
                   "doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
                 },
+                "sections": {
+                  "type": "list<string>",
+                  "default": [],
+                  "doc": "Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible."
+                },
                 "steps": {
                   "type": "list<step>",
                   "default": [],
@@ -2379,12 +2384,15 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         /// Draw each step's number in its marker, as a wizard does. Presentation only.
         public var numbered: Bool
+        /// Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible.
+        public var sections: [String]
         /// The steps, in order. At most 50.
         public var steps: [Components.Step]
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.numbered = values["numbered"].bool
+            self.sections = values["sections"].list.map { Optional($0).string }
             self.steps = values["steps"].list.map { Components.Step(Optional($0).object) }
         }
     }

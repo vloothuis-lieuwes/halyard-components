@@ -1,3 +1,4 @@
+import { movePicker } from "./placement";
 import { type Action, type Block, type TreeNode } from "@sourcehaven/halyard";
 import { itemName, labelOf } from "./names";
 import type { Renderers } from "@sourcehaven/halyard/lit";
@@ -28,6 +29,7 @@ export class TableElement extends StateElement {
   adding = false;
   addText = "";
   dragId = "";
+  moving = "";
   dropAt: { group: string; before: string } | null = null;
   /** The ids of the collapsed group headings. */
   collapsed = new Set<string>();
@@ -281,7 +283,9 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
         : nothing}
       <th scope="row" class="hy-col-title">
         ${orderable(b)
-          ? html`<span class="hy-drag-handle" draggable="true" aria-label=${t("move", itemName(b))} @dragstart=${(e: DragEvent) => dragStart(e, b)}>${icon("grip-vertical", 14)}</span>`
+          ? html`<button type="button" class="hy-drag-handle" draggable="true" aria-label=${t("move", itemName(b))} aria-haspopup="dialog"
+              @click=${(e: Event) => { e.stopPropagation(); el.moving = b.id; el.requestUpdate(); }}
+              @dragstart=${(e: DragEvent) => dragStart(e, b)}>${icon("grip-vertical", 14)}</button>`
           : nothing}
         ${thumbnail(view, p.thumb)}
         ${toneMark(p.tone)}
@@ -299,7 +303,8 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
   const rowAt = new Map<string, number>();
   for (const l of shown) if (l.kind === "row") rowAt.set(l.block.id, rowAt.size);
   const addLabel = quickAdd ? quickAdd.fields[0]!.label || quickAdd.submit!.label : "";
-  return html`<div class="hy-table-wrap">
+  return html`${movePicker(view, el.moving, lines.flatMap((l) => l.kind === "group" ? [l.node.markup!.id] : []), "table",
+    () => { el.moving = ""; el.requestUpdate(); })}<div class="hy-table-wrap">
     <table class="hy-table">
       <thead>
         <tr>

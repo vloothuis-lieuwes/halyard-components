@@ -89,3 +89,75 @@ describe("halyard-components.thread@1 with steps", () => {
     expect(app.querySelector(".hy-thread")).toBeNull();
   });
 });
+
+describe("form section navigation", () => {
+  const page = (sections = ["address", "contact", "review"]): Page => ({
+    halyard: "2.1", path: "/new", title: "Registration", position: "1",
+    blocks: [
+      { id: "steps", type: T, label: "Registration steps", props: { steps: ["Address", "Contact", "Review"].map((label) => ({ label })), sections } },
+      ...["city", "phone", "note"].map((name) => ({ id: name, type: "halyard.input@1", label: name, props: { name, required: name === "city" } })),
+    ],
+    markup: [
+      { id: "form", kind: "halyard.form@1", start: "steps", end: "note", label: "Register" },
+      ...["address", "contact", "review"].map((id, i) => ({
+        id, kind: "halyard.section@1", parent: "form", label: id, start: ["city","phone","note"][i]!, end: ["city","phone","note"][i]!,
+      })),
+    ],
+    actions: [{ id: "save", label: "Save", kind: "submit", form: "form", scope: { level: "markup", target: "form" }, props: { "example.registration": true } }],
+  });
+
+  it("skips a hidden section, restores it when applicable and submits one form", async () => {
+    const { app, server } = await mount(page(), new FakeServer(), {
+      setup(a) {
+        a.renderers.formPresentation("example.registration", (_, values) =>
+          values.get("city") === "Utrecht" ? new Map() : new Map([["phone", "hidden"]]));
+      },
+    });
+    const steps = () => [...app.querySelectorAll("hyc-section-wizard .hy-step-label")].map(text);
+    expect(steps()).toEqual(["Address", "Review"]);
+    const field = (name: string) => app.querySelector<HTMLInputElement>(`[data-hy-input="${name}"]`)!;
+    const type = (name: string, value: string) => {
+      field(name).value = value;
+      field(name).dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    type("city", "Utrecht");
+    await settle(app);
+    expect(steps()).toEqual(["Address", "Contact", "Review"]);
+    const next = () => app.querySelector<HTMLButtonElement>("hyc-section-wizard .hy-buttons button:last-child")!.click();
+    next();
+    await settle(app);
+    expect(document.activeElement).toBe(field("phone"));
+    expect(text(app.querySelector('[aria-current="step"] .hy-step-label'))).toBe("Contact");
+    type("phone", "123");
+    next();
+    await settle(app);
+    expect(text(app.querySelector('hyc-section-wizard [role="status"]'))).toContain("Review");
+    type("note", "hello");
+    app.querySelector<HTMLButtonElement>("form > .hy-buttons button")!.click();
+    await settle(app);
+    expect(server.submits).toMatchObject([{ values: { city: "Utrecht", phone: "123", note: "hello" } }]);
+  });
+
+  it("reveals the first invalid section and moves focus to the error", async () => {
+    const { app, server } = await mount(page());
+    app.querySelectorAll<HTMLButtonElement>("hyc-section-wizard .hy-step-link")[2]!.click();
+    await settle(app);
+    expect(app.querySelector('[data-hy-id="address"]')?.hasAttribute("data-hyc-inactive")).toBe(true);
+    app.querySelector<HTMLButtonElement>("form > .hy-buttons button")!.click();
+    await settle(app);
+    expect(server.submits).toHaveLength(0);
+    expect(document.activeElement).toBe(app.querySelector('[data-hy-input="city"]'));
+    expect(app.querySelector('[data-hy-id="address"]')?.hasAttribute("data-hyc-inactive")).toBe(false);
+    app.querySelectorAll<HTMLButtonElement>("hyc-section-wizard .hy-step-link")[2]!.click();
+    await settle(app);
+    app.querySelector<HTMLButtonElement>("form > .hy-buttons button")!.click();
+    await settle(app);
+    expect(document.activeElement).toBe(app.querySelector('[data-hy-input="city"]'));
+  });
+
+  it("leaves all sections visible when a section reference is invalid or duplicated", async () => {
+    const { app } = await mount(page(["address", "address", "bad"]));
+    expect(app.querySelector("[data-hyc-inactive]")).toBeNull();
+    expect(app.querySelectorAll(".hy-input")).toHaveLength(3);
+  });
+});
