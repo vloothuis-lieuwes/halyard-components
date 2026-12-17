@@ -88,9 +88,6 @@ export const T = {
   area: "halyard-components.area@1",
 } as const satisfies Record<string, (typeof names)[number] | (typeof baseline.names)[number]>;
 
-/** The lenses this vocabulary defines. */
-const LENSES: ReadonlySet<string> = new Set([T.board, T.timeline, T.item, T.table, T.nav, T.calendar, T.dashboard, T.thread]);
-
 /** Drag modes of the action props key `drag`. */
 export type DragMode = Drag["mode"];
 
@@ -715,16 +712,11 @@ export function leadOf(root: TreeNode): TreeNode[] {
 }
 
 /** root without its lead. */
-export function withoutLead(root: TreeNode): TreeNode {
-  const lead = new Set(leadOf(root));
+export function withoutLead(root: TreeNode, nodes = leadOf(root)): TreeNode {
+  const lead = new Set(nodes);
   return lead.size ? { ...root, children: root.children.filter((c) => !lead.has(c)) } : root;
 }
 
-/**
- * Checks that the page has the shape its lens needs. Returns `"ok"` or the
- * first problem code. A page without a lens, or with a lens this vocabulary
- * does not define, passes. An invalid page returns the core validation code.
- */
 /** How the item lens draws a group (vocabulary 2, `collapsed`). */
 export interface Fold {
   /** The part has a twisty. */
@@ -757,6 +749,28 @@ export function isPageForm(n: TreeNode): boolean {
   return n.markup?.kind === BASELINE_FORM;
 }
 
+/** Remove only page-level forms. Nested forms still count for the lens shape. */
+export function withoutPageForms(root: TreeNode): TreeNode {
+  return root.children.some(isPageForm) ? { ...root, children: root.children.filter((c) => !isPageForm(c)) } : root;
+}
+
+export function isTabbed(root: TreeNode): boolean {
+  return root.children.length > 0 && root.children.every((c) => isKind(c, T.tab));
+}
+
+/** The flat checks read the projected page. Tree checks can reuse the validated subtree directly. */
+function checkSubtree(page: Page, root: TreeNode): string {
+  if (page.lens === T.calendar || page.lens === T.timeline || page.lens === T.table) {
+    page = { ...page, ...flatten(root) };
+  }
+  return checkShape(page, root);
+}
+
+/**
+ * Checks that the page has the shape its lens needs. Returns `"ok"` or the
+ * first problem code. A page without a lens, or with a lens this vocabulary
+ * does not define, passes. An invalid page returns the core validation code.
+ */
 export function checkLens(page: Page): string {
   let root: TreeNode;
   try {
@@ -765,36 +779,17 @@ export function checkLens(page: Page): string {
     if (e instanceof InvalidPage) return e.code;
     throw e;
   }
-  // Page forms are not part of the lens shape (section 1).
-  if (root.children.some(isPageForm)) {
-    page = { ...page, ...flatten({ children: root.children.filter((c) => !isPageForm(c)) }) };
-    root = tree(page);
-  }
-  // Lead blocks are not part of the lens shape either (vocabulary 15).
-  const lead = leadOf(root).length;
-  if (lead > 0) {
-    page = { ...page, ...flatten({ children: root.children.slice(lead) }) };
-    root = tree(page);
-  }
-  const lens = page.lens ?? "";
-  const tabs = root.children.length > 0 && root.children.every((c) => isKind(c, T.tab));
-  if (tabs && LENSES.has(lens)) {
-    // Section 1, tabbed pages: each tab is checked as a whole page. A closed
-    // tab may be empty, so empty tabs are skipped; all empty checks the empty page.
-    const filled = root.children.filter((t) => t.children.length > 0);
-    if (filled.length === 0) {
-      const empty: Page = { ...page, blocks: [], markup: [] };
-      return checkShape(empty, tree(empty));
-    }
-    for (const t of filled) {
-      const { blocks, markup } = flatten({ children: t.children });
-      const sub: Page = { ...page, blocks, markup };
-      const code = checkShape(sub, tree(sub));
+  const body = withoutLead(withoutPageForms(root));
+  if (isTabbed(body) && knownLens(page.lens)) {
+    const filled = body.children.filter((t) => t.children.length > 0);
+    if (!filled.length) return checkSubtree(page, { children: [] });
+    for (const tab of filled) {
+      const code = checkSubtree(page, { children: tab.children });
       if (code !== CHECK_OK) return code;
     }
     return CHECK_OK;
   }
-  return checkShape(page, root);
+  return body === root ? checkShape(page, root) : checkSubtree(page, body);
 }
 
 function checkShape(page: Page, root: TreeNode): string {

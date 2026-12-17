@@ -63,44 +63,21 @@ func pageText(p *halyard.Page, prop string, width, most int) []string {
 	return lines
 }
 
-// tabsOf returns the root tab markup when every root child, page forms
-// aside, is a tab (vocabulary 1).
-func tabsOf(p *halyard.Page) ([]*page.Node, *page.Node) {
-	root, err := page.Tree(p)
-	if err != nil {
-		return nil, nil
-	}
-	var tabs []*page.Node
-	for _, c := range root.Children {
-		switch {
-		case isKind(c, vocab.TypeTabV1):
-			tabs = append(tabs, c)
-		case c.Markup != nil && action.IsForm(c.Markup):
-		default:
-			return nil, nil
-		}
-	}
-	if len(tabs) == 0 {
-		return nil, nil
-	}
-	return tabs, root
-}
-
 func (t *tabbed) SetPage(p *tui.LensPage) {
 	t.full = p
 	t.lead = nil
-	if t.text {
-		if root, err := page.Tree(p.Page); err == nil {
-			if lead := vocab.Lead(root); len(lead) > 0 {
-				ids := map[string]bool{}
-				for _, n := range lead {
-					t.lead = append(t.lead, n.Block)
-					ids[n.Block.ID] = true
-				}
-				if rest, err := withoutBlocks(p, ids); err == nil {
-					p = rest
-				}
-			}
+	var parts vocab.LensParts
+	if root, err := page.Tree(p.Page); err == nil {
+		parts = vocab.PrepareLens(root)
+	}
+	if t.text && len(parts.Lead) > 0 {
+		ids := map[string]bool{}
+		for _, n := range parts.Lead {
+			t.lead = append(t.lead, n.Block)
+			ids[n.Block.ID] = true
+		}
+		if rest, err := withoutBlocks(p, ids); err == nil {
+			p = rest
 		}
 	}
 	if id := toolbarForm(p.Page); id != "" {
@@ -108,7 +85,7 @@ func (t *tabbed) SetPage(p *tui.LensPage) {
 			p = rest
 		}
 	}
-	nodes, _ := tabsOf(p.Page)
+	nodes := parts.Tabs
 	if nodes == nil {
 		t.tabs, t.active = nil, ""
 		t.inner.SetPage(p)
@@ -132,7 +109,7 @@ func (t *tabbed) SetPage(p *tui.LensPage) {
 		}
 	}
 	t.active = openNode.Markup.ID
-	sub, err := subPage(p, openNode)
+	sub, err := subPage(p, openNode, parts)
 	if err != nil {
 		t.inner.SetPage(p)
 		return
@@ -141,7 +118,7 @@ func (t *tabbed) SetPage(p *tui.LensPage) {
 }
 
 // subPage is the page of one tab's children, for the inner lens.
-func subPage(p *tui.LensPage, tab *page.Node) (*tui.LensPage, error) {
+func subPage(p *tui.LensPage, tab *page.Node, parts vocab.LensParts) (*tui.LensPage, error) {
 	blocks, markup := map[string]bool{}, map[string]bool{}
 	var walk func(n *page.Node)
 	walk = func(n *page.Node) {
@@ -153,6 +130,14 @@ func subPage(p *tui.LensPage, tab *page.Node) (*tui.LensPage, error) {
 			markup[c.Markup.ID] = true
 			walk(c)
 		}
+	}
+	// Keep any lead and forms still handled by the inner lens.
+	for _, n := range parts.Lead {
+		blocks[n.Block.ID] = true
+	}
+	for _, n := range parts.Forms {
+		markup[n.Markup.ID] = true
+		walk(n)
 	}
 	walk(tab)
 	cut := func(pg *halyard.Page) *halyard.Page {

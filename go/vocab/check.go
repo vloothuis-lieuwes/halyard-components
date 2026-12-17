@@ -22,42 +22,57 @@ func CheckLens(p *halyard.Page) (ok bool, code string) {
 		}
 		return false, halyard.CodeInvalid
 	}
-	if pruned, ok := withoutPageForms(p, root); ok {
-		p = pruned
-		if root, err = page.Tree(p); err != nil {
-			return false, halyard.CodeInvalid
-		}
+	parts := PrepareLens(root)
+	if len(parts.Tabs) > 0 && Lens(p.Lens) {
+		return checkTabs(p, parts.Tabs)
 	}
-	if n := len(Lead(root)); n > 0 {
-		sub := *p
-		sub.Blocks, sub.Markup = page.Flatten(&page.Node{Children: root.Children[n:]})
-		p = &sub
-		if root, err = page.Tree(p); err != nil {
-			return false, halyard.CodeInvalid
-		}
+	if len(parts.Body) == len(root.Children) {
+		return checkShape(p, root)
 	}
-	if tabs := rootTabs(root); tabs != nil && isLens(p.Lens) {
-		return checkTabs(p, tabs)
-	}
-	return checkShape(p, root)
+	return checkSubtree(p, parts.Body)
 }
 
-// withoutPageForms returns the page without its page forms: root
-// children of kind halyard.form@1 and the blocks in them (section 1). ok is
-// false when the page has none.
-func withoutPageForms(p *halyard.Page, root *page.Node) (*halyard.Page, bool) {
-	kept := make([]*page.Node, 0, len(root.Children))
-	for _, c := range root.Children {
-		if !IsPageForm(c) {
-			kept = append(kept, c)
+// LensParts separates page-level content from the nodes checked by a lens.
+// Tabs is the body when it consists exclusively of tabs, otherwise nil.
+type LensParts struct {
+	Forms, Lead, Body, Tabs []*page.Node
+}
+
+// PrepareLens partitions an already validated root without changing its nodes.
+func PrepareLens(root *page.Node) LensParts {
+	// Reuse the root slice for the common case without forms.
+	children := root.Children
+	var parts LensParts
+	for i, c := range root.Children {
+		if IsPageForm(c) {
+			if len(parts.Forms) == 0 {
+				children = make([]*page.Node, i, len(root.Children))
+				copy(children, root.Children[:i])
+			}
+			parts.Forms = append(parts.Forms, c)
+		} else if len(parts.Forms) > 0 {
+			children = append(children, c)
 		}
 	}
-	if len(kept) == len(root.Children) {
-		return nil, false
+	n := 0
+	for n < len(children) && isBlock(children[n], LeadTypes...) {
+		n++
 	}
+	parts.Lead, parts.Body = children[:n:n], children[n:]
+	parts.Tabs = rootTabs(&page.Node{Children: parts.Body})
+	return parts
+}
+
+// Only the flat checks need updated block and markup slices. The tree
+// checks can use the original nodes, including empty groups.
+func checkSubtree(p *halyard.Page, children []*page.Node) (bool, string) {
+	root := &page.Node{Children: children}
 	sub := *p
-	sub.Blocks, sub.Markup = page.Flatten(&page.Node{Children: kept})
-	return &sub, true
+	switch p.Lens {
+	case TypeTimelineV1, TypeTableV1, TypeCalendarV1:
+		sub.Blocks, sub.Markup = page.Flatten(root)
+	}
+	return checkShape(&sub, root)
 }
 
 // LeadTypes are the block types a page may lead with: at the root, before
@@ -68,17 +83,7 @@ var LeadTypes = []string{TypeTextV1, TypeStepsV1, TypePresenceV1, TypePlacesV1}
 // Lead returns the lead of root: its first children that are blocks of a
 // lead type, skipping page forms.
 func Lead(root *page.Node) []*page.Node {
-	var out []*page.Node
-	for _, c := range root.Children {
-		if IsPageForm(c) {
-			continue
-		}
-		if !isBlock(c, LeadTypes...) {
-			break
-		}
-		out = append(out, c)
-	}
-	return out
+	return PrepareLens(root).Lead
 }
 
 // IsPageForm reports whether root child n is a page form (section 1).
@@ -98,15 +103,6 @@ func rootTabs(root *page.Node) []*page.Node {
 	return root.Children
 }
 
-// isLens reports whether name is a lens this vocabulary defines.
-func isLens(name string) bool {
-	switch name {
-	case TypeBoardV1, TypeTimelineV1, TypeItemV1, TypeTableV1, TypeNavV1, TypeCalendarV1, TypeDashboardV1, TypeThreadV1:
-		return true
-	}
-	return false
-}
-
 // checkTabs applies the lens check to each tab's children as if they were
 // the whole page. A closed tab may be empty (section 1), so empty tabs are
 // skipped; when every tab is empty, the empty page is checked. Tabs do not
@@ -118,20 +114,12 @@ func checkTabs(p *halyard.Page, tabs []*page.Node) (bool, string) {
 			continue
 		}
 		checked++
-		sub := *p
-		sub.Blocks, sub.Markup = page.Flatten(&page.Node{Children: t.Children})
-		root, err := page.Tree(&sub)
-		if err != nil {
-			return false, halyard.CodeInvalid
-		}
-		if ok, code := checkShape(&sub, root); !ok {
+		if ok, code := checkSubtree(p, t.Children); !ok {
 			return false, code
 		}
 	}
 	if checked == 0 {
-		sub := *p
-		sub.Blocks, sub.Markup = nil, nil
-		return checkShape(&sub, &page.Node{})
+		return checkSubtree(p, nil)
 	}
 	return true, CheckOK
 }

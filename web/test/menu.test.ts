@@ -398,6 +398,8 @@ it("switches menu tabs from the keyboard with matching content and navigation", 
     if (i) expect(document.activeElement).toBe(selected);
     const panel = document.getElementById(selected.getAttribute("aria-controls")!)!;
     expect(panel.getAttribute("aria-labelledby")).toBe(selected.id);
+    expect(text(app)).toContain("Choose a project");
+    expect(text(app)).toContain("Filter");
     expect(text(panel)).toContain(step.visible);
     expect(text(app)).not.toContain(step.hidden);
     expect(panel.querySelector("a")?.getAttribute("href")).toContain(step.to);
