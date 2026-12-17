@@ -12,7 +12,8 @@
  * Scale colours are computed here and set as inline custom properties.
  * Tokens are built from validated integers and closed enums only.
  */
-import { ANCHORS, LSTAR, MODES, PALETTES, SLOTS, TONES as TONE_PAIRS, type Mode, type PaletteName, type PalettePair } from "./palette.gen";
+import { ANCHORS, LSTAR, MODES, PALETTES, SLOTS, TONES as TONE_PAIRS } from "./palette.gen.ts";
+import type { Mode, PaletteName, PalettePair } from "./palette.gen";
 import type { Scale, Swatch } from "./vocab.gen";
 
 export type { Mode, PaletteName, PalettePair };

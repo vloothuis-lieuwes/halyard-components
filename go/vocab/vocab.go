@@ -9,7 +9,7 @@ import (
 	"github.com/vloothuis-lieuwes/halyard/go/domain/manifest"
 )
 
-//go:generate go run github.com/vloothuis-lieuwes/halyard/go/cmd/halyard gen -go vocab_gen.go -package vocab -ts ../../web/src/vocab.gen.ts ../../spec/manifest
+//go:generate go run github.com/vloothuis-lieuwes/halyard/go/cmd/halyard gen -go vocab_gen.go -package vocab -ts ../../web/src/vocab.gen.ts -swift ../../swift/Sources/HalyardComponents/Vocabulary.gen.swift -swift-name Components ../../spec/manifest
 
 // Name is the vocabulary name.
 const Name = "halyard-components"

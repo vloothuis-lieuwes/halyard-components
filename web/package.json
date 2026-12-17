@@ -24,6 +24,7 @@
   ],
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node test/bundle.mjs",
+    "check-package": "node test/package.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "demo": "vite --config demo/vite.config.ts"
