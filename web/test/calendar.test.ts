@@ -17,6 +17,26 @@ function drag(el: Element, type: string, clientY = 0): void {
 }
 
 describe("halyard-components.calendar@1", () => {
+  it("keeps undated entries and their actions in the active tab", async () => {
+    const page = fixturePage("calendar.json");
+    page.blocks.push({ id: "note", type: T.entry, label: "Unscheduled" });
+    page.markup!.push(
+      { id: "plan", kind: T.tab, label: "Plan", start: "SPR-8", end: "HOL-1", props: { open: true } },
+      { id: "other", kind: T.tab, label: "Other", start: "note", end: "note" },
+    );
+    page.actions!.push({ id: "details", kind: "open", label: "Details", scope: { level: "block", target: "note" }, to: "/details" });
+    const { app, server } = await mount(page, undefined, setup);
+    expect(app.textContent).toContain("Release 4.2");
+    expect(app.textContent).not.toContain("Unscheduled");
+    app.querySelector<HTMLElement>('[data-tab="other"]')!.click();
+    await settle(app);
+    expect(app.textContent).not.toContain("Release 4.2");
+    expect(app.textContent).toContain("Unscheduled");
+    app.querySelector<HTMLElement>('[data-action="details"]')!.click();
+    await settle(app);
+    expect(server.fetched).toContain("/details");
+  });
+
   it("draws events on their days and claims the period controls", async () => {
     const { app } = await mount(fixturePage("calendar.json"), undefined, setup);
     expect(app.querySelector(".hy-lens--calendar .hy-calendar")!.getAttribute("data-view")).toBe("month");
