@@ -23,7 +23,7 @@ import (
 
 // harness runs a lens the way the app does, without a terminal.
 type harness struct {
-	t         *testing.T
+	t         testing.TB
 	r         *tui.Renderers
 	v         tui.LensView
 	opened    []string
@@ -41,7 +41,7 @@ type harness struct {
 	forms     []string
 }
 
-func newHarness(t *testing.T, p *halyard.Page) *harness {
+func newHarness(t testing.TB, p *halyard.Page) *harness {
 	t.Helper()
 	h := &harness{t: t, r: tui.NewRenderers()}
 	Register(h.r, WithDisplay(testDisplay))

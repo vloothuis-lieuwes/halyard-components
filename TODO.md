@@ -10,4 +10,4 @@ merge only after all applicable PR checks pass. Check off the item in its PR.
 4. [x] **Behavioral conformance** — Add shared expectations for active tabs, visible content and actions. Cover lens tab handling, keyboard navigation and accessibility.
 5. [x] **Page preparation** — Share form, lead and tab handling between validation and rendering in each client. Avoid redundant tree construction.
 6. [x] **Development workflow** — Update setup and client documentation, add a unified check command, align package metadata, check packaged output, pin CI actions and address Vite configuration warnings.
-7. [ ] **Vocabulary and performance** — Derive common metadata and capability documentation from existing definitions. Add large-page benchmarks.
+7. [x] **Vocabulary and performance** — Derive common metadata and capability documentation from existing definitions. Add large-page benchmarks.

@@ -11,6 +11,12 @@ lens shape check.
 
 ## Types, caps and fallbacks
 
+The [capability matrix](CAPABILITIES.md) lists the types advertised by
+the web, Swift, terminal and demo terminal clients. Run `make capabilities`
+on macOS after changing a registry. The web registry test requires support
+for every manifest type. Swift and both terminal registries supply their
+own columns.
+
 Type names carry a major version, such as `record@1`. Each client sends the
 types it draws as caps. The web and TUI clients build their caps from their
 registry of renderers. A type a client receives but does not draw shows
@@ -142,3 +148,16 @@ reinstalls dependencies from the lockfile and tests the built npm archive.
 CI additionally runs the review capture tests, app builds and dependency
 checks. See [the gallery instructions](gallery/README.md) for screenshot
 comparisons.
+
+## Large-page benchmarks
+
+From `go/tuilens`, run the following command to measure validation,
+the first frame and keyboard redraws of each lens on 10,000 blocks.
+
+```bash
+go test -run '^$' -bench BenchmarkLargePage -benchmem -count 5
+```
+
+The first frame includes setting up the terminal harness and loading the page.
+Redraws reuse that page at 160 columns by 45 lines. Compare runs on the same
+machine. The separate `TestWorstCase` checks time limits on 60,000 blocks.

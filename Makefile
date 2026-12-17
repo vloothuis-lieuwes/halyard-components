@@ -17,3 +17,10 @@ check-web:
 
 check-swift:
 	cd swift && swift build -Xswiftc -warnings-as-errors && swift test
+
+.PHONY: capabilities
+capabilities:
+	@set -e; caps=$$(mktemp); trap 'unlink "$$caps"' EXIT; \
+	export HALYARD_SWIFT_CAPS="$$caps"; \
+	(cd swift && swift test --filter advertisedCapabilities); \
+	(cd go/tuilens && go test -count=1 -run '^TestCapabilitiesDocument$$')

@@ -3,6 +3,7 @@ package vocab
 import (
 	"errors"
 	"regexp"
+	"slices"
 	"time"
 
 	halyard "github.com/vloothuis-lieuwes/halyard/go"
@@ -186,8 +187,7 @@ func ActionDrag(a *halyard.Action) (Drag, bool) {
 	if _, has := raw["mode"]; !has {
 		d.Mode = DragModeMove
 	}
-	switch d.Mode {
-	case DragModeMove, DragModeStart, DragModeEnd:
+	if slices.Contains(Manifest.Structs["drag"].Members["mode"].Values, d.Mode) {
 		return d, true
 	}
 	return Drag{}, false
