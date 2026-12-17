@@ -31,10 +31,13 @@ for (const f of Object.values(files)) {
   const p = structuredClone(f.page);
   // Show field looks: where a fixture sends none, the demo adds them by value.
   for (const b of p.blocks) {
-    const props = b.props as { fields?: { field: string; value: string }[]; fieldLooks?: unknown[] } | undefined;
-    if (props?.fieldLooks?.length) continue;
-    const fieldLooks = (props?.fields ?? []).filter((x) => LOOKS[x.value.toLowerCase()]).map((x) => ({ field: x.field, ...LOOKS[x.value.toLowerCase()] }));
-    if (fieldLooks.length) b.props = { ...(b.props as object), fieldLooks };
+    if (b.decor?.some((d) => d.name === "halyard-components.looks@1")) continue;
+    const props = b.props as { fields?: { field: string; value: string }[] } | undefined;
+    const looks = (props?.fields ?? []).flatMap(({ field, value }) => {
+      const look = LOOKS[value.toLowerCase()];
+      return look ? [{ key: field, ...look }] : [];
+    });
+    if (looks.length) b.decor = [...(b.decor ?? []), { name: "halyard-components.looks@1", props: { looks } }];
   }
   if (p.path.startsWith("/s/eng/") && !p.path.endsWith("_side") && p.menu === undefined) p.menu = "/s/eng/_side";
   pages.set(p.path, p);
