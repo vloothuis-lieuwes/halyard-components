@@ -553,14 +553,21 @@ export function columns(page: Page): Column[] | null {
   return r.value.columns.length > 0 && r.value.columns.every((c) => c.field) ? r.value.columns : null;
 }
 
+const dragMode = manifest.structs!["drag"]!.members!["mode"]!;
+const dragModes = new Set(dragMode.values);
+
+function isDragMode(value: unknown): value is DragMode {
+  return typeof value === "string" && dragModes.has(value);
+}
+
 /** Returns `Action.props.drag` with defaults, or null when absent or the mode is unknown. */
 export function actionDrag(a: Action): Drag | null {
   const v = a.props?.["drag"];
   if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
   const o = v as Record<string, unknown>;
   const axis = typeof o["axis"] === "string" ? o["axis"] : "time";
-  const mode = o["mode"] === undefined ? "move" : o["mode"];
-  if (mode !== "move" && mode !== "start" && mode !== "end") return null;
+  const mode = o["mode"] === undefined ? dragMode.default : o["mode"];
+  if (!isDragMode(mode)) return null;
   return { axis, mode };
 }
 

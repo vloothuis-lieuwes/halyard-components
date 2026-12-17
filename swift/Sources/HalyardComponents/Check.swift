@@ -1,9 +1,7 @@
 import Foundation
 import Halyard
 
-private let lenses: Set<String> = [
-    "halyard-components.board@1", "halyard-components.timeline@1", "halyard-components.item@1", "halyard-components.table@1", "halyard-components.nav@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.thread@1",
-]
+private let lenses = Set(Components.manifest.typeRefs.filter { $0.kind == .lens }.map(\.name))
 
 private func kind(_ n: TreeNode, _ name: String) -> Bool { n.markup.map { $0.kind == name } ?? false }
 private func type(_ b: Block, _ names: String...) -> Bool { names.contains(b.type) }
@@ -61,7 +59,7 @@ func checkLens(_ page: Page, _ root: TreeNode, _ lens: String) -> String? {
 
 /// The block types a page may lead with, at the root before the body, in
 /// every lens (vocabulary 15).
-let leadTypes = ["halyard-components.text@1", "halyard-components.steps@1", "halyard-components.presence@1", "halyard-components.places@1"]
+let leadTypes = [Components.TextV1.typeName, Components.StepsV1.typeName, Components.PresenceV1.typeName, Components.PlacesV1.typeName]
 
 /// The lead of root: its first children that are blocks of a lead type,
 /// skipping page forms. They come before the body in every lens and are

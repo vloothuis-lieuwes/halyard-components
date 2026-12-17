@@ -56,16 +56,20 @@ func everyTypeDecodes(_ f: Fixture) throws {
     }
 }
 
-@MainActor @Test func capsHoldEveryType() {
+@MainActor @Test func advertisedCapabilities() throws {
     let caps = Set(Renderers.components().caps)
-    for name in ["halyard-components.board@1", "halyard-components.table@1", "halyard-components.timeline@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.thread@1",
-        "halyard-components.record@1", "halyard-components.text@1", "halyard-components.metric@1", "halyard-components.chart@1", "halyard-components.message@1", "halyard-components.diff@1", "halyard-components.log@1",
-        "halyard-components.flow@1", "halyard-components.presence@1", "halyard-components.steps@1", "halyard-components.places@1", "halyard-components.group@1", "halyard-components.tab@1",
-        "halyard-components.stack@1", "halyard-components.grid@1",
-        "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.surface@1", "halyard-components.shade@1",
-        "halyard-components.tone@1", "halyard-components.color@1", "halyard-components.thumb@1", "halyard-components.looks@1", "halyard-components.icon@1",
-        "halyard-components.colspan@1", "halyard-components.grow@1"]
-    {
-        #expect(caps.contains(name), "caps lack \(name)")
+    let names = Components.manifest.typeRefs.map(\.name)
+    let supported = names.filter { caps.contains($0) }
+    if let path = ProcessInfo.processInfo.environment["HALYARD_SWIFT_CAPS"] {
+        try JSONEncoder().encode(supported).write(to: URL(filePath: path))
+        return
+    }
+    let file = fixtureDir.deletingLastPathComponent().appending(path: "CAPABILITIES.md")
+    let table = try String(contentsOf: file, encoding: .utf8)
+    for name in names {
+        let row = try #require(table.split(separator: "\n").first { $0.contains("| `\(name)` |") })
+        let cells = row.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
+        try #require(cells.count == 6)
+        #expect(cells[3] == (caps.contains(name) ? "Yes" : "—"), "Run make capabilities for \(name)")
     }
 }
