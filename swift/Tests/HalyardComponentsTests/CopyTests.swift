@@ -28,10 +28,13 @@ private struct CopyCases: Decodable {
 }
 
 @MainActor @Test func copyWritesTheTextAndSaysWhat() throws {
-    var wrote: [String] = []
-    var works = true
+    @MainActor final class Clipboard {
+        var wrote: [String] = []
+        var works = true
+    }
+    let clipboard = Clipboard()
     var r = Renderers(vocabularies: [Components.self])
-    r.addCopy { wrote.append($0); return works }
+    r.addCopy { clipboard.wrote.append($0); return clipboard.works }
     #expect(Renderers.components().caps.contains("halyard-components.copy@1"))
 
     let kind = try #require(r.actions["halyard-components.copy@1"])
@@ -46,9 +49,9 @@ private struct CopyCases: Decodable {
     }
     run("TKT-12 ", "en")
     run(String(repeating: "a", count: 300) + " end", "nl")
-    works = false
+    clipboard.works = false
     run("TKT-12", "en")
-    #expect(wrote.first == "TKT-12")
+    #expect(clipboard.wrote.first == "TKT-12")
     #expect(notes.count == 3)
     #expect(notes[0] == "Copied: “TKT-12”")
     #expect(notes[1].hasPrefix("304 tekens gekopieerd") && notes[1].hasSuffix("end”") && notes[1].count < 160)
