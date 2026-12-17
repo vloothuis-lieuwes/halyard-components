@@ -1505,6 +1505,14 @@ func TestMenuTabBehavior(t *testing.T) {
 		if h.v.(*tabbed).active != step.Tab || !strings.Contains(out, step.Visible) || strings.Contains(out, step.Hidden) {
 			t.Fatalf("expected %+v, got %s", step, out)
 		}
+		if !h.v.Select("intro") {
+			t.Fatal("lost the lead when opening a tab")
+		}
+		for _, b := range scenario.Page.Blocks {
+			if b.Label == step.Visible && !h.v.Select(b.ID) {
+				t.Fatalf("cannot select %s", b.ID)
+			}
+		}
 		menu := h.v.(*tabbed).inner.(*menuLens)
 		if got := menu.navPath(h.v.Selected()); got != step.To {
 			t.Fatalf("selected path %q, want %s", got, step.To)

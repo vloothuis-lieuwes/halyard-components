@@ -1,6 +1,6 @@
 import { BASELINE_INPUT, initialValue, type Action, type Choice, type Outcome, type Resolver, type TreeNode } from "@sourcehaven/halyard";
 import { html, nothing, type TemplateResult } from "lit";
-import { isImplied, isPageForm, T } from "./vocab";
+import { isImplied, isPageForm, T, withoutPageForms } from "./vocab";
 import { PageIndex, type ViewContext } from "./view";
 
 /** One input of a page form, as a lens draws it in its own controls. */
@@ -148,12 +148,13 @@ export function impliedForm(n: TreeNode): boolean {
  * draws a form, above the lens (vocabulary 1).
  */
 export function splitForms(view: ViewContext, root: TreeNode, claimed: (f: PageForm) => boolean): { root: TreeNode; forms: TemplateResult | typeof nothing } {
-  if (!root.children.some(isPageForm)) return { root, forms: nothing };
+  const body = withoutPageForms(root);
+  if (body === root) return { root, forms: nothing };
   const drawn = new Set(pageForms(view.resolver, root).filter(claimed).map((f) => f.id));
   const rest = root.children.filter((c) => isPageForm(c) && !drawn.has(c.markup!.id));
   const item = view.page.lens === T.item;
   return {
-    root: { ...root, children: root.children.filter((c) => !isPageForm(c)) },
+    root: body,
     forms: rest.length ? html`<div class="hyc-page-forms">${rest.map((n) => (item && impliedForm(n) ? html`<div class="hyc-form-implied">${view.tree([n])}</div>` : view.tree([n])))}</div>` : nothing,
   };
 }

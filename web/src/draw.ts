@@ -72,5 +72,5 @@ export class StateElement extends LitElement {
 export function splitLead(view: ViewContext, root: TreeNode): { root: TreeNode; lead: unknown } {
   const lead = leadOf(root);
   if (!lead.length) return { root, lead: nothing };
-  return { root: withoutLead(root), lead: html`<div class="hy-lens-lead">${lead.map((n) => drawBlock(view, n.block!))}</div>` };
+  return { root: withoutLead(root, lead), lead: html`<div class="hy-lens-lead">${lead.map((n) => drawBlock(view, n.block!))}</div>` };
 }

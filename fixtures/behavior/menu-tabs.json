@@ -3,10 +3,13 @@
     "halyard": "2.0", "path": "/menu", "title": "Projects", "position": "p1",
     "lens": "halyard-components.nav@1",
     "blocks": [
+      {"id":"intro","type":"halyard-components.text@1","label":"Introduction","props":{"text":"Choose a project"}},
+      {"id":"q","type":"halyard.input@1","label":"Filter","props":{"name":"q","input":"text"}},
       {"id":"a","type":"halyard-components.record@1","label":"Archive"},
       {"id":"b","type":"halyard-components.record@1","label":"Inbox"}
     ],
     "markup": [
+      {"id":"query","kind":"halyard.form@1","label":"Search","start":"q","end":"q"},
       {"id":"old","kind":"halyard-components.tab@1","label":"Past","start":"a","end":"a"},
       {"id":"now","kind":"halyard-components.tab@1","label":"Current","start":"b","end":"b","props":{"open":true}},
       {"id":"ga","kind":"halyard-components.group@1","label":"History","parent":"old","start":"a","end":"a"},

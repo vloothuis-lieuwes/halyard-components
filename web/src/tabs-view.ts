@@ -7,7 +7,7 @@ import { defineOnce, StateElement } from "./draw";
 import { isTabbed } from "./tabs";
 import { actionBar, icon } from "./ui";
 import { viewOf, type Part, type ViewContext } from "./view";
-import { decodeTabV1, decorIcon, isPageForm } from "./vocab";
+import { decodeTabV1, decorIcon, isPageForm, withoutPageForms, leadOf, withoutLead } from "./vocab";
 
 let uids = 0;
 
@@ -111,9 +111,11 @@ export function registerTabs(r: Renderers): void {
   r.layout((_page, root, host, list) => {
     // Page forms aside (vocabulary 1): they draw above the tab bar.
     const forms = root.children.filter(isPageForm);
-    const rest = forms.length ? { ...root, children: root.children.filter((c) => !isPageForm(c)) } : root;
+    const body = withoutPageForms(root);
+    const lead = leadOf(body);
+    const rest = withoutLead(body, lead);
     if (!isTabbed(rest)) return null;
     const view = viewOf(host);
-    return html`${forms.length ? html`<div class="hyc-page-forms">${view.tree(forms)}</div>` : nothing}${tabbedBody(view, rest, (n) => list(n))}`;
+    return html`${forms.length ? html`<div class="hyc-page-forms">${view.tree(forms)}</div>` : nothing}${lead.length ? view.tree(lead) : nothing}${tabbedBody(view, rest, (n) => list(n))}`;
   });
 }

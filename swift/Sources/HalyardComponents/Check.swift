@@ -13,49 +13,50 @@ private func holds(_ n: TreeNode, _ names: [String]) -> Bool { n.children.allSat
 /// Whether root child n is a page form: markup of kind halyard.form@1 (vocabulary section 1).
 func isPageForm(_ n: TreeNode) -> Bool { kind(n, "halyard.form@1") }
 
+/// Page forms and lead blocks stay outside the lens shape. A lens that
+/// handles them itself can keep them when selecting the open tab.
+struct LensParts {
+    let lead: [TreeNode]
+    let forms: [TreeNode]
+    let body: TreeNode
+    var tabs: [TreeNode] {
+        body.children.allSatisfy { kind($0, "halyard-components.tab@1") } ? body.children : []
+    }
+
+    init(_ root: TreeNode) {
+        lead = leadOf(root)
+        forms = root.children.filter(isPageForm)
+        let rest = forms.isEmpty ? root.children : root.children.filter { !isPageForm($0) }
+        body = TreeNode(children: lead.isEmpty ? rest : Array(rest.dropFirst(lead.count)))
+    }
+}
+
 /// The lens shape check (vocabulary section 6): nil when the page has the
 /// shape of lens, else the problem code. Page forms and their blocks are
 /// left out first. A page whose root children are all tab@1 markup passes
 /// when each tab's children have the shape.
 func checkLens(_ page: Page, _ root: TreeNode, _ lens: String) -> String? {
-    var page = page
-    var root = root
-    if root.children.contains(where: isPageForm) {
-        let flat = flatten(TreeNode(children: root.children.filter { !isPageForm($0) }))
-        page.blocks = flat.blocks
-        page.markup = flat.markup
-        guard let r = try? tree(page) else { return "invalid" }
-        root = r
-    }
-    // Lead blocks are not part of the lens shape either (vocabulary 15).
-    let lead = leadOf(root).count
-    if lead > 0 {
-        let flat = flatten(TreeNode(children: Array(root.children.dropFirst(lead))))
-        page.blocks = flat.blocks
-        page.markup = flat.markup
-        guard let r = try? tree(page) else { return "invalid" }
-        root = r
-    }
-    if lenses.contains(lens), !root.children.isEmpty, root.children.allSatisfy({ kind($0, "halyard-components.tab@1") }) {
-        // A closed tab may be empty: skip empty tabs; all empty checks the empty page.
-        let filled = root.children.filter { !$0.children.isEmpty }
-        if filled.isEmpty {
-            var sub = page
-            sub.blocks = []
-            sub.markup = []
-            return checkShape(sub, TreeNode(children: []), lens)
-        }
-        for t in filled {
-            var sub = page
-            let flat = flatten(TreeNode(children: t.children))
+    let parts = LensParts(root)
+    func checkBody(_ body: TreeNode) -> String? {
+        var sub = page
+        if [Components.CalendarV1.typeName, Components.TableV1.typeName, Components.TimelineV1.typeName].contains(lens) {
+            let flat = flatten(body)
             sub.blocks = flat.blocks
             sub.markup = flat.markup
-            guard let subRoot = try? tree(sub) else { return "invalid" }
-            if let problem = checkShape(sub, subRoot, lens) { return problem }
+        }
+        return checkShape(sub, body, lens)
+    }
+    let tabs = parts.tabs
+    if lenses.contains(lens), !tabs.isEmpty {
+        let filled = tabs.filter { !$0.children.isEmpty }
+        if filled.isEmpty { return checkBody(TreeNode(children: [])) }
+        for tab in filled {
+            if let problem = checkBody(TreeNode(children: tab.children)) { return problem }
         }
         return nil
     }
-    return checkShape(page, root, lens)
+    if parts.forms.isEmpty && parts.lead.isEmpty { return checkShape(page, root, lens) }
+    return checkBody(parts.body)
 }
 
 /// The block types a page may lead with, at the root before the body, in

@@ -663,12 +663,13 @@ struct Tabbed<P, Content: View>: View {
     @State private var chosen: ID?
 
     var body: some View {
-        let kids = item.root.children
-        if !kids.isEmpty, kids.allSatisfy({ isKind($0.markup, "halyard-components.tab@1") }) {
+        let parts = LensParts(item.root)
+        let kids = parts.tabs
+        if !kids.isEmpty {
             VStack(spacing: 0) {
                 TabBar(tabs: kids, chosen: $chosen, navigate: { tabNavigation(item, $0) }).padding(.horizontal)
                 if let open = openTab(kids, chosen: chosen) {
-                    lens(item.with(root: TreeNode(children: open.children)))
+                    lens(item.with(root: TreeNode(children: parts.lead + parts.forms + open.children)))
                 }
             }
         } else {

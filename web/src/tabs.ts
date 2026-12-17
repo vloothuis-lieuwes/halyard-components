@@ -24,7 +24,4 @@ export function segments(nodes: TreeNode[]): Segment[] {
   return out;
 }
 
-/** Reports whether a page is tabbed: it has root children and every one is a tab. */
-export function isTabbed(root: TreeNode): boolean {
-  return root.children.length > 0 && root.children.every(isTab);
-}
+export { isTabbed } from "./vocab";
