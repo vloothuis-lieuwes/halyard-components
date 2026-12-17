@@ -443,7 +443,7 @@ export function markupProps(m: Markup): MarkupProps {
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+const DATETIME = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
 
 /** Parses an ISO 8601 date or date-time to epoch milliseconds (dates at UTC midnight), or null. */
 export function parseTime(s: string): number | null {
@@ -451,7 +451,8 @@ export function parseTime(s: string): number | null {
     const t = Date.parse(s + "T00:00:00Z");
     return Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== s ? null : t;
   }
-  if (!DATETIME.test(s)) return null;
+  // Date.parse rolls impossible days into the next month. Check the local date before applying the offset.
+  if (!DATETIME.test(s) || parseTime(s.slice(0, 10)) === null) return null;
   const t = Date.parse(s);
   return Number.isNaN(t) ? null : t;
 }

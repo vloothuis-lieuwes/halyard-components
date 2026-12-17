@@ -122,7 +122,7 @@ private func checkShape(_ p: Page, _ root: TreeNode, _ lens: String) -> String? 
         if !root.children.allSatisfy({ (kind($0, groupType) || kind($0, "halyard.section@1")) && navEntries($0, 0) }) { return "nav_shape" }
     case "halyard-components.calendar@1":
         if !(p.markup ?? []).isEmpty { return "calendar_shape" }
-        if let anchor = p.props?["anchor"]?.stringValue, !anchor.isEmpty, parseInstant(anchor)?.allDay != true {
+        if let anchor = p.props?["anchor"]?.stringValue, !anchor.isEmpty, (anchor.count != 10 || strictInstant(anchor) == nil) {
             return "calendar_shape"
         }
         if !barsOK(p) { return "calendar_shape" }
@@ -165,16 +165,19 @@ func validSpan(_ s: Components.Span) -> Bool {
 }
 
 /// A date (as UTC midnight) or an RFC 3339 date-time, as the Go check reads them.
-private func strictInstant(_ s: String) -> Date? {
-    if s.count == 10 {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone(identifier: "UTC")
-        f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: s)
-    }
+func strictInstant(_ s: String) -> Date? {
+    // Foundation can normalize invalid days and accept trailing characters.
+    // Validate the calendar date before applying the time zone offset.
+    let day = String(s.prefix(10))
+    guard day.wholeMatch(of: /[0-9]{4}-[0-9]{2}-[0-9]{2}/) != nil else { return nil }
+    let parts = day.split(separator: "-").compactMap { Int($0) }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    let components = DateComponents(year: parts[0], month: parts[1], day: parts[2])
+    guard components.isValidDate(in: calendar) else { return nil }
+    if s == day { return calendar.date(from: components) }
+    guard s.dropFirst(10).wholeMatch(of: /T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])/) != nil else { return nil }
     let f = ISO8601DateFormatter()
-    if let d = f.date(from: s) { return d }
-    f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    if s.contains(".") { f.formatOptions.insert(.withFractionalSeconds) }
     return f.date(from: s)
 }
