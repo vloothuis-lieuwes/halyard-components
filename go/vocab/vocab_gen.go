@@ -1037,6 +1037,11 @@ const manifestJSON = `{
 					"default": false,
 					"doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
 				},
+				"sections": {
+					"type": "list<string>",
+					"default": [],
+					"doc": "Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible."
+				},
 				"steps": {
 					"type": "list<step>",
 					"default": [],
@@ -2934,6 +2939,8 @@ func (v RecordV1) Encode() map[string]any {
 type StepsV1 struct {
 	// Draw each step's number in its marker, as a wizard does. Presentation only.
 	Numbered bool `json:"numbered"`
+	// Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible.
+	Sections []string `json:"sections"`
 	// The steps, in order. At most 50.
 	Steps []Step `json:"steps"`
 }
@@ -2949,6 +2956,7 @@ func stepsV1FromValue(v any) StepsV1 {
 	m := manifest.Object(v)
 	return StepsV1{
 		Numbered: manifest.Bool(m["numbered"]),
+		Sections: manifest.List(m["sections"], manifest.String),
 		Steps:    manifest.List(m["steps"], StepFromValue),
 	}
 }
@@ -2957,6 +2965,7 @@ func stepsV1FromValue(v any) StepsV1 {
 func (v StepsV1) Encode() map[string]any {
 	m := map[string]any{
 		"numbered": v.Numbered,
+		"sections": manifest.ListValue(v.Sections, manifest.Self[string]),
 		"steps":    manifest.ListValue(v.Steps, Step.Encode),
 	}
 	return m

@@ -4,6 +4,7 @@ import type { Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from "lit";
 import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } from "./chart";
 import "./follow";
+import "./wizard";
 import { renderedDiff, sides } from "./diff";
 import { flashcard } from "./flashcard";
 import { changeRuns, navigateOf } from "./navigate";
@@ -394,6 +395,9 @@ function avatars(block: Block, p: PresenceV1, max = AVATARS_SHOWN): TemplateResu
  * steps count (vocabulary 11.7, 13).
  */
 function steps(view: ViewContext, block: Block, p: StepsV1): TemplateResult {
+  if (p.sections.length && p.sections.length === p.steps.length && p.steps.length <= LIMITS.steps && !p.steps.some((step) => step.path)) {
+    return html`<hyc-section-wizard .config=${p} .label=${block.label ?? ""}></hyc-section-wizard>`;
+  }
   const list = p.steps.slice(0, LIMITS.steps);
   const hidden: Record<string, string> = { done: t("stepDone"), next: t("stepNext") };
   return html`<div class="hy-steps ${p.numbered ? "hy-steps--numbered" : ""}" role="group" aria-label=${block.label || nothing} data-hy-block=${block.id}>

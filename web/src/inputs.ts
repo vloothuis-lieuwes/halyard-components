@@ -1,3 +1,4 @@
+import { INPUT_LAYOUT, layoutInput } from "./layout-editor";
 import { colorInput, type InputRenderer, type Renderers } from "@sourcehaven/halyard/lit";
 import { html, nothing } from "lit";
 import { dateInput } from "./datefield";
@@ -36,6 +37,7 @@ export function registerInputs(r: Renderers, opts: { multiChoiceListFrom?: numbe
   r.input(INPUT_DATETIME, datetimeInput);
   r.input(INPUT_KEYS, keysInput);
   r.input(INPUT_ORDER, orderInput);
+  r.input(INPUT_LAYOUT, layoutInput);
   r.input(INPUT_RADIO, radioInput);
   r.input("date", dateInput);
   r.input("multichoice", multiChoiceInput(opts.multiChoiceListFrom ?? DROPDOWN_FROM));

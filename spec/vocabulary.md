@@ -340,6 +340,24 @@ it when that block is not in the target. The server stores the order and
 the next page shows it. A table that is ordered by hand puts its rows in
 `group@1` markup, since a drop needs a markup target; one group is enough.
 
+**Placement choices.** A web user can activate the drag handle to choose
+a permitted group, a visible neighbour or the end. On a manual-order drop
+action, optional `props.positions` lists extra destinations, such as the
+start of the next page. Each entry supplies the target markup ID in
+`target`, display text in `label` and an opaque nonempty string in
+`value`. Choosing it submits `values.position` instead of `before`. The
+server verifies the offered destination against current order and scope.
+
+**Grouping on a wall.** A drop action can offer `props.onto`, a list of
+card block IDs. Dropping a single card on the middle half of another
+offered card sends its ID as `values.onto` with that card's lane as the
+target. The handle offers the same choice by name. The outer quarters
+retain the ordinary lane or manual-order behavior. Multi-card drags
+remain lane drops. The server checks source, destination, membership
+and permissions before grouping. Joining an existing group or moving
+back into a loose pile can use the existing lane drop.
+
+
 ## 4. Link kinds
 
 | Kind | Meaning | Drawn |
@@ -1236,6 +1254,17 @@ draws the steps as a bar and wraps or stacks them when the bar does not
 fit. A terminal draws one line, such as `✓ Proposed → ● Discussing → ○
 Decided`, and wraps between steps.
 
+**Form sections.** An optional `sections` list pairs each step with the
+ID of a different labelled section directly inside the same form. Put
+the steps block before those sections and outside them. Use at most one
+such block per form, with no step links. The web client presents a local
+wizard. Its current step starts at the server's current step, or the first
+applicable one. Navigating among sections does not submit, mark a step done
+or create another draft. It skips a section when all its inputs are hidden
+and reveals the first section with a new validation problem. Inputs
+outside the named sections stay visible. A client without this behavior
+draws the complete form. Invalid mappings leave sections visible.
+
 **Step links.** A block action applies to the whole block, so it cannot
 open one step. A step that is a link has a `path` instead.
 
@@ -1846,6 +1875,7 @@ and refuses a bad one with `invalid`.
 | `halyard-components.color` | `#rrggbb` | A colour picker beside the hex text. |
 | `halyard-components.datetime` | `YYYY-MM-DDTHH:MM` | A date and time picker. |
 | `halyard-components.keys` | Any text of one line | A text field with buttons that insert characters. |
+| `halyard-components.layout` | A JSON array of areas | Order and preview a responsive group. |
 | `halyard-components.order` | Choice values joined by `,`, such as `c,a,b` | The choices to put in order. |
 | `halyard-components.radio` | One choice value, or empty | Every choice in view; the user takes one. |
 
@@ -1863,6 +1893,23 @@ and refuses a bad one with `invalid`.
  "help": "Type one letter. a: Progesterone. b: Testosterone. c: Oestrogen.",
  "choices": [{"value": "a", "label": "Progesterone"}, {"value": "b", "label": "Testosterone"},
              {"value": "c", "label": "Oestrogen"}]}
+```
+
+**Layout.** The web editor places up to 32 areas from the input's
+choices in a group. An entry has a distinct choice value as `id`, optional
+`span` per class (1 to 12, default 12) and optional `presentation` per
+class (`inline` or `drill`, default inline). Previewing a class is local.
+Changing a setting, adding, removing or reordering an area updates the
+draft. Supply the available area definitions separately. The preview
+does not fetch region pages. An unknown shape stays editable as text.
+For example, the following value gives the list and details the whole
+width on a phone and splits them on a wider screen.
+
+```json
+[
+  {"id":"list","span":{"slim":12,"expanded":5}},
+  {"id":"detail","span":{"slim":12,"expanded":7},"presentation":{"slim":"drill","expanded":"inline"}}
+]
 ```
 
 **Colour.** A client reads either letter case and sends what the input

@@ -16,6 +16,8 @@ const (
 	// InputDatetime holds a wall-clock time YYYY-MM-DDTHH:MM in the
 	// user's time zone.
 	InputDatetime = Name + ".datetime"
+	// InputLayout describes a group of ordered areas with responsive spans.
+	InputLayout = Name + ".layout"
 	// InputOrder holds choice values in an order, joined by commas.
 	InputOrder = Name + ".order"
 	// InputRadio holds one choice value, with every choice in view.

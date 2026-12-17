@@ -1032,6 +1032,11 @@ export const manifest: Manifest = {
           "default": false,
           "doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
         },
+        "sections": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible."
+        },
         "steps": {
           "type": "list<step>",
           "default": [],
@@ -2076,6 +2081,8 @@ export function encodeRecordV1(v: RecordV1): Record<string, unknown> {
 export interface StepsV1 {
   /** Draw each step's number in its marker, as a wizard does. Presentation only. */
   numbered: boolean;
+  /** Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible. */
+  sections: string[];
   /** The steps, in order. At most 50. */
   steps: Step[];
 }

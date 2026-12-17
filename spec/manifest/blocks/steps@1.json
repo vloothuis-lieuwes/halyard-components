@@ -10,6 +10,11 @@
       "type": "boolean",
       "doc": "Draw each step's number in its marker, as a wizard does. Presentation only.",
       "default": false
+    },
+    "sections": {
+      "type": "list<string>",
+      "default": [],
+      "doc": "Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible."
     }
   },
   "fallback": [

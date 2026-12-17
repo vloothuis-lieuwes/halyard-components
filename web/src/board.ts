@@ -1,3 +1,4 @@
+import { movePicker, onto } from "./placement";
 import { dropZones, isBulkDrop, type Action, type Block, type Markup, type Page, type TreeNode } from "@sourcehaven/halyard";
 import { itemName, labelOf } from "./names";
 import type { Renderers } from "@sourcehaven/halyard/lit";
@@ -20,6 +21,8 @@ import { t } from "./i18n";
 export class BoardElement extends StateElement {
   /** The card being dragged, or "". */
   dragId = "";
+  moving = "";
+  onto = "";
   /** The chosen cards dragged with dragId when it is a bulk drag, or empty. */
   group: string[] = [];
   /** The lane under the pointer, or "". */
@@ -33,6 +36,7 @@ export class BoardElement extends StateElement {
 
   endDrag(): void {
     this.dragId = "";
+    this.onto = "";
     this.group = [];
     this.over = "";
     this.dropBefore = null;
@@ -122,7 +126,12 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
     if (!allowed.has(lane)) return;
     e.preventDefault();
     if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-    if (el.over !== lane) el.dropBefore = null;
+    const between = e.target instanceof Element && !e.target.closest(".hy-card-slot");
+    if (el.over !== lane || between) {
+      if (el.onto || el.dropBefore) el.requestUpdate();
+      el.dropBefore = null;
+      el.onto = "";
+    }
     if (el.over !== lane) el.requestUpdate();
     el.over = lane;
   };
@@ -130,7 +139,14 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
   const overCard = (e: DragEvent, lane: TreeNode, id: string): void => {
     if (!lane.markup || !allowed.has(lane.markup.id)) return;
     const list = cards(lane).map((b) => b.id);
-    const before = upperHalf(e, e.currentTarget as HTMLElement) ? id : (list[list.indexOf(id) + 1] ?? "");
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const middle = e.clientY > rect.top + rect.height / 4 && e.clientY < rect.top + rect.height * 3 / 4;
+    const join = wall && !el.group.length && middle && onto(resolver.dropAction(el.dragId, lane.markup.id), el.dragId, id);
+    if (el.onto !== (join ? id : "")) {
+      el.onto = join ? id : "";
+      el.requestUpdate();
+    }
+    const before = join ? null : upperHalf(e, e.currentTarget as HTMLElement) ? id : (list[list.indexOf(id) + 1] ?? "");
     if (before !== el.dropBefore || el.over !== lane.markup.id) {
       el.dropBefore = before;
       el.over = lane.markup.id;
@@ -142,6 +158,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
     if (to && (e.currentTarget as HTMLElement).contains(to)) return;
     if (el.over === lane) {
       el.over = "";
+      el.onto = "";
       el.dropBefore = null;
       el.requestUpdate();
     }
@@ -151,6 +168,7 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
     const laneId = lane.markup?.id ?? "";
     const ok = allowed.has(laneId);
     const zone = zones.get(laneId);
+    const partner = el.onto;
     let before = el.dropBefore;
     el.endDrag();
     if (!id || !ok) return;
@@ -161,6 +179,12 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
     }
     const action = resolver.dropAction(id, laneId);
     if (!action) return;
+    if (partner) {
+      if (wall && onto(action, id, partner) && cards(lane).some((b) => b.id === partner)) {
+        view.run(action, { subject: id, target: laneId, values: { onto: partner } });
+      }
+      return;
+    }
     if (!ordered(action)) {
       view.run(action, { subject: id, target: laneId });
       return;
@@ -214,12 +238,14 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
             view.busy(b.id) ? "hy-busy" : "",
             el.dragId === b.id ? "hy-drag-source" : "",
             el.over && el.over === id && el.dropBefore === b.id && el.dragId !== b.id ? "hy-drop-before" : "",
+            el.onto === b.id ? "hy-drop-onto" : "",
             chosen ? "hy-chosen" : "",
           ];
           const movable = draggable(b.id);
           return html`<div class=${slot.filter(Boolean).join(" ")} draggable=${movable ? "true" : "false"}
             @dragstart=${(e: DragEvent) => start(e, b.id)} @dragover=${(e: DragEvent) => overCard(e, l, b.id)} @dragend=${() => el.endDrag()}>
-            ${movable ? html`<span class="hy-drag-handle hy-card-grip" aria-hidden="true">${icon("grip-vertical", 14)}</span>` : nothing}
+            ${movable ? html`<button type="button" class="hy-drag-handle hy-card-grip" aria-label=${t("move", itemName(b))}
+              aria-haspopup="dialog" @click=${() => { el.moving = b.id; el.requestUpdate(); }}>${icon("grip-vertical", 14)}</button>` : nothing}
             ${selecting && view.selectKey(b.id) !== null ? html`<label class="hy-choose">${chooseBox(view, b, order)}</label>` : nothing}
             ${drawBlock(view, b, { menu: true })}
           </div>`;
@@ -247,7 +273,8 @@ function board(view: ViewContext, root: TreeNode, el: BoardElement, lf: LaneForm
   // The add-column control follows the last lane of the first row (vocabulary 5.1).
   const addColumn = lf.addColumn ? html`<hyc-lane-add column .view=${view} .form=${lf.addColumn}></hyc-lane-add>` : nothing;
   const cls = ["hy-board", el.dragId ? "hy-dragging" : "", wall ? "hy-board--wall" : ""];
-  return html`${twin}<div class=${cls.filter(Boolean).join(" ")}>
+  return html`${twin}${movePicker(view, el.moving, el.moving ? rowsOf(root).flatMap((row) => row.lanes.map((lane) => lane.markup?.id ?? "")) : [], wall ? "wall" : "board",
+    () => { el.moving = ""; el.requestUpdate(); })}<div class=${cls.filter(Boolean).join(" ")}>
     ${rowsOf(root).map((row, i) =>
       decorBox(
         decor(row.group),

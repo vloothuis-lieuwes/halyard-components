@@ -371,6 +371,26 @@ describe("halyard-components.table@1", () => {
     });
   });
 
+  it("offers only server positions in allowed groups when moving across pages", async () => {
+    const page = fixturePage("table.json");
+    page.actions = [...(page.actions ?? []), {
+      id: "order", label: "Order", scope: { level: "gesture", gesture: "drop", target: { kind: "halyard-components.group@1" } },
+      kind: "submit", props: { order: "manual", positions: [
+        { target: "g:ready", label: "First on next page", value: "next" },
+        { target: "g:done", label: "Not available", value: "denied" },
+      ] },
+    } as Action];
+    page.classes = { r: { drop: ["g:ready"] } };
+    const { app, server } = await show(page);
+    app.querySelector<HTMLButtonElement>('[data-hy-block="T-2"] .hy-drag-handle')!.click();
+    await settle(app);
+    const dialog = app.querySelector("dialog.hyc-placement")!;
+    expect(dialog.textContent).not.toContain("Not available");
+    [...dialog.querySelectorAll("button")].find((b) => b.textContent === "First on next page")!.click();
+    await settle(app);
+    expect(server.submits).toMatchObject([{ action: "order", subject: "T-2", target: "g:ready", values: { position: "next" } }]);
+  });
+
   it("orders rows by hand with the drag handle", async () => {
     const page = fixturePage("table.json");
     page.actions = [

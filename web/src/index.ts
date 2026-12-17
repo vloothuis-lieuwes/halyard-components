@@ -28,3 +28,5 @@ export { drawBlock, defineOnce, StateElement } from "./draw";
 export { ThemeSwitchElement, applyTheme, setTheme, storedTheme, THEME_KEY, type Theme } from "./theme";
 export { externalTarget, sameOriginPath, pathOnly } from "./paths";
 export { HycMdEditor, markdownInput, registerMarkdownEditor, type EditorFactory, type EditorHandle, type EditorHooks, type EditorTools, type MdControl, type ToolId, type ToolState } from "./mdeditor";
+
+export { INPUT_LAYOUT, layoutInput } from "./layout-editor";
