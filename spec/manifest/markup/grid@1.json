@@ -4,6 +4,11 @@
     "cols": {
       "type": "cols",
       "doc": "Columns per size class. Absent: one column."
+    },
+    "proportional": {
+      "type": "boolean",
+      "default": false,
+      "doc": "Treat cols as proportional units. Each child spans a share of the row. The minimum cell width applies only to ordinary grids."
     }
   },
   "fallback": [

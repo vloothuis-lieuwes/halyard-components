@@ -45,6 +45,15 @@ private func perClass(_ v: [String: Double]) -> JSONValue { .object(v.mapValues 
     #expect(planLayout(.grid, props: props, width: 500, children: kids) == .column(5))
 }
 
+@Test func proportionalGridKeepsSharesAtWideAndCompactWidths() {
+    let props: Props = ["cols": perClass(["slim": 12]), "proportional": .bool(true)]
+    let kids = [4.0, 5.0, 3.0].map { span(perClass(["slim": 12, "expanded": $0])) }
+    let p = planLayout(.grid, props: props, width: 1200, children: kids)
+    #expect(p.tracks.count == 12)
+    #expect(p.cells.map(\.column) == [0, 4, 9])
+    #expect(planLayout(.grid, props: props, width: 450, children: kids).cells.map(\.row) == [0, 1, 2])
+}
+
 @Test func gridDropsColumnsNarrowerThanTheMinimumCell() {
     let props: Props = ["cols": .number(12)]
     #expect(planLayout(.grid, props: props, width: 1000, children: [nil]).tracks.count == 5)

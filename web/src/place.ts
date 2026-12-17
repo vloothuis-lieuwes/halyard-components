@@ -58,7 +58,7 @@ export function placeGrid(props: unknown, children: readonly TreeNode[]): Placem
   const vars: Record<string, number> = {};
   for (const c of CLASSES) vars[`--hc-cols-${c}`] = countFor(cols, c);
   return {
-    class: "hc-grid",
+    class: raw(props, "proportional") === true ? "hc-grid hc-proportional" : "hc-grid",
     vars,
     cells: children.map((n) => {
       const cell: Record<string, number> = {};

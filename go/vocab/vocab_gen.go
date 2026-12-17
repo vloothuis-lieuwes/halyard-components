@@ -404,6 +404,61 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"presentations": {
+			"doc": "How a region appears per available size class. Resolve like cols.",
+			"members": {
+				"compact": {
+					"type": "enum",
+					"default": "unset",
+					"values": [
+						"unset",
+						"inline",
+						"drill"
+					],
+					"doc": "Presentation in a compact group. unset inherits the closest smaller class."
+				},
+				"expanded": {
+					"type": "enum",
+					"default": "unset",
+					"values": [
+						"unset",
+						"inline",
+						"drill"
+					],
+					"doc": "Presentation in an expanded group. unset inherits the closest smaller class."
+				},
+				"medium": {
+					"type": "enum",
+					"default": "unset",
+					"values": [
+						"unset",
+						"inline",
+						"drill"
+					],
+					"doc": "Presentation in a medium group. unset inherits the closest smaller class."
+				},
+				"slim": {
+					"type": "enum",
+					"default": "unset",
+					"values": [
+						"unset",
+						"inline",
+						"drill"
+					],
+					"doc": "Presentation in a slim group. unset inherits the closest smaller class."
+				},
+				"wide": {
+					"type": "enum",
+					"default": "unset",
+					"values": [
+						"unset",
+						"inline",
+						"drill"
+					],
+					"doc": "Presentation in a wide group. unset inherits the closest smaller class."
+				}
+			}
+		},
 		"reaction": {
 			"doc": "A reaction on a message@1.",
 			"members": {
@@ -1053,6 +1108,11 @@ const manifestJSON = `{
 				"cols": {
 					"type": "cols",
 					"doc": "Columns per size class. Absent: one column."
+				},
+				"proportional": {
+					"type": "boolean",
+					"default": false,
+					"doc": "Treat cols as proportional units. Each child spans a share of the row. The minimum cell width applies only to ordinary grids."
 				}
 			},
 			"fallback": [
@@ -1522,6 +1582,25 @@ const manifestJSON = `{
 		}
 	},
 	"regions": {
+		"area@1": {
+			"doc": "An independent region at the entry block with the same id. Placement trailing if the entry is absent. One page, transient, navigation rule push. On a narrow client the fallback is a sheet.",
+			"props": {
+				"initial": {
+					"type": "string",
+					"default": "",
+					"doc": "Optional page open action targeting this area for a direct selection."
+				},
+				"label": {
+					"type": "string",
+					"default": "",
+					"doc": "Name of the area when its page has no title."
+				},
+				"presentation": {
+					"type": "presentations",
+					"doc": "Inline or a full-screen detail per size class. Default inline."
+				}
+			}
+		},
 		"flyout@1": {
 			"doc": "A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen, while it holds a page (placement overlay); its region entries carry no path. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset). The flyout closes when the screen changes (transient)."
 		},
@@ -1582,12 +1661,13 @@ const (
 	TypeToneV1      = "halyard-components.tone@1"
 	TypeVerdictV1   = "halyard-components.verdict@1"
 	TypeCopyV1      = "halyard-components.copy@1"
+	TypeAreaV1      = "halyard-components.area@1"
 	TypeFlyoutV1    = "halyard-components.flyout@1"
 	TypeInspectorV1 = "halyard-components.inspector@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeChartV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeImpliedV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeCopyV1, TypeFlyoutV1, TypeInspectorV1}
+var Names = []string{TypeChartV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeImpliedV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeCopyV1, TypeAreaV1, TypeFlyoutV1, TypeInspectorV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
@@ -2156,6 +2236,63 @@ func (v Point) Encode() map[string]any {
 	m := map[string]any{
 		"x": v.X,
 		"y": v.Y,
+	}
+	return m
+}
+
+// Presentations is struct presentations. How a region appears per available size class. Resolve like cols.
+type Presentations struct {
+	// Presentation in a compact group. unset inherits the closest smaller class.
+	Compact string `json:"compact"`
+	// Presentation in an expanded group. unset inherits the closest smaller class.
+	Expanded string `json:"expanded"`
+	// Presentation in a medium group. unset inherits the closest smaller class.
+	Medium string `json:"medium"`
+	// Presentation in a slim group. unset inherits the closest smaller class.
+	Slim string `json:"slim"`
+	// Presentation in a wide group. unset inherits the closest smaller class.
+	Wide string `json:"wide"`
+}
+
+// Enum values of Presentations.
+const (
+	PresentationsCompactUnset   = "unset"
+	PresentationsCompactInline  = "inline"
+	PresentationsCompactDrill   = "drill"
+	PresentationsExpandedUnset  = "unset"
+	PresentationsExpandedInline = "inline"
+	PresentationsExpandedDrill  = "drill"
+	PresentationsMediumUnset    = "unset"
+	PresentationsMediumInline   = "inline"
+	PresentationsMediumDrill    = "drill"
+	PresentationsSlimUnset      = "unset"
+	PresentationsSlimInline     = "inline"
+	PresentationsSlimDrill      = "drill"
+	PresentationsWideUnset      = "unset"
+	PresentationsWideInline     = "inline"
+	PresentationsWideDrill      = "drill"
+)
+
+// PresentationsFromValue converts a decoded presentations.
+func PresentationsFromValue(v any) Presentations {
+	m := manifest.Object(v)
+	return Presentations{
+		Compact:  manifest.String(m["compact"]),
+		Expanded: manifest.String(m["expanded"]),
+		Medium:   manifest.String(m["medium"]),
+		Slim:     manifest.String(m["slim"]),
+		Wide:     manifest.String(m["wide"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Presentations) Encode() map[string]any {
+	m := map[string]any{
+		"compact":  manifest.EnumOr(v.Compact, "unset"),
+		"expanded": manifest.EnumOr(v.Expanded, "unset"),
+		"medium":   manifest.EnumOr(v.Medium, "unset"),
+		"slim":     manifest.EnumOr(v.Slim, "unset"),
+		"wide":     manifest.EnumOr(v.Wide, "unset"),
 	}
 	return m
 }
@@ -2882,6 +3019,8 @@ func (v AsideV1) Encode() map[string]any {
 type GridV1 struct {
 	// Columns per size class. Absent: one column.
 	Cols *Cols `json:"cols,omitempty"`
+	// Treat cols as proportional units. Each child spans a share of the row. The minimum cell width applies only to ordinary grids.
+	Proportional bool `json:"proportional"`
 }
 
 // DecodeGridV1 decodes the props of markup grid@1. ok is false when a
@@ -2894,13 +3033,16 @@ func DecodeGridV1(props map[string]any) (v GridV1, problems []manifest.Problem, 
 func gridV1FromValue(v any) GridV1 {
 	m := manifest.Object(v)
 	return GridV1{
-		Cols: manifest.Optional(m["cols"], ColsFromValue),
+		Cols:         manifest.Optional(m["cols"], ColsFromValue),
+		Proportional: manifest.Bool(m["proportional"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v GridV1) Encode() map[string]any {
-	m := map[string]any{}
+	m := map[string]any{
+		"proportional": v.Proportional,
+	}
 	if v.Cols != nil {
 		m["cols"] = v.Cols.Encode()
 	}
@@ -3686,6 +3828,44 @@ func (v CopyV1) Encode() map[string]any {
 	m := map[string]any{
 		"path": v.Path,
 		"text": v.Text,
+	}
+	return m
+}
+
+// AreaV1 holds the props of region area@1. An independent region at the entry block with the same id. Placement trailing if the entry is absent. One page, transient, navigation rule push. On a narrow client the fallback is a sheet.
+type AreaV1 struct {
+	// Optional page open action targeting this area for a direct selection.
+	Initial string `json:"initial"`
+	// Name of the area when its page has no title.
+	Label string `json:"label"`
+	// Inline or a full-screen detail per size class. Default inline.
+	Presentation *Presentations `json:"presentation,omitempty"`
+}
+
+// DecodeAreaV1 decodes the props of region area@1. ok is false when a
+// core prop is missing or bad.
+func DecodeAreaV1(props map[string]any) (v AreaV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindRegion, TypeAreaV1, props)
+	return areaV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func areaV1FromValue(v any) AreaV1 {
+	m := manifest.Object(v)
+	return AreaV1{
+		Initial:      manifest.String(m["initial"]),
+		Label:        manifest.String(m["label"]),
+		Presentation: manifest.Optional(m["presentation"], PresentationsFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v AreaV1) Encode() map[string]any {
+	m := map[string]any{
+		"initial": v.Initial,
+		"label":   v.Label,
+	}
+	if v.Presentation != nil {
+		m["presentation"] = v.Presentation.Encode()
 	}
 	return m
 }

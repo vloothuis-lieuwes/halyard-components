@@ -112,7 +112,8 @@ func planLayout(_ kind: LayoutKind, props: Props?, width: CGFloat, minCell: CGFl
         return LayoutPlan(tracks: tracks, cells: (0..<n).map { LayoutCell(column: $0, row: 0) })
     case .grid:
         let fit = Int(min(12, max(1, ((width + spacing) / max(1, minCell + spacing)).rounded(.down))))
-        let cols = max(1, min(countFor(props?["cols"], cls), fit))
+        let limit = props?["proportional"] == .bool(true) ? 12 : fit
+        let cols = max(1, min(countFor(props?["cols"], cls), limit))
         var cells: [LayoutCell] = []
         var row = 0, used = 0
         for d in children {

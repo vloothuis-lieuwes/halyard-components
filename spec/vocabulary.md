@@ -1711,9 +1711,13 @@ drawn in, never from the screen:
   have no class, so nothing feeds back into the block's own width.
 - Blocks have no class. A decoration on a block resolves against the
   layout markup that holds it.
-- A `grid@1` drops to the largest
-  column count whose cells are at least 160 px (20 terminal columns)
-  wide.
+- An ordinary `grid@1` drops to the largest column count whose cells
+  are at least 160 px (20 terminal columns) wide. With `proportional: true`,
+  the columns are units of a row and this minimum does not apply. For
+  example, set `cols` to `{"slim":12}` and give three children spans of
+  12 on slim and 4, 5 and 3 on expanded. They stack until the parent has
+  room for the expanded layout. Use fewer units or larger spans for
+  narrow groups. Clients without proportional layout can wrap earlier.
 - **Fallback, mobile first.** A class takes the value of the largest
   class sent at or below it; if none, the smallest sent.
   `{"compact": 1, "expanded": 3}` gives 1 on `slim` and `medium`, 3 on
@@ -1765,6 +1769,7 @@ whether it is transient. It claims only the types it registers.
 | Type | Placement | Rule | Pages | Transient | Phone |
 |---|---|---|---|---|---|
 | `flyout@1` | overlay | reset | 2 | yes | A sheet |
+| `area@1` | trailing with a layout slot | push | 1 | yes | Per-group inline or drill |
 | `inspector@1` | trailing | push | 1 | no | A sheet behind a button named by `label` |
 
 - `flyout@1` is a quick look opened from the menu (core 10.6). It shows
@@ -1779,6 +1784,27 @@ whether it is transient. It claims only the types it registers.
 - `inspector@1` shows details of the selected row or the current record.
   It draws the top page with a back control.
 
+- `area@1` occupies the `halyard.entry@1` block with its region ID on
+  the main screen. Give this block no actions and keep it outside forms.
+  Its parent layout sets its span. Without a matching block the area
+  draws as a trailing region. The web client supports this type.
+  Other clients can follow the same open actions as screens (core 10.2.3).
+
+For an area, `presentation` inherits size classes as in section 16. The
+default is `inline`. For example, a list stays inline while a detail area
+uses `{"slim":"drill","expanded":"inline"}`. Choose the presentation
+from the width of the **containing group**. The detail's children use
+the space allocated to the detail. A screen can contain both a wide
+group and a narrow one.
+
+In drill mode the optional default `path` appears behind a button named
+by `label` or the page title. Selection opens a full-screen detail.
+Back closes the selected page and returns to the list. Resizing keeps
+the live page. A direct link may set `initial` to a page-level open action
+with a concrete destination targeting this area. Use one initial action
+per screen. Give each area a distinct ID, including areas in repeated
+groups, for example `tasks-detail` and `risks-detail`.
+
 The web, TUI and SwiftUI runtimes in core draw each region page with a
 close control. They draw an overlay region beside the menu, over the
 main screen, which does not move; a terminal draws it as a column after
@@ -1786,8 +1812,7 @@ the menu instead. Escape closes the top page of an overlay region (web,
 macOS, iPadOS). With 2 pages, each page is live, and a client without room
 for 2 draws only the top page; a terminal always draws only the top page.
 A query form or an `open` action on a region page that leads to the same
-page with another query updates that page in place. The inspector's sheet
-and back control still need runtime support in core.
+page with another query updates that page in place.
 
 ### 17.1 Menu on a phone
 

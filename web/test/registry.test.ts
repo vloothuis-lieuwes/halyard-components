@@ -29,8 +29,13 @@ describe("registry", () => {
   });
 
   it("claims the region types with their placement, rule, pages, transient and phone form", () => {
-    expect(r.caps).toEqual(expect.arrayContaining([T.flyout, T.inspector]));
+    expect(r.caps).toEqual(expect.arrayContaining([T.flyout, T.inspector, T.area]));
     expect(r.regionOptions(T.flyout)).toEqual({ placement: "overlay", rule: "reset", pages: 2, transient: true });
+    const bind = r.regionOptions(T.area)!.area!;
+    const detail = bind("tasks-detail", { initial: "select", presentation: { slim: "drill", expanded: "inline" } })!;
+    expect(detail).toMatchObject({ block: "tasks-detail", type: T.entry, initialAction: "select" });
+    expect([320, 420, 839, 840, 1200].map(detail.drill)).toEqual([true, true, true, false, false]);
+    expect(bind("tasks-list", {})!.drill(320)).toBe(false);
     const inspector = r.regionOptions(T.inspector)!;
     expect(inspector).toMatchObject({ placement: "trailing", rule: "push", narrow: "sheet" });
     // On a phone the inspector is a sheet behind a button named by its label.

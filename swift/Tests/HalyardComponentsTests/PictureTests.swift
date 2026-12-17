@@ -31,11 +31,11 @@ private actor Files: SessionClient, FileClient {
 
 private let figure = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' width='900'><rect width='400' height='200' fill='#0a0'/></svg>"
 
-@MainActor private func stage(_ blocks: [Block], _ files: [String: String]) async throws -> (Stage, Files) {
+@MainActor private func stage(_ blocks: [Block], _ files: [String: String], scheme: ColorScheme = .light) async throws -> (Stage, Files) {
     var p = try #require(fixtures().first { $0.file == "widgets/flashcard.json" }).page
     p.blocks = blocks
     let client = Files(p, files)
-    return (Stage(rows(try await stageContext(p, client), blocks)), client)
+    return (Stage(rows(try await stageContext(p, client), blocks).environment(\.colorScheme, scheme)), client)
 }
 
 private func text(_ markdown: String, marks: Bool = false) -> Block {
@@ -51,12 +51,14 @@ extension Stage {
 }
 
 /// A figure is drawn as wide as the column at most, also between marked text.
-@MainActor @Test(arguments: [false, true]) func aMarkdownImageFromTheServerIsDrawn(_ marks: Bool) async throws {
-    let (s, client) = try await stage([text("What is number 3? ![Figure 3](/f/3.svg) Say it.", marks: marks)], ["/f/3.svg": figure])
+@MainActor @Test(arguments: [false, true], [ColorScheme.light, .dark]) func aMarkdownImageFromTheServerIsDrawn(_ marks: Bool, scheme: ColorScheme) async throws {
+    let (s, client) = try await stage([text("What is number 3? ![Figure 3](/f/3.svg) Say it.", marks: marks)], ["/f/3.svg": figure], scheme: scheme)
     defer { s.close() }
     #expect(try await s.until { s.picture("Figure 3") != nil })
     let f = try #require(s.picture("Figure 3")).frame
-    #expect(f.width <= 500 && abs(f.width - 2 * f.height) < 4, "\(f)")
+    // ServerPicture surrounds the image with an 8-point white inset in dark mode.
+    let image = scheme == .dark ? f.insetBy(dx: 8, dy: 8) : f
+    #expect(f.width <= 500 && abs(image.width - 2 * image.height) < 4, "\(f)")
     #expect(s.text.contains("What is number 3?") && s.text.contains("Say it."))
     #expect(await client.asked == ["/f/3.svg"])
 }
@@ -80,12 +82,14 @@ extension Stage {
     #expect(["Broken", "Big", "Missing"].allSatisfy { s.picture($0) == nil })
 }
 
-@MainActor @Test func aCardDrawsItsSVGOnTheBack() async throws {
+@MainActor @Test(arguments: [ColorScheme.light, .dark]) func aCardDrawsItsSVGOnTheBack(scheme: ColorScheme) async throws {
     let card = Block(id: "c", type: Components.FlashcardV1.typeName, label: "Card", props: [
         "front": .string("het hart"), "back": .string("the heart"), "image": .string("/f/3.svg"), "alt": .string("A heart"), "flipped": .bool(true)])
-    let (s, _) = try await stage([card], ["/f/3.svg": figure])
+    let (s, _) = try await stage([card], ["/f/3.svg": figure], scheme: scheme)
     defer { s.close() }
     #expect(try await s.until { s.picture("A heart") != nil })
-    #expect(try #require(s.picture("A heart")).frame.height <= 201)
+    let frame = try #require(s.picture("A heart")).frame
+    let image = scheme == .dark ? frame.insetBy(dx: 8, dy: 8) : frame
+    #expect(image.height <= 201 && abs(image.width - 2 * image.height) < 4)
 }
 #endif

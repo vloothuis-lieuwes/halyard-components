@@ -401,6 +401,61 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "presentations": {
+              "doc": "How a region appears per available size class. Resolve like cols.",
+              "members": {
+                "compact": {
+                  "type": "enum",
+                  "default": "unset",
+                  "values": [
+                    "unset",
+                    "inline",
+                    "drill"
+                  ],
+                  "doc": "Presentation in a compact group. unset inherits the closest smaller class."
+                },
+                "expanded": {
+                  "type": "enum",
+                  "default": "unset",
+                  "values": [
+                    "unset",
+                    "inline",
+                    "drill"
+                  ],
+                  "doc": "Presentation in an expanded group. unset inherits the closest smaller class."
+                },
+                "medium": {
+                  "type": "enum",
+                  "default": "unset",
+                  "values": [
+                    "unset",
+                    "inline",
+                    "drill"
+                  ],
+                  "doc": "Presentation in a medium group. unset inherits the closest smaller class."
+                },
+                "slim": {
+                  "type": "enum",
+                  "default": "unset",
+                  "values": [
+                    "unset",
+                    "inline",
+                    "drill"
+                  ],
+                  "doc": "Presentation in a slim group. unset inherits the closest smaller class."
+                },
+                "wide": {
+                  "type": "enum",
+                  "default": "unset",
+                  "values": [
+                    "unset",
+                    "inline",
+                    "drill"
+                  ],
+                  "doc": "Presentation in a wide group. unset inherits the closest smaller class."
+                }
+              }
+            },
             "reaction": {
               "doc": "A reaction on a message@1.",
               "members": {
@@ -1050,6 +1105,11 @@ public enum Components: Vocabulary {
                 "cols": {
                   "type": "cols",
                   "doc": "Columns per size class. Absent: one column."
+                },
+                "proportional": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Treat cols as proportional units. Each child spans a share of the row. The minimum cell width applies only to ordinary grids."
                 }
               },
               "fallback": [
@@ -1519,6 +1579,25 @@ public enum Components: Vocabulary {
             }
           },
           "regions": {
+            "area@1": {
+              "doc": "An independent region at the entry block with the same id. Placement trailing if the entry is absent. One page, transient, navigation rule push. On a narrow client the fallback is a sheet.",
+              "props": {
+                "initial": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Optional page open action targeting this area for a direct selection."
+                },
+                "label": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Name of the area when its page has no title."
+                },
+                "presentation": {
+                  "type": "presentations",
+                  "doc": "Inline or a full-screen detail per size class. Default inline."
+                }
+              }
+            },
             "flyout@1": {
               "doc": "A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen, while it holds a page (placement overlay); its region entries carry no path. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset). The flyout closes when the screen changes (transient)."
             },
@@ -1877,6 +1956,54 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.x = values["x"].string
             self.y = values["y"].double
+        }
+    }
+
+    /// Struct presentations. How a region appears per available size class. Resolve like cols.
+    public struct Presentations: Equatable, Sendable {
+        public enum CompactValue: String, Sendable, CaseIterable {
+            case unset
+            case inline
+            case drill
+        }
+        public enum ExpandedValue: String, Sendable, CaseIterable {
+            case unset
+            case inline
+            case drill
+        }
+        public enum MediumValue: String, Sendable, CaseIterable {
+            case unset
+            case inline
+            case drill
+        }
+        public enum SlimValue: String, Sendable, CaseIterable {
+            case unset
+            case inline
+            case drill
+        }
+        public enum WideValue: String, Sendable, CaseIterable {
+            case unset
+            case inline
+            case drill
+        }
+        /// Presentation in a compact group. unset inherits the closest smaller class.
+        public var compact: CompactValue
+        /// Presentation in an expanded group. unset inherits the closest smaller class.
+        public var expanded: ExpandedValue
+        /// Presentation in a medium group. unset inherits the closest smaller class.
+        public var medium: MediumValue
+        /// Presentation in a slim group. unset inherits the closest smaller class.
+        public var slim: SlimValue
+        /// Presentation in a wide group. unset inherits the closest smaller class.
+        public var wide: WideValue
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.compact = CompactValue(rawValue: values["compact"].string) ?? .unset
+            self.expanded = ExpandedValue(rawValue: values["expanded"].string) ?? .unset
+            self.medium = MediumValue(rawValue: values["medium"].string) ?? .unset
+            self.slim = SlimValue(rawValue: values["slim"].string) ?? .unset
+            self.wide = WideValue(rawValue: values["wide"].string) ?? .unset
         }
     }
 
@@ -2294,10 +2421,13 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         /// Columns per size class. Absent: one column.
         public var cols: Components.Cols?
+        /// Treat cols as proportional units. Each child spans a share of the row. The minimum cell width applies only to ordinary grids.
+        public var proportional: Bool
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.cols = values["cols"].map { Components.Cols(Optional($0).object) }
+            self.proportional = values["proportional"].bool
         }
     }
 
@@ -2698,6 +2828,25 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.path = values["path"].string
             self.text = values["text"].string
+        }
+    }
+
+    /// The props of region area@1. An independent region at the entry block with the same id. Placement trailing if the entry is absent. One page, transient, navigation rule push. On a narrow client the fallback is a sheet.
+    public struct AreaV1: RegionProps, Equatable {
+        public static let typeName = "halyard-components.area@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// Optional page open action targeting this area for a direct selection.
+        public var initial: String
+        /// Name of the area when its page has no title.
+        public var label: String
+        /// Inline or a full-screen detail per size class. Default inline.
+        public var presentation: Components.Presentations?
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.initial = values["initial"].string
+            self.label = values["label"].string
+            self.presentation = values["presentation"].map { Components.Presentations(Optional($0).object) }
         }
     }
 

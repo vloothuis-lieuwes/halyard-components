@@ -399,6 +399,61 @@ export const manifest: Manifest = {
         }
       }
     },
+    "presentations": {
+      "doc": "How a region appears per available size class. Resolve like cols.",
+      "members": {
+        "compact": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "inline",
+            "drill"
+          ],
+          "doc": "Presentation in a compact group. unset inherits the closest smaller class."
+        },
+        "expanded": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "inline",
+            "drill"
+          ],
+          "doc": "Presentation in an expanded group. unset inherits the closest smaller class."
+        },
+        "medium": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "inline",
+            "drill"
+          ],
+          "doc": "Presentation in a medium group. unset inherits the closest smaller class."
+        },
+        "slim": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "inline",
+            "drill"
+          ],
+          "doc": "Presentation in a slim group. unset inherits the closest smaller class."
+        },
+        "wide": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "inline",
+            "drill"
+          ],
+          "doc": "Presentation in a wide group. unset inherits the closest smaller class."
+        }
+      }
+    },
     "reaction": {
       "doc": "A reaction on a message@1.",
       "members": {
@@ -1048,6 +1103,11 @@ export const manifest: Manifest = {
         "cols": {
           "type": "cols",
           "doc": "Columns per size class. Absent: one column."
+        },
+        "proportional": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Treat cols as proportional units. Each child spans a share of the row. The minimum cell width applies only to ordinary grids."
         }
       },
       "fallback": [
@@ -1517,6 +1577,25 @@ export const manifest: Manifest = {
     }
   },
   "regions": {
+    "area@1": {
+      "doc": "An independent region at the entry block with the same id. Placement trailing if the entry is absent. One page, transient, navigation rule push. On a narrow client the fallback is a sheet.",
+      "props": {
+        "initial": {
+          "type": "string",
+          "default": "",
+          "doc": "Optional page open action targeting this area for a direct selection."
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "doc": "Name of the area when its page has no title."
+        },
+        "presentation": {
+          "type": "presentations",
+          "doc": "Inline or a full-screen detail per size class. Default inline."
+        }
+      }
+    },
     "flyout@1": {
       "doc": "A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen, while it holds a page (placement overlay); its region entries carry no path. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset). The flyout closes when the screen changes (transient)."
     },
@@ -1534,7 +1613,7 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1", "halyard-components.copy@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
+export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1", "halyard-components.copy@1", "halyard-components.area@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1"] as const;
@@ -1699,6 +1778,20 @@ export interface Point {
   x: string;
   /** The value. */
   y: number;
+}
+
+/** Struct presentations. How a region appears per available size class. Resolve like cols. */
+export interface Presentations {
+  /** Presentation in a compact group. unset inherits the closest smaller class. */
+  compact: "unset" | "inline" | "drill";
+  /** Presentation in an expanded group. unset inherits the closest smaller class. */
+  expanded: "unset" | "inline" | "drill";
+  /** Presentation in a medium group. unset inherits the closest smaller class. */
+  medium: "unset" | "inline" | "drill";
+  /** Presentation in a slim group. unset inherits the closest smaller class. */
+  slim: "unset" | "inline" | "drill";
+  /** Presentation in a wide group. unset inherits the closest smaller class. */
+  wide: "unset" | "inline" | "drill";
 }
 
 /** Struct reaction. A reaction on a message@1. */
@@ -2033,6 +2126,8 @@ export function encodeAsideV1(v: AsideV1): Record<string, unknown> {
 export interface GridV1 {
   /** Columns per size class. Absent: one column. */
   cols?: Cols;
+  /** Treat cols as proportional units. Each child spans a share of the row. The minimum cell width applies only to ordinary grids. */
+  proportional: boolean;
 }
 
 /** Decodes the props of markup grid@1. */
@@ -2461,6 +2556,26 @@ export function decodeCopyV1(props: unknown): DecodeResult<CopyV1> {
 /** Returns the props of v, writing every member. */
 export function encodeCopyV1(v: CopyV1): Record<string, unknown> {
   return encodeProps(manifest, "action", "copy@1", v);
+}
+
+/** The props of region area@1. An independent region at the entry block with the same id. Placement trailing if the entry is absent. One page, transient, navigation rule push. On a narrow client the fallback is a sheet. */
+export interface AreaV1 {
+  /** Optional page open action targeting this area for a direct selection. */
+  initial: string;
+  /** Name of the area when its page has no title. */
+  label: string;
+  /** Inline or a full-screen detail per size class. Default inline. */
+  presentation?: Presentations;
+}
+
+/** Decodes the props of region area@1. */
+export function decodeAreaV1(props: unknown): DecodeResult<AreaV1> {
+  return decodeProps<AreaV1>(manifest, "region", "area@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeAreaV1(v: AreaV1): Record<string, unknown> {
+  return encodeProps(manifest, "region", "area@1", v);
 }
 
 /** The props of region flyout@1. A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen, while it holds a page (placement overlay); its region entries carry no path. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset). The flyout closes when the screen changes (transient). */
