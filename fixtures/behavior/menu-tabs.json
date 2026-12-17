@@ -1,0 +1,24 @@
+{
+  "page": {
+    "halyard": "2.0", "path": "/menu", "title": "Projects", "position": "p1",
+    "lens": "halyard-components.nav@1",
+    "blocks": [
+      {"id":"a","type":"halyard-components.record@1","label":"Archive"},
+      {"id":"b","type":"halyard-components.record@1","label":"Inbox"}
+    ],
+    "markup": [
+      {"id":"old","kind":"halyard-components.tab@1","label":"Past","start":"a","end":"a"},
+      {"id":"now","kind":"halyard-components.tab@1","label":"Current","start":"b","end":"b","props":{"open":true}},
+      {"id":"ga","kind":"halyard-components.group@1","label":"History","parent":"old","start":"a","end":"a"},
+      {"id":"gb","kind":"halyard-components.group@1","label":"Work","parent":"now","start":"b","end":"b"}
+    ],
+    "actions": [
+      {"id":"older","kind":"open","label":"Show","scope":{"level":"block","target":"a"},"to":"/archive"},
+      {"id":"newer","kind":"open","label":"Show","scope":{"level":"block","target":"b"},"to":"/inbox"}
+    ]
+  },
+  "steps": [
+    {"tab":"now","visible":"Inbox","hidden":"Archive","to":"/inbox"},
+    {"tab":"old","visible":"Archive","hidden":"Inbox","to":"/archive"}
+  ]
+}

@@ -382,3 +382,24 @@ describe("sidebar overflow", () => {
     expect(css).toMatch(/\.hy-sidebar \{ overflow-x: hidden;/);
   });
 });
+
+it("switches menu tabs from the keyboard with matching content and navigation", async () => {
+  const { readFileSync } = await import("node:fs");
+  const scenario: { page: Page; steps: { tab: string; visible: string; hidden: string; to: string }[] } =
+    JSON.parse(readFileSync(import.meta.dirname + "/../../fixtures/behavior/menu-tabs.json", "utf8"));
+  const { app } = await mount(scenario.page, server(), opts());
+  for (const [i, step] of scenario.steps.entries()) {
+    if (i) {
+      app.querySelector('[role="tablist"]')!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+      await settle(app);
+    }
+    const selected = app.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!;
+    expect(selected.dataset["tab"]).toBe(step.tab);
+    if (i) expect(document.activeElement).toBe(selected);
+    const panel = document.getElementById(selected.getAttribute("aria-controls")!)!;
+    expect(panel.getAttribute("aria-labelledby")).toBe(selected.id);
+    expect(text(panel)).toContain(step.visible);
+    expect(text(app)).not.toContain(step.hidden);
+    expect(panel.querySelector("a")?.getAttribute("href")).toContain(step.to);
+  }
+});

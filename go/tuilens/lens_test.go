@@ -447,12 +447,12 @@ func TestMenuSwitchAndCurrent(t *testing.T) {
 	if !strings.Contains(out, "Bugs") || !strings.Contains(out, "5") {
 		t.Fatalf("menu: %s", out)
 	}
-	if h.v.(*menuLens).current != "m2" {
-		t.Fatalf("current %q, want m2", h.v.(*menuLens).current)
+	if h.v.(*tabbed).inner.(*menuLens).current != "m2" {
+		t.Fatalf("current %q, want m2", h.v.(*tabbed).inner.(*menuLens).current)
 	}
 	h.v.View(40, 20, tui.LensState{Focused: true, Current: "/s/a/list/bugs"})
-	if h.v.(*menuLens).current != "m1" {
-		t.Fatalf("current %q, want m1 from its action", h.v.(*menuLens).current)
+	if h.v.(*tabbed).inner.(*menuLens).current != "m1" {
+		t.Fatalf("current %q, want m1 from its action", h.v.(*tabbed).inner.(*menuLens).current)
 	}
 	// The switch skips an option whose path breaks the path rules.
 	h.v.Select("sw")
@@ -620,8 +620,8 @@ func TestMenuExternalLevelAndHome(t *testing.T) {
 	}
 	h := newHarness(t, p)
 	out := h.v.View(40, 20, tui.LensState{Focused: true, Current: "/dashboard"})
-	if h.v.(*menuLens).current != "d" {
-		t.Fatalf("home not marked: %q", h.v.(*menuLens).current)
+	if h.v.(*tabbed).inner.(*menuLens).current != "d" {
+		t.Fatalf("home not marked: %q", h.v.(*tabbed).inner.(*menuLens).current)
 	}
 	if !strings.Contains(ansi.Strip(out), "      Child") || !strings.Contains(out, "↗") {
 		t.Fatalf("indent or external mark missing:\n%s", out)
@@ -1480,6 +1480,34 @@ func TestItemAsideInPlace(t *testing.T) {
 	for _, m := range sent.Markup {
 		if m.ID == "side" && m.Kind != baseline.TypeSectionV1 {
 			t.Fatalf("aside sent as %s", m.Kind)
+		}
+	}
+}
+
+func TestMenuTabBehavior(t *testing.T) {
+	raw, err := os.ReadFile("../../fixtures/behavior/menu-tabs.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var scenario struct {
+		Page  halyard.Page
+		Steps []struct{ Tab, Visible, Hidden, To string }
+	}
+	if err = json.Unmarshal(raw, &scenario); err != nil {
+		t.Fatal(err)
+	}
+	h := newHarness(t, &scenario.Page)
+	for i, step := range scenario.Steps {
+		if i > 0 {
+			h.v.Key(">")
+		}
+		out := h.view(80, 24)
+		if h.v.(*tabbed).active != step.Tab || !strings.Contains(out, step.Visible) || strings.Contains(out, step.Hidden) {
+			t.Fatalf("expected %+v, got %s", step, out)
+		}
+		menu := h.v.(*tabbed).inner.(*menuLens)
+		if got := menu.navPath(h.v.Selected()); got != step.To {
+			t.Fatalf("selected path %q, want %s", got, step.To)
 		}
 	}
 }
