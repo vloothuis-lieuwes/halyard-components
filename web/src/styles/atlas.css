@@ -80,6 +80,26 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 .hy-atlas .hy-act--main { box-shadow: none; }
 .hy-atlas .hy-act--decline { box-shadow: inset 0 0 0 1px var(--rl-color-status-red); color: var(--rl-color-status-red); }
 
+/* Board cards keep the shared 12px by 16px padding. Wall lanes still flex. */
+.hy-atlas .hy-board:not(.hy-board--wall) .hy-lane:not(.hy-lane--collapsed) { width: 280px; flex-basis: auto; }
+.hy-atlas .hy-lane-head { min-height: 32px; padding: 0; align-items: center; margin-bottom: 8px; }
+.hy-atlas .hy-card-slot > .hy-block { border-radius: var(--rl-radius-md); }
+.hy-atlas .hy-board .hy-lane--collapsed { width: 48px; flex: none; padding: 12px; gap: 10px; border: 0; border-radius: var(--rl-radius-md); background: var(--rl-color-sidebar-bg); }
+.hy-atlas .hy-board .hy-lane--collapsed:hover { background: var(--rl-color-sidebar-hover); }
+
+/* Overview tables have a single shaded header band above the row grid. */
+.hy-atlas .hy-table thead th { height: 30px; padding-block: 4px; background: var(--rl-kit-grey-50); color: var(--hya-label); font-size: 12px; line-height: 20px; border-block: 0; }
+.hy-atlas .hy-table thead th + th:not(.hy-col-actions) { border-left: 0; }
+.hy-atlas .hy-table :is(th, td):first-child { padding-left: 24px; }
+.hy-atlas .hy-table :is(th, td):not(:first-child, .hy-col-title, .hy-row-actions) { padding-inline: 12px; }
+.hy-atlas .hy-table-group > :is(th, td) { background: var(--rl-color-bg); padding-block: 12px; border-bottom: 0; }
+.hy-atlas .hy-table-group-head .hy-mtitle { font-size: 16px; font-weight: 400; }
+.hy-atlas .hy-table-group-head .hy-count { font-weight: 400; color: var(--hya-label); }
+.hy-atlas .hy-table .hy-col-title .hy-title-link { color: inherit; font-weight: 400; }
+.hy-atlas .hy-table .hy-field-tags { gap: 8px; }
+.hy-atlas .hy-table .hy-row td[data-field] { font-size: 12px; color: var(--rl-color-text); }
+.hy-atlas .hy-table .hy-tag { min-width: 40px; justify-content: center; padding: 1px 6px; border-radius: 2px; font-size: 11px; font-weight: 400; }
+
 /* Item body: flat sections, no nesting indent, medium headings without rules. */
 .hy-atlas .hy-item .hy-markup .hy-markup { margin-left: 0; }
 .hy-atlas .hy-item .hy-markup-header { font-size: 16px; font-weight: 500; }
@@ -121,7 +141,7 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 .hy-atlas .hy-menu-lens { padding: 0 8px 8px; }
 .hy-atlas .hy-menu-sections { gap: 16px; }
 .hy-atlas .hy-menu-group-head { padding: 6px 8px; margin: 0; font-size: 12px; line-height: 18px; color: var(--hya-label); }
-.hy-atlas .hy-nav-item { padding: 5px 8px; gap: 8px; font-size: 14px; line-height: 22px; border-radius: 4px; }
+.hy-atlas .hy-nav-item { padding: 5px 12px; gap: 8px; font-size: 14px; line-height: 22px; border-radius: 6px; }
 .hy-atlas .hy-nav-icon { width: 14px; height: 14px; color: var(--rl-kit-grey-700); }
 
 .hy-atlas .hy-menu-head { min-height: 52px; padding: 8px 0 8px; }
