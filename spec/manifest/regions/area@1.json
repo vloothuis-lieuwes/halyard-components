@@ -1,0 +1,19 @@
+{
+  "doc": "An independent region at the entry block with the same id. Placement trailing if the entry is absent. One page, transient, navigation rule push. On a narrow client the fallback is a sheet.",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "",
+      "doc": "Name of the area when its page has no title."
+    },
+    "presentation": {
+      "type": "presentations",
+      "doc": "Inline or a full-screen detail per size class. Default inline."
+    },
+    "initial": {
+      "type": "string",
+      "default": "",
+      "doc": "Optional page open action targeting this area for a direct selection."
+    }
+  }
+}

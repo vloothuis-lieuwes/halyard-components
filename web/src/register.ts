@@ -10,6 +10,7 @@ import { registerDashboard } from "./dashboard";
 import { registerInputs } from "./inputs";
 import { registerItem } from "./item";
 import { registerMenu } from "./menu-view";
+import { classOf, resolveClass } from "./layout";
 import { placeGrid, placeStack } from "./place";
 import { registerTable } from "./table";
 import { registerTabs } from "./tabs-view";
@@ -127,6 +128,18 @@ function registerLinks(r: Renderers): void {
 
 /** Region types: where each draws and how navigation from it works. */
 function registerRegions(r: Renderers): void {
+  r.region(v.T.area, {
+    placement: "trailing", rule: "push", transient: true, narrow: "sheet",
+    sheetLabel: (props) => v.decodeAreaV1(props).value?.label,
+    area: (id, props) => {
+      const area = v.decodeAreaV1(props).value;
+      return {
+        type: v.T.entry, block: id, initialAction: area?.initial || undefined,
+        drill: (width) => resolveClass(area?.presentation, classOf(width),
+          (p): p is "inline" | "drill" => p === "inline" || p === "drill") === "drill",
+      };
+    },
+  });
   r.region(v.T.flyout, { placement: "overlay", rule: "reset", pages: 2, transient: true });
   // On a phone the inspector is a sheet behind a button named by its label.
   r.region(v.T.inspector, { placement: "trailing", rule: "push", narrow: "sheet", sheetLabel: (p) => v.decodeInspectorV1(p).value?.label });

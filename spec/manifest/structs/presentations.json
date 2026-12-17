@@ -1,0 +1,55 @@
+{
+  "doc": "How a region appears per available size class. Resolve like cols.",
+  "members": {
+    "slim": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "inline",
+        "drill"
+      ],
+      "default": "unset",
+      "doc": "Presentation in a slim group. unset inherits the closest smaller class."
+    },
+    "compact": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "inline",
+        "drill"
+      ],
+      "default": "unset",
+      "doc": "Presentation in a compact group. unset inherits the closest smaller class."
+    },
+    "medium": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "inline",
+        "drill"
+      ],
+      "default": "unset",
+      "doc": "Presentation in a medium group. unset inherits the closest smaller class."
+    },
+    "expanded": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "inline",
+        "drill"
+      ],
+      "default": "unset",
+      "doc": "Presentation in an expanded group. unset inherits the closest smaller class."
+    },
+    "wide": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "inline",
+        "drill"
+      ],
+      "default": "unset",
+      "doc": "Presentation in a wide group. unset inherits the closest smaller class."
+    }
+  }
+}

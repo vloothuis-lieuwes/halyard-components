@@ -2,7 +2,7 @@ import type { TreeNode } from "@sourcehaven/halyard";
 import { describe, expect, it } from "vitest";
 import { placeGrid, placeStack } from "../src/place";
 import { fixturePage } from "./fixtures";
-import { mount } from "./harness";
+import { FakeServer, mount, settle } from "./harness";
 
 const block = (id: string, decor?: { name: string; props?: unknown }[]): TreeNode =>
   ({ block: { id, type: "halyard.entry@1", label: id, decor }, children: [] }) as unknown as TreeNode;
@@ -10,6 +10,15 @@ const weight = (grow: unknown) => [{ name: "halyard-components.grow@1", props: {
 const span = (cols: unknown) => [{ name: "halyard-components.colspan@1", props: { cols } }];
 
 describe("placements of the layout kinds (vocabulary 16)", () => {
+  it("places proportional 4/5/3 shares at full width and stacks them in compact groups", () => {
+    const children = [4, 5, 3].map((n) => block(String(n), span({ slim: 12, expanded: n })));
+    const p = placeGrid({ proportional: true, cols: { slim: 12 } }, children);
+    expect(p.class).toBe("hc-grid hc-proportional");
+    expect(p.cells.map((c) => c.vars!["--hc-span-wide"])).toEqual([4, 5, 3]);
+    expect(p.cells.map((c) => c.vars!["--hc-span-compact"])).toEqual([12, 12, 12]);
+    expect(placeGrid({ proportional: "true" }, children).class).toBe("hc-grid");
+  });
+
   it("sets the axis of a stack per class, column by default", () => {
     const p = placeStack({ axis: { slim: "column", medium: "row" } }, [block("a"), block("b", weight(3))]);
     expect(p.class).toBe("hc-stack");
@@ -74,6 +83,34 @@ describe("placements of the layout kinds (vocabulary 16)", () => {
 });
 
 describe("layout markup in the web client", () => {
+  it("opens a list selection inside the adjacent grid cell", async () => {
+    const server = new FakeServer();
+    const base = { halyard: "2.1", position: "1", title: "Tasks" };
+    server.pages["/tasks"] = {
+      ...base, path: "/tasks", blocks: [{ id: "a", type: "halyard.entry@1", label: "Review backups" }],
+      actions: [{ id: "review", kind: "open", to: "/tasks/{id}", label: "Review", scope: { level: "block" }, region: "tasks-detail" }],
+    };
+    server.pages["/tasks/a"] = { ...base, path: "/tasks/a", title: "Backup policy", blocks: [] };
+    const { app } = await mount({
+      ...base, path: "/", blocks: ["tasks-list", "tasks-detail"].map((id, i) => ({
+        id, type: "halyard.entry@1", label: "Tasks", decor: span({ slim: 12, expanded: i ? 7 : 5 }),
+      })),
+      markup: [{ id: "group", kind: "halyard-components.grid@1", start: "tasks-list", end: "tasks-detail",
+        props: { cols: { slim: 12 }, proportional: true } }],
+      regions: [
+        { id: "tasks-list", type: "halyard-components.area@1", path: "/tasks" },
+        { id: "tasks-detail", type: "halyard-components.area@1", props: { presentation: { slim: "drill", expanded: "inline" } } },
+      ],
+    }, server);
+    const grid = app.querySelector(".hc-grid.hc-proportional")!;
+    expect(grid.querySelectorAll("hy-area")).toHaveLength(2);
+    grid.querySelector<HTMLElement>('[data-hy-id="a"] .hy-open')!.click();
+    await settle(app);
+    expect(grid.querySelector('[data-hy-area="tasks-detail"]')?.textContent).toContain("Backup policy");
+    expect(server.fetched.filter((p) => p === "/tasks")).toHaveLength(1);
+    expect(app.querySelector(".hy-regions-trailing")).toBeNull();
+  });
+
   it("places the children in block order, with labels and focus order kept", async () => {
     const { app } = await mount(fixturePage("layout.json"));
     const grid = app.querySelector<HTMLElement>("ul.hy-placed.hc-grid")!;
