@@ -1,5 +1,5 @@
 import { tabbedBody } from "./tabs-view";
-import { flatten, type Action, type Block } from "@sourcehaven/halyard";
+import { type Action, type Block } from "@sourcehaven/halyard";
 import { itemName } from "./names";
 import { splitLead } from "./draw";
 import { plainClick, type Renderers } from "@sourcehaven/halyard/lit";
@@ -385,8 +385,14 @@ export function registerCalendar(r: Renderers): void {
       const view = viewOf(it.host);
       const { root: body, lead } = splitLead(view, it.root);
       const { root, forms } = splitForms(view, body, (f) => isPeriodForm(f) || isSourceForm(f));
-      return lensFrame(view, T.calendar, html`${lead}${forms}${tabbedBody(view, root, (node) =>
-        html`<hyc-calendar .view=${view} .blocks=${flatten({ children: node.children }).blocks}></hyc-calendar>`)}`);
+      const content = tabbedBody(view, root, (node) => {
+        // Calendar children are flat. Baseline entries have no date to place on the grid.
+        const events = node.children.flatMap((n) => n.block?.type === T.record ? [n.block] : []);
+        const entries = node.children.filter((n) => n.block?.type === T.entry);
+        return html`<hyc-calendar .view=${view} .blocks=${events}></hyc-calendar>
+          ${entries.length ? view.tree(entries) : nothing}`;
+      });
+      return lensFrame(view, T.calendar, html`${lead}${forms}${content}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.calendar, page) },
   );
