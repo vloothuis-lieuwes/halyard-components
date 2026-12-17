@@ -1,12 +1,10 @@
 # halyard-components
 
-Halyard components is a vocabulary on top of the Halyard core protocol. It
-names the lenses a client can use to show a page (board, timeline, item
-and table), the block types, markup kinds and props each lens reads, the
-decorations (`surface@1`, `shade@1`, `tone@1`, `color@1`, `thumb@1`,
-`looks@1`, `verdict@1`, `implied@1`), the action kind `copy@1`, and the shape a page must have before a client may use that
-lens. A page without a lens, or one that
-fails the check, renders as the plain outline.
+Halyard components defines eight ways to present a Halyard page. The
+board, timeline, item, table, navigation, calendar, dashboard and thread
+lenses each specify the blocks, markup and properties they understand.
+A client draws the plain outline if the page has no lens or fails the
+lens shape check.
 
 `spec/manifest/` defines the types and their props, one file per type.
 `spec/vocabulary.md` adds the rules a manifest cannot state.
@@ -25,13 +23,11 @@ ids stay the same. See `spec/vocabulary.md` section 7.
 
 ## Generated code
 
-`go/vocab/vocab_gen.go` and `web/src/vocab.gen.ts` are generated from
-`spec/manifest/` by the `halyard` tool in the core repository. After a
-change to the manifest, run:
+Run the generators from the Go module after editing the manifest or palette.
+They update Go, TypeScript and Swift together.
 
 ```bash
-cd go
-go generate ./vocab
+(cd go && go generate ./vocab ./palette)
 ```
 
 `go test ./vocab` fails when the generated files are stale, or when
@@ -45,7 +41,8 @@ breaks readers.
 | `spec/`               | The vocabulary specification.                                   |
 | `fixtures/`           | Example pages, one JSON file each, with the expected outline and lens check result. `fixtures/widgets/` holds the gallery app: one page per kind of widget of the Vue app of rela (`gallery/INVENTORY.md`). |
 | `go/vocab`            | Generated types and decoders, prop views, `CheckLens`, the `span` optimistic kind. |
-| `go/tui`              | A reusable Bubble Tea client that renders every lens.           |
+| `go/tui`              | The demo terminal client for board, timeline, table and item.           |
+| `go/tuilens` | All eight lenses for the core terminal client, including `cmd/rela-tui`. |
 | `go/demo`             | An in-memory ticket tracker served over Halyard.                |
 | `go/cmd/demo-server`  | Runs the demo server.                                           |
 | `go/cmd/demo-tui`     | Runs the terminal client against a server.                      |
@@ -54,8 +51,26 @@ breaks readers.
 | `swift/`              | `HalyardComponents`: SwiftUI renderers for the Swift client of halyard core, and `RelaApp`, a client for iOS and macOS. Markdown inputs use the Buttermilk editor. |
 | `gallery/`            | Every story in every client, with screenshots. See `gallery/README.md`. |
 
-The Go module expects the Halyard core next to this repository, at
+## Development setup
+
+Install Git, Go (see [go.mod](go/go.mod)), Node.js 26 with npm and Make.
+The SwiftUI targets require macOS and Xcode. Dependencies are pinned,
+so a sibling checkout of Halyard core is optional. Run `npm ci` in
+`web/` before starting the web demo.
+
+For local Go development across both repositories, create a workspace
+outside the checkout. Run this from the repository root with Halyard in
 `../halyard`.
+
+```bash
+project="$PWD"
+workspace="$(mktemp -d)"
+(cd "$workspace" && go work init "$project/go" "$project/go/tuilens" "$project/gallery" \
+  "$project/../halyard/go" "$project/../halyard/go/client/tui")
+export GOWORK="$workspace/go.work"
+(cd go && go test ./...)
+unset GOWORK
+```
 
 ## Running the demos
 
@@ -119,9 +134,11 @@ serve` serves all stories to any client. See `gallery/README.md`.
 
 ## Tests
 
-```bash
-cd go
-go vet ./... && go test -race ./...
-cd ../web
-npm run typecheck && npm test && npm run build
-```
+Run `make check` at the repository root. It runs the Go, terminal lens,
+gallery and web checks, plus Swift on macOS. Run one part with
+`make check-go`, `make check-web` or `make check-swift`. The web target
+reinstalls dependencies from the lockfile and tests the built npm archive.
+
+CI additionally runs the review capture tests, app builds and dependency
+checks. See [the gallery instructions](gallery/README.md) for screenshot
+comparisons.

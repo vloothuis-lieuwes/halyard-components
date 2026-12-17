@@ -1,5 +1,5 @@
 import type { Plugin } from "vite";
-import { paletteCSS } from "./src/palette";
+import { paletteCSS } from "./src/palette.ts";
 
 /** The marker in src/style.css that the palette stylesheet replaces. */
 export const PALETTE_MARKER = "/* @hyc-palette */";

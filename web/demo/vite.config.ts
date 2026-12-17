@@ -1,5 +1,5 @@
 import { defineConfig, loadEnv } from "vite";
-import { palettePlugin } from "../vite.palette";
+import { palettePlugin } from "../vite.palette.ts";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
