@@ -1,0 +1,25 @@
+{
+  "doc": "A labelled step or system in a directed diagram.",
+  "members": {
+    "id": {
+      "type": "string",
+      "doc": "Unique nonempty node key.",
+      "role": "core"
+    },
+    "label": {
+      "type": "string",
+      "doc": "Node title.",
+      "role": "core"
+    },
+    "detail": {
+      "type": "string",
+      "doc": "Subtitle such as a role or location.",
+      "default": ""
+    },
+    "region": {
+      "type": "string",
+      "doc": "Boundary label for a node outside the main region.",
+      "default": ""
+    }
+  }
+}

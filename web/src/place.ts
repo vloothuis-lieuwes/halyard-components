@@ -32,6 +32,9 @@ function decorOf(n: TreeNode): readonly LayoutDecor[] | undefined {
  * `--hc-gaps` the gaps in the row (vocabulary 16).
  */
 export function placeStack(props: unknown, children: readonly TreeNode[]): Placement {
+  if (raw(props, "workshop") === true && (children.length === 2 || children.length === 3)) {
+    return { class: "hc-workshop", vars: {}, cells: children.map(() => ({})) };
+  }
   const axis = raw(props, "axis");
   const vars: Record<string, number> = {};
   for (const c of CLASSES) vars[`--hc-row-${c}`] = resolveClass(axis, c, isAxis) === "row" ? 1 : 0;

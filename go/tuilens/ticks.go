@@ -53,6 +53,9 @@ func (b *base) ticks(id string) (*halyard.Action, []vocab.Task) {
 // app leaves the tick out of its menus (vocabulary 5.3: the boxes are its
 // control).
 func (b *base) Controls(a *halyard.Action, subject string) bool {
+	if _, move := b.placement(subject); move != nil {
+		return a != nil && a.ID == move.ID
+	}
 	t, _ := b.ticks(subject)
 	return t != nil && a != nil && t.ID == a.ID
 }

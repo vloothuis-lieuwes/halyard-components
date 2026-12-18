@@ -9,6 +9,7 @@ require (
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/charmbracelet/x/ansi v0.12.0
+	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 	github.com/vloothuis-lieuwes/halyard-components/go v0.0.0
 	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261217070913-53db6bd99c51
 	github.com/vloothuis-lieuwes/halyard/go/client/tui v0.0.0-20261213155734-6dc9a72aaf72

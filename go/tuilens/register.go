@@ -56,6 +56,10 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Block(r, vocab.TypeFlowV1, vocab.DecodeFlowV1, viewFlow)
 	tui.Block(r, vocab.TypePresenceV1, vocab.DecodePresenceV1, viewPresence)
 	tui.Block(r, vocab.TypeStepsV1, vocab.DecodeStepsV1, viewSteps)
+	tui.Block(r, vocab.TypeDiagramV1, vocab.DecodeDiagramV1, viewDiagram)
+	tui.Block(r, vocab.TypeQrV1, vocab.DecodeQrV1, viewQR)
+	tui.Block(r, vocab.TypeClustersV1, vocab.DecodeClustersV1, viewClusters)
+	tui.Block(r, vocab.TypeMatrixV1, vocab.DecodeMatrixV1, viewMatrix)
 
 	tui.Block(r, vocab.TypeFlashcardV1, vocab.DecodeFlashcardV1, viewFlashcard, tui.WithControl(flashcardControl))
 

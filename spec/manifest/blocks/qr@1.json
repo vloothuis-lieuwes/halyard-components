@@ -1,0 +1,21 @@
+{
+  "doc": "A locally generated QR code with a readable copy of the encoded text.",
+  "props": {
+    "value": {
+      "type": "string",
+      "default": "",
+      "doc": "Exact text or absolute URL to encode. Up to 512 UTF-8 bytes. Longer values display as text only."
+    }
+  },
+  "fallback": [
+    {
+      "to": "halyard.entry@1",
+      "props": {
+        "text": {
+          "from": "/props/value"
+        }
+      },
+      "doc": "The original text."
+    }
+  ]
+}

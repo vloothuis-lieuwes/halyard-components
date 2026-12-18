@@ -31,3 +31,7 @@ export { HycMdEditor, markdownInput, registerMarkdownEditor, type EditorFactory,
 
 export { INPUT_LAYOUT, layoutInput } from "./layout-editor";
 export { downloadMenu, expandOnly, panelActions, type PanelShortcut } from "./panel";
+export { phaseNavigation } from "./blocks";
+export { directedDiagram, diagramLayout } from "./diagram";
+export { sortingBoard } from "./workshop";
+export { qrCode } from "./qr";

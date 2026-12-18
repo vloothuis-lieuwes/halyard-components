@@ -11,6 +11,8 @@ import (
 var keyLabels = map[string]string{
 	"links":    "koppelingen",
 	"tick":     "afvinken",
+	"move":     "verplaatsen",
+	"Unplaced": "Niet geplaatst",
 	"add":      "toevoegen",
 	"column":   "kolom",
 	"lane":     "baan",
@@ -47,9 +49,12 @@ func hint(label string, keys ...string) tui.KeyHint {
 }
 
 // keys are the keys every list lens handles for its selection: o for
-// the links of a row, x to tick a task list.
+// the links of a row, x to tick a task or place a card.
 func (b *base) keys(id string) []tui.KeyHint {
 	var out []tui.KeyHint
+	if _, a := b.placement(id); a != nil {
+		out = append(out, hint("move", "x"))
+	}
 	if len(b.links(id)) > 0 {
 		out = append(out, hint("links", "o"))
 	}
