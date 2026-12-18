@@ -633,7 +633,7 @@ tr.hy-row:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offs
 .hyc-multi-empty { color: var(--rl-color-text-muted); }
 .hyc-multi-trigger svg { flex: none; color: var(--rl-color-text-muted); }
 .hyc-multi-panel { position: absolute; z-index: 20; inset-inline: 0; inset-block-start: calc(100% + 4px); display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; padding: 6px var(--rl-space-3); background: var(--rl-color-bg-raised); border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); box-shadow: var(--rl-shadow-lg); }
-.hyc-multi-panel .hy-check { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.hyc-multi-panel .hy-check { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 28px; }
 /* The order input (order.ts, vocabulary 18): the placed choices numbered, then the choices to place. */
 .hyc-order { display: flex; flex-direction: column; gap: var(--rl-space-2); }
 .hyc-order:focus { outline: none; }
@@ -1046,6 +1046,7 @@ hyc-lane-add[column] { display: block; flex: none; align-self: flex-start; }
  * always all set, so nested layout never inherits them. The gap is fixed
  * at 16 px, which the column breakpoints of grid@1 assume. */
 .hy-placed.hc-stack, .hy-placed.hc-grid { --hc-gap: 16px; container-type: inline-size; gap: var(--hc-gap); }
+.hy-item .hy-placed.hc-grid + .hy-placed.hc-grid { margin-block-start: var(--hc-gap); }
 .hy-placed.hc-stack, .hy-placed.hc-grid { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
 .hy-placed.hc-stack > .hy-cell, .hy-placed.hc-grid > .hy-cell { box-sizing: border-box; min-width: 0; }
 /* stack@1: a column stack gives each cell a whole line; a row stack shares one line by weight. */
@@ -1132,3 +1133,220 @@ halyard-app button.hy-card-grip { margin: 0; left: 0; }
 .hyc-layout-row { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; min-width: 0; }
 .hyc-layout-row:focus { outline: 2px solid var(--rl-color-focus); }
 .hyc-layout label { display: grid; gap: .25rem; flex: 1 1 8rem; }
+
+/* A relation group uses the normal card actions and field renderers. */
+.hy-item .hy-relations {
+  display: grid;
+  grid-template-columns: min(33%, 133px) minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  & > .hy-mhead { margin: 0; border: 0; padding: 5px 0; }
+  & > .hy-mhead .hy-mtitle { font-size: 14px; font-weight: 400; color: var(--hya-label, var(--rl-color-text)); }
+  & .hy-relation-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    min-width: 0;
+  }
+  & .hy-block {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    gap: 4px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    min-height: 30px;
+  }
+  & .hy-block .hy-block-head {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    gap: 8px;
+    min-width: 0;
+    align-items: center;
+    margin: 0;
+  }
+  & .hy-block-head .hy-title {
+    overflow-wrap: anywhere;
+    min-width: 0;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  & .hy-relation-icon { color: var(--hya-label, currentColor); flex-shrink: 0; }
+  & .hy-key, & .hy-tone-icon, & .hy-tone-dot { display: none; }
+  & .hy-actions { margin: 0; }
+  & .hy-actions .hy-act:has(.hy-action-plus, .hy-action-unlink) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    background: transparent;
+    color: var(--rl-color-accent);
+    padding: 4px 6px;
+    min-height: 28px;
+  }
+  & .hy-actions .hy-act:has(.hy-action-unlink) { color: var(--hya-label, currentColor); }
+  & .hy-actions .hy-act:has(.hy-action-unlink):hover { color: var(--rl-color-danger); }
+  & .hy-action-unlink + .hy-act-labels,
+  &.hy-relations--inline .hy-action-plus + .hy-act-labels {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  &.hy-relations--inline .hy-fields:not(:has(a, button, .hy-field-problem)) { display: none; }
+  &.hy-relations--inline .hy-relation-items > .hy-actions { margin-inline-start: auto; }
+  &.hy-relations--list .hy-relation-items { flex-direction: column; align-items: stretch; }
+  &.hy-relations--list .hy-relation-items > .hy-actions { align-self: flex-start; }
+  &.hy-relations--list .hy-block + .hy-block { border-top: 1px solid var(--rl-color-border); padding-top: 6px; }
+  & .hy-fields {
+    order: 2;
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: 4px 14px;
+    padding-inline-start: 24px;
+    margin: 0;
+    font-size: 13px;
+  }
+  & .hy-field { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+  & .hy-field dt { color: var(--hya-label, currentColor); }
+  & .hy-block .hy-text { margin: 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .hy-relations .hy-block:not(:hover, :focus-within) .hy-act:has(.hy-action-unlink) { opacity: 0; }
+}
+@container inspector (max-width: 390px) {
+  .hy-item .hy-relations { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+/* Page weights still determine shortcuts and primary actions outside menus. */
+halyard-app .hy-menu-list .hy-act {
+  background: transparent;
+  color: var(--rl-color-text);
+  border-color: transparent;
+  box-shadow: none;
+  gap: 12px;
+}
+halyard-app .hy-menu-list .hy-act kbd {
+  margin-inline-start: auto;
+  background: transparent;
+  border: 1px solid var(--rl-color-border);
+  color: var(--rl-color-text-muted);
+}
+halyard-app .hy-menu-list .hy-act:is(:hover, :focus-visible):not(:disabled) {
+  background: color-mix(in srgb, var(--rl-color-accent) 15%, transparent);
+  color: var(--rl-color-text);
+}
+
+.hyc-compare {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-basis: 100%;
+  color: var(--rl-color-text-muted);
+}
+.hyc-compare select {
+  font: inherit;
+  font-weight: 500;
+  field-sizing: content;
+  max-width: 100%;
+  border: 0;
+  background: var(--rl-color-bg);
+  color: var(--rl-color-text);
+  cursor: pointer;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+.hyc-compare select:hover { background: var(--rl-color-bg-sunken); }
+.hyc-nav-bar:has(.hyc-compare) {
+  max-width: 760px;
+  & .hyc-nav-changes { display: flex; flex: 1; min-width: 0; gap: 6px; }
+  & .hyc-nav-box {
+    flex: 1 1 100%;
+    max-width: none;
+    display: flex;
+    align-items: center;
+    border: 0;
+    padding: 0;
+    gap: 10px;
+  }
+  & .hyc-nav-status { order: 0; flex: 1; text-align: left; }
+  & .hyc-nav-box .hyc-nav-button { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--rl-color-border); border-radius: 4px; }
+  & [data-hyc-step] { width: 36px; height: 36px; border: 1px solid var(--rl-color-border); border-radius: 4px; }
+  & [data-hyc-step=next] { order: 2; }
+  & [data-hyc-step=previous] { order: 3; }
+  & .hyc-nav-box > .hyc-nav-pop { order: 1; flex: 1; min-width: 0; }
+  & .hyc-nav-popover { max-width: min(78vw, 32rem); }
+}
+@media (max-width: 560px) {
+  .hyc-compare-label { flex-basis: 100%; }
+  .hyc-nav-bar:has(.hyc-compare) .hyc-nav-box { gap: 4px; flex-wrap: wrap; }
+  .hyc-nav-bar:has(.hyc-compare) .hyc-nav-box > .hyc-nav-pop { flex-basis: 100%; }
+}
+
+halyard-app .hy-menu-list {
+  max-height: min(78vh, 42rem);
+  overflow-y: auto;
+  & .hy-menu-section { display: grid; }
+  & > .hy-menu-section:not(:first-child), & > hr {
+    border: 0;
+    border-top: 1px solid var(--rl-color-border);
+    margin: 4px 0;
+  }
+  & .hy-menu-heading { font-weight: 500; padding: 8px 8px 4px; }
+  & .hy-menu-item.hy-main { font-weight: inherit; }
+  & .hy-act--danger { color: var(--rl-color-danger); }
+}
+
+/* A file's whole card downloads it. Keep removal a separate target. */
+.hy-item .hy-block.hy-attachment {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 268px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  & .hy-download {
+    display: flex;
+    width: 100%;
+    min-height: 60px;
+    text-align: start;
+    gap: 9px;
+    padding: 9px 10px;
+    background: var(--rl-color-bg-sunken);
+    border-radius: 5px;
+  }
+  &:has(.hy-actions) .hy-download { padding-inline-end: 32px; }
+  & .hy-download:hover { background: var(--rl-color-bg-hover); }
+  & .hy-file-icon { flex: none; display: flex; color: var(--hya-label, currentColor); }
+  & .hy-file-icon:is([data-ext="DOCX"], [data-ext="DOC"]) { color: #699ff4; }
+  & .hy-file-icon[data-ext="PDF"] { color: #f55555; }
+  & .hy-file-icon:is([data-ext="XLSX"], [data-ext="XLS"], [data-ext="CSV"]) { color: #299969; }
+  & .hy-file-icon svg { fill: currentColor; }
+  & .hy-file-icon path:not(:first-child) { stroke: white; fill: none; stroke-width: 1.2; }
+  & .hy-file-info { display: grid; min-width: 0; gap: 3px; }
+  & .hy-file-name { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+  & .hy-file-meta { font-size: 11px; color: var(--hya-label, var(--rl-color-text)); }
+  & > .hy-actions { position: absolute; inset-block-start: 4px; inset-inline-end: 3px; margin: 0; }
+  & .hy-act:has(.hy-action-unlink) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--hya-label, currentColor);
+    padding: 5px;
+    min-height: 26px;
+  }
+  & .hy-act:has(.hy-action-unlink):hover { color: var(--rl-color-danger); }
+  & .hy-action-unlink + .hy-act-labels { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .hy-attachment:not(:hover, :focus-within) .hy-act:has(.hy-action-unlink) { opacity: 0; }
+}

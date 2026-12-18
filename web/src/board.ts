@@ -301,7 +301,7 @@ export function registerBoard(r: Renderers): void {
       return lensFrame(
         view,
         T.board,
-        html`${lead}${head}${tabbedBody(view, root, (node) => html`<hyc-board .draw=${(el: BoardElement) => board(view, node, el, lf)}></hyc-board>`)}`,
+        html`${tabbedBody(view, root, (node) => html`${lead}${head}<hyc-board .draw=${(el: BoardElement) => board(view, node, el, lf)}></hyc-board>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.board, page) },

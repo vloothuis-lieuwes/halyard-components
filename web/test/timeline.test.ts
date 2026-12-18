@@ -1,5 +1,5 @@
 import type { Outcome } from "@sourcehaven/halyard";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedActions } from "../src/claims";
 import { registerTimeline } from "../src/timeline";
 import { T } from "../src/vocab";
@@ -7,6 +7,7 @@ import { addForm, fixturePage } from "./fixtures";
 import { FakeServer, mount, settle, type MountOptions } from "./harness";
 
 afterEach(() => {
+  vi.useRealTimers();
   document.body.innerHTML = "";
 });
 
@@ -183,9 +184,9 @@ describe("halyard-components.timeline@1", () => {
 
   it("marks today on the axis when today is in range", async () => {
     const page = fixturePage("timeline.json");
-    const day = (d: number): string => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
-    const bar = page.blocks.find((b) => b.id === "B-1")!;
-    bar.props = { ...(bar.props as object), start: day(-2), end: day(2) };
+    // Keep today inside the fixture's December 2026 spans.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-07T12:00:00Z"));
     const { app } = await mount(page, undefined, setup);
     expect(app.querySelector(".hy-tl-today")).not.toBeNull();
   });

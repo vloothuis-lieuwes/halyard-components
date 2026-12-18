@@ -109,13 +109,16 @@ export function tabbedBody(view: ViewContext, root: TreeNode, body: (node: TreeN
 /** Registers the layout of tabbed pages that no lens draws: the tab bar, and the list layout of the open tab. */
 export function registerTabs(r: Renderers): void {
   r.layout((_page, root, host, list) => {
-    // Page forms aside (vocabulary 1): they draw above the tab bar.
+    // Keep the page controls below the tab bar, including on layout fallback.
     const forms = root.children.filter(isPageForm);
     const body = withoutPageForms(root);
     const lead = leadOf(body);
     const rest = withoutLead(body, lead);
     if (!isTabbed(rest)) return null;
     const view = viewOf(host);
-    return html`${forms.length ? html`<div class="hyc-page-forms">${view.tree(forms)}</div>` : nothing}${lead.length ? view.tree(lead) : nothing}${tabbedBody(view, rest, (n) => list(n))}`;
+    return tabbedBody(view, rest, (n) => html`
+      ${lead.length ? view.tree(lead) : nothing}
+      ${forms.length ? html`<div class="hyc-page-forms">${view.tree(forms)}</div>` : nothing}
+      ${list(n)}`);
   });
 }

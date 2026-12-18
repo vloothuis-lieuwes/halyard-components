@@ -53,6 +53,9 @@ export const MAX_SOURCE = 100_000;
 
 /** Parses inline Markdown: code, strong, emphasis, strike-through, links, images, autolinks and backslash escapes. Everything else is text. */
 export function parseInline(src: string): Inline[] {
+  // Milkdown serializes an empty paragraph or table cell as a lone break.
+  // Use the ordinary line-break node, never an HTML renderer.
+  if (/^<br[ \t]*\/?>$/i.test(src)) return [{ t: "br" }];
   const out: Inline[] = [];
   const text = (s: string): void => {
     if (!s) return;

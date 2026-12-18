@@ -303,6 +303,8 @@ export const icons: Record<string, string> = {
   'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  'chevrons-up-down': '<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>',
+  'list-filter': '<path d="M3 6h18M6 12h12M9 18h6"/>',
   'arrow-up-down': '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
   'panel-left': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
   'maximize-2': '<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>',

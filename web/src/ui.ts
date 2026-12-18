@@ -89,13 +89,16 @@ export function actionButton(view: ViewContext, a: Action, perf: Performance = {
     e.preventDefault();
     view.run(a, perf);
   };
+  const symbol = a.props?.["icon"];
+  const glyphView = symbol === "plus" || symbol === "unlink"
+    ? icon(symbol === "plus" ? "plus" : "x", 15, "", "hy-action-" + symbol) : nothing;
   if (url) {
-    return html`<a href=${url} class=${cls} title=${a.help ?? nothing} aria-keyshortcuts=${a.key ?? nothing} data-action=${a.id} @click=${click}
-      ><span class="hy-act-labels"><span class="hy-act-label">${a.label}</span></span>${kbd}</a>`;
+    return html`<a href=${url} class=${cls} title=${a.help ?? (glyphView !== nothing ? a.label : nothing)} aria-keyshortcuts=${a.key ?? nothing} data-action=${a.id} @click=${click}
+      >${glyphView}<span class="hy-act-labels"><span class="hy-act-label">${a.label}</span></span>${kbd}</a>`;
   }
-  return html`<button type="button" class=${cls} title=${a.help ?? nothing} ?disabled=${(view.busy(perf.subject ?? "") && a.kind === "submit") || running}
+  return html`<button type="button" class=${cls} title=${a.help ?? (glyphView !== nothing ? a.label : nothing)} ?disabled=${(view.busy(perf.subject ?? "") && a.kind === "submit") || running}
     aria-keyshortcuts=${a.key ?? nothing} aria-busy=${running ? "true" : nothing} data-action=${a.id} @click=${click}>
-    <span class="hy-act-labels">
+    ${glyphView}<span class="hy-act-labels">
       <span class="hy-act-label ${busy ? "hy-act-label--hidden" : ""}">${a.label}</span>
       <span class="hy-act-label ${busy ? "" : "hy-act-label--hidden"}" aria-hidden="true">${msg("saving")}</span>
     </span>${kbd}
@@ -388,6 +391,8 @@ export function titleThumb(asset: (path: string) => string | null, path: string)
 
 /** Options of {@link blockCard}. */
 export interface CardOptions {
+  /** Show the type icon, with a generic link for unrecognised types. */
+  relation?: boolean;
   /** Put block actions behind a menu button. */
   menu?: boolean;
   /** Show the block's text. Default true. */
@@ -433,8 +438,14 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
     e.preventDefault();
     view.run(nav, perf);
   };
+  const downloads = downloadsTo(view, block.id);
+  // A file entry links to itself. Use the filename once as the download button.
+  const file = block.type === T.entry && titled && !nav && !opts.menu && !p.text && !quotable &&
+    fields.length === 1 && fields[0]?.field === "size" && !view.resolver.fieldActions(block.id, "size").length &&
+    downloads.length === 1 && downloads[0]?.from === block.id;
   const cls = [
     "hy-block",
+    file ? "hy-attachment" : "",
     `hy-block--${typeClass(block.type)}`,
     edit ? "hy-has-edit" : "",
     `hy-tone--${p.tone}`,
@@ -444,9 +455,10 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
   return html`<article class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${block.id} aria-label=${block.label || nothing}
     @focus=${sel.focus} @click=${sel.click}>
     ${edit ? editCorner(view, edit, perf) : nothing}
-    <header class="hy-block-head" ?hidden=${!titled && !p.key && !p.thumb && !(opts.menu && actions.length)}>
+    ${file ? downloadButton(view, downloads[0]!, fields[0]!.value) : html`<header class="hy-block-head" ?hidden=${!titled && !p.key && !p.thumb && !(opts.menu && actions.length)}>
       <span class="hy-tone-dot" aria-hidden="true"></span>
       ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
+      ${opts.relation && !p.thumb ? icon(glyph(decorIcon(block.decor)) || "link", 16, "", "hy-relation-icon") : nothing}
       ${thumbnail(view, p.thumb)}
       ${toneMark(p.tone)}
       ${!titled ? nothing : url ? html`<a class="hy-title hy-title-link" href=${url} @click=${follow}>${label}</a>` : html`<span class="hy-title">${label}</span>`}
@@ -474,7 +486,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
         </dl>`
       : nothing}
     ${opts.showText === false ? nothing : blockText(view, block, p, tick, marks, quotable, titled ? nothing : textLead(block, p.tone))}
-    ${downloadsTo(view, block.id).map((l) => html`<p class="hy-block-download">${downloadButton(view, l)}</p>`)}
+    ${downloads.map((l) => html`<p class="hy-block-download">${downloadButton(view, l)}</p>`)}`}
     ${problems.map((x) => html`<p class="hy-block-problem" role="alert">${x.detail || x.code}</p>`)}
     ${opts.menu ? nothing : actionBar(view, actions, perf, true)}
   </article>`;
@@ -638,8 +650,14 @@ export function linkList(view: ViewContext, subject = "", title = msg("links"), 
 export const CARD_TYPES: ReadonlySet<string> = new Set([T.entry, T.record, T.text]);
 
 /** The control of one download link, named after its `to` block, with a note when the last try failed. */
-function downloadButton(view: ViewContext, l: Link): TemplateResult {
-  return html`<button type="button" class="hy-download" data-link=${l.id} @click=${(e: Event) => (e.stopPropagation(), void download(view, l))}>${icon("download", 14)}${view.index.title(l.to)}</button>
+function downloadButton(view: ViewContext, l: Link, size?: string): TemplateResult {
+  const name = view.index.title(l.to);
+  const ext = name.match(/\.([a-z0-9]{1,8})$/i)?.[1]?.toUpperCase();
+  const content = size === undefined ? html`${icon("download", 14)}${name}` : html`
+    <span class="hy-file-icon" data-ext=${ext ?? ""} aria-hidden="true">${icon("document", 30)}</span>
+    <span class="hy-file-info"><span class="hy-file-name">${name}</span>
+      <span class="hy-file-meta">${[ext, size, t("download")].filter(Boolean).join(" · ")}</span></span>`;
+  return html`<button type="button" class="hy-download" title=${size === undefined ? nothing : name} data-link=${l.id} @click=${(e: Event) => (e.stopPropagation(), void download(view, l))}>${content}</button>
     ${downloadFailed(view, l.id) ? html`<span class="hy-field-problem" role="alert">${t("downloadFailed")}</span>` : nothing}`;
 }
 

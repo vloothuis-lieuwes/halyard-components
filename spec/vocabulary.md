@@ -187,6 +187,14 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
 - `summary` (`group@1`): a formatted summary of the group, such as the sum
   of an estimate. The server computes it over what the user may see. The
   client shows it in the group header as sent and MUST NOT compute it.
+- `relationList` (`group@1`) hints how an item lens can show a flat group
+  of related records. `inline` puts linked titles beside the group label.
+  `list` gives each record its own row with fields and places group actions
+  underneath. Clients may use the ordinary group for either, and do so for
+  unknown values. A record without a thumbnail or known `icon@1` can use
+  the link symbol. An action with `props.icon` of `plus` or `unlink` can
+  use a plus or cross with its action label as the accessible name. These
+  hints never grant an action or change confirmation requirements.
 - `collapsed` (`group@1`): the server's suggestion to draw the group
   closed until the user opens it. The user's choice holds for the life of
   the screen. An edit frame changes it only when it changes the prop. A
@@ -203,6 +211,7 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
   - Sibling groups fold together, as an accordion or one level of a tree.
     When one of them has `collapsed` set, each of them has a twisty, open
     or closed. When none of them has it set, they draw with no twisty.
+    An open `inline` or `list` relation group stays open without a twisty.
     Nested groups are a tree: each level folds on its own.
   - The heading is a button that opens and closes the group. It tells
     assistive technology whether the group is open, such as with

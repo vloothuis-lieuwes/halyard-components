@@ -743,7 +743,10 @@ export interface Fold {
 export function partFolds(nodes: TreeNode[]): Fold[] {
   const out = nodes.map((n): Fold & { can: boolean } => {
     if (!n.markup || n.markup.kind !== T.group || !n.markup.label || holdsInput(n)) return { can: false, foldable: false, collapsed: false };
-    return { can: true, foldable: false, collapsed: decodeGroupV1(n.markup.props).value.collapsed };
+    const { collapsed, relationList } = decodeGroupV1(n.markup.props).value;
+    // A collapsed sibling (such as history) should not add controls to open relation lists.
+    const relation = relationList === "inline" || relationList === "list";
+    return { can: !relation || collapsed, foldable: false, collapsed };
   });
   const someClosed = out.some((f) => f.can && f.collapsed);
   return out.map((f) => ({ foldable: f.can && someClosed, collapsed: f.collapsed }));

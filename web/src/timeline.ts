@@ -380,7 +380,7 @@ export function registerTimeline(r: Renderers): void {
       const view = viewOf(it.host);
       const { root: body, lead } = splitLead(view, it.root);
       const { root, head } = toolbarForms(view, body, isPeriodForm);
-      return lensFrame(view, T.timeline, html`${lead}${head}${tabbedBody(view, root, (node) => html`<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
+      return lensFrame(view, T.timeline, html`${tabbedBody(view, root, (node) => html`${lead}${head}<hyc-timeline .view=${view} .root=${node}></hyc-timeline>`)}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.timeline, page) },
   );

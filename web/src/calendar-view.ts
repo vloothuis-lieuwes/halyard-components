@@ -389,10 +389,10 @@ export function registerCalendar(r: Renderers): void {
         // Calendar children are flat. Baseline entries have no date to place on the grid.
         const events = node.children.flatMap((n) => n.block?.type === T.record ? [n.block] : []);
         const entries = node.children.filter((n) => n.block?.type === T.entry);
-        return html`<hyc-calendar .view=${view} .blocks=${events}></hyc-calendar>
+        return html`${lead}${forms}<hyc-calendar .view=${view} .blocks=${events}></hyc-calendar>
           ${entries.length ? view.tree(entries) : nothing}`;
       });
-      return lensFrame(view, T.calendar, html`${lead}${forms}${content}`);
+      return lensFrame(view, T.calendar, html`${content}`);
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.calendar, page) },
   );
