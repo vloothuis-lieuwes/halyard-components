@@ -1,0 +1,46 @@
+{
+  "name": "Team workshop",
+  "group": "item",
+  "status": "built",
+  "covers": "Phases, grouped notes, an effort and impact matrix, a directed diagram and a QR code (vocabulary 11.11 and 11.12).",
+  "check": "ok",
+  "outline": "- ! halyard-components.steps@1: Phases\n- ! halyard-components.clusters@1: Ideas\n- ! halyard-components.matrix@1: Priorities\n- ! halyard-components.diagram@1: Process\n- ! halyard-components.qr@1: Workshop link\n",
+  "page": {
+    "halyard": "2.1",
+    "path": "/w/workshop",
+    "title": "Team workshop",
+    "position": "p1",
+    "subject": "session",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "nav", "type": "halyard-components.steps@1", "label": "Phases", "props": {
+        "phases": [{"label": "Prepare", "state": "done"}, {"label": "Workshop", "state": "current"}, {"label": "Follow up", "state": "todo"}],
+        "steps": [{"label": "Collect", "state": "done"}, {"label": "Prioritize", "state": "current"}, {"label": "Plan", "state": "next"}]
+      }},
+      {"id": "ideas", "type": "halyard-components.clusters@1", "label": "Ideas", "props": {
+        "groups": [{"id": "brief", "label": "Clearer briefs"}, {"id": "review", "label": "Faster reviews"}],
+        "items": [
+          {"id": "one", "label": "Start with one clear goal.", "by": "Anne", "destination": "brief"},
+          {"id": "two", "label": "Reserve time every Thursday.", "by": "Sanne", "destination": "review"},
+          {"id": "three", "label": "Name one owner for each decision."}
+        ]
+      }},
+      {"id": "goals", "type": "halyard-components.matrix@1", "label": "Priorities", "props": {
+        "x": "Effort", "y": "Impact", "columns": ["Low", "High"], "rows": ["High", "Low"], "total": 3,
+        "cells": [
+          {"id": "a", "label": "Quick win", "tone": "success"}, {"id": "b", "label": "Project"},
+          {"id": "c", "label": "Small change"}, {"id": "d", "label": "Reconsider", "tone": "warning"}
+        ],
+        "items": [
+          {"id": "brief", "label": "Clearer briefs", "destination": "a", "votes": ["a", "a", "b"], "mine": "a"},
+          {"id": "review", "label": "Faster reviews", "votes": ["b", "c"]}
+        ]
+      }},
+      {"id": "process", "type": "halyard-components.diagram@1", "label": "Process", "props": {
+        "nodes": [{"id": "team", "label": "Team"}, {"id": "review", "label": "Peer review"}, {"id": "release", "label": "Release"}],
+        "edges": [{"from": "team", "to": "review", "label": "Draft"}, {"from": "review", "to": "release", "label": "Approval"}]
+      }},
+      {"id": "link", "type": "halyard-components.qr@1", "label": "Workshop link", "props": {"value": "https://example.org/workshop"}}
+    ]
+  }
+}

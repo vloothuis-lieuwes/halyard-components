@@ -53,7 +53,7 @@ breaks readers.
 | `go/cmd/demo-server`  | Runs the demo server.                                           |
 | `go/cmd/demo-tui`     | Runs the terminal client against a server.                      |
 | `web/`                | `@sourcehaven/halyard-components`: Lit renderers for the web client in `@sourcehaven/halyard/lit`. |
-| `web/demo/`           | The web demos: against the Go demo server, and every fixture without a server. |
+| `web/demo/`           | The Go server demo, fixture browser and in-memory team workshop. |
 | `swift/`              | `HalyardComponents`: SwiftUI renderers for the Swift client of halyard core, and `RelaApp`, a client for iOS and macOS. Markdown inputs use the Buttermilk editor. |
 | `gallery/`            | Every story in every client, with screenshots. See `gallery/README.md`. |
 
@@ -105,6 +105,12 @@ Start the web client in a third terminal (it proxies to `:7710`; set
 cd web
 npm run demo
 ```
+
+The [team workshop](web/demo/workshop.ts) at
+[workshop.html](http://localhost:5175/workshop.html#/start) runs without
+the Go server. It combines a QR invitation, a process diagram, grouped
+ideas, voting and action planning. The [gallery example](fixtures/widgets/workshop.json)
+shows the same components in a read-only item page across clients.
 
 Simulate another user. Each call changes the status or priority of a random
 ticket, and every open client updates:

@@ -1,3 +1,4 @@
+import { ref } from "lit/directives/ref.js";
 import { validPath, type Block, type Field } from "@sourcehaven/halyard";
 import { itemName, labelOf } from "./names";
 import type { Renderers } from "@sourcehaven/halyard/lit";
@@ -6,6 +7,9 @@ import { capSeries, categories, colorOf, niceMax, sankey, slicePath, valueAt } f
 import "./follow";
 import "./wizard";
 import { renderedDiff, sides } from "./diff";
+import { qrCode } from "./qr";
+import { directedDiagram } from "./diagram";
+import { sortingBoard } from "./workshop";
 import { flashcard } from "./flashcard";
 import { changeRuns, navigateOf } from "./navigate";
 import { cleanLine, fieldText, initials } from "./format";
@@ -15,6 +19,13 @@ import { viewOf, type ViewContext } from "./view";
 import {
   chartForm,
   decodeChartV1,
+  decodeClustersV1,
+  decodeMatrixV1,
+  decodeDiagramV1,
+  decodeQrV1,
+  type ClustersV1,
+  type MatrixV1,
+  type DiagramV1,
   decodeDiffV1,
   decodeFlashcardV1,
   decodeFlowV1,
@@ -52,7 +63,30 @@ export function registerBlocks(r: Renderers): void {
   r.block(T.flow, decodeFlowV1, (it) => flow(viewOf(it.host), it.block, it.props));
   r.block(T.presence, decodePresenceV1, (it) => avatars(it.block, it.props));
   r.block(T.steps, decodeStepsV1, (it) => steps(viewOf(it.host), it.block, it.props));
+  r.block(T.clusters, decodeClustersV1, (it) => workshopBlock(viewOf(it.host), it.block, it.props));
+  r.block(T.matrix, decodeMatrixV1, (it) => workshopBlock(viewOf(it.host), it.block, it.props));
+  r.block(T.qr, decodeQrV1, ({ host, block, props }) => {
+    const view = viewOf(host);
+    return html`<section data-hy-block=${block.id} tabindex="0" @focusin=${() => view.select(block.id)}>
+      ${qrCode(props.value, block.label)}
+      ${actionBar(view, view.resolver.blockActions(block.id), { subject: block.id }, true)}
+    </section>`;
+  });
+  r.block(T.diagram, decodeDiagramV1, (it) => workshopBlock(viewOf(it.host), it.block, it.props));
   r.block(T.flashcard, decodeFlashcardV1, (it) => flashcard(viewOf(it.host), it.block, it.props));
+}
+
+function workshopBlock(view: ViewContext, block: Block, p: MatrixV1 | ClustersV1 | DiagramV1): TemplateResult {
+  const actions = view.resolver.blockActions(block.id);
+  const move = "move" in p ? actions.find((a) => a.id === p.move && a.scope.level === "block" && a.kind === "submit" && !a.form) : undefined;
+  const place = move && !view.busy(block.id) && !view.running(move.id)
+    ? (item: string, destination: string) => view.run(move, { subject: block.id, values: { item, destination } })
+    : undefined;
+  return html`<section class="hyc-work" data-hy-block=${block.id} tabindex="0" @focusin=${() => view.select(block.id)}>
+    ${"nodes" in p ? html`${block.label ? html`<h2>${block.label}</h2>` : nothing}${directedDiagram(p)}`
+      : sortingBoard(block.id, block.label ?? "", p, place)}
+    ${actionBar(view, actions.filter((a) => a !== move), { subject: block.id }, true)}
+  </section>`;
 }
 
 /** On a dashboard, the label of the root group@1 (the card) that holds block id, or "". A block label that repeats it is left out, as in the SPA. */
@@ -398,6 +432,11 @@ function steps(view: ViewContext, block: Block, p: StepsV1): TemplateResult {
   if (p.sections.length && p.sections.length === p.steps.length && p.steps.length <= LIMITS.steps && !p.steps.some((step) => step.path)) {
     return html`<hyc-section-wizard .config=${p} .label=${block.label ?? ""}></hyc-section-wizard>`;
   }
+  if (p.phases.length) {
+    return html`<div class="hyc-phases" role="group" aria-label=${block.label || nothing} data-hy-block=${block.id}>
+      ${block.label ? html`<span class="hy-steps-label" aria-hidden="true">${block.label}</span>` : nothing}
+      ${phaseNavigation(p, (path, content) => view.link(path, content))}</div>`;
+  }
   const list = p.steps.slice(0, LIMITS.steps);
   const hidden: Record<string, string> = { done: t("stepDone"), next: t("stepNext") };
   return html`<div class="hy-steps ${p.numbered ? "hy-steps--numbered" : ""}" role="group" aria-label=${block.label || nothing} data-hy-block=${block.id}>
@@ -413,4 +452,27 @@ function steps(view: ViewContext, block: Block, p: StepsV1): TemplateResult {
       })}
     </ol>
   </div>`;
+}
+
+/** The lower row contains only the steps of the current phase. */
+export function phaseNavigation(p: StepsV1, link: (path: string, content: TemplateResult) => unknown): TemplateResult {
+  const upper = p.phases.slice(0, LIMITS.steps);
+  const phase = upper.findIndex((s) => s.state === "current");
+  const centre = (node?: Element) => {
+    if (!node) return;
+    const current = node.querySelector<HTMLElement>('[aria-current="step"]');
+    if (current && node.scrollWidth > node.clientWidth) {
+      node.scrollLeft = current.offsetLeft - (node.clientWidth - current.offsetWidth) / 2;
+    }
+  };
+  const row = (steps: StepsV1["steps"], prefix: string) => html`<ol ${ref(centre)}>
+    ${steps.slice(0, LIMITS.steps).map((s, i) => {
+      const content = html`<b>${s.state === "done" ? "✓" : prefix + (i + 1)}</b> ${s.label}
+        ${s.state === "done" || s.state === "next" ? html`<span class="hy-visually-hidden">${t(s.state === "done" ? "stepDone" : "stepNext")}</span>` : nothing}`;
+      return html`<li aria-current=${s.state === "current" ? "step" : nothing} data-state=${s.state}>
+        ${s.path && validPath(s.path) ? link(s.path, content) : html`<span>${content}</span>`}
+      </li>`;
+    })}
+  </ol>`;
+  return html`${row(upper, "")}${row(p.steps, phase >= 0 ? (phase + 1) + "." : "")}`;
 }

@@ -721,6 +721,9 @@ returns `vocab.Labels` for the request's context.
 | `message@1` | `entry@1` with an `Author` field holding the author's name, an `At` field when `at` is set, a `Reactions` field such as `+1 2, eyes 1` when there are reactions, and the text. An edited message adds `(edited)` to the text. |
 | `diff@1` | `entry@1` whose text shows the change: equal hunks as they are, deleted text as `[-text-]`, inserted text as `{+text+}`. |
 | `steps@1` | `entry@1` with one field per step: the step's label and its state, `done`, `current`, `next` or `todo`. The manifest declares this fallback in full. |
+| `qr@1` | `entry@1` with the original value as plain text. |
+| `diagram@1` | `entry@1` listing nodes. The Go adapter also lists connections by endpoint name. |
+| `clusters@1`, `matrix@1` | `entry@1` with one field per item. The Go adapter resolves destination ids to labels. |
 | `flashcard@1` | `entry@1` with the same label, a `Front` field with the front and a `Back` field with the back, both as Markdown source. The manifest's own fallback puts the front and the back in the text instead, a blank line between them. The fallback shows the back at once. The web, Swift and terminal clients draw the block itself (section 11.10). |
 | `log@1` | `entry@1` whose text holds the lines, one per line, after a line `(N earlier lines)` when `dropped` is more than 0. A `Status` field says `running`, `succeeded` or `failed`. |
 | `group@1`, `tab@1`, `aside@1` | `section@1` with the same label. An unlabelled `aside@1` gives an unlabelled section: layout. |
@@ -1530,6 +1533,63 @@ A server sends a client without the block the fallback of section 7. A
 client that gets the block but does not know it shows the block with all
 its props. Both show the back and the actions at once.
 
+### 11.11 Workshop
+
+`steps@1` can show an optional `phases` row above the steps of the current
+phase. Both lists use the same step states and path rules. The server
+chooses the current phase and step.
+
+On the web, `stack@1` with `workshop: true` presents two or three immediate
+children as a facilitator panel, shared display and optional participant
+panel. Narrow screens stack them vertically. This layout grants no access
+rights. For separate devices, serve each role its own authorized page.
+
+`diagram@1` shows directed connections. Each node in `nodes` has an `id`,
+a `label` and optional `detail` and `region`. Each edge in `edges` names
+its endpoints with `from` and `to` and may have a `label`. The web renderer
+uses the first node with a given id and ignores edges with missing endpoints.
+
+`clusters@1` and `matrix@1` share a list of cards in `items`. Each card
+has a unique nonempty `id`, a `label` and optional `by`, `detail` and
+`destination`. An empty or unknown destination leaves the card in the
+waiting list, whose heading is `waiting`. Each destination has a unique
+nonempty `id`, a `label` and an optional `tone`.
+
+- `clusters@1` takes destinations in `groups`. Set `pool` to true for
+  assignment rows beside a pool of unassigned cards.
+- `matrix@1` takes `columns` from left to right and `rows` from top to
+  bottom. Supply exactly one destination per position in `cells`, in row
+  order. The captions are `x` and `y`. A card's `votes` list contains one
+  cell id per vote. Its `mine` identifies the viewer's vote already included
+  in that list. A positive `total` gives the expected votes per card.
+  The server decides placement independently of the vote display.
+
+The web client supports dragging and a placement menu. Swift uses a
+menu per card. In the terminal, select the board and press `x` to choose
+a card and then a destination. Compact clients list placements in text.
+
+Both boards are read-only unless `move` names a permitted block-scoped
+submit action without a form. A move sends the block as subject and
+`{"item":"card-id","destination":"target-id"}` as values. An empty
+destination removes a placement. The server validates the move and
+returns the new placement in the page frame.
+
+### 11.12 QR code
+
+`qr@1` displays a QR code and its exact `value` as selectable plain text.
+Use the block label to say what scanning does.
+
+```json
+{"id":"join","type":"halyard-components.qr@1","label":"Join the workshop",
+ "props":{"value":"https://example.org/workshop/ABC"}}
+```
+
+Clients encode UTF-8 locally with at least medium error correction and
+a white border of four modules. An empty value or one longer than 512
+UTF-8 bytes produces no symbol. The text remains available. For links,
+send an absolute URL reachable from the scanning device. A terminal
+too narrow for the complete symbol shows the text alone.
+
 ## 12. Markdown
 
 These rules apply to every Markdown prop, such as `text@1` and
@@ -1635,7 +1695,11 @@ that the list was cut.
 | `log@1` `lines` | 1000 lines |
 | `presence@1` `people` | 50 people |
 | `places@1` `options` | 50 options |
-| `steps@1` `steps` | 50 steps |
+| `steps@1` `steps`, `phases` | 50 each |
+| `qr@1` | 512 UTF-8 bytes for the QR symbol |
+| `diagram@1` | 100 nodes, 300 edges |
+| `clusters@1` | 50 groups, 200 items |
+| `matrix@1` | 1–9 rows and columns each, up to 81 cells, 200 items, 200 votes per item |
 | `looks@1` `looks` | 200 entries per decoration |
 | `verdict@1` `marks` | 200 entries per decoration |
 | `fieldLinks` | 50 links per block |

@@ -63,6 +63,46 @@ export const manifest: Manifest = {
         }
       }
     },
+    "card": {
+      "doc": "An item to sort or place.",
+      "members": {
+        "by": {
+          "type": "string",
+          "default": "",
+          "doc": "Author label, omitted for anonymous notes."
+        },
+        "destination": {
+          "type": "string",
+          "default": "",
+          "doc": "Destination key. Empty or unknown means unplaced."
+        },
+        "detail": {
+          "type": "string",
+          "default": "",
+          "doc": "Additional explanation or source."
+        },
+        "id": {
+          "type": "string",
+          "role": "core",
+          "doc": "Unique nonempty item key."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "Note text or chip label."
+        },
+        "mine": {
+          "type": "string",
+          "default": "",
+          "doc": "Destination key of the current participant’s vote, included in votes."
+        },
+        "votes": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "Matrix votes as destination keys, one per vote, up to 200."
+        }
+      }
+    },
     "cols": {
       "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
       "members": {
@@ -115,6 +155,46 @@ export const manifest: Manifest = {
           "type": "string",
           "default": "",
           "doc": "The heading. Empty: the field key."
+        }
+      }
+    },
+    "connection": {
+      "doc": "A directed connection between two diagram nodes.",
+      "members": {
+        "from": {
+          "type": "string",
+          "role": "core",
+          "doc": "Source node key."
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "doc": "What moves between nodes."
+        },
+        "to": {
+          "type": "string",
+          "role": "core",
+          "doc": "Target node key."
+        }
+      }
+    },
+    "destination": {
+      "doc": "One drop target in a cluster board or matrix.",
+      "members": {
+        "id": {
+          "type": "string",
+          "role": "core",
+          "doc": "Unique nonempty destination key."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "Group name or cell description."
+        },
+        "tone": {
+          "type": "string",
+          "default": "",
+          "doc": "Optional semantic tone, such as success, warning or danger."
         }
       }
     },
@@ -606,6 +686,31 @@ export const manifest: Manifest = {
           "doc": "The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey."
         }
       }
+    },
+    "vertex": {
+      "doc": "A labelled step or system in a directed diagram.",
+      "members": {
+        "detail": {
+          "type": "string",
+          "default": "",
+          "doc": "Subtitle such as a role or location."
+        },
+        "id": {
+          "type": "string",
+          "role": "core",
+          "doc": "Unique nonempty node key."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "Node title."
+        },
+        "region": {
+          "type": "string",
+          "default": "",
+          "doc": "Boundary label for a node outside the main region."
+        }
+      }
     }
   },
   "blocks": {
@@ -647,6 +752,93 @@ export const manifest: Manifest = {
             }
           },
           "doc": "The chart's fields."
+        }
+      ]
+    },
+    "clusters@1": {
+      "doc": "Sticky notes grouped into named drop targets, with a separate unassigned pile.",
+      "props": {
+        "groups": {
+          "type": "list<destination>",
+          "default": [],
+          "doc": "Up to 50 groups."
+        },
+        "items": {
+          "type": "list<card>",
+          "default": [],
+          "doc": "Items in display order. Up to 200."
+        },
+        "move": {
+          "type": "string",
+          "default": "",
+          "doc": "ID of a block submit action taking item and destination string values. Empty means read only."
+        },
+        "pool": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Show assignments in rows alongside a pool of unassigned cards, for example tasks to pair with goals."
+        },
+        "waiting": {
+          "type": "string",
+          "default": "",
+          "doc": "Label of the unplaced items."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/items",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/destination"
+                  },
+                  "value": {
+                    "from": "/label"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per item."
+        }
+      ]
+    },
+    "diagram@1": {
+      "doc": "Directed diagram with labelled arrows and region boundaries.",
+      "props": {
+        "edges": {
+          "type": "list<connection>",
+          "default": [],
+          "doc": "Directed connections. Up to 300."
+        },
+        "nodes": {
+          "type": "list<vertex>",
+          "default": [],
+          "doc": "Nodes in reading order. Up to 100."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/nodes",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/detail"
+                  },
+                  "value": {
+                    "from": "/label"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per node."
         }
       ]
     },
@@ -818,6 +1010,77 @@ export const manifest: Manifest = {
         }
       ]
     },
+    "matrix@1": {
+      "doc": "A labelled two-dimensional placement grid with per-item votes and a waiting list.",
+      "props": {
+        "cells": {
+          "type": "list<destination>",
+          "default": [],
+          "doc": "One cell per position in row-major order."
+        },
+        "columns": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "Column labels left to right, 1 to 9."
+        },
+        "items": {
+          "type": "list<card>",
+          "default": [],
+          "doc": "Items in display order. Up to 200."
+        },
+        "move": {
+          "type": "string",
+          "default": "",
+          "doc": "ID of a block submit action taking item and destination string values. Empty means read only."
+        },
+        "rows": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "Row labels top to bottom, 1 to 9."
+        },
+        "total": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Expected votes per item. Zero hides progress."
+        },
+        "waiting": {
+          "type": "string",
+          "default": "",
+          "doc": "Label of the unplaced items."
+        },
+        "x": {
+          "type": "string",
+          "default": "",
+          "doc": "Horizontal axis caption."
+        },
+        "y": {
+          "type": "string",
+          "default": "",
+          "doc": "Vertical axis caption."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/items",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/destination"
+                  },
+                  "value": {
+                    "from": "/label"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per item."
+        }
+      ]
+    },
     "message@1": {
       "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
       "props": {
@@ -962,6 +1225,27 @@ export const manifest: Manifest = {
         }
       ]
     },
+    "qr@1": {
+      "doc": "A locally generated QR code with a readable copy of the encoded text.",
+      "props": {
+        "value": {
+          "type": "string",
+          "default": "",
+          "doc": "Exact text or absolute URL to encode. Up to 512 UTF-8 bytes. Longer values display as text only."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "text": {
+              "from": "/props/value"
+            }
+          },
+          "doc": "The original text."
+        }
+      ]
+    },
     "record@1": {
       "doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, a card on an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
       "props": {
@@ -1031,6 +1315,11 @@ export const manifest: Manifest = {
           "type": "boolean",
           "default": false,
           "doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
+        },
+        "phases": {
+          "type": "list<step>",
+          "default": [],
+          "doc": "Optional upper navigation row. Its current phase contains the displayed steps. Up to 50."
         },
         "sections": {
           "type": "list<string>",
@@ -1158,6 +1447,11 @@ export const manifest: Manifest = {
         "axis": {
           "type": "axes",
           "doc": "Direction per size class. Absent: column."
+        },
+        "workshop": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Present two or three children as facilitator, shared display and optional participant panels."
         }
       },
       "fallback": [
@@ -1618,7 +1912,7 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.chart@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1", "halyard-components.copy@1", "halyard-components.area@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
+export const names = ["halyard-components.chart@1", "halyard-components.clusters@1", "halyard-components.diagram@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.matrix@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.qr@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1", "halyard-components.copy@1", "halyard-components.area@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1"] as const;
@@ -1635,6 +1929,24 @@ export interface Axes {
   slim: "unset" | "column" | "row";
   /** The direction when the area is wide. unset: not sent. */
   wide: "unset" | "column" | "row";
+}
+
+/** Struct card. An item to sort or place. */
+export interface Card {
+  /** Author label, omitted for anonymous notes. */
+  by: string;
+  /** Destination key. Empty or unknown means unplaced. */
+  destination: string;
+  /** Additional explanation or source. */
+  detail: string;
+  /** Unique nonempty item key. */
+  id: string;
+  /** Note text or chip label. */
+  label: string;
+  /** Destination key of the current participant’s vote, included in votes. */
+  mine: string;
+  /** Matrix votes as destination keys, one per vote, up to 200. */
+  votes: string[];
 }
 
 /** Struct cols. A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class. */
@@ -1659,6 +1971,26 @@ export interface Column {
   field: string;
   /** The heading. Empty: the field key. */
   label: string;
+}
+
+/** Struct connection. A directed connection between two diagram nodes. */
+export interface Connection {
+  /** Source node key. */
+  from: string;
+  /** What moves between nodes. */
+  label: string;
+  /** Target node key. */
+  to: string;
+}
+
+/** Struct destination. One drop target in a cluster board or matrix. */
+export interface Destination {
+  /** Unique nonempty destination key. */
+  id: string;
+  /** Group name or cell description. */
+  label: string;
+  /** Optional semantic tone, such as success, warning or danger. */
+  tone: string;
 }
 
 /** Struct drag. Action props key drag: how a drag gesture fills the form. Actions are not negotiated, so no type uses this struct; clients decode it from Action.props.drag. */
@@ -1859,6 +2191,18 @@ export interface Swatch {
   slot: number;
 }
 
+/** Struct vertex. A labelled step or system in a directed diagram. */
+export interface Vertex {
+  /** Subtitle such as a role or location. */
+  detail: string;
+  /** Unique nonempty node key. */
+  id: string;
+  /** Node title. */
+  label: string;
+  /** Boundary label for a node outside the main region. */
+  region: string;
+}
+
 /** The props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields. */
 export interface ChartV1 {
   /** Labelled values, in display order. */
@@ -1879,6 +2223,48 @@ export function decodeChartV1(props: unknown): DecodeResult<ChartV1> {
 /** Returns the props of v, writing every member. */
 export function encodeChartV1(v: ChartV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "chart@1", v);
+}
+
+/** The props of block clusters@1. Sticky notes grouped into named drop targets, with a separate unassigned pile. */
+export interface ClustersV1 {
+  /** Up to 50 groups. */
+  groups: Destination[];
+  /** Items in display order. Up to 200. */
+  items: Card[];
+  /** ID of a block submit action taking item and destination string values. Empty means read only. */
+  move: string;
+  /** Show assignments in rows alongside a pool of unassigned cards, for example tasks to pair with goals. */
+  pool: boolean;
+  /** Label of the unplaced items. */
+  waiting: string;
+}
+
+/** Decodes the props of block clusters@1. */
+export function decodeClustersV1(props: unknown): DecodeResult<ClustersV1> {
+  return decodeProps<ClustersV1>(manifest, "block", "clusters@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeClustersV1(v: ClustersV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "clusters@1", v);
+}
+
+/** The props of block diagram@1. Directed diagram with labelled arrows and region boundaries. */
+export interface DiagramV1 {
+  /** Directed connections. Up to 300. */
+  edges: Connection[];
+  /** Nodes in reading order. Up to 100. */
+  nodes: Vertex[];
+}
+
+/** Decodes the props of block diagram@1. */
+export function decodeDiagramV1(props: unknown): DecodeResult<DiagramV1> {
+  return decodeProps<DiagramV1>(manifest, "block", "diagram@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeDiagramV1(v: DiagramV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "diagram@1", v);
 }
 
 /** The props of block diff@1. A change between two texts, as hunks the server computed. Fallback: entry@1 whose text shows the change. */
@@ -1965,6 +2351,38 @@ export function encodeLogV1(v: LogV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "log@1", v);
 }
 
+/** The props of block matrix@1. A labelled two-dimensional placement grid with per-item votes and a waiting list. */
+export interface MatrixV1 {
+  /** One cell per position in row-major order. */
+  cells: Destination[];
+  /** Column labels left to right, 1 to 9. */
+  columns: string[];
+  /** Items in display order. Up to 200. */
+  items: Card[];
+  /** ID of a block submit action taking item and destination string values. Empty means read only. */
+  move: string;
+  /** Row labels top to bottom, 1 to 9. */
+  rows: string[];
+  /** Expected votes per item. Zero hides progress. */
+  total: number;
+  /** Label of the unplaced items. */
+  waiting: string;
+  /** Horizontal axis caption. */
+  x: string;
+  /** Vertical axis caption. */
+  y: string;
+}
+
+/** Decodes the props of block matrix@1. */
+export function decodeMatrixV1(props: unknown): DecodeResult<MatrixV1> {
+  return decodeProps<MatrixV1>(manifest, "block", "matrix@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeMatrixV1(v: MatrixV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "matrix@1", v);
+}
+
 /** The props of block message@1. A message in a thread, such as a comment. Fallback: entry@1 with the text. */
 export interface MessageV1 {
   /** When, as an ISO 8601 date-time. */
@@ -2045,6 +2463,22 @@ export function encodePresenceV1(v: PresenceV1): Record<string, unknown> {
   return encodeProps(manifest, "block", "presence@1", v);
 }
 
+/** The props of block qr@1. A locally generated QR code with a readable copy of the encoded text. */
+export interface QrV1 {
+  /** Exact text or absolute URL to encode. Up to 512 UTF-8 bytes. Longer values display as text only. */
+  value: string;
+}
+
+/** Decodes the props of block qr@1. */
+export function decodeQrV1(props: unknown): DecodeResult<QrV1> {
+  return decodeProps<QrV1>(manifest, "block", "qr@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeQrV1(v: QrV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "qr@1", v);
+}
+
 /** The props of block record@1. An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, a card on an item page, a bar or event on a timeline or calendar. Fallback: entry@1. */
 export interface RecordV1 {
   /** Addresses of field values, such as a website. At most one per field. The value is still in fields. */
@@ -2081,6 +2515,8 @@ export function encodeRecordV1(v: RecordV1): Record<string, unknown> {
 export interface StepsV1 {
   /** Draw each step's number in its marker, as a wizard does. Presentation only. */
   numbered: boolean;
+  /** Optional upper navigation row. Its current phase contains the displayed steps. Up to 50. */
+  phases: Step[];
   /** Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible. */
   sections: string[];
   /** The steps, in order. At most 50. */
@@ -2173,6 +2609,8 @@ export function encodeGroupV1(v: GroupV1): Record<string, unknown> {
 export interface StackV1 {
   /** Direction per size class. Absent: column. */
   axis?: Axes;
+  /** Present two or three children as facilitator, shared display and optional participant panels. */
+  workshop: boolean;
 }
 
 /** Decodes the props of markup stack@1. */

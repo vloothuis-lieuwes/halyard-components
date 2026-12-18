@@ -65,6 +65,14 @@ extension Renderers {
         block(Components.MessageV1.self) { MessageView(item: $0) }
         block(Components.DiffV1.self) { DiffView(item: $0) }
         block(Components.LogV1.self) { LogView(item: $0) }
+        block(Components.ClustersV1.self, ownControls: true) { item in
+            SortingList(item: item, targets: Array(item.props.groups.prefix(50)))
+        }
+        block(Components.MatrixV1.self, ownControls: true) { item in
+            SortingList(item: item, targets: Array(item.props.cells.prefix(81)))
+        }
+        block(Components.QrV1.self) { QRCode(item: $0) }
+        block(Components.DiagramV1.self) { DiagramList(item: $0) }
         block(Components.FlowV1.self) { FlowView(item: $0) }
         block(Components.PresenceV1.self) { PresenceView(item: $0) }
         block(Components.StepsV1.self) { StepsView(item: $0) }

@@ -1,0 +1,40 @@
+{
+  "doc": "An item to sort or place.",
+  "members": {
+    "id": {
+      "type": "string",
+      "doc": "Unique nonempty item key.",
+      "role": "core"
+    },
+    "label": {
+      "type": "string",
+      "doc": "Note text or chip label.",
+      "role": "core"
+    },
+    "detail": {
+      "type": "string",
+      "doc": "Additional explanation or source.",
+      "default": ""
+    },
+    "by": {
+      "type": "string",
+      "doc": "Author label, omitted for anonymous notes.",
+      "default": ""
+    },
+    "destination": {
+      "type": "string",
+      "doc": "Destination key. Empty or unknown means unplaced.",
+      "default": ""
+    },
+    "votes": {
+      "type": "list<string>",
+      "doc": "Matrix votes as destination keys, one per vote, up to 200.",
+      "default": []
+    },
+    "mine": {
+      "type": "string",
+      "doc": "Destination key of the current participant’s vote, included in votes.",
+      "default": ""
+    }
+  }
+}

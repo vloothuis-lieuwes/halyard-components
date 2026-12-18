@@ -228,6 +228,9 @@ func (v *listLens) Key(k string) (bool, tea.Cmd) {
 		return false, nil
 	}
 	if k == "x" {
+		if board, a := v.placement(v.l.selected()); a != nil {
+			return true, v.choosePlacement(v.l.selected(), board, a)
+		}
 		cmd, ok := v.chooseTick(v.l.selected())
 		return ok, cmd
 	}

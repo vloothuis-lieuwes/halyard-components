@@ -1,0 +1,36 @@
+{
+  "doc": "Directed diagram with labelled arrows and region boundaries.",
+  "props": {
+    "nodes": {
+      "type": "list<vertex>",
+      "doc": "Nodes in reading order. Up to 100.",
+      "default": []
+    },
+    "edges": {
+      "type": "list<connection>",
+      "doc": "Directed connections. Up to 300.",
+      "default": []
+    }
+  },
+  "fallback": [
+    {
+      "to": "halyard.entry@1",
+      "props": {
+        "fields": {
+          "each": "/props/nodes",
+          "to": {
+            "object": {
+              "label": {
+                "from": "/detail"
+              },
+              "value": {
+                "from": "/label"
+              }
+            }
+          }
+        }
+      },
+      "doc": "One field per node."
+    }
+  ]
+}
