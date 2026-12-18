@@ -36,6 +36,16 @@ struct StepsView: View {
     var body: some View {
         let rows = stepRows(item.props)
         let numbered = item.props.numbered
+        if !item.props.phases.isEmpty {
+            ScrollView(.horizontal) {
+                HStack {
+                    ForEach(Array(item.props.phases.prefix(maxSteps).enumerated()), id: \.offset) { i, phase in
+                        step(StepRow(label: phase.label, state: phase.state, mark: phase.state == .done ? "✓" : String(i + 1),
+                                     path: validPath(phase.path) ? phase.path : nil), numbered: true)
+                    }
+                }
+            }
+        }
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 6) {
                 label

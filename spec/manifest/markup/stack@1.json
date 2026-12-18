@@ -4,6 +4,11 @@
     "axis": {
       "type": "axes",
       "doc": "Direction per size class. Absent: column."
+    },
+    "workshop": {
+      "type": "boolean",
+      "doc": "Present two or three children as facilitator, shared display and optional participant panels.",
+      "default": false
     }
   },
   "fallback": [

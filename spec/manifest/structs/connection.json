@@ -1,0 +1,20 @@
+{
+  "doc": "A directed connection between two diagram nodes.",
+  "members": {
+    "from": {
+      "type": "string",
+      "doc": "Source node key.",
+      "role": "core"
+    },
+    "to": {
+      "type": "string",
+      "doc": "Target node key.",
+      "role": "core"
+    },
+    "label": {
+      "type": "string",
+      "doc": "What moves between nodes.",
+      "default": ""
+    }
+  }
+}

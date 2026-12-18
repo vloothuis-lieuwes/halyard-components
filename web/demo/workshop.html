@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team workshop · Halyard</title>
+  <style>
+    :root:has(halyard-app) { --rl-color-accent: #cd3e2a; --rl-color-accent-hover: #b63220; --rl-color-focus: #df4731; --rl-radius-md: 9px; }
+    halyard-app .hy-sidebar, halyard-app .hy-sidebar-resize, halyard-app .hy-sidebar-show { display: none; }
+    halyard-app .hy-screen { background: var(--rl-color-bg-hover); }
+    halyard-app .hy-header, .hyc-phases { background: var(--rl-color-bg); }
+    .hyc-phases { padding: 2px 12px; border-radius: 12px; margin-bottom: 16px; }
+    .hc-workshop .hy-markup-header { padding-bottom: 12px; border-bottom: 1px solid var(--rl-color-border); }
+    .hc-workshop .hy-markup-header .hy-content { font-weight: 600; }
+    .hc-workshop .hy-form { gap: 14px; }
+    .hc-workshop .hy-buttons button { flex: 1; }
+  </style>
+</head>
+<body>
+  <halyard-app></halyard-app>
+  <script type="module" src="./workshop.ts"></script>
+</body>
+</html>
