@@ -20,6 +20,9 @@ extension Renderers {
     /// Registers the halyard-components views. Pages with a lens whose shape
     /// check fails fall back to the outline, as the vocabulary requires.
     public mutating func addComponents(colorVision: HalyardColorVision = .standard) {
+        formPresentation = draftPresentation
+        fullPage = { $0.id == "open-page" }
+        input("longtext", format: "x-rrule") { RecurrenceControl(control: $0) }
         lens(Components.BoardV1.self) { item in
             checked(item, "halyard-components.board@1", keep: listKeep(item).union(item.laneFormList().ids)) { item in
                 let forms = item.laneFormList()
