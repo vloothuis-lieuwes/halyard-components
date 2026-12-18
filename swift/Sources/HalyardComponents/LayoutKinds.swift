@@ -106,6 +106,12 @@ func planLayout(_ kind: LayoutKind, props: Props?, width: CGFloat, minCell: CGFl
     let cls = SizeClass(width: width)
     switch kind {
     case .stack:
+        if props?["workshop"] == .bool(true), (2...3).contains(n) {
+            let shares = n == 3 ? [2, 5, 3] : [1, 3]
+            let available = width - spacing * CGFloat(n - 1)
+            guard available >= max(200, minCell) * CGFloat(n == 3 ? 5 : 4) else { return .column(n) }
+            return LayoutPlan(tracks: shares, cells: (0..<n).map { LayoutCell(column: $0, row: 0) })
+        }
         // One child in a row is a full line too, unless it is content-sized.
         guard n > 0, resolveClass(props?["axis"], cls, layoutAxis) == "row" else { return .column(n) }
         let tracks = children.indices.map { weightOf(children[$0], block: $0 < blocks.count && blocks[$0]) }

@@ -1539,15 +1539,17 @@ its props. Both show the back and the actions at once.
 phase. Both lists use the same step states and path rules. The server
 chooses the current phase and step.
 
-On the web, `stack@1` with `workshop: true` presents two or three immediate
+On web and Swift, `stack@1` with `workshop: true` presents two or three immediate
 children as a facilitator panel, shared display and optional participant
 panel. Narrow screens stack them vertically. This layout grants no access
 rights. For separate devices, serve each role its own authorized page.
 
 `diagram@1` shows directed connections. Each node in `nodes` has an `id`,
 a `label` and optional `detail` and `region`. Each edge in `edges` names
-its endpoints with `from` and `to` and may have a `label`. The web renderer
-uses the first node with a given id and ignores edges with missing endpoints.
+its endpoints with `from` and `to` and may have a `label`. Web and Swift use
+the first node with a given id and ignore edges with missing endpoints.
+Numbered arrows refer to the connection list below the diagram. Swift
+arranges the diagram vertically on narrow screens.
 
 `clusters@1` and `matrix@1` share a list of cards in `items`. Each card
 has a unique nonempty `id`, a `label` and optional `by`, `detail` and
@@ -1564,9 +1566,11 @@ nonempty `id`, a `label` and an optional `tone`.
   in that list. A positive `total` gives the expected votes per card.
   The server decides placement independently of the vote display.
 
-The web client supports dragging and a placement menu. Swift uses a
-menu per card. In the terminal, select the board and press `x` to choose
-a card and then a destination. Compact clients list placements in text.
+On web and Swift, select a card to inspect its details and show its votes
+in the matrix. Move it by dragging or using the placement menu. Swift
+also offers a button on each available destination while a card is
+selected. The terminal lists placements in text. Select the board and
+press `x` to choose a card and then a destination.
 
 Both boards are read-only unless `move` names a permitted block-scoped
 submit action without a form. A move sends the block as subject and

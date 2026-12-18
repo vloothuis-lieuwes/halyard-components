@@ -11,6 +11,7 @@ enum CMsg: CaseIterable, Sendable {
     case radioCorrect, radioIncorrect
     case copyFailed
     case orderPlaced, orderPool, orderNone, orderAll
+    case unplaced, votes, yourVote, connections
     case flip, cardFront, cardBack
 }
 
@@ -28,6 +29,7 @@ let componentTables: [String: [CMsg: String]] = [
         .radioCorrect: "correct", .radioIncorrect: "incorrect",
         .copyFailed: "Copying did not work. Nothing was copied.",
         .orderPlaced: "Your order", .orderPool: "To place", .orderNone: "Nothing placed yet.", .orderAll: "All placed.",
+        .unplaced: "Unplaced", .votes: "Votes", .yourVote: "Your vote", .connections: "Connections",
         .flip: "Flip the card", .cardFront: "Front", .cardBack: "Back",
     ],
     "nl": [
@@ -43,6 +45,7 @@ let componentTables: [String: [CMsg: String]] = [
         .radioCorrect: "goed", .radioIncorrect: "fout",
         .copyFailed: "Kopiëren is niet gelukt. Er is niets gekopieerd.",
         .orderPlaced: "Jouw volgorde", .orderPool: "Nog te plaatsen", .orderNone: "Nog niets geplaatst.", .orderAll: "Alles geplaatst.",
+        .unplaced: "Niet geplaatst", .votes: "Stemmen", .yourVote: "Jouw stem", .connections: "Verbindingen",
         .flip: "Kaart omdraaien", .cardFront: "Voorkant", .cardBack: "Achterkant",
     ],
 ]

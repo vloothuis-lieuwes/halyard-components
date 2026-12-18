@@ -90,6 +90,7 @@ struct ItemLens: View {
         let side = SizeClass(width: width) >= .expanded && hasLeadingAsides(item.root)
         let body = drawnBody(item.root, open: open)
         let lifted = side ? leadingAsides(body) : []
+        let workshop = body.contains { isKind($0.markup, Components.StackV1.typeName) && $0.markup?.props?["workshop"] == .bool(true) }
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -109,7 +110,7 @@ struct ItemLens: View {
                                 }
                             }
                         }
-                        .frame(maxWidth: 900, alignment: .leading)
+                        .frame(maxWidth: workshop ? 1500 : 900, alignment: .leading)
                         if side {
                             // One group named by the client; read first, as the
                             // leading asides come first in block order.
@@ -442,7 +443,21 @@ extension ItemNodes {
         if n.children.isEmpty {
             Text(verbatim: strings(.none)).font(.callout).foregroundStyle(.tertiary)
         }
-        ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus, section: implied ? nil : m.label, forms: forms)
+        if m.kind == Components.StackV1.typeName, m.props?["workshop"] == .bool(true), (2...3).contains(n.children.count) {
+            MarkupLayout(kind: .stack, props: m.props, decor: [], minCell: minimumCellWidth()) {
+                ForEach(Array(n.children.enumerated()), id: \.offset) { i, child in
+                    VStack(alignment: .leading, spacing: 10) {
+                        ItemNodes(item: item, nodes: [child], depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus, forms: forms)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .background(i == 1 ? Color.accentColor.opacity(0.06) : Color.secondary.opacity(0.06),
+                                in: RoundedRectangle(cornerRadius: 14))
+                }
+            }
+        } else {
+            ItemNodes(item: item, nodes: n.children, depth: depth + 1, folds: $folds, tabChoices: $tabChoices, focus: focus, section: implied ? nil : m.label, forms: forms)
+        }
     }
 }
 
