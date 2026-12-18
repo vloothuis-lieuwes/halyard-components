@@ -2199,3 +2199,28 @@ Clients:
   only. A terminal does not answer whether it took the text, so the status
   line says the text was sent to the terminal's clipboard. Some terminals
   ignore it or ask the user first. The client never reads the clipboard.
+
+## Shared client controls
+
+A message can name a passage mark on the same page with its optional
+`mark` prop. Use the mark ID directly. Clients can show the message with
+the mark actions. If the message is absent, keep the mark actions available.
+
+A longtext input with format `x-rrule` carries a recurrence rule as text.
+Clients can offer structured controls for rules they understand. Keep the
+original text editable for other rules. In the terminal, Ctrl+R opens the
+structured editor.
+
+A submit action can suggest draft presentation via
+`props["halyard-components.conditions"]`. The object contains `kinds`
+(field name to value kind), optional `prefix` (prepend to field operands
+to look up an input), and `rules`. Each rule names the full input `name`
+and can include `visible` and `required` expressions, an unconditional
+`always` requirement and a `confirm` input name for clearing hidden data.
+Expressions are trees of `op`, optional `text` and child `args`. Keep inputs
+accessible when evaluation is incomplete or unsupported. Web and terminal
+support RE2 matching. Swift supports literal patterns with optional anchors
+and case folding. The server decides what must be supplied or cleared.
+
+The web flyout offers expansion when the page supplies an `open-page`
+action. Use the action destination so the server controls the full view.

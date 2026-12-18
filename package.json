@@ -40,6 +40,6 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#53db6bd99c51fba9f14c9bda6f7735dee41a960c"
+    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#c72892a7c128a0c77ef866d78e5c472c0d17ebab"
   }
 }
