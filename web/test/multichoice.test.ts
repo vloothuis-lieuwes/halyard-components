@@ -78,6 +78,28 @@ describe("multi-choice input", () => {
     expect(el.querySelector(".hyc-multi-value")!.textContent).toBe("Choose…");
   });
 
+  it("keeps the picker open when pressing a label inside a focusable row", async () => {
+    const c = control(5, []);
+    const el = await draw(c);
+    const row = el.parentElement!;
+    row.tabIndex = 0;
+    const trigger = el.querySelector("button")!;
+    trigger.focus();
+    trigger.click();
+    await el.updateComplete;
+    const label = el.querySelector("label")!;
+    const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    if (label.dispatchEvent(press)) row.focus();
+    await el.updateComplete;
+    expect(label.isConnected).toBe(true);
+    label.click();
+    await el.updateComplete;
+    expect(el.querySelector("input")!.checked).toBe(true);
+    expect(c.keep).toHaveBeenCalledTimes(1);
+    expect(c.setValues).toHaveBeenCalledWith(["ops"]);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  });
+
   it("opens, toggles in choice order and keeps each toggle itself", async () => {
     const c = control(5, ["gevoelig"]);
     const el = await draw(c);

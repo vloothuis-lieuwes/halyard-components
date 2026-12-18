@@ -1429,6 +1429,11 @@ const manifestJSON = `{
 					"default": -1,
 					"doc": "Items in the group the user may see, also those not on the page. -1: unknown."
 				},
+				"relationList": {
+					"type": "string",
+					"default": "",
+					"doc": "Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group."
+				},
 				"span": {
 					"type": "span",
 					"doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
@@ -3670,6 +3675,8 @@ type GroupV1 struct {
 	Collapsed bool `json:"collapsed"`
 	// Items in the group the user may see, also those not on the page. -1: unknown.
 	Count int64 `json:"count"`
+	// Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group.
+	RelationList string `json:"relationList"`
 	// On a timeline: the summary span of the group, computed by the server over what the user may see.
 	Span *Span `json:"span,omitempty"`
 	// A formatted summary of the group, such as a sum, computed by the server.
@@ -3686,19 +3693,21 @@ func DecodeGroupV1(props map[string]any) (v GroupV1, problems []manifest.Problem
 func groupV1FromValue(v any) GroupV1 {
 	m := manifest.Object(v)
 	return GroupV1{
-		Collapsed: manifest.Bool(m["collapsed"]),
-		Count:     manifest.Int(m["count"]),
-		Span:      manifest.Optional(m["span"], SpanFromValue),
-		Summary:   manifest.String(m["summary"]),
+		Collapsed:    manifest.Bool(m["collapsed"]),
+		Count:        manifest.Int(m["count"]),
+		RelationList: manifest.String(m["relationList"]),
+		Span:         manifest.Optional(m["span"], SpanFromValue),
+		Summary:      manifest.String(m["summary"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v GroupV1) Encode() map[string]any {
 	m := map[string]any{
-		"collapsed": v.Collapsed,
-		"count":     v.Count,
-		"summary":   v.Summary,
+		"collapsed":    v.Collapsed,
+		"count":        v.Count,
+		"relationList": v.RelationList,
+		"summary":      v.Summary,
 	}
 	if v.Span != nil {
 		m["span"] = v.Span.Encode()

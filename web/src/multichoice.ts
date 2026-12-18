@@ -122,6 +122,12 @@ export class MultiChoiceElement extends LitElement {
     }
   };
 
+  // A press on label text can focus the enclosing form row and close the
+  // panel before click. Keep focus here until the label activates its box.
+  private onPanelPress = (e: MouseEvent): void => {
+    if (e.button === 0 && e.target instanceof HTMLLabelElement) e.preventDefault();
+  };
+
   private onPanelKey = (e: KeyboardEvent): void => {
     const boxes = this.boxes();
     const i = boxes.indexOf(document.activeElement as HTMLInputElement);
@@ -167,7 +173,7 @@ export class MultiChoiceElement extends LitElement {
         <span id=${shown} class=${labels.length ? "hyc-multi-value" : "hyc-multi-value hyc-multi-empty"}>${labels.length ? labels.join(", ") : t("chooseSome")}</span>${CHEVRON}
       </button>
       ${this.open
-        ? html`<div class="hyc-multi-panel" id=${panel} role="group" aria-labelledby=${c.labelId} @keydown=${this.onPanelKey}>${choices.map((x) => this.box(x))}</div>`
+        ? html`<div class="hyc-multi-panel" id=${panel} role="group" aria-labelledby=${c.labelId} @mousedown=${this.onPanelPress} @keydown=${this.onPanelKey}>${choices.map((x) => this.box(x))}</div>`
         : nothing}
     </div>`;
   }

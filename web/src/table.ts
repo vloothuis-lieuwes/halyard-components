@@ -349,7 +349,7 @@ export function registerTable(r: Renderers): void {
       return lensFrame(
         view,
         T.table,
-        html`${lead}${head}${tabbedBody(view, root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
+        html`${tabbedBody(view, root, (node) => html`${lead}${head}<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.table, page) },

@@ -37,7 +37,7 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 .hy-atlas halyard-app .hy-fact-pill[class*="hy-tone-"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 /* A surface@1 pill in the page, such as a status after a version: as small as the header pill. */
 .hy-atlas halyard-app .hy-decor-box.hy-surface--pill { padding: 0 8px; font-size: 12px; line-height: 20px; font-weight: 400; }
-.hy-atlas halyard-app summary.hy-menu-text { min-height: 28px; padding: 0 8px; font-size: 14px; font-weight: 500; border-radius: 4px; }
+.hy-atlas halyard-app .hy-header summary.hy-menu-text { min-height: 36px; padding: 0 12px; font-size: 14px; font-weight: 500; border-radius: 4px; }
 .hy-atlas halyard-app .hy-screen > .hy-page { padding-top: 12px; }
 
 /* Tabs: grey labels, the open one dark with a dark rule; the bar's rule runs the width of the page. */
@@ -62,7 +62,7 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 /* Forms: small grey labels over square fields; buttons start the line under a rule. */
 .hy-atlas .hy-input > label, .hy-atlas .hy-input > .hy-input-label { font-size: 12px; line-height: 18px; font-weight: 500; color: var(--hya-label); }
 .hy-atlas .hy-input input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .hy-atlas .hy-input select, .hy-atlas .hy-input textarea { min-height: 36px; padding: 6px 12px; border-color: var(--rl-color-border); border-radius: 4px; line-height: 22px; }
-.hy-atlas .hy-input select { appearance: none; padding-inline-end: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2374798b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 10px center; background-size: 14px 14px; background-repeat: no-repeat; }
+.hy-atlas .hy-input select, .hy-atlas dialog.hy-task .hy-input select.hy-choice-colored { appearance: none; padding-inline-end: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2374798b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 10px center; background-size: 14px 14px; background-repeat: no-repeat; }
 .hy-atlas .hy-input select:dir(rtl) { background-position: left 10px center; }
 .hy-atlas .hyc-multi-trigger { min-height: 36px; padding: 6px 12px; border-color: var(--rl-color-border); border-radius: 4px; line-height: 22px; }
 .hy-atlas .hyc-multi-trigger svg { color: var(--hya-label); }
@@ -152,3 +152,344 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
 /* The menu fills the sidebar, so its unlabelled last section sits at the bottom. */
 .hy-atlas halyard-app .hy-menu-page, .hy-atlas halyard-app .hy-menu-page > .hy-region-page, .hy-atlas .hy-menu-page .hy-lens--nav, .hy-atlas .hy-menu-lens { flex: 1 0 auto; display: flex; flex-direction: column; }
 .hy-atlas .hy-menu-lens > .hy-side-footer { margin-top: auto; padding-top: 16px; }
+
+/* Atlas uses the theme supplied by halyard-components. Leave enough
+   space for the task list when the inspector shares the screen. */
+.hy-atlas .hy-has-trailing .hy-main-area { --hy-gutter: 20px; }
+
+@media (max-width: 1039px) {
+  .hy-atlas .hy-has-trailing > :is(.hy-sidebar, .hy-sidebar-resize) { display: none; }
+}
+
+.hy-atlas .hy-regions-trailing {
+  flex-basis: clamp(23rem, 100vw - 42rem, min(45rem, 50vw));
+  --panel-inset: clamp(20px, 2.36vw, 34px);
+  padding: 0 var(--panel-inset);
+  & > .hy-region { padding-bottom: 32px; }
+  position: relative;
+  box-shadow: -4px 0 12px rgb(0 0 0 / 4%);
+  container: inspector / inline-size;
+
+  & .hy-region-header {
+    align-items: flex-start;
+    padding-top: 16px;
+    margin-bottom: 14px;
+  }
+  & .hy-heading { min-width: 0; }
+  & .hy-region-title {
+    font-size: clamp(18px, 4cqi, 24px);
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  & .hy-close, & .hy-field dt { color: var(--hya-label); }
+}
+
+/* Standalone item pages and the side inspector share property rows. */
+.hy-atlas .hy-lens--item { container: item / inline-size; }
+.hy-atlas .hy-lens--item {
+  & .hy-item-section > .hy-mhead .hy-mtitle,
+  & .hy-autosave-form .hy-markup-header {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--hya-label);
+  }
+
+  /* A single column of properties keeps the editable values aligned
+     with the read-only fields below, even on a wide desktop. */
+  & .hy-autosave-form {
+    gap: 8px;
+    & .hc-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      row-gap: 8px;
+    }
+    & .hc-grid > .hy-cell { width: 100%; }
+    @container item (min-width: 320px) {
+      & .hy-input.hy-autosave:not(.hy-inline, [hidden]):has(> :is(label, .hy-input-label)) {
+        display: grid;
+        grid-template-columns: min(35%, 133px) minmax(0, 1fr);
+        column-gap: 8px;
+        align-items: center;
+        min-height: 36px;
+        & > :is(label, .hy-input-label) { font-size: 14px; font-weight: 400; }
+        & > select { justify-self: start; }
+        & > :is(.hy-help, .hy-error, .hy-save-state) { grid-column: 2; }
+      }
+    }
+  }
+}
+
+.hy-atlas .hy-tile-link { color: var(--rl-color-text); }
+.hy-atlas .hy-tile-link:hover { text-decoration: underline; }
+.hy-atlas .hy-tile-table thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--hya-label);
+  background: var(--rl-color-bg-sunken);
+}
+.hy-atlas .hy-has-trailing .hy-tile-scroll { container-type: inline-size; }
+@container (max-width: 360px) {
+  .hy-atlas .hy-has-trailing .hy-tile-table :is(td, th) {
+    white-space: normal;
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
+  }
+  .hy-atlas .hy-has-trailing .hy-tile-table tbody th { width: 50%; }
+}
+
+.hy-atlas .hy-region-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
+  color: var(--hya-label);
+  & .hy-menu { margin: 0; }
+  & summary { list-style: none; }
+  & summary::-webkit-details-marker { display: none; }
+  & .hy-menu-list {
+    display: grid;
+    max-height: 70vh;
+    overflow: auto;
+    min-width: 12rem;
+    max-width: 80vw;
+  }
+}
+/* Dashboard tables keep their gutters as the inspector opens. */
+.hy-atlas .hy-tile:has(.hy-tile-table, .hy-tile-body > .hy-block--entry:only-child) {
+  padding: 0;
+  border: 0;
+  & .hy-tile-title { font-weight: 500; }
+  & .hy-tile-table { font-size: 14px; }
+  & tbody tr { height: 60px; }
+  & tbody th { padding-inline-start: 0; }
+  & td:last-child { padding-inline-end: 0; }
+}
+
+.hy-atlas .hy-regions-trailing {
+  scroll-padding-top: 56px;
+  & .hy-region-tools {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    min-height: 48px;
+    margin-inline: calc(-1 * var(--panel-inset));
+    padding-inline: var(--panel-inset);
+    border-bottom: 1px solid var(--rl-color-border);
+    background: var(--rl-color-bg);
+    color: var(--hya-label);
+  }
+}
+
+.hy-atlas .hy-lens--item {
+  & .hy-form:has([data-hy-optional-empty]:not([hidden])) > .hy-show-empty {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: 12px;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 13px;
+    color: var(--hya-label);
+    cursor: pointer;
+    padding: 8px 0;
+    &::before, &::after { content: ""; flex: 1; height: 1px; background: var(--rl-color-border); }
+  }
+  & .hy-show-empty:hover { text-decoration: underline; }
+
+  & .hy-block--text .hy-markdown {
+    line-height: 1.5;
+    & > :is(p, h3, h4, h5, h6) { margin-block: 0; }
+    & > :is(p, h3, h4, h5, h6) + p { margin-top: 6px; }
+    & > :is(h3, h4, h5, h6):not(:first-child) { margin-top: 16px; }
+  }
+  & .hy-relations--inline .hy-relation-items > .hy-block:only-of-type { flex: 1 1 0; }
+}
+.hy-atlas .hy-input.hy-autosave:not(.hy-invalid) select.hy-choice-colored {
+  appearance: auto;
+  border-radius: 4px;
+  border-color: transparent;
+  background: radial-gradient(circle, var(--hy-choice-fg) 4px, transparent 5px) 0 center / 12px 12px no-repeat;
+  color: var(--rl-color-text);
+  align-self: center;
+  font-size: 14px;
+  padding-inline: 18px 4px;
+  font-weight: 400;
+}
+.hy-atlas dialog.hy-task {
+  scroll-padding-bottom: 80px;
+  & .hy-header { background: var(--rl-color-bg-raised); }
+  &:has(.hy-form > .hy-blocks > .hy-row:only-child hy-file):not(:has(.hy-form + .hy-form)) {
+    width: min(460px, 94vw);
+    & .hy-screen > .hy-page { padding-block: 12px 20px; }
+    & .hy-page > .hy-markup { margin-block: 0; }
+    & .hy-form > .hy-buttons { position: static; border: 0; padding-block: 4px 0; }
+  }
+  & .hy-form > .hy-buttons {
+    position: sticky;
+    bottom: 0;
+    padding-block: 12px;
+    z-index: 3;
+    background: var(--rl-color-bg-raised);
+  }
+  & .hy-input select.hy-choice-colored {
+    width: 100%;
+    height: 36px;
+    padding-inline: 12px 32px;
+    border-radius: 4px;
+    background-color: var(--rl-color-bg);
+    color: var(--rl-color-text);
+    font-weight: 400;
+  }
+  & .hy-input:not(.hy-invalid) select.hy-choice-colored { border-color: var(--rl-color-border); }
+  & input[type=file]::file-selector-button {
+    cursor: pointer;
+    color: var(--rl-color-text);
+    background: var(--rl-color-bg);
+    border: 1px solid var(--rl-color-border);
+    border-radius: 4px;
+    font: inherit;
+    padding: 6px 12px;
+    margin-inline-end: 10px;
+  }
+}
+
+/* Keep linked records readable in a narrow inspector. Long metadata
+   wraps below the title and never displaces the record actions. */
+.hy-atlas .hy-regions-trailing .hy-item-section > .hy-block--record {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 0;
+  & > .hy-block-head {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & > .hy-block-head .hy-key { order: 1; color: var(--hya-label); }
+  & > .hy-actions { margin: 0 0 0 auto; }
+  & > .hy-fields {
+    order: 2;
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    font-size: 13px;
+  }
+  & > .hy-fields > .hy-field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+  }
+}
+.hy-atlas .hy-lens--item .hy-has-edit .hy-edit-corner { opacity: 1; }
+.hy-atlas .hy-task hy-file input[type=file] { width: 100%; max-width: 100%; }
+.hy-atlas .hy-task .hy-input:has(hy-relation) { min-width: 0; }
+
+/* Retain native checkbox and focus semantics for picked values. */
+.hy-atlas .hy-task .hy-row:has(+ .hy-row hy-relation) hyc-multi-choice .hy-choices {
+  flex-flow: row wrap;
+  gap: 6px;
+  & .hy-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--rl-color-border);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  & .hy-check:has(:checked) { background: var(--rl-color-bg-sunken); }
+  & .hy-check::after { content: "+" / ""; }
+  & .hy-check:has(:checked)::after { content: "×" / ""; }
+  & .hy-check:focus-within { outline: 2px solid var(--rl-color-accent); }
+  & input { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
+}
+
+.hy-atlas .hy-regions-trailing .hy-form:has(hyc-md-editor) > .hy-buttons {
+  position: sticky;
+  bottom: 0;
+  background: var(--rl-color-bg);
+  padding-block: 10px;
+  z-index: 2;
+}
+
+/* Machine keys still resolve record links and actions. */
+.hy-atlas .hy-key { display: none; }
+
+.hy-atlas .hyc-toolbar {
+  gap: 4px;
+  & :is(.hyc-search, .hyc-sort, .hyc-add-filter) {
+    background: transparent;
+    border: 0;
+    color: var(--hya-label);
+    height: 32px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  & :is(.hyc-search, .hyc-sort, .hyc-add-filter):is(:hover, :focus-within) {
+    background: var(--rl-color-bg-hover);
+    color: var(--rl-color-text);
+  }
+  & :is(input[type=search], select) { font: inherit; field-sizing: content; }
+  & .hyc-search input { width: auto; min-width: 6ch; max-width: min(45vw, 20rem); }
+  & .hyc-search input::placeholder { color: inherit; opacity: 1; }
+  & .hyc-search input:placeholder-shown { color: inherit; }
+  & .hyc-search input:focus { min-width: min(40vw, 12rem); }
+  & .hyc-sort select { appearance: none; cursor: pointer; max-width: min(60vw, 18rem); }
+  & .hyc-sort select:has(option:checked[value=""]) { color: inherit; }
+}
+
+/* Item comments share one surface. Channel messages retain their avatars. */
+.hy-atlas .hy-item-section > .hy-message {
+  padding: 0;
+  border-radius: 0;
+  & + .hy-message { margin-top: 28px; }
+  & > .hy-avatar { display: none; }
+  & .hy-message-head { gap: 5px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  & .hy-message-author, & .hy-message-at { font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
+  & .hy-message-at::before { content: "·"; margin-inline-end: 5px; }
+  & .hy-markdown, & .hy-message-text { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+}
+
+.hy-atlas .hy-regions-overlay {
+  & .hy-region-header {
+    position: sticky;
+    top: calc(-1 * var(--rl-space-4));
+    z-index: 5;
+    background: var(--rl-color-bg);
+    margin: calc(-1 * var(--rl-space-4)) calc(-1 * var(--rl-space-4)) 16px;
+    padding: 8px var(--rl-space-4);
+    min-height: 48px;
+    border-bottom: 1px solid var(--rl-color-border);
+  }
+  & .hy-heading { min-width: 0; flex: 1; }
+  & .hy-region-actions { gap: 6px; }
+  & .hy-region-title { white-space: normal; overflow-wrap: anywhere; }
+  & .hy-region-page { container-type: inline-size; }
+  & .hy-region-page .hyc-date-text { box-sizing: border-box; max-width: 100%; }
+  @media (max-width: 540px) {
+    & .hy-region-header:has(.hy-region-actions) {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      row-gap: 4px;
+      & .hy-heading { order: 1; flex: 0 0 100%; }
+      & .hy-region-title { font-size: 17px; }
+    }
+  }
+}

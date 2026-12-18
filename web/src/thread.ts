@@ -83,7 +83,7 @@ function message(view: ViewContext, block: Block, p: MessageV1): TemplateResult 
     <div class="hy-message-main">
       <header class="hy-message-head">
         ${toneMark(tone)}<span class="hy-message-author">${author}</span>${p.author.agent ? html` <span class="hy-message-agent">${t("automated")}</span>` : nothing}
-        ${p.at ? html`<time class="hy-message-at" datetime=${p.at} title=${p.at}>${formatAt(p.at)}</time>` : nothing}
+        ${p.at ? html`<time class="hy-message-at" datetime=${p.at} title=${p.at}>${formatAt(p.at, new Date(), view.page.lens === T.item)}</time>` : nothing}
         ${p.edited ? html`<span class="hy-message-edited">${t("edited")}</span>` : nothing}
         ${actions.length
           ? html`<details class="hy-menu">

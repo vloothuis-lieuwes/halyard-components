@@ -36,7 +36,9 @@ describe("query forms on list lenses (vocabulary 5.1)", () => {
     expect(app.querySelector(".hy-lens--board form")).toBeNull();
     const bar = app.querySelector(".hy-lens--board .hyc-toolbar")!;
     expect(bar.compareDocumentPosition(app.querySelector(".hy-board")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(bar.querySelector<HTMLInputElement>('input[type="search"]')!.placeholder).toBe("Zoeken in taken");
+    const input = bar.querySelector<HTMLInputElement>('input[type="search"]')!;
+    expect(input.placeholder).toBe("Search");
+    expect(input.getAttribute("aria-label")).toBe("Zoeken in taken");
     const select = bar.querySelector<HTMLSelectElement>(".hyc-sort select")!;
     expect(select.getAttribute("aria-label")).toBe("Sorteren");
     expect(bar.querySelector(".hyc-add-filter")).toBeNull();

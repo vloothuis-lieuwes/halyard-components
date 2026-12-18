@@ -1426,6 +1426,11 @@ public enum Components: Vocabulary {
                   "default": -1,
                   "doc": "Items in the group the user may see, also those not on the page. -1: unknown."
                 },
+                "relationList": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group."
+                },
                 "span": {
                   "type": "span",
                   "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
@@ -2918,6 +2923,8 @@ public enum Components: Vocabulary {
         public var collapsed: Bool
         /// Items in the group the user may see, also those not on the page. -1: unknown.
         public var count: Int
+        /// Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group.
+        public var relationList: String
         /// On a timeline: the summary span of the group, computed by the server over what the user may see.
         public var span: Components.Span?
         /// A formatted summary of the group, such as a sum, computed by the server.
@@ -2927,6 +2934,7 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.collapsed = values["collapsed"].bool
             self.count = values["count"].int
+            self.relationList = values["relationList"].string
             self.span = values["span"].map { Components.Span(Optional($0).object) }
             self.summary = values["summary"].string
         }

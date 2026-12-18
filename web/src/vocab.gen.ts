@@ -1424,6 +1424,11 @@ export const manifest: Manifest = {
           "default": -1,
           "doc": "Items in the group the user may see, also those not on the page. -1: unknown."
         },
+        "relationList": {
+          "type": "string",
+          "default": "",
+          "doc": "Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group."
+        },
         "span": {
           "type": "span",
           "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
@@ -2589,6 +2594,8 @@ export interface GroupV1 {
   collapsed: boolean;
   /** Items in the group the user may see, also those not on the page. -1: unknown. */
   count: number;
+  /** Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group. */
+  relationList: string;
   /** On a timeline: the summary span of the group, computed by the server over what the user may see. */
   span?: Span;
   /** A formatted summary of the group, such as a sum, computed by the server. */

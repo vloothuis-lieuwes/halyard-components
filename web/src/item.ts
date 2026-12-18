@@ -1,8 +1,9 @@
+import { decodeGroupV1 } from "./vocab.gen";
 import { actionForm, isLayout, type Action, type Markup, type TreeNode } from "@sourcehaven/halyard";
 import type { Renderers, View } from "@sourcehaven/halyard/lit";
 import { html, nothing, type TemplateResult } from "lit";
 import { claimedActions } from "./claims";
-import { impliedForm, splitForms } from "./forms";
+import { applyQuery, impliedForm, pageForms, splitForms, type PageForm } from "./forms";
 import { decorations } from "./decor";
 import { defineOnce, drawBlock, StateElement, splitLead } from "./draw";
 import { segments } from "./tabs";
@@ -210,6 +211,17 @@ function itemParts(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
       const closed = pf.foldable && el.closed(m.id, pf.collapsed);
       const fold = pf.foldable ? { open: !closed, toggle: () => el.setClosed(m.id, pf.collapsed, !closed) } : undefined;
       const implied = (m.kind === T.section || m.kind === T.group) && !fold && isImplied(m.decor);
+      const widget = m.kind === T.group && m.label && !implied ? decodeGroupV1(m.props).value.relationList : "";
+      if ((widget === "inline" || widget === "list") && n.children.every(child => child.block && (child.block.type === T.record || child.block.type === T.entry))) {
+        return decorBox(decorations("markup", m.kind, m.decor), html`
+          <section class="hy-item-section hy-relations hy-relations--${widget}" data-hy-section=${m.id}>
+            ${markupHead(view, m, { level: depth + 2, fold, actions: false, shown: n.children.length })}
+            ${closed ? nothing : html`<div class="hy-relation-items">
+              ${n.children.map(({ block }) => html`${drawBlock(view, block!, { relation: block!.type === T.record })}${linkList(view, block!.id, t("related"), true)}`)}
+              ${actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true)}
+            </div>`}
+          </section>`);
+      }
       return decorBox(
         decorations("markup", m.kind, m.decor),
         html`<section class="${depth === 0 ? "hy-item-section" : "hy-item-part"} hy-tone--${markupProps(m).tone} ${closed ? "hy-closed" : ""}" data-hy-section=${m.id}>
@@ -243,6 +255,40 @@ function asideColumn(r: Renderers, view: ViewContext, el: ItemElement, side: Sid
   return html`<aside class="hyc-asides hy-item" aria-label=${t("details")}>${[...side.lifted].map((n) => asidePart(r, view, el, n, 0, side, false))}</aside>`;
 }
 
+/** Two version choices and the offered swap action share one control.
+ * Leave other forms, including additional actions, with core. */
+function comparison(view: ViewContext, body: TreeNode) {
+  for (const f of pageForms(view.resolver, body)) {
+    if (!f.query || f.submit || f.fields.length !== 2 || !f.fields.every(x => x.type === "choice" && x.choices.length)) continue;
+    const actions = view.resolver.markupActions(f.id);
+    const swap = actions.find(a => a.kind === "open" && !a.form && a.props?.["icon"] === "swap");
+    if (swap && actions.length === 2 && actions.includes(f.query)) return { f, swap };
+  }
+  return null;
+}
+
+function compareControls(view: ViewContext, f: PageForm, swap: Action): TemplateResult {
+  const select = (field: PageForm["fields"][number]) => html`<select name=${field.name} aria-label=${field.label}
+    @change=${(e: Event) => {
+      const row = (e.currentTarget as HTMLSelectElement).closest(".hyc-compare")!;
+      const values = Object.fromEntries([...row.querySelectorAll("select")].map(s => [s.name, s.value]));
+      applyQuery(view, f, values);
+    }}>
+    ${field.choices.map(c => html`<option value=${c.value} ?selected=${c.value === field.value}>${c.label}</option>`)}
+  </select>`;
+  return html`<div class="hyc-compare" role="group" aria-label=${f.label}>
+    <span class="hyc-compare-label">${f.label}</span>
+    ${select(f.fields[0]!)}
+    <button type="button" class="hy-icon-button" data-action=${swap.id} aria-label=${swap.label} title=${swap.label}
+      @click=${() => view.run(swap, { subject: f.id })}>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M1 2l12 12m-5 0h5V9M1 14l5-5m3-3 4-4H8m5 0v5"/>
+      </svg>
+    </button>
+    ${select(f.fields[1]!)}
+  </div>`;
+}
+
 /** Registers the `halyard-components.item@1` lens. */
 export function registerItem(r: Renderers): void {
   r.lens(
@@ -251,14 +297,16 @@ export function registerItem(r: Renderers): void {
     (it) => {
       const view = viewOf(it.host);
       const { root: body, lead } = splitLead(view, it.root);
-      const { root, forms } = splitForms(view, body, () => false);
+      const offer = navigateOf(view.page);
+      const pair = offer.changes ? comparison(view, body) : null;
+      const { root, forms } = splitForms(view, body, f => f.id === pair?.f.id);
       // Page forms are drawn above the body, so an aside's button may name them (vocabulary 11.9).
       const pageForms = new Set(body.children.filter(isPageForm).map((n) => n.markup!.id));
-      const offer = navigateOf(view.page);
       // The reading aids sit inside the open tab: the tab bar comes first,
       // and the contents column starts under it.
       const draw = (el: ItemElement) => {
         el.nav.offer = offer;
+        el.nav.compare = pair ? compareControls(view, pair.f, pair.swap) : undefined;
         el.nav.root = root;
         el.nav.asides = hasLeadingAsides(root);
         return tabbedBody(view, root, (node) => {
@@ -266,7 +314,7 @@ export function registerItem(r: Renderers): void {
           // Leading asides go to the side column when wide (vocabulary 11.9).
           const side = sideOf(view, node, pageForms, new Set(el.nav.wide ? leadingAsides(node.children) : []));
           // With changes, the stepper stands before the first of them in the body; a lifted aside is not in it.
-          const inline = offer.changes && node.children.some((n) => !side.lifted.has(n) && PageIndex.blocksIn(n).some((b) => b.type === T.diff));
+          const inline = !pair && offer.changes && node.children.some((n) => !side.lifted.has(n) && PageIndex.blocksIn(n).some((b) => b.type === T.diff));
           return navFrame(el.nav, item(r, view, node, el, side, inline ? navBar(el.nav) : undefined), inline, asideColumn(r, view, el, side));
         });
       };

@@ -195,7 +195,7 @@ function dashboard(host: Host, all: TreeNode): TemplateResult {
       ${loose.length ? html`<div class="hy-tile-loose">${loose.map((n) => drawBlock(view, n.block!))}</div>` : nothing}
     </div>`;
   };
-  return lensFrame(view, T.dashboard, html`${lead}${forms}${tabbedBody(view, root, grid)}`);
+  return lensFrame(view, T.dashboard, html`${tabbedBody(view, root, (node) => html`${lead}${forms}${grid(node)}`)}`);
 }
 
 /** Registers the `halyard-components.dashboard@1` lens. */
