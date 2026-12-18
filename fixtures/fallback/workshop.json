@@ -1,0 +1,84 @@
+{
+  "name": "Workshop boards and diagram",
+  "outline": "- Flow\n  Value: Team\n  Feedback: Review\n  Draft: Team to Review\n- Notes\n  Process: Shorter meetings\n- Goals\n  High / Low effort: Faster reviews\n",
+  "declared": "- Flow\n  : Team\n  Feedback: Review\n- Notes\n  g: Shorter meetings\n- Goals\n  a: Faster reviews\n",
+  "page": {
+    "halyard": "2.1",
+    "path": "/workshop",
+    "title": "Session",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "flow",
+        "type": "halyard-components.diagram@1",
+        "label": "Flow",
+        "props": {
+          "edges": [
+            {
+              "from": "a",
+              "label": "Draft",
+              "to": "b"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "a",
+              "label": "Team"
+            },
+            {
+              "detail": "Feedback",
+              "id": "b",
+              "label": "Review"
+            }
+          ]
+        }
+      },
+      {
+        "id": "notes",
+        "type": "halyard-components.clusters@1",
+        "label": "Notes",
+        "props": {
+          "groups": [
+            {
+              "id": "g",
+              "label": "Process"
+            }
+          ],
+          "items": [
+            {
+              "destination": "g",
+              "id": "n",
+              "label": "Shorter meetings"
+            }
+          ]
+        }
+      },
+      {
+        "id": "goals",
+        "type": "halyard-components.matrix@1",
+        "label": "Goals",
+        "props": {
+          "cells": [
+            {
+              "id": "a",
+              "label": "High / Low effort"
+            }
+          ],
+          "columns": [
+            "Low effort"
+          ],
+          "items": [
+            {
+              "destination": "a",
+              "id": "r",
+              "label": "Faster reviews"
+            }
+          ],
+          "rows": [
+            "High"
+          ]
+        }
+      }
+    ]
+  }
+}

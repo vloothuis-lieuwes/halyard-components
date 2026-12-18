@@ -65,6 +65,46 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "card": {
+              "doc": "An item to sort or place.",
+              "members": {
+                "by": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Author label, omitted for anonymous notes."
+                },
+                "destination": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Destination key. Empty or unknown means unplaced."
+                },
+                "detail": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Additional explanation or source."
+                },
+                "id": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Unique nonempty item key."
+                },
+                "label": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Note text or chip label."
+                },
+                "mine": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Destination key of the current participant’s vote, included in votes."
+                },
+                "votes": {
+                  "type": "list<string>",
+                  "default": [],
+                  "doc": "Matrix votes as destination keys, one per vote, up to 200."
+                }
+              }
+            },
             "cols": {
               "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
               "members": {
@@ -117,6 +157,46 @@ public enum Components: Vocabulary {
                   "type": "string",
                   "default": "",
                   "doc": "The heading. Empty: the field key."
+                }
+              }
+            },
+            "connection": {
+              "doc": "A directed connection between two diagram nodes.",
+              "members": {
+                "from": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Source node key."
+                },
+                "label": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "What moves between nodes."
+                },
+                "to": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Target node key."
+                }
+              }
+            },
+            "destination": {
+              "doc": "One drop target in a cluster board or matrix.",
+              "members": {
+                "id": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Unique nonempty destination key."
+                },
+                "label": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Group name or cell description."
+                },
+                "tone": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Optional semantic tone, such as success, warning or danger."
                 }
               }
             },
@@ -608,6 +688,31 @@ public enum Components: Vocabulary {
                   "doc": "The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey."
                 }
               }
+            },
+            "vertex": {
+              "doc": "A labelled step or system in a directed diagram.",
+              "members": {
+                "detail": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Subtitle such as a role or location."
+                },
+                "id": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Unique nonempty node key."
+                },
+                "label": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Node title."
+                },
+                "region": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Boundary label for a node outside the main region."
+                }
+              }
             }
           },
           "blocks": {
@@ -649,6 +754,93 @@ public enum Components: Vocabulary {
                     }
                   },
                   "doc": "The chart's fields."
+                }
+              ]
+            },
+            "clusters@1": {
+              "doc": "Sticky notes grouped into named drop targets, with a separate unassigned pile.",
+              "props": {
+                "groups": {
+                  "type": "list<destination>",
+                  "default": [],
+                  "doc": "Up to 50 groups."
+                },
+                "items": {
+                  "type": "list<card>",
+                  "default": [],
+                  "doc": "Items in display order. Up to 200."
+                },
+                "move": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "ID of a block submit action taking item and destination string values. Empty means read only."
+                },
+                "pool": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Show assignments in rows alongside a pool of unassigned cards, for example tasks to pair with goals."
+                },
+                "waiting": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Label of the unplaced items."
+                }
+              },
+              "fallback": [
+                {
+                  "to": "halyard.entry@1",
+                  "props": {
+                    "fields": {
+                      "each": "/props/items",
+                      "to": {
+                        "object": {
+                          "label": {
+                            "from": "/destination"
+                          },
+                          "value": {
+                            "from": "/label"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "doc": "One field per item."
+                }
+              ]
+            },
+            "diagram@1": {
+              "doc": "Directed diagram with labelled arrows and region boundaries.",
+              "props": {
+                "edges": {
+                  "type": "list<connection>",
+                  "default": [],
+                  "doc": "Directed connections. Up to 300."
+                },
+                "nodes": {
+                  "type": "list<vertex>",
+                  "default": [],
+                  "doc": "Nodes in reading order. Up to 100."
+                }
+              },
+              "fallback": [
+                {
+                  "to": "halyard.entry@1",
+                  "props": {
+                    "fields": {
+                      "each": "/props/nodes",
+                      "to": {
+                        "object": {
+                          "label": {
+                            "from": "/detail"
+                          },
+                          "value": {
+                            "from": "/label"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "doc": "One field per node."
                 }
               ]
             },
@@ -820,6 +1012,77 @@ public enum Components: Vocabulary {
                 }
               ]
             },
+            "matrix@1": {
+              "doc": "A labelled two-dimensional placement grid with per-item votes and a waiting list.",
+              "props": {
+                "cells": {
+                  "type": "list<destination>",
+                  "default": [],
+                  "doc": "One cell per position in row-major order."
+                },
+                "columns": {
+                  "type": "list<string>",
+                  "default": [],
+                  "doc": "Column labels left to right, 1 to 9."
+                },
+                "items": {
+                  "type": "list<card>",
+                  "default": [],
+                  "doc": "Items in display order. Up to 200."
+                },
+                "move": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "ID of a block submit action taking item and destination string values. Empty means read only."
+                },
+                "rows": {
+                  "type": "list<string>",
+                  "default": [],
+                  "doc": "Row labels top to bottom, 1 to 9."
+                },
+                "total": {
+                  "type": "integer",
+                  "default": 0,
+                  "doc": "Expected votes per item. Zero hides progress."
+                },
+                "waiting": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Label of the unplaced items."
+                },
+                "x": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Horizontal axis caption."
+                },
+                "y": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Vertical axis caption."
+                }
+              },
+              "fallback": [
+                {
+                  "to": "halyard.entry@1",
+                  "props": {
+                    "fields": {
+                      "each": "/props/items",
+                      "to": {
+                        "object": {
+                          "label": {
+                            "from": "/destination"
+                          },
+                          "value": {
+                            "from": "/label"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "doc": "One field per item."
+                }
+              ]
+            },
             "message@1": {
               "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
               "props": {
@@ -964,6 +1227,27 @@ public enum Components: Vocabulary {
                 }
               ]
             },
+            "qr@1": {
+              "doc": "A locally generated QR code with a readable copy of the encoded text.",
+              "props": {
+                "value": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Exact text or absolute URL to encode. Up to 512 UTF-8 bytes. Longer values display as text only."
+                }
+              },
+              "fallback": [
+                {
+                  "to": "halyard.entry@1",
+                  "props": {
+                    "text": {
+                      "from": "/props/value"
+                    }
+                  },
+                  "doc": "The original text."
+                }
+              ]
+            },
             "record@1": {
               "doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, a card on an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
               "props": {
@@ -1033,6 +1317,11 @@ public enum Components: Vocabulary {
                   "type": "boolean",
                   "default": false,
                   "doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
+                },
+                "phases": {
+                  "type": "list<step>",
+                  "default": [],
+                  "doc": "Optional upper navigation row. Its current phase contains the displayed steps. Up to 50."
                 },
                 "sections": {
                   "type": "list<string>",
@@ -1160,6 +1449,11 @@ public enum Components: Vocabulary {
                 "axis": {
                   "type": "axes",
                   "doc": "Direction per size class. Absent: column."
+                },
+                "workshop": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Present two or three children as facilitator, shared display and optional participant panels."
                 }
               },
               "fallback": [
@@ -1668,6 +1962,35 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// Struct card. An item to sort or place.
+    public struct Card: Equatable, Sendable {
+        /// Author label, omitted for anonymous notes.
+        public var by: String
+        /// Destination key. Empty or unknown means unplaced.
+        public var destination: String
+        /// Additional explanation or source.
+        public var detail: String
+        /// Unique nonempty item key.
+        public var id: String
+        /// Note text or chip label.
+        public var label: String
+        /// Destination key of the current participant’s vote, included in votes.
+        public var mine: String
+        /// Matrix votes as destination keys, one per vote, up to 200.
+        public var votes: [String]
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.by = values["by"].string
+            self.destination = values["destination"].string
+            self.detail = values["detail"].string
+            self.id = values["id"].string
+            self.label = values["label"].string
+            self.mine = values["mine"].string
+            self.votes = values["votes"].list.map { Optional($0).string }
+        }
+    }
+
     /// Struct cols. A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.
     public struct Cols: Equatable, Sendable {
         /// Columns when the area is compact, 1 to 12. 0: not sent.
@@ -1710,6 +2033,40 @@ public enum Components: Vocabulary {
             self.align = AlignValue(rawValue: values["align"].string) ?? .start
             self.field = values["field"].string
             self.label = values["label"].string
+        }
+    }
+
+    /// Struct connection. A directed connection between two diagram nodes.
+    public struct Connection: Equatable, Sendable {
+        /// Source node key.
+        public var from: String
+        /// What moves between nodes.
+        public var label: String
+        /// Target node key.
+        public var to: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.from = values["from"].string
+            self.label = values["label"].string
+            self.to = values["to"].string
+        }
+    }
+
+    /// Struct destination. One drop target in a cluster board or matrix.
+    public struct Destination: Equatable, Sendable {
+        /// Unique nonempty destination key.
+        public var id: String
+        /// Group name or cell description.
+        public var label: String
+        /// Optional semantic tone, such as success, warning or danger.
+        public var tone: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.id = values["id"].string
+            self.label = values["label"].string
+            self.tone = values["tone"].string
         }
     }
 
@@ -2147,6 +2504,26 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// Struct vertex. A labelled step or system in a directed diagram.
+    public struct Vertex: Equatable, Sendable {
+        /// Subtitle such as a role or location.
+        public var detail: String
+        /// Unique nonempty node key.
+        public var id: String
+        /// Node title.
+        public var label: String
+        /// Boundary label for a node outside the main region.
+        public var region: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.detail = values["detail"].string
+            self.id = values["id"].string
+            self.label = values["label"].string
+            self.region = values["region"].string
+        }
+    }
+
     /// The props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.
     public struct ChartV1: BlockProps, Equatable {
         public static let typeName = "halyard-components.chart@1"
@@ -2171,6 +2548,47 @@ public enum Components: Vocabulary {
             self.series = values["series"].list.map { Components.Series(Optional($0).object) }
             self.shows = ShowsValue(rawValue: values["shows"].string) ?? .compare
             self.unit = values["unit"].string
+        }
+    }
+
+    /// The props of block clusters@1. Sticky notes grouped into named drop targets, with a separate unassigned pile.
+    public struct ClustersV1: BlockProps, Equatable {
+        public static let typeName = "halyard-components.clusters@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// Up to 50 groups.
+        public var groups: [Components.Destination]
+        /// Items in display order. Up to 200.
+        public var items: [Components.Card]
+        /// ID of a block submit action taking item and destination string values. Empty means read only.
+        public var move: String
+        /// Show assignments in rows alongside a pool of unassigned cards, for example tasks to pair with goals.
+        public var pool: Bool
+        /// Label of the unplaced items.
+        public var waiting: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.groups = values["groups"].list.map { Components.Destination(Optional($0).object) }
+            self.items = values["items"].list.map { Components.Card(Optional($0).object) }
+            self.move = values["move"].string
+            self.pool = values["pool"].bool
+            self.waiting = values["waiting"].string
+        }
+    }
+
+    /// The props of block diagram@1. Directed diagram with labelled arrows and region boundaries.
+    public struct DiagramV1: BlockProps, Equatable {
+        public static let typeName = "halyard-components.diagram@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// Directed connections. Up to 300.
+        public var edges: [Components.Connection]
+        /// Nodes in reading order. Up to 100.
+        public var nodes: [Components.Vertex]
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.edges = values["edges"].list.map { Components.Connection(Optional($0).object) }
+            self.nodes = values["nodes"].list.map { Components.Vertex(Optional($0).object) }
         }
     }
 
@@ -2265,6 +2683,43 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// The props of block matrix@1. A labelled two-dimensional placement grid with per-item votes and a waiting list.
+    public struct MatrixV1: BlockProps, Equatable {
+        public static let typeName = "halyard-components.matrix@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// One cell per position in row-major order.
+        public var cells: [Components.Destination]
+        /// Column labels left to right, 1 to 9.
+        public var columns: [String]
+        /// Items in display order. Up to 200.
+        public var items: [Components.Card]
+        /// ID of a block submit action taking item and destination string values. Empty means read only.
+        public var move: String
+        /// Row labels top to bottom, 1 to 9.
+        public var rows: [String]
+        /// Expected votes per item. Zero hides progress.
+        public var total: Int
+        /// Label of the unplaced items.
+        public var waiting: String
+        /// Horizontal axis caption.
+        public var x: String
+        /// Vertical axis caption.
+        public var y: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.cells = values["cells"].list.map { Components.Destination(Optional($0).object) }
+            self.columns = values["columns"].list.map { Optional($0).string }
+            self.items = values["items"].list.map { Components.Card(Optional($0).object) }
+            self.move = values["move"].string
+            self.rows = values["rows"].list.map { Optional($0).string }
+            self.total = values["total"].int
+            self.waiting = values["waiting"].string
+            self.x = values["x"].string
+            self.y = values["y"].string
+        }
+    }
+
     /// The props of block message@1. A message in a thread, such as a comment. Fallback: entry@1 with the text.
     public struct MessageV1: BlockProps, Equatable {
         public static let typeName = "halyard-components.message@1"
@@ -2341,6 +2796,19 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// The props of block qr@1. A locally generated QR code with a readable copy of the encoded text.
+    public struct QrV1: BlockProps, Equatable {
+        public static let typeName = "halyard-components.qr@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// Exact text or absolute URL to encode. Up to 512 UTF-8 bytes. Longer values display as text only.
+        public var value: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.value = values["value"].string
+        }
+    }
+
     /// The props of block record@1. An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, a card on an item page, a bar or event on a timeline or calendar. Fallback: entry@1.
     public struct RecordV1: BlockProps, Equatable {
         public static let typeName = "halyard-components.record@1"
@@ -2384,6 +2852,8 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         /// Draw each step's number in its marker, as a wizard does. Presentation only.
         public var numbered: Bool
+        /// Optional upper navigation row. Its current phase contains the displayed steps. Up to 50.
+        public var phases: [Components.Step]
         /// Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible.
         public var sections: [String]
         /// The steps, in order. At most 50.
@@ -2392,6 +2862,7 @@ public enum Components: Vocabulary {
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.numbered = values["numbered"].bool
+            self.phases = values["phases"].list.map { Components.Step(Optional($0).object) }
             self.sections = values["sections"].list.map { Optional($0).string }
             self.steps = values["steps"].list.map { Components.Step(Optional($0).object) }
         }
@@ -2467,10 +2938,13 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         /// Direction per size class. Absent: column.
         public var axis: Components.Axes?
+        /// Present two or three children as facilitator, shared display and optional participant panels.
+        public var workshop: Bool
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
             self.axis = values["axis"].map { Components.Axes(Optional($0).object) }
+            self.workshop = values["workshop"].bool
         }
     }
 

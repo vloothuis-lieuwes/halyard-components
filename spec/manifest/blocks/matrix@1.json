@@ -1,0 +1,71 @@
+{
+  "doc": "A labelled two-dimensional placement grid with per-item votes and a waiting list.",
+  "props": {
+    "x": {
+      "type": "string",
+      "doc": "Horizontal axis caption.",
+      "default": ""
+    },
+    "y": {
+      "type": "string",
+      "doc": "Vertical axis caption.",
+      "default": ""
+    },
+    "columns": {
+      "type": "list<string>",
+      "doc": "Column labels left to right, 1 to 9.",
+      "default": []
+    },
+    "rows": {
+      "type": "list<string>",
+      "doc": "Row labels top to bottom, 1 to 9.",
+      "default": []
+    },
+    "cells": {
+      "type": "list<destination>",
+      "doc": "One cell per position in row-major order.",
+      "default": []
+    },
+    "total": {
+      "type": "integer",
+      "doc": "Expected votes per item. Zero hides progress.",
+      "default": 0
+    },
+    "items": {
+      "type": "list<card>",
+      "doc": "Items in display order. Up to 200.",
+      "default": []
+    },
+    "waiting": {
+      "type": "string",
+      "doc": "Label of the unplaced items.",
+      "default": ""
+    },
+    "move": {
+      "type": "string",
+      "doc": "ID of a block submit action taking item and destination string values. Empty means read only.",
+      "default": ""
+    }
+  },
+  "fallback": [
+    {
+      "to": "halyard.entry@1",
+      "props": {
+        "fields": {
+          "each": "/props/items",
+          "to": {
+            "object": {
+              "label": {
+                "from": "/destination"
+              },
+              "value": {
+                "from": "/label"
+              }
+            }
+          }
+        }
+      },
+      "doc": "One field per item."
+    }
+  ]
+}

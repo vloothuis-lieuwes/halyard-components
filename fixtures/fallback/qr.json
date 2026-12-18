@@ -1,0 +1,19 @@
+{
+  "name": "QR code as text",
+  "outline": "- Join\n  > https://example.org/join\n",
+  "declared": "- Join\n  > https://example.org/join\n",
+  "page": {
+    "halyard": "2.1",
+    "path": "/join",
+    "title": "Session",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "join",
+        "type": "halyard-components.qr@1",
+        "label": "Join",
+        "props": { "value": "https://example.org/join" }
+      }
+    ]
+  }
+}

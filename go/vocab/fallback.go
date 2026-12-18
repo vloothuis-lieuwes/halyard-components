@@ -97,7 +97,8 @@ func FallbacksWith(labels func(context.Context) Labels) []fit.CodeFallback {
 	}
 	var out []fit.CodeFallback
 	for _, t := range []string{TypeRecordV1,
-		TypeMetricV1, TypeFlowV1, TypePlacesV1, TypePresenceV1, TypeMessageV1, TypeDiffV1, TypeLogV1, TypeFlashcardV1} {
+		TypeMetricV1, TypeFlowV1, TypePlacesV1, TypePresenceV1, TypeMessageV1, TypeDiffV1, TypeLogV1, TypeFlashcardV1,
+		TypeDiagramV1, TypeMatrixV1, TypeClustersV1} {
 		out = append(out, fit.CodeFallback{From: t, To: TypeEntry, Map: fn})
 	}
 	return out
@@ -135,7 +136,30 @@ func entryFallback(l Labels, it fit.FallbackItem) (string, halyard.Props, error)
 			v += " (" + d + ")"
 		}
 		add(l.Value, v)
-	case TypeFlowV1:
+	case TypeClustersV1, TypeMatrixV1:
+		targets := "groups"
+		if it.Type == TypeMatrixV1 {
+			targets = "cells"
+		}
+		labels := map[string]string{}
+		for _, d := range list(p[targets]) {
+			labels[str(obj(d)["id"])] = str(obj(d)["label"])
+		}
+		for _, c := range list(p["items"]) {
+			card := obj(c)
+			dest := labels[str(card["destination"])]
+			if dest == "" {
+				dest = str(p["waiting"])
+			}
+			if detail := str(card["detail"]); detail != "" {
+				dest = strings.TrimSpace(dest + " " + detail)
+			}
+			if dest == "" {
+				dest = l.Value
+			}
+			add(dest, str(card["label"]))
+		}
+	case TypeFlowV1, TypeDiagramV1:
 		if len(e.Fields) == 0 {
 			names := map[string]string{}
 			for _, n := range list(p["nodes"]) {
@@ -144,9 +168,24 @@ func entryFallback(l Labels, it fit.FallbackItem) (string, halyard.Props, error)
 				if lb := str(obj(n)["label"]); lb != "" {
 					names[id] = lb
 				}
+				if it.Type == TypeDiagramV1 {
+					description := strings.TrimSpace(str(obj(n)["region"]) + " " + str(obj(n)["detail"]))
+					if description == "" {
+						description = l.Value
+					}
+					add(description, names[id])
+				}
 			}
 			for _, x := range list(p["edges"]) {
 				ed := obj(x)
+				if it.Type == TypeDiagramV1 {
+					caption := str(ed["label"])
+					if caption == "" {
+						caption = l.Value
+					}
+					add(caption, names[str(ed["from"])]+" "+l.To+" "+names[str(ed["to"])])
+					continue
+				}
 				v, _ := ed["value"].(float64)
 				add(names[str(ed["from"])]+" "+l.To+" "+names[str(ed["to"])], strconv.FormatFloat(v, 'f', -1, 64))
 			}

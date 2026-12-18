@@ -1,0 +1,36 @@
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Team workshop                                                                                        │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌ Phases  ✓ 1. Prepare → ● 2. Workshop → · 3. Follow up                                              │
+│  WORK                            ││ ▌   ✓ Collect → ● Prioritize → ○ Plan                                                                │
+│   ▣ Inbox                      3 ││   Ideas                                                                                              │
+│   ★ Next action                  ││   Start with one clear goal. → Clearer briefs  · Anne                                                │
+│   # Bugs                     ▲ 5 ││   Reserve time every Thursday. → Faster reviews  · Sanne                                             │
+│   ▥ Board                        ││   Name one owner for each decision.                                                                  │
+│   ═ Gantt                        ││   Priorities  Effort Impact                                                                          │
+│   ▦ Calendar                     ││   Clearer briefs → Quick win  (3/3)                                                                  │
+│   ◫ Dashboard                    ││   Faster reviews  (2/3)                                                                              │
+│                                  ││   Process                                                                                            │
+│  OPEN WORK                       ││   Team                                                                                               │
+│   ▢ TKT-12 Fix login             ││   Peer review                                                                                        │
+│   ▢ DOC-3 Release notes          ││   Release                                                                                            │
+│                                  ││   Team → Peer review  Draft                                                                          │
+│  MORE                            ││   Peer review → Release  Approval                                                                    │
+│   ⌕ Search                       ││                                                                                                      │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help

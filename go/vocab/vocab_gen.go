@@ -68,6 +68,46 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"card": {
+			"doc": "An item to sort or place.",
+			"members": {
+				"by": {
+					"type": "string",
+					"default": "",
+					"doc": "Author label, omitted for anonymous notes."
+				},
+				"destination": {
+					"type": "string",
+					"default": "",
+					"doc": "Destination key. Empty or unknown means unplaced."
+				},
+				"detail": {
+					"type": "string",
+					"default": "",
+					"doc": "Additional explanation or source."
+				},
+				"id": {
+					"type": "string",
+					"role": "core",
+					"doc": "Unique nonempty item key."
+				},
+				"label": {
+					"type": "string",
+					"role": "core",
+					"doc": "Note text or chip label."
+				},
+				"mine": {
+					"type": "string",
+					"default": "",
+					"doc": "Destination key of the current participant’s vote, included in votes."
+				},
+				"votes": {
+					"type": "list<string>",
+					"default": [],
+					"doc": "Matrix votes as destination keys, one per vote, up to 200."
+				}
+			}
+		},
 		"cols": {
 			"doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
 			"members": {
@@ -120,6 +160,46 @@ const manifestJSON = `{
 					"type": "string",
 					"default": "",
 					"doc": "The heading. Empty: the field key."
+				}
+			}
+		},
+		"connection": {
+			"doc": "A directed connection between two diagram nodes.",
+			"members": {
+				"from": {
+					"type": "string",
+					"role": "core",
+					"doc": "Source node key."
+				},
+				"label": {
+					"type": "string",
+					"default": "",
+					"doc": "What moves between nodes."
+				},
+				"to": {
+					"type": "string",
+					"role": "core",
+					"doc": "Target node key."
+				}
+			}
+		},
+		"destination": {
+			"doc": "One drop target in a cluster board or matrix.",
+			"members": {
+				"id": {
+					"type": "string",
+					"role": "core",
+					"doc": "Unique nonempty destination key."
+				},
+				"label": {
+					"type": "string",
+					"role": "core",
+					"doc": "Group name or cell description."
+				},
+				"tone": {
+					"type": "string",
+					"default": "",
+					"doc": "Optional semantic tone, such as success, warning or danger."
 				}
 			}
 		},
@@ -611,6 +691,31 @@ const manifestJSON = `{
 					"doc": "The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey."
 				}
 			}
+		},
+		"vertex": {
+			"doc": "A labelled step or system in a directed diagram.",
+			"members": {
+				"detail": {
+					"type": "string",
+					"default": "",
+					"doc": "Subtitle such as a role or location."
+				},
+				"id": {
+					"type": "string",
+					"role": "core",
+					"doc": "Unique nonempty node key."
+				},
+				"label": {
+					"type": "string",
+					"role": "core",
+					"doc": "Node title."
+				},
+				"region": {
+					"type": "string",
+					"default": "",
+					"doc": "Boundary label for a node outside the main region."
+				}
+			}
 		}
 	},
 	"blocks": {
@@ -652,6 +757,93 @@ const manifestJSON = `{
 						}
 					},
 					"doc": "The chart's fields."
+				}
+			]
+		},
+		"clusters@1": {
+			"doc": "Sticky notes grouped into named drop targets, with a separate unassigned pile.",
+			"props": {
+				"groups": {
+					"type": "list<destination>",
+					"default": [],
+					"doc": "Up to 50 groups."
+				},
+				"items": {
+					"type": "list<card>",
+					"default": [],
+					"doc": "Items in display order. Up to 200."
+				},
+				"move": {
+					"type": "string",
+					"default": "",
+					"doc": "ID of a block submit action taking item and destination string values. Empty means read only."
+				},
+				"pool": {
+					"type": "boolean",
+					"default": false,
+					"doc": "Show assignments in rows alongside a pool of unassigned cards, for example tasks to pair with goals."
+				},
+				"waiting": {
+					"type": "string",
+					"default": "",
+					"doc": "Label of the unplaced items."
+				}
+			},
+			"fallback": [
+				{
+					"to": "halyard.entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/items",
+							"to": {
+								"object": {
+									"label": {
+										"from": "/destination"
+									},
+									"value": {
+										"from": "/label"
+									}
+								}
+							}
+						}
+					},
+					"doc": "One field per item."
+				}
+			]
+		},
+		"diagram@1": {
+			"doc": "Directed diagram with labelled arrows and region boundaries.",
+			"props": {
+				"edges": {
+					"type": "list<connection>",
+					"default": [],
+					"doc": "Directed connections. Up to 300."
+				},
+				"nodes": {
+					"type": "list<vertex>",
+					"default": [],
+					"doc": "Nodes in reading order. Up to 100."
+				}
+			},
+			"fallback": [
+				{
+					"to": "halyard.entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/nodes",
+							"to": {
+								"object": {
+									"label": {
+										"from": "/detail"
+									},
+									"value": {
+										"from": "/label"
+									}
+								}
+							}
+						}
+					},
+					"doc": "One field per node."
 				}
 			]
 		},
@@ -823,6 +1015,77 @@ const manifestJSON = `{
 				}
 			]
 		},
+		"matrix@1": {
+			"doc": "A labelled two-dimensional placement grid with per-item votes and a waiting list.",
+			"props": {
+				"cells": {
+					"type": "list<destination>",
+					"default": [],
+					"doc": "One cell per position in row-major order."
+				},
+				"columns": {
+					"type": "list<string>",
+					"default": [],
+					"doc": "Column labels left to right, 1 to 9."
+				},
+				"items": {
+					"type": "list<card>",
+					"default": [],
+					"doc": "Items in display order. Up to 200."
+				},
+				"move": {
+					"type": "string",
+					"default": "",
+					"doc": "ID of a block submit action taking item and destination string values. Empty means read only."
+				},
+				"rows": {
+					"type": "list<string>",
+					"default": [],
+					"doc": "Row labels top to bottom, 1 to 9."
+				},
+				"total": {
+					"type": "integer",
+					"default": 0,
+					"doc": "Expected votes per item. Zero hides progress."
+				},
+				"waiting": {
+					"type": "string",
+					"default": "",
+					"doc": "Label of the unplaced items."
+				},
+				"x": {
+					"type": "string",
+					"default": "",
+					"doc": "Horizontal axis caption."
+				},
+				"y": {
+					"type": "string",
+					"default": "",
+					"doc": "Vertical axis caption."
+				}
+			},
+			"fallback": [
+				{
+					"to": "halyard.entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/items",
+							"to": {
+								"object": {
+									"label": {
+										"from": "/destination"
+									},
+									"value": {
+										"from": "/label"
+									}
+								}
+							}
+						}
+					},
+					"doc": "One field per item."
+				}
+			]
+		},
 		"message@1": {
 			"doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
 			"props": {
@@ -967,6 +1230,27 @@ const manifestJSON = `{
 				}
 			]
 		},
+		"qr@1": {
+			"doc": "A locally generated QR code with a readable copy of the encoded text.",
+			"props": {
+				"value": {
+					"type": "string",
+					"default": "",
+					"doc": "Exact text or absolute URL to encode. Up to 512 UTF-8 bytes. Longer values display as text only."
+				}
+			},
+			"fallback": [
+				{
+					"to": "halyard.entry@1",
+					"props": {
+						"text": {
+							"from": "/props/value"
+						}
+					},
+					"doc": "The original text."
+				}
+			]
+		},
 		"record@1": {
 			"doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, a card on an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
 			"props": {
@@ -1036,6 +1320,11 @@ const manifestJSON = `{
 					"type": "boolean",
 					"default": false,
 					"doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
+				},
+				"phases": {
+					"type": "list<step>",
+					"default": [],
+					"doc": "Optional upper navigation row. Its current phase contains the displayed steps. Up to 50."
 				},
 				"sections": {
 					"type": "list<string>",
@@ -1163,6 +1452,11 @@ const manifestJSON = `{
 				"axis": {
 					"type": "axes",
 					"doc": "Direction per size class. Absent: column."
+				},
+				"workshop": {
+					"type": "boolean",
+					"default": false,
+					"doc": "Present two or three children as facilitator, shared display and optional participant panels."
 				}
 			},
 			"fallback": [
@@ -1628,14 +1922,18 @@ var Manifest = manifest.MustParse([]byte(manifestJSON))
 // Type names of vocabulary halyard-components.
 const (
 	TypeChartV1     = "halyard-components.chart@1"
+	TypeClustersV1  = "halyard-components.clusters@1"
+	TypeDiagramV1   = "halyard-components.diagram@1"
 	TypeDiffV1      = "halyard-components.diff@1"
 	TypeFlashcardV1 = "halyard-components.flashcard@1"
 	TypeFlowV1      = "halyard-components.flow@1"
 	TypeLogV1       = "halyard-components.log@1"
+	TypeMatrixV1    = "halyard-components.matrix@1"
 	TypeMessageV1   = "halyard-components.message@1"
 	TypeMetricV1    = "halyard-components.metric@1"
 	TypePlacesV1    = "halyard-components.places@1"
 	TypePresenceV1  = "halyard-components.presence@1"
+	TypeQrV1        = "halyard-components.qr@1"
 	TypeRecordV1    = "halyard-components.record@1"
 	TypeStepsV1     = "halyard-components.steps@1"
 	TypeTextV1      = "halyard-components.text@1"
@@ -1672,7 +1970,7 @@ const (
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeChartV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeImpliedV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeCopyV1, TypeAreaV1, TypeFlyoutV1, TypeInspectorV1}
+var Names = []string{TypeChartV1, TypeClustersV1, TypeDiagramV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMatrixV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeQrV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeImpliedV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeCopyV1, TypeAreaV1, TypeFlyoutV1, TypeInspectorV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
@@ -1731,6 +2029,52 @@ func (v Axes) Encode() map[string]any {
 		"medium":   manifest.EnumOr(v.Medium, "unset"),
 		"slim":     manifest.EnumOr(v.Slim, "unset"),
 		"wide":     manifest.EnumOr(v.Wide, "unset"),
+	}
+	return m
+}
+
+// Card is struct card. An item to sort or place.
+type Card struct {
+	// Author label, omitted for anonymous notes.
+	By string `json:"by"`
+	// Destination key. Empty or unknown means unplaced.
+	Destination string `json:"destination"`
+	// Additional explanation or source.
+	Detail string `json:"detail"`
+	// Unique nonempty item key.
+	Id string `json:"id"`
+	// Note text or chip label.
+	Label string `json:"label"`
+	// Destination key of the current participant’s vote, included in votes.
+	Mine string `json:"mine"`
+	// Matrix votes as destination keys, one per vote, up to 200.
+	Votes []string `json:"votes"`
+}
+
+// CardFromValue converts a decoded card.
+func CardFromValue(v any) Card {
+	m := manifest.Object(v)
+	return Card{
+		By:          manifest.String(m["by"]),
+		Destination: manifest.String(m["destination"]),
+		Detail:      manifest.String(m["detail"]),
+		Id:          manifest.String(m["id"]),
+		Label:       manifest.String(m["label"]),
+		Mine:        manifest.String(m["mine"]),
+		Votes:       manifest.List(m["votes"], manifest.String),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Card) Encode() map[string]any {
+	m := map[string]any{
+		"by":          v.By,
+		"destination": v.Destination,
+		"detail":      v.Detail,
+		"id":          v.Id,
+		"label":       v.Label,
+		"mine":        v.Mine,
+		"votes":       manifest.ListValue(v.Votes, manifest.Self[string]),
 	}
 	return m
 }
@@ -1806,6 +2150,66 @@ func (v Column) Encode() map[string]any {
 		"align": manifest.EnumOr(v.Align, "start"),
 		"field": v.Field,
 		"label": v.Label,
+	}
+	return m
+}
+
+// Connection is struct connection. A directed connection between two diagram nodes.
+type Connection struct {
+	// Source node key.
+	From string `json:"from"`
+	// What moves between nodes.
+	Label string `json:"label"`
+	// Target node key.
+	To string `json:"to"`
+}
+
+// ConnectionFromValue converts a decoded connection.
+func ConnectionFromValue(v any) Connection {
+	m := manifest.Object(v)
+	return Connection{
+		From:  manifest.String(m["from"]),
+		Label: manifest.String(m["label"]),
+		To:    manifest.String(m["to"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Connection) Encode() map[string]any {
+	m := map[string]any{
+		"from":  v.From,
+		"label": v.Label,
+		"to":    v.To,
+	}
+	return m
+}
+
+// Destination is struct destination. One drop target in a cluster board or matrix.
+type Destination struct {
+	// Unique nonempty destination key.
+	Id string `json:"id"`
+	// Group name or cell description.
+	Label string `json:"label"`
+	// Optional semantic tone, such as success, warning or danger.
+	Tone string `json:"tone"`
+}
+
+// DestinationFromValue converts a decoded destination.
+func DestinationFromValue(v any) Destination {
+	m := manifest.Object(v)
+	return Destination{
+		Id:    manifest.String(m["id"]),
+		Label: manifest.String(m["label"]),
+		Tone:  manifest.String(m["tone"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Destination) Encode() map[string]any {
+	m := map[string]any{
+		"id":    v.Id,
+		"label": v.Label,
+		"tone":  v.Tone,
 	}
 	return m
 }
@@ -2515,6 +2919,40 @@ func (v Swatch) Encode() map[string]any {
 	return m
 }
 
+// Vertex is struct vertex. A labelled step or system in a directed diagram.
+type Vertex struct {
+	// Subtitle such as a role or location.
+	Detail string `json:"detail"`
+	// Unique nonempty node key.
+	Id string `json:"id"`
+	// Node title.
+	Label string `json:"label"`
+	// Boundary label for a node outside the main region.
+	Region string `json:"region"`
+}
+
+// VertexFromValue converts a decoded vertex.
+func VertexFromValue(v any) Vertex {
+	m := manifest.Object(v)
+	return Vertex{
+		Detail: manifest.String(m["detail"]),
+		Id:     manifest.String(m["id"]),
+		Label:  manifest.String(m["label"]),
+		Region: manifest.String(m["region"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Vertex) Encode() map[string]any {
+	m := map[string]any{
+		"detail": v.Detail,
+		"id":     v.Id,
+		"label":  v.Label,
+		"region": v.Region,
+	}
+	return m
+}
+
 // ChartV1 holds the props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.
 type ChartV1 struct {
 	// Labelled values, in display order.
@@ -2558,6 +2996,82 @@ func (v ChartV1) Encode() map[string]any {
 		"series": manifest.ListValue(v.Series, Series.Encode),
 		"shows":  manifest.EnumOr(v.Shows, "compare"),
 		"unit":   v.Unit,
+	}
+	return m
+}
+
+// ClustersV1 holds the props of block clusters@1. Sticky notes grouped into named drop targets, with a separate unassigned pile.
+type ClustersV1 struct {
+	// Up to 50 groups.
+	Groups []Destination `json:"groups"`
+	// Items in display order. Up to 200.
+	Items []Card `json:"items"`
+	// ID of a block submit action taking item and destination string values. Empty means read only.
+	Move string `json:"move"`
+	// Show assignments in rows alongside a pool of unassigned cards, for example tasks to pair with goals.
+	Pool bool `json:"pool"`
+	// Label of the unplaced items.
+	Waiting string `json:"waiting"`
+}
+
+// DecodeClustersV1 decodes the props of block clusters@1. ok is false when a
+// core prop is missing or bad.
+func DecodeClustersV1(props map[string]any) (v ClustersV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeClustersV1, props)
+	return clustersV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func clustersV1FromValue(v any) ClustersV1 {
+	m := manifest.Object(v)
+	return ClustersV1{
+		Groups:  manifest.List(m["groups"], DestinationFromValue),
+		Items:   manifest.List(m["items"], CardFromValue),
+		Move:    manifest.String(m["move"]),
+		Pool:    manifest.Bool(m["pool"]),
+		Waiting: manifest.String(m["waiting"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v ClustersV1) Encode() map[string]any {
+	m := map[string]any{
+		"groups":  manifest.ListValue(v.Groups, Destination.Encode),
+		"items":   manifest.ListValue(v.Items, Card.Encode),
+		"move":    v.Move,
+		"pool":    v.Pool,
+		"waiting": v.Waiting,
+	}
+	return m
+}
+
+// DiagramV1 holds the props of block diagram@1. Directed diagram with labelled arrows and region boundaries.
+type DiagramV1 struct {
+	// Directed connections. Up to 300.
+	Edges []Connection `json:"edges"`
+	// Nodes in reading order. Up to 100.
+	Nodes []Vertex `json:"nodes"`
+}
+
+// DecodeDiagramV1 decodes the props of block diagram@1. ok is false when a
+// core prop is missing or bad.
+func DecodeDiagramV1(props map[string]any) (v DiagramV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeDiagramV1, props)
+	return diagramV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func diagramV1FromValue(v any) DiagramV1 {
+	m := manifest.Object(v)
+	return DiagramV1{
+		Edges: manifest.List(m["edges"], ConnectionFromValue),
+		Nodes: manifest.List(m["nodes"], VertexFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v DiagramV1) Encode() map[string]any {
+	m := map[string]any{
+		"edges": manifest.ListValue(v.Edges, Connection.Encode),
+		"nodes": manifest.ListValue(v.Nodes, Vertex.Encode),
 	}
 	return m
 }
@@ -2727,6 +3241,66 @@ func (v LogV1) Encode() map[string]any {
 	return m
 }
 
+// MatrixV1 holds the props of block matrix@1. A labelled two-dimensional placement grid with per-item votes and a waiting list.
+type MatrixV1 struct {
+	// One cell per position in row-major order.
+	Cells []Destination `json:"cells"`
+	// Column labels left to right, 1 to 9.
+	Columns []string `json:"columns"`
+	// Items in display order. Up to 200.
+	Items []Card `json:"items"`
+	// ID of a block submit action taking item and destination string values. Empty means read only.
+	Move string `json:"move"`
+	// Row labels top to bottom, 1 to 9.
+	Rows []string `json:"rows"`
+	// Expected votes per item. Zero hides progress.
+	Total int64 `json:"total"`
+	// Label of the unplaced items.
+	Waiting string `json:"waiting"`
+	// Horizontal axis caption.
+	X string `json:"x"`
+	// Vertical axis caption.
+	Y string `json:"y"`
+}
+
+// DecodeMatrixV1 decodes the props of block matrix@1. ok is false when a
+// core prop is missing or bad.
+func DecodeMatrixV1(props map[string]any) (v MatrixV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeMatrixV1, props)
+	return matrixV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func matrixV1FromValue(v any) MatrixV1 {
+	m := manifest.Object(v)
+	return MatrixV1{
+		Cells:   manifest.List(m["cells"], DestinationFromValue),
+		Columns: manifest.List(m["columns"], manifest.String),
+		Items:   manifest.List(m["items"], CardFromValue),
+		Move:    manifest.String(m["move"]),
+		Rows:    manifest.List(m["rows"], manifest.String),
+		Total:   manifest.Int(m["total"]),
+		Waiting: manifest.String(m["waiting"]),
+		X:       manifest.String(m["x"]),
+		Y:       manifest.String(m["y"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v MatrixV1) Encode() map[string]any {
+	m := map[string]any{
+		"cells":   manifest.ListValue(v.Cells, Destination.Encode),
+		"columns": manifest.ListValue(v.Columns, manifest.Self[string]),
+		"items":   manifest.ListValue(v.Items, Card.Encode),
+		"move":    v.Move,
+		"rows":    manifest.ListValue(v.Rows, manifest.Self[string]),
+		"total":   v.Total,
+		"waiting": v.Waiting,
+		"x":       v.X,
+		"y":       v.Y,
+	}
+	return m
+}
+
 // MessageV1 holds the props of block message@1. A message in a thread, such as a comment. Fallback: entry@1 with the text.
 type MessageV1 struct {
 	// When, as an ISO 8601 date-time.
@@ -2871,6 +3445,34 @@ func (v PresenceV1) Encode() map[string]any {
 	return m
 }
 
+// QrV1 holds the props of block qr@1. A locally generated QR code with a readable copy of the encoded text.
+type QrV1 struct {
+	// Exact text or absolute URL to encode. Up to 512 UTF-8 bytes. Longer values display as text only.
+	Value string `json:"value"`
+}
+
+// DecodeQrV1 decodes the props of block qr@1. ok is false when a
+// core prop is missing or bad.
+func DecodeQrV1(props map[string]any) (v QrV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeQrV1, props)
+	return qrV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func qrV1FromValue(v any) QrV1 {
+	m := manifest.Object(v)
+	return QrV1{
+		Value: manifest.String(m["value"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v QrV1) Encode() map[string]any {
+	m := map[string]any{
+		"value": v.Value,
+	}
+	return m
+}
+
 // RecordV1 holds the props of block record@1. An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, a card on an item page, a bar or event on a timeline or calendar. Fallback: entry@1.
 type RecordV1 struct {
 	// Addresses of field values, such as a website. At most one per field. The value is still in fields.
@@ -2939,6 +3541,8 @@ func (v RecordV1) Encode() map[string]any {
 type StepsV1 struct {
 	// Draw each step's number in its marker, as a wizard does. Presentation only.
 	Numbered bool `json:"numbered"`
+	// Optional upper navigation row. Its current phase contains the displayed steps. Up to 50.
+	Phases []Step `json:"phases"`
 	// Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible.
 	Sections []string `json:"sections"`
 	// The steps, in order. At most 50.
@@ -2956,6 +3560,7 @@ func stepsV1FromValue(v any) StepsV1 {
 	m := manifest.Object(v)
 	return StepsV1{
 		Numbered: manifest.Bool(m["numbered"]),
+		Phases:   manifest.List(m["phases"], StepFromValue),
 		Sections: manifest.List(m["sections"], manifest.String),
 		Steps:    manifest.List(m["steps"], StepFromValue),
 	}
@@ -2965,6 +3570,7 @@ func stepsV1FromValue(v any) StepsV1 {
 func (v StepsV1) Encode() map[string]any {
 	m := map[string]any{
 		"numbered": v.Numbered,
+		"phases":   manifest.ListValue(v.Phases, Step.Encode),
 		"sections": manifest.ListValue(v.Sections, manifest.Self[string]),
 		"steps":    manifest.ListValue(v.Steps, Step.Encode),
 	}
@@ -3104,6 +3710,8 @@ func (v GroupV1) Encode() map[string]any {
 type StackV1 struct {
 	// Direction per size class. Absent: column.
 	Axis *Axes `json:"axis,omitempty"`
+	// Present two or three children as facilitator, shared display and optional participant panels.
+	Workshop bool `json:"workshop"`
 }
 
 // DecodeStackV1 decodes the props of markup stack@1. ok is false when a
@@ -3116,13 +3724,16 @@ func DecodeStackV1(props map[string]any) (v StackV1, problems []manifest.Problem
 func stackV1FromValue(v any) StackV1 {
 	m := manifest.Object(v)
 	return StackV1{
-		Axis: manifest.Optional(m["axis"], AxesFromValue),
+		Axis:     manifest.Optional(m["axis"], AxesFromValue),
+		Workshop: manifest.Bool(m["workshop"]),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v StackV1) Encode() map[string]any {
-	m := map[string]any{}
+	m := map[string]any{
+		"workshop": v.Workshop,
+	}
 	if v.Axis != nil {
 		m["axis"] = v.Axis.Encode()
 	}

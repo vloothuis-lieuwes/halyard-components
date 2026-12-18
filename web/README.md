@@ -116,12 +116,40 @@ flat sidebar. It changes looks only. The demo uses it when started with
 
 ## Demo
 
-`npm run demo` serves two pages on http://localhost:5175:
+`npm run demo` serves three pages on http://localhost:5175:
 
 - `/` runs the client against the Go demo server. The dev server proxies
   `/halyard/*` to `VITE_HALYARD_URL` (default `http://localhost:7710`).
 - `/fixtures.html` shows every passing fixture without a server. Submits
   are refused.
+- `/workshop.html` runs a team retrospective in memory. Open
+  `/workshop.html#/ideas` to add a note, then choose **Next** to group
+  notes, vote on priorities and assign actions. Reloading resets the session.
+  [The example](demo/workshop.ts) builds pages and handles submissions
+  through a local fetch adapter.
+
+The [QR block](../spec/vocabulary.md#1112-qr-code) on
+`/workshop.html#/start` encodes the discussion URL locally. To scan it
+from a phone, open the demo using a host the phone can reach. The demo
+opens a separate in-memory session on each device.
+
+For a [workshop](../spec/vocabulary.md#1111-workshop), wrap a facilitator
+panel, a shared board and an optional participant form in a `stack@1` with
+`props.workshop` set to true. A board can also stand alone. For example,
+these `clusters@1` props start with one note waiting for assignment.
+
+```json
+{
+  "groups": [{"id": "briefs", "label": "Clearer briefs"}],
+  "items": [{"id": "note-1", "label": "Start each project with one clear goal"}],
+  "move": "place"
+}
+```
+
+Allow `place` in the block class and provide a block-scoped submit action
+with that id. Dragging or selecting the group submits
+`{"item":"note-1","destination":"briefs"}` as values. Return the updated
+item with `destination` set to `briefs` in the next frame.
 
 ```bash
 (cd ../go && go run ./cmd/demo-server)   # serves :7710

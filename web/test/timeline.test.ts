@@ -185,7 +185,7 @@ describe("halyard-components.timeline@1", () => {
     const page = fixturePage("timeline.json");
     const day = (d: number): string => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
     const bar = page.blocks.find((b) => b.id === "B-1")!;
-    bar.props = { ...(bar.props as object), start: day(-2), end: day(2) };
+    bar.props = { ...(bar.props as object), span: { start: day(-2), end: day(2) } };
     const { app } = await mount(page, undefined, setup);
     expect(app.querySelector(".hy-tl-today")).not.toBeNull();
   });

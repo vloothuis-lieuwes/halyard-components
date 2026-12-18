@@ -1,0 +1,51 @@
+{
+  "doc": "Sticky notes grouped into named drop targets, with a separate unassigned pile.",
+  "props": {
+    "groups": {
+      "type": "list<destination>",
+      "doc": "Up to 50 groups.",
+      "default": []
+    },
+    "items": {
+      "type": "list<card>",
+      "doc": "Items in display order. Up to 200.",
+      "default": []
+    },
+    "waiting": {
+      "type": "string",
+      "doc": "Label of the unplaced items.",
+      "default": ""
+    },
+    "move": {
+      "type": "string",
+      "doc": "ID of a block submit action taking item and destination string values. Empty means read only.",
+      "default": ""
+    },
+    "pool": {
+      "type": "boolean",
+      "default": false,
+      "doc": "Show assignments in rows alongside a pool of unassigned cards, for example tasks to pair with goals."
+    }
+  },
+  "fallback": [
+    {
+      "to": "halyard.entry@1",
+      "props": {
+        "fields": {
+          "each": "/props/items",
+          "to": {
+            "object": {
+              "label": {
+                "from": "/destination"
+              },
+              "value": {
+                "from": "/label"
+              }
+            }
+          }
+        }
+      },
+      "doc": "One field per item."
+    }
+  ]
+}

@@ -30,6 +30,11 @@ var stepSymbols = map[string]string{
 // a next step open and a later step dimmed. A numbered block puts the number before each label. At most 50
 // steps count (vocabulary 13).
 func stepsLines(label string, p vocab.StepsV1, width int) []string {
+	if len(p.Phases) > 0 {
+		phases := stepsLines(label, vocab.StepsV1{Steps: p.Phases, Numbered: true}, width)
+		p.Phases = nil
+		return append(phases, stepsLines("", p, width)...)
+	}
 	var parts []string
 	for i, s := range p.Steps {
 		if i == maxSteps {
@@ -87,15 +92,17 @@ func stepChoices(env tui.LensEnv, rb *halyard.Block) []tui.Choice {
 	}
 	p, _, _ := vocab.DecodeStepsV1(rb.Props)
 	var out []tui.Choice
-	for i, s := range p.Steps {
-		if i == maxSteps {
-			break
+	for _, steps := range [][]vocab.Step{p.Phases, p.Steps} {
+		for i, s := range steps {
+			if i == maxSteps {
+				break
+			}
+			if s.Path == "" || !halyard.ValidPath(s.Path) {
+				continue
+			}
+			path := s.Path
+			out = append(out, tui.Choice{Label: one(s.Label) + "  " + one(path), Run: func() tea.Cmd { return env.Open(path) }})
 		}
-		if s.Path == "" || !halyard.ValidPath(s.Path) {
-			continue
-		}
-		path := s.Path
-		out = append(out, tui.Choice{Label: one(s.Label) + "  " + one(path), Run: func() tea.Cmd { return env.Open(path) }})
 	}
 	return out
 }
