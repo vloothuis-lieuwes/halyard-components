@@ -836,6 +836,11 @@ export const manifest: Manifest = {
           "default": false,
           "doc": "True when changed after posting."
         },
+        "mark": {
+          "type": "string",
+          "default": "",
+          "doc": "The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent."
+        },
         "markdown": {
           "type": "string",
           "default": "",
@@ -1978,6 +1983,8 @@ export interface MessageV1 {
   author: Person;
   /** True when changed after posting. */
   edited: boolean;
+  /** The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent. */
+  mark: string;
   /** Markdown source. Raw HTML is never rendered. */
   markdown: string;
   /** Reactions. */

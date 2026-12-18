@@ -841,6 +841,11 @@ const manifestJSON = `{
 					"default": false,
 					"doc": "True when changed after posting."
 				},
+				"mark": {
+					"type": "string",
+					"default": "",
+					"doc": "The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent."
+				},
 				"markdown": {
 					"type": "string",
 					"default": "",
@@ -2740,6 +2745,8 @@ type MessageV1 struct {
 	Author Person `json:"author"`
 	// True when changed after posting.
 	Edited bool `json:"edited"`
+	// The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent.
+	Mark string `json:"mark"`
 	// Markdown source. Raw HTML is never rendered.
 	Markdown string `json:"markdown"`
 	// Reactions.
@@ -2761,6 +2768,7 @@ func messageV1FromValue(v any) MessageV1 {
 		At:        manifest.String(m["at"]),
 		Author:    PersonFromValue(m["author"]),
 		Edited:    manifest.Bool(m["edited"]),
+		Mark:      manifest.String(m["mark"]),
 		Markdown:  manifest.String(m["markdown"]),
 		Reactions: manifest.List(m["reactions"], ReactionFromValue),
 		Text:      manifest.String(m["text"]),
@@ -2773,6 +2781,7 @@ func (v MessageV1) Encode() map[string]any {
 		"at":        v.At,
 		"author":    v.Author.Encode(),
 		"edited":    v.Edited,
+		"mark":      v.Mark,
 		"markdown":  v.Markdown,
 		"reactions": manifest.ListValue(v.Reactions, Reaction.Encode),
 		"text":      v.Text,

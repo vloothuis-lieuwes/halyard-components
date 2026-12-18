@@ -838,6 +838,11 @@ public enum Components: Vocabulary {
                   "default": false,
                   "doc": "True when changed after posting."
                 },
+                "mark": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent."
+                },
                 "markdown": {
                   "type": "string",
                   "default": "",
@@ -2280,6 +2285,8 @@ public enum Components: Vocabulary {
         public var author: Components.Person
         /// True when changed after posting.
         public var edited: Bool
+        /// The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent.
+        public var mark: String
         /// Markdown source. Raw HTML is never rendered.
         public var markdown: String
         /// Reactions.
@@ -2292,6 +2299,7 @@ public enum Components: Vocabulary {
             self.at = values["at"].string
             self.author = Components.Person(values["author"].object)
             self.edited = values["edited"].bool
+            self.mark = values["mark"].string
             self.markdown = values["markdown"].string
             self.reactions = values["reactions"].list.map { Components.Reaction(Optional($0).object) }
             self.text = values["text"].string

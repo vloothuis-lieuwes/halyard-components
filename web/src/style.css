@@ -1350,3 +1350,21 @@ halyard-app .hy-menu-list {
 @media (hover: hover) and (pointer: fine) {
   .hy-attachment:not(:hover, :focus-within) .hy-act:has(.hy-action-unlink) { opacity: 0; }
 }
+
+.hyc-recurrence, .hyc-days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .75rem;
+}
+.hyc-recurrence > label { flex: 1 1 8rem; }
+.hyc-recurrence > details, .hyc-days { flex-basis: 100%; }
+.hyc-recurrence summary { cursor: pointer; }
+.hyc-days label { display: flex; gap: .3rem; align-items: center; }
+
+.hyc-mark-comment {
+  overflow-wrap: anywhere;
+  margin-block: 0 1rem;
+  max-height: 45dvh;
+  overflow: auto;
+}
