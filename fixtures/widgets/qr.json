@@ -1,0 +1,19 @@
+{
+  "name": "QR code",
+  "group": "item",
+  "status": "built",
+  "covers": "A QR code and the original text for an event invitation (vocabulary 11.12).",
+  "check": "ok",
+  "outline": "- ! halyard-components.qr@1: Event link\n",
+  "page": {
+    "halyard": "2.1",
+    "path": "/w/qr",
+    "title": "Event invitation",
+    "position": "p1",
+    "subject": "event",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {"id": "join", "type": "halyard-components.qr@1", "label": "Event link", "props": {"value": "https://example.org/event"}}
+    ]
+  }
+}

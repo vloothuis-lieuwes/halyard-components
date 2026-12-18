@@ -109,8 +109,9 @@ npm run demo
 The [team workshop](web/demo/workshop.ts) at
 [workshop.html](http://localhost:5175/workshop.html#/start) runs without
 the Go server. It combines a QR invitation, a process diagram, grouped
-ideas, voting and action planning. The [gallery example](fixtures/widgets/workshop.json)
-shows the same components in a read-only item page across clients.
+ideas, voting and action planning. The gallery includes read-only examples of the
+[workshop](fixtures/widgets/workshop.json) and a [QR invitation](fixtures/widgets/qr.json)
+across clients.
 
 Simulate another user. Each call changes the status or priority of a random
 ticket, and every open client updates:

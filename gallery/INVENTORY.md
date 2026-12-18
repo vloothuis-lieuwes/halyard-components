@@ -197,7 +197,8 @@ The "rela sends" column says whether rela's Halyard mapping
 | Proposed changes | `src/components/entity/LLMProposalDialog.vue`<br>`LLMBatchProposalDialog.vue` | Proposed property changes with checkboxes, grouped per item in the batch version, all unticked. | Tick changes or a whole item, then Apply. | Core: a form of `boolean` inputs and a submit. | Covered | yes | `w-item-proposal` |
 | Command output | `src/components/entity/CommandModal.vue`<br>`src/components/common/ScriptErrorPanel.vue` | Streaming output lines, a status, files to download; a script error with message, file:line and stack. | Download; copy; close. | Components: `log@1`, `download@1`, `text@1`. | Covered | yes | `w-item-command-output` |
 | Flashcard | None: for a practice-test app | A card with a front and a back, such as a word and its translation, and an optional picture on the back. | Click, Space or Enter flips it; Knew it and Not yet show once the back shows. | Components: `flashcard@1` with block actions (vocabulary 11.10). | Built | no | `w-flashcard` |
-| Team workshop | Team retrospective example | Grouped ideas, priorities, process diagram and QR link. | Review placements and scan the workshop link. | `steps@1`, `clusters@1`, `matrix@1`, `diagram@1` and `qr@1` (vocabulary 11.11 and 11.12). | Built | no | `w-workshop` |
+| QR code | Event invitation | A QR code with a readable address. | Scan the code or copy the link. | `qr@1` (vocabulary 11.12). | Built | no | `w-qr` |
+| Team workshop | Team retrospective example | Grouped ideas, priorities and process diagram. | Review placements and the steps in the process. | `steps@1`, `clusters@1`, `matrix@1` and `diagram@1` (vocabulary 11.11). | Built | no | `w-workshop` |
 
 ### Navigation
 

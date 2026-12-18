@@ -2,9 +2,9 @@
   "name": "Team workshop",
   "group": "item",
   "status": "built",
-  "covers": "Phases, grouped notes, an effort and impact matrix, a directed diagram and a QR code (vocabulary 11.11 and 11.12).",
+  "covers": "Phases, grouped notes, an effort and impact matrix and a directed diagram (vocabulary 11.11).",
   "check": "ok",
-  "outline": "- ! halyard-components.steps@1: Phases\n- ! halyard-components.clusters@1: Ideas\n- ! halyard-components.matrix@1: Priorities\n- ! halyard-components.diagram@1: Process\n- ! halyard-components.qr@1: Workshop link\n",
+  "outline": "- ! halyard-components.steps@1: Phases\n- ! halyard-components.clusters@1: Ideas\n- ! halyard-components.matrix@1: Priorities\n- ! halyard-components.diagram@1: Process\n",
   "page": {
     "halyard": "2.1",
     "path": "/w/workshop",
@@ -39,8 +39,7 @@
       {"id": "process", "type": "halyard-components.diagram@1", "label": "Process", "props": {
         "nodes": [{"id": "team", "label": "Team"}, {"id": "review", "label": "Peer review"}, {"id": "release", "label": "Release"}],
         "edges": [{"from": "team", "to": "review", "label": "Draft"}, {"from": "review", "to": "release", "label": "Approval"}]
-      }},
-      {"id": "link", "type": "halyard-components.qr@1", "label": "Workshop link", "props": {"value": "https://example.org/workshop"}}
+      }}
     ]
   }
 }
