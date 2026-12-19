@@ -1,6 +1,6 @@
 # Third-party notices
 
-The Swift package and RelaApp depend on these packages. Builds of RelaApp
+The Swift package and ReferenceApp depend on these packages. Builds of ReferenceApp
 contain them. The MIT and BSD licence texts follow; the Apache License 2.0
 is at https://www.apache.org/licenses/LICENSE-2.0.
 

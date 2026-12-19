@@ -44,7 +44,7 @@ pull request the site marks the pictures that changed against `main`.
   driver does. The screen is written as SVG for the site and as plain text
   to `gallery/tui/`. The text files are committed; CI fails when they are
   stale, so a TUI change shows as a text diff in the pull request.
-- **Apple shots use the Rela app.** A debug build of RelaApp reads
+- **Apple shots use the reference app.** A debug build of ReferenceApp reads
   `HALYARD_URL`, `HALYARD_PATH` and `HALYARD_NOW`. On macOS the
   `HALYARD_SNAPSHOT` hook draws the window with `cacheDisplay`, without the
   screen recording permission. That cannot draw the translucent sidebar, so

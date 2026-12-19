@@ -1,16 +1,18 @@
 import Halyard
 import HalyardComponents
 import HalyardUI
-import RelaSettings
+import HalyardSettings
 import SwiftUI
 
-/// A generic Halyard app pointed at a rela server. It knows Halyard and the
-/// halyard-components vocabulary, never rela.
+/// Reference client for servers using the shared vocabulary.
 @main
-struct RelaApp: App {
-    @State private var settings = ServerSettings()
+struct ReferenceApp: App {
+    @State private var settings = ServerSettings(keychain: KeychainStore(service: "dev.halyard.reference.token"))
 
     init() {
+        #if DEBUG
+        setGalleryClock()
+        #endif
         #if DEBUG && os(macOS)
         Snapshot.scheduleIfAsked()
         #endif
@@ -38,10 +40,10 @@ struct RootView: View {
         Group {
             if let server = settings.server {
                 HalyardApp(server: server, renderers: .components(),
-                    token: tokenProvider(keychain, server: server),
+                    token: tokenProvider(settings.keychain, server: server),
                     settings: { editing = true },
                     start: settings.startPath)
-                    .id(server)
+                    .id(settings.revision)
             } else {
                 NavigationStack { SettingsView(settings: settings) }
             }
