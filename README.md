@@ -48,13 +48,13 @@ breaks readers.
 | `fixtures/`           | Example pages, one JSON file each, with the expected outline and lens check result. `fixtures/widgets/` holds the gallery app: one page per kind of widget of the Vue app of rela (`gallery/INVENTORY.md`). |
 | `go/vocab`            | Generated types and decoders, prop views, `CheckLens`, the `span` optimistic kind. |
 | `go/tui`              | The demo terminal client for board, timeline, table and item.           |
-| `go/tuilens` | All eight lenses for the core terminal client, including `cmd/rela-tui`. |
+| `go/tuilens` | All eight lenses for the core terminal client, including `cmd/halyard-tui`. |
 | `go/demo`             | An in-memory ticket tracker served over Halyard.                |
 | `go/cmd/demo-server`  | Runs the demo server.                                           |
 | `go/cmd/demo-tui`     | Runs the terminal client against a server.                      |
 | `web/`                | `@sourcehaven/halyard-components`: Lit renderers for the web client in `@sourcehaven/halyard/lit`. |
 | `web/demo/`           | The Go server demo, fixture browser and in-memory team workshop. |
-| `swift/`              | `HalyardComponents`: SwiftUI renderers for the Swift client of halyard core, and `RelaApp`, a client for iOS and macOS. Markdown inputs use the Buttermilk editor. |
+| `swift/`              | `HalyardComponents`: SwiftUI renderers for the Swift client of halyard core, and `ReferenceApp`, a client for iOS and macOS. Markdown inputs use the Buttermilk editor. |
 | `gallery/`            | Every story in every client, with screenshots. See `gallery/README.md`. |
 
 ## Development setup

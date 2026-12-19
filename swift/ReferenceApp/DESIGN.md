@@ -1,6 +1,6 @@
-# RelaApp: design and threat model
+# ReferenceApp: design and threat model
 
-RelaApp is a generic Halyard client for iOS and macOS. It connects to one
+ReferenceApp is a generic Halyard client for iOS and macOS. It connects to one
 server at a time and draws pages with `HalyardComponents`. It holds no rela
 code: everything it shows comes from the server.
 
@@ -23,7 +23,7 @@ code: everything it shows comes from the server.
   ATS sets only `NSAllowsLocalNetworking`, in every build.
 - Every request carries the server's own origin as `Origin`, because rela
   refuses Halyard requests without one.
-- The rules live in the `RelaSettings` target, so tests cover them.
+- The rules live in the `HalyardSettings` target, so tests cover them.
 
 ## Threats
 

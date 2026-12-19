@@ -13,7 +13,7 @@ import (
 	"github.com/charmbracelet/colorprofile"
 	uv "github.com/charmbracelet/ultraviolet"
 	// x/vt, not its successor charm.land/cvt: cvt needs a newer ultraviolet than
-	// tuilens uses, and the shots must use the libraries rela-tui ships with.
+	// tuilens uses, and the shots must use the libraries halyard-tui ships with.
 	"github.com/charmbracelet/x/vt"
 	"github.com/vloothuis-lieuwes/halyard/go/client/tui"
 

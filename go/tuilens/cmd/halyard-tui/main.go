@@ -1,8 +1,8 @@
-// Command rela-tui is the Halyard terminal client with every lens and type
+// Command halyard-tui is the Halyard terminal client with every lens and type
 // of the halyard-components vocabulary. It works with any Halyard server
-// that uses this vocabulary, such as rela-halyard.
+// that uses this vocabulary, including the gallery.
 //
-//	rela-tui -server http://127.0.0.1:8106/api/halyard
+//	halyard-tui -server http://127.0.0.1:7747/fixtures
 //
 // A bearer token, when the server needs one, is read from HALYARD_TOKEN.
 // -palette safe, or HALYARD_PALETTE=safe, draws recognition colours and
@@ -26,7 +26,7 @@ import (
 )
 
 func main() {
-	server := flag.String("server", "http://127.0.0.1:8106/api/halyard", "base URL of the Halyard binding")
+	server := flag.String("server", "http://127.0.0.1:7747/fixtures", "base URL of the Halyard binding")
 	insecure := flag.Bool("insecure", false, "allow plain http to a host that is not loopback")
 	logPath := flag.String("log", "", "write type names of unsupported types to this file")
 	start := flag.String("open", "", "page path to open first, instead of the home page")
@@ -38,7 +38,7 @@ func main() {
 	if *pal != "" {
 		n, err := tuilens.ParsePalette(*pal)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "rela-tui:", err)
+			fmt.Fprintln(os.Stderr, "halyard-tui:", err)
 			os.Exit(2)
 		}
 		opts = append(opts, tuilens.WithPalette(n))
@@ -48,7 +48,7 @@ func main() {
 	if *logPath != "" {
 		f, err := os.OpenFile(*logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "rela-tui:", err)
+			fmt.Fprintln(os.Stderr, "halyard-tui:", err)
 			os.Exit(1)
 		}
 		defer f.Close()
@@ -72,7 +72,7 @@ func main() {
 		NoImages:  !*images,
 	})
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "rela-tui:", err)
+		fmt.Fprintln(os.Stderr, "halyard-tui:", err)
 		os.Exit(1)
 	}
 }

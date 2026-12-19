@@ -87,8 +87,8 @@ jobs:
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
           echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
       - run: xcodegen generate
-        working-directory: swift/RelaApp
-      - run: xcodebuild -project RelaApp.xcodeproj -scheme RelaApp-iOS -destination 'generic/platform=iOS Simulator' build
-        working-directory: swift/RelaApp
-      - run: xcodebuild -project RelaApp.xcodeproj -scheme RelaApp-macOS -destination 'platform=macOS' build
-        working-directory: swift/RelaApp
+        working-directory: swift/ReferenceApp
+      - run: xcodebuild -project ReferenceApp.xcodeproj -scheme ReferenceApp-iOS -destination 'generic/platform=iOS Simulator' build
+        working-directory: swift/ReferenceApp
+      - run: xcodebuild -project ReferenceApp.xcodeproj -scheme ReferenceApp-macOS -destination 'platform=macOS' build
+        working-directory: swift/ReferenceApp

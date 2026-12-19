@@ -10,10 +10,9 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "HalyardComponents", targets: ["HalyardComponents"]),
-        .library(name: "RelaSettings", targets: ["RelaSettings"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/vloothuis-lieuwes/halyard", revision: "c72892a7c128a0c77ef866d78e5c472c0d17ebab"),
+        .package(url: "https://github.com/vloothuis-lieuwes/halyard", revision: "a74889671b8f659570199cd0c890b4f3b9aa680f"),
         .package(url: "https://github.com/vloothuis/buttermilk", revision: "25d7ff19a9af9272d4e720a7a4a9dfd630238434"),
         .package(url: "https://github.com/swiftlang/swift-markdown.git", exact: "0.9.0"),
         .package(url: "https://github.com/swiftlang/swift-cmark.git", exact: "0.9.0"),
@@ -28,8 +27,6 @@ let package = Package(
             .product(name: "Markdown", package: "swift-markdown"),
             .product(name: "cmark-gfm", package: "swift-cmark"),
         ]),
-        .target(name: "RelaSettings"),
         .testTarget(name: "HalyardComponentsTests", dependencies: ["HalyardComponents"]),
-        .testTarget(name: "RelaSettingsTests", dependencies: ["RelaSettings"]),
     ]
 )

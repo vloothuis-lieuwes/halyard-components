@@ -203,3 +203,15 @@ func TestRegisterDisplay(t *testing.T) {
 		t.Errorf("display %+v", d)
 	}
 }
+
+func TestRecordKeyVisibility(t *testing.T) {
+	defer setDisplay(disp())
+	setDisplay(Display{HideRecordKeys: true})
+	if recordKey("internal") != "" {
+		t.Fatal("displayed a hidden key")
+	}
+	setDisplay(Display{})
+	if recordKey("public") != "public" {
+		t.Fatal("missing default key")
+	}
+}
