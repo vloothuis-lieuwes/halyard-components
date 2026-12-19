@@ -29,6 +29,8 @@ type Display struct {
 	// Palette draws slots and scales: palette.Standard, or palette.Safe for
 	// colour vision.
 	Palette palette.Name
+	// HideRecordKeys leaves technical identifiers out of display text.
+	HideRecordKeys bool
 }
 
 // PaletteEnv is the environment variable that picks the palette when no
@@ -376,4 +378,11 @@ func choiceColor(props map[string]any, value string) (tui.TagColor, bool) {
 		return tui.TagColor{Foreground: p.FG, Background: p.BG}, true
 	}
 	return tui.TagColor{}, false
+}
+
+func recordKey(key string) string {
+	if disp().HideRecordKeys {
+		return ""
+	}
+	return key
 }

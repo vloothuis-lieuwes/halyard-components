@@ -96,7 +96,7 @@ func (t *table) rows() []item {
 func rowKey(b *halyard.Block) (key, tone string) {
 	if b.Type == vocab.TypeRecordV1 {
 		p, _, _ := vocab.DecodeRecordV1(b.Props)
-		return one(p.Key), vocab.DecorTone(b.Decor)
+		return one(recordKey(p.Key)), vocab.DecorTone(b.Decor)
 	}
 	return "", ""
 }

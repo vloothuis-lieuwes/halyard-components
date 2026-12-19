@@ -204,7 +204,7 @@ func cardLike(label, key, tone string, fs []baseline.Field, text string, width i
 // span.
 func viewRecord(it tui.Item[vocab.RecordV1]) string {
 	p := it.Props
-	s := cardLike(it.Block.Label, p.Key, vocab.DecorTone(it.Block.Decor), p.Fields, p.Text, it.Width, recordLook(it.Block, p))
+	s := cardLike(it.Block.Label, recordKey(p.Key), vocab.DecorTone(it.Block.Decor), p.Fields, p.Text, it.Width, recordLook(it.Block, p))
 	if p.Span != nil {
 		s += "\n  " + stDim.Render(one(p.Span.Start)+" → "+one(p.Span.End))
 	}

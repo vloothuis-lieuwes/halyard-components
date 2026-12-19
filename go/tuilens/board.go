@@ -536,7 +536,7 @@ func (b *board) card(c *halyard.Block, w int, st tui.LensState) []string {
 	var fields string
 	if c.Type == vocab.TypeRecordV1 {
 		p, _, _ := vocab.DecodeRecordV1(c.Props)
-		key, tone, text = p.Key, vocab.DecorTone(c.Decor), p.Text
+		key, tone, text = recordKey(p.Key), vocab.DecorTone(c.Decor), p.Text
 		fields = fieldsLine(p.Fields, false, recordLook(c, p))
 	} else {
 		fields = fieldsLine(rowFields(c), false, look{})

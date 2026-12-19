@@ -103,7 +103,7 @@ func (t *timeline) rows() []item {
 			var color *vocab.Swatch
 			if blk.Type == vocab.TypeRecordV1 {
 				p, _, _ := vocab.DecodeRecordV1(blk.Props)
-				span, tone, key, color = p.Span, vocab.DecorTone(blk.Decor), p.Key, vocab.DecorColor(blk.Decor)
+				span, tone, key, color = p.Span, vocab.DecorTone(blk.Decor), recordKey(p.Key), vocab.DecorColor(blk.Decor)
 				if f, to, ok := spanDays(span); ok {
 					grow(f, to)
 					if _, ok := vocab.BarPlan(p); ok {

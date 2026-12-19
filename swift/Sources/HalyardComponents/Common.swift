@@ -164,12 +164,25 @@ struct Chip: View {
     }
 }
 
+private struct RecordKeysVisible: EnvironmentKey {
+    static let defaultValue = true
+}
+
+public extension EnvironmentValues {
+    /// Hide technical keys while retaining the values for action templates.
+    var recordKeysVisible: Bool {
+        get { self[RecordKeysVisible.self] }
+        set { self[RecordKeysVisible.self] = newValue }
+    }
+}
+
 /// A short identifier such as TKT-12.
 struct KeyText: View {
+    @Environment(\.recordKeysVisible) private var visible
     let key: String
 
     var body: some View {
-        if !key.isEmpty {
+        if visible && !key.isEmpty {
             Text(verbatim: key).font(.system(.caption2, design: .monospaced)).foregroundStyle(.secondary)
         }
     }
