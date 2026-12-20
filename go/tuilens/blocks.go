@@ -199,10 +199,10 @@ func cardLike(label, key, tone string, fs []baseline.Field, text string, width i
 	return strings.Join(lines, "\n")
 }
 
-// viewRecord draws record@1 outside a lens that places it: a card with
+// ViewRecord draws record@1 outside a lens that places it: a card with
 // its key, tone, fields and text, and its dates when it has a
 // span.
-func viewRecord(it tui.Item[vocab.RecordV1]) string {
+func ViewRecord(it tui.Item[vocab.RecordV1]) string {
 	p := it.Props
 	s := cardLike(it.Block.Label, p.Key, vocab.DecorTone(it.Block.Decor), p.Fields, p.Text, it.Width, recordLook(it.Block, p))
 	if p.Span != nil {

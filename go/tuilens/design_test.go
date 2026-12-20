@@ -87,3 +87,14 @@ func TestNavBadgeShortIsItsFirstWord(t *testing.T) {
 		t.Fatalf("%+v", e)
 	}
 }
+
+func TestDashboardFieldWidths(t *testing.T) {
+	g := newGrid([]vocab.Column{{Label: "Space"}, {Label: "Context"}, {Label: "Due"}})
+	g.minWidths = []int{64, 100, 0}
+	for _, w := range []int{100, 99, 64, 63, 120} {
+		h := ansi.Strip(g.headings(w))
+		if strings.Contains(h, "Context") != (w >= 100) || strings.Contains(h, "Space") != (w >= 64) || !strings.Contains(h, "Due") {
+			t.Fatalf("width %d: %q", w, h)
+		}
+	}
+}
