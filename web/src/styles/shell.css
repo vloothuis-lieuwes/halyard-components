@@ -390,3 +390,17 @@ halyard-app .hy-regions-trailing {
   width: min(24rem, calc(100vw - 2rem));
 }
 .hy-toast > button { margin-left: auto; }
+
+halyard-app .hy-saved-views { padding: .5rem; border-bottom: 1px solid var(--rl-color-border); overflow: auto; }
+halyard-app .hy-saved-views summary { cursor: pointer; color: var(--rl-color-text-muted); }
+halyard-app dialog.hy-dialog .hy-saved-views :is(form, div) { display: flex; flex-direction: row; align-items: center; gap: .5rem; margin-block: .5rem; }
+halyard-app .hy-saved-views input { padding: .4rem; border: 1px solid var(--rl-color-border); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); color: inherit; }
+halyard-app .hy-saved-views :is(input, button:first-child) { flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; }
+halyard-app .hy-saved-views div button:first-child { border: 0; padding: .4rem; border-radius: var(--rl-radius-md); color: var(--rl-color-text); background: transparent; font: inherit; cursor: pointer; }
+halyard-app .hy-saved-views div button:first-child:hover { background: var(--rl-color-bg-hover); }
+halyard-app .hy-saved-views small, halyard-app .hy-palette-detail { color: var(--rl-color-text-muted); font-size: .875em; }
+halyard-app .hy-saved-views form { flex-wrap: wrap; }
+halyard-app .hy-saved-views form input { flex-basis: 10rem; }
+halyard-app dialog.hy-columns { gap: .25rem; }
+halyard-app dialog.hy-columns strong { margin-bottom: .5rem; }
+halyard-app dialog.hy-columns form.hy-buttons { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: .75rem; }

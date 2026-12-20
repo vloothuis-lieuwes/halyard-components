@@ -442,3 +442,69 @@ it("remembers a resized title column when the host enables preferences", async (
   expect(JSON.parse(localStorage.getItem(key)!).widths["@title"]).toBe(80);
   localStorage.removeItem(key);
 });
+
+it("does not submit twice or erase the next draft when quick add is slow", async () => {
+  const page = fixturePage("table.json");
+  addForm(page, "add", "Add", { id: "add", label: "Add", kind: "submit" }, [{ name: "title", label: "Title", required: true }], true);
+  let finish!: () => void;
+  const server = new FakeServer();
+  server.answer = () => new Promise(resolve => { finish = () => resolve({ outcome: "stored" }); });
+  const { app } = await show(page, server);
+  app.querySelector<HTMLButtonElement>(".hy-quick-add-button")!.click();
+  await settle(app);
+  const input = app.querySelector<HTMLInputElement>(".hy-quick-add input")!;
+  input.value = "First";
+  input.dispatchEvent(new Event("input"));
+  for (let i = 0; i < 2; i++) input.form!.dispatchEvent(new Event("submit", { cancelable: true }));
+  await settle(app);
+  input.value = "Second";
+  input.dispatchEvent(new Event("input"));
+  finish();
+  await settle(app);
+  expect(server.submits).toHaveLength(1);
+  expect(input.value).toBe("Second");
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await settle(app);
+  expect(document.activeElement).toBe(app.querySelector(".hy-quick-add-button"));
+});
+
+it("selects visible rows by keyboard and excludes collapsed groups from select all", async () => {
+  const page = fixturePage("table.json");
+  page.classes = { r: { actions: ["close"] } };
+  page.blocks[2]!.class = "r";
+  page.actions = [...(page.actions ?? []), { id: "close", label: "Close", scope: { level: "block" }, kind: "submit", many: true } as Action];
+  const { app, server } = await show(page);
+  const first = app.querySelector<HTMLElement>("tr.hy-row")!;
+  first.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+  await settle(app);
+  expect(first.classList.contains("hy-chosen")).toBe(true);
+  const all = app.querySelector<HTMLInputElement>("thead input")!;
+  expect(all.indeterminate).toBe(true);
+  app.querySelector<HTMLButtonElement>(".hy-group-toggle")!.click();
+  await settle(app);
+  all.click();
+  await settle(app);
+  expect(app.querySelectorAll("tr.hy-chosen").length).toBeGreaterThan(0);
+  const visible = [...app.querySelectorAll<HTMLElement>("tr.hy-chosen")].map(r => r.dataset.hyBlock);
+  [...app.querySelectorAll<HTMLButtonElement>(".hy-bulk button")].find(b => text(b) === "Close")!.click();
+  await settle(app);
+  expect(server.submits[0]?.subjects).toEqual(visible);
+});
+
+it("hides and restores table columns without removing their cells", async () => {
+  const page = fixturePage("table.json");
+  const { app } = await mount(page, new FakeServer(), {
+    setup: a => { a.setAttribute("data-table-preferences", ""); registerTable(a.renderers); },
+  });
+  const col = app.querySelector<HTMLTableCellElement>("td[data-field]")!;
+  const toggle = app.querySelector<HTMLInputElement>(".hy-columns input")!;
+  toggle.click();
+  await settle(app);
+  expect(col.isConnected && col.hidden).toBe(true);
+  const key = "hy-table:" + page.path.split("?")[0];
+  expect(JSON.parse(localStorage.getItem(key)!).hidden).toEqual([col.dataset.field]);
+  app.querySelector<HTMLButtonElement>(".hy-columns button")!.click();
+  await settle(app);
+  expect(col.hidden).toBe(false);
+  localStorage.removeItem(key);
+});
