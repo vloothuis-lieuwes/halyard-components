@@ -1396,3 +1396,7 @@ halyard-app .hy-menu-list {
 @media (hover: hover) {
   .hy-choice-trigger:not(:hover,:focus-visible,[aria-expanded=true]) .hy-choice-arrow { opacity: 0; }
 }
+
+[data-table-preferences] .hy-table thead th:has(.hy-column-grip) { position: relative; }
+.hy-column-grip { position: absolute; inset-block: 0; inset-inline-end: 0; width: 7px; cursor: col-resize; touch-action: none; }
+.hy-column-grip:is(:focus-visible, :hover, :active) { box-shadow: inset -2px 0 currentColor; }
