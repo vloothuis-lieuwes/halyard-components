@@ -1400,3 +1400,11 @@ halyard-app .hy-menu-list {
 [data-table-preferences] .hy-table thead th:has(.hy-column-grip) { position: relative; }
 .hy-column-grip { position: absolute; inset-block: 0; inset-inline-end: 0; width: 7px; cursor: col-resize; touch-action: none; }
 .hy-column-grip:is(:focus-visible, :hover, :active) { box-shadow: inset -2px 0 currentColor; }
+
+.hy-editable-title { display: flex; gap: .5rem; align-items: center; }
+.hy-editable-title hyc-cell-edit { flex: 1; min-width: 0; }
+.hy-editable-title .hy-title-link { display: inline-flex; padding: .25rem; }
+.hy-table :is(th, td)[hidden] { display: none; }
+.hy-columns:not([open]) { display: none; }
+.hy-columns[open] { width: min(22rem, 92vw); text-align: start; font-weight: normal; white-space: normal; }
+.hy-columns label { display: flex; align-items: center; gap: .5rem; padding-block: .4rem; cursor: pointer; }
