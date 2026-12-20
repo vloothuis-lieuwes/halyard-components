@@ -307,7 +307,18 @@ html.hy-atlas.dark { --hya-label: var(--rl-color-text-subtle); --hya-line: var(-
     & > :is(p, h3, h4, h5, h6) + p { margin-top: 6px; }
     & > :is(h3, h4, h5, h6):not(:first-child) { margin-top: 16px; }
   }
-  & .hy-relations--inline .hy-relation-items > .hy-block:only-of-type { flex: 1 1 0; }
+  & .hy-relations--inline .hy-relation-items { gap: 4px; }
+  & .hy-relations--inline .hy-relation-items > .hy-actions { margin-inline-start: 0; }
+  & .hy-relations--inline .hy-block { flex: 0 1 auto; }
+  & .hy-autosave .hyc-date { width: min(100%, 15ch); }
+  & .hy-autosave .hyc-date input.hyc-date-text { width: 100%; padding-inline: 0 32px; }
+  & .hy-autosave .hyc-multi-trigger { border-color: transparent; padding-inline: 0; background: transparent; width: fit-content; max-width: 100%; }
+  & .hy-autosave .hyc-multi-value.hy-field-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  & .hy-autosave .hy-tag { padding: 2px 8px; border-radius: 3px; font-size: 13px; font-weight: 400; }
+  @media (hover: hover) {
+    & .hy-autosave:not(:hover,:focus-within) :is(.hyc-date-button,.hyc-multi-trigger svg),
+    & .hy-relations--inline:not(:hover,:focus-within):has(.hy-block--record) .hy-act:has(.hy-action-plus) { opacity: 0; }
+  }
 }
 .hy-atlas .hy-input.hy-autosave:not(.hy-invalid) select.hy-choice-colored {
   appearance: auto;

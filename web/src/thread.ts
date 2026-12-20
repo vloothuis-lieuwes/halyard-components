@@ -77,6 +77,21 @@ function message(view: ViewContext, block: Block, p: MessageV1): TemplateResult 
   const actions = view.resolver.blockActions(block.id);
   const author = p.author.name || block.label || "";
   const tone = decorTone(block.decor);
+  const target = view.page.links?.find(l => l.from === block.id && l.kind === "halyard.related@1" && l.label);
+  const jump = (e: Event) => {
+    const root = (e.currentTarget as HTMLElement).closest(".hy-item");
+    if (!root || !target) return;
+    const id = CSS.escape(target.to);
+    const el = root.querySelector<HTMLElement>(`[data-hy-input="${id}"],[data-hy-block="${id}"],[data-hy-id="${id}"]`);
+    if (!el) return;
+    const field = el.closest<HTMLElement>(".hy-input") ?? el;
+    if (!field.getClientRects().length) field.closest("form")?.querySelector<HTMLButtonElement>(".hy-show-empty[aria-expanded=false]")?.click();
+    requestAnimationFrame(() => {
+      const focus = el.matches("input,select,button,textarea,[tabindex]") ? el : el.querySelector<HTMLElement>("input,select,button,textarea");
+      focus?.focus({ preventScroll: true });
+      field.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    });
+  };
   return html`<article class="hy-message hy-tone--${tone} ${view.selected === block.id ? "hy-selected" : ""}" tabindex="0"
     data-hy-block=${block.id} @focus=${() => view.select(block.id)}>
     <span class="hy-avatar" aria-hidden="true">${initials(author)}</span>
@@ -84,6 +99,7 @@ function message(view: ViewContext, block: Block, p: MessageV1): TemplateResult 
       <header class="hy-message-head">
         ${toneMark(tone)}<span class="hy-message-author">${author}</span>${p.author.agent ? html` <span class="hy-message-agent">${t("automated")}</span>` : nothing}
         ${p.at ? html`<time class="hy-message-at" datetime=${p.at} title=${p.at}>${formatAt(p.at, new Date(), view.page.lens === T.item)}</time>` : nothing}
+        ${target ? html`<button type="button" class="hy-message-target" @click=${jump}>${target.label}</button>` : nothing}
         ${p.edited ? html`<span class="hy-message-edited">${t("edited")}</span>` : nothing}
         ${actions.length
           ? html`<details class="hy-menu">

@@ -110,6 +110,17 @@ describe("halyard-components.nav@1", () => {
     expect(text(app)).toContain("Inbox");
   });
 
+  it("replaces the icon with an initial and keeps counts separate", async () => {
+    const page = fixturePage("menu.json");
+    const bugs = page.blocks.find((b) => b.id === "bugs")!;
+    bugs.props = { fields: [{ field: "initial", label: "Initial", value: "É" }, { field: "count", label: "Count", value: "3" }] };
+    const { app } = await mount(page, server(), opts());
+    const row = app.querySelector('a[data-hy-block="bugs"]')!;
+    expect(text(row.querySelector(".hy-nav-initial"))).toBe("É");
+    expect(row.querySelector("svg.hy-nav-icon")).toBeNull();
+    expect([...row.querySelectorAll(".hy-nav-badge")].map(text)).toEqual(["3"]);
+  });
+
   it("draws the record's field values as badges, coloured by looks@1 per field", async () => {
     const page = fixturePage("menu.json");
     const bugs = page.blocks.find((b) => b.id === "bugs")!;
