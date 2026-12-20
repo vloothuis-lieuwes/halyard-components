@@ -123,8 +123,9 @@ func fieldValue(fs []baseline.Field, key string) string {
 // grid lays out rows as a Title column and field columns, one line per
 // row: table@1 and the tile tables of dashboard@1 (vocabulary 11.3).
 type grid struct {
-	cols   []vocab.Column
-	widths []int // natural widths, measured per change; 0 is the title
+	minWidths []int // optional tile width thresholds, one per field
+	cols      []vocab.Column
+	widths    []int // natural widths, measured per change; 0 is the title
 	// shown, when set, gives the text of a cell with a kept edit and a
 	// mark of where it stands.
 	shown func(row, field string) (text string, ok bool)
@@ -163,6 +164,9 @@ func (g *grid) layout(width int) []int {
 	ws := make([]int, len(g.widths))
 	total := 0
 	for i, w := range g.widths {
+		if i > 0 && g.minWidths != nil && width < g.minWidths[i-1] {
+			continue
+		}
 		ws[i] = max(3, w)
 		total += ws[i] + 2
 	}
@@ -193,7 +197,9 @@ func (g *grid) headings(width int) string {
 	// values name the rows.
 	parts := []string{fit("", ws[0])}
 	for i, c := range g.cols {
-		parts = append(parts, fit(one(c.Label), ws[i+1]))
+		if ws[i+1] > 0 {
+			parts = append(parts, fit(one(c.Label), ws[i+1]))
+		}
 	}
 	return stBold.Render(strings.Join(parts, "  "))
 }
@@ -221,6 +227,9 @@ func (g *grid) line(b *halyard.Block, width int, marked, problem, sel bool, curs
 	parts := []string{fit(title, ws[0])}
 	for i, c := range g.cols {
 		w := ws[i+1]
+		if w == 0 {
+			continue
+		}
 		if g.shown != nil {
 			if v, ok := g.shown(b.ID, c.Field); ok {
 				parts = append(parts, fit(v, w))
@@ -239,7 +248,12 @@ func (g *grid) line(b *halyard.Block, width int, marked, problem, sel bool, curs
 	lead += toneDot(tone) + " "
 	if sel && cursor >= 0 && cursor < len(g.cols) {
 		// The cursor cell stands between brackets in the column gaps, not reversed.
-		k := cursor + 1
+		k := 1
+		for _, w := range ws[1 : cursor+1] {
+			if w > 0 {
+				k++
+			}
+		}
 		left := lead + strings.Join(parts[:k], "  ") + " ["
 		mid := parts[k]
 		right := "] " + strings.Join(parts[k+1:], "  ")

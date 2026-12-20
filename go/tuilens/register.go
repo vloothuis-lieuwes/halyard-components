@@ -45,7 +45,7 @@ func Register(r *tui.Renderers, opts ...Option) {
 	r.FormPresentation = draftPresentation
 	r.LongtextEditor = recurrenceEditor
 
-	tui.Block(r, vocab.TypeRecordV1, vocab.DecodeRecordV1, viewRecord)
+	tui.Block(r, vocab.TypeRecordV1, vocab.DecodeRecordV1, ViewRecord)
 	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText, tui.WithPassage(textPassage), tui.WithHeading[vocab.TextV1]())
 	tui.Block(r, vocab.TypePlacesV1, vocab.DecodePlacesV1, viewPlaces)
 	tui.Block(r, vocab.TypeMetricV1, vocab.DecodeMetricV1, viewMetric)
@@ -93,6 +93,13 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Input(r, vocab.InputRadio, tui.InputControl{Choices: true, Marks: verdictMarks})
 
 	for name, open := range lenses {
+		if name == vocab.TypeDashboardV1 && len(o.minWidths) > 0 {
+			open = withText(func(env tui.LensEnv) tui.LensView {
+				d := newDashboard(env).(*dashboard)
+				d.minWidths = o.minWidths
+				return d
+			})
+		}
 		tui.Lens(r, name, check(name), open)
 	}
 	// The board draws its lane forms itself, and the table, board and

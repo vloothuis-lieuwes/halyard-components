@@ -70,6 +70,7 @@ func (b *base) messageItem(blk *halyard.Block) item {
 // cell cursor between the cells of the selected row that have a field
 // action; Enter runs it (vocabulary 11.3).
 type dashboard struct {
+	minWidths map[string]int
 	listLens
 	// grids holds the tile table of each row in one, by row id.
 	grids map[string]*grid
@@ -86,6 +87,7 @@ func newDashboard(env tui.LensEnv) tui.LensView {
 
 func (d *dashboard) items() []item {
 	d.grids = map[string]*grid{}
+	var prev *grid
 	var items []item
 	for i, c := range d.root().Children {
 		if c.Markup == nil {
@@ -103,7 +105,8 @@ func (d *dashboard) items() []item {
 			}
 		}
 		if cols, ok := vocab.TileColumns(blocks); ok {
-			items = append(items, d.tileTable(cols, blocks)...)
+			items = append(items, d.tileTable(cols, blocks, prev)...)
+			prev = d.grids[blocks[0].ID]
 			continue
 		}
 		for i, b := range c.Children {
@@ -117,8 +120,23 @@ func (d *dashboard) items() []item {
 
 // tileTable returns the heading and the row lines of a tile table,
 // indented under the tile header.
-func (d *dashboard) tileTable(cols []vocab.Column, blocks []*halyard.Block) []item {
+func (d *dashboard) tileTable(cols []vocab.Column, blocks []*halyard.Block, prev *grid) []item {
 	g := newGrid(cols)
+	// Adjacent groups with matching columns share measurements, but
+	// keep separate grids so the cell cursor stops at group boundaries.
+	if prev != nil && slices.Equal(prev.cols, cols) {
+		g.widths = prev.widths
+	}
+	if len(d.minWidths) > 0 {
+		g.minWidths = make([]int, len(cols))
+		for i, col := range cols {
+			if minWidth := d.minWidths[col.Field]; minWidth > 0 && !slices.ContainsFunc(blocks, func(b *halyard.Block) bool {
+				return d.cellAction(b.ID, col.Field) != nil
+			}) {
+				g.minWidths[i] = minWidth
+			}
+		}
+	}
 	for i, b := range blocks {
 		if i < 300 {
 			g.measure(b)

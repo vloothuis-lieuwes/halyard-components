@@ -110,9 +110,21 @@ func colorFGBG(v string) (light, ok bool) {
 // Option changes how Register sets up the package.
 type Option func(*options)
 
+// WithDashboardFieldMinWidth hides a secondary dashboard field in tiles
+// narrower than cells. Fields with actions always stay accessible.
+func WithDashboardFieldMinWidth(field string, cells int) Option {
+	return func(o *options) {
+		if o.minWidths == nil {
+			o.minWidths = make(map[string]int)
+		}
+		o.minWidths[field] = cells
+	}
+}
+
 type options struct {
-	display *Display
-	palette *palette.Name
+	minWidths map[string]int
+	display   *Display
+	palette   *palette.Name
 }
 
 // WithDisplay sets the display instead of detecting it.
