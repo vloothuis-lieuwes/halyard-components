@@ -69,7 +69,7 @@ export function panelActions(host: Host, shortcuts: PanelShortcut[], exports: Vi
   const label = document.documentElement.lang === "nl" ? "Acties" : "Actions";
   return html`<div class="hy-region-actions">
     ${shortcuts.map(({ icon: name, action, subject }) => html`<button type="button" class="hy-icon-button"
-      title=${action.label} aria-label=${action.label} @click=${() => host.perform(action, subject)}>${icon(name, 16)}</button>`)}
+      data-action=${action.id} title=${action.label} aria-label=${action.label} @click=${() => host.perform(action, subject)}>${icon(name, 16)}</button>`)}
     ${other.length || exports !== nothing ? html`<details class="hy-menu">
       <summary class="hy-icon-button" aria-label=${label} title=${label}>${icon("ellipsis", 18)}</summary>
       <div class="hy-menu-list" @click=${{ handleEvent: closeMenu, capture: true }}>

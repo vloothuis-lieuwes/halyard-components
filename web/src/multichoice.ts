@@ -164,13 +164,18 @@ export class MultiChoiceElement extends LitElement {
       return html`<div class="hy-choices" id=${c.id} tabindex="-1" role="group" aria-labelledby=${c.labelId}>${choices.map((x) => this.box(x))}</div>`;
       // The core label has no for (a group cannot be its target); aria-labelledby names the group.
     }
-    const labels = choices.filter((x) => this.chosen.includes(x.value)).map((x) => x.label);
+    const selected = choices.filter((x) => this.chosen.includes(x.value));
+    const tokens = selected.map(x => ("choiceColor" in c && typeof c.choiceColor === "function" ? c.choiceColor(x.value) as string | null : null));
+    const tags = tokens.some(Boolean);
+    const labels = tags
+      ? selected.map((x, i) => html`<span class="hy-tag ${tokens[i] ?? "hyc-s0"}">${x.label}</span>`)
+      : selected.map(x => x.label).join(", ");
     const panel = `${c.id}-list`;
     const shown = `${c.id}-chosen`;
     return html`<div class="hyc-multi" @focusout=${this.onLeave}>
       <button type="button" id=${c.id} class="hyc-multi-trigger" aria-expanded=${this.open ? "true" : "false"} aria-controls=${panel}
         aria-labelledby=${`${c.labelId} ${shown}`} @click=${() => (this.open ? this.close(false) : this.show(false))} @keydown=${this.onTriggerKey}>
-        <span id=${shown} class=${labels.length ? "hyc-multi-value" : "hyc-multi-value hyc-multi-empty"}>${labels.length ? labels.join(", ") : t("chooseSome")}</span>${CHEVRON}
+        <span id=${shown} class=${tags ? "hyc-multi-value hy-field-tags" : labels.length ? "hyc-multi-value" : "hyc-multi-value hyc-multi-empty"}>${labels.length ? labels : t("chooseSome")}</span>${CHEVRON}
       </button>
       ${this.open
         ? html`<div class="hyc-multi-panel" id=${panel} role="group" aria-labelledby=${c.labelId} @mousedown=${this.onPanelPress} @keydown=${this.onPanelKey}>${choices.map((x) => this.box(x))}</div>`
