@@ -34,8 +34,68 @@ export class TableElement extends StateElement {
   /** The ids of the collapsed group headings. */
   collapsed = new Set<string>();
 
+  private key = "";
+  private widths = new Map<string, number>();
+
+  restore(path: string): void {
+    const key = this.closest("[data-table-preferences]") ? "hy-table:" + path.split("?")[0] : "";
+    if (key === this.key) return;
+    this.key = key;
+    this.widths.clear();
+    this.collapsed.clear();
+    if (!key) return;
+    try {
+      const state = JSON.parse(localStorage.getItem(key) || "{}");
+      for (const [field, width] of Object.entries(state.widths ?? {})) {
+        if (typeof width === "number" && width >= 80 && width <= 900) this.widths.set(field, width);
+      }
+      for (const id of state.groups ?? []) if (typeof id === "string") this.collapsed.add(id);
+    } catch { /* Storage is optional. */ }
+  }
+
+  private save(): void {
+    if (!this.key) return;
+    try {
+      localStorage.setItem(this.key, JSON.stringify({ widths: Object.fromEntries(this.widths), groups: [...this.collapsed] }));
+    } catch { /* Continue with in-memory settings. */ }
+  }
+
+  size(field: string): string {
+    const w = this.widths.get(field);
+    return w ? `width:${w}px;min-width:${w}px;max-width:${w}px` : "";
+  }
+
+  grip(field: string, label: string) {
+    if (!this.key) return nothing;
+    const change = (width?: number) => {
+      if (width === undefined) this.widths.delete(field);
+      else this.widths.set(field, Math.max(80, Math.min(900, width)));
+      this.requestUpdate();
+    };
+    return html`<span class="hy-column-grip" role="separator" aria-orientation="vertical" tabindex="0"
+      aria-label=${label} aria-valuemin="80" aria-valuemax="900" aria-valuenow=${this.widths.get(field) ?? 160}
+      @dblclick=${() => { change(); this.save(); }}
+      @keydown=${(e: KeyboardEvent) => {
+        if (!["ArrowLeft", "ArrowRight", "Home"].includes(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        change(e.key === "Home" ? undefined : (e.currentTarget as HTMLElement).parentElement!.offsetWidth + (e.key === "ArrowLeft" ? -16 : 16));
+        this.save();
+      }}
+      @pointerdown=${(e: PointerEvent) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        const grip = e.currentTarget as HTMLElement;
+        const start = grip.parentElement!.offsetWidth;
+        grip.setPointerCapture(e.pointerId);
+        grip.onpointermove = move => change(start + move.clientX - e.clientX);
+        grip.onlostpointercapture = () => { grip.onpointermove = null; this.save(); };
+      }}></span>`;
+  }
+
   toggleGroup(id: string): void {
     if (!this.collapsed.delete(id)) this.collapsed.add(id);
+    this.save();
     this.requestUpdate();
   }
 
@@ -80,6 +140,7 @@ function linesOf(root: TreeNode): Line[] {
  */
 function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el: TableElement): TemplateResult {
   const page = view.page;
+  el.restore(page.path);
   const resolver = view.resolver;
   const lines = linesOf(root);
   const rows = PageIndex.blocksIn(root);
@@ -312,8 +373,8 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
             ? html`<th class="hy-col-check" scope="col"><input type="checkbox" .checked=${allChosen} aria-label=${t("selectAll")} ?disabled=${allRows.length === 0}
                 @change=${(e: Event) => toggleAll((e.target as HTMLInputElement).checked)} /></th>`
             : nothing}
-          <th scope="col" class="hy-col-title" aria-sort=${ariaSort(titleField)}>${heading(titleField, titleLabel)}</th>
-          ${cols.map((c) => html`<th scope="col" class="hy-align--${c.align}" aria-sort=${ariaSort(c.field)}>${heading(c.field, c.label || c.field)}</th>`)}
+          <th scope="col" class="hy-col-title" style=${el.size("@title")} aria-sort=${ariaSort(titleField)}>${heading(titleField, titleLabel)}${el.grip("@title", titleLabel)}</th>
+          ${cols.map((c) => html`<th scope="col" class="hy-align--${c.align}" style=${el.size(c.field)} aria-sort=${ariaSort(c.field)}>${heading(c.field, c.label || c.field)}${el.grip(c.field, c.label || c.field)}</th>`)}
           <th scope="col" class="hy-col-actions"><span class="hy-visually-hidden">${msg("actions")}</span></th>
         </tr>
       </thead>

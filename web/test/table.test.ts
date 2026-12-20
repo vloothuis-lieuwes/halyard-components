@@ -428,3 +428,17 @@ describe("halyard-components.table@1", () => {
     expect(app.querySelector(".hy-view-text--footer a")!.getAttribute("href")).toContain("/table?all=1");
   });
 });
+
+it("remembers a resized title column when the host enables preferences", async () => {
+  const page = fixturePage("table.json");
+  const { app } = await mount(page, new FakeServer(), {
+    setup: a => { a.setAttribute("data-table-preferences", ""); registerTable(a.renderers); },
+  });
+  const grip = app.querySelector(".hy-column-grip")!;
+  grip.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+  await settle(app);
+  expect(grip.parentElement!.style.minWidth).toBe("80px");
+  const key = "hy-table:" + page.path.split("?")[0];
+  expect(JSON.parse(localStorage.getItem(key)!).widths["@title"]).toBe(80);
+  localStorage.removeItem(key);
+});
