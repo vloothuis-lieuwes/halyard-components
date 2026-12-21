@@ -169,7 +169,7 @@ reaches, as `atlas.css` does.
   | `--hy-accent-text` | links, title links and other accent text | `--rl-color-accent` |
   | `--hy-card-radius`, `--hy-card-padding` | cards (`.hy-block`) and dashboard tiles | `--rl-radius-lg`; today's padding |
   | `--hy-tag-radius` | tags and badges | `--rl-radius-sm` |
-  | `--hy-main-weight` | main buttons | today's weight |
+  | `--hy-main-weight` | main action buttons and main form buttons | today's weight |
 
   `--hy-accent-text` exists because a bright brand colour often fails
   4.5:1 as text on white, while it is fine as a fill behind large or bold
@@ -177,15 +177,17 @@ reaches, as `atlas.css` does.
 - **The example.** `demo/themes/coral.css` is an example app theme. It is
   not part of the package build. It sets a coral accent, a grey page
   behind white cards, the system font at 14 px, 8 px controls, 12 px cards
-  with 16 px padding, pill tags and bold main buttons, with a dark variant
-  that keeps WCAG AA contrast.
-- **The demo.** The demo, gallery and workshop pages take a theme name
-  from `VITE_HALYARD_THEME` or, on the gallery and workshop pages, from
+  with 16 px padding, pill tags and bold main buttons, with a dark variant.
+  Its main text and background pairs keep WCAG AA contrast in light and
+  dark.
+- **The demo.** The demo, gallery, fixtures and workshop pages take a
+  theme name from `VITE_HALYARD_THEME` or, except the demo page, from
   `?theme=`. The name must be `atlas` or a file in `demo/themes/`. The page
   sets class `hy-<name>` on the root element. `gallery/shoot-web.sh` takes
   `HALYARD_THEME` and passes it on.
 - **Tests.** A test checks that the example sets only properties that
-  the package defines or reads, so a typo in a theme fails.
+  the package defines or reads, so a typo in a theme fails. It also checks
+  the dark variant and the contrast of the main text and background pairs.
 
 ### Threat model
 
@@ -194,7 +196,7 @@ the embedding app, loaded like the app's other code.
 
 | Threat | Mitigation |
 |---|---|
-| A server restyles the client, for example to hide a warning or to imitate a confirm dialog. | No protocol field reaches a style, a class on the root element or a stylesheet. Themes come only from the app's own imports. This holds as in section 5. |
+| A server restyles the client, for example to hide a warning or to imitate a confirm dialog. | No protocol field sets a colour, a theme property, a class on the root element or a stylesheet. Layout data sets only numeric values of fixed properties, such as grid spans. Themes come only from the app's own imports. This holds as in section 5. |
 | A theme name in the demo URL loads an arbitrary stylesheet or class. | The demo only. The name is checked against a closed list built at build time (`atlas` and the files in `demo/themes/`); any other name is ignored. Stylesheets are bundled, never fetched by name. |
 | A theme hides required UI or breaks contrast. | A theme is the app's choice and responsibility. The README asks for AA contrast and the example meets it; `--hy-accent-text` makes that possible with bright brands. |
 | Theme preference in storage. | Nothing new is stored. The light and dark choice stays as in section 5. |

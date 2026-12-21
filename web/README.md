@@ -138,7 +138,7 @@ selectors only where no property reaches; other class names may change.
 | `--hy-accent-text` | links and other text in the accent colour | `--rl-color-accent` |
 | `--hy-card-radius`, `--hy-card-padding` | cards and dashboard tiles | `--rl-radius-lg`, 12 px by 16 px (tiles 16 px) |
 | `--hy-tag-radius` | tags and badges | `--rl-radius-sm` |
-| `--hy-main-weight` | the text of main buttons | 500 (form buttons 400) |
+| `--hy-main-weight` | the text of main action buttons and main form buttons (not header actions or header menus) | 500 (form buttons 400) |
 
 Keep WCAG AA contrast: 4.5:1 for text on its background, in light and
 dark. A bright brand colour often fails as text on white; set it as
@@ -151,7 +151,7 @@ theme name.
 white cards, the system font, 8 px controls, 12 px cards, pill tags, and
 a dark variant. `test/themes.test.ts` checks every file in `demo/themes/`:
 it sets only properties the package reads, has a dark variant and keeps
-4.5:1 contrast.
+4.5:1 contrast for the main text and background pairs.
 
 The demo pages take a theme with `VITE_HALYARD_THEME=<name>`, and the
 gallery, fixtures and workshop pages also with `?theme=<name>`, where the
