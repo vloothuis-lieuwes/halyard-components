@@ -1,20 +1,23 @@
 # A top bar for the web shell: design
 
-Status: proposal, awaiting design review with Jeroen.
+Status: proposal, revision 2, awaiting design review with Jeroen.
 
 ## 1. Goal
 
-An app can draw its menu in a sticky bar at the top of the window instead
-of in a sidebar, as in the OpenVWR DPIA mockup (`dpia-sessie.html`). That
-bar holds the brand, a row of phases and the app's actions. A second row
-holds the sub-steps of the current phase. Apps that do not opt in keep the
-sidebar, with no change in look or behaviour.
+A screen can show its menu in a sticky bar at the top of the window
+instead of in a sidebar, as in the OpenVWR DPIA mockup
+(`dpia-sessie.html`). In the mockup, row 1 holds the brand, the phases and
+the actions, and row 2 holds the sub-steps of the current phase. Screens
+that do not ask for the bar keep the sidebar, unchanged. One app can mix
+both. For example, the DPIA list uses the sidebar and a DPIA session uses
+the bar.
 
 Terms used below:
 
 - **Shell**: `<halyard-app>` from halyard core (`ts/lit`).
 - **Menu page**: the page that lists where the user can go (core 10.6).
-  This repo's `nav@1` lens draws it.
+  The page of a screen may name its own menu page. Otherwise the shell's
+  menu page applies. This repo's `nav@1` lens draws it.
 - **App bar**: the new bar at the top of the window.
 - **Screen header**: the existing sticky header of each screen, with its
   title, facts and page actions.
@@ -22,163 +25,154 @@ Terms used below:
 ## 2. What exists today
 
 - `.hy-app` is a flex row of 100vh. `.hy-main-area` is the scroll
-  container. The sidebar is a fixed column beside it, so the sidebar never
-  scrolls with the page.
+  container. The sidebar is a fixed column beside it.
 - The sidebar holds the shell title (or the lens's `menuHead`: the place
   switcher, decorations and the "+" menu), the menu page as a `<nav>`
   landmark, leading regions and the app's `footer` (the theme switch). It
   has a hide toggle and a resize handle.
 - Overlay regions (`flyout@1`) are placed at `left: var(--hy-sidebar)`.
 - Below 768 px the shell uses its narrow layout: a tab bar, a menu view and
-  sheets. The sidebar is not drawn.
+  sheets.
 - The `nav@1` lens draws labelled sections with headings, nested
   `group@1` up to 3 levels as indents, badges and section action menus.
-  An unlabelled last section is the sidebar footer.
-- Core 10.6 lets the page of a screen carry its own `menu`. A DPIA session
-  screen can therefore have its own menu page.
+- When the menu path changes on navigation, the shell keeps the old menu
+  on view until the new one loads (`heldMenu`).
 
 ## 3. Options
 
 ### A. A skin only
 
-CSS in the `hy-openvwr` skin turns `.hy-app` into a column and lays out the
-sidebar and `nav@1` horizontally.
+CSS in the `hy-openvwr` skin turns `.hy-app` into a column and lays out
+`nav@1` horizontally.
 
-- **Deep groups:** cannot be done. A horizontal menu needs disclosure
-  buttons for sections and groups. CSS cannot add buttons, so nested
-  entries would be drawn flat or not at all.
-- **Overflow:** horizontal scroll works. There is nowhere to fold sections.
-- **Keyboard and focus:** the DOM order is already brand, menu, main, so
-  tab order works. Without disclosures every entry is a tab stop, which is
-  slow with many entries.
-- **Footer and theme switch:** they can be floated to the end of the bar.
-- **Sticky height:** the bar is outside the scroll container, so it stays
-  on view by itself.
-- **Leftovers:** the hide toggle, the resize handle and `--hy-sidebar` keep
-  working on a bar they no longer fit. Flyouts open at the sidebar's old
-  left offset. The CSS depends on core's internal class names and breaks
-  silently when core changes them.
-- **Core vs this repo:** no core change. This repo adds a skin only.
+- CSS cannot add the disclosure buttons that sections and nested groups
+  need, so deep groups are drawn flat or not at all.
+- The hide toggle, the resize handle and the flyout offset keep pointing at
+  a sidebar that is no longer there.
+- A skin applies to the whole document, so it cannot differ per screen.
+- The CSS depends on core's internal class names.
+- Rejected.
 
-### B. An app-chosen layout on `<halyard-app>` (recommended)
+### B. A layout property on `<halyard-app>` (revision 1, withdrawn)
 
-The app sets `layout="top"`. Core draws an app bar in place of the sidebar
-and tells the menu lens it is drawn in a bar. The `nav@1` lens draws a
-horizontal form.
-
-- **Deep groups:** row 1 holds the labelled sections as tab buttons. Row 2
-  holds the entries of the selected section. A labelled `group@1` in row 2
-  becomes a disclosure button with a dropdown list. A third level is drawn
-  indented inside that dropdown. Entries of unlabelled sections sit
-  directly in row 1. A menu with no labelled sections has no row 2.
-- **Overflow:** each row scrolls sideways with a thin visible scrollbar.
-  After navigation the current entry is scrolled into view. Between 768
-  and 1250 px the bar wraps: brand and actions stay on line 1, and the
-  sections move to a line of their own, as in the mockup. Below 768 px the
-  existing narrow layout takes over unchanged. A "More" menu that measures
-  widths is left out of the first build: it needs layout measurement and
-  extra draws, and scrolling is enough for the mockup.
-- **Keyboard and focus:** the order is brand, row 1, the app's actions,
-  row 2, then main. Section tabs and group disclosures are buttons with
-  `aria-expanded`, not ARIA `menu` roles, to match the existing
-  `details.hy-menu` controls. Escape or focus leaving a dropdown closes
-  it, and Escape returns focus to its button. Entry links keep
-  `aria-current="page"`. The section that holds the current entry is
-  marked with `aria-current="true"` and a visual mark. The `g` keys, the
-  palette (Cmd-K) and arrow keys in main work as now.
-- **Footer and theme switch:** the app's `footer` is drawn at the end of
-  row 1. The menu page's unlabelled last section (Settings and similar) is
-  drawn just before it. In the narrow layout both stay in the menu view.
-- **Sticky height:** the app bar is a fixed row above `.hy-main-area`, so it
-  never scrolls. The screen header keeps sticking at the top of the main
-  area, with no change to `--hy-header-height`. Core measures the bar into
-  `--hy-appbar-height`, so overlay regions open below it. On short windows
-  (max-height 30rem) row 2 is dropped from the bar and shown on demand, so
-  the bar takes one line.
-- **Places and head:** `menuHead` (place switcher, logo, "+" menu) takes the
-  brand slot at the start of row 1.
-- **Regions:** flyouts open at `left: 0; top: var(--hy-appbar-height)`.
-  Leading regions show as a column before main, under the bar, only while
-  they hold a page. This vocabulary declares no leading region today.
-- **Sidebar controls:** the hide toggle and the resize handle are not
-  drawn. Their stored width and state are left alone for the sidebar
-  layout.
-- **Deck:** while presenting, the app bar is inert, as the sidebar is now.
-- **Core changes:** a `layout` property (`"side"` by default, or `"top"`),
-  `appBar()` in place of `sidebar()` when not narrow, a
-  `host.menuPlacement` of `"side"`, `"top"` or `"narrow"` for the menu
-  lens, the `--hy-appbar-height` measurement, the overlay offset, and
-  tests. The generic menu in core draws its entries in one row with the
-  same rules, so apps without `nav@1` also work.
-- **This repo's changes:** `nav@1` draws the horizontal form when
-  `menuPlacement` is `"top"`. `shell.css` styles the app bar. Gallery
-  shots and tests are added. The vocabulary (11.1) gets a paragraph on the
-  top form.
+The app sets `layout="top"`. This is heavy-handed. It fixes one layout for
+the whole app, so a screen deeper in the app cannot use the other one.
+Withdrawn after review.
 
 ### C. A server-declared top region
 
-A new region type, or `area@1`, placed at the top and declared by the
-server.
+A fourth region placement in core 10.2, holding a copy of the menu.
 
-- `area@1` sits in a block of the main screen's layout. It is part of
-  the page, not of the shell, so it scrolls and changes per page. A top
-  placement would be a fourth placement in core 10.2, which is a spec
-  change for every client.
-- The menu would be drawn twice: once as the menu page (current entry,
-  `g` keys, the palette and the phone tab bar all read it) and once as
-  region content without any of that.
-- The server would choose the look. Layout is a client choice in Halyard.
-  The terminal and SwiftUI clients would get a region they cannot place.
+- It is a spec change for every client.
+- It draws the menu a second time without the current-entry mark, the `g`
+  keys, the palette or the phone tab bar.
 - Rejected.
 
-## 4. Recommendation
+### D. The menu page chooses its placement (recommended)
 
-Option B. The app chooses the layout, the server only sends the menu page,
-and other apps keep the sidebar.
+The `nav@1` lens gets a prop `placement`, either `"side"` (the default) or
+`"top"`. Each screen's menu page carries it. Since a screen can name its
+own menu page (core 10.6), the placement follows the screen. The shell
+draws a sidebar or an app bar for each menu page.
 
-For the DPIA mockup:
+```json
+{"path": "/dpia/42/_menu", "title": "DPIA opstellen", "lens": {"type": "halyard-components.nav@1", "props": {"placement": "top"}}, ...}
+```
 
-- The DPIA session screen carries its own `menu` (core 10.6). Its menu page
-  has one labelled section per phase and one entry per sub-step. Row 1
-  shows the phases and row 2 shows the sub-steps of the current phase. The
-  current sub-step is the current entry.
-- Done marks and counts per phase come from the entries' `tone@1` and
-  badges.
-- The other way is a `steps@1` block with phases on the page. The
-  `steps-phases` session is building that. A `steps@1` block carries
-  step semantics (`aria-current="step"`, done ticks) that a menu does not
-  have, but it lives in the page, under the screen header, not in the app
-  bar. Question 4 below asks which one OpenVWR uses.
-- Export and sync are the screen's page actions and stay in the screen
-  header. The app bar holds only shell content and the app's own
-  `footer`.
+The placement is a hint, like every lens. A client without the bar, a
+narrow window and the terminal all draw the menu as they do today.
 
-## 5. Threat model
+**Core changes (`ts/lit`):**
 
-The trust model of `ts/lit/DESIGN.md` section 5 holds. The server supplies
-the menu page. The app alone chooses the layout. New or changed paths:
+- `LensOptions` gains `place?: (page, props) => "side" | "top"`. Before it
+  draws, the shell asks the menu page's lens where it goes. With no
+  answer, or in a narrow window, the menu goes in the sidebar.
+- When the answer is `"top"`, `render()` draws `appBar()` above the main
+  area in place of `sidebar()`.
+- `Host` gains `menuPlacement`, one of `"side"`, `"top"` or `"narrow"`, so
+  the lens draws the matching form. This works the same way as `menuHead`.
+- While a new menu page loads, the held menu keeps its placement, so the
+  layout does not flicker. The layout switches only when the new menu page
+  arrives. If focus was in the old menu, it moves to the current screen.
+- The app's `footer` goes to the end of row 1 when the menu is in the bar.
+- Core measures the bar height into `--hy-appbar-height`. Overlay regions
+  open at `left: 0` and `top: var(--hy-appbar-height)`.
+- In the bar layout, leading regions show as a column before the main area,
+  under the bar, only while they hold a page.
+- The hide toggle and the resize handle are not drawn in the bar layout.
+  Their stored state is kept for screens that use the sidebar.
+- While presenting, the bar is inert.
+
+**This repo's changes:**
+
+- `nav@1` manifest: the `placement` prop. Vocabulary 11.1 gets a paragraph
+  on the top form.
+- `menu-view.ts`: the horizontal form when `menuPlacement` is `"top"`.
+- `shell.css`: the bar's styles.
+- Tests and gallery shots: the default layout, Atlas, and the top bar.
+
+**The top form of `nav@1`:**
+
+- **Rows:** row 1 holds the brand slot (`menuHead`: the switcher, logo and
+  "+" menu), then the labelled sections as tab buttons, then entries of
+  unlabelled sections, then the app's `footer`. Row 2 holds the entries of
+  the selected section. At first that is the section with the current
+  entry. A menu without labelled sections has one row.
+- **Deep groups:** a labelled `group@1` in row 2 becomes a disclosure button
+  with a dropdown list. A third level is drawn indented inside it.
+- **Overflow:** each row scrolls sideways with a thin visible scrollbar.
+  After navigation the current entry is scrolled into view. Between 768
+  and 1250 px the sections move to a line of their own under the brand, as
+  in the mockup.
+- **Keyboard and focus:** the order is brand, sections, the app's actions,
+  row 2, then main. Tabs and disclosures are buttons with `aria-expanded`,
+  not ARIA `menu` roles, to match the existing `details.hy-menu`
+  controls. Escape, or focus leaving a dropdown, closes it. Escape returns
+  focus to its button. Entry links keep `aria-current="page"`. The section
+  with the current entry has `aria-current="true"` and a visual mark. The
+  `g` keys, the palette and the arrow keys work as now.
+- **Sticky height:** the bar is outside the scroll container, so it never
+  scrolls. The screen header keeps sticking at the top of the main area
+  with `--hy-header-height`, unchanged. On short windows (max-height 30rem)
+  row 2 folds into a disclosure on the selected section's tab.
+
+### For the DPIA mockup
+
+- The DPIA session page names its own menu page with `placement: "top"`.
+  That menu page has one labelled section per phase and one entry per
+  sub-step. Done marks and counts come from `tone@1` and badges. An entry
+  in an unlabelled section leads back to the DPIA list. The rest of the
+  app keeps the sidebar.
+- Export and sync are the screen's page actions and stay in its header.
+- Another approach is a `steps@1` block with phases in the page, which the
+  `steps-phases` session is building. It carries step semantics
+  (`aria-current="step"`, done ticks) but sits under the screen header,
+  not in the bar. The two do not conflict. Question 3 asks which one
+  OpenVWR uses.
+
+## 4. Threat model
+
+The trust model of `ts/lit/DESIGN.md` section 5 holds. New or changed
+paths:
 
 | Threat | Mitigation |
 |---|---|
-| Server text in the bar becomes markup or reorders text. | Section, group, entry and badge labels go through Lit text bindings inside `<bdi>`, as in the sidebar. No new sinks. |
-| A server chooses or changes the app's layout. | `layout` is an app property. No page, shell or region field sets it. This is the main reason for rejecting option C. |
-| A long menu pushes the app's own controls (theme switch, sign-out) off screen or under server content. | The brand slot and the app's actions are `flex: none` and never shrink. The menu rows take the remaining width with `min-width: 0` and scroll. Server content cannot reorder or cover the app's slots. Tested with 200 entries. |
-| A server label or many rows make the bar fill the viewport and hide the page. | Labels do not wrap and end in an ellipsis at a maximum width. The bar has at most two menu rows plus the wrap line, each one line high. On short windows row 2 folds away. |
-| A server entry mimics an app control in the bar (for example "Sign out" beside the theme switch). | Server entries stay inside the menu's `<nav>` landmark. App controls are in their own group, after a separator. The sidebar has the same residual risk today. |
-| An external entry sends the user elsewhere. | Unchanged. External `nav@1` entries go through `externalTarget` (`paths.ts`), with `noopener noreferrer`. |
-| A dropdown covers a task dialog or a confirm. | Dropdowns stay in the shell's stacking context below `--rl-z-shell-flyout`. Dialogs use the top layer. Opening a dialog closes open dropdowns, as `details.hy-menu` does now. |
-| A dropdown traps focus. | Dropdowns are disclosures, not modal. Tab leaves them and closes them. Escape closes them. No focus trap. |
-| The selected section is stored. | The selected section tab is kept in memory only. Nothing new goes into `localStorage`. |
+| Server text in the bar becomes markup or reorders text. | Labels and badges go through Lit text bindings inside `<bdi>`, as in the sidebar. No new sinks. |
+| The server now picks the menu's placement. | It picks between two layouts that the client draws. No server value reaches a class, a style or a position. The app's own controls (`footer`) and the dialogs stay where the client puts them in both layouts. An app that does not want the bar can register a `nav@1` lens without `place`. |
+| The layout flips between screens to disorient the user or to hide a control. | The layout changes only when a new menu page arrives. The menu is always shown, in the bar or the sidebar (core 10.6). Back buttons and task dialogs are not affected. Focus that was in the old menu moves to the current screen, never to `body`. |
+| A long menu pushes the app's controls (theme switch, sign-out) off screen or covers them. | The brand slot and the app's actions are `flex: none`. The menu rows take what remains, with `min-width: 0`, and scroll. Tested with 200 entries. |
+| Long labels or many rows make the bar fill the window. | Labels do not wrap and end in an ellipsis at a maximum width. The bar has at most two menu rows plus the wrap line. On short windows row 2 folds away. |
+| A server entry mimics an app control in the bar. | Server entries stay inside the menu's `<nav>` landmark. App controls are in their own group, after a separator. The sidebar has the same residual risk today. |
+| An external entry sends the user elsewhere. | Unchanged. External entries go through `externalTarget` (`paths.ts`). |
+| A dropdown covers a dialog or traps focus. | Dropdowns sit below `--rl-z-shell-flyout`, and dialogs use the top layer. Opening a dialog closes dropdowns. Dropdowns are not modal: Tab and Escape leave them. |
+| A selected tab is stored. | It is kept in memory only. Nothing new goes into storage. |
 
-## 6. Questions for the design review
+## 5. Questions for the design review
 
-1. Option B, with `layout="top"` on `<halyard-app>`?
-2. Row 2 as tabs: a section button shows that section's entries in row 2
-   without navigating. Or should a section button open a dropdown
-   instead?
-3. Overflow by horizontal scroll in the first build, with a "More" menu
-   later if needed?
-4. Should the DPIA phases be a per-screen menu page (this design) or a
-   `steps@1` block in the page (the `steps-phases` session)?
-5. Should the app's `footer` move to the end of row 1 in the top layout, or
-   should apps get a separate `actions` slot?
+1. Should the placement be a `placement` prop on `nav@1`, or a separate
+   lens such as `bar@1` with its own shape check?
+2. Row 2 as tabs: a section button shows that section's entries without
+   navigating. Or should a section button open a dropdown?
+3. Should the DPIA phases be a per-screen menu page in the bar (this
+   design), a `steps@1` block in the page, or both?
+4. Is horizontal scroll enough for overflow in the first build?
