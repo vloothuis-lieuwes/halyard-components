@@ -14,7 +14,7 @@
     "lens": "halyard-components.item@1",
     "blocks": [
       {"id": "nav", "type": "halyard-components.steps@1", "label": "Phases", "props": {
-        "phases": [{"label": "Prepare", "state": "done"}, {"label": "Workshop", "state": "current"}, {"label": "Follow up", "state": "todo"}],
+        "phases": [{"label": "Prepare", "state": "done"}, {"label": "Workshop", "state": "current"}, {"label": "Follow up", "state": "todo", "path": "/w/workshop/follow-up"}],
         "steps": [{"label": "Collect", "state": "done"}, {"label": "Prioritize", "state": "current"}, {"label": "Plan", "state": "next"}]
       }},
       {"id": "ideas", "type": "halyard-components.clusters@1", "label": "Ideas", "props": {

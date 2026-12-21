@@ -99,6 +99,45 @@ describe("workshop", () => {
     expect(server.submits).toMatchObject([{ subject: "notes", values: { item: "a", destination: "" } }]);
   });
 
+  it("names both rows, leads with the current phase and links the phase after it", async () => {
+    const page = session();
+    page.blocks = [{ id: "nav", type: T.steps, label: "Flow", props: {
+      phases: [{ label: "Plan", state: "done" }, { label: "Meet", state: "current" }, { label: "Act", path: "/act" }, { label: "Close", path: "/close" }],
+      steps: [{ label: "Discuss", state: "done" }, { label: "Decide", state: "current" }],
+    } }];
+    page.markup = [];
+    const { app } = await mount(page);
+    const lists = app.querySelectorAll(".hyc-phases ol");
+    expect(lists[0]!.getAttribute("aria-label")).toBe("Phases");
+    expect(lists[1]!.getAttribute("aria-label")).toBe("Steps of phase 2, Meet");
+    expect(app.querySelector(".hyc-phase-lead")?.textContent).toBe("Phase 2 · Meet");
+    expect([...lists[1]!.querySelectorAll("b")].map((b) => b.textContent)).toEqual(["✓", "2.2"]);
+    expect(lists[1]!.querySelector("[aria-current] .hyc-label")?.textContent).toBe("Decide");
+    const after = app.querySelector(".hyc-phase-after :is(a, button)");
+    expect(after?.textContent).toBe("Next: Act →");
+  });
+
+  it("draws no lead or next link without a current phase or a safe next path", async () => {
+    for (const phases of [
+      [{ label: "Plan", path: "/plan" }, { label: "Meet", path: "/meet" }],
+      [{ label: "Plan", state: "current" }, { label: "Meet", path: "javascript:alert(1)" }],
+      [{ label: "Plan", state: "done" }, { label: "Meet", state: "current" }],
+    ]) {
+      const page = session();
+      page.blocks = [{ id: "nav", type: T.steps, props: { phases, steps: [{ label: "Discuss", state: "current" }] } }];
+      page.markup = [];
+      const { app } = await mount(page);
+      expect(app.querySelector(".hyc-phase-after")).toBeNull();
+      document.body.replaceChildren();
+    }
+    const page = session();
+    page.blocks = [{ id: "nav", type: T.steps, props: { phases: [{ label: "Plan" }], steps: [{ label: "Discuss" }] } }];
+    page.markup = [];
+    const { app } = await mount(page);
+    expect(app.querySelector(".hyc-phase-lead")).toBeNull();
+    expect(app.querySelectorAll(".hyc-phases ol")[1]!.getAttribute("aria-label")).toBe("Steps");
+  });
+
   it("bounds layout even with cycles, unknown endpoints and duplicate ids", () => {
     const nodes = ["a", "b", "a"].map((id) => ({ id, label: id, region: "", detail: "" }));
     const edges = [["a","b"], ["b","a"], ["b","c"]].map(([from, to]) => ({ from: from!, to: to!, label: "" }));

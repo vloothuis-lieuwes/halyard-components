@@ -1,6 +1,7 @@
 package tuilens
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -29,11 +30,36 @@ var stepSymbols = map[string]string{
 // when the line is too wide. A done step is ticked, the current one bold,
 // a next step open and a later step dimmed. A numbered block puts the number before each label. At most 50
 // steps count (vocabulary 13).
+//
+// With phases, the phases come first, numbered. The steps follow on their
+// own line, led by the current phase and numbered within it, such as 2.3,
+// and end with the phase after it when that has a valid path
+// (vocabulary 11.11).
 func stepsLines(label string, p vocab.StepsV1, width int) []string {
+	return stepsLinesIn(label, p, "", "", width)
+}
+
+// stepsLinesIn draws p with prefix before each number and tail after the
+// last step.
+func stepsLinesIn(label string, p vocab.StepsV1, prefix, tail string, width int) []string {
 	if len(p.Phases) > 0 {
-		phases := stepsLines(label, vocab.StepsV1{Steps: p.Phases, Numbered: true}, width)
+		phases := p.Phases[:min(len(p.Phases), maxSteps)]
+		lines := stepsLinesIn(label, vocab.StepsV1{Steps: phases, Numbered: true}, "", "", width)
+		lead, prefix, tail := "", "", ""
+		for i, ph := range phases {
+			if ph.State != vocab.StepStateCurrent {
+				continue
+			}
+			lead = fmt.Sprintf(navText("Phase %d · %s"), i+1, one(ph.Label))
+			prefix = strconv.Itoa(i+1) + "."
+			if i+1 < len(phases) && phases[i+1].Path != "" && halyard.ValidPath(phases[i+1].Path) {
+				tail = fmt.Sprintf(navText("Next: %s"), one(phases[i+1].Label))
+			}
+			break
+		}
 		p.Phases = nil
-		return append(phases, stepsLines("", p, width)...)
+		p.Numbered = true
+		return append(lines, stepsLinesIn(lead, p, prefix, tail, width)...)
 	}
 	var parts []string
 	for i, s := range p.Steps {
@@ -46,7 +72,7 @@ func stepsLines(label string, p vocab.StepsV1, width int) []string {
 		}
 		text := one(s.Label)
 		if p.Numbered {
-			text = strconv.Itoa(i+1) + ". " + text
+			text = prefix + strconv.Itoa(i+1) + ". " + text
 		}
 		part := sym + " " + text
 		switch s.State {
@@ -58,6 +84,9 @@ func stepsLines(label string, p vocab.StepsV1, width int) []string {
 			part = toneStyle(vocab.ToneSuccess, true).Render(sym) + " " + text
 		}
 		parts = append(parts, part)
+	}
+	if tail != "" {
+		parts = append(parts, stDim.Render(tail))
 	}
 	cur := stDim.Render(one(label))
 	if cur != "" {

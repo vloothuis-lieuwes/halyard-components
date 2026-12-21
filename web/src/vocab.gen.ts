@@ -1319,7 +1319,7 @@ export const manifest: Manifest = {
         "phases": {
           "type": "list<step>",
           "default": [],
-          "doc": "Optional upper navigation row. Its current phase contains the displayed steps. Up to 50."
+          "doc": "Optional upper navigation row. Its first current phase contains the displayed steps, which are then numbered within it. The client derives a link to the phase after it from that phase's path. Up to 50."
         },
         "sections": {
           "type": "list<string>",
@@ -2515,7 +2515,7 @@ export function encodeRecordV1(v: RecordV1): Record<string, unknown> {
 export interface StepsV1 {
   /** Draw each step's number in its marker, as a wizard does. Presentation only. */
   numbered: boolean;
-  /** Optional upper navigation row. Its current phase contains the displayed steps. Up to 50. */
+  /** Optional upper navigation row. Its first current phase contains the displayed steps, which are then numbered within it. The client derives a link to the phase after it from that phase's path. Up to 50. */
   phases: Step[];
   /** Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible. */
   sections: string[];

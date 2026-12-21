@@ -1537,7 +1537,17 @@ its props. Both show the back and the actions at once.
 
 `steps@1` can show an optional `phases` row above the steps of the current
 phase. Both lists use the same step states and path rules. The server
-chooses the current phase and step.
+chooses the current phase and step. The first phase with state `current`
+counts as the current phase.
+
+With a current phase, the client numbers the lower row within it, such as
+2.3 for the third step of phase 2. It starts the lower row with the phase's
+number and label, and ends it with a link to the next phase when that
+phase's `path` passes the path rules. Without a current phase, the lower row
+has plain numbers, no lead and no link. A client names both rows for
+assistive technology: the phases, and the steps of the current phase. On
+narrow screens a client may drop the lead and the link, because the phase
+row has the same information.
 
 On web and Swift, `stack@1` with `workshop: true` presents two or three immediate
 children as a facilitator panel, shared display and optional participant

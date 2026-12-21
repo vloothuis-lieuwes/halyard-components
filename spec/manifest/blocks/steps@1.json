@@ -18,7 +18,7 @@
     },
     "phases": {
       "type": "list<step>",
-      "doc": "Optional upper navigation row. Its current phase contains the displayed steps. Up to 50.",
+      "doc": "Optional upper navigation row. Its first current phase contains the displayed steps, which are then numbered within it. The client derives a link to the phase after it from that phase's path. Up to 50.",
       "default": []
     }
   },

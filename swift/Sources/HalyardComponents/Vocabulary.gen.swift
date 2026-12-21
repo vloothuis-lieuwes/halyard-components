@@ -1321,7 +1321,7 @@ public enum Components: Vocabulary {
                 "phases": {
                   "type": "list<step>",
                   "default": [],
-                  "doc": "Optional upper navigation row. Its current phase contains the displayed steps. Up to 50."
+                  "doc": "Optional upper navigation row. Its first current phase contains the displayed steps, which are then numbered within it. The client derives a link to the phase after it from that phase's path. Up to 50."
                 },
                 "sections": {
                   "type": "list<string>",
@@ -2852,7 +2852,7 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         /// Draw each step's number in its marker, as a wizard does. Presentation only.
         public var numbered: Bool
-        /// Optional upper navigation row. Its current phase contains the displayed steps. Up to 50.
+        /// Optional upper navigation row. Its first current phase contains the displayed steps, which are then numbered within it. The client derives a link to the phase after it from that phase's path. Up to 50.
         public var phases: [Components.Step]
         /// Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible.
         public var sections: [String]
