@@ -4,7 +4,7 @@
   "status": "covered",
   "covers": "Components: log@1, download@1, text@1.",
   "check": "ok",
-  "outline": "# Export\n  - ! halyard-components.log@1: Export to CSV\n  - tickets.csv\n    Size: 48 kB\n# Script error\n  - ! halyard-components.text@1: Error\n  - ! halyard-components.log@1: Stack\nlink ! halyard-components.download@1: Export to CSV -> tickets.csv\n",
+  "outline": "# Export\n  - ! halyard-components.log@1: Export to CSV\n  - tickets.csv\n    Size: 48 kB\n# Script error\n  - ! halyard-components.text@1: Error\n  - ! halyard-components.log@1: Stack\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/item-command-output",
@@ -20,8 +20,8 @@
       {"id": "s:o", "kind": "halyard.section@1", "label": "Export", "start": "log", "end": "f:csv"},
       {"id": "s:e", "kind": "halyard.section@1", "label": "Script error", "start": "err", "end": "stack"}
     ],
-    "links": [
-      {"id": "dl", "kind": "halyard-components.download@1", "from": "log", "to": "f:csv", "props": {"path": "/files/out/tickets.csv", "name": "tickets.csv"}}
+    "actions": [
+      {"id": "dl", "kind": "halyard-components.download@1", "label": "Download", "scope": {"level": "block", "target": "f:csv"}, "props": {"path": "/files/out/tickets.csv", "name": "tickets.csv"}}
     ]
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "links",
-  "outline": "- Design\n- Build\n- spec.pdf\nlink depends: Design -> Build\nlink download: Design -> spec.pdf\n",
-  "declared": "- Design\n- Build\n- spec.pdf\nlink depends: Design -> Build\nlink download: Design -> spec.pdf\n",
+  "outline": "- Design\n- Build\nlink depends: Design -> Build\n",
+  "declared": "- Design\n- Build\nlink depends: Design -> Build\n",
   "page": {
     "halyard": "2.0",
     "path": "/links",
@@ -17,11 +17,6 @@
         "id": "b",
         "type": "halyard.entry@1",
         "label": "Build"
-      },
-      {
-        "id": "f",
-        "type": "halyard.entry@1",
-        "label": "spec.pdf"
       }
     ],
     "links": [
@@ -30,16 +25,6 @@
         "kind": "halyard-components.depends@1",
         "from": "a",
         "to": "b"
-      },
-      {
-        "id": "a>f",
-        "kind": "halyard-components.download@1",
-        "from": "a",
-        "to": "f",
-        "props": {
-          "name": "spec.pdf",
-          "path": "/files/spec.pdf"
-        }
       }
     ]
   }
