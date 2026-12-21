@@ -1373,6 +1373,7 @@ halyard-app .hy-menu-list {
   margin-block: 0 1rem;
   max-height: 45dvh;
   overflow: auto;
+}
 /* changes@1 (vocabulary 11.13): field, value now, value it would get. */
 .hyc-changes { margin: 0; outline: none; container-type: inline-size; }
 .hyc-changes table { width: 100%; border-collapse: collapse; font-size: var(--rl-font-size-sm); }
