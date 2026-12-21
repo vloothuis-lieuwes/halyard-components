@@ -1,6 +1,6 @@
 # Design: brand themes from seed colours
 
-Status: proposed (revision 2), waiting for review by Jeroen
+Status: accepted by Jeroen on 2026-12-21 (revision 2); version 1 implemented
 
 Revision 1 proposed a single brand accent. Jeroen asked for a holistic
 approach: a brand needs a palette, not one colour. This revision replaces
@@ -83,26 +83,28 @@ black and white reach every target.
 | `bg-hover`, `bg-active`, `sidebar-hover`, `sidebar-active` | neutral | L 0.96 to 0.91 | L 0.22 to 0.28 | none |
 | `border`, `border-strong` | neutral | L 0.91, 0.86 | L 0.30, 0.36 | none (as today) |
 | `bg-selected` | soft primary | L 0.955 | L 0.28 | body text 4.5:1 on it (7:1) |
-| `text` | neutral | from L 0.25 | from L 0.93 | 13:1 on every surface (15:1) |
-| `text-muted`, `text-subtle` | neutral | from L 0.50 | from L 0.78 | 4.5:1 on every surface (7:1) |
+| `text` | neutral | from L 0.25 (0.18) | from L 0.93 (0.97) | 7:1 on every surface (10:1) |
+| `text-muted`, `text-subtle` | neutral | from L 0.50 | from L 0.75 | 4.5:1 on every surface (7:1) |
 | `text-inverse` | neutral | white | `bg` | none |
-| `accent` | primary | from the seed | from the seed | 4.5:1 with `text-inverse` and on `bg` (7:1) |
+| `accent` | primary | the seed, if it meets the target | the seed, if it meets the target | 4.5:1 with `text-inverse` and on `bg` (7:1) |
 | `accent-hover` | primary | `accent` − 0.04 L | `accent` + 0.04 L | as `accent` |
 | `--hy-accent-text` | primary | from the seed | from the seed | 4.5:1 on every surface, including `bg-selected` (7:1) |
 | `focus` | primary | from the seed | from the seed | 3:1 on every surface (WCAG 1.4.11) |
 
-Values in brackets are for more-contrast modes. Surfaces stay the same in
+"Every surface" means the page, raised, sunken, sidebar, hover and active
+backgrounds and `bg-selected`. Values in brackets are for more-contrast modes. Surfaces stay the same in
 those modes; only text, accents and focus move.
 
-A prototype gives, for OpenVWR (`#F84F39` with a slate neutral):
+For OpenVWR (`#F84F39` with a slate neutral) the generator gives:
 
 | Mode | accent | accent text | text | muted text | selected |
 |---|---|---|---|---|---|
-| light | `#de3420` | `#d22510` | `#1c222d` | `#5d6371` | `#feebe8` |
-| dark | `#f84f39` (the seed) | `#fc533c` | `#eaf0fe` | `#b0b8c7` | `#3e1f19` |
-| light, more contrast | `#b21300` | `#a11101` | `#151b26` | `#49505d` | `#feebe8` |
-| dark, more contrast | `#fe6e58` | `#fe9886` | `#ffffff` | `#b0b8c7` | `#3e1f19` |
+| light | `#de3420` | `#c61600` | `#1d222a` | `#5d6371` | `#feebe8` |
+| dark | `#f84f39` (the seed) | `#fc533c` | `#e6e8ec` | `#a8aeb9` | `#3e1f19` |
+| light, more contrast | `#b21300` | `#920e01` | `#0f1218` | `#414855` | `#feebe8` |
+| dark, more contrast | `#fe6e58` | `#fe9886` | `#f4f5f7` | `#adb3be` | `#3e1f19` |
 
+The page background comes out as `#f4f5f7`, the mockup's own grey.
 The hand-made `coral.css` uses `#d6402b` for the light fill, close to the
 generated `#de3420`. With the default seed `#5564bf` the generator keeps
 `#5564bf` as the light accent, the current default.
@@ -137,10 +139,13 @@ command, `go/cmd/themegen`, reads a theme file and writes:
   selectors `tokens.css` uses for dark plus the class, and the
   more-contrast values under `@media (prefers-contrast: more)`. The app
   imports it like a hand-written theme.
-- **SwiftUI**: a Swift file with an adaptive colour per role (light, dark,
-  increased contrast) and a `HalyardTheme` value that sets the tint and
-  the colours the views read. Views using `Color.accentColor` keep
-  working.
+- **SwiftUI**: a Swift file with an extension of `HalyardTheme` that
+  holds the colours of every role in every mode. `.halyardTheme(_:)`
+  picks the colours for the current colour scheme and contrast, sets the
+  tint and the environment value `halyardAccent`, which the views draw
+  their accent with instead of `Color.accentColor`. Without a theme,
+  `halyardAccent` is `Color.accentColor`, so nothing changes. The app's
+  own views read every role from `\.halyardTheme`.
 - **Terminal**: nothing. The terminal's own theme sets the 16 ANSI colours
   the terminal client uses, and its background is only guessed.
 
@@ -156,6 +161,20 @@ If tenants later need to pick colours without a build, the same algorithm
 can be ported to TypeScript and Swift, tested against vectors the Go
 command writes, and applied with `style.setProperty` on the root element.
 That is out of scope for version 1.
+
+### Version 1 in this repository
+
+- `go/palette/theme.go`: `ReadThemeSpec`, `NewTheme`, the roles.
+- `go/cmd/themegen`: writes the stylesheet and the Swift file;
+  `go generate ./palette` regenerates the OpenVWR example.
+- `spec/themes/openvwr.json`: the OpenVWR theme file.
+- `web/demo/themes/openvwr.css`: its stylesheet, for the demo theme
+  picker of the app-themes work. Type and shape stay in the app's own
+  theme.
+- `swift/Tests/HalyardComponentsTests/OpenVWRTheme.gen.swift`: its Swift
+  file, used by the tests. An app generates its own into its target.
+- `swift/Sources/HalyardComponents/Theme.swift`: `HalyardTheme` and
+  `.halyardTheme(_:)`.
 
 ## 9. Threat model
 
@@ -177,22 +196,26 @@ theme.
 - Go: the grid and the repository's theme files meet every target in
   section 6; hostile theme files fail with an error; the default seed
   reproduces today's accent; output is stable (golden files).
-- Web: the generated OpenVWR stylesheet sets only properties of the
-  contract (the app-themes test); gallery shots in light, dark and more
-  contrast with `HALYARD_THEME=openvwr`.
-- Swift: the generated file compiles; light and dark resolution of a few
-  roles.
+- Go (`cmd/themegen`): the generated files match their theme files; every
+  line of the stylesheet is a theme selector, a media query or a role
+  property with a `#rrggbb` value.
+- Web: the app-themes test checks that the stylesheet sets only
+  properties of the contract, and gallery shots in light, dark and more
+  contrast run with `HALYARD_THEME=openvwr`, once that work is merged.
+- Swift: the generated file compiles; each mode resolves to its colours;
+  without a theme the accent is `Color.accentColor`.
 
-## 11. Questions for the review
+## 11. Design review
 
-1. Generated themes in the app-themes contract, built at app build time,
-   with one theme file and class per tenant, and no runtime port in
-   version 1?
-2. Tones, status tokens and slots stay fixed in version 1 (section 7)?
-3. Is `neutral` as an optional seed right, or should greys always lean
-   towards the primary?
-4. Keep the `secondary` member reserved but unused until a brand needs it?
-5. No brand theme in the terminal client?
+Reviewed with Jeroen on 2026-12-21. He approved every proposal:
+
+| Question | Decision |
+|---|---|
+| Generated themes in the app-themes contract, one theme file and class per tenant, built at app build time, no runtime port in version 1? | Yes. |
+| Tones, status tokens and slots stay fixed in version 1? | Yes. |
+| `neutral` as an optional seed? | Yes. |
+| `secondary` reserved but unused? | Yes. |
+| No brand theme in the terminal client? | Yes. |
 
 ## 12. Found on the way
 

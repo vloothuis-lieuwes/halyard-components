@@ -549,6 +549,7 @@ struct FilterMenu<P>: View {
 /// A set filter: its label and value, which open its editor for date and
 /// number inputs, and a button that clears it.
 struct FilterChip<P>: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<P>
     let filter: ToolbarInput
@@ -571,7 +572,7 @@ struct FilterChip<P>: View {
         .font(.callout)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
-        .background(Color.accentColor.opacity(0.12), in: Capsule())
+        .background(accent.opacity(0.12), in: Capsule())
     }
 }
 

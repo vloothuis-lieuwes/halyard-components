@@ -216,6 +216,7 @@ struct CondensedTable: View {
 }
 
 struct CondensedRow: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.TableV1>
     let row: TableRowModel
@@ -255,6 +256,6 @@ struct CondensedRow: View {
         .contextMenu { ActionItems(actions: actions) { item.perform($0, subject: row.id) } }
         .selectionDisabled(selectionOff(item, row.id))
         .accessibilityHint(selectionOff(item, row.id) && item.blockActions(row.id).contains(where: isBulk) ? Text(verbatim: strings(.otherKind)) : Text(verbatim: ""))
-        .listRowBackground(item.highlighted == row.id ? Color.accentColor.opacity(0.15) : nil)
+        .listRowBackground(item.highlighted == row.id ? accent.opacity(0.15) : nil)
     }
 }

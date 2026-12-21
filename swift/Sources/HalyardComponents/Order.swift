@@ -129,6 +129,7 @@ struct OrderControl: View {
 /// One choice of an order input in a bordered row: a placed one with its
 /// number, one still to place with a dashed border.
 struct OrderRow: View {
+    @Environment(\.halyardAccent) private var accent
     let label: String
     /// The place in the order, or nil for a choice still to place.
     let number: Int?
@@ -142,7 +143,7 @@ struct OrderRow: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 4)
                     .frame(minWidth: badge, minHeight: badge)
-                    .background(Color.accentColor, in: Capsule())
+                    .background(accent, in: Capsule())
             }
             Text(verbatim: label).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

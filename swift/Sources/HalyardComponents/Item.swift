@@ -14,6 +14,7 @@ func openTab(_ tabs: [TreeNode], chosen: ID?) -> TreeNode? {
 
 /// A tab bar over sibling tab@1 nodes, then the open tab's panel.
 struct TabBar: View {
+    @Environment(\.halyardAccent) private var accent
     let tabs: [TreeNode]
     @Binding var chosen: ID?
     /// Runs a closed tab's first navigation action, if it has one (section 14). True when it did.
@@ -39,7 +40,7 @@ struct TabBar: View {
                         .padding(.vertical, 6)
                         .reviewTarget(m.id)
                         .overlay(alignment: .bottom) {
-                            if m.id == open { Rectangle().fill(Color.accentColor).frame(height: 2) }
+                            if m.id == open { Rectangle().fill(accent).frame(height: 2) }
                         }
                         .contentShape(Rectangle())
                     }
@@ -309,6 +310,7 @@ private struct NavChrome: ViewModifier {
 
 /// The nodes of an item page in order. Runs of tab@1 siblings form a tab bar.
 struct ItemNodes: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.ItemV1>
     let nodes: [TreeNode]
@@ -451,7 +453,7 @@ extension ItemNodes {
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .background(i == 1 ? Color.accentColor.opacity(0.06) : Color.secondary.opacity(0.06),
+                    .background(i == 1 ? accent.opacity(0.06) : Color.secondary.opacity(0.06),
                                 in: RoundedRectangle(cornerRadius: 14))
                 }
             }

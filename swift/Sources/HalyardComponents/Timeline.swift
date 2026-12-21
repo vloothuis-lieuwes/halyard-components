@@ -240,6 +240,7 @@ func xPosition(_ d: Date, origin: Date, dayWidth: CGFloat) -> CGFloat {
 
 /// One bar on its row, draggable when the bar has drag actions.
 struct BarTrack: View {
+    @Environment(\.halyardAccent) private var accent
     let item: LensItem<Components.TimelineV1>
     let row: TimelineRow
     let origin: Date
@@ -254,9 +255,9 @@ struct BarTrack: View {
             if let plan = row.plan {
                 // The plan sits faint behind the bar and stays put during a drag.
                 let x = xPosition(plan.start, origin: origin, dayWidth: dayWidth)
-                Rectangle().fill(Color.accentColor.opacity(0.14))
-                    .overlay(alignment: .leading) { Rectangle().fill(Color.accentColor).frame(width: 2) }
-                    .overlay(alignment: .trailing) { Rectangle().fill(Color.accentColor).frame(width: 2) }
+                Rectangle().fill(accent.opacity(0.14))
+                    .overlay(alignment: .leading) { Rectangle().fill(accent).frame(width: 2) }
+                    .overlay(alignment: .trailing) { Rectangle().fill(accent).frame(width: 2) }
                     .frame(width: max(2, xPosition(plan.end, origin: origin, dayWidth: dayWidth) - x), height: 28)
                     .offset(x: x)
                     .allowsHitTesting(false)

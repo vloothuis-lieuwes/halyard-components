@@ -141,6 +141,7 @@ func tileColumns(_ blocks: [Block]) -> [TileColumn]? {
 /// action is the value as a button, as in a table; it applies only where
 /// the row's class lists the field in `edit`, so other cells are text.
 struct TileTable: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.DashboardV1>
     let rows: [Block]
@@ -168,7 +169,7 @@ struct TileTable: View {
     @ViewBuilder private func title(_ b: Block) -> some View {
         if let a = item.primaryAction(b.id) {
             Button { item.perform(a, subject: b.id) } label: {
-                Text(verbatim: strings.itemName(b.name)).foregroundStyle(Color.accentColor).lineLimit(1)
+                Text(verbatim: strings.itemName(b.name)).foregroundStyle(accent).lineLimit(1)
             }
             .buttonStyle(.plain)
         } else {
