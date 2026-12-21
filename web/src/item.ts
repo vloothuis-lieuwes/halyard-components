@@ -16,6 +16,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import { navigateOf } from "./navigate";
 import { navBar, navFrame, NavState } from "./navigate-view";
 import { t } from "./i18n";
+import { dragSource, dropZone } from "./itemdrop";
 import { asideActions, drawnForms, hasLeadingAsides, isAside, leadingAsides, wellFormed } from "./aside";
 
 /**
@@ -119,6 +120,10 @@ function asStyle(vars: Record<string, number>): Record<string, string> {
  * the `collapsed` prop it was made against (vocabulary 2).
  */
 export class ItemElement extends StateElement {
+  /** The block being dragged onto a section or group, or "" (vocabulary 3, Drop on item pages). */
+  dragId = "";
+  /** The drop zone under the pointer, or "". */
+  over = "";
   folds: Record<string, { prop: boolean; closed: boolean }> = {};
   /** The reading aids (vocabulary 11.8). */
   readonly nav = new NavState(this);
@@ -222,9 +227,12 @@ function itemParts(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
             </div>`}
           </section>`);
       }
+      const zone = m.kind === T.section || m.kind === T.group ? dropZone(view, el, m.id) : null;
       return decorBox(
         decorations("markup", m.kind, m.decor),
-        html`<section class="${depth === 0 ? "hy-item-section" : "hy-item-part"} hy-tone--${markupProps(m).tone} ${closed ? "hy-closed" : ""}" data-hy-section=${m.id}>
+        html`<section class="${depth === 0 ? "hy-item-section" : "hy-item-part"} hy-tone--${markupProps(m).tone} ${closed ? "hy-closed" : ""} ${zone?.cls ?? ""}" data-hy-section=${m.id}
+          @dragenter=${zone?.enter ?? nothing} @dragover=${zone?.enter ?? nothing} @dragleave=${zone?.leave ?? nothing} @drop=${zone?.drop ?? nothing}>
+          ${zone?.hint ?? nothing}
           ${markupHead(view, m, { shown: PageIndex.blocksIn(n).length, level: depth + 2, fold, implied, offer: isAside(n) ? (as) => asideActions(as, side.forms).own : undefined })}
           ${closed ? nothing : itemNodes(r, view, el, n.children, depth + 1, side, implied ? undefined : m.label)}
         </section>`,
@@ -232,7 +240,7 @@ function itemParts(r: Renderers, view: ViewContext, el: ItemElement, nodes: Tree
     }
     if (!n.block) return nothing;
     // A block's links are drawn where the block stands, once: with the block they come from.
-    return html`${drawBlock(view, n.block)}${linkList(view, n.block.id, t("related"), true)}`;
+    return html`${dragSource(view, el, n.block.id, drawBlock(view, n.block))}${linkList(view, n.block.id, t("related"), true)}`;
   });
 }
 

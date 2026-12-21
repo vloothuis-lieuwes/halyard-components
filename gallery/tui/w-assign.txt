@@ -1,0 +1,36 @@
+╭─ Engineering ────────────────────╮╭──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ◂ Engineering ▸                 ││ Assignment by drop                                                                                   │
+│  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                  ││ ▌ Vragen vooraf                                                                                      │
+│  WORK                            ││                                                                                                      │
+│   ▣ Inbox                      3 ││       Deelnemers                                                                                     │
+│   ★ Next action                  ││           Pieter de Vries                                                                            │
+│   # Bugs                     ▲ 5 ││           Rol: Privacy officer · Vragen: 2                                                           │
+│   ▥ Board                        ││           Sanne Jansen                                                                               │
+│   ═ Gantt                        ││           Rol: Klantcontact · Vragen: 1                                                              │
+│   ▦ Calendar                     ││           Lotte Bos                                                                                  │
+│   ◫ Dashboard                    ││           Rol: Jurist · Vragen: 0                                                                    │
+│                                  ││       Vragen                                                                                         │
+│  OPEN WORK                       ││         1.13 Hoe worden de persoonsgegevens verkregen?                                               │
+│   ▢ TKT-12 Fix login             ││             Pieter de Vries                                                                          │
+│   ▢ DOC-3 Release notes          ││             Sanne Jansen                                                                             │
+│                                  ││         1.14 Wat is de verwerkingsgrondslag?                                                         │
+│  MORE                            ││             Pieter de Vries                                                                          │
+│   ⌕ Search                       ││         ! 1.15 Welke uitzondering op het verwerkingsverbod geldt?                                    │
+│   ⚙ Settings                     ││                                                                                                      │
+│                                  ││   Maatregelen                                                                                        │
+│                                  ││     Burgers delen gevoelige gegevens in de chat                                                      │
+│                                  ││         Medewerkers krijgen een instructie over doorverwijzen.                                       │
+│                                  ││         Soort: Organisatorisch                                                                       │
+│                                  ││     ! Gesprekken worden te lang bewaard                                                              │
+│                                  ││     Niet gekoppeld                                                                                   │
+│                                  ││         Chatgesprekken na afhandeling automatisch verwijderen.                                       │
+│                                  ││         Soort: Technisch                                                                             │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
+╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ r reload · enter open · esc menu · tab pane · q quit · ? help

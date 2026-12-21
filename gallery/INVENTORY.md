@@ -200,6 +200,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Flashcard | None: for a practice-test app | A card with a front and a back, such as a word and its translation, and an optional picture on the back. | Click, Space or Enter flips it; Knew it and Not yet show once the back shows. | Components: `flashcard@1` with block actions (vocabulary 11.10). | Built | no | `w-flashcard` |
 | QR code | Event invitation | A QR code with a readable address. | Scan the code or copy the link. | `qr@1` (vocabulary 11.12). | Built | no | `w-qr` |
 | Team workshop | Team retrospective example | Grouped ideas, priorities and process diagram. | Review placements and the steps in the process. | `steps@1`, `clusters@1`, `matrix@1` and `diagram@1` (vocabulary 11.11). | Built | no | `w-workshop` |
+| Assignment by drop | OpenVWR DPIA mockup: people onto questions, measures onto risks | A pool of people beside questions, each with its assigned people; measures beside risks. | Drag a person onto several questions (the person stays); remove one with its button; drag a measure onto a risk. The block's twin picks the target by keyboard. | Core `drop` gesture on the item lens with `props.keep` (vocabulary 3), `group@1` targets, a block action to remove. | Built | no | `w-assign` |
 
 ### Navigation
 

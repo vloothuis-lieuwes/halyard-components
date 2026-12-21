@@ -370,6 +370,24 @@ remain lane drops. The server checks source, destination, membership
 and permissions before grouping. Joining an existing group or moving
 back into a loose pile can use the existing lane drop.
 
+**Copy on drop.** A drop action with `props.keep` `true` copies instead
+of moving: the dropped block stays where it is, and the server adds what
+the drop means to the target, usually a new block, such as a person
+assigned to a question. A server MUST NOT declare `"optimistic": "move"`
+on such an action, since the client would hide the kept block until the
+frame arrives. The server
+treats a drop that is already in effect as a no-op. A client that does
+not know `keep` submits the drop the same way and draws the frame.
+
+**Drop on item pages.** On an `item@1` page a block can be dropped on a
+`section@1` or `group@1` entry that a drop action allows for it (core
+6.4); layout markup and tabs are no drop zones. Dropping sends the block
+as subject and the markup as target, with no values. The twin stays in
+the block's actions. A pool of people beside a group per question, with
+a `keep` drop and a remove action on each assigned block, gives
+many-to-many assignment; the same shape without `keep` moves blocks
+between groups (`spec/design/assign.md`).
+
 
 ## 4. Link kinds
 
@@ -387,7 +405,7 @@ Downloads are actions of kind `download@1` (section 19.2), not links.
 | markup | lane header (a swimlane heading has no actions) | group row | section heading; a tab's actions above its panel while it is open | group heading | heading |
 | block | card menu, Enter opens the first navigation action | bar menu | with the block | row menu | item |
 | field | inline on the card field | tooltip | inline next to the field | cell; with `props.edit`, an input in the cell (section 5.2) | inline |
-| gesture `drop` | drag a card to a lane (a group that holds no group) | not used | not used | drag a row within or between groups (section 3) | not used |
+| gesture `drop` | drag a card to a lane (a group that holds no group) | not used | drag a block onto a section or group (section 3) | drag a row within or between groups (section 3) | not used |
 | gesture `drag` | not used | drag or resize a bar | not used | not used | not used |
 
 | Scope | Menu | Calendar | Dashboard | Thread |
@@ -1588,6 +1606,11 @@ submit action without a form. A move sends the block as subject and
 `{"item":"card-id","destination":"target-id"}` as values. An empty
 destination removes a placement. The server validates the move and
 returns the new placement in the page frame.
+
+Assignment that keeps the dragged item, such as people onto homework
+questions, and moves between groups of records, such as measures onto
+risks, use drop actions on the item lens instead (section 3, Drop on
+item pages and Copy on drop).
 
 ### 11.12 QR code
 

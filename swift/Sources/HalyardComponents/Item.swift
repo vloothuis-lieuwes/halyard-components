@@ -325,7 +325,7 @@ struct ItemNodes: View {
         let chosen = Binding<ID?>(get: { tabChoices[tabKey] }, set: { tabChoices[tabKey] = $0 })
         ForEach(Array(nodes.enumerated()), id: \.offset) { i, n in
             if let b = n.block {
-                ItemBlock(item: item, block: b)
+                ItemBlock(item: item, block: b).modifier(ItemDragSource(item: item, block: b))
             } else if let m = n.markup, lifted.contains(m.id) {
                 EmptyView()
             } else if let m = n.markup {
@@ -379,6 +379,7 @@ struct ItemNodes: View {
                         heading(n, m).reviewTarget(m.id).modifier(EntryAnchor(id: m.id, focus: focus))
                     }
                     .onChange(of: pf.collapsed) { folds[m.id] = nil }
+                    .modifier(ItemDropZone(item: item, markup: m))
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
                         heading(n, m, implied: impliedPart(m)).reviewTarget(m.id).modifier(EntryAnchor(id: m.id, focus: focus))
@@ -386,6 +387,7 @@ struct ItemNodes: View {
                     }
                     // A part without a twisty keeps no choice.
                     .onAppear { if folds[m.id] != nil { folds[m.id] = nil } }
+                    .modifier(ItemDropZone(item: item, markup: m))
                 }
             }
         }
@@ -664,4 +666,44 @@ struct Tabbed<P, Content: View>: View {
     else { return false }
     item.perform(a, subject: tab)
     return true
+}
+
+/// A block a drop action applies to drags onto the sections and groups
+/// it may land on (vocabulary 3, Drop on item pages). The twin stays in
+/// its action menu.
+struct ItemDragSource: ViewModifier {
+    @Environment(\.halyardStrings) private var strings
+    let item: LensItem<Components.ItemV1>
+    let block: Block
+
+    func body(content: Content) -> some View {
+        if item.blockActions(block.id).contains(where: { $0.scope.level == "gesture" && $0.scope.gesture == "drop" }) {
+            content.draggable(block.id.string) {
+                Text(verbatim: strings.itemName(block.name)).padding(8).background(.background, in: RoundedRectangle(cornerRadius: 6))
+            }
+        } else {
+            content
+        }
+    }
+}
+
+/// A section or group as a drop zone: a drop runs the first drop action
+/// that allows the block there (spec 6.4); others are refused.
+struct ItemDropZone: ViewModifier {
+    let item: LensItem<Components.ItemV1>
+    let markup: Markup
+    @State private var targeted = false
+
+    func body(content: Content) -> some View {
+        if markup.kind == groupType || markup.kind == "halyard.section@1" {
+            content
+                .background(targeted ? Color.accentColor.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
+                .dropDestination(for: String.self) { ids, _ in
+                    guard let id = ids.first.map({ ID($0) }) else { return false }
+                    return item.drop(id, on: markup.id)
+                } isTargeted: { targeted = $0 }
+        } else {
+            content
+        }
+    }
 }
