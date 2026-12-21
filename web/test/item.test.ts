@@ -131,51 +131,36 @@ describe("halyard-components.item@1", () => {
     expect(app.querySelector(".hy-lens--item .hy-item")).not.toBeNull();
   });
 
-  it("shows a self-linked file once with its size and download action", async () => {
+  it("draws a file entry with only its size as one download button", async () => {
     const page = fixturePage("widgets/value-file.json");
     const file = page.blocks.find(b => b.id === "f:har")!;
     file.props = { fields: [{ field: "size", label: "Size", value: "1.5 MB" }] };
-    page.links!.find(l => l.id === "dl1")!.from = file.id;
     const calls: string[] = [];
     const { app } = await show(page, { upload: async () => "", download: async path => void calls.push(path) });
     const card = app.querySelector(".hy-attachment")!;
     expect(text(card).match(/session\.har/g)).toHaveLength(1);
     expect(text(card)).toContain("HAR · 1.5 MB · Download");
+    await new Promise((r) => setTimeout(r, 600));
     card.querySelector<HTMLButtonElement>(".hy-download")!.click();
     await settle(app);
     expect(calls).toEqual(["/files/TKT-12/session.har"]);
   });
 
-  it("draws downloads of the item's record on the file cards at the root", async () => {
-    const files: FileTransport = { upload: async () => "", download: async () => {} };
-    const page = fixturePage("widgets/value-file.json");
-    page.markup = [];
-    const { app } = await show(page, files);
-    expect(app.querySelector('.hy-item > [data-hy-block="f:har"]')).not.toBeNull();
-    expect(app.querySelector(".hy-downloads")).toBeNull();
-    expect(app.querySelector('[data-hy-block="f:har"] [data-link="dl1"]')).not.toBeNull();
-  });
-
-  it("lists downloads related to the item's record and fetches them with the file transport, never navigating", async () => {
+  it("draws a download action on its file card and fetches with the file transport, never navigating", async () => {
     const calls: [string, string][] = [];
     const files: FileTransport = {
       upload: async () => "",
       download: async (path: string, name?: string) => void calls.push([path, name ?? ""]),
     };
     const { app, server } = await show(fixturePage("item-tabs.json"), files);
+    const btn = app.querySelector<HTMLElement>('[data-action="dl:log"]');
+    expect(btn?.closest('[data-hy-block="f:log"]')).not.toBeNull();
     const before = server.fetched.length;
-    app.querySelector<HTMLButtonElement>('[data-link="dl:log"]')!.click();
+    await new Promise((r) => setTimeout(r, 600));
+    btn!.click();
     await settle(app);
     expect(calls).toEqual([["/s/eng/e/TKT-12/files/login.log", "login.log"]]);
     expect(server.fetched).toHaveLength(before);
-  });
-
-  it("draws a download on its file card inside markup, not as a Files section", async () => {
-    const files: FileTransport = { upload: async () => "", download: async () => {} };
-    const { app } = await show(fixturePage("item-tabs.json"), files);
-    expect(app.querySelector(".hy-downloads")).toBeNull();
-    const btn = app.querySelector('[data-link="dl:log"]');
-    expect(btn?.closest('[data-hy-block="f:log"]')).not.toBeNull();
   });
 
   it("does not draw view text on an item page", async () => {

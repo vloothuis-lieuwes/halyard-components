@@ -1672,9 +1672,6 @@ const manifestJSON = `{
 			"markup": [
 				"halyard-components.group@1",
 				"halyard-components.tab@1"
-			],
-			"links": [
-				"halyard-components.download@1"
 			]
 		},
 		"nav@1": {

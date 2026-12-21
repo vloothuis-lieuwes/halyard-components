@@ -46,9 +46,9 @@ and a screen.
    fetch rules of vocabulary 4 stay as they are: a GET under the server
    base with the page's credentials, never a navigation, the same server
    headers and access check. Core 6.1.4 applies: it runs only on the
-   user's activation of its own control, once per activation. While the
-   fetch runs, the control shows it is busy and does not fetch again. On
-   failure the client shows "Download failed." next to the control. The
+   user's activation of its own control, once per activation. While a
+   fetch of a path runs, the client does not fetch it again. On failure
+   the client shows "Download failed." in a notice. The
    manifest `doc` names what leaves the client: one GET of `path` to the
    server. Being an action, a download gets placement (toolbar, menu,
    card, row), `help`, `weight`, `key`, `confirm` and fail-closed class
@@ -193,7 +193,7 @@ integrity of the register.
 | A spoofed file name, such as `rapport\u202Efdp.exe`. | Client strips control and bidi characters and path separators from `name`, and caps its length. |
 | A user fetches an export of a DPIA they may not read. | Server checks access on every fetch, not only when it drew the page. |
 | Clickjacking or an entry that appears under the pointer starts a download. | Core 6.1.4: only an activation of the entry, at most one per activation, ignore activations within 500 ms of the entry appearing. |
-| Export generation is slow and can be abused. | Client: busy state, no second fetch. Server: rate limit and size cap per user. |
+| Export generation is slow and can be abused. | Client: no second fetch of a path while one runs. Server: rate limit and size cap per user. |
 | Exported Word or ODT carries active content from user text. | Server: no macros, fields or external references; text is escaped. JSON is generated, not templated. |
 | Misleading description text. | `help` is plain text from the server, same trust as `label`; no Markdown, no links. |
 

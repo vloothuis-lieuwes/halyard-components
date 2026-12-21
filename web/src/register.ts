@@ -2,14 +2,15 @@ import { expandOnly } from "./panel";
 import { formPresentation } from "./conditions";
 import { recurrence } from "./recurrence";
 import { commentContent } from "./mark-content";
-import { baseline, EDIT_CAP, MANY_CAP, NAV_CAP, UPLOAD_CAP, validPath } from "@sourcehaven/halyard";
+import { baseline, EDIT_CAP, MANY_CAP, NAV_CAP, UPLOAD_CAP } from "@sourcehaven/halyard";
 import type { Markup, Page } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
-import { html, nothing, type TemplateResult } from "lit";
+import { html, type TemplateResult } from "lit";
 import { registerBlocks } from "./blocks";
 import { registerBoard } from "./board";
 import { registerCalendar } from "./calendar-view";
 import { registerCopy } from "./copy";
+import { registerDownload } from "./download";
 import { registerDashboard } from "./dashboard";
 import { registerInputs } from "./inputs";
 import { registerItem } from "./item";
@@ -22,10 +23,9 @@ import { registerThread } from "./thread";
 import { applyColorVision, type ColorVision } from "./palette";
 import { applyTheme, storedTheme } from "./theme";
 import { registerTimeline } from "./timeline";
-import { blockCard, decorBox, download, downloadFailed, icon, markupHead, titleThumb } from "./ui";
+import { blockCard, decorBox, markupHead, titleThumb } from "./ui";
 import { viewOf, type ViewContext } from "./view";
 import * as v from "./vocab";
-import { t } from "./i18n";
 
 const ok = <P>(p: P): { value: P; problems: []; ok: true } => ({ value: p, problems: [], ok: true });
 
@@ -81,6 +81,7 @@ export function registerComponents(r: Renderers, opts: ComponentOptions = {}): R
   registerDashboard(r);
   registerTabs(r);
   registerCopy(r);
+  registerDownload(r);
   registerInputs(r, { multiChoiceListFrom: opts.multiChoiceListFrom });
   return r;
 }
@@ -121,16 +122,9 @@ function registerMarkup(r: Renderers): void {
   r.place(v.T.grid, ok, (it) => placeGrid(it.props, it.children));
 }
 
-/** Link kinds: depends as a plain link, download as a download control (vocabulary 4). */
+/** Link kinds: depends as a plain link (vocabulary 4). */
 function registerLinks(r: Renderers): void {
   r.link(v.T.depends, v.decodeDependsV1);
-  r.link(v.T.download, v.decodeDownloadV1, (it) => {
-    // A download with a path the client may not follow is left out (vocabulary 4).
-    if (!validPath(it.props.path)) return html``;
-    const view = viewOf(it.host);
-    return html`<button type="button" class="hy-download" data-link=${it.link.id} @click=${() => void download(view, it.link)}>${icon("download", 14)}${it.to}</button>
-      ${downloadFailed(view, it.link.id) ? html`<span class="hy-field-problem" role="alert">${t("downloadFailed")}</span>` : nothing}`;
-  });
 }
 
 /** Region types: where each draws and how navigation from it works. */

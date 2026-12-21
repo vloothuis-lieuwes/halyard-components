@@ -2286,9 +2286,9 @@ names the file `name`, or the name the server sends when that is empty,
 after removing path separators, control and bidi characters. A download
 is never a navigation: the client does not open the path as a screen, in
 a browser window or in a web view. The client does not offer an action
-whose `path` breaks the core 10.1 path rules. While a fetch runs, the
-action shows that it is busy and does not fetch again. When the fetch
-fails, the client says so next to the action. The server serves the
+whose `path` breaks the core 10.1 path rules. While a fetch of a path
+runs, the client does not fetch it again. When the fetch fails, the
+client says so in a notice. The server serves the
 file with `Content-Disposition: attachment`, `X-Content-Type-Options:
 nosniff` and `Content-Security-Policy: sandbox`, and checks access on
 every fetch.
