@@ -111,8 +111,52 @@ properties.
 
 Class `hy-atlas` on the root element draws the Atlas design: Inter at
 14 px, 12 px grey labels over square fields, light-blue main buttons and a
-flat sidebar. It changes looks only. The demo uses it when started with
-`VITE_HALYARD_THEME=atlas`.
+flat sidebar. It changes looks only.
+
+### Your own theme
+
+An app can give the client its own look. Write a stylesheet, import it
+after this package's `style.css`, and put its class on the root element:
+
+```ts
+import "@sourcehaven/halyard-components/style.css";
+import "./my-theme.css";
+document.documentElement.classList.add("my-theme");
+```
+
+In the stylesheet, set the `--rl-*` tokens of `src/styles/tokens.css`
+(colours, font, sizes, radii, shadows) and the `--hy-*` properties below on
+`:root.my-theme`. Repeat the colours for dark on `:root.my-theme.dark` and,
+inside `@media (prefers-color-scheme: dark)`, on
+`:root.my-theme:not(.light)`, so light, dark and system keep working. Add
+selectors only where no property reaches; other class names may change.
+
+| Property | What it styles | Without a theme |
+|---|---|---|
+| `--hy-font` | the client's font shorthand | `--rl-font-size-md` / normal line height, `--rl-font-family` |
+| `--hy-page-bg` | the main area behind the page | `--rl-color-bg` |
+| `--hy-accent-text` | links and other text in the accent colour | `--rl-color-accent` |
+| `--hy-card-radius`, `--hy-card-padding` | cards and dashboard tiles | `--rl-radius-lg`, 12 px by 16 px (tiles 16 px) |
+| `--hy-tag-radius` | tags and badges | `--rl-radius-sm` |
+| `--hy-main-weight` | the text of main buttons | 500 (form buttons 400) |
+
+Keep WCAG AA contrast: 4.5:1 for text on its background, in light and
+dark. A bright brand colour often fails as text on white; set it as
+`--rl-color-accent` for fills and a darker shade as `--hy-accent-text`.
+
+The theme is the app's choice. The server never sends styles, colours or a
+theme name.
+
+`demo/themes/coral.css` is an example: a coral accent, a grey page behind
+white cards, the system font, 8 px controls, 12 px cards, pill tags, and
+a dark variant. `test/themes.test.ts` checks every file in `demo/themes/`:
+it sets only properties the package reads, has a dark variant and keeps
+4.5:1 contrast.
+
+The demo pages take a theme with `VITE_HALYARD_THEME=<name>`, and the
+gallery, fixtures and workshop pages also with `?theme=<name>`, where the
+name is `atlas` or a file in `demo/themes/`. `gallery/shoot-web.sh` takes
+`HALYARD_THEME=<name>` and `HALYARD_COLOR_SCHEME=dark`.
 
 ## Demo
 

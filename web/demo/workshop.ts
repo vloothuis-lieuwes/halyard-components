@@ -4,6 +4,9 @@ import { Renderers } from "@sourcehaven/halyard/lit";
 import "@sourcehaven/halyard/lit/app";
 import { registerComponents, T, INPUT_RADIO, type Step } from "../src/index";
 import "../src/style.css";
+import { pickTheme } from "./pick-theme";
+
+pickTheme({ fromURL: true });
 
 const groups = [
   { id: "briefs", label: "Clearer briefs" },

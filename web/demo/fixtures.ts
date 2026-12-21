@@ -12,6 +12,9 @@ import { html } from "lit";
 import { registerComponents } from "../src/index";
 import "../src/style.css";
 import "../src/theme";
+import { pickTheme } from "./pick-theme";
+
+pickTheme({ fromURL: true });
 
 const files = import.meta.glob<{ page: Page; check: string; name: string }>("../../fixtures/*.json", { eager: true, import: "default" });
 // Field looks by value (vocabulary 2): statuses and priorities by slot in their set, done by tone, bug by slot 8.

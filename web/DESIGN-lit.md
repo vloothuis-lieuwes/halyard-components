@@ -138,3 +138,63 @@ Threat model additions, beyond section 5:
 | A download link fetches a path the client may not follow. | `download@1` links with a path that fails `validPath` are left out, and the download helper refuses such a path whatever the transport does. The core transport also refuses dot segments and paths that leave the base. |
 | The theme choice is personal data. | It is `light` or `dark` under `halyard-theme`, or nothing; no personal data. |
 
+
+## 8. App themes
+
+### Goal
+
+An app built on this package can give the client its own look, such as
+its brand colour, type, radii and page background, without forking
+`style.css`. Light and dark keep working. The default look and the Atlas
+theme do not change.
+
+### Design
+
+A theme is a stylesheet that the embedding app imports after this
+package's `style.css`. It sets custom properties on a root class that the
+app chooses, for example `:root.hy-coral`, and on that class with `.dark`
+and `prefers-color-scheme: dark`. It may add selectors where no property
+reaches, as `atlas.css` does.
+
+- **The contract.** A theme sets the `--rl-*` tokens of
+  `src/styles/tokens.css` and the `--hy-*` properties that the README lists.
+  Other class names and properties are internal and may change.
+- **New properties.** A few values are fixed in the rules today. They
+  become properties with a fallback to today's value, so a page without a
+  theme draws exactly as before:
+
+  | Property | Used by | Fallback |
+  |---|---|---|
+  | `--hy-page-bg` | the main area behind the page | `--rl-color-bg` |
+  | `--hy-accent-text` | links, title links and other accent text | `--rl-color-accent` |
+  | `--hy-card-radius`, `--hy-card-padding` | cards (`.hy-block`) and dashboard tiles | `--rl-radius-lg`; today's padding |
+  | `--hy-tag-radius` | tags and badges | `--rl-radius-sm` |
+  | `--hy-main-weight` | main buttons | today's weight |
+
+  `--hy-accent-text` exists because a bright brand colour often fails
+  4.5:1 as text on white, while it is fine as a fill behind large or bold
+  text.
+- **The example.** `demo/themes/coral.css` is an example app theme. It is
+  not part of the package build. It sets a coral accent, a grey page
+  behind white cards, the system font at 14 px, 8 px controls, 12 px cards
+  with 16 px padding, pill tags and bold main buttons, with a dark variant
+  that keeps WCAG AA contrast.
+- **The demo.** The demo, gallery and workshop pages take a theme name
+  from `VITE_HALYARD_THEME` or, on the gallery and workshop pages, from
+  `?theme=`. The name must be `atlas` or a file in `demo/themes/`. The page
+  sets class `hy-<name>` on the root element. `gallery/shoot-web.sh` takes
+  `HALYARD_THEME` and passes it on.
+- **Tests.** A test checks that the example sets only properties that
+  the package defines or reads, so a typo in a theme fails.
+
+### Threat model
+
+The server never sends CSS, colours or a theme name. The theme is code of
+the embedding app, loaded like the app's other code.
+
+| Threat | Mitigation |
+|---|---|
+| A server restyles the client, for example to hide a warning or to imitate a confirm dialog. | No protocol field reaches a style, a class on the root element or a stylesheet. Themes come only from the app's own imports. This holds as in section 5. |
+| A theme name in the demo URL loads an arbitrary stylesheet or class. | The demo only. The name is checked against a closed list built at build time (`atlas` and the files in `demo/themes/`); any other name is ignored. Stylesheets are bundled, never fetched by name. |
+| A theme hides required UI or breaks contrast. | A theme is the app's choice and responsibility. The README asks for AA contrast and the example meets it; `--hy-accent-text` makes that possible with bright brands. |
+| Theme preference in storage. | Nothing new is stored. The light and dark choice stays as in section 5. |
