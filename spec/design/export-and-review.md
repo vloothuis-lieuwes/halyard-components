@@ -17,7 +17,7 @@ entries download a file at once.
 
 ### What exists
 
-| Need | Existing | Gap |
+| Need | Existing (before this change) | Gap |
 |---|---|---|
 | One menu button for several actions | `props.menu` (vocabulary 15), drawn by `actionMenu` in `web/src/ui.ts` | None. |
 | A description per entry | Core action member `help` ("Longer text", core 6.1) | The web client shows `help` only as a `title` tooltip. |
@@ -39,36 +39,39 @@ and a screen.
    accessible description). Outside a menu, `help` keeps its current use.
    Every client already has `help`, so there is no fallback to define.
 
-2. **A download action kind `halyard-components.savefile@1`.** Props:
-   `path` (core, path rules of core 10.1) and `name` (suggested file name,
-   default the server's). It follows every download rule of vocabulary 4:
-   a fetch under the server base with the page's credentials, never a
-   navigation, the same server headers and access check. It also follows
-   core 6.1.4: it runs only on the user's activation of its own control,
-   once per activation. While the fetch runs, the entry shows it is busy
-   and does not start a second fetch. On failure the client shows
-   "Download failed." next to the menu button. The manifest `doc` names
-   what leaves the client: one GET of `path` to the server.
-   Name: `savefile@1` (alternatives: `fetch@1`, `export@1`).
+2. **Downloads become one action kind, `halyard-components.download@1`.**
+   The link kind `download@1` is removed (decided in review: no
+   production apps depend on it). Props: `path` (core, path rules of core
+   10.1) and `name` (suggested file name, default the server's). The
+   fetch rules of vocabulary 4 stay as they are: a GET under the server
+   base with the page's credentials, never a navigation, the same server
+   headers and access check. Core 6.1.4 applies: it runs only on the
+   user's activation of its own control, once per activation. While the
+   fetch runs, the control shows it is busy and does not fetch again. On
+   failure the client shows "Download failed." next to the control. The
+   manifest `doc` names what leaves the client: one GET of `path` to the
+   server. Being an action, a download gets placement (toolbar, menu,
+   card, row), `help`, `weight`, `key`, `confirm` and fail-closed class
+   capabilities for free.
+   - A file that is content, such as an attachment, is a block that
+     describes it (name, size) with a block action of this kind, drawn on
+     its card like any block action. This replaces the link's "Files"
+     list.
+   - A file made on request, such as an export, is a page action,
+     usually in a `props.menu` menu.
 
 3. **Fallback.** A client without the kind in its caps does not offer the
-   action (core 6.1.1). So a server either checks the caps and sends an
-   `open` action to the export page instead, or keeps the export page
-   reachable anyway. The Go builder `vocab.SaveFile` takes both and picks
-   by caps, as `vocab.Copy` does today.
+   action (core 6.1.1); the file block, if any, still shows. Web, SwiftUI
+   and terminal all implement the kind in this change, since they draw
+   download links today. The Go builder is `vocab.Download`.
 
-4. **Menu semantics (fixes an existing defect).** The current menu has
-   `role="menu"` with plain buttons and no arrow-key handling, which tells a
-   screen reader to expect a menu it does not get. Use the disclosure
-   pattern instead: `<details>`/`<summary>` with `aria-expanded`, entries as
-   buttons in a list, Tab and Shift+Tab move between them, Escape closes
-   the menu and returns focus to the button. Each entry's description is
-   linked with `aria-describedby`.
-
-Clients: web as above. Terminal: its action menu lists `label: help`
-(it already lists the actions). SwiftUI: `Menu` entries with the help as
-the second text line. Neither terminal nor SwiftUI lists `savefile@1` in
-its caps in this change; the server fallback covers them.
+   Migration: remove `links/download@1.json`, the link renderers in web
+   (`register.ts`, `ui.ts` link list and card downloads), SwiftUI
+   (`Download.swift`, `Register.swift`, `Item.swift`) and the terminal
+   (`go/tuilens`), and rewrite fixtures `item-tabs.json`,
+   `fallback/links.json` and `widgets/item-command-output.json`. The
+   download code itself (fetch, save, failure note) is kept and moved
+   behind the action. `manifest.released.json` is regenerated.
 
 Limits: `help` shown up to 120 characters in a menu. `name` at most 255
 characters; the client removes path separators, control and bidi
@@ -168,7 +171,7 @@ Generators: Go `vocab.Changes(rows, input)` with the fallback in
 Assets: register and DPIA data, the user's session credentials, the
 integrity of the register.
 
-### Downloads (`savefile@1`)
+### Downloads (`download@1` action)
 
 | Threat | Control |
 |---|---|
@@ -196,11 +199,13 @@ integrity of the register.
 
 ## Questions for the review
 
-1. A: accept `help` as the menu description line, and the name
-   `savefile@1` for the download action?
+1. A: accept `help` as the menu description line? (Downloads as one
+   action kind `download@1`, link removed: decided.)
 2. A: leave the PDF preview out?
 3. B: accept a `changes@1` block tied to a `multichoice` input, or keep B
    at zero spec (checkboxes with `help`) for now?
 4. B: a fixed confirm label, or do you want a client-side count?
-5. Scope: web renderer, Go builders, fixtures and gallery stories now;
-   Swift and terminal through fallbacks only?
+5. Scope: web renderer, Go builders, fixtures and gallery stories now,
+   plus the download action in SwiftUI and the terminal (they lose
+   downloads otherwise); `changes@1` and menu descriptions in Swift and
+   terminal through fallbacks only?
