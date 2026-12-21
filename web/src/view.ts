@@ -272,3 +272,8 @@ export function problemsAbout(problems: Problem[], subject: string, field?: stri
 
 /** A renderer part: a Lit template, or nothing. */
 export type Part = TemplateResult | View;
+
+/** Whether a is a drop action that copies: the dropped block stays (vocabulary 3, Copy on drop). */
+export function keeps(a: Action): boolean {
+  return gestureOf(a) === "drop" && a.props?.["keep"] === true;
+}

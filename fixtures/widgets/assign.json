@@ -1,0 +1,295 @@
+{
+  "name": "Assignment by drop",
+  "group": "item",
+  "status": "built",
+  "covers": "Drop actions on an item page: people kept in a pool and assigned to several questions (props.keep), measures moved onto risks (vocabulary 3).",
+  "check": "ok",
+  "outline": "# Vragen vooraf\n  # ! halyard-components.group@1: Deelnemers\n    - ! halyard-components.record@1: Pieter de Vries\n    - ! halyard-components.record@1: Sanne Jansen\n    - ! halyard-components.record@1: Lotte Bos\n  # ! halyard-components.group@1: Vragen\n    # ! halyard-components.group@1: 1.13 Hoe worden de persoonsgegevens verkregen?\n      - ! halyard-components.record@1: Pieter de Vries\n      - ! halyard-components.record@1: Sanne Jansen\n    # ! halyard-components.group@1: 1.14 Wat is de verwerkingsgrondslag?\n      - ! halyard-components.record@1: Pieter de Vries\n    # ! halyard-components.group@1: 1.15 Welke uitzondering op het verwerkingsverbod geldt?\n# Maatregelen\n  # ! halyard-components.group@1: Burgers delen gevoelige gegevens in de chat\n    - ! halyard-components.record@1: Medewerkers krijgen een instructie over doorverwijzen.\n  # ! halyard-components.group@1: Gesprekken worden te lang bewaard\n  # ! halyard-components.group@1: Niet gekoppeld\n    - ! halyard-components.record@1: Chatgesprekken na afhandeling automatisch verwijderen.\n",
+  "page": {
+    "halyard": "2.1",
+    "path": "/w/assign",
+    "title": "Assignment by drop",
+    "position": "p1",
+    "subject": "session",
+    "lens": "halyard-components.item@1",
+    "blocks": [
+      {
+        "id": "pieter",
+        "type": "halyard-components.record@1",
+        "label": "Pieter de Vries",
+        "class": "person",
+        "props": {
+          "fields": [
+            {
+              "field": "role",
+              "label": "Rol",
+              "value": "Privacy officer"
+            },
+            {
+              "field": "load",
+              "label": "Vragen",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      {
+        "id": "sanne",
+        "type": "halyard-components.record@1",
+        "label": "Sanne Jansen",
+        "class": "person",
+        "props": {
+          "fields": [
+            {
+              "field": "role",
+              "label": "Rol",
+              "value": "Klantcontact"
+            },
+            {
+              "field": "load",
+              "label": "Vragen",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "lotte",
+        "type": "halyard-components.record@1",
+        "label": "Lotte Bos",
+        "class": "person",
+        "props": {
+          "fields": [
+            {
+              "field": "role",
+              "label": "Rol",
+              "value": "Jurist"
+            },
+            {
+              "field": "load",
+              "label": "Vragen",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "q113~pieter",
+        "type": "halyard-components.record@1",
+        "label": "Pieter de Vries",
+        "class": "link"
+      },
+      {
+        "id": "q113~sanne",
+        "type": "halyard-components.record@1",
+        "label": "Sanne Jansen",
+        "class": "link"
+      },
+      {
+        "id": "q114~pieter",
+        "type": "halyard-components.record@1",
+        "label": "Pieter de Vries",
+        "class": "link"
+      },
+      {
+        "id": "m2",
+        "type": "halyard-components.record@1",
+        "label": "Medewerkers krijgen een instructie over doorverwijzen.",
+        "class": "measure",
+        "props": {
+          "fields": [
+            {
+              "field": "kind",
+              "label": "Soort",
+              "value": "Organisatorisch"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1",
+        "type": "halyard-components.record@1",
+        "label": "Chatgesprekken na afhandeling automatisch verwijderen.",
+        "class": "measure",
+        "props": {
+          "fields": [
+            {
+              "field": "kind",
+              "label": "Soort",
+              "value": "Technisch"
+            }
+          ]
+        }
+      }
+    ],
+    "markup": [
+      {
+        "id": "prep",
+        "kind": "halyard.section@1",
+        "label": "Vragen vooraf",
+        "start": "pieter",
+        "end": "q114~pieter"
+      },
+      {
+        "id": "split",
+        "kind": "halyard-components.stack@1",
+        "parent": "prep",
+        "props": {
+          "axis": "row"
+        },
+        "start": "pieter",
+        "end": "q114~pieter"
+      },
+      {
+        "id": "people",
+        "kind": "halyard-components.group@1",
+        "label": "Deelnemers",
+        "parent": "split",
+        "start": "pieter",
+        "end": "lotte"
+      },
+      {
+        "id": "questions",
+        "kind": "halyard-components.group@1",
+        "label": "Vragen",
+        "parent": "split",
+        "start": "q113~pieter",
+        "end": "q114~pieter"
+      },
+      {
+        "id": "q113",
+        "kind": "halyard-components.group@1",
+        "label": "1.13 Hoe worden de persoonsgegevens verkregen?",
+        "parent": "questions",
+        "start": "q113~pieter",
+        "end": "q113~sanne"
+      },
+      {
+        "id": "q114",
+        "kind": "halyard-components.group@1",
+        "label": "1.14 Wat is de verwerkingsgrondslag?",
+        "parent": "questions",
+        "start": "q114~pieter",
+        "end": "q114~pieter"
+      },
+      {
+        "id": "q115",
+        "kind": "halyard-components.group@1",
+        "label": "1.15 Welke uitzondering op het verwerkingsverbod geldt?",
+        "parent": "questions",
+        "decor": [
+          {
+            "name": "halyard-components.tone@1",
+            "props": {
+              "tone": "danger"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measures",
+        "kind": "halyard.section@1",
+        "label": "Maatregelen",
+        "start": "m2",
+        "end": "m1"
+      },
+      {
+        "id": "r1",
+        "kind": "halyard-components.group@1",
+        "label": "Burgers delen gevoelige gegevens in de chat",
+        "parent": "measures",
+        "start": "m2",
+        "end": "m2"
+      },
+      {
+        "id": "r2",
+        "kind": "halyard-components.group@1",
+        "label": "Gesprekken worden te lang bewaard",
+        "parent": "measures",
+        "at": "m1",
+        "decor": [
+          {
+            "name": "halyard-components.tone@1",
+            "props": {
+              "tone": "danger"
+            }
+          }
+        ]
+      },
+      {
+        "id": "pool",
+        "kind": "halyard-components.group@1",
+        "label": "Niet gekoppeld",
+        "parent": "measures",
+        "start": "m1",
+        "end": "m1"
+      }
+    ],
+    "actions": [
+      {
+        "id": "assign",
+        "kind": "submit",
+        "label": "Toewijzen",
+        "help": "Wijs toe aan een vraag",
+        "scope": {
+          "level": "gesture",
+          "gesture": "drop",
+          "target": {
+            "kind": "halyard-components.group@1",
+            "parent": "questions"
+          }
+        },
+        "props": {
+          "keep": true
+        }
+      },
+      {
+        "id": "unassign",
+        "kind": "submit",
+        "label": "Verwijderen",
+        "scope": {
+          "level": "block",
+          "target": {
+            "class": "link"
+          }
+        }
+      },
+      {
+        "id": "link",
+        "kind": "submit",
+        "label": "Koppelen",
+        "help": "Koppel aan een risico",
+        "scope": {
+          "level": "gesture",
+          "gesture": "drop",
+          "target": {
+            "kind": "halyard-components.group@1",
+            "parent": "measures"
+          }
+        },
+        "optimistic": "move"
+      }
+    ],
+    "classes": {
+      "person": {
+        "drop": [
+          "q113",
+          "q114",
+          "q115"
+        ]
+      },
+      "link": {
+        "actions": [
+          "unassign"
+        ]
+      },
+      "measure": {
+        "drop": [
+          "r1",
+          "r2",
+          "pool"
+        ]
+      }
+    }
+  }
+}
