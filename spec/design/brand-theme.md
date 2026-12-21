@@ -50,7 +50,7 @@ A theme file, one per brand, such as `spec/themes/openvwr.json`:
 
 | Member | Required | Meaning |
 |---|---|---|
-| `name` | yes | The root class becomes `hy-<name>`. Lowercase letters, digits and `-`, at most 32. |
+| `name` | yes | The root class becomes `hy-<name>`. A lowercase letter, then up to 31 lowercase letters, digits or `-`. |
 | `primary` | yes | The brand colour. |
 | `neutral` | no | The colour the greys lean towards. Default: the primary hue at chroma 0.01, a faint tint. The DPIA mockup uses cool slate greys with a coral accent, so OpenVWR passes a slate. |
 | `secondary` | no | A second brand colour. Unused in version 1 (section 9). |
@@ -130,7 +130,8 @@ the generator fills them from the dark end of the neutral ramp.
 
 ## 8. Outputs
 
-The Go package `palette` gets `Theme(seeds) (map[Mode]map[Role]string,
+The Go package `palette` gets `ReadThemeSpec`, which reads and checks a
+theme file of at most 4096 bytes, and `NewTheme(ThemeSpec) (Theme,
 error)`, the reference implementation, tested over a grid of seeds. A new
 command, `go/cmd/themegen`, reads a theme file and writes:
 
@@ -184,7 +185,7 @@ theme.
 
 | Threat | Mitigation |
 |---|---|
-| CSS injection through a theme file, such as `red; background: url(...)` as a colour or `x} body{` as a name. | Colours must match `^#[0-9a-fA-F]{6}$`; the name must match `^[a-z0-9-]{1,32}$`. Output colours are rebuilt from numbers and role names come from a fixed list, so no input text reaches the stylesheet except the checked name. Tested with hostile files. Theme files are the app's code, in its repository. |
+| CSS or Swift injection through a theme file, such as `red; background: url(...)` as a colour, `x} body{` as a name, or a line separator. | A theme file is at most 4096 bytes and one JSON object with no unknown members. Colours must match `^#[0-9a-fA-F]{6}$`; the name must match `^[a-z][a-z0-9-]{0,31}$`. Output colours are rebuilt from numbers and role names come from a fixed list. The only input text in the output is the checked name and the checked seeds, in comments and the class; the file name is not written. In Swift the member name is in backticks, so a name such as `default` stays an identifier. `ReadThemeSpec` is tested with hostile names and colours, U+2028, U+0085, wrong types and oversize files; the outputs are tested line by line for several names and seeds. Theme files are the app's code, in its repository. |
 | Unreadable contrast: a tenant picks yellow, a pale grey or near-white. | Every text, accent and focus role is searched until it meets its target in every mode, and a seed cannot prevent that. The Go tests check every role of every mode over 36 hues × 10 lightness values × 3 chroma values, plus the theme files in the repository. |
 | A brand colour looks like danger. Coral is close to the danger red. | Danger keeps its own style (outline, red text) and its label, so colour is not the only cue (WCAG 1.4.1). `themegen` warns when the accent is within CIEDE2000 10 of the danger colour; it does not refuse. |
 | A server or page content changes the theme, for example to imitate another tenant or hide a warning. | Nothing on the wire reaches a theme. The app chooses the class. Colour is not identity: nothing in Halyard uses colour as a trust signal. Residual risk: a tenant admin who chooses colours can choose another tenant's. That is branding, not security. |
@@ -221,4 +222,4 @@ Reviewed with Jeroen on 2026-12-21. He approved every proposal:
 
 `hy-atlas` sets `--rl-color-accent: #6696f5`, which is 2.90:1 against
 white button text and fails WCAG 1.4.3. Generated from that seed, the
-light accent is `#3f6cc7` (4.56:1). This is a separate fix.
+light accent is `#4572ce` (4.61:1). This is a separate fix.

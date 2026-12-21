@@ -2,8 +2,11 @@ package palette
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // check tests every contrast target of spec/design/brand-theme.md section
@@ -125,7 +128,7 @@ func TestReadThemeSpec(t *testing.T) {
 		`{"name": "a", "primary": "#123456", "css": "body{}"}`,
 		`{"name": "a", "primary": "#123456"} {"name": "b"}`,
 		`[]`,
-		`{"name": "a", "primary": "#123456", "x": "` + strings.Repeat("a", MaxThemeFile) + `"}`,
+		`{"name": "a", "primary": "#123456", "neutral": "#123456"}` + strings.Repeat(" ", MaxThemeFile),
 	}
 	for _, b := range bad {
 		if _, err := ReadThemeSpec(strings.NewReader(b)); err == nil {
@@ -134,6 +137,44 @@ func TestReadThemeSpec(t *testing.T) {
 	}
 	if _, err := NewTheme(ThemeSpec{Name: "a", Primary: "#123456;"}); err == nil {
 		t.Error("NewTheme accepted a bad seed")
+	}
+}
+
+// The theme files in the repository meet every target.
+func TestRepositoryThemes(t *testing.T) {
+	files, err := filepath.Glob("../../spec/themes/*.json")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("theme files: %v %v", files, err)
+	}
+	for _, f := range files {
+		r, err := os.Open(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s, err := ReadThemeSpec(r)
+		r.Close()
+		if err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		th, err := NewTheme(s)
+		if err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		check(t, th)
+	}
+}
+
+// The seeds with the longest searches (white in light modes, black in dark
+// modes) finish quickly.
+func TestThemeTime(t *testing.T) {
+	for _, seed := range []string{"#ffffff", "#000000", "#ffff00", "#0000ff"} {
+		start := time.Now()
+		if _, err := NewTheme(ThemeSpec{Name: "t", Primary: seed, Neutral: seed}); err != nil {
+			t.Fatal(err)
+		}
+		if d := time.Since(start); d > time.Second {
+			t.Errorf("%s took %v", seed, d)
+		}
 	}
 }
 
