@@ -81,6 +81,7 @@
 .hy-nav-item:hover { background: var(--rl-color-sidebar-hover); }
 .hy-nav-item--active { background: var(--rl-color-sidebar-active); }
 .hy-nav-item:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -2px; }
+.hy-nav-initial { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: color-mix(in srgb, currentColor 12%, transparent); font-size: 10px; font-weight: 600; line-height: 1; }
 .hy-nav-icon { width: 16px; height: 16px; color: var(--rl-color-text); }
 .hy-nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A group whose entries have no icons keeps no room for one. */
@@ -1351,7 +1352,59 @@ halyard-app .hy-menu-list {
 @media (hover: hover) and (pointer: fine) {
   .hy-attachment:not(:hover, :focus-within) .hy-act:has(.hy-action-unlink) { opacity: 0; }
 }
+
+.hyc-recurrence, .hyc-days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .75rem;
+}
+.hyc-recurrence > label { flex: 1 1 8rem; }
+.hyc-recurrence > details, .hyc-days { flex-basis: 100%; }
+.hyc-recurrence summary { cursor: pointer; }
+.hyc-days label { display: flex; gap: .3rem; align-items: center; }
+
+.hyc-mark-comment {
+  overflow-wrap: anywhere;
+  margin-block: 0 1rem;
+  max-height: 45dvh;
+  overflow: auto;
+}
 .hyc-qr { display: grid; justify-items: center; gap: .5rem; margin: 0; overflow-wrap: anywhere; text-align: center; }
 .hyc-qr figcaption { font-weight: var(--rl-font-weight-semibold); }
 .hyc-qr svg { width: min(100%, 256px); height: auto; forced-color-adjust: none; }
 .hyc-qr span { white-space: pre-wrap; user-select: all; }
+
+.hy-message-target { font: inherit; font-size: 12px; color: var(--rl-color-text-muted); background: transparent; border: 0; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hy-message-target:hover { color: var(--rl-color-text); }
+.hyc-multi-value.hy-field-tags { display: inline-flex; gap: 6px; }
+.hy-choice-picker { justify-self: start; max-width: 100%; }
+.hy-choice-trigger, .hy-choice-menu button {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px; cursor: pointer; font: inherit;
+  color: inherit; border: 0; border-radius: 4px; background: transparent; text-align: start;
+}
+.hy-choice-trigger { padding-inline-start: 0; }
+.hy-choice-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.hy-choice-menu {
+  position: fixed; inset: auto; margin: 0; padding: 4px; min-width: 150px; max-width: calc(100vw - 8px);
+  max-height: min(320px, 85vh); overflow: auto; font: inherit; color: inherit; background: var(--hy-bg);
+  border: 1px solid var(--hy-border); border-radius: 8px; box-shadow: 0 6px 24px #0002;
+}
+.hy-choice-menu button { width: 100%; }
+.hy-choice-menu button:is(:hover, :focus-visible), .hy-choice-trigger:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.hy-choice-menu button span:last-child:not(.hy-choice-dot) { margin-inline-start: auto; }
+@media (hover: hover) {
+  .hy-choice-trigger:not(:hover,:focus-visible,[aria-expanded=true]) .hy-choice-arrow { opacity: 0; }
+}
+
+[data-table-preferences] .hy-table thead th:has(.hy-column-grip) { position: relative; }
+.hy-column-grip { position: absolute; inset-block: 0; inset-inline-end: 0; width: 7px; cursor: col-resize; touch-action: none; }
+.hy-column-grip:is(:focus-visible, :hover, :active) { box-shadow: inset -2px 0 currentColor; }
+
+.hy-editable-title { display: flex; gap: .5rem; align-items: center; }
+.hy-editable-title hyc-cell-edit { flex: 1; min-width: 0; }
+.hy-editable-title .hy-title-link { display: inline-flex; padding: .25rem; }
+.hy-table :is(th, td)[hidden] { display: none; }
+.hy-columns:not([open]) { display: none; }
+.hy-columns[open] { width: min(22rem, 92vw); text-align: start; font-weight: normal; white-space: normal; }
+.hy-columns label { display: flex; align-items: center; gap: .5rem; padding-block: .4rem; cursor: pointer; }

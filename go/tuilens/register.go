@@ -40,6 +40,10 @@ func Register(r *tui.Renderers, opts ...Option) {
 	setDisplay(d)
 
 	r.Vocabulary(vocab.Manifest)
+	r.MarkContent = markContent
+	r.FullPage = func(a *halyard.Action) bool { return a.ID == "open-page" }
+	r.FormPresentation = draftPresentation
+	r.LongtextEditor = recurrenceEditor
 
 	tui.Block(r, vocab.TypeRecordV1, vocab.DecodeRecordV1, viewRecord)
 	tui.Block(r, vocab.TypeTextV1, vocab.DecodeTextV1, viewText, tui.WithPassage(textPassage), tui.WithHeading[vocab.TextV1]())
