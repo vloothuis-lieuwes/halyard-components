@@ -454,10 +454,18 @@ function steps(view: ViewContext, block: Block, p: StepsV1): TemplateResult {
   </div>`;
 }
 
-/** The lower row contains only the steps of the current phase. */
+/**
+ * Two named rows: the phases, then the steps of the current phase. The
+ * lower row starts with the current phase's number and label and ends with
+ * a link to the phase after it, when that phase has a valid path
+ * (vocabulary 11.11). Labels are in `.hyc-label`, so a skin can hide them
+ * visually on narrow screens.
+ */
 export function phaseNavigation(p: StepsV1, link: (path: string, content: TemplateResult) => unknown): TemplateResult {
   const upper = p.phases.slice(0, LIMITS.steps);
   const phase = upper.findIndex((s) => s.state === "current");
+  const current = upper[phase];
+  const after = phase >= 0 ? upper[phase + 1] : undefined;
   const centre = (node?: Element) => {
     if (!node) return;
     const current = node.querySelector<HTMLElement>('[aria-current="step"]');
@@ -465,14 +473,23 @@ export function phaseNavigation(p: StepsV1, link: (path: string, content: Templa
       node.scrollLeft = current.offsetLeft - (node.clientWidth - current.offsetWidth) / 2;
     }
   };
-  const row = (steps: StepsV1["steps"], prefix: string) => html`<ol ${ref(centre)}>
+  const row = (steps: StepsV1["steps"], prefix: string, name: string) => html`<ol ${ref(centre)} aria-label=${name}>
     ${steps.slice(0, LIMITS.steps).map((s, i) => {
-      const content = html`<b>${s.state === "done" ? "✓" : prefix + (i + 1)}</b> ${s.label}
+      const content = html`<b>${s.state === "done" ? "✓" : prefix + (i + 1)}</b> <span class="hyc-label">${s.label}</span>
         ${s.state === "done" || s.state === "next" ? html`<span class="hy-visually-hidden">${t(s.state === "done" ? "stepDone" : "stepNext")}</span>` : nothing}`;
       return html`<li aria-current=${s.state === "current" ? "step" : nothing} data-state=${s.state}>
         ${s.path && validPath(s.path) ? link(s.path, content) : html`<span>${content}</span>`}
       </li>`;
     })}
   </ol>`;
-  return html`${row(upper, "")}${row(p.steps, phase >= 0 ? (phase + 1) + "." : "")}`;
+  const lower = current
+    ? row(p.steps, phase + 1 + ".", t("phaseStepsOf", phase + 1, current.label))
+    : row(p.steps, "", t("phaseSteps"));
+  return html`${row(upper, "", t("phases"))}<div class="hyc-phase-steps">
+    ${current ? html`<span class="hyc-phase-lead" aria-hidden="true">${t("phaseLead", phase + 1, current.label)}</span>` : nothing}
+    ${lower}
+    ${after?.path && validPath(after.path)
+      ? html`<span class="hyc-phase-after">${link(after.path, html`${t("phaseAfter", after.label)}<span aria-hidden="true"> →</span>`)}</span>`
+      : nothing}
+  </div>`;
 }

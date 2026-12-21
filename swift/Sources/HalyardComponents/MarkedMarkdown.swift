@@ -315,17 +315,26 @@ struct MarkedMarkdownView: View {
             tapped(url, runs)
             return .handled
         })
-        .confirmationDialog(
-            Text(verbatim: choice?.first?.label ?? ""),
-            isPresented: Binding(get: { choice != nil }, set: { if !$0 { choice = nil } }), titleVisibility: .visible
-        ) {
-            ForEach(choice ?? []) { m in
-                ForEach(item.markActions(m.id)) { a in
-                    Button(role: a.weight == "danger" ? .destructive : nil) { item.perform(a, mark: m.id) } label: {
-                        Text(verbatim: "\(m.label): \(a.label)")
+        .sheet(isPresented: Binding(get: { choice != nil }, set: { if !$0 { choice = nil } })) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(choice ?? []) { m in
+                        Text(verbatim: m.label).font(.headline)
+                        if let message = markedMessage(m.id, blocks: item.page?.blocks ?? []) {
+                            RichText(text: message.text, markdown: message.markdown)
+                        }
+                        ForEach(item.markActions(m.id)) { action in
+                            Button(role: action.weight == "danger" ? .destructive : nil) {
+                                choice = nil
+                                item.perform(action, mark: m.id)
+                            } label: { Text(verbatim: action.label) }
+                        }
                     }
+                    Button("Cancel", role: .cancel) { choice = nil }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading).padding()
             }
+            .frame(minWidth: 260, minHeight: 220)
         }
     }
 
@@ -420,4 +429,14 @@ func markedDrawing(_ source: String, _ marks: [Mark]) -> MarkedDrawing {
         }
     }
     return MarkedDrawing(blocks: blocks, runs: marked.runs)
+}
+
+func markedMessage(_ id: ID, blocks: [Block]) -> Components.MessageV1? {
+    guard !id.isEmpty else { return nil }
+    for block in blocks where block.type == Components.MessageV1.typeName {
+        if let props = block.props, props["mark"]?.stringValue.map({ ID($0) }) == id {
+            return Components.MessageV1(props)
+        }
+    }
+    return nil
 }

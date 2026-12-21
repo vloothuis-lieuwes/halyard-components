@@ -2,7 +2,7 @@
 │  ◂ Engineering ▸                 ││ Team workshop                                                                                        │
 │  (AD) Ann de Vries · (BK) Bas K… ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
 │                                  ││ ▌ Phases  ✓ 1. Prepare → ● 2. Workshop → · 3. Follow up                                              │
-│  WORK                            ││ ▌   ✓ Collect → ● Prioritize → ○ Plan                                                                │
+│  WORK                            ││ ▌ Phase 2 · Workshop  ✓ 2.1. Collect → ● 2.2. Prioritize → ○ 2.3. Plan → Next: Follow up             │
 │   ▣ Inbox                      3 ││   Ideas                                                                                              │
 │   ★ Next action                  ││   Start with one clear goal. → Clearer briefs  · Anne                                                │
 │   # Bugs                     ▲ 5 ││   Reserve time every Thursday. → Faster reviews  · Sanne                                             │
@@ -33,4 +33,4 @@
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter open · esc menu · tab pane · q quit · ? help
+ r reload · enter open · o links · esc menu · tab pane · q quit · ? help

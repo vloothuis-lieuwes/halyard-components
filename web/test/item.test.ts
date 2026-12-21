@@ -17,6 +17,46 @@ const show = (page: Page, files?: FileTransport) =>
 const text = (el: Element | null | undefined): string => el?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 
 describe("halyard-components.item@1", () => {
+  it("applies both comparison choices on change and offers swap", async () => {
+    const page = fixturePage("item.json");
+    page.props = { navigate: ["changes"] };
+    const choices = [{ value: "1", label: "Version 1" }, { value: "current", label: "Current" }];
+    page.blocks.unshift(...["base", "target"].map((name, i) => ({
+      id: name, type: "halyard.input@1", label: name, props: { name, input: "choice", choices, value: choices[i]!.value, required: true },
+    })));
+    page.markup!.unshift({ id: "compare", kind: "halyard.form@1", label: "Compare", start: "base", end: "target" });
+    page.actions!.push(
+      { id: "compare", kind: "open", label: "Compare", to: page.path, form: "compare", scope: { level: "markup", target: "compare" } },
+      { id: "swap", kind: "open", label: "Swap", to: "/swap", props: { icon: "swap" }, scope: { level: "markup", target: "compare" } },
+    );
+    const { app, server } = await show(page);
+    expect(app.querySelector(".hyc-compare [data-action=swap]")).toBeTruthy();
+    expect(app.querySelector('form[data-hy-form="compare"]')).toBeNull();
+    const sel = app.querySelector<HTMLSelectElement>(".hyc-compare select[name=target]")!;
+    sel.value = "1";
+    sel.dispatchEvent(new Event("change"));
+    await settle(app);
+    expect(server.fetched.at(-1)).toContain("base=1&target=1");
+  });
+
+  it.each(["inline", "list"])("draws %s relations with a fallback symbol and the offered actions", async (relationList) => {
+    const page = fixturePage("item.json");
+    page.markup!.find(m => m.id === "part:deps")!.props = { relationList };
+    page.markup!.find(m => m.id === "part:blocks")!.props = { collapsed: true };
+    page.classes!["related"] = { actions: ["remove"] };
+    page.actions!.push(
+      { id: "remove", kind: "submit", label: "Remove", props: { icon: "unlink" }, scope: { level: "block", target: "dep:T-2" } },
+      { id: "add", kind: "open", to: "/add", label: "Add", props: { icon: "plus" }, scope: { level: "markup", target: "part:deps" } },
+    );
+    const { app } = await show(page);
+    const group = app.querySelector(".hy-relations--" + relationList)!;
+    expect(group.querySelector(".hy-fold")).toBeNull();
+    expect(app.querySelector('[data-hy-markup="part:blocks"] .hy-fold')).not.toBeNull();
+    expect(group.querySelector(".hy-relation-icon path")).not.toBeNull();
+    expect(group.querySelector('[data-action="remove"]')?.getAttribute("title")).toBe("Remove");
+    expect(group.querySelector(".hy-relation-items > .hy-actions:last-child [data-action=add]")).not.toBeNull();
+  });
+
   it("draws the item's record as a card like any record, then sections and parts", async () => {
     const { app } = await show(fixturePage("item.json"));
     expect(app.querySelector(".hy-lens--item .hy-item")).not.toBeNull();
@@ -89,6 +129,21 @@ describe("halyard-components.item@1", () => {
     page.classes = {};
     const { app } = await show(page);
     expect(app.querySelector(".hy-lens--item .hy-item")).not.toBeNull();
+  });
+
+  it("shows a self-linked file once with its size and download action", async () => {
+    const page = fixturePage("widgets/value-file.json");
+    const file = page.blocks.find(b => b.id === "f:har")!;
+    file.props = { fields: [{ field: "size", label: "Size", value: "1.5 MB" }] };
+    page.links!.find(l => l.id === "dl1")!.from = file.id;
+    const calls: string[] = [];
+    const { app } = await show(page, { upload: async () => "", download: async path => void calls.push(path) });
+    const card = app.querySelector(".hy-attachment")!;
+    expect(text(card).match(/session\.har/g)).toHaveLength(1);
+    expect(text(card)).toContain("HAR · 1.5 MB · Download");
+    card.querySelector<HTMLButtonElement>(".hy-download")!.click();
+    await settle(app);
+    expect(calls).toEqual(["/files/TKT-12/session.har"]);
   });
 
   it("draws downloads of the item's record on the file cards at the root", async () => {

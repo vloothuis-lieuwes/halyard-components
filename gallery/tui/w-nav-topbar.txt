@@ -2,7 +2,7 @@
 │  WORK                            ││ Board                                                                                                │
 │   ▣ Inbox                      3 ││ ──────────────────────────────────────────────────────────────────────────────────────────────────── │
 │   ✱ Bugs                     ▲ 5 ││   The menu of this screen asks for the top bar: nav@1 with placement: top. Labelled sections are     │
-│ ▎ ▥ Board                        ││   dropdowns; Settings, an unlabelled last section, sits at the end of the row.                       │
+│ ▎ ▥ Board                        ││   dropdowns; Help and Settings, an unlabelled last section, sits at the end of the row.              │
 │    Teams                         ││                                                                                                      │
 │     ▭ Platform                   ││                                                                                                      │
 │     ▭ Web client                 ││                                                                                                      │
@@ -11,16 +11,16 @@
 │   ▦ Roadmap                      ││                                                                                                      │
 │   ◫ Reports                      ││                                                                                                      │
 │                                  ││                                                                                                      │
+│  CUSTOMERS AND CONTRACTS         ││                                                                                                      │
+│   ☻ Customers                    ││                                                                                                      │
+│   ▢ Contracts                    ││                                                                                                      │
+│                                  ││                                                                                                      │
+│  ADMINISTRATION                  ││                                                                                                      │
+│   ≡ Audit log                    ││                                                                                                      │
+│   ☻ People                       ││                                                                                                      │
+│                                  ││                                                                                                      │
+│     Help                         ││                                                                                                      │
 │   ⚙ Settings                     ││                                                                                                      │
-│                                  ││                                                                                                      │
-│                                  ││                                                                                                      │
-│                                  ││                                                                                                      │
-│                                  ││                                                                                                      │
-│                                  ││                                                                                                      │
-│                                  ││                                                                                                      │
-│                                  ││                                                                                                      │
-│                                  ││                                                                                                      │
-│                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │

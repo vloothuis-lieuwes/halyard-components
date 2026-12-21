@@ -187,6 +187,14 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
 - `summary` (`group@1`): a formatted summary of the group, such as the sum
   of an estimate. The server computes it over what the user may see. The
   client shows it in the group header as sent and MUST NOT compute it.
+- `relationList` (`group@1`) hints how an item lens can show a flat group
+  of related records. `inline` puts linked titles beside the group label.
+  `list` gives each record its own row with fields and places group actions
+  underneath. Clients may use the ordinary group for either, and do so for
+  unknown values. A record without a thumbnail or known `icon@1` can use
+  the link symbol. An action with `props.icon` of `plus` or `unlink` can
+  use a plus or cross with its action label as the accessible name. These
+  hints never grant an action or change confirmation requirements.
 - `collapsed` (`group@1`): the server's suggestion to draw the group
   closed until the user opens it. The user's choice holds for the life of
   the screen. An edit frame changes it only when it changes the prop. A
@@ -203,6 +211,7 @@ inputs, its buttons and autosave (core 6.5, 6.5.4).
   - Sibling groups fold together, as an accordion or one level of a tree.
     When one of them has `collapsed` set, each of them has a twisty, open
     or closed. When none of them has it set, they draw with no twisty.
+    An open `inline` or `list` relation group stays open without a twisty.
     Nested groups are a tree: each level folds on its own.
   - The heading is a button that opens and closes the group. It tells
     assistive technology whether the group is open, such as with
@@ -1550,7 +1559,17 @@ its props. Both show the back and the actions at once.
 
 `steps@1` can show an optional `phases` row above the steps of the current
 phase. Both lists use the same step states and path rules. The server
-chooses the current phase and step.
+chooses the current phase and step. The first phase with state `current`
+counts as the current phase.
+
+With a current phase, the client numbers the lower row within it, such as
+2.3 for the third step of phase 2. It starts the lower row with the phase's
+number and label, and ends it with a link to the next phase when that
+phase's `path` passes the path rules. Without a current phase, the lower row
+has plain numbers, no lead and no link. A client names both rows for
+assistive technology: the phases, and the steps of the current phase. On
+narrow screens a client may drop the lead and the link, because the phase
+row has the same information.
 
 On web and Swift, `stack@1` with `workshop: true` presents two or three immediate
 children as a facilitator panel, shared display and optional participant
@@ -2207,3 +2226,28 @@ Clients:
   only. A terminal does not answer whether it took the text, so the status
   line says the text was sent to the terminal's clipboard. Some terminals
   ignore it or ask the user first. The client never reads the clipboard.
+
+## Shared client controls
+
+A message can name a passage mark on the same page with its optional
+`mark` prop. Use the mark ID directly. Clients can show the message with
+the mark actions. If the message is absent, keep the mark actions available.
+
+A longtext input with format `x-rrule` carries a recurrence rule as text.
+Clients can offer structured controls for rules they understand. Keep the
+original text editable for other rules. In the terminal, Ctrl+R opens the
+structured editor.
+
+A submit action can suggest draft presentation via
+`props["halyard-components.conditions"]`. The object contains `kinds`
+(field name to value kind), optional `prefix` (prepend to field operands
+to look up an input), and `rules`. Each rule names the full input `name`
+and can include `visible` and `required` expressions, an unconditional
+`always` requirement and a `confirm` input name for clearing hidden data.
+Expressions are trees of `op`, optional `text` and child `args`. Keep inputs
+accessible when evaluation is incomplete or unsupported. Web and terminal
+support RE2 matching. Swift supports literal patterns with optional anchors
+and case folding. The server decides what must be supplied or cleared.
+
+The web flyout offers expansion when the page supplies an `open-page`
+action. Use the action destination so the server controls the full view.

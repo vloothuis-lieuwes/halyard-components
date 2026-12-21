@@ -99,8 +99,8 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
     const k = key(a, i);
     const value = el.typing.shown(k, String(initialValue(i)));
     return html`<label class="hyc-search">
-      ${icon("search", 14)}
-      <input type="search" .value=${live(value)} placeholder=${i.label} aria-label=${i.label}
+      ${icon("search", 16)}
+      <input type="search" .value=${live(value)} placeholder=${searches.length === 1 ? t("search") : i.label} aria-label=${i.label}
         @focus=${() => el.typing.focus(k)}
         @blur=${() => el.typing.blur(k)}
         @input=${(e: Event) => el.typing.input(k, (e.target as HTMLInputElement).value, (v) => applyQuery(view, a, { [i.name]: v }))} />
@@ -108,9 +108,9 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
   };
 
   const sort = (a: PageForm, i: FormField): TemplateResult => html`<label class="hyc-sort">
-    ${icon("arrow-up-down", 14)}
+    ${icon("chevrons-up-down", 16)}
     <select aria-label=${i.label} @change=${(e: Event) => apply(a, { [i.name]: (e.target as HTMLSelectElement).value })}>
-      ${i.choices.map((c) => html`<option value=${c.value} ?selected=${c.value === String(initialValue(i))}>${c.label}</option>`)}
+      ${i.choices.map((c) => html`<option value=${c.value} ?selected=${c.value === String(initialValue(i))}>${c.value === "" ? i.label : c.label}</option>`)}
     </select>
   </label>`;
 
@@ -180,7 +180,6 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
 
   return html`<div class="hyc-toolbar" role="search">
     ${searches.map((s) => search(s.a, s.i))}
-    ${sorts.map((s) => sort(s.a, s.i))}
     ${shown.map(
       (f) => html`<span class="hyc-filter-chip" data-filter=${f.i.name}>
         <button type="button" class="hyc-chip-open" aria-expanded=${el.open === key(f.a, f.i) ? "true" : "false"} @click=${() => el.setOpen(key(f.a, f.i))}>
@@ -195,7 +194,7 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
     )}
     ${unset.length
       ? html`<span class="hyc-filter-add">
-          <button type="button" class="hyc-add-filter" aria-expanded=${el.open === "+" ? "true" : "false"} @click=${() => el.setOpen("+")}>${icon("plus", 14)}${t("filter")}</button>
+          <button type="button" class="hyc-add-filter" aria-expanded=${el.open === "+" ? "true" : "false"} @click=${() => el.setOpen("+")}>${icon("list-filter", 16)}${t("filter")}</button>
           ${el.open === "+"
             ? html`<div class="hyc-popover" role="menu" @keydown=${(e: KeyboardEvent) => e.key === "Escape" && el.setOpen("")}>
                 ${unset.map((f) => html`<button type="button" role="menuitem" @click=${() => el.setOpen(key(f.a, f.i))}>${f.i.label}</button>`)}
@@ -203,6 +202,7 @@ function toolbar(view: ViewContext, all: readonly PageForm[], sorter: SortInput 
             : nothing}
         </span>`
       : nothing}
+    ${sorts.map((s) => sort(s.a, s.i))}
   </div>`;
 }
 

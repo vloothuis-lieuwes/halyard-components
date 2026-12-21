@@ -1099,6 +1099,11 @@ export const manifest: Manifest = {
           "default": false,
           "doc": "True when changed after posting."
         },
+        "mark": {
+          "type": "string",
+          "default": "",
+          "doc": "The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent."
+        },
         "markdown": {
           "type": "string",
           "default": "",
@@ -1319,7 +1324,7 @@ export const manifest: Manifest = {
         "phases": {
           "type": "list<step>",
           "default": [],
-          "doc": "Optional upper navigation row. Its current phase contains the displayed steps. Up to 50."
+          "doc": "Optional upper navigation row. Its first current phase contains the displayed steps, which are then numbered within it. The client derives a link to the phase after it from that phase's path. Up to 50."
         },
         "sections": {
           "type": "list<string>",
@@ -1423,6 +1428,11 @@ export const manifest: Manifest = {
           "type": "integer",
           "default": -1,
           "doc": "Items in the group the user may see, also those not on the page. -1: unknown."
+        },
+        "relationList": {
+          "type": "string",
+          "default": "",
+          "doc": "Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group."
         },
         "span": {
           "type": "span",
@@ -2402,6 +2412,8 @@ export interface MessageV1 {
   author: Person;
   /** True when changed after posting. */
   edited: boolean;
+  /** The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent. */
+  mark: string;
   /** Markdown source. Raw HTML is never rendered. */
   markdown: string;
   /** Reactions. */
@@ -2526,7 +2538,7 @@ export function encodeRecordV1(v: RecordV1): Record<string, unknown> {
 export interface StepsV1 {
   /** Draw each step's number in its marker, as a wizard does. Presentation only. */
   numbered: boolean;
-  /** Optional upper navigation row. Its current phase contains the displayed steps. Up to 50. */
+  /** Optional upper navigation row. Its first current phase contains the displayed steps, which are then numbered within it. The client derives a link to the phase after it from that phase's path. Up to 50. */
   phases: Step[];
   /** Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible. */
   sections: string[];
@@ -2600,6 +2612,8 @@ export interface GroupV1 {
   collapsed: boolean;
   /** Items in the group the user may see, also those not on the page. -1: unknown. */
   count: number;
+  /** Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group. */
+  relationList: string;
   /** On a timeline: the summary span of the group, computed by the server over what the user may see. */
   span?: Span;
   /** A formatted summary of the group, such as a sum, computed by the server. */

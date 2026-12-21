@@ -73,3 +73,26 @@ func TestQRWidth(t *testing.T) {
 		t.Fatal(out)
 	}
 }
+
+func TestPhaseStepsLines(t *testing.T) {
+	ph := func(label, state, path string) vocab.Step { return vocab.Step{Label: label, State: state, Path: path} }
+	p := vocab.StepsV1{
+		Phases: []vocab.Step{ph("Plan", vocab.StepStateDone, ""), ph("Meet", vocab.StepStateCurrent, ""), ph("Act", vocab.StepStateTodo, "/act")},
+		Steps:  []vocab.Step{ph("Discuss", vocab.StepStateDone, ""), ph("Decide", vocab.StepStateCurrent, "")},
+	}
+	out := ansi.Strip(strings.Join(stepsLines("Flow", p, 0), "\n"))
+	for _, want := range []string{"2. Meet", "Phase 2 · Meet", "2.1. Discuss", "2.2. Decide", "Next: Act"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("missing %q in %q", want, out)
+		}
+	}
+	p.Phases[2].Path = "javascript:x"
+	if out := ansi.Strip(strings.Join(stepsLines("", p, 0), "\n")); strings.Contains(out, "Next:") {
+		t.Fatalf("unsafe next phase linked: %q", out)
+	}
+	p.Phases[1].State = vocab.StepStateTodo
+	out = ansi.Strip(strings.Join(stepsLines("", p, 0), "\n"))
+	if strings.Contains(out, "Phase ") || strings.Contains(out, "2.1") || !strings.Contains(out, "1. Discuss") {
+		t.Fatalf("no current phase drew a lead or prefix: %q", out)
+	}
+}

@@ -15,6 +15,11 @@
       "type": "span",
       "doc": "On a timeline: the summary span of the group, computed by the server over what the user may see."
     },
+    "relationList": {
+      "type": "string",
+      "default": "",
+      "doc": "Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group."
+    },
     "collapsed": {
       "type": "boolean",
       "doc": "The server's suggestion to draw the group closed until the user opens it. A lens that cannot close a group ignores it. Ignored on a group that holds an input block.",

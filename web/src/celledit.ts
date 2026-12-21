@@ -188,7 +188,7 @@ export class HycCellEdit extends LitElement {
       case "Enter":
         // An input method commits with Enter; that Enter keeps nothing (core 6.5.4).
         if (e.isComposing) return;
-        dir = "down";
+        dir = e.shiftKey ? "up" : "down";
         break;
       case "Escape":
         if (this.draft === null) return;
@@ -311,7 +311,7 @@ export function nextCell(cell: HycCellEdit, dir: CellMove): HycCellEdit | null {
   let best: HycCellEdit | null = null;
   let bestKey = Infinity;
   for (const x of all) {
-    if (x === cell) continue;
+    if (x === cell || x.closest("td[hidden]")) continue;
     const [xr, xc] = pos(x);
     let k = Infinity;
     if (dir === "up" && xc === c && xr < r) k = r - xr;

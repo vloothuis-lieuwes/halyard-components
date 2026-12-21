@@ -271,7 +271,8 @@ function menuItem(view: ViewContext, block: Block, level: number): TemplateResul
   const p = decodeRecordV1(block.props).value;
   const tone = decorTone(block.decor);
   const looks = lookMap(decorLooks(block.decor));
-  const badges = p.fields.filter((f) => f.value !== "");
+  const initial = p.fields.find((f) => f.field === "initial")?.value.trim();
+  const badges = p.fields.filter((f) => f.field !== "initial" && f.value !== "");
   const r = view.resolver;
   const nav = entryAction(r, block.id);
   const to = nav ? r.fill(nav, block.id) : null;
@@ -310,7 +311,9 @@ function menuItem(view: ViewContext, block: Block, level: number): TemplateResul
       @click=${click}
       @focus=${() => view.select(block.id)}
       @contextmenu=${menu}>
-      ${icon(glyph(decorIcon(block.decor)), 16, "", "hy-nav-icon")}
+      ${initial
+        ? html`<span class="hy-nav-icon hy-nav-initial" aria-hidden="true">${initial}</span>`
+        : icon(glyph(decorIcon(block.decor)), 16, "", "hy-nav-icon")}
       <bdi class="hy-nav-label" title=${itemName(block)}>${itemName(block)}</bdi>
       ${toneMark(tone, 12)}
       ${badges.map((f) => {

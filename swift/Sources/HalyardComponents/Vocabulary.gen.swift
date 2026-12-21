@@ -1101,6 +1101,11 @@ public enum Components: Vocabulary {
                   "default": false,
                   "doc": "True when changed after posting."
                 },
+                "mark": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent."
+                },
                 "markdown": {
                   "type": "string",
                   "default": "",
@@ -1321,7 +1326,7 @@ public enum Components: Vocabulary {
                 "phases": {
                   "type": "list<step>",
                   "default": [],
-                  "doc": "Optional upper navigation row. Its current phase contains the displayed steps. Up to 50."
+                  "doc": "Optional upper navigation row. Its first current phase contains the displayed steps, which are then numbered within it. The client derives a link to the phase after it from that phase's path. Up to 50."
                 },
                 "sections": {
                   "type": "list<string>",
@@ -1425,6 +1430,11 @@ public enum Components: Vocabulary {
                   "type": "integer",
                   "default": -1,
                   "doc": "Items in the group the user may see, also those not on the page. -1: unknown."
+                },
+                "relationList": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group."
                 },
                 "span": {
                   "type": "span",
@@ -2741,6 +2751,8 @@ public enum Components: Vocabulary {
         public var author: Components.Person
         /// True when changed after posting.
         public var edited: Bool
+        /// The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent.
+        public var mark: String
         /// Markdown source. Raw HTML is never rendered.
         public var markdown: String
         /// Reactions.
@@ -2753,6 +2765,7 @@ public enum Components: Vocabulary {
             self.at = values["at"].string
             self.author = Components.Person(values["author"].object)
             self.edited = values["edited"].bool
+            self.mark = values["mark"].string
             self.markdown = values["markdown"].string
             self.reactions = values["reactions"].list.map { Components.Reaction(Optional($0).object) }
             self.text = values["text"].string
@@ -2863,7 +2876,7 @@ public enum Components: Vocabulary {
         public static var vocabulary: Manifest { Components.manifest }
         /// Draw each step's number in its marker, as a wizard does. Presentation only.
         public var numbered: Bool
-        /// Optional upper navigation row. Its current phase contains the displayed steps. Up to 50.
+        /// Optional upper navigation row. Its first current phase contains the displayed steps, which are then numbered within it. The client derives a link to the phase after it from that phase's path. Up to 50.
         public var phases: [Components.Step]
         /// Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible.
         public var sections: [String]
@@ -2929,6 +2942,8 @@ public enum Components: Vocabulary {
         public var collapsed: Bool
         /// Items in the group the user may see, also those not on the page. -1: unknown.
         public var count: Int
+        /// Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group.
+        public var relationList: String
         /// On a timeline: the summary span of the group, computed by the server over what the user may see.
         public var span: Components.Span?
         /// A formatted summary of the group, such as a sum, computed by the server.
@@ -2938,6 +2953,7 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.collapsed = values["collapsed"].bool
             self.count = values["count"].int
+            self.relationList = values["relationList"].string
             self.span = values["span"].map { Components.Span(Optional($0).object) }
             self.summary = values["summary"].string
         }
