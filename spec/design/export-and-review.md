@@ -81,7 +81,7 @@ and a screen.
    the menu and returns focus to the button. Each entry's description is
    linked with `aria-describedby`.
 
-Clients: web as above. Terminal: its action menu lists `label: help`.
+Clients: web as above. Terminal: its action menu shows the help of the selected entry.
 SwiftUI: `Menu` entries with the help as the second text line. All three
 list `download@1` in their caps.
 

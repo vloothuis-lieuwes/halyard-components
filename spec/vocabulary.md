@@ -1807,8 +1807,8 @@ dashboard card to the dashboard's columns.
   with an ellipsis. The whole text stays the entry's accessible
   description. Outside a menu, `help` keeps its use as a hint. The web
   client draws a menu as a disclosure: Tab moves through the entries,
-  Escape closes it and returns focus to its button. The terminal lists
-  `label: help` in its action menu.
+  Escape closes it and returns focus to its button. The terminal shows
+  the help of the selected entry under it in its action menu.
 - **External entries.** A `record@1` with the prop `href`, on a `nav@1`
   page, opens that address in the browser (web: same tab for a path of the same origin, a new tab for
   another origin; native and terminal: the system browser, after showing
