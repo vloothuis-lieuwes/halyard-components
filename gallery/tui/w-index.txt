@@ -11,7 +11,7 @@
 │     Enum tag ›                   ││     Date and time                              ✓ Covered  Core: halyard.field with kind: instant.    │
 │     External reference ›         ││     Enum tag                                   ✓ Covered  Components: looks@1 on record@1 as a ro…   │
 │     File attachments ›           ││     External reference                         i Built    Components: fieldLinks on the item's re…   │
-│     Image ›                      ││     File attachments                           ✓ Covered  Components: download@1 links to an entr…   │
+│     Image ›                      ││     File attachments                           ✓ Covered  Components: download@1 actions on entry…   │
 │     Inaccessible value ›         ││     Image                                      ✓ Covered  Components: text@1 markdown with an ima…   │
 │     Lease field ›                ││     Inaccessible value                         ✓ Covered  Core: the server sends the text as the …   │
 │     Long text ›                  ││     Lease field                                ✓ Covered  Components: a claim field on record@1 a…   │

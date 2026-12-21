@@ -18,8 +18,8 @@
 │  MORE                            ││   ◐ TKT-3 Auth service                                                                               │
 │   ⌕ Search                       ││     Status: doing                                                                                    │
 │   ⚙ Settings                     ││                                                                                                      │
-│                                  ││   Downloads                                                                                          │
-│                                  ││   ⤓ login.log  enter to save                                                                         │
+│                                  ││                                                                                                      │
+│                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
