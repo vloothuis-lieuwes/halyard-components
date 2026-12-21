@@ -170,3 +170,17 @@ Reviewed with Jeroen on 2026-12-21.
 | Labelled sections: tabs with a second row, or dropdowns? | Dropdowns, the common pattern. One row. |
 | Model the DPIA mockup's phases and sub-steps? | No. The mockup holds story-telling extras; the bar follows common UI patterns. |
 | Overflow? | Collapse the menu into one menu button. |
+
+## 6. Outcome
+
+- Core (`ts/lit`, branch `jv/topbar-shell` in halyard): `LensOptions.placement`,
+  `Host.menuPlacement()`, the app bar in `<halyard-app>`, `--hy-appbar-height`,
+  the overlay offset, and tests.
+- This repo: the `placement` prop of `nav@1` (manifest, generated Go, TypeScript
+  and Swift), the top form in `menu-view.ts` with `<hyc-menubar>`, the bar's
+  styles in `shell.css`, vocabulary 11.1, tests, and the gallery story
+  `w-nav-topbar`.
+- The collapse measures the sum of the row's items, not the row's own width,
+  so the row never clips its dropdowns.
+- Until core's branch is merged, `web/package.json` still pins the earlier
+  core commit. The pin moves with the core merge.

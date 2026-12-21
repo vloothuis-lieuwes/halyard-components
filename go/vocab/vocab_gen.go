@@ -1628,7 +1628,18 @@ const manifestJSON = `{
 			]
 		},
 		"nav@1": {
-			"doc": "The menu page (core 10.6) as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.",
+			"doc": "The menu page (core 10.6) as a sidebar, or as a bar at the top of a wide window. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.",
+			"props": {
+				"placement": {
+					"type": "enum",
+					"default": "side",
+					"values": [
+						"side",
+						"top"
+					],
+					"doc": "Where a wide window draws the menu: side, in the sidebar, or top, in a bar at the top of the window. A client without a bar, and a narrow window, draw the sidebar or its own narrow form."
+				}
+			},
 			"blocks": [
 				"halyard-components.record@1",
 				"halyard-components.places@1",
@@ -3966,9 +3977,17 @@ func (v ItemV1) Encode() map[string]any {
 	return m
 }
 
-// NavV1 holds the props of lens nav@1. The menu page (core 10.6) as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.
+// NavV1 holds the props of lens nav@1. The menu page (core 10.6) as a sidebar, or as a bar at the top of a wide window. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.
 type NavV1 struct {
+	// Where a wide window draws the menu: side, in the sidebar, or top, in a bar at the top of the window. A client without a bar, and a narrow window, draw the sidebar or its own narrow form.
+	Placement string `json:"placement"`
 }
+
+// Enum values of NavV1.
+const (
+	NavV1PlacementSide = "side"
+	NavV1PlacementTop  = "top"
+)
 
 // DecodeNavV1 decodes the props of lens nav@1. ok is false when a
 // core prop is missing or bad.
@@ -3977,13 +3996,18 @@ func DecodeNavV1(props map[string]any) (v NavV1, problems []manifest.Problem, ok
 	return navV1FromValue(r.Value), r.Problems, r.OK
 }
 
-func navV1FromValue(_ any) NavV1 {
-	return NavV1{}
+func navV1FromValue(v any) NavV1 {
+	m := manifest.Object(v)
+	return NavV1{
+		Placement: manifest.String(m["placement"]),
+	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v NavV1) Encode() map[string]any {
-	m := map[string]any{}
+	m := map[string]any{
+		"placement": manifest.EnumOr(v.Placement, "side"),
+	}
 	return m
 }
 

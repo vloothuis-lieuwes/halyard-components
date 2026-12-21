@@ -1625,7 +1625,18 @@ public enum Components: Vocabulary {
               ]
             },
             "nav@1": {
-              "doc": "The menu page (core 10.6) as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.",
+              "doc": "The menu page (core 10.6) as a sidebar, or as a bar at the top of a wide window. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.",
+              "props": {
+                "placement": {
+                  "type": "enum",
+                  "default": "side",
+                  "values": [
+                    "side",
+                    "top"
+                  ],
+                  "doc": "Where a wide window draws the menu: side, in the sidebar, or top, in a bar at the top of the window. A client without a bar, and a narrow window, draw the sidebar or its own narrow form."
+                }
+              },
               "blocks": [
                 "halyard-components.record@1",
                 "halyard-components.places@1",
@@ -3063,13 +3074,20 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// The props of lens nav@1. The menu page (core 10.6) as a sidebar. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.
+    /// The props of lens nav@1. The menu page (core 10.6) as a sidebar, or as a bar at the top of a wide window. places@1 and presence@1 blocks may come first. Then the root children are group@1 or section@1 markup holding record@1 and entry@1 blocks, each a menu entry that opens its entry action. A group@1 inside one indents its entries one level, at most 3 levels deep; its label, if any, is a sub-heading. The current entry follows core 10.6. A record's fields are its badge text; tone@1, icon@1 and looks@1 decorate it; an entry action of weight main makes a main entry.
     public struct NavV1: LensProps, Equatable {
         public static let typeName = "halyard-components.nav@1"
         public static var vocabulary: Manifest { Components.manifest }
+        public enum PlacementValue: String, Sendable, CaseIterable {
+            case side
+            case top
+        }
+        /// Where a wide window draws the menu: side, in the sidebar, or top, in a bar at the top of the window. A client without a bar, and a narrow window, draw the sidebar or its own narrow form.
+        public var placement: PlacementValue
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
+            self.placement = PlacementValue(rawValue: values["placement"].string) ?? .side
         }
     }
 

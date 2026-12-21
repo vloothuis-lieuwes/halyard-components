@@ -48,7 +48,7 @@ export function registerMenu(r: Renderers): void {
       const { root, forms } = splitForms(view, it.root, () => false);
       return lensFrame(view, T.nav, html`${forms}${menuLens(view, root, draw)}`);
     },
-    { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.nav, page) },
+    { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.nav, page), placement: (_page, props) => props.placement },
   );
   r.decoration(T.icon, (p) => ({ ok: true, value: p as never, problems: [] }), (content) => html`${content}`);
   r.block(T.places, decodePlacesV1, (it) => switchBlock(viewOf(it.host), it.block, it.props));
@@ -74,16 +74,6 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
   const all = roots.filter((n) => n.markup);
   const actions = view.host.pageActions();
   const perf = page.subject ? { subject: page.subject } : {};
-  const entries = (s: TreeNode, level = 0): unknown =>
-    repeat(s.children, key, (c): unknown => {
-      if (c.block) return c.block.type === T.record ? menuItem(view, c.block, level) : draw(c.block);
-      // A group@1 inside indents its entries one level, under its label if it has one.
-      if (!c.markup || level >= MAX_NAV_DEPTH) return nothing;
-      return html`<div class="hy-menu-sub" data-hy-markup=${c.markup.id}>
-        ${c.markup.label ? html`<h3 class="hy-menu-sub-head" style=${`padding-left: calc(var(--rl-space-2) + ${(level + 1) * 16}px)`}>${labelOf(c.markup)}</h3>` : nothing}
-        ${entries(c, level + 1)}
-      </div>`;
-    });
   const plus = actions.length ? moreMenu("plus", t("more"), actionBar(view, actions, perf, true, msg("pageActions"))) : nothing;
   const switches = repeat(switcher, key, (n) => draw(n.block!));
   // At the head of the app's sidebar, the switcher takes the place of the
@@ -98,33 +88,110 @@ function menuLens(view: ViewContext, root: TreeNode, draw: (b: Block) => unknown
           ${switcher.length || atHead ? nothing : html`<span class="hy-menu-title">${page.title}</span>`}
           ${plus}
         </div>`;
+  const leads = repeat(others, key, (n) => html`<div class="hy-menu-lead">${draw(n.block!)}</div>`);
+  const shownHead = atHead && !switcher.length && !actions.length ? nothing : head;
+  const side = (): unknown => tabbedBody(view, { children: all }, (node) => sideSections(view, node, draw));
+  if (view.host.menuPlacement() === "top") {
+    const bar = tabbedBody(view, { children: all }, (node) => barSections(view, node, draw));
+    // A new version of the page may need another width, so the bar measures again.
+    return html`<nav class="hy-menu-lens hy-menu-lens--top" aria-label=${page.title}>
+      ${shownHead}
+      <hyc-menubar .sig=${`${page.path}\n${page.position}`} .bar=${bar} .side=${side}></hyc-menubar>
+      ${leads}
+    </nav>`;
+  }
   return html`<nav class="hy-menu-lens" aria-label=${page.title}>
-    ${atHead && !switcher.length && !actions.length ? nothing : head}
-    ${repeat(others, key, (n) => html`<div class="hy-menu-lead">${draw(n.block!)}</div>`)}
-    ${tabbedBody(view, { children: all }, (node) => {
-      const last = node.children[node.children.length - 1];
-      const footer = node.children.length > 1 && last && !last.markup!.label ? last : null;
-      const sections = node.children.filter((n) => n !== footer);
-      return html`
-        <div class="hy-menu-sections">
-          ${repeat(
-            sections,
-            key,
-            (s) => html`<section class="hy-menu-group" data-hy-markup=${s.markup!.id}>
-              ${sectionHead(view, s.markup!)}
-              ${entries(s)}
-            </section>`,
-          )}
-        </div>
-        ${footer
-          ? html`<section class="hy-menu-group hy-menu-footer hy-side-footer" data-hy-markup=${footer.markup!.id}>
-              ${actionBar(view, view.resolver.markupActions(footer.markup!.id), { subject: footer.markup!.id }, true)}
-              ${entries(footer)}
-            </section>`
-          : nothing}
-      `;
-    })}
+    ${shownHead}
+    ${leads}
+    ${side()}
   </nav>`;
+}
+
+/** The entries of a section or group, with nested groups indented one level each, under their label if they have one. */
+function sectionEntries(view: ViewContext, s: TreeNode, draw: (b: Block) => unknown, level = 0): unknown {
+  return repeat(s.children, key, (c): unknown => {
+    if (c.block) return c.block.type === T.record ? menuItem(view, c.block, level) : draw(c.block);
+    // A group@1 inside indents its entries one level, under its label if it has one.
+    if (!c.markup || level >= MAX_NAV_DEPTH) return nothing;
+    return html`<div class="hy-menu-sub" data-hy-markup=${c.markup.id}>
+      ${c.markup.label ? html`<h3 class="hy-menu-sub-head" style=${`padding-left: calc(var(--rl-space-2) + ${(level + 1) * 16}px)`}>${labelOf(c.markup)}</h3>` : nothing}
+      ${sectionEntries(view, c, draw, level + 1)}
+    </div>`;
+  });
+}
+
+/** The unlabelled last section of a menu with more than one, or null. */
+function footerOf(node: TreeNode): TreeNode | null {
+  const last = node.children[node.children.length - 1];
+  return node.children.length > 1 && last && !last.markup!.label ? last : null;
+}
+
+/** The sections of the sidebar form: each a headed list of entries, then the footer section. */
+function sideSections(view: ViewContext, node: TreeNode, draw: (b: Block) => unknown): TemplateResult {
+  const footer = footerOf(node);
+  const sections = node.children.filter((n) => n !== footer);
+  return html`
+    <div class="hy-menu-sections">
+      ${repeat(
+        sections,
+        key,
+        (s) => html`<section class="hy-menu-group" data-hy-markup=${s.markup!.id}>
+          ${sectionHead(view, s.markup!)}
+          ${sectionEntries(view, s, draw)}
+        </section>`,
+      )}
+    </div>
+    ${footer
+      ? html`<section class="hy-menu-group hy-menu-footer hy-side-footer" data-hy-markup=${footer.markup!.id}>
+          ${actionBar(view, view.resolver.markupActions(footer.markup!.id), { subject: footer.markup!.id }, true)}
+          ${sectionEntries(view, footer, draw)}
+        </section>`
+      : nothing}
+  `;
+}
+
+/**
+ * The sections of the top form, in one row: a labelled section is a
+ * dropdown named after it, holding its entries and, at its foot, its
+ * actions. The entries of an unlabelled section sit in the row; the
+ * footer section comes last, at the end of the row.
+ */
+function barSections(view: ViewContext, node: TreeNode, draw: (b: Block) => unknown): TemplateResult {
+  const footer = footerOf(node);
+  const current = currentEntry(view.page, view.resolver, view.current);
+  const holds = (n: TreeNode): boolean => n.block?.id === current || n.children.some(holds);
+  const inline = (s: TreeNode, cls: string): TemplateResult => html`<div class=${cls} data-hy-markup=${s.markup!.id}>
+    ${actionBar(view, view.resolver.markupActions(s.markup!.id), { subject: s.markup!.id }, true)}
+    ${sectionEntries(view, s, draw)}
+  </div>`;
+  return html`${repeat(
+    node.children.filter((n) => n !== footer),
+    key,
+    (s) => {
+      const m = s.markup!;
+      if (!m.label) return inline(s, "hy-menubar-inline");
+      const label = labelOf(m);
+      const bar = actionBar(view, view.resolver.markupActions(m.id), { subject: m.id }, true);
+      const here = current !== "" && holds(s);
+      return html`<details class="hy-menu hy-menubar-section" data-hy-markup=${m.id} @keydown=${closeOnEscape} @focusout=${closeOnLeave}>
+        <summary class=${here ? "hy-menubar-button hy-menubar-button--current" : "hy-menubar-button"} aria-current=${here ? "true" : nothing}>
+          <span class="hy-menubar-label">${label}</span>${icon("chevron-down", 14)}
+        </summary>
+        <div class="hy-menu-list hy-menubar-list" @click=${CLOSE_MENU}>
+          ${sectionEntries(view, s, draw)}
+          ${bar === nothing ? nothing : html`<div class="hy-menubar-actions">${bar}</div>`}
+        </div>
+      </details>`;
+    },
+  )}
+  ${footer ? inline(footer, "hy-menubar-inline hy-menubar-footer") : nothing}`;
+}
+
+/** Closes the dropdown that focus left, when focus went outside it. */
+function closeOnLeave(e: FocusEvent): void {
+  const d = e.currentTarget as HTMLElement;
+  const to = e.relatedTarget as Node | null;
+  if (to && !d.contains(to)) d.removeAttribute("open");
 }
 
 /**
@@ -283,6 +350,99 @@ function switchBlock(view: ViewContext, block: Block, p: PlacesV1): TemplateResu
     .selected=${p.selected} .choose=${(path: string) => view.open(path, "reset")}></hyc-switch>`;
 }
 
+/**
+ * `<hyc-menubar>`: the top form of the menu, which keeps across redraws
+ * whether it is collapsed. When the row of sections and entries does not
+ * fit, the whole menu collapses into one "Menu" dropdown with the menu in
+ * its sidebar form. The element remembers the width the row needed and
+ * expands again when it has that room. A new page version (sig) measures
+ * again. It measures after Lit updates, before the browser paints, so the
+ * switch does not flicker. Light DOM.
+ */
+export class HycMenubar extends LitElement {
+  static override properties = {
+    sig: { attribute: false },
+    bar: { attribute: false },
+    side: { attribute: false },
+    collapsed: { state: true },
+  };
+  declare sig: string;
+  declare bar: unknown;
+  declare side: () => unknown;
+  declare collapsed: boolean;
+  /** The width the expanded row needs, or 0 when not measured since the last sig. */
+  private need = 0;
+  private measured = "";
+  private watch: ResizeObserver | null = null;
+
+  constructor() {
+    super();
+    this.sig = "";
+    this.bar = nothing;
+    this.side = () => nothing;
+    this.collapsed = false;
+  }
+
+  override createRenderRoot(): HTMLElement {
+    return this;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (typeof ResizeObserver !== "undefined") {
+      this.watch ??= new ResizeObserver(() => this.fit());
+      this.watch.observe(this);
+    }
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.watch?.disconnect();
+  }
+
+  protected override willUpdate(): void {
+    // Another page version may need another width: try the row again.
+    if (this.sig !== this.measured) {
+      this.measured = this.sig;
+      this.need = 0;
+      this.collapsed = false;
+    }
+  }
+
+  protected override updated(): void {
+    this.fit();
+  }
+
+  /**
+   * Collapses a row whose items need more than the room, or expands when
+   * the room grows back to what they needed. The row does not clip, so its
+   * dropdowns show; its need is the sum of its items and the gaps between.
+   */
+  private fit(): void {
+    const room = this.clientWidth;
+    if (!this.collapsed) {
+      const row = this.querySelector<HTMLElement>(":scope > .hy-menubar-row");
+      if (!row) return;
+      const items = [...row.children] as HTMLElement[];
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      this.need = Math.ceil(items.reduce((sum, el) => sum + el.offsetWidth, 0) + gap * Math.max(0, items.length - 1));
+      if (this.need > room) this.collapsed = true;
+      return;
+    }
+    if (this.need > 0 && room >= this.need) this.collapsed = false;
+  }
+
+  protected override render(): TemplateResult {
+    if (!this.collapsed) return html`<div class="hy-menubar-row">${this.bar}</div>`;
+    return html`<details class="hy-menu hy-menubar-collapse" @keydown=${closeOnEscape} @focusout=${closeOnLeave}>
+      <summary class="hy-menubar-button hy-menubar-menu">${icon("menu", 18)}<span class="hy-menubar-label">${msg("menu")}</span></summary>
+      <div class="hy-menu-list hy-menubar-list hy-menubar-all" @click=${CLOSE_MENU}>${this.side()}</div>
+    </details>`;
+  }
+}
+
+defineOnce("hyc-menubar", HycMenubar);
+
 /** `<hyc-switch>`: the switch picker, which keeps its open state across redraws. Light DOM. */
 export class HycSwitch extends LitElement {
   static override properties = {
@@ -381,5 +541,6 @@ defineOnce("hyc-switch", HycSwitch);
 declare global {
   interface HTMLElementTagNameMap {
     "hyc-switch": HycSwitch;
+    "hyc-menubar": HycMenubar;
   }
 }
