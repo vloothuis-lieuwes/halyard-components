@@ -84,7 +84,7 @@ narrow window and the terminal all draw the menu as they do today.
 
 **Core changes (`ts/lit`):**
 
-- `LensOptions` gains `place?: (page, props) => "side" | "top"`. Before it
+- `LensOptions` gains `placement?: (page, props) => "side" | "top"`. Before it
   draws, the shell asks the menu page's lens where it goes. With no
   answer, or in a narrow window, the menu goes in the sidebar.
 - When the answer is `"top"`, `render()` draws `appBar()` above the main
@@ -150,8 +150,8 @@ paths:
 | Threat | Mitigation |
 |---|---|
 | Server text in the bar becomes markup or reorders text. | Labels go through Lit text bindings, never HTML. Section and entry labels are `<bdi>` elements, in the bar and the sidebar. Tested with 200 entries whose labels hold markup, Markdown, U+2028, U+0085, a bidi override and 10,000 characters: no element comes from a label, and the output is one link per entry. Badge values and the `title` tooltip are not isolated (residual risk, as in the sidebar). |
-| The server now picks the menu's placement. | It picks between two layouts that the client draws. No server value reaches a class, a style or a position. The app's own controls (`footer`) and the dialogs stay where the client puts them in both layouts. Core maps any answer other than `top` to the sidebar. An app that does not want the bar can register its own `nav@1` lens after `registerComponents`, without `placement`. |
-| The layout flips between screens to disorient the user or to hide a control. | The layout changes only when a new menu page arrives. The menu is always shown, in the bar or the sidebar (core 10.6). Back buttons and task dialogs are not affected. Focus that was in the old menu moves to the current screen. Tested in core. |
+| The server now picks the menu's placement. | It picks between two layouts that the client draws. No server string is written into a class or a style. The app's own controls (`footer`) and the dialogs stay where the client puts them in both layouts. Core maps any answer other than `top` to the sidebar. An app that does not want the bar can register its own `nav@1` lens after `registerComponents`, without `placement`. |
+| The layout flips between screens to disorient the user or to hide a control. | The layout changes only when a menu page or a new version of it arrives, or when the window crosses the narrow width. The menu is always shown, in the bar or the sidebar (core 10.6). Back buttons and task dialogs are not affected. Focus that was in the old menu moves to the current screen. Tested in core. |
 | A long menu pushes the app's controls (theme switch, sign-out) off screen or covers them. | The brand slot and the app's actions are `flex: none`. The menu takes what remains, with `min-width: 0`, and collapses into one Menu dropdown when its items need more than that room. Tested: with 200 entries the app's controls stay last in the bar, and a row that does not fit collapses and expands again. |
 | Long labels or many entries make the bar fill the window. | The bar is one line: nothing in the row wraps. A section label ends in an ellipsis at 24 characters wide; entries in a dropdown end in one at the dropdown's width. A row that does not fit, such as one with a very long loose entry, collapses into one Menu button. A dropdown is at most the window height less the bar, and scrolls. These limits are CSS; the tests cover the collapse, not the rendered sizes. |
 | A server entry mimics an app control in the bar. | Server entries stay inside the menu's `<nav>` landmark. App controls are in their own group, after a separator. The sidebar has the same residual risk today. |
