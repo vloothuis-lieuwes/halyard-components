@@ -76,6 +76,17 @@ import Testing
     #expect(plainLine("\u{1b}[31mred\u{1b}[0m\tok\u{9b}") == "[31mred[0m\tok")
 }
 
+@MainActor @Test func downloadIsOfferedForValidPaths() throws {
+    #expect(Renderers.components().caps.contains("halyard-components.download@1"))
+    let kind = try #require(Renderers.components().actions["halyard-components.download@1"])
+    #expect(kind.offers(["path": .string("/download/pdf")]))
+    #expect(kind.offers(["path": .string("/download/pdf"), "name": .string("report.pdf")]))
+    for bad in ["//evil", "f", "/f#x", ""] {
+        #expect(!kind.offers(["path": .string(bad)]), "\(bad)")
+    }
+    #expect(!kind.offers([:]))
+}
+
 @Test func downloadNamesStayInTheirFolder() {
     #expect(safeFileName("../../etc/passwd") == "passwd")
     #expect(safeFileName("..") == "download")
@@ -415,23 +426,4 @@ private func bar(_ props: [String: Any]) throws -> Components.RecordV1 {
         #expect(thumbPath(bad) == nil, "\(bad)")
     }
     #expect(thumbPath("/" + String(repeating: "a", count: maxThumb - 1)) != nil)
-}
-
-@Test func downloadsOfCardsShowOnTheCard() throws {
-    let json = """
-    {"halyard": "2.1", "path": "/x", "position": "p", "title": "T", "lens": "halyard-components.item@1",
-     "blocks": [
-       {"id": "e", "type": "halyard-components.record@1", "label": "Entity"},
-       {"id": "export:pdf", "type": "halyard.entry@1", "label": "Export as pdf"},
-       {"id": "loose", "type": "halyard.entry@1", "label": "Loose file"}
-     ],
-     "markup": [{"id": "tab:export", "kind": "halyard.section@1", "label": "Export", "start": "export:pdf", "end": "export:pdf"}],
-     "links": [
-       {"id": "dl:pdf", "kind": "halyard-components.download@1", "from": "e", "to": "export:pdf", "props": {"path": "/download/pdf"}},
-       {"id": "dl:loose", "kind": "halyard-components.download@1", "from": "e", "to": "loose", "props": {"path": "/download/loose"}},
-       {"id": "dep", "kind": "halyard-ui.depends@1", "from": "e", "to": "export:pdf"}
-     ]}
-    """
-    let page = try JSONDecoder().decode(Page.self, from: Data(json.utf8))
-    #expect(cardDownloads(try tree(page), links: page.links ?? []) == ["dl:pdf", "dl:loose"])
 }

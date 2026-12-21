@@ -97,13 +97,12 @@ extension Renderers {
         place(Components.StackV1.self) { MarkupLayout(.stack, $0) }
         place(Components.GridV1.self) { MarkupLayout(.grid, $0) }
 
-        link(Components.DownloadV1.self) { DownloadView(item: $0) }
-
         region("halyard-components.flyout@1", placement: .overlay, rule: regionReset, pages: 2, transient: true)
         region("halyard-components.inspector@1", placement: .trailing, rule: regionPush)
 
         addInputs()
         addCopy()
+        addDownload()
         decoration(Components.SurfaceV1.self) { content, p in SurfaceDecoration(content: content, props: p) }
         // looks@1 colours the chosen value of a choice input (core 20.5); it draws no box.
         // On a record, a flow and a chart the views read it in place.
