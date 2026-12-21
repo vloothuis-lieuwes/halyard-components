@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Takes the macOS and iOS shots of every gallery story with a debug build of
-# the Rela app (swift/RelaApp). See README.md.
+# the reference app (swift/ReferenceApp). See README.md.
 #
 #   gallery/shoot-apple.sh [out-dir]      default: gallery/shots
 #
@@ -58,11 +58,11 @@ wanted() { [ -z "$only" ] || [[ " $only " == *" $1 "* ]]; }
 app_args=(-AppleLanguages '(en)' -AppleLocale en_US -ApplePersistenceIgnoreState YES -NSQuitAlwaysKeepsWindows NO)
 
 if [ "${SKIP_BUILD:-}" != 1 ]; then
-  (cd "$root/swift/RelaApp" && xcodegen generate --quiet)
+  (cd "$root/swift/ReferenceApp" && xcodegen generate --quiet)
 fi
 build() { # scheme destination
   [ "${SKIP_BUILD:-}" = 1 ] && return
-  xcodebuild -quiet -project "$root/swift/RelaApp/RelaApp.xcodeproj" -scheme "$1" -configuration Debug \
+  xcodebuild -quiet -project "$root/swift/ReferenceApp/ReferenceApp.xcodeproj" -scheme "$1" -configuration Debug \
     -destination "$2" -derivedDataPath "$derived" build
 }
 
@@ -81,7 +81,7 @@ prepare_ios() {
   n=$(wc -l <"$work/ios.tsv")
   [ "$n" -lt "$sims" ] && sims=$n
   [ "$sims" -ge 1 ] || return 0
-  build RelaApp-iOS 'generic/platform=iOS Simulator'
+  build ReferenceApp-iOS 'generic/platform=iOS Simulator'
   echo "ios: built"
   for i in $(seq "$sims"); do
     dev=$(xcrun simctl create "halyard-gallery-$i" "$device_type" "$runtime")
@@ -137,7 +137,7 @@ shoot_ios() { # device stories-file
 }
 
 if [[ " $platforms " == *" ios "* ]]; then
-  ios_app="$derived/Build/Products/Debug-iphonesimulator/Rela.app"
+  ios_app="$derived/Build/Products/Debug-iphonesimulator/Reference.app"
   runtime=${RUNTIME:-$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | last | .identifier')}
   touch "$work/devices"
   while IFS=$'\t' read -r name sbase path; do
@@ -146,8 +146,8 @@ if [[ " $platforms " == *" ios "* ]]; then
 fi
 
 if [[ " $platforms " == *" macos "* ]]; then
-  build RelaApp-macOS 'platform=macOS'
-  app="$derived/Build/Products/Debug/Rela.app/Contents/MacOS/Rela"
+  build ReferenceApp-macOS 'platform=macOS'
+  app="$derived/Build/Products/Debug/Reference.app/Contents/MacOS/Reference"
   mkdir -p "$out/macos"
   echo "macOS $(sw_vers -productVersion), $(xcodebuild -version | sed -n 1p)" >"$out/macos/ENV"
   while IFS=$'\t' read -r name sbase path; do

@@ -1,6 +1,6 @@
-name: RelaApp
+name: ReferenceApp
 options:
-  bundleIdPrefix: dev.halyard.rela
+  bundleIdPrefix: dev.halyard.reference
   deploymentTarget:
     iOS: "17.0"
     macOS: "14.0"
@@ -9,7 +9,7 @@ packages:
     path: ..
   Halyard:
     url: https://github.com/vloothuis-lieuwes/halyard
-    revision: c72892a7c128a0c77ef866d78e5c472c0d17ebab
+    revision: d4e3db7357c6a652cdfeb4fd9a15b004a9275c3b
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -18,7 +18,7 @@ settings:
     CODE_SIGN_IDENTITY: "-"
     MARKETING_VERSION: "0.1"
     CURRENT_PROJECT_VERSION: "1"
-    INFOPLIST_KEY_CFBundleDisplayName: Rela
+    INFOPLIST_KEY_CFBundleDisplayName: Reference
 targetTemplates:
   App:
     type: application
@@ -26,8 +26,8 @@ targetTemplates:
     dependencies:
       - package: HalyardComponents
         product: HalyardComponents
-      - package: HalyardComponents
-        product: RelaSettings
+      - package: Halyard
+        product: HalyardSettings
       - package: Halyard
         product: Halyard
       - package: Halyard
@@ -35,42 +35,42 @@ targetTemplates:
     info:
       path: Generated/${target_name}-Info.plist
       properties:
-        CFBundleDisplayName: Rela
+        CFBundleDisplayName: Reference
         # ATS: only the local-networking exception (loopback, .local and
         # unqualified hosts), no arbitrary loads, in every build. The app and
         # the core client refuse plain http to any host other than loopback.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
 targets:
-  RelaApp-iOS:
+  ReferenceApp-iOS:
     templates: [App]
     platform: iOS
     settings:
       base:
-        PRODUCT_NAME: Rela
-        PRODUCT_BUNDLE_IDENTIFIER: dev.halyard.rela.ios
+        PRODUCT_NAME: Reference
+        PRODUCT_BUNDLE_IDENTIFIER: dev.halyard.reference.ios
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
     info:
-      path: Generated/RelaApp-iOS-Info.plist
+      path: Generated/ReferenceApp-iOS-Info.plist
       properties:
         UILaunchScreen: {}
         NSPhotoLibraryUsageDescription: Attach photos to records.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-  RelaApp-macOS:
+  ReferenceApp-macOS:
     templates: [App]
     platform: macOS
     settings:
       base:
-        PRODUCT_NAME: Rela
-        PRODUCT_BUNDLE_IDENTIFIER: dev.halyard.rela.macos
+        PRODUCT_NAME: Reference
+        PRODUCT_BUNDLE_IDENTIFIER: dev.halyard.reference.macos
         ENABLE_APP_SANDBOX: YES
         ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
         ENABLE_USER_SELECTED_FILES: readwrite
     info:
-      path: Generated/RelaApp-macOS-Info.plist
+      path: Generated/ReferenceApp-macOS-Info.plist
       properties:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true

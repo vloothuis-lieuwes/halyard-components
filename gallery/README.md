@@ -30,10 +30,10 @@ Point any client at a base:
 
 ```bash
 cd go/tuilens
-go run ./cmd/rela-tui -server http://127.0.0.1:7747/fixtures
+go run ./cmd/halyard-tui -server http://127.0.0.1:7747/fixtures
 ```
 
-In the Rela app (debug build), enter `http://127.0.0.1:7747/fixtures` as
+In the reference app (debug build), enter `http://127.0.0.1:7747/fixtures` as
 the server, or start it with `HALYARD_URL=http://127.0.0.1:7747/fixtures`.
 
 For the web client, run the web demo against the server and open

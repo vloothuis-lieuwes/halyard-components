@@ -1,4 +1,4 @@
 .build/
 *.xcodeproj
 DerivedData/
-RelaApp/Generated/
+ReferenceApp/Generated/
