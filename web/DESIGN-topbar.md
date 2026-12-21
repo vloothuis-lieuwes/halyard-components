@@ -1,13 +1,13 @@
 # A top bar for the web shell: design
 
-Status: proposal, revision 2, awaiting design review with Jeroen.
+Status: approved by Jeroen on 2026-12-21 (section 5).
 
 ## 1. Goal
 
 A screen can show its menu in a sticky bar at the top of the window
 instead of in a sidebar, as in the OpenVWR DPIA mockup
-(`dpia-sessie.html`). In the mockup, row 1 holds the brand, the phases and
-the actions, and row 2 holds the sub-steps of the current phase. Screens
+(`dpia-sessie.html`). The mockup tells a story; the bar follows the common
+top navigation pattern instead: brand, menu, then the app's actions. Screens
 that do not ask for the bar keep the sidebar, unchanged. One app can mix
 both. For example, the DPIA list uses the sidebar and a DPIA session uses
 the bar.
@@ -113,42 +113,34 @@ narrow window and the terminal all draw the menu as they do today.
 
 **The top form of `nav@1`:**
 
-- **Rows:** row 1 holds the brand slot (`menuHead`: the switcher, logo and
-  "+" menu), then the labelled sections as tab buttons, then entries of
-  unlabelled sections, then the app's `footer`. Row 2 holds the entries of
-  the selected section. At first that is the section with the current
-  entry. A menu without labelled sections has one row.
-- **Deep groups:** a labelled `group@1` in row 2 becomes a disclosure button
-  with a dropdown list. A third level is drawn indented inside it.
-- **Overflow:** each row scrolls sideways with a thin visible scrollbar.
-  After navigation the current entry is scrolled into view. Between 768
-  and 1250 px the sections move to a line of their own under the brand, as
-  in the mockup.
-- **Keyboard and focus:** the order is brand, sections, the app's actions,
-  row 2, then main. Tabs and disclosures are buttons with `aria-expanded`,
-  not ARIA `menu` roles, to match the existing `details.hy-menu`
-  controls. Escape, or focus leaving a dropdown, closes it. Escape returns
-  focus to its button. Entry links keep `aria-current="page"`. The section
-  with the current entry has `aria-current="true"` and a visual mark. The
-  `g` keys, the palette and the arrow keys work as now.
+- **One row:** the brand slot (`menuHead`: the switcher, logo and "+"
+  menu), then the menu, then the app's `footer`. The menu holds the
+  entries of unlabelled sections as links and each labelled section as a
+  dropdown button named after the section. The button carries the
+  section's badge-free label and is marked when it holds the current
+  entry.
+- **Dropdowns:** a section's dropdown lists its entries as in the sidebar:
+  icon, label and badges. A labelled `group@1` is a sub-heading in the
+  dropdown, and nested groups are indented, up to the 3 levels of 11.1.
+  The section's actions are at the foot of its dropdown.
+- **Overflow:** when the menu does not fit in the room the bar leaves it,
+  it collapses into one menu button (a hamburger with the name "Menu").
+  The button opens a dropdown with the whole menu in its side form. The
+  lens measures the width the expanded menu needs and expands again when
+  the room grows back to it. It measures in Lit's `updated`, before the
+  browser paints, so the switch does not flicker. Below 768 px the
+  shell's narrow layout takes over, as now.
+- **Keyboard and focus:** the order is brand, menu, app actions, then main.
+  Dropdown buttons have `aria-expanded` and `aria-controls`; they are
+  disclosures, not ARIA `menu` roles, to match the existing
+  `details.hy-menu` controls. Escape, a click outside, or focus leaving a
+  dropdown closes it; Escape returns focus to its button. Choosing an
+  entry closes it. Entry links keep `aria-current="page"`. A section
+  button holding the current entry has `aria-current="true"` and a visual
+  mark. The `g` keys, the palette and the arrow keys work as now.
 - **Sticky height:** the bar is outside the scroll container, so it never
   scrolls. The screen header keeps sticking at the top of the main area
-  with `--hy-header-height`, unchanged. On short windows (max-height 30rem)
-  row 2 folds into a disclosure on the selected section's tab.
-
-### For the DPIA mockup
-
-- The DPIA session page names its own menu page with `placement: "top"`.
-  That menu page has one labelled section per phase and one entry per
-  sub-step. Done marks and counts come from `tone@1` and badges. An entry
-  in an unlabelled section leads back to the DPIA list. The rest of the
-  app keeps the sidebar.
-- Export and sync are the screen's page actions and stay in its header.
-- Another approach is a `steps@1` block with phases in the page, which the
-  `steps-phases` session is building. It carries step semantics
-  (`aria-current="step"`, done ticks) but sits under the screen header,
-  not in the bar. The two do not conflict. Question 3 asks which one
-  OpenVWR uses.
+  with `--hy-header-height`, unchanged. The bar is one line high.
 
 ## 4. Threat model
 
@@ -160,19 +152,21 @@ paths:
 | Server text in the bar becomes markup or reorders text. | Labels and badges go through Lit text bindings inside `<bdi>`, as in the sidebar. No new sinks. |
 | The server now picks the menu's placement. | It picks between two layouts that the client draws. No server value reaches a class, a style or a position. The app's own controls (`footer`) and the dialogs stay where the client puts them in both layouts. An app that does not want the bar can register a `nav@1` lens without `place`. |
 | The layout flips between screens to disorient the user or to hide a control. | The layout changes only when a new menu page arrives. The menu is always shown, in the bar or the sidebar (core 10.6). Back buttons and task dialogs are not affected. Focus that was in the old menu moves to the current screen, never to `body`. |
-| A long menu pushes the app's controls (theme switch, sign-out) off screen or covers them. | The brand slot and the app's actions are `flex: none`. The menu rows take what remains, with `min-width: 0`, and scroll. Tested with 200 entries. |
-| Long labels or many rows make the bar fill the window. | Labels do not wrap and end in an ellipsis at a maximum width. The bar has at most two menu rows plus the wrap line. On short windows row 2 folds away. |
+| A long menu pushes the app's controls (theme switch, sign-out) off screen or covers them. | The brand slot and the app's actions are `flex: none`. The menu takes what remains, with `min-width: 0`, and collapses when it does not fit. Tested with 200 entries. |
+| Long labels or many entries make the bar fill the window. | The bar is one line. Labels do not wrap and end in an ellipsis at a maximum width. A menu that does not fit collapses into one menu button. A dropdown is at most the window height less the bar, and scrolls. |
 | A server entry mimics an app control in the bar. | Server entries stay inside the menu's `<nav>` landmark. App controls are in their own group, after a separator. The sidebar has the same residual risk today. |
 | An external entry sends the user elsewhere. | Unchanged. External entries go through `externalTarget` (`paths.ts`). |
 | A dropdown covers a dialog or traps focus. | Dropdowns sit below `--rl-z-shell-flyout`, and dialogs use the top layer. Opening a dialog closes dropdowns. Dropdowns are not modal: Tab and Escape leave them. |
-| A selected tab is stored. | It is kept in memory only. Nothing new goes into storage. |
+| Menu state is stored. | Open dropdowns and the collapsed state are kept in memory only. Nothing new goes into storage. |
 
-## 5. Questions for the design review
+## 5. Design review
 
-1. Should the placement be a `placement` prop on `nav@1`, or a separate
-   lens such as `bar@1` with its own shape check?
-2. Row 2 as tabs: a section button shows that section's entries without
-   navigating. Or should a section button open a dropdown?
-3. Should the DPIA phases be a per-screen menu page in the bar (this
-   design), a `steps@1` block in the page, or both?
-4. Is horizontal scroll enough for overflow in the first build?
+Reviewed with Jeroen on 2026-12-21.
+
+| Question | Decision |
+|---|---|
+| An app-level `layout` property? | No: too heavy-handed, and it blocks a different layout deeper in the app. The menu page chooses (option D). |
+| A `placement` prop on `nav@1` or a separate lens? | A prop. Clients without a bar, such as SwiftUI and the terminal, ignore it. |
+| Labelled sections: tabs with a second row, or dropdowns? | Dropdowns, the common pattern. One row. |
+| Model the DPIA mockup's phases and sub-steps? | No. The mockup holds story-telling extras; the bar follows common UI patterns. |
+| Overflow? | Collapse the menu into one menu button. |
