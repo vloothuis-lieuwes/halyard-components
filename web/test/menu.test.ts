@@ -1,5 +1,6 @@
 import type { Page } from "@sourcehaven/halyard";
 import { afterEach, describe, expect, it } from "vitest";
+import { html } from "lit";
 import { registerBlocks } from "../src/blocks";
 import { externalLink, registerMenu, switchName } from "../src/menu-view";
 import { externalTarget, sameOriginPath } from "../src/paths";
@@ -509,6 +510,47 @@ describe("nav@1 in the top bar (placement top)", () => {
         else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
       }
     }
+  });
+
+  it("draws 200 hostile entries as isolated text, after the app's name and before its controls", async () => {
+    const hostile = ["<img src=x onerror=alert(1)>", "**bold** `code` [l](javascript:x)", "a\u2028b\u0085c", "\u202Eevil", "x".repeat(10_000)];
+    const blocks = Array.from({ length: 200 }, (_, i) => ({ id: `e${i}`, type: T.record, label: hostile[i % hostile.length]!, props: { fields: [] } }));
+    const menu: Page = {
+      halyard: "2.0",
+      path: "/s/eng/_side",
+      title: "Menu",
+      position: "p1",
+      lens: T.nav,
+      props: { placement: "top" },
+      blocks,
+      markup: [
+        { id: "s1", kind: T.group, label: hostile[0]!, start: "e0", end: "e149" },
+        { id: "s2", kind: T.group, start: "e150", end: "e199" },
+      ],
+      actions: blocks.map((b) => ({ id: `go-${b.id}`, kind: "open", label: "Open", to: "/s/eng/inbox", scope: { level: "block", target: b.id } })) as never,
+    };
+    const s = server();
+    s.pages[menu.path] = menu;
+    const started = performance.now();
+    const { app } = await mount({ ...blank("/s/eng/board", "Board"), menu: menu.path }, s, {
+      ...opts(),
+      setup: (a) => {
+        opts().setup!(a);
+        a.footer = () => html`<button class="x-theme">Theme</button>`;
+      },
+    });
+    expect(performance.now() - started).toBeLessThan(5000);
+    const bar = app.querySelector(".hy-appbar")!;
+    // Server text is text: no element comes from a label.
+    expect(bar.querySelector("img, script, strong, code")).toBeNull();
+    expect(bar.querySelectorAll("bdi.hy-nav-label")).toHaveLength(200);
+    expect(bar.querySelector("bdi.hy-menubar-label")!.textContent).toBe(hostile[0]);
+    expect([...bar.querySelectorAll("bdi.hy-nav-label")].some((b) => b.textContent === "a\u2028b\u0085c")).toBe(true);
+    // The output grows with the entries, not with the label length: one link per entry.
+    expect(bar.querySelectorAll("a.hy-nav-item")).toHaveLength(200);
+    // The app's controls stay last in the bar, after the menu.
+    expect(bar.lastElementChild!.matches(".hy-appbar-end")).toBe(true);
+    expect(bar.lastElementChild!.querySelector(".x-theme")).not.toBeNull();
   });
 
   it("stays a sidebar without the prop", async () => {

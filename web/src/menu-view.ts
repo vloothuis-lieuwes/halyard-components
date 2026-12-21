@@ -175,7 +175,7 @@ function barSections(view: ViewContext, node: TreeNode, draw: (b: Block) => unkn
       const here = current !== "" && holds(s);
       return html`<details class="hy-menu hy-menubar-section" data-hy-markup=${m.id} @keydown=${closeOnEscape} @focusout=${closeOnLeave}>
         <summary class=${here ? "hy-menubar-button hy-menubar-button--current" : "hy-menubar-button"} aria-current=${here ? "true" : nothing}>
-          <span class="hy-menubar-label">${label}</span>${icon("chevron-down", 14)}
+          <bdi class="hy-menubar-label">${label}</bdi>${icon("chevron-down", 14)}
         </summary>
         <div class="hy-menu-list hy-menubar-list" @click=${CLOSE_MENU}>
           ${sectionEntries(view, s, draw)}
@@ -311,7 +311,7 @@ function menuItem(view: ViewContext, block: Block, level: number): TemplateResul
       @focus=${() => view.select(block.id)}
       @contextmenu=${menu}>
       ${icon(glyph(decorIcon(block.decor)), 16, "", "hy-nav-icon")}
-      <span class="hy-nav-label" title=${itemName(block)}>${itemName(block)}</span>
+      <bdi class="hy-nav-label" title=${itemName(block)}>${itemName(block)}</bdi>
       ${toneMark(tone, 12)}
       ${badges.map((f) => {
         const own = Object.prototype.hasOwnProperty.call(looks, f.field) ? looks[f.field]!.tone : undefined;
