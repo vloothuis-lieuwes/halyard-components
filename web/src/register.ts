@@ -1,3 +1,7 @@
+import { expandOnly } from "./panel";
+import { formPresentation } from "./conditions";
+import { recurrence } from "./recurrence";
+import { commentContent } from "./mark-content";
 import { baseline, EDIT_CAP, MANY_CAP, NAV_CAP, UPLOAD_CAP, validPath } from "@sourcehaven/halyard";
 import type { Markup, Page } from "@sourcehaven/halyard";
 import type { Renderers } from "@sourcehaven/halyard/lit";
@@ -57,6 +61,9 @@ export function registerComponents(r: Renderers, opts: ComponentOptions = {}): R
   if (typeof document !== "undefined") applyTheme(storedTheme());
   if (opts.colorVision !== undefined) applyColorVision(opts.colorVision);
   r.vocabulary(v.manifest);
+  r.formPresentation("halyard-components.conditions", formPresentation);
+  r.input("longtext", recurrence, { format: "x-rrule" });
+  r.markContent = commentContent;
   r.optimistic(v.OPTIMISTIC_SPAN, v.optimisticSpan);
   registerCards(r);
   registerMarkup(r);
@@ -140,7 +147,7 @@ function registerRegions(r: Renderers): void {
       };
     },
   });
-  r.region(v.T.flyout, { placement: "overlay", rule: "reset", pages: 2, transient: true });
+  r.region(v.T.flyout, { placement: "overlay", rule: "reset", pages: 2, transient: true, tools: expandOnly });
   // On a phone the inspector is a sheet behind a button named by its label.
   r.region(v.T.inspector, { placement: "trailing", rule: "push", narrow: "sheet", sheetLabel: (p) => v.decodeInspectorV1(p).value?.label });
 }

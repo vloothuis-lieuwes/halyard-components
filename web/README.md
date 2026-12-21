@@ -167,3 +167,18 @@ VITE_HALYARD_URL=http://localhost:7711 npm run demo   # another server
 | `npm run demo` | The demos. |
 
 The tests read the shared fixtures in `../fixtures`.
+
+## Working in tables
+
+Focus a row and press F2 to start its first available inline edit. Enter
+keeps the value and moves down, Shift+Enter moves up. A title field with
+an inline edit keeps its open action next to the input.
+
+Space toggles an eligible row for bulk actions. Shift+Space extends the
+selection. The header selects visible rows of the same selection key.
+Quick add ignores duplicate submissions while waiting for the server and
+preserves a newer draft.
+
+With `data-table-preferences` on a parent, use the column button in the
+header to hide or restore columns. **Reset columns** also resets widths.
+These settings apply to the page path across filter changes.

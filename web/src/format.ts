@@ -12,7 +12,7 @@ export function initials(name: string): string {
 }
 
 /** Formats an ISO date-time in the shell's time zone and language, or returns it as is when it does not parse. */
-export function formatAt(at: string, now: Date = new Date()): string {
+export function formatAt(at: string, now: Date = new Date(), includeDate = false): string {
   const t = Date.parse(at);
   if (Number.isNaN(t)) return at;
   const d = new Date(t);
@@ -20,7 +20,7 @@ export function formatAt(at: string, now: Date = new Date()): string {
   // The calendar day in the shell's time zone, as YYYY-MM-DD.
   const day = (x: Date): string => x.toLocaleDateString("en-CA", { timeZone });
   const time = d.toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit", timeZone });
-  if (day(d) === day(now)) return time;
+  if (!includeDate && day(d) === day(now)) return time;
   const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", timeZone };
   if (day(d).slice(0, 4) !== day(now).slice(0, 4)) opts.year = "numeric";
   return `${d.toLocaleDateString(intlLocale(), opts)} ${time}`;

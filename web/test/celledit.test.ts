@@ -408,3 +408,30 @@ describe("actionEdit and editStart", () => {
     expect(editStart(unit, undefined)).toBe("");
   });
 });
+
+it("keeps the first editable field when it also serves as the row title", async () => {
+  const page = grid();
+  for (const b of page.blocks) {
+    const fields = b.props?.fields as { field: string; value: string }[] | undefined;
+    const mon = fields?.find(f => f.field === "mon");
+    if (mon) b.label = mon.value;
+  }
+  const { app, server } = await show(page);
+  const row = app.querySelector<HTMLElement>('tr[data-hy-block="ann"]')!;
+  key(row, "F2");
+  const input = row.querySelector<HTMLInputElement>("th hyc-cell-edit input")!;
+  expect(input).not.toBeNull();
+  expect(document.activeElement).toBe(input);
+  type(input, "6");
+  key(input, "Enter");
+  await settle(app);
+  expect(server.submits[0]).toMatchObject({ action: "set-mon", subject: "ann", values: { value: "6" } });
+});
+
+it("moves up on Shift+Enter", async () => {
+  const { app } = await show(grid());
+  const input = cellInput(app, "bas", "mon")!;
+  input.focus();
+  key(input, "Enter", { shiftKey: true });
+  expect(document.activeElement).toBe(cellInput(app, "ann", "mon"));
+});

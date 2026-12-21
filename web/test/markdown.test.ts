@@ -35,6 +35,18 @@ function draw(src: string, h: MarkdownHost = host()): HTMLElement {
 }
 
 describe("markdown", () => {
+  it("draws Milkdown's empty paragraphs as breaks and leaves code and other HTML alone", () => {
+    const el = draw("<!-- hint -->\n\n## Criteria\n\n<br />\n\nAfter");
+    expect(el.querySelector("p > br")).not.toBeNull();
+    expect(el.textContent).not.toContain("<br");
+    expect(el.textContent).toContain("After");
+    expect(parseInline("<br>")).toEqual([{ t: "br" }]);
+    expect(parseInline("<br/>")).toEqual([{ t: "br" }]);
+    expect(parseInline("`<br />`")).toEqual([{ t: "code", text: "<br />" }]);
+    expect(parseInline("<br class=x>")).toEqual([{ t: "text", text: "<br class=x>" }]);
+    expect(parseMarkdown("```\n<br />\n```")).toEqual([{ t: "pre", text: "<br />" }]);
+  });
+
   it("parses headings, lists, code and inline marks", () => {
     expect(parseMarkdown("# Title\n\nSome **bold** and `code`.\n\n- a\n- b\n\n```\nx < y\n```")).toEqual([
       { t: "h", level: 1, children: [{ t: "text", text: "Title" }] },

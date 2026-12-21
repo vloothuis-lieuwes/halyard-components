@@ -30,6 +30,7 @@ let uids = 0;
 
 /** The state of the aids of one item element. */
 export class NavState {
+  compare: TemplateResult | undefined;
   offer: NavOffer = { contents: false, changes: false };
   /** The body as drawn, set on every redraw. */
   root: TreeNode | null = null;
@@ -426,23 +427,25 @@ function contentsList(nav: NavState): TemplateResult {
 function stepper(nav: NavState): TemplateResult {
   const { changes, incomplete, changesCut } = nav.model;
   const m = changes.length;
-  const status = m === 0 ? t("noChanges") : nav.cur >= 0 ? t("changeNofM", nav.cur + 1, m) : t("changeCount", m);
+  if (nav.compare && !m) return nav.compare;
+  const status = m === 0 ? t("noChanges") : nav.cur >= 0 || (nav.compare && m === 1) ? t("changeNofM", Math.max(1, nav.cur + 1), m) : t("changeCount", m);
+  const counter = html`<span class="hyc-nav-status">${status}${incomplete || changesCut ? html` <span class="hyc-nav-incomplete">${t("incomplete")}</span>` : nothing}</span>`;
   const id = `${nav.uid}-changes`;
   return html`<div class="hyc-nav-changes" role="group" aria-label=${t("changes")}>
-    <span class="hyc-nav-compare" aria-hidden="true">${t("compare")}</span>
+    ${nav.compare ?? html`<span class="hyc-nav-compare" aria-hidden="true">${t("compare")}</span>`}
     <div class="hyc-nav-box">
       <button type="button" class="hy-icon-button" data-hyc-step="previous" aria-label=${t("previousChange")} title=${t("previousChange")}
-        ?disabled=${m === 0 || nav.cur === 0} @click=${() => nav.step(-1)}>${icon("chevron-up")}</button>
-      <span class="hyc-nav-status">${status}${incomplete || changesCut ? html` <span class="hyc-nav-incomplete">${t("incomplete")}</span>` : nothing}</span>
+        ?disabled=${m === 0 || nav.cur === 0} @click=${() => nav.step(-1)}>${icon(nav.compare ? "arrow-up" : "chevron-up")}</button>
+      ${nav.compare ? nothing : counter}
       <button type="button" class="hy-icon-button" data-hyc-step="next" aria-label=${t("nextChange")} title=${t("nextChange")}
-        ?disabled=${m === 0 || nav.cur === m - 1} @click=${() => nav.step(1)}>${icon("chevron-down")}</button>
+        ?disabled=${m === 0 || nav.cur === m - 1} @click=${() => nav.step(1)}>${icon(nav.compare ? "arrow-down" : "chevron-down")}</button>
       <div class="hyc-nav-pop">
         <button type="button" class="hyc-nav-button" data-hyc-open="list" aria-expanded=${nav.listOpen ? "true" : "false"} aria-controls=${id} ?disabled=${m === 0}
           @click=${() => {
             nav.listOpen = !nav.listOpen;
             nav.contentsOpen = false;
             nav.redraw();
-          }}>${t("changeList")}${icon("chevron-down", 14)}</button>
+          }}>${nav.compare ? counter : t("changeList")}${icon("chevron-down", 14)}</button>
         ${nav.listOpen
           ? html`<ol class="hyc-popover hyc-nav-popover hyc-nav-changelist" id=${id}>
               ${changes.map(

@@ -21,6 +21,11 @@
       "doc": "Markdown source. Raw HTML is never rendered.",
       "default": ""
     },
+    "mark": {
+      "type": "string",
+      "doc": "The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent.",
+      "default": ""
+    },
     "reactions": {
       "type": "list<reaction>",
       "doc": "Reactions.",

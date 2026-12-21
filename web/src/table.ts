@@ -14,6 +14,7 @@ import { initialValue, ordered, startDrag, upperHalf } from "./lensparts";
 import { toolbarForms } from "./filters";
 import { tabbedBody } from "./tabs-view";
 import { actionBar, chooseBox, fieldControls, fieldOpenLink, icon, lensFrame, markupHead, thumbnail, toneMark } from "./ui";
+import type { HycCellEdit } from "./celledit";
 import "./celledit";
 import { firstNavigation, gestureOf, PageIndex, problemsAbout, viewOf, type ViewContext } from "./view";
 import { actionEdit, blockProps, CHECK_OK, checkLens, columns, decodeTableV1, editStart, lookOf, T, type Column } from "./vocab";
@@ -28,14 +29,100 @@ const SELECT_ALL_CAP = 500;
 export class TableElement extends StateElement {
   adding = false;
   addText = "";
+  addingNow = false;
+  addRevision = 0;
   dragId = "";
   moving = "";
   dropAt: { group: string; before: string } | null = null;
   /** The ids of the collapsed group headings. */
   collapsed = new Set<string>();
 
+  private key = "";
+  hiddenFields = new Set<string>();
+  private widths = new Map<string, number>();
+
+  restore(path: string): void {
+    const key = this.closest("[data-table-preferences]") ? "hy-table:" + path.split("?")[0] : "";
+    if (key === this.key) return;
+    this.key = key;
+    this.widths.clear();
+    this.hiddenFields.clear();
+    this.collapsed.clear();
+    if (!key) return;
+    try {
+      const state = JSON.parse(localStorage.getItem(key) || "{}");
+      for (const [field, width] of Object.entries(state.widths ?? {})) {
+        if (typeof width === "number" && width >= 80 && width <= 900) this.widths.set(field, width);
+      }
+      for (const field of state.hidden ?? []) if (typeof field === "string") this.hiddenFields.add(field);
+      for (const id of state.groups ?? []) if (typeof id === "string") this.collapsed.add(id);
+    } catch { /* Storage is optional. */ }
+  }
+
+  private save(): void {
+    if (!this.key) return;
+    try {
+      localStorage.setItem(this.key, JSON.stringify({ hidden: [...this.hiddenFields], widths: Object.fromEntries(this.widths), groups: [...this.collapsed] }));
+    } catch { /* Continue with in-memory settings. */ }
+  }
+
+  columnChooser(cols: Column[]) {
+    if (!this.key || !cols.length) return nothing;
+    const commit = () => { this.save(); this.requestUpdate(); };
+    return html`<button type="button" class="hy-icon-button" aria-label=${t("columns")} title=${t("columns")}
+        @click=${(e: Event) => ((e.currentTarget as HTMLElement).nextElementSibling as HTMLDialogElement).showModal()}>
+        ${icon("columns", 16)}</button>
+      <dialog closedby="any" class="hy-dialog hy-columns" aria-label=${t("columns")}>
+        <strong>${t("columns")}</strong>
+        ${cols.map(c => html`<label><input type="checkbox" .checked=${live(!this.hiddenFields.has(c.field))}
+          @change=${(e: Event) => {
+            if ((e.target as HTMLInputElement).checked) this.hiddenFields.delete(c.field);
+            else this.hiddenFields.add(c.field);
+            commit();
+          }} />${c.label || c.field}</label>`)}
+        <form method="dialog" class="hy-buttons">
+          <button type="button" @click=${() => { this.hiddenFields.clear(); this.widths.clear(); commit(); }}>${t("resetColumns")}</button>
+          <button type="submit">${msg("close")}</button>
+        </form>
+      </dialog>`;
+  }
+
+  size(field: string): string {
+    const w = this.widths.get(field);
+    return w ? `width:${w}px;min-width:${w}px;max-width:${w}px` : "";
+  }
+
+  grip(field: string, label: string) {
+    if (!this.key) return nothing;
+    const change = (width?: number) => {
+      if (width === undefined) this.widths.delete(field);
+      else this.widths.set(field, Math.max(80, Math.min(900, width)));
+      this.requestUpdate();
+    };
+    return html`<span class="hy-column-grip" role="separator" aria-orientation="vertical" tabindex="0"
+      aria-label=${label} aria-valuemin="80" aria-valuemax="900" aria-valuenow=${this.widths.get(field) ?? 160}
+      @dblclick=${() => { change(); this.save(); }}
+      @keydown=${(e: KeyboardEvent) => {
+        if (!["ArrowLeft", "ArrowRight", "Home"].includes(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        change(e.key === "Home" ? undefined : (e.currentTarget as HTMLElement).parentElement!.offsetWidth + (e.key === "ArrowLeft" ? -16 : 16));
+        this.save();
+      }}
+      @pointerdown=${(e: PointerEvent) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        const grip = e.currentTarget as HTMLElement;
+        const start = grip.parentElement!.offsetWidth;
+        grip.setPointerCapture(e.pointerId);
+        grip.onpointermove = move => change(start + move.clientX - e.clientX);
+        grip.onlostpointercapture = () => { grip.onpointermove = null; this.save(); };
+      }}></span>`;
+  }
+
   toggleGroup(id: string): void {
     if (!this.collapsed.delete(id)) this.collapsed.add(id);
+    this.save();
     this.requestUpdate();
   }
 
@@ -80,6 +167,7 @@ function linesOf(root: TreeNode): Line[] {
  */
 function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el: TableElement): TemplateResult {
   const page = view.page;
+  el.restore(page.path);
   const resolver = view.resolver;
   const lines = linesOf(root);
   const rows = PageIndex.blocksIn(root);
@@ -90,6 +178,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
   const titleCol: Column | null =
     first && rows.length > 0 && rows.every((b) => !!b.label && (blockProps(b).fields.find((f) => f.field === first.field)?.value ?? "") === b.label) ? first : null;
   const cols = titleCol ? allCols.slice(1) : allCols;
+  const visibleCount = cols.filter(c => !el.hiddenFields.has(c.field)).length;
   const titleField = titleCol?.field ?? "title";
   const titleLabel = titleCol ? titleCol.label || titleCol.field : t("title");
 
@@ -125,10 +214,15 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
   const submitAdd = async (e: Event): Promise<void> => {
     e.preventDefault();
     const text = el.addText.trim();
-    if (!quickAdd || !text) return;
-    const out = await submitForm(view, quickAdd, { [quickAdd.fields[0]!.name]: text });
-    if (out?.outcome === "stored") {
-      el.addText = "";
+    if (!quickAdd || !text || el.addingNow) return;
+    const revision = el.addRevision;
+    el.addingNow = true;
+    el.requestUpdate();
+    try {
+      const out = await submitForm(view, quickAdd, { [quickAdd.fields[0]!.name]: text });
+      if (out?.outcome === "stored" && revision === el.addRevision) el.addText = "";
+    } finally {
+      el.addingNow = false;
       el.requestUpdate();
     }
   };
@@ -155,11 +249,13 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
 
   // Bulk choice.
   const selecting = view.manyActions.length > 0;
-  const rowIds = lines.flatMap((l) => (l.kind === "row" ? [l.block.id] : []));
+  const shown = lines.filter((l) => !l.within.some((g) => el.collapsed.has(g)));
+  const rowIds = shown.flatMap((l) => (l.kind === "row" ? [l.block.id] : []));
   // Select-all takes the selectable rows of the selection's key, or of the first selectable row's key (spec 6.8).
   const allKey = view.chosenKey ?? rowIds.map((id) => view.selectKey(id)).find((k) => k !== null) ?? null;
   const allRows = allKey === null ? [] : rowIds.filter((id) => view.selectKey(id) === allKey);
-  const allChosen = allRows.length > 0 && allRows.every((id) => view.chosen.includes(id));
+  const selectedCount = allRows.filter(id => view.chosen.includes(id)).length;
+  const allChosen = selectedCount > 0 && selectedCount === allRows.length;
   // Select-all replaces the choice with those rows of this table, as the SPA does.
   const toggleAll = (on: boolean): void => {
     const rows = new Set(on ? allRows.slice(0, SELECT_ALL_CAP) : []);
@@ -230,7 +326,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
         ? html`<td class="hy-col-check"><input type="checkbox" .checked=${live(all)} ?disabled=${ids.length === 0} aria-label=${t("selectAllIn", name)}
             @change=${(e: Event) => toggleGroup(ids, (e.target as HTMLInputElement).checked)} /></td>`
         : nothing}
-      <th colspan=${cols.length + 2} scope="rowgroup">
+      <th colspan=${visibleCount + 2} scope="rowgroup">
         <div class="hy-table-group-head">
           <button type="button" class="hy-icon-button hy-group-toggle" aria-expanded=${folded ? "false" : "true"} aria-label=${folded ? t("expand", name) : t("collapse", name)}
             @click=${() => el.toggleGroup(m.id)}>${icon(folded ? "chevron-right" : "chevron-down", 14)}</button>
@@ -255,7 +351,7 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
   };
 
   // A row with an inline edit shows a problem at /values/value at the cell that sent it.
-  const editable = (b: Block): boolean => cols.some((c) => {
+  const editable = (b: Block): boolean => allCols.some((c) => {
     const a = resolver.fieldActions(b.id, c.field)[0];
     return !!a && actionEdit(a) !== null;
   });
@@ -265,6 +361,8 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
     const chosen = view.chosen.includes(b.id);
     const url = href(b);
     const navAction = url ? nav(b) : undefined;
+    const titleAction = titleCol && resolver.fieldActions(b.id, titleField)[0];
+    const editTitle = titleCol && titleAction && actionEdit(titleAction);
     const cls = [
       "hy-row",
       `hy-tone--${p.tone}`,
@@ -276,6 +374,18 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
       el.dragId === b.id ? "hy-drag-source" : "",
     ];
     return html`<tr class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${b.id}
+      @keydown=${(e: KeyboardEvent) => {
+        if (e.target !== e.currentTarget || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === "F2") {
+          const first = (e.currentTarget as HTMLElement).querySelector<HycCellEdit>(":is(td,th):not([hidden]) > hyc-cell-edit, .hy-editable-title hyc-cell-edit");
+          if (!first) return;
+          first.focusInput();
+        } else if (e.key === " " && selecting && view.fits(b.id)) {
+          view.chooseFrom(b.id, !chosen, e.shiftKey, rowIds);
+        } else return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
       @focus=${() => view.select(b.id)} @click=${(e: Event) => (e.currentTarget as HTMLElement).focus()}
       @dragover=${(e: DragEvent) => overRow(e, b, group)}>
       ${selecting
@@ -290,16 +400,19 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
         ${thumbnail(view, p.thumb)}
         ${toneMark(p.tone)}
         ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
-        ${url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${itemName(b)}</a>` : html`<span>${labelOf(b)}</span>`}
+        ${editTitle ? html`<div class="hy-editable-title">
+          ${cell(b, p, titleCol, row, -1)}
+          ${url ? html`<a class="hy-title-link" href=${url} aria-label=${itemName(b)}
+            @click=${(e: MouseEvent) => follow(e, b)}>${icon("arrow-up-right", 16)}</a>` : nothing}
+        </div>` : url ? html`<a class="hy-title-link" href=${url} @click=${(e: MouseEvent) => follow(e, b)}>${itemName(b)}</a>` : html`<span>${labelOf(b)}</span>`}
         ${problemsAbout(view.problems, b.id).filter((x) => !(x.path === "/values/value" && editable(b))).map((x) => html`<span class="hy-block-problem" role="alert">${x.detail || x.code}</span>`)}
       </th>
-      ${cols.map((c, i) => html`<td class="hy-align--${c.align}" data-field=${c.field}>${cell(b, p, c, row, i)}</td>`)}
+      ${cols.map((c, i) => html`<td class="hy-align--${c.align}" data-field=${c.field} ?hidden=${el.hiddenFields.has(c.field)}>${cell(b, p, c, row, i)}</td>`)}
       <td class="hy-row-actions">${actionBar(view, resolver.blockActions(b.id).filter((a) => a !== navAction), { subject: b.id }, true)}</td>
     </tr>`;
   };
 
   // The visible lines, and each visible row's place, for moving between inline edits.
-  const shown = lines.filter((l) => !l.within.some((g) => el.collapsed.has(g)));
   const rowAt = new Map<string, number>();
   for (const l of shown) if (l.kind === "row") rowAt.set(l.block.id, rowAt.size);
   const addLabel = quickAdd ? quickAdd.fields[0]!.label || quickAdd.submit!.label : "";
@@ -309,12 +422,12 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
       <thead>
         <tr>
           ${selecting
-            ? html`<th class="hy-col-check" scope="col"><input type="checkbox" .checked=${allChosen} aria-label=${t("selectAll")} ?disabled=${allRows.length === 0}
+            ? html`<th class="hy-col-check" scope="col"><input type="checkbox" .checked=${live(allChosen)} .indeterminate=${selectedCount > 0 && !allChosen} aria-label=${t("selectAll")} ?disabled=${allRows.length === 0}
                 @change=${(e: Event) => toggleAll((e.target as HTMLInputElement).checked)} /></th>`
             : nothing}
-          <th scope="col" class="hy-col-title" aria-sort=${ariaSort(titleField)}>${heading(titleField, titleLabel)}</th>
-          ${cols.map((c) => html`<th scope="col" class="hy-align--${c.align}" aria-sort=${ariaSort(c.field)}>${heading(c.field, c.label || c.field)}</th>`)}
-          <th scope="col" class="hy-col-actions"><span class="hy-visually-hidden">${msg("actions")}</span></th>
+          <th scope="col" class="hy-col-title" style=${el.size("@title")} aria-sort=${ariaSort(titleField)}>${heading(titleField, titleLabel)}${el.grip("@title", titleLabel)}</th>
+          ${cols.map((c) => html`<th scope="col" ?hidden=${el.hiddenFields.has(c.field)} class="hy-align--${c.align}" style=${el.size(c.field)} aria-sort=${ariaSort(c.field)}>${heading(c.field, c.label || c.field)}${el.grip(c.field, c.label || c.field)}</th>`)}
+          <th scope="col" class="hy-col-actions"><span class="hy-visually-hidden">${msg("actions")}</span>${el.columnChooser(cols)}</th>
         </tr>
       </thead>
       <tbody @drop=${drop} @dragend=${() => el.endDrag()}>
@@ -324,10 +437,17 @@ function table(view: ViewContext, root: TreeNode, forms: readonly PageForm[], el
     ${quickAdd
       ? html`<div class="hy-quick-add" data-action=${quickAdd.submit!.id}>
           ${el.adding
-            ? html`<form @submit=${(e: Event) => void submitAdd(e)}>
+            ? html`<form aria-busy=${el.addingNow} @submit=${(e: Event) => void submitAdd(e)}>
                 <input type="text" .value=${live(el.addText)} aria-label=${addLabel} placeholder=${addLabel}
-                  @input=${(e: Event) => (el.addText = (e.target as HTMLInputElement).value)}
-                  @keydown=${(e: KeyboardEvent) => e.key === "Escape" && stopAdd()}
+                  @input=${(e: Event) => { el.addRevision++; el.addText = (e.target as HTMLInputElement).value; }}
+                  @keydown=${(e: KeyboardEvent) => {
+                    if (e.key !== "Escape" || e.isComposing) return;
+                    e.stopPropagation();
+                    e.preventDefault();
+                    el.addText = "";
+                    stopAdd();
+                    void el.updateComplete.then(() => el.querySelector<HTMLButtonElement>(".hy-quick-add-button")?.focus());
+                  }}
                   @blur=${() => !el.addText && stopAdd()} />
               </form>`
             : html`<button type="button" class="hy-quick-add-button" @click=${startAdd}>${icon("plus", 14)}${quickAdd.submit!.label}</button>`}
@@ -349,7 +469,7 @@ export function registerTable(r: Renderers): void {
       return lensFrame(
         view,
         T.table,
-        html`${lead}${head}${tabbedBody(view, root, (node) => html`<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
+        html`${tabbedBody(view, root, (node) => html`${lead}${head}<hyc-table .draw=${(el: TableElement) => table(view, node, forms, el)}></hyc-table>`)}`,
       );
     },
     { check: (page) => checkLens(page) === CHECK_OK, claims: (page) => claimedActions(T.table, page) },

@@ -32,13 +32,14 @@
     "@milkdown/preset-commonmark": "7.22.3",
     "@milkdown/preset-gfm": "7.22.3",
     "@milkdown/prose": "7.22.3",
-    "@milkdown/utils": "7.22.3"
+    "@milkdown/utils": "7.22.3",
+    "re2js": "^2.11.0"
   },
   "peerDependencies": {
     "@sourcehaven/halyard": "^0.2.0",
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#53db6bd99c51fba9f14c9bda6f7735dee41a960c"
+    "@sourcehaven/halyard": "github:vloothuis-lieuwes/halyard#c72892a7c128a0c77ef866d78e5c472c0d17ebab"
   }
 }
