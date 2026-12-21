@@ -376,17 +376,8 @@ back into a loose pile can use the existing lane drop.
 | Kind | Meaning | Drawn |
 |---|---|---|
 | `depends@1` | `to` starts after `from` ends. | Timeline: an arrow from the end of `from` to the start of `to`. Elsewhere: listed with the selected block. |
-| `download@1` | `to` is a block that describes a file of `from`, such as its name and size. `props.path` is where the file is. | A download control with the `to` block's label, listed with `from` and on the `to` block. |
 
-**Downloads.** The client fetches `download@1` `props.path` under the
-server base with the same credentials as its page requests, and saves the
-answer as a file. It names the file `props.name`, or the name the server
-sends when that is empty. A download is never a navigation: the client
-does not open the path as a screen, in a browser window or in a web view.
-The client drops a link whose `path` breaks the core 10.1 path rules. The
-server serves the file with `Content-Disposition: attachment`,
-`X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox`,
-and checks access on every fetch.
+Downloads are actions of kind `download@1` (section 19.2), not links.
 
 ## 5. Action placement
 
@@ -737,10 +728,11 @@ returns `vocab.Labels` for the request's context.
 | `log@1` | `entry@1` whose text holds the lines, one per line, after a line `(N earlier lines)` when `dropped` is more than 0. A `Status` field says `running`, `succeeded` or `failed`. |
 | `group@1`, `tab@1`, `aside@1` | `section@1` with the same label. An unlabelled `aside@1` gives an unlabelled section: layout. |
 | `depends@1` | `related@1` with the label `depends`. |
-| `download@1` | `related@1` with the label `download`. That client cannot fetch the file; the outline still lists it. |
+| `changes@1` | `entry@1` with one field per row: the row's label, and `from → to` as its value. The linked `multichoice` input stays a plain input. |
 | A lens | No lens, when the client lacks the lens or any type on the page. |
 | A decoration | Removed (core 20.2). Nothing takes its place. |
 | `copy@1` | None. The server leaves the action out (core 18.3), so the page also shows what it copies. |
+| `download@1` | None. The server leaves the action out, or sends an `open` action to a page that lists the files another way. |
 
 Block ids, classes, tokens and the outline tree stay the same. Core
 rewrites action selectors (manifest 6.5): a selector that names a type the
@@ -1613,6 +1605,55 @@ UTF-8 bytes produces no symbol. The text remains available. For links,
 send an absolute URL reachable from the scanning device. A terminal
 too narrow for the complete symbol shows the text alone.
 
+### 11.13 Changes
+
+`changes@1` lists fields whose value would change, so a user can review
+the change before applying it, such as register fields that a DPIA
+updates. Each row has a `key`, a `label`, the value now (`from`) and the
+value it would get (`to`). An empty value reads as "empty" (web:
+"leeg" in Dutch), never as a blank cell.
+
+The server sends it in a form on a task page (core 6.5, 10.1), followed
+by a `multichoice` input whose choice values are row keys, and names that
+input in `input`:
+
+```json
+{"id":"chg","type":"halyard-components.changes@1","label":"Changes",
+ "props":{"input":"apply","rows":[
+   {"key":"term","label":"Retention period","from":"3 months","to":"30 days after closing"},
+   {"key":"basis","label":"Legal basis","from":"","to":"Art. 6(1)(e) GDPR"}]}}
+{"id":"in:apply","type":"halyard.input@1","label":"Apply",
+ "props":{"name":"apply","input":"multichoice","values":["term","basis"],
+   "choices":[{"value":"term","label":"Retention period"},{"value":"basis","label":"Legal basis"}]}}
+```
+
+When the input is the next block and has that name, the web client draws
+its checkboxes in the table's first column, one per row whose key is a
+choice value; it replaces the `multichoice` control as core 6.5 allows,
+and keeps its value form. A header checkbox selects all or none. A
+choice without a row is drawn as a plain checkbox under the table; a row
+without a choice has no checkbox. Otherwise the client draws the table
+without checkboxes, and the input as usual.
+
+Drawing: a table captioned by the block's label, with the column headers
+"Field", "Now" and "New". `from` is struck through and `to` marked as
+added, so the marks do not rely on colour. Values are plain text in
+bidi isolation. On a narrow screen each row is a stacked card. Each
+checkbox is named by the row's label and described by "Now: … New: …".
+Space toggles; Enter does not submit.
+
+Rules for servers:
+
+- Compute `to` on the server and never read it back from the submit. The
+  submit carries only the chosen keys; refuse an unknown or repeated key
+  with `invalid`.
+- Give the form `v` tokens per row key, made from both the current and the
+  proposed value, and name them in the form action's `touches`. A change
+  of either since the review is then refused with `stale` (core 7.1).
+- Apply the chosen rows in one submit, all or none, and check the user's
+  right to change each field.
+- Give the form action a fixed label, such as "Apply changes".
+
 ## 12. Markdown
 
 These rules apply to every Markdown prop, such as `text@1` and
@@ -1729,6 +1770,9 @@ that the list was cut.
 | `fieldTags` | 200 tags per block |
 | `thumb@1` `path` | 2048 characters |
 | `copy@1` `text` | 4096 characters; a longer text is not copied at all |
+| `download@1` `name` | 255 characters |
+| `changes@1` `rows` | 100 rows; `label` 200 characters, `from` and `to` 2000 each |
+| Action `help` in a menu (section 15) | 120 characters shown |
 | `record@1` `markers` | 20 markers per record |
 | `edit` `choices` | 200 choices per action |
 | `choices` of a `halyard-components.keys` input (section 18) | 40 entries; each 1 to 8 code points. A longer entry is left out, not cut |
@@ -1755,6 +1799,16 @@ dashboard card to the dashboard's columns.
   actions of one scope that share a `menu` as one menu button, in page
   order, at the place of the first of them. A client that does not group
   draws them as separate actions.
+- **Descriptions in menus.** A client that draws an action menu shows
+  each action's `help` (core 6.1) as a second, muted line under its
+  label. It is plain text on one line: the client removes control, bidi
+  and invisible characters as for `copy@1` (section 19.1), joins lines
+  with a space, and shows at most 120 characters, cutting a longer text
+  with an ellipsis. The whole text stays the entry's accessible
+  description. Outside a menu, `help` keeps its use as a hint. The web
+  client draws a menu as a disclosure: Tab moves through the entries,
+  Escape closes it and returns focus to its button. The terminal lists
+  `label: help` in its action menu.
 - **External entries.** A `record@1` with the prop `href`, on a `nav@1`
   page, opens that address in the browser (web: same tab for a path of the same origin, a new tab for
   another origin; native and terminal: the system browser, after showing
@@ -2213,6 +2267,40 @@ Clients:
   only. A terminal does not answer whether it took the text, so the status
   line says the text was sent to the terminal's clipboard. Some terminals
   ignore it or ask the user first. The client never reads the clipboard.
+
+### 19.2 Download
+
+`download@1` fetches a file and saves it, such as an attachment or an
+export of a document. It is the one action kind that reaches the server:
+one GET, as core 6.1.3 allows.
+
+- A file that is content, such as an attachment, is a block that
+  describes it (name, size) with a block action of this kind.
+- A file made on request, such as an export as PDF or Word, is a page
+  action, often in a menu (section 15) with `help` saying what the format
+  is for.
+
+The client fetches `path` under the server base with the same
+credentials as its page requests, and saves the answer as a file. It
+names the file `name`, or the name the server sends when that is empty,
+after removing path separators, control and bidi characters. A download
+is never a navigation: the client does not open the path as a screen, in
+a browser window or in a web view. The client does not offer an action
+whose `path` breaks the core 10.1 path rules. While a fetch runs, the
+action shows that it is busy and does not fetch again. When the fetch
+fails, the client says so next to the action. The server serves the
+file with `Content-Disposition: attachment`, `X-Content-Type-Options:
+nosniff` and `Content-Security-Policy: sandbox`, and checks access on
+every fetch.
+
+The Go package `vocab` has `Download`, which builds the action. A server
+leaves it out when the client's caps lack it.
+
+Clients:
+
+- Web: the app's file transport; the browser saves the file.
+- SwiftUI: a save panel on macOS, a share sheet on iOS.
+- Terminal: asks where to save the file, then saves it.
 
 ## Shared client controls
 

@@ -1,0 +1,39 @@
+{
+  "doc": "Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.",
+  "props": {
+    "rows": {
+      "type": "list<change>",
+      "default": [],
+      "doc": "The fields in order. At most 100."
+    },
+    "input": {
+      "type": "string",
+      "default": "",
+      "doc": "The name of a multichoice input in the same form, right after this block, whose choice values are row keys. A client draws its checkboxes in the rows. Empty: no checkboxes."
+    }
+  },
+  "fallback": [
+    {
+      "to": "halyard.entry@1",
+      "props": {
+        "fields": {
+          "each": "/props/rows",
+          "to": {
+            "object": {
+              "field": {
+                "from": "/key"
+              },
+              "label": {
+                "from": "/label"
+              },
+              "value": {
+                "template": "{/from} → {/to}"
+              }
+            }
+          }
+        }
+      },
+      "doc": "One field per row: its label, and the value now and the value it would get."
+    }
+  ]
+}
