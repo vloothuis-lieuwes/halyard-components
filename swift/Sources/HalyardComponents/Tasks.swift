@@ -149,6 +149,7 @@ func tickParts(_ source: String) -> [TickPart] {
 /// one not sent or answered, rolls the box back; a stored one keeps it
 /// until the source changes.
 struct TickText: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var s
     let source: String
     let tick: (Int, Bool, String) async -> Outcome?
@@ -184,7 +185,7 @@ struct TickText: View {
                     Button { press(index, t) } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Image(systemName: on ? "checkmark.square.fill" : "square")
-                                .foregroundStyle(on ? Color.accentColor : .secondary)
+                                .foregroundStyle(on ? accent : .secondary)
                             MarkdownView(t.text)
                         }
                     }

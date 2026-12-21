@@ -9,9 +9,10 @@ import { html } from "lit";
 import { registerComponents } from "../src/index";
 import "../src/style.css";
 import "../src/theme";
+import { pickTheme } from "./pick-theme";
 
-// VITE_HALYARD_THEME=atlas draws the demo in the Atlas theme.
-if (import.meta.env.VITE_HALYARD_THEME === "atlas") document.documentElement.classList.add("hy-atlas");
+// VITE_HALYARD_THEME=<name> draws the demo in a theme: atlas or a file in themes/.
+pickTheme();
 
 // The inspection toolbar, in development only.
 if (import.meta.env.DEV) void import("@sourcehaven/halyard/lit/inspect");

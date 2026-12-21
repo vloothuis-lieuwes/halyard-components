@@ -7,7 +7,7 @@
 │   ★ Next action                  ││     [ Show ]                                                                                         │
 │   # Bugs                     ▲ 5 ││                                                                                                      │
 │   ▥ Board                        ││   Specification                                                                                      │
-│   ═ Gantt                        ││   ▌ spec.pdf ⤓                                                                                       │
+│   ═ Gantt                        ││   ▌ spec.pdf                                                                                         │
 │   ▦ Calendar                     ││   ▌   Cached: 2026-12-03 09:00                                                                       │
 │   ◫ Dashboard                    ││                                                                                                      │
 │                                  ││     Specification                                                                                    │
@@ -33,4 +33,4 @@
 │                                  ││                                                                                                      │
 │                                  ││                                                                                                      │
 ╰──────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯
- r reload · enter spec.pdf · p page · / filter · esc menu · tab pane · q quit · ? help
+ r reload · enter actions · a actions · p page · / filter · esc menu · tab pane · q quit · ? help

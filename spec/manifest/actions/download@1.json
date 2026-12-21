@@ -1,0 +1,15 @@
+{
+  "doc": "Fetches a file and saves it (vocabulary 19.2): one GET of props.path under the server base, with the user's credentials, as core 6.1.3 allows. That request is the only data that leaves the client. The client saves the answer as a file and never opens it as a page, in a browser window or in a web view.",
+  "props": {
+    "path": {
+      "type": "string",
+      "role": "core",
+      "doc": "The file's path under the server base. Must pass the core 10.1 path rules; otherwise the client does not offer the action."
+    },
+    "name": {
+      "type": "string",
+      "default": "",
+      "doc": "The suggested file name, at most 255 characters. The client removes path separators, control and bidi characters. Empty: the name the server sends."
+    }
+  }
+}

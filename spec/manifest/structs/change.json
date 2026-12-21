@@ -1,0 +1,25 @@
+{
+  "doc": "One field of a changes@1 block: its value now and the value it would get.",
+  "members": {
+    "key": {
+      "type": "string",
+      "role": "core",
+      "doc": "The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block."
+    },
+    "label": {
+      "type": "string",
+      "role": "core",
+      "doc": "The field's name, at most 200 characters."
+    },
+    "from": {
+      "type": "string",
+      "default": "",
+      "doc": "The value now, plain text, at most 2000 characters. Empty: the field has no value."
+    },
+    "to": {
+      "type": "string",
+      "default": "",
+      "doc": "The value it would get, plain text, at most 2000 characters. Empty: the field would have no value."
+    }
+  }
+}

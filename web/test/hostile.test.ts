@@ -1,7 +1,7 @@
 import type { Page } from "@sourcehaven/halyard";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { externalTarget } from "../src/paths";
-import { download } from "../src/ui";
+import { downloadable, fileName } from "../src/download";
 import { fixturePage, loadFixtures } from "./fixtures";
 import { mount } from "./harness";
 
@@ -13,19 +13,24 @@ afterEach(() => {
 const BAD_PATHS = ["//evil.test/x", "/\\evil", "/a\u0001b", "evil", ""];
 
 describe("download paths", () => {
-  it("leaves out download links with a path the client may not follow, and never fetches one", async () => {
+  it("does not offer a download action with a path the client may not follow, and never fetches one", async () => {
     const page = fixturePage("item.json");
-    const blocks = page.blocks.map((b) => b.id);
-    page.links = BAD_PATHS.map((path, i) => ({ id: `d${i}`, kind: "halyard-components.download@1", from: blocks[0]!, to: blocks[1] ?? blocks[0]!, props: { path, name: "x" } }));
+    const target = page.blocks[0]!.id;
+    page.actions = BAD_PATHS.map((path, i) => ({ id: `d${i}`, kind: "halyard-components.download@1", label: `Get ${i}`, scope: { level: "block" as const, target }, props: { path, name: "x" } }));
     const files = { upload: vi.fn(), download: vi.fn(async () => {}) };
     const { app } = await mount(page, undefined, { files });
-    expect(app.querySelector(".hy-download")).toBeNull();
-    // Called directly, the helper refuses too, whatever the transport does.
-    for (const [i, path] of BAD_PATHS.entries()) {
-      const fake = { page: { path: "/p" }, files, update() {} } as unknown as Parameters<typeof download>[0];
-      await download(fake, { id: `d${i}`, kind: "halyard-components.download@1", from: "a", to: "b", props: { path } });
-    }
+    for (const i of BAD_PATHS.keys()) expect(app.querySelector(`[data-action="d${i}"]`)).toBeNull();
+    for (const path of [...BAD_PATHS, "/f#x"]) expect(downloadable({ path, name: "" })).toBe(false);
     expect(files.download).not.toHaveBeenCalled();
+  });
+
+  it("cleans the suggested file name", () => {
+    expect(fileName("../../etc/passwd")).toBe("passwd");
+    expect(fileName("rapport\u202efdp.exe")).toBe("rapportfdp.exe");
+    expect(fileName("a\u2028b\u0000c\u200bd.odt")).toBe("abcd.odt");
+    expect(fileName("C:\\x\\y.txt")).toBe("y.txt");
+    expect(fileName("..")).toBe("");
+    expect([...fileName("é".repeat(300))]).toHaveLength(255);
   });
 });
 

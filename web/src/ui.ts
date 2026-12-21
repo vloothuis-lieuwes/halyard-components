@@ -1,4 +1,4 @@
-import { isQuote, linkName, validPath, type Action, type Block, type Decorated, type Link, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
+import { isQuote, linkName, type Action, type Block, type Decorated, type Markup, type Performance, type Problem } from "@sourcehaven/halyard";
 import { itemName, labelOf } from "./names";
 import { html, nothing, svg, type TemplateResult } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
@@ -9,11 +9,12 @@ import { confirmExternal, markdown } from "./markdown";
 import { tickOf } from "./tasks";
 import { firstNavigation, problemsAbout, type ViewContext } from "./view";
 import { knownTone, scaleStyle, slotToken, toneIcon, toneToken, type Tone } from "./palette";
-import { blockProps, decodeDownloadV1, decorIcon, decorLooks, labelIcons, lookOf, markupProps, T, thumbPath, typeClass, type FieldLink, type FieldLook } from "./vocab";
+import { blockProps, decorIcon, decorLooks, labelIcons, lookOf, markupProps, T, thumbPath, typeClass, type FieldLink, type FieldLook } from "./vocab";
 import type { TextId } from "./i18n";
 import { t } from "./i18n";
 import { msg, type MarkItem } from "@sourcehaven/halyard/lit";
 import { markdownMarks } from "./marks";
+import { copyText } from "./copy";
 
 /** Milliseconds before a running action's label reads "Saving…", so quick answers do not flash it. */
 export const SAVING_MS = 500;
@@ -77,12 +78,16 @@ export function menuOf(a: Action): string {
  * reads "Saving…"; both labels share one grid cell, so the button keeps
  * its width.
  */
-export function actionButton(view: ViewContext, a: Action, perf: Performance = {}, small = false): TemplateResult {
+export function actionButton(view: ViewContext, a: Action, perf: Performance = {}, small = false, described = false): TemplateResult {
   const running = view.running(a.id);
   const busy = saving(view, a.id);
   const cls = `hy-act hy-act--${a.weight ?? "other"}${small ? " hy-act--small" : ""}${busy ? " hy-act--saving" : ""}`;
   const url = a.kind !== "submit" ? view.actionHref(a, perf.subject ?? view.page.subject ?? "") : null;
   const kbd = a.key ? html`<kbd aria-hidden="true">${a.key}</kbd>` : nothing;
+  // In a menu, help is a second line and the accessible description (vocabulary 15).
+  const help = described ? menuHelp(a.help) : "";
+  const helpId = help ? `hy-act-help-${++helpSeq}` : "";
+  const helpLine = help ? html`<span class="hy-act-help" id=${helpId} aria-hidden="true">${help}</span>` : nothing;
   const click = (e: MouseEvent): void => {
     e.stopPropagation();
     if (url && (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)) return;
@@ -92,28 +97,57 @@ export function actionButton(view: ViewContext, a: Action, perf: Performance = {
   const symbol = a.props?.["icon"];
   const glyphView = symbol === "plus" || symbol === "unlink"
     ? icon(symbol === "plus" ? "plus" : "x", 15, "", "hy-action-" + symbol) : nothing;
+  const title = help ? nothing : (a.help ?? (glyphView !== nothing ? a.label : nothing));
   if (url) {
-    return html`<a href=${url} class=${cls} title=${a.help ?? (glyphView !== nothing ? a.label : nothing)} aria-keyshortcuts=${a.key ?? nothing} data-action=${a.id} @click=${click}
-      >${glyphView}<span class="hy-act-labels"><span class="hy-act-label">${a.label}</span></span>${kbd}</a>`;
+    return html`<a href=${url} class="${cls}${help ? " hy-act--described" : ""}" title=${title} aria-describedby=${helpId || nothing} aria-keyshortcuts=${a.key ?? nothing} data-action=${a.id} @click=${click}
+      >${glyphView}<span class="hy-act-labels"><span class="hy-act-label">${a.label}</span></span>${helpLine}${kbd}</a>`;
   }
-  return html`<button type="button" class=${cls} title=${a.help ?? (glyphView !== nothing ? a.label : nothing)} ?disabled=${(view.busy(perf.subject ?? "") && a.kind === "submit") || running}
+  return html`<button type="button" class="${cls}${help ? " hy-act--described" : ""}" title=${title} aria-describedby=${helpId || nothing} ?disabled=${(view.busy(perf.subject ?? "") && a.kind === "submit") || running}
     aria-keyshortcuts=${a.key ?? nothing} aria-busy=${running ? "true" : nothing} data-action=${a.id} @click=${click}>
     ${glyphView}<span class="hy-act-labels">
       <span class="hy-act-label ${busy ? "hy-act-label--hidden" : ""}">${a.label}</span>
       <span class="hy-act-label ${busy ? "" : "hy-act-label--hidden"}" aria-hidden="true">${msg("saving")}</span>
-    </span>${kbd}
+    </span>${helpLine}${kbd}
   </button>`;
+}
+
+/** The most characters of an action's help that a menu shows (vocabulary 15). */
+export const MAX_MENU_HELP = 120;
+
+let helpSeq = 0;
+
+/**
+ * An action's help as a menu shows it (vocabulary 15): one line of plain
+ * text without control, bidi and invisible characters, cut to
+ * {@link MAX_MENU_HELP} characters with an ellipsis. "" for none.
+ */
+export function menuHelp(help: string | undefined): string {
+  const one = copyText([...(help ?? "")].slice(0, 4 * MAX_MENU_HELP).join("")) ?? "";
+  const chars = [...one];
+  return chars.length > MAX_MENU_HELP ? `${chars.slice(0, MAX_MENU_HELP - 1).join("").trimEnd()}…` : one;
+}
+
+/** Escape closes the open menu and gives focus back to its button. */
+function closeOnEscape(e: KeyboardEvent): void {
+  if (e.key !== "Escape") return;
+  const menu = e.currentTarget as HTMLDetailsElement;
+  if (!menu.open) return;
+  e.preventDefault();
+  e.stopPropagation();
+  menu.removeAttribute("open");
+  menu.querySelector("summary")?.focus();
 }
 
 /** One menu button for the actions that share a `props.menu` label (vocabulary 15), in page order. */
 export function actionMenu(view: ViewContext, label: string, actions: Action[], perf: Performance = {}, small = false): TemplateResult {
   const main = actions.some((a) => a.weight === "main");
-  return html`<details class="hy-menu hy-action-menu" data-menu=${label}>
-    <summary class="hy-act ${main ? "hy-act--main" : "hy-act--other"}${small ? " hy-act--small" : ""}" aria-haspopup="true">
+  // A disclosure, not an ARIA menu: Tab moves through the entries, Escape closes it (vocabulary 15).
+  return html`<details class="hy-menu hy-action-menu" data-menu=${label} @keydown=${closeOnEscape}>
+    <summary class="hy-act ${main ? "hy-act--main" : "hy-act--other"}${small ? " hy-act--small" : ""}">
       ${label}${icon("chevron-down", 14)}
     </summary>
-    <div class="hy-menu-list hy-action-menu-list" role="menu" @click=${closeOnClick}>
-      <div class="hy-actions">${actions.map((a) => actionButton(view, a, perf, true))}</div>
+    <div class="hy-menu-list hy-action-menu-list" @click=${closeOnClick}>
+      <div class="hy-actions">${actions.map((a) => actionButton(view, a, perf, true, true))}</div>
     </div>
   </details>`;
 }
@@ -438,11 +472,12 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
     e.preventDefault();
     view.run(nav, perf);
   };
-  const downloads = downloadsTo(view, block.id);
-  // A file entry links to itself. Use the filename once as the download button.
+  // A file entry with only its size and one download action: the file name is the download button.
+  const downloads = actions.filter((a) => a.kind === T.download);
   const file = block.type === T.entry && titled && !nav && !opts.menu && !p.text && !quotable &&
     fields.length === 1 && fields[0]?.field === "size" && !view.resolver.fieldActions(block.id, "size").length &&
-    downloads.length === 1 && downloads[0]?.from === block.id;
+    downloads.length === 1 && actions.length === 1
+    ? downloads[0]! : undefined;
   const cls = [
     "hy-block",
     file ? "hy-attachment" : "",
@@ -455,7 +490,7 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
   return html`<article class=${cls.filter(Boolean).join(" ")} tabindex="0" data-hy-block=${block.id} aria-label=${block.label || nothing}
     @focus=${sel.focus} @click=${sel.click}>
     ${edit ? editCorner(view, edit, perf) : nothing}
-    ${file ? downloadButton(view, downloads[0]!, fields[0]!.value) : html`<header class="hy-block-head" ?hidden=${!titled && !p.key && !p.thumb && !(opts.menu && actions.length)}>
+    ${file ? fileButton(view, file, label, fields[0]!.value ?? "", perf) : html`<header class="hy-block-head" ?hidden=${!titled && !p.key && !p.thumb && !(opts.menu && actions.length)}>
       <span class="hy-tone-dot" aria-hidden="true"></span>
       ${p.key ? html`<span class="hy-key">${p.key}</span>` : nothing}
       ${opts.relation && !p.thumb ? icon(glyph(decorIcon(block.decor)) || "link", 16, "", "hy-relation-icon") : nothing}
@@ -486,9 +521,9 @@ export function blockCard(view: ViewContext, block: Block, opts: CardOptions = {
         </dl>`
       : nothing}
     ${opts.showText === false ? nothing : blockText(view, block, p, tick, marks, quotable, titled ? nothing : textLead(block, p.tone))}
-    ${downloads.map((l) => html`<p class="hy-block-download">${downloadButton(view, l)}</p>`)}`}
+    `}
     ${problems.map((x) => html`<p class="hy-block-problem" role="alert">${x.detail || x.code}</p>`)}
-    ${opts.menu ? nothing : actionBar(view, actions, perf, true)}
+    ${opts.menu || file ? nothing : actionBar(view, actions, perf, true)}
   </article>`;
 }
 
@@ -588,99 +623,40 @@ export function markupHead(
   </div>`;
 }
 
-/** Ids of download links whose last download failed. The renderer host is new on every redraw, so this is keyed by link id. */
-const failedDownloads = new Set<string>();
-
-/** The key of a download link on the shown page. */
-function downloadKey(view: ViewContext, linkId: string): string {
-  return `${view.page.path}\n${linkId}`;
-}
-
-/** Whether the last download of a link on this page failed. */
-export function downloadFailed(view: ViewContext, linkId: string): boolean {
-  return failedDownloads.has(downloadKey(view, linkId));
-}
-
 /**
  * Lists the page's links whose ends are both on the page; with subject,
- * only links that touch it, or with from only those that come from it. A
- * `halyard-components.download@1` link is a download control
- * named after its `to` block: the client fetches `props.path` with the
- * user's credentials and saves it, never navigating (vocabulary 4). A
- * download with a bad path is left out.
+ * only links that touch it, or with from only those that come from it.
  */
 export function linkList(view: ViewContext, subject = "", title = msg("links"), from = false): TemplateResult {
   const idx = view.index;
-  const isDownload = (l: Link): boolean => l.kind === T.download;
   const links = (view.page.links ?? []).filter((l) => {
     if (!idx.blocks.has(l.from) || !idx.blocks.has(l.to)) return false;
-    if (isDownload(l) && !validPath(decodeDownloadV1(l.props).value.path)) return false;
     return !subject || l.from === subject || (!from && l.to === subject);
   });
-  // A download whose file block is drawn as a card shows on that card instead.
-  const onCard = (l: Link): boolean => {
-    const b = idx.blocks.get(l.to);
-    return !!b && CARD_TYPES.has(b.type) && blockProps(b).known;
-  };
-  const downloads = links.filter((l) => isDownload(l) && !onCard(l));
-  const others = links.filter((l) => !isDownload(l));
-
-  return html`${downloads.length
-    ? html`<section class="hy-links hy-downloads">
-        <h2 class="hy-links-title">${t("files")}</h2>
-        <ul>
-          ${downloads.map((l) => html`<li class="hy-link hy-link--download">${downloadButton(view, l)}</li>`)}
-        </ul>
-      </section>`
-    : nothing}${others.length
+  return links.length
     ? html`<section class="hy-links">
         <h2 class="hy-links-title">${title}</h2>
         <ul>
-          ${others.map(
+          ${links.map(
             (l) => html`<li class="hy-link hy-link--${typeClass(l.kind)} ${l.from === view.selected || l.to === view.selected ? "hy-selected" : ""}">
               <span class="hy-link-kind">${linkName(l)}</span> ${idx.title(l.from)} → ${idx.title(l.to)}
             </li>`,
           )}
         </ul>
       </section>`
-    : nothing}`;
+    : html``;
 }
 
 /** The types a lens draws as cards (blockCard). */
 export const CARD_TYPES: ReadonlySet<string> = new Set([T.entry, T.record, T.text]);
 
-/** The control of one download link, named after its `to` block, with a note when the last try failed. */
-function downloadButton(view: ViewContext, l: Link, size?: string): TemplateResult {
-  const name = view.index.title(l.to);
+/** A file entry drawn as one button that runs its download action, with the file type and size. */
+function fileButton(view: ViewContext, a: Action, name: string, size: string, perf: Performance): TemplateResult {
   const ext = name.match(/\.([a-z0-9]{1,8})$/i)?.[1]?.toUpperCase();
-  const content = size === undefined ? html`${icon("download", 14)}${name}` : html`
+  return html`<button type="button" class="hy-download" title=${name} data-action=${a.id} @click=${(e: Event) => (e.stopPropagation(), view.run(a, perf))}>
     <span class="hy-file-icon" data-ext=${ext ?? ""} aria-hidden="true">${icon("document", 30)}</span>
     <span class="hy-file-info"><span class="hy-file-name">${name}</span>
-      <span class="hy-file-meta">${[ext, size, t("download")].filter(Boolean).join(" · ")}</span></span>`;
-  return html`<button type="button" class="hy-download" title=${size === undefined ? nothing : name} data-link=${l.id} @click=${(e: Event) => (e.stopPropagation(), void download(view, l))}>${content}</button>
-    ${downloadFailed(view, l.id) ? html`<span class="hy-field-problem" role="alert">${t("downloadFailed")}</span>` : nothing}`;
-}
-
-/** The download links whose file is block id, with a valid path. */
-function downloadsTo(view: ViewContext, id: string): Link[] {
-  return (view.page.links ?? []).filter(
-    (l) => l.kind === T.download && l.to === id && view.index.blocks.has(l.from) && validPath(decodeDownloadV1(l.props).value.path),
-  );
-}
-
-/** Downloads the file of a `halyard-components.download@1` link. */
-export async function download(view: ViewContext, l: Link): Promise<void> {
-  const d = decodeDownloadV1(l.props).value;
-  failedDownloads.delete(downloadKey(view, l.id));
-  try {
-    // Whatever the transport does, a path the client may not follow is never fetched.
-    if (!validPath(d.path)) throw new Error("bad download path");
-    if (!view.files) throw new Error("no file transport");
-    await view.files.download(d.path, d.name);
-  } catch {
-    failedDownloads.add(downloadKey(view, l.id));
-  }
-  view.update();
+      <span class="hy-file-meta">${[ext, size, a.label || t("download")].filter(Boolean).join(" · ")}</span></span></button>`;
 }
 
 /** The lenses whose page has a footer (vocabulary 15). */

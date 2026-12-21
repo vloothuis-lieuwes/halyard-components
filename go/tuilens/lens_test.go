@@ -540,20 +540,18 @@ func TestFieldsWrapCleanly(t *testing.T) {
 	}
 }
 
-func TestItemTabsAndDownloads(t *testing.T) {
+func TestItemTabs(t *testing.T) {
 	p := lensPage(vocab.TypeItemV1)
 	p.Subject = "h"
 	p.Blocks = []halyard.Block{
 		{ID: "h", Type: vocab.TypeRecordV1, Label: "Ticket"},
 		{ID: "a", Type: vocab.TypeTextV1, Label: "A", Props: halyard.Props{"text": "alpha", "markdown": "**alpha** [doc](/d) ![img](https://x.example/i.png)"}},
 		{ID: "b", Type: vocab.TypeRecordV1, Label: "Beta row"},
-		{ID: "f", Type: baseline.TypeEntryV1, Label: "file.txt"},
 	}
 	p.Markup = []halyard.Markup{
 		{ID: "t1", Kind: vocab.TypeTabV1, Label: "Text", Start: "a", End: "a"},
 		{ID: "t2", Kind: vocab.TypeTabV1, Label: "Related", Start: "b", End: "b", Props: halyard.Props{"count": 1}},
 	}
-	p.Links = []halyard.Link{{ID: "dl", Kind: vocab.TypeDownloadV1, From: "h", To: "f", Props: halyard.Props{"path": "/files/1", "name": "file.txt"}}}
 	h := newHarness(t, p)
 	out := h.view(100, 30)
 	if !strings.Contains(out, "alpha") || strings.Contains(out, "Beta row") {
@@ -567,37 +565,28 @@ func TestItemTabsAndDownloads(t *testing.T) {
 	if strings.Contains(out, "alpha") || !strings.Contains(out, "Beta row") {
 		t.Fatalf("second tab: %s", out)
 	}
-	h.v.Key("G")
-	if ok, _ := h.v.(tui.LensActivator).Activate(); !ok || len(h.saved) != 1 || h.saved[0] != "/files/1 file.txt" {
-		t.Fatalf("saved %v", h.saved)
-	}
 }
 
-// A download@1 link is a control in the page list: enter saves the file
-// of a valid path, and on its `to` block it draws only a mark.
-func TestDownloadLinkEnter(t *testing.T) {
+// download@1 saves the file of a valid path through the client, with the
+// name cleaned; an invalid path is not offered (vocabulary 19.2).
+func TestDownloadAction(t *testing.T) {
 	var saved []string
-	env := tui.LensEnv{Save: func(path, name string) tea.Cmd { saved = append(saved, path+" "+name); return nil }}
-	ok := &halyard.Link{ID: "dl", Kind: vocab.TypeDownloadV1, From: "s", To: "f", Props: halyard.Props{"path": "/download/export/x?transform=pdf", "name": "x.pdf"}}
-	enter := enterDownload(ok)
-	if enter == nil {
-		t.Fatal("no control for a valid path")
+	save := func(path, name string) tea.Cmd { saved = append(saved, path+" "+name); return nil }
+	ok := vocab.DownloadV1{Path: "/download/export/x?transform=pdf", Name: "../x\u202e.pdf"}
+	if !downloadable(ok) {
+		t.Fatal("a valid path is not offered")
 	}
-	enter(env)
+	runDownload(tui.ActionItem[vocab.DownloadV1]{Props: ok, Save: save})
 	if len(saved) != 1 || saved[0] != "/download/export/x?transform=pdf x.pdf" {
 		t.Fatalf("saved %v", saved)
 	}
-	for _, path := range []string{"", "//evil.example/f", "f", "https://x.example/f"} {
-		bad := &halyard.Link{ID: "dl", Kind: vocab.TypeDownloadV1, From: "s", To: "f", Props: halyard.Props{"path": path}}
-		if enterDownload(bad) != nil {
-			t.Errorf("control for path %q", path)
+	for _, path := range []string{"", "//evil.example/f", "f", "https://x.example/f", "/f#x"} {
+		if downloadable(vocab.DownloadV1{Path: path}) {
+			t.Errorf("path %q is offered", path)
 		}
 	}
-	if got := ansi.Strip(viewDownload(tui.LinkItem{Link: ok, From: "S", To: "F", OnBlock: true})); got != "⤓" {
-		t.Fatalf("on block: %q", got)
-	}
-	if got := ansi.Strip(viewDownload(tui.LinkItem{Link: ok, From: "S", To: "F"})); got != "⤓ x.pdf (S)" {
-		t.Fatalf("row: %q", got)
+	if runDownload(tui.ActionItem[vocab.DownloadV1]{Props: ok}) != nil {
+		t.Fatal("ran without a client that saves")
 	}
 }
 

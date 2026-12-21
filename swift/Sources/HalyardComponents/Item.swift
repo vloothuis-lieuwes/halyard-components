@@ -14,6 +14,7 @@ func openTab(_ tabs: [TreeNode], chosen: ID?) -> TreeNode? {
 
 /// A tab bar over sibling tab@1 nodes, then the open tab's panel.
 struct TabBar: View {
+    @Environment(\.halyardAccent) private var accent
     let tabs: [TreeNode]
     @Binding var chosen: ID?
     /// Runs a closed tab's first navigation action, if it has one (section 14). True when it did.
@@ -39,7 +40,7 @@ struct TabBar: View {
                         .padding(.vertical, 6)
                         .reviewTarget(m.id)
                         .overlay(alignment: .bottom) {
-                            if m.id == open { Rectangle().fill(Color.accentColor).frame(height: 2) }
+                            if m.id == open { Rectangle().fill(accent).frame(height: 2) }
                         }
                         .contentShape(Rectangle())
                     }
@@ -101,14 +102,6 @@ struct ItemLens: View {
                         VStack(alignment: .leading, spacing: 18) {
                             ItemNodes(item: item, nodes: item.root.children, depth: 0, folds: $folds, tabChoices: $tabs, focus: $focus,
                                 lifted: Set(lifted.compactMap { $0.markup?.id }), forms: drawnForms(item.root.children))
-                            let onCards = cardDownloads(item.root, links: item.page.links ?? [])
-                            let files = (item.page.links ?? []).filter { $0.kind == downloadKind && !onCards.contains($0.id) }
-                            if !files.isEmpty {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(verbatim: strings(.files)).font(.headline)
-                                    ForEach(files) { l in item.view(for: l) }
-                                }
-                            }
                         }
                         .frame(maxWidth: workshop ? 1500 : 900, alignment: .leading)
                         if side {
@@ -309,6 +302,7 @@ private struct NavChrome: ViewModifier {
 
 /// The nodes of an item page in order. Runs of tab@1 siblings form a tab bar.
 struct ItemNodes: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.ItemV1>
     let nodes: [TreeNode]
@@ -333,7 +327,7 @@ struct ItemNodes: View {
         let chosen = Binding<ID?>(get: { tabChoices[tabKey] }, set: { tabChoices[tabKey] = $0 })
         ForEach(Array(nodes.enumerated()), id: \.offset) { i, n in
             if let b = n.block {
-                ItemBlock(item: item, block: b)
+                ItemBlock(item: item, block: b).modifier(ItemDragSource(item: item, block: b))
             } else if let m = n.markup, lifted.contains(m.id) {
                 EmptyView()
             } else if let m = n.markup {
@@ -387,6 +381,7 @@ struct ItemNodes: View {
                         heading(n, m).reviewTarget(m.id).modifier(EntryAnchor(id: m.id, focus: focus))
                     }
                     .onChange(of: pf.collapsed) { folds[m.id] = nil }
+                    .modifier(ItemDropZone(item: item, markup: m))
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
                         heading(n, m, implied: impliedPart(m)).reviewTarget(m.id).modifier(EntryAnchor(id: m.id, focus: focus))
@@ -394,6 +389,7 @@ struct ItemNodes: View {
                     }
                     // A part without a twisty keeps no choice.
                     .onAppear { if folds[m.id] != nil { folds[m.id] = nil } }
+                    .modifier(ItemDropZone(item: item, markup: m))
                 }
             }
         }
@@ -451,7 +447,7 @@ extension ItemNodes {
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .background(i == 1 ? Color.accentColor.opacity(0.06) : Color.secondary.opacity(0.06),
+                    .background(i == 1 ? accent.opacity(0.06) : Color.secondary.opacity(0.06),
                                 in: RoundedRectangle(cornerRadius: 14))
                 }
             }
@@ -507,29 +503,6 @@ func blockCount(_ n: TreeNode) -> Int {
 func repeatsSectionLabel(_ m: Markup, _ section: String?) -> Bool {
     let label = (m.label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     return !label.isEmpty && label == (section ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-}
-
-/// The link kind of a download (vocabulary 4).
-let downloadKind = "halyard-components.download@1"
-
-/// The block types an item page draws as a card.
-private let cardTypes: Set<String> = [recordType, "halyard.entry@1"]
-
-/// The ids of the download links whose file block is drawn as a card. The
-/// card shows the download, so the page's list of files leaves it out, as
-/// on the web.
-func cardDownloads(_ root: TreeNode, links: [Halyard.Link]) -> Set<ID> {
-    guard links.contains(where: { $0.kind == downloadKind }) else { return [] }
-    let cards = Set(allBlocks(root).filter { cardTypes.contains($0.type) }.map(\.id))
-    return Set(links.filter { $0.kind == downloadKind && cards.contains($0.to) }.map(\.id))
-}
-
-/// The downloads drawn on the card of block id.
-@MainActor func blockDownloads(_ item: LensItem<Components.ItemV1>, _ id: ID) -> [Halyard.Link] {
-    let links = (item.page.links ?? []).filter { $0.kind == downloadKind && $0.to == id }
-    guard !links.isEmpty else { return [] }
-    let onCards = cardDownloads(item.root, links: links)
-    return links.filter { onCards.contains($0.id) }
 }
 
 /// The edit action of a block among its applicable block actions
@@ -652,12 +625,8 @@ struct ItemBlock: View {
             }
         case recordType, "halyard.entry@1":
             // Every record is drawn the same, wherever it stands (vocabulary 1, Item pages).
-            let downloads = blockDownloads(item, block.id)
             let edit = editAction(actions)
-            VStack(alignment: .leading, spacing: 4) {
-                item.view(for: block).environment(\.recordRole, .detail)
-                ForEach(downloads) { l in item.view(for: l) }
-            }
+            item.view(for: block).environment(\.recordRole, .detail)
                 .padding(.vertical, 6)
                 .padding(.horizontal, 10)
                 .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 6))
@@ -699,4 +668,44 @@ struct Tabbed<P, Content: View>: View {
     else { return false }
     item.perform(a, subject: tab)
     return true
+}
+
+/// A block a drop action applies to drags onto the sections and groups
+/// it may land on (vocabulary 3, Drop on item pages). The twin stays in
+/// its action menu.
+struct ItemDragSource: ViewModifier {
+    @Environment(\.halyardStrings) private var strings
+    let item: LensItem<Components.ItemV1>
+    let block: Block
+
+    func body(content: Content) -> some View {
+        if item.blockActions(block.id).contains(where: { $0.scope.level == "gesture" && $0.scope.gesture == "drop" }) {
+            content.draggable(block.id.string) {
+                Text(verbatim: strings.itemName(block.name)).padding(8).background(.background, in: RoundedRectangle(cornerRadius: 6))
+            }
+        } else {
+            content
+        }
+    }
+}
+
+/// A section or group as a drop zone: a drop runs the first drop action
+/// that allows the block there (spec 6.4); others are refused.
+struct ItemDropZone: ViewModifier {
+    let item: LensItem<Components.ItemV1>
+    let markup: Markup
+    @State private var targeted = false
+
+    func body(content: Content) -> some View {
+        if markup.kind == groupType || markup.kind == "halyard.section@1" {
+            content
+                .background(targeted ? Color.accentColor.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
+                .dropDestination(for: String.self) { ids, _ in
+                    guard let id = ids.first.map({ ID($0) }) else { return false }
+                    return item.drop(id, on: markup.id)
+                } isTargeted: { targeted = $0 }
+        } else {
+            content
+        }
+    }
 }

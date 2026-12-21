@@ -243,6 +243,7 @@ extension EnvironmentValues {
 /// A diff while the stepper is offered: one Text per paragraph, each with
 /// an id, the paragraph of the current change marked.
 struct SteppedDiff: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.navMark) private var mark
     let block: Block
     let props: Components.DiffV1
@@ -259,7 +260,7 @@ struct SteppedDiff: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(current ? 4 : 0)
                     .overlay {
-                        if current { RoundedRectangle(cornerRadius: 4).stroke(Color.accentColor, lineWidth: 2) }
+                        if current { RoundedRectangle(cornerRadius: 4).stroke(accent, lineWidth: 2) }
                     }
                     .id(NavAnchor.paragraph(block.id, i))
             }

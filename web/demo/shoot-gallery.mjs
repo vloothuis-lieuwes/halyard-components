@@ -2,11 +2,18 @@
 // which starts the gallery server and the demo.
 //
 //   node demo/shoot-gallery.mjs <demo-url> <stories.json-url> <out-dir> [names…]
+//
+// HALYARD_THEME names a demo theme (see demo/pick-theme.ts), such as atlas
+// or coral; HALYARD_COLOR_SCHEME=dark shoots in dark. Both default to the
+// plain light look.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "playwright";
 
 const [demo, storiesURL, out, ...only] = process.argv.slice(2);
+const theme = process.env.HALYARD_THEME ?? "";
+if (theme && !/^[a-z0-9-]+$/.test(theme)) throw new Error(`bad theme ${theme}`);
+const colorScheme = process.env.HALYARD_COLOR_SCHEME === "dark" ? "dark" : "light";
 const stories = (await (await fetch(storiesURL)).json()).filter((s) => !only.length || only.includes(s.name));
 await mkdir(out, { recursive: true });
 
@@ -14,7 +21,7 @@ const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: 2,
-  colorScheme: "light",
+  colorScheme,
   locale: "en-US",
   timezoneId: "UTC",
   reducedMotion: "reduce",
@@ -24,7 +31,7 @@ for (const s of stories) {
   const page = await context.newPage();
   // Before any script runs, so the app never sees the real date.
   await page.clock.setFixedTime(new Date("2026-12-04T12:00:00Z"));
-  const url = `${demo}/gallery.html?${new URLSearchParams({ base: s.base, path: s.path })}`;
+  const url = `${demo}/gallery.html?${new URLSearchParams({ base: s.base, path: s.path, ...(theme && { theme }) })}`;
   await page.goto(url);
   let { shot, prev } = await settle(page);
   // A story may click through to the state it shows, such as an open region.

@@ -376,6 +376,7 @@ struct MetricView: View {
 
 /// A message: author, time, Markdown or text, edited mark and reactions.
 struct MessageView: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var strings
     @Environment(\.halyardPalette) private var palette
     let item: BlockItem<Components.MessageV1>
@@ -405,9 +406,9 @@ struct MessageView: View {
                             Text(verbatim: "\(r.label) \(r.count)")
                                 .font(.caption)
                                 .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(r.mine ? Color.accentColor.opacity(0.18) : Color.secondary.opacity(0.12),
+                                .background(r.mine ? accent.opacity(0.18) : Color.secondary.opacity(0.12),
                                     in: Capsule())
-                                .overlay(Capsule().stroke(r.mine ? Color.accentColor : .clear))
+                                .overlay(Capsule().stroke(r.mine ? accent : .clear))
                         }
                     }
                 }

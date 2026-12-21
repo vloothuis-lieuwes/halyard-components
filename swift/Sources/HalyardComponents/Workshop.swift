@@ -53,6 +53,7 @@ struct WorkshopModel {
 }
 
 struct WorkshopBoard<P>: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var strings
     @Environment(\.halyardPalette) private var palette
     let item: BlockItem<P>
@@ -188,7 +189,7 @@ struct WorkshopBoard<P>: View {
         .frame(maxHeight: cell ? .infinity : nil, alignment: .topLeading)
         .background(tone.background, in: RoundedRectangle(cornerRadius: 12))
         .overlay {
-            RoundedRectangle(cornerRadius: 12).strokeBorder(highlighted == key ? Color.accentColor : tone.mark.opacity(0.35),
+            RoundedRectangle(cornerRadius: 12).strokeBorder(highlighted == key ? accent : tone.mark.opacity(0.35),
                                                             lineWidth: highlighted == key ? 3 : 1)
         }
         if move != nil && !submitting {
@@ -226,7 +227,7 @@ struct WorkshopBoard<P>: View {
             .frame(maxWidth: .infinity, minHeight: sticky ? 84 : 40, alignment: .topLeading)
             .foregroundStyle(color.text)
             .background(color.background, in: shape)
-            .overlay { shape.strokeBorder(active ? Color.accentColor : color.mark.opacity(0.4), lineWidth: active ? 2 : 1) }
+            .overlay { shape.strokeBorder(active ? accent : color.mark.opacity(0.4), lineWidth: active ? 2 : 1) }
             .shadow(color: .black.opacity(sticky ? 0.13 : 0), radius: 2, y: 2)
         }
         .buttonStyle(.plain)
@@ -247,7 +248,7 @@ struct WorkshopBoard<P>: View {
                 }
                 if count > 5 { Text(verbatim: "+\(count - 5)") }
             }
-            .font(.caption).foregroundStyle(Color.accentColor)
+            .font(.caption).foregroundStyle(accent)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "\(strings(.votes)) \(count)" + (mine ? ", " + strings(.yourVote) : "")))
         }

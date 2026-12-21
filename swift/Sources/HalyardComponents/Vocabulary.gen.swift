@@ -105,6 +105,31 @@ public enum Components: Vocabulary {
                 }
               }
             },
+            "change": {
+              "doc": "One field of a changes@1 block: its value now and the value it would get.",
+              "members": {
+                "from": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "The value now, plain text, at most 2000 characters. Empty: the field has no value."
+                },
+                "key": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block."
+                },
+                "label": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "The field's name, at most 200 characters."
+                },
+                "to": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "The value it would get, plain text, at most 2000 characters. Empty: the field would have no value."
+                }
+              }
+            },
             "cols": {
               "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
               "members": {
@@ -716,6 +741,40 @@ public enum Components: Vocabulary {
             }
           },
           "blocks": {
+            "changes@1": {
+              "doc": "Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.",
+              "props": {
+                "rows": {
+                  "type": "list<change>",
+                  "default": [],
+                  "doc": "The fields in order. At most 100."
+                }
+              },
+              "fallback": [
+                {
+                  "to": "halyard.entry@1",
+                  "props": {
+                    "fields": {
+                      "each": "/props/rows",
+                      "to": {
+                        "object": {
+                          "field": {
+                            "from": "/key"
+                          },
+                          "label": {
+                            "from": "/label"
+                          },
+                          "value": {
+                            "template": "{/from} → {/to}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "doc": "One field per row: its label, and the value now and the value it would get."
+                }
+              ]
+            },
             "chart@1": {
               "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
               "props": {
@@ -1507,30 +1566,6 @@ public enum Components: Vocabulary {
                   "doc": "A related link with the label depends."
                 }
               ]
-            },
-            "download@1": {
-              "doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
-              "props": {
-                "name": {
-                  "type": "string",
-                  "default": "",
-                  "doc": "The suggested file name. Empty: the name the server sends."
-                },
-                "path": {
-                  "type": "string",
-                  "role": "core",
-                  "doc": "The file's path under the server base. Must pass core 10.1 path rules."
-                }
-              },
-              "fallback": [
-                {
-                  "to": "halyard.related@1",
-                  "label": {
-                    "value": "download"
-                  },
-                  "doc": "A related link with the label download. The client cannot fetch the file; the outline still lists it."
-                }
-              ]
             }
           },
           "lenses": {
@@ -1629,9 +1664,6 @@ public enum Components: Vocabulary {
               "markup": [
                 "halyard-components.group@1",
                 "halyard-components.tab@1"
-              ],
-              "links": [
-                "halyard-components.download@1"
               ]
             },
             "nav@1": {
@@ -1896,6 +1928,21 @@ public enum Components: Vocabulary {
                   "doc": "Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed."
                 }
               }
+            },
+            "download@1": {
+              "doc": "Fetches a file and saves it (vocabulary 19.2): one GET of props.path under the server base, with the user's credentials, as core 6.1.3 allows. That request is the only data that leaves the client. The client saves the answer as a file and never opens it as a page, in a browser window or in a web view.",
+              "props": {
+                "name": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "The suggested file name, at most 255 characters. The client removes path separators, control and bidi characters. Empty: the name the server sends."
+                },
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "The file's path under the server base. Must pass the core 10.1 path rules; otherwise the client does not offer the action."
+                }
+              }
             }
           },
           "regions": {
@@ -2009,6 +2056,26 @@ public enum Components: Vocabulary {
             self.label = values["label"].string
             self.mine = values["mine"].string
             self.votes = values["votes"].list.map { Optional($0).string }
+        }
+    }
+
+    /// Struct change. One field of a changes@1 block: its value now and the value it would get.
+    public struct Change: Equatable, Sendable {
+        /// The value now, plain text, at most 2000 characters. Empty: the field has no value.
+        public var from: String
+        /// The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block.
+        public var key: String
+        /// The field's name, at most 200 characters.
+        public var label: String
+        /// The value it would get, plain text, at most 2000 characters. Empty: the field would have no value.
+        public var to: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.from = values["from"].string
+            self.key = values["key"].string
+            self.label = values["label"].string
+            self.to = values["to"].string
         }
     }
 
@@ -2545,6 +2612,19 @@ public enum Components: Vocabulary {
         }
     }
 
+    /// The props of block changes@1. Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.
+    public struct ChangesV1: BlockProps, Equatable {
+        public static let typeName = "halyard-components.changes@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// The fields in order. At most 100.
+        public var rows: [Components.Change]
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.rows = values["rows"].list.map { Components.Change(Optional($0).object) }
+        }
+    }
+
     /// The props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.
     public struct ChartV1: BlockProps, Equatable {
         public static let typeName = "halyard-components.chart@1"
@@ -3001,22 +3081,6 @@ public enum Components: Vocabulary {
         }
     }
 
-    /// The props of link download@1. A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.
-    public struct DownloadV1: LinkProps, Equatable {
-        public static let typeName = "halyard-components.download@1"
-        public static var vocabulary: Manifest { Components.manifest }
-        /// The suggested file name. Empty: the name the server sends.
-        public var name: String
-        /// The file's path under the server base. Must pass core 10.1 path rules.
-        public var path: String
-
-        /// Takes decoded values, as `decodeProps` returns them.
-        public init(_ values: Props) {
-            self.name = values["name"].string
-            self.path = values["path"].string
-        }
-    }
-
     /// The props of lens board@1. Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape.
     public struct BoardV1: LensProps, Equatable {
         public static let typeName = "halyard-components.board@1"
@@ -3344,6 +3408,22 @@ public enum Components: Vocabulary {
         public init(_ values: Props) {
             self.path = values["path"].string
             self.text = values["text"].string
+        }
+    }
+
+    /// The props of action download@1. Fetches a file and saves it (vocabulary 19.2): one GET of props.path under the server base, with the user's credentials, as core 6.1.3 allows. That request is the only data that leaves the client. The client saves the answer as a file and never opens it as a page, in a browser window or in a web view.
+    public struct DownloadV1: ActionProps, Equatable {
+        public static let typeName = "halyard-components.download@1"
+        public static var vocabulary: Manifest { Components.manifest }
+        /// The suggested file name, at most 255 characters. The client removes path separators, control and bidi characters. Empty: the name the server sends.
+        public var name: String
+        /// The file's path under the server base. Must pass the core 10.1 path rules; otherwise the client does not offer the action.
+        public var path: String
+
+        /// Takes decoded values, as `decodeProps` returns them.
+        public init(_ values: Props) {
+            self.name = values["name"].string
+            self.path = values["path"].string
         }
     }
 

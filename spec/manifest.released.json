@@ -58,6 +58,71 @@
         }
       }
     },
+    "card": {
+      "doc": "An item to sort or place.",
+      "members": {
+        "by": {
+          "type": "string",
+          "default": "",
+          "doc": "Author label, omitted for anonymous notes."
+        },
+        "destination": {
+          "type": "string",
+          "default": "",
+          "doc": "Destination key. Empty or unknown means unplaced."
+        },
+        "detail": {
+          "type": "string",
+          "default": "",
+          "doc": "Additional explanation or source."
+        },
+        "id": {
+          "type": "string",
+          "role": "core",
+          "doc": "Unique nonempty item key."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "Note text or chip label."
+        },
+        "mine": {
+          "type": "string",
+          "default": "",
+          "doc": "Destination key of the current participant’s vote, included in votes."
+        },
+        "votes": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "Matrix votes as destination keys, one per vote, up to 200."
+        }
+      }
+    },
+    "change": {
+      "doc": "One field of a changes@1 block: its value now and the value it would get.",
+      "members": {
+        "from": {
+          "type": "string",
+          "default": "",
+          "doc": "The value now, plain text, at most 2000 characters. Empty: the field has no value."
+        },
+        "key": {
+          "type": "string",
+          "role": "core",
+          "doc": "The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The field's name, at most 200 characters."
+        },
+        "to": {
+          "type": "string",
+          "default": "",
+          "doc": "The value it would get, plain text, at most 2000 characters. Empty: the field would have no value."
+        }
+      }
+    },
     "cols": {
       "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
       "members": {
@@ -110,6 +175,46 @@
           "type": "string",
           "default": "",
           "doc": "The heading. Empty: the field key."
+        }
+      }
+    },
+    "connection": {
+      "doc": "A directed connection between two diagram nodes.",
+      "members": {
+        "from": {
+          "type": "string",
+          "role": "core",
+          "doc": "Source node key."
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "doc": "What moves between nodes."
+        },
+        "to": {
+          "type": "string",
+          "role": "core",
+          "doc": "Target node key."
+        }
+      }
+    },
+    "destination": {
+      "doc": "One drop target in a cluster board or matrix.",
+      "members": {
+        "id": {
+          "type": "string",
+          "role": "core",
+          "doc": "Unique nonempty destination key."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "Group name or cell description."
+        },
+        "tone": {
+          "type": "string",
+          "default": "",
+          "doc": "Optional semantic tone, such as success, warning or danger."
         }
       }
     },
@@ -251,6 +356,11 @@
           "type": "swatch",
           "doc": "A recognition colour."
         },
+        "icon": {
+          "type": "string",
+          "default": "",
+          "doc": "On a record only: an icon name from the vocabulary icon set (vocabulary 10) that stands for the field's label. A client that has the icon draws it in place of the label; the label stays the accessible name."
+        },
         "key": {
           "type": "string",
           "role": "core",
@@ -273,6 +383,25 @@
             "danger"
           ],
           "doc": "A state. A tone other than neutral wins over scale and color."
+        }
+      }
+    },
+    "mark": {
+      "doc": "Whether one choice of an input is right or wrong, for verdict@1.",
+      "members": {
+        "key": {
+          "type": "string",
+          "role": "core",
+          "doc": "A choice value of the input."
+        },
+        "mark": {
+          "type": "enum",
+          "role": "core",
+          "values": [
+            "correct",
+            "incorrect"
+          ],
+          "doc": "correct: a right answer. incorrect: a wrong answer. An entry with another value is dropped."
         }
       }
     },
@@ -367,6 +496,61 @@
           "type": "number",
           "default": 0,
           "doc": "The value."
+        }
+      }
+    },
+    "presentations": {
+      "doc": "How a region appears per available size class. Resolve like cols.",
+      "members": {
+        "compact": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "inline",
+            "drill"
+          ],
+          "doc": "Presentation in a compact group. unset inherits the closest smaller class."
+        },
+        "expanded": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "inline",
+            "drill"
+          ],
+          "doc": "Presentation in an expanded group. unset inherits the closest smaller class."
+        },
+        "medium": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "inline",
+            "drill"
+          ],
+          "doc": "Presentation in a medium group. unset inherits the closest smaller class."
+        },
+        "slim": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "inline",
+            "drill"
+          ],
+          "doc": "Presentation in a slim group. unset inherits the closest smaller class."
+        },
+        "wide": {
+          "type": "enum",
+          "default": "unset",
+          "values": [
+            "unset",
+            "inline",
+            "drill"
+          ],
+          "doc": "Presentation in a wide group. unset inherits the closest smaller class."
         }
       }
     },
@@ -522,9 +706,68 @@
           "doc": "The value's slot, 1 to 12. 0, or a value out of range, is the neutral grey."
         }
       }
+    },
+    "vertex": {
+      "doc": "A labelled step or system in a directed diagram.",
+      "members": {
+        "detail": {
+          "type": "string",
+          "default": "",
+          "doc": "Subtitle such as a role or location."
+        },
+        "id": {
+          "type": "string",
+          "role": "core",
+          "doc": "Unique nonempty node key."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "Node title."
+        },
+        "region": {
+          "type": "string",
+          "default": "",
+          "doc": "Boundary label for a node outside the main region."
+        }
+      }
     }
   },
   "blocks": {
+    "changes@1": {
+      "doc": "Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.",
+      "props": {
+        "rows": {
+          "type": "list<change>",
+          "default": [],
+          "doc": "The fields in order. At most 100."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/rows",
+              "to": {
+                "object": {
+                  "field": {
+                    "from": "/key"
+                  },
+                  "label": {
+                    "from": "/label"
+                  },
+                  "value": {
+                    "template": "{/from} → {/to}"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per row: its label, and the value now and the value it would get."
+        }
+      ]
+    },
     "chart@1": {
       "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
       "props": {
@@ -563,6 +806,93 @@
             }
           },
           "doc": "The chart's fields."
+        }
+      ]
+    },
+    "clusters@1": {
+      "doc": "Sticky notes grouped into named drop targets, with a separate unassigned pile.",
+      "props": {
+        "groups": {
+          "type": "list<destination>",
+          "default": [],
+          "doc": "Up to 50 groups."
+        },
+        "items": {
+          "type": "list<card>",
+          "default": [],
+          "doc": "Items in display order. Up to 200."
+        },
+        "move": {
+          "type": "string",
+          "default": "",
+          "doc": "ID of a block submit action taking item and destination string values. Empty means read only."
+        },
+        "pool": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Show assignments in rows alongside a pool of unassigned cards, for example tasks to pair with goals."
+        },
+        "waiting": {
+          "type": "string",
+          "default": "",
+          "doc": "Label of the unplaced items."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/items",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/destination"
+                  },
+                  "value": {
+                    "from": "/label"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per item."
+        }
+      ]
+    },
+    "diagram@1": {
+      "doc": "Directed diagram with labelled arrows and region boundaries.",
+      "props": {
+        "edges": {
+          "type": "list<connection>",
+          "default": [],
+          "doc": "Directed connections. Up to 300."
+        },
+        "nodes": {
+          "type": "list<vertex>",
+          "default": [],
+          "doc": "Nodes in reading order. Up to 100."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/nodes",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/detail"
+                  },
+                  "value": {
+                    "from": "/label"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per node."
         }
       ]
     },
@@ -608,6 +938,52 @@
             }
           },
           "doc": "One field per hunk: Same, Added or Removed, and its text. Go servers write the change as text instead."
+        }
+      ]
+    },
+    "flashcard@1": {
+      "doc": "A card with a front and a back that the user flips, such as a word and its translation (vocabulary 11.10). Flipping happens in the client. The block's actions show once the back shows. Fallback: entry@1 with the front and the back.",
+      "props": {
+        "alt": {
+          "type": "string",
+          "default": "",
+          "doc": "Plain text that says what the image shows. Empty: the image is decorative."
+        },
+        "back": {
+          "type": "string",
+          "default": "",
+          "doc": "The back, as Markdown (vocabulary 12)."
+        },
+        "flipped": {
+          "type": "boolean",
+          "default": false,
+          "doc": "The side the card shows first: false the front, true the back."
+        },
+        "front": {
+          "type": "string",
+          "role": "core",
+          "doc": "The front, as Markdown (vocabulary 12)."
+        },
+        "hint": {
+          "type": "string",
+          "default": "",
+          "doc": "One line of plain text on the front, such as Think first, then flip."
+        },
+        "image": {
+          "type": "string",
+          "default": "",
+          "doc": "A server path of an image on the back, such as /files/cards/heart.png. A client ignores any other value, as for thumb@1."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "text": {
+              "template": "{/props/front}\n\n{/props/back}"
+            }
+          },
+          "doc": "The front and the back as text, a blank line between them. Go servers write a Front and a Back field instead."
         }
       ]
     },
@@ -688,6 +1064,77 @@
         }
       ]
     },
+    "matrix@1": {
+      "doc": "A labelled two-dimensional placement grid with per-item votes and a waiting list.",
+      "props": {
+        "cells": {
+          "type": "list<destination>",
+          "default": [],
+          "doc": "One cell per position in row-major order."
+        },
+        "columns": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "Column labels left to right, 1 to 9."
+        },
+        "items": {
+          "type": "list<card>",
+          "default": [],
+          "doc": "Items in display order. Up to 200."
+        },
+        "move": {
+          "type": "string",
+          "default": "",
+          "doc": "ID of a block submit action taking item and destination string values. Empty means read only."
+        },
+        "rows": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "Row labels top to bottom, 1 to 9."
+        },
+        "total": {
+          "type": "integer",
+          "default": 0,
+          "doc": "Expected votes per item. Zero hides progress."
+        },
+        "waiting": {
+          "type": "string",
+          "default": "",
+          "doc": "Label of the unplaced items."
+        },
+        "x": {
+          "type": "string",
+          "default": "",
+          "doc": "Horizontal axis caption."
+        },
+        "y": {
+          "type": "string",
+          "default": "",
+          "doc": "Vertical axis caption."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/items",
+              "to": {
+                "object": {
+                  "label": {
+                    "from": "/destination"
+                  },
+                  "value": {
+                    "from": "/label"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per item."
+        }
+      ]
+    },
     "message@1": {
       "doc": "A message in a thread, such as a comment. Fallback: entry@1 with the text.",
       "props": {
@@ -705,6 +1152,11 @@
           "type": "boolean",
           "default": false,
           "doc": "True when changed after posting."
+        },
+        "mark": {
+          "type": "string",
+          "default": "",
+          "doc": "The page mark this message comments on. Empty for an unanchored message. Ignore if the mark is absent."
         },
         "markdown": {
           "type": "string",
@@ -832,8 +1284,29 @@
         }
       ]
     },
+    "qr@1": {
+      "doc": "A locally generated QR code with a readable copy of the encoded text.",
+      "props": {
+        "value": {
+          "type": "string",
+          "default": "",
+          "doc": "Exact text or absolute URL to encode. Up to 512 UTF-8 bytes. Longer values display as text only."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "text": {
+              "from": "/props/value"
+            }
+          },
+          "doc": "The original text."
+        }
+      ]
+    },
     "record@1": {
-      "doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, the head of an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
+      "doc": "An item: a label with a key, short facts, fields and text, and optionally when it happens. The lens decides how to draw it: a card on a board, a row in a table or list, a card on an item page, a bar or event on a timeline or calendar. Fallback: entry@1.",
       "props": {
         "fieldLinks": {
           "type": "list<fieldlink>",
@@ -902,6 +1375,16 @@
           "default": false,
           "doc": "Draw each step's number in its marker, as a wizard does. Presentation only."
         },
+        "phases": {
+          "type": "list<step>",
+          "default": [],
+          "doc": "Optional upper navigation row. Its first current phase contains the displayed steps, which are then numbered within it. The client derives a link to the phase after it from that phase's path. Up to 50."
+        },
+        "sections": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "Optional IDs of sibling sections in the same form, one per step. A wizard can show one section at a time and skip sections whose inputs are all hidden. Absent or malformed lists leave every section visible."
+        },
         "steps": {
           "type": "list<step>",
           "default": [],
@@ -958,12 +1441,26 @@
     }
   },
   "markup": {
+    "aside@1": {
+      "doc": "Content that supports what is around it, such as the state of the item or a pending request. Holds blocks other than inputs, and unlabelled stack@1 and grid@1. Unlabelled it is layout; labelled it is a group that may carry markup actions. item@1 may draw it in its side column (vocabulary 11.9). Fallback: section@1.",
+      "fallback": [
+        {
+          "to": "halyard.section@1",
+          "doc": "A section with the same label, drawn in place."
+        }
+      ]
+    },
     "grid@1": {
       "doc": "Layout: children in a grid, filled row by row in block order. Use it without a label. Fallback: section@1.",
       "props": {
         "cols": {
           "type": "cols",
           "doc": "Columns per size class. Absent: one column."
+        },
+        "proportional": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Treat cols as proportional units. Each child spans a share of the row. The minimum cell width applies only to ordinary grids."
         }
       },
       "fallback": [
@@ -985,6 +1482,11 @@
           "type": "integer",
           "default": -1,
           "doc": "Items in the group the user may see, also those not on the page. -1: unknown."
+        },
+        "relationList": {
+          "type": "string",
+          "default": "",
+          "doc": "Linked records on an item page. inline shows linked titles on one line when they fit. list shows a row per record with fields. Other values use the ordinary group."
         },
         "span": {
           "type": "span",
@@ -1009,6 +1511,11 @@
         "axis": {
           "type": "axes",
           "doc": "Direction per size class. Absent: column."
+        },
+        "workshop": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Present two or three children as facilitator, shared display and optional participant panels."
         }
       },
       "fallback": [
@@ -1050,30 +1557,6 @@
             "value": "depends"
           },
           "doc": "A related link with the label depends."
-        }
-      ]
-    },
-    "download@1": {
-      "doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
-      "props": {
-        "name": {
-          "type": "string",
-          "default": "",
-          "doc": "The suggested file name. Empty: the name the server sends."
-        },
-        "path": {
-          "type": "string",
-          "role": "core",
-          "doc": "The file's path under the server base. Must pass core 10.1 path rules."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.related@1",
-          "label": {
-            "value": "download"
-          },
-          "doc": "A related link with the label download. The client cannot fetch the file; the outline still lists it."
         }
       ]
     }
@@ -1156,7 +1639,7 @@
       ]
     },
     "item@1": {
-      "doc": "A detail page. Page.subject is set and the first block is a record@1 or an entry@1, drawn as the head. Sections hold text and related items.",
+      "doc": "A detail page of the item Page.subject. Page.title names it, Page.facts and page actions belong to it. The body holds its fields as an ordinary record@1, and sections of text and related items.",
       "props": {
         "navigate": {
           "type": "list<string>",
@@ -1174,9 +1657,6 @@
       "markup": [
         "halyard-components.group@1",
         "halyard-components.tab@1"
-      ],
-      "links": [
-        "halyard-components.download@1"
       ]
     },
     "nav@1": {
@@ -1265,7 +1745,7 @@
         "grow": {
           "type": "integer",
           "default": 1,
-          "doc": "The share, 1 to 12. Other values read as 1."
+          "doc": "The share, 0 to 12. 0 on a block: as wide as its content, at most the share of weight 1. On markup 0 reads as 1. Other values read as 1."
         }
       }
     },
@@ -1282,6 +1762,14 @@
         "halyard-components.record@1",
         "halyard-components.tab@1",
         "halyard-components.text@1"
+      ]
+    },
+    "implied@1": {
+      "doc": "The item's label is clear from its content and surroundings, so item@1 leaves out the visible label. The label stays the accessible name (core 20.6, vocabulary 8.4). Do not use it for a label that states something the page shows nowhere else.",
+      "appliesTo": [
+        "halyard.form@1",
+        "halyard.section@1",
+        "halyard-components.group@1"
       ]
     },
     "looks@1": {
@@ -1361,7 +1849,7 @@
       }
     },
     "thumb@1": {
-      "doc": "A small image before the label, such as a picture of an attached file. Only a server path is loaded (vocabulary 2).",
+      "doc": "A small image before the label of a record, such as a picture of an attached file, or before the title of a page, such as a logo. Only a server path is loaded (vocabulary 8).",
       "props": {
         "path": {
           "type": "string",
@@ -1370,7 +1858,8 @@
         }
       },
       "appliesTo": [
-        "halyard-components.record@1"
+        "halyard-components.record@1",
+        "page"
       ]
     },
     "tone@1": {
@@ -1391,9 +1880,73 @@
           "doc": "The state (vocabulary 2.2). The values are those of the core enum tone (core 17). neutral draws nothing."
         }
       }
+    },
+    "verdict@1": {
+      "doc": "Marks choices of a radio input as right or wrong after grading, by choice value (vocabulary 8.3). It has no box: the radio control draws it. Send correct only once the answer is final, and put the verdict in text elsewhere on the page too.",
+      "props": {
+        "marks": {
+          "type": "list<mark>",
+          "default": [],
+          "doc": "At most 200. The first entry for a key counts."
+        }
+      },
+      "appliesTo": [
+        "halyard.input@1"
+      ]
+    }
+  },
+  "actions": {
+    "copy@1": {
+      "doc": "Puts one line of text, or the web address of a page of this app, on the clipboard (vocabulary 19). It only writes the clipboard and sends nothing to the server or another app; the platform may share its clipboard with other apps and devices of the user. At least one of text and path is needed.",
+      "props": {
+        "path": {
+          "type": "string",
+          "default": "",
+          "doc": "A page path by the path rules of core 10.1. A client with web addresses for pages copies the address of this page instead of text."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "doc": "Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed."
+        }
+      }
+    },
+    "download@1": {
+      "doc": "Fetches a file and saves it (vocabulary 19.2): one GET of props.path under the server base, with the user's credentials, as core 6.1.3 allows. That request is the only data that leaves the client. The client saves the answer as a file and never opens it as a page, in a browser window or in a web view.",
+      "props": {
+        "name": {
+          "type": "string",
+          "default": "",
+          "doc": "The suggested file name, at most 255 characters. The client removes path separators, control and bidi characters. Empty: the name the server sends."
+        },
+        "path": {
+          "type": "string",
+          "role": "core",
+          "doc": "The file's path under the server base. Must pass the core 10.1 path rules; otherwise the client does not offer the action."
+        }
+      }
     }
   },
   "regions": {
+    "area@1": {
+      "doc": "An independent region at the entry block with the same id. Placement trailing if the entry is absent. One page, transient, navigation rule push. On a narrow client the fallback is a sheet.",
+      "props": {
+        "initial": {
+          "type": "string",
+          "default": "",
+          "doc": "Optional page open action targeting this area for a direct selection."
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "doc": "Name of the area when its page has no title."
+        },
+        "presentation": {
+          "type": "presentations",
+          "doc": "Inline or a full-screen detail per size class. Default inline."
+        }
+      }
+    },
     "flyout@1": {
       "doc": "A quick look opened from the sidebar, such as a list of recent items. A row in the flyout list opens its entity in the same region, so the entity shows beside the list. Wide screen: slides out of the sidebar, over the main screen, while it holds a page (placement overlay); its region entries carry no path. Phone: a sheet. Region stack: the two top pages side by side, the older one first; deeper pages are kept but not drawn. Navigation from a flyout page resets the screen stack (rule reset). The flyout closes when the screen changes (transient)."
     },

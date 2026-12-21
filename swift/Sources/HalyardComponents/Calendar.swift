@@ -140,6 +140,7 @@ struct MonthGrid: View {
 
 /// One day of the month grid: its number and its events; a drop moves an event here.
 struct DayCell: View {
+    @Environment(\.halyardAccent) private var accent
     let item: LensItem<Components.CalendarV1>
     let day: Date
     let inMonth: Bool
@@ -164,7 +165,7 @@ struct DayCell: View {
     }
 
     private var fill: Color {
-        if targeted { return Color.accentColor.opacity(0.12) }
+        if targeted { return accent.opacity(0.12) }
         #if os(macOS)
         let base = Color(nsColor: .textBackgroundColor)
         #else

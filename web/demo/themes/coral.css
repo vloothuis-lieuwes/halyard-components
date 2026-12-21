@@ -1,0 +1,147 @@
+/*
+ * Coral: an example app theme. An app imports its theme after the
+ * package's style.css and puts the theme's class, here `hy-coral`, on the
+ * root element. A theme sets the `--rl-*` tokens and the `--hy-*`
+ * properties listed in the README; it may add selectors where no property
+ * reaches. This one draws a coral accent, a grey page behind white cards,
+ * the system font at 14 px, 8 px controls, 12 px cards and pill tags.
+ *
+ * Light and dark: the light values sit on `:root.hy-coral`; the dark values
+ * repeat the selectors of tokens.css with the theme class added, so they
+ * win over both the package's dark tokens and the light values here.
+ *
+ * Contrast (WCAG AA, 4.5:1 for text): the brand coral #f84f39 has 3.4:1
+ * against white either way, so it fails as text and behind white button
+ * text. Fills use #d6402b (4.5:1 with white) and accent text uses #b3301e
+ * (5.2:1 on the soft coral, 6.3:1 on white).
+ */
+:root.hy-coral {
+  --rl-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rl-font-size-md: 14px;
+  --hy-font: var(--rl-font-size-md) / 1.45 var(--rl-font-family);
+
+  --rl-color-text: #1f2328;
+  --rl-color-text-muted: #5f6672;
+  --rl-color-text-subtle: #5f6672;
+  --rl-color-text-inverse: #ffffff;
+  --rl-color-bg: #ffffff;
+  --rl-color-bg-raised: #ffffff;
+  --rl-color-bg-sunken: #fafafa;
+  --rl-color-bg-hover: #f4f5f7;
+  --rl-color-bg-active: #eceef1;
+  --rl-color-sidebar-bg: #ffffff;
+  --rl-color-sidebar-hover: #f4f5f7;
+  --rl-color-sidebar-active: #fde6e2;
+  --rl-color-border: #e5e7eb;
+  --rl-color-border-strong: #d1d5db;
+  --rl-color-border-raised: #e5e7eb;
+
+  --rl-color-accent: #d6402b;
+  --rl-color-accent-hover: #c93a27;
+  --rl-color-focus: #c93a27;
+  --rl-color-bg-selected: #fde6e2;
+  --hy-accent-text: #b3301e;
+
+  --rl-color-success-bg: #dcfce7;
+  --rl-color-success-fg: #15803d;
+  --rl-color-warning-bg: #fef3c7;
+  --rl-color-warning-fg: #b45309;
+  --rl-color-danger: #b91c1c;
+  --rl-color-danger-hover: #991b1b;
+  --rl-color-danger-bg: #fee2e2;
+  --rl-color-status-green: #15803d;
+  --rl-color-status-amber: #b45309;
+  --rl-color-status-red: #b91c1c;
+
+  --rl-radius-sm: 6px;
+  --rl-radius-md: 8px;
+  --rl-radius-lg: 12px;
+  --hy-page-bg: #f4f5f7;
+  --hy-card-radius: 12px;
+  --hy-card-padding: 16px;
+  --hy-tag-radius: 999px;
+  --hy-main-weight: 600;
+}
+
+/* Dark: the mockup is light only; these keep the same roles at AA contrast. */
+:root.hy-coral.dark {
+  --rl-color-text: #e8eaf0;
+  --rl-color-text-muted: #9aa3b5;
+  --rl-color-text-subtle: #9aa3b5;
+  --rl-color-text-inverse: #14171f;
+  --rl-color-bg: #1b1e24;
+  --rl-color-bg-raised: #22262e;
+  --rl-color-bg-sunken: #14171f;
+  --rl-color-bg-hover: #262b35;
+  --rl-color-bg-active: #2c3344;
+  --rl-color-sidebar-bg: #1b1e24;
+  --rl-color-sidebar-hover: #262b35;
+  --rl-color-sidebar-active: #4a1d17;
+  --rl-color-border: #2c3344;
+  --rl-color-border-strong: #3a4256;
+  --rl-color-border-raised: #3a4256;
+
+  --rl-color-accent: #ff8a78;
+  --rl-color-accent-hover: #ffa395;
+  --rl-color-focus: #ff8a78;
+  --rl-color-bg-selected: #4a1d17;
+  --hy-accent-text: #ff8a78;
+
+  --rl-color-success-bg: #14532d;
+  --rl-color-success-fg: #4ade80;
+  --rl-color-warning-bg: #451a03;
+  --rl-color-warning-fg: #fbbf24;
+  --rl-color-danger: #f87171;
+  --rl-color-danger-hover: #fca5a5;
+  --rl-color-danger-bg: #450a0a;
+  --rl-color-status-green: #4ade80;
+  --rl-color-status-amber: #fbbf24;
+  --rl-color-status-red: #f87171;
+
+  --hy-page-bg: #14171f;
+}
+@media (prefers-color-scheme: dark) {
+  :root.hy-coral:not(.light) {
+    --rl-color-text: #e8eaf0;
+    --rl-color-text-muted: #9aa3b5;
+    --rl-color-text-subtle: #9aa3b5;
+    --rl-color-text-inverse: #14171f;
+    --rl-color-bg: #1b1e24;
+    --rl-color-bg-raised: #22262e;
+    --rl-color-bg-sunken: #14171f;
+    --rl-color-bg-hover: #262b35;
+    --rl-color-bg-active: #2c3344;
+    --rl-color-sidebar-bg: #1b1e24;
+    --rl-color-sidebar-hover: #262b35;
+    --rl-color-sidebar-active: #4a1d17;
+    --rl-color-border: #2c3344;
+    --rl-color-border-strong: #3a4256;
+    --rl-color-border-raised: #3a4256;
+
+    --rl-color-accent: #ff8a78;
+    --rl-color-accent-hover: #ffa395;
+    --rl-color-focus: #ff8a78;
+    --rl-color-bg-selected: #4a1d17;
+    --hy-accent-text: #ff8a78;
+
+    --rl-color-success-bg: #14532d;
+    --rl-color-success-fg: #4ade80;
+    --rl-color-warning-bg: #451a03;
+    --rl-color-warning-fg: #fbbf24;
+    --rl-color-danger: #f87171;
+    --rl-color-danger-hover: #fca5a5;
+    --rl-color-danger-bg: #450a0a;
+    --rl-color-status-green: #4ade80;
+    --rl-color-status-amber: #fbbf24;
+    --rl-color-status-red: #f87171;
+
+    --hy-page-bg: #14171f;
+  }
+}
+
+/* Where no property reaches. Section labels in small capitals. */
+.hy-coral .hy-menu-group-head { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+/* The open menu entry in accent text on the soft accent. */
+.hy-coral .hy-nav-item--active, .hy-coral .hy-nav-item[aria-current="page"] { color: var(--hy-accent-text); font-weight: 600; }
+/* Card titles are links but read as headings: ink, not accent. */
+.hy-coral .hy-block .hy-title-link { color: var(--rl-color-text); font-weight: 600; }

@@ -45,7 +45,9 @@ private struct CopyCases: Decodable {
 
     var notes: [String] = []
     let run = { (text: String, lang: String) in
-        kind.run(["text": .string(text)], "", nil, UIStrings(lang: lang, timeZone: nil)) { notes.append($0) }
+        let env = KindEnv(strings: UIStrings(lang: lang, timeZone: nil), show: { notes.append($0) },
+            fetch: { _ in throw URLError(.unsupportedURL) })
+        kind.run(["text": .string(text)], "", nil, env)
     }
     run("TKT-12 ", "en")
     run(String(repeating: "a", count: 300) + " end", "nl")
