@@ -81,9 +81,10 @@ and a screen.
    the menu and returns focus to the button. Each entry's description is
    linked with `aria-describedby`.
 
-Clients: web as above. Terminal: its action menu shows the help of the selected entry.
-SwiftUI: `Menu` entries with the help as the second text line. All three
-list `download@1` in their caps.
+Clients: web as above. Terminal: the core action menu already shows the
+help of the selected entry. SwiftUI does not group `props.menu` actions
+yet, so it draws them as separate actions without descriptions (a
+follow-up). All three list `download@1` in their caps.
 
 Limits: `help` shown up to 120 characters in a menu. `name` at most 255
 characters; the client removes path separators, control and bidi
