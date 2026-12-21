@@ -116,7 +116,7 @@ public enum Components: Vocabulary {
                 "key": {
                   "type": "string",
                   "role": "core",
-                  "doc": "The field's key. It is the choice value of the row's checkbox in the linked input."
+                  "doc": "The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block."
                 },
                 "label": {
                   "type": "string",
@@ -744,11 +744,6 @@ public enum Components: Vocabulary {
             "changes@1": {
               "doc": "Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.",
               "props": {
-                "input": {
-                  "type": "string",
-                  "default": "",
-                  "doc": "The name of a multichoice input in the same form, right after this block, whose choice values are row keys. A client draws its checkboxes in the rows. Empty: no checkboxes."
-                },
                 "rows": {
                   "type": "list<change>",
                   "default": [],
@@ -2057,7 +2052,7 @@ public enum Components: Vocabulary {
     public struct Change: Equatable, Sendable {
         /// The value now, plain text, at most 2000 characters. Empty: the field has no value.
         public var from: String
-        /// The field's key. It is the choice value of the row's checkbox in the linked input.
+        /// The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block.
         public var key: String
         /// The field's name, at most 200 characters.
         public var label: String
@@ -2610,14 +2605,11 @@ public enum Components: Vocabulary {
     public struct ChangesV1: BlockProps, Equatable {
         public static let typeName = "halyard-components.changes@1"
         public static var vocabulary: Manifest { Components.manifest }
-        /// The name of a multichoice input in the same form, right after this block, whose choice values are row keys. A client draws its checkboxes in the rows. Empty: no checkboxes.
-        public var input: String
         /// The fields in order. At most 100.
         public var rows: [Components.Change]
 
         /// Takes decoded values, as `decodeProps` returns them.
         public init(_ values: Props) {
-            self.input = values["input"].string
             self.rows = values["rows"].list.map { Components.Change(Optional($0).object) }
         }
     }

@@ -4,7 +4,7 @@
     "key": {
       "type": "string",
       "role": "core",
-      "doc": "The field's key. It is the choice value of the row's checkbox in the linked input."
+      "doc": "The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block."
     },
     "label": {
       "type": "string",

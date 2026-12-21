@@ -119,7 +119,7 @@ const manifestJSON = `{
 				"key": {
 					"type": "string",
 					"role": "core",
-					"doc": "The field's key. It is the choice value of the row's checkbox in the linked input."
+					"doc": "The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block."
 				},
 				"label": {
 					"type": "string",
@@ -747,11 +747,6 @@ const manifestJSON = `{
 		"changes@1": {
 			"doc": "Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.",
 			"props": {
-				"input": {
-					"type": "string",
-					"default": "",
-					"doc": "The name of a multichoice input in the same form, right after this block, whose choice values are row keys. A client draws its checkboxes in the rows. Empty: no checkboxes."
-				},
 				"rows": {
 					"type": "list<change>",
 					"default": [],
@@ -2146,7 +2141,7 @@ func (v Card) Encode() map[string]any {
 type Change struct {
 	// The value now, plain text, at most 2000 characters. Empty: the field has no value.
 	From string `json:"from"`
-	// The field's key. It is the choice value of the row's checkbox in the linked input.
+	// The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block.
 	Key string `json:"key"`
 	// The field's name, at most 200 characters.
 	Label string `json:"label"`
@@ -3052,8 +3047,6 @@ func (v Vertex) Encode() map[string]any {
 
 // ChangesV1 holds the props of block changes@1. Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.
 type ChangesV1 struct {
-	// The name of a multichoice input in the same form, right after this block, whose choice values are row keys. A client draws its checkboxes in the rows. Empty: no checkboxes.
-	Input string `json:"input"`
 	// The fields in order. At most 100.
 	Rows []Change `json:"rows"`
 }
@@ -3068,16 +3061,14 @@ func DecodeChangesV1(props map[string]any) (v ChangesV1, problems []manifest.Pro
 func changesV1FromValue(v any) ChangesV1 {
 	m := manifest.Object(v)
 	return ChangesV1{
-		Input: manifest.String(m["input"]),
-		Rows:  manifest.List(m["rows"], ChangeFromValue),
+		Rows: manifest.List(m["rows"], ChangeFromValue),
 	}
 }
 
 // Encode returns the props of v, writing every member.
 func (v ChangesV1) Encode() map[string]any {
 	m := map[string]any{
-		"input": v.Input,
-		"rows":  manifest.ListValue(v.Rows, Change.Encode),
+		"rows": manifest.ListValue(v.Rows, Change.Encode),
 	}
 	return m
 }

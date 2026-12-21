@@ -5,11 +5,6 @@
       "type": "list<change>",
       "default": [],
       "doc": "The fields in order. At most 100."
-    },
-    "input": {
-      "type": "string",
-      "default": "",
-      "doc": "The name of a multichoice input in the same form, right after this block, whose choice values are row keys. A client draws its checkboxes in the rows. Empty: no checkboxes."
     }
   },
   "fallback": [

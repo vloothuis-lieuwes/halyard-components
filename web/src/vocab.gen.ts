@@ -114,7 +114,7 @@ export const manifest: Manifest = {
         "key": {
           "type": "string",
           "role": "core",
-          "doc": "The field's key. It is the choice value of the row's checkbox in the linked input."
+          "doc": "The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block."
         },
         "label": {
           "type": "string",
@@ -742,11 +742,6 @@ export const manifest: Manifest = {
     "changes@1": {
       "doc": "Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.",
       "props": {
-        "input": {
-          "type": "string",
-          "default": "",
-          "doc": "The name of a multichoice input in the same form, right after this block, whose choice values are row keys. A client draws its checkboxes in the rows. Empty: no checkboxes."
-        },
         "rows": {
           "type": "list<change>",
           "default": [],
@@ -2015,7 +2010,7 @@ export interface Card {
 export interface Change {
   /** The value now, plain text, at most 2000 characters. Empty: the field has no value. */
   from: string;
-  /** The field's key. It is the choice value of the row's checkbox in the linked input. */
+  /** The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block. */
   key: string;
   /** The field's name, at most 200 characters. */
   label: string;
@@ -2279,8 +2274,6 @@ export interface Vertex {
 
 /** The props of block changes@1. Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row. */
 export interface ChangesV1 {
-  /** The name of a multichoice input in the same form, right after this block, whose choice values are row keys. A client draws its checkboxes in the rows. Empty: no checkboxes. */
-  input: string;
   /** The fields in order. At most 100. */
   rows: Change[];
 }

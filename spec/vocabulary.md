@@ -1614,12 +1614,12 @@ value it would get (`to`). An empty value reads as "empty" (web:
 "leeg" in Dutch), never as a blank cell.
 
 The server sends it in a form on a task page (core 6.5, 10.1), followed
-by a `multichoice` input whose choice values are row keys, and names that
-input in `input`:
+by a `multichoice` input whose choice values are the row keys, all chosen,
+so the user can leave rows out:
 
 ```json
 {"id":"chg","type":"halyard-components.changes@1","label":"Changes",
- "props":{"input":"apply","rows":[
+ "props":{"rows":[
    {"key":"term","label":"Retention period","from":"3 months","to":"30 days after closing"},
    {"key":"basis","label":"Legal basis","from":"","to":"Art. 6(1)(e) GDPR"}]}}
 {"id":"in:apply","type":"halyard.input@1","label":"Apply",
@@ -1627,20 +1627,16 @@ input in `input`:
    "choices":[{"value":"term","label":"Retention period"},{"value":"basis","label":"Legal basis"}]}}
 ```
 
-When the input is the next block and has that name, the web client draws
-its checkboxes in the table's first column, one per row whose key is a
-choice value; it replaces the `multichoice` control as core 6.5 allows,
-and keeps its value form. A header checkbox selects all or none. A
-choice without a row is drawn as a plain checkbox under the table; a row
-without a choice has no checkbox. Otherwise the client draws the table
-without checkboxes, and the input as usual.
+The client draws the block and the input in block order. The block holds
+the values; the input only the choice. A client never draws a row's
+values next to a checkbox of another block, so what the user sees beside
+a checkbox is always what the server sent for it.
 
 Drawing: a table captioned by the block's label, with the column headers
 "Field", "Now" and "New". `from` is struck through and `to` marked as
-added, so the marks do not rely on colour. Values are plain text in
-bidi isolation. On a narrow screen each row is a stacked card. Each
-checkbox is named by the row's label and described by "Now: … New: …".
-Space toggles; Enter does not submit.
+added, with text that says so to assistive technology, so the marks do
+not rely on colour. Values are plain text in bidi isolation. On a narrow
+screen each row is a stacked card.
 
 Rules for servers:
 

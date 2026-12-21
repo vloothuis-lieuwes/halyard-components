@@ -132,6 +132,8 @@ on one row with the checkbox. Options I rejected:
 
 ### Proposal
 
+(Changed during implementation: the checkboxes are not drawn inside the table. A control cannot safely read rows from another block, and a mismatch would show wrong values beside a checkbox. The table and the `multichoice` input are drawn one after the other; `input` was dropped.)
+
 A block type `halyard-components.changes@1`:
 
 ```json

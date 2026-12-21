@@ -13,8 +13,7 @@ const (
 
 // ChangesInput returns the multichoice input that goes right after a
 // changes@1 block (vocabulary 11.13): one choice per row with a key, named
-// name and labelled label, with every row chosen. The block's Input must
-// be name.
+// name and labelled label, with every row chosen.
 func ChangesInput(name, label string, rows []Change) halyard.Block {
 	choices := make([]any, 0, len(rows))
 	values := make([]any, 0, len(rows))

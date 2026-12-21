@@ -13,7 +13,7 @@
         "type": "halyard-components.changes@1",
         "label": "Changes",
         "props": {
-          "input": "apply",
+          
           "rows": [
             {
               "from": "3 months",
