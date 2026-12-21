@@ -73,6 +73,18 @@ and a screen.
    download code itself (fetch, save, failure note) is kept and moved
    behind the action. `manifest.released.json` is regenerated.
 
+4. **Menu semantics (fixes an existing defect).** The current menu has
+   `role="menu"` with plain buttons and no arrow-key handling, which tells a
+   screen reader to expect a menu it does not get. Use the disclosure
+   pattern instead: `<details>`/`<summary>` with `aria-expanded`, entries as
+   buttons in a list, Tab and Shift+Tab move between them, Escape closes
+   the menu and returns focus to the button. Each entry's description is
+   linked with `aria-describedby`.
+
+Clients: web as above. Terminal: its action menu lists `label: help`.
+SwiftUI: `Menu` entries with the help as the second text line. All three
+list `download@1` in their caps.
+
 Limits: `help` shown up to 120 characters in a menu. `name` at most 255
 characters; the client removes path separators, control and bidi
 characters, and drops a name that is then empty.
