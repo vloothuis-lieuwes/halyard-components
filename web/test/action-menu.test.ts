@@ -52,3 +52,26 @@ describe("action menus (vocabulary 15)", () => {
     expect(long.endsWith("…")).toBe(true);
   });
 });
+
+describe("downloadMenu", () => {
+  it("draws download actions as menu entries that run on their block and close the menu", async () => {
+    const { downloadMenu } = await import("../src/panel");
+    const { render } = await import("lit");
+    const action = { id: "dl:pdf", kind: "halyard-components.download@1", label: "Download", scope: { level: "block" as const, target: "export:pdf" }, props: { path: "/x.pdf" } };
+    const calls: unknown[][] = [];
+    const host = { perform: (...a: unknown[]) => void calls.push(a) } as unknown as Parameters<typeof downloadMenu>[0];
+    const root = document.createElement("details");
+    root.append(document.createElement("summary"));
+    const list = root.appendChild(document.createElement("div"));
+    render(downloadMenu(host, "Export", [{ action, subject: "export:pdf", label: "PDF" }]), list);
+    root.open = true;
+    const b = root.querySelector<HTMLButtonElement>(".hyc-exports button")!;
+    expect(b.textContent?.trim()).toBe("PDF");
+    b.click();
+    expect(calls).toEqual([[action, "export:pdf"]]);
+    expect(root.open).toBe(false);
+    const empty = document.createElement("div");
+    render(downloadMenu(host, "Export", []), empty);
+    expect(empty.querySelector(".hyc-exports")).toBeNull();
+  });
+});

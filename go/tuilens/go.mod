@@ -11,8 +11,8 @@ require (
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 	github.com/vloothuis-lieuwes/halyard-components/go v0.0.0
-	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261218232305-c72892a7c128
-	github.com/vloothuis-lieuwes/halyard/go/client/tui v0.0.0-20261218232305-c72892a7c128
+	github.com/vloothuis-lieuwes/halyard/go v0.2.1-0.20261221091640-8a6a198181a9
+	github.com/vloothuis-lieuwes/halyard/go/client/tui v0.0.0-20261221091640-8a6a198181a9
 	github.com/yuin/goldmark v1.8.5
 )
 
