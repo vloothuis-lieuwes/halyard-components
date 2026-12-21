@@ -14,6 +14,7 @@ import type { TextId } from "./i18n";
 import { t } from "./i18n";
 import { msg, type MarkItem } from "@sourcehaven/halyard/lit";
 import { markdownMarks } from "./marks";
+import { copyText } from "./copy";
 
 /** Milliseconds before a running action's label reads "Saving…", so quick answers do not flash it. */
 export const SAVING_MS = 500;
@@ -77,12 +78,16 @@ export function menuOf(a: Action): string {
  * reads "Saving…"; both labels share one grid cell, so the button keeps
  * its width.
  */
-export function actionButton(view: ViewContext, a: Action, perf: Performance = {}, small = false): TemplateResult {
+export function actionButton(view: ViewContext, a: Action, perf: Performance = {}, small = false, described = false): TemplateResult {
   const running = view.running(a.id);
   const busy = saving(view, a.id);
   const cls = `hy-act hy-act--${a.weight ?? "other"}${small ? " hy-act--small" : ""}${busy ? " hy-act--saving" : ""}`;
   const url = a.kind !== "submit" ? view.actionHref(a, perf.subject ?? view.page.subject ?? "") : null;
   const kbd = a.key ? html`<kbd aria-hidden="true">${a.key}</kbd>` : nothing;
+  // In a menu, help is a second line and the accessible description (vocabulary 15).
+  const help = described ? menuHelp(a.help) : "";
+  const helpId = help ? `hy-act-help-${++helpSeq}` : "";
+  const helpLine = help ? html`<span class="hy-act-help" id=${helpId} aria-hidden="true">${help}</span>` : nothing;
   const click = (e: MouseEvent): void => {
     e.stopPropagation();
     if (url && (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)) return;
@@ -92,28 +97,57 @@ export function actionButton(view: ViewContext, a: Action, perf: Performance = {
   const symbol = a.props?.["icon"];
   const glyphView = symbol === "plus" || symbol === "unlink"
     ? icon(symbol === "plus" ? "plus" : "x", 15, "", "hy-action-" + symbol) : nothing;
+  const title = help ? nothing : (a.help ?? (glyphView !== nothing ? a.label : nothing));
   if (url) {
-    return html`<a href=${url} class=${cls} title=${a.help ?? (glyphView !== nothing ? a.label : nothing)} aria-keyshortcuts=${a.key ?? nothing} data-action=${a.id} @click=${click}
-      >${glyphView}<span class="hy-act-labels"><span class="hy-act-label">${a.label}</span></span>${kbd}</a>`;
+    return html`<a href=${url} class="${cls}${help ? " hy-act--described" : ""}" title=${title} aria-describedby=${helpId || nothing} aria-keyshortcuts=${a.key ?? nothing} data-action=${a.id} @click=${click}
+      >${glyphView}<span class="hy-act-labels"><span class="hy-act-label">${a.label}</span></span>${helpLine}${kbd}</a>`;
   }
-  return html`<button type="button" class=${cls} title=${a.help ?? (glyphView !== nothing ? a.label : nothing)} ?disabled=${(view.busy(perf.subject ?? "") && a.kind === "submit") || running}
+  return html`<button type="button" class="${cls}${help ? " hy-act--described" : ""}" title=${title} aria-describedby=${helpId || nothing} ?disabled=${(view.busy(perf.subject ?? "") && a.kind === "submit") || running}
     aria-keyshortcuts=${a.key ?? nothing} aria-busy=${running ? "true" : nothing} data-action=${a.id} @click=${click}>
     ${glyphView}<span class="hy-act-labels">
       <span class="hy-act-label ${busy ? "hy-act-label--hidden" : ""}">${a.label}</span>
       <span class="hy-act-label ${busy ? "" : "hy-act-label--hidden"}" aria-hidden="true">${msg("saving")}</span>
-    </span>${kbd}
+    </span>${helpLine}${kbd}
   </button>`;
+}
+
+/** The most characters of an action's help that a menu shows (vocabulary 15). */
+export const MAX_MENU_HELP = 120;
+
+let helpSeq = 0;
+
+/**
+ * An action's help as a menu shows it (vocabulary 15): one line of plain
+ * text without control, bidi and invisible characters, cut to
+ * {@link MAX_MENU_HELP} characters with an ellipsis. "" for none.
+ */
+export function menuHelp(help: string | undefined): string {
+  const one = copyText([...(help ?? "")].slice(0, 4 * MAX_MENU_HELP).join("")) ?? "";
+  const chars = [...one];
+  return chars.length > MAX_MENU_HELP ? `${chars.slice(0, MAX_MENU_HELP - 1).join("").trimEnd()}…` : one;
+}
+
+/** Escape closes the open menu and gives focus back to its button. */
+function closeOnEscape(e: KeyboardEvent): void {
+  if (e.key !== "Escape") return;
+  const menu = e.currentTarget as HTMLDetailsElement;
+  if (!menu.open) return;
+  e.preventDefault();
+  e.stopPropagation();
+  menu.removeAttribute("open");
+  menu.querySelector("summary")?.focus();
 }
 
 /** One menu button for the actions that share a `props.menu` label (vocabulary 15), in page order. */
 export function actionMenu(view: ViewContext, label: string, actions: Action[], perf: Performance = {}, small = false): TemplateResult {
   const main = actions.some((a) => a.weight === "main");
-  return html`<details class="hy-menu hy-action-menu" data-menu=${label}>
-    <summary class="hy-act ${main ? "hy-act--main" : "hy-act--other"}${small ? " hy-act--small" : ""}" aria-haspopup="true">
+  // A disclosure, not an ARIA menu: Tab moves through the entries, Escape closes it (vocabulary 15).
+  return html`<details class="hy-menu hy-action-menu" data-menu=${label} @keydown=${closeOnEscape}>
+    <summary class="hy-act ${main ? "hy-act--main" : "hy-act--other"}${small ? " hy-act--small" : ""}">
       ${label}${icon("chevron-down", 14)}
     </summary>
-    <div class="hy-menu-list hy-action-menu-list" role="menu" @click=${closeOnClick}>
-      <div class="hy-actions">${actions.map((a) => actionButton(view, a, perf, true))}</div>
+    <div class="hy-menu-list hy-action-menu-list" @click=${closeOnClick}>
+      <div class="hy-actions">${actions.map((a) => actionButton(view, a, perf, true, true))}</div>
     </div>
   </details>`;
 }
