@@ -389,5 +389,7 @@ var navTables = map[string]map[string]string{
 		"g c contents":                          "g c inhoud",
 		"← back":                                "← terug",
 		"This change is no longer on the page.": "Deze wijziging staat niet meer op de pagina.",
+		"Phase %d · %s":                         "Fase %d · %s",
+		"Next: %s":                              "Daarna: %s",
 	},
 }

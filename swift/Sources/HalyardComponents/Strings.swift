@@ -76,6 +76,20 @@ extension UIStrings {
         nl ? "\(label) terugzetten, nummer \(n)" : "Take back \(label), number \(n)"
     }
 
+    /// "Phases", the name of a steps@1 phase row (vocabulary 11.11).
+    var phases: String { nl ? "Fases" : "Phases" }
+
+    /// "Phase 2 · Meet", the lead of the steps of the current phase.
+    func phaseLead(_ n: Int, _ label: String) -> String { nl ? "Fase \(n) · \(label)" : "Phase \(n) · \(label)" }
+
+    /// "Steps of phase 2, Meet", the name of the steps of the current phase.
+    func phaseSteps(_ n: Int, _ label: String) -> String {
+        nl ? "Stappen van fase \(n), \(label)" : "Steps of phase \(n), \(label)"
+    }
+
+    /// "Next: Act", the link to the phase after the current one.
+    func phaseAfter(_ label: String) -> String { nl ? "Daarna: \(label)" : "Next: \(label)" }
+
     /// "12 earlier lines".
     func earlierLines(_ n: Int) -> String { nl ? "\(n) eerdere regels" : "\(n) earlier lines" }
 

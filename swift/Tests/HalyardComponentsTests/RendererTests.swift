@@ -300,6 +300,30 @@ import Testing
     #expect(stepRows(many).count == 50)
 }
 
+@Test func phasesNumberStepsWithinTheCurrentPhase() throws {
+    func step(_ label: String, _ state: String = "", _ path: String = "") -> JSONValue {
+        var o: [String: JSONValue] = ["label": .string(label)]
+        if !state.isEmpty { o["state"] = .string(state) }
+        if !path.isEmpty { o["path"] = .string(path) }
+        return .object(o)
+    }
+    let steps: JSONValue = .array([step("Discuss", "done"), step("Decide", "current")])
+    let p = try #require(Components.StepsV1.decode([
+        "phases": .array([step("Plan", "done"), step("Meet", "current"), step("Act", "", "/act")]), "steps": steps,
+    ]))
+    #expect(stepRows(p).map(\.mark) == ["✓", "2.2"])
+    #expect(currentPhase(p) == CurrentPhase(number: 2, label: "Meet", after: StepRow(label: "Act", state: .todo, mark: "", path: "/act")))
+
+    let unsafe = try #require(Components.StepsV1.decode([
+        "phases": .array([step("Meet", "current"), step("Act", "", "javascript:alert(1)")]), "steps": steps,
+    ]))
+    #expect(currentPhase(unsafe)?.after == nil)
+
+    let none = try #require(Components.StepsV1.decode(["phases": .array([step("Plan"), step("Meet")]), "steps": steps]))
+    #expect(currentPhase(none) == nil)
+    #expect(stepRows(none).map(\.mark) == ["✓", "2"])
+}
+
 private func bar(_ props: [String: Any]) throws -> Components.RecordV1 {
     var all: [String: Any] = ["span": ["start": "2026-12-04", "end": "2026-12-10"]]
     all.merge(props) { _, b in b }
