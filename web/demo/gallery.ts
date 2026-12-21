@@ -9,6 +9,10 @@ import "@sourcehaven/halyard/lit/app";
 import { registerComponents } from "../src/index";
 import "../src/style.css";
 import "../src/theme";
+import { pickTheme } from "./pick-theme";
+
+// `&theme=<name>` draws the story in a theme: atlas or a file in themes/.
+pickTheme({ fromURL: true });
 
 const q = new URLSearchParams(location.search);
 const base = q.get("base") ?? "/fixtures";

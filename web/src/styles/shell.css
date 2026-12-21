@@ -54,7 +54,7 @@ halyard-app.hy-resizing { cursor: col-resize; user-select: none; }
 halyard-app .hy-sidebar-footer { margin-top: auto; padding: var(--rl-space-2) var(--rl-space-3) var(--rl-space-3); border-top: 1px solid var(--rl-color-border); }
 
 /* ---- Main column and page header ---- */
-halyard-app .hy-main-area { flex: 1; min-width: 0; height: 100%; overflow: auto; background: var(--rl-color-bg); }
+halyard-app .hy-main-area { flex: 1; min-width: 0; height: 100%; overflow: auto; background: var(--hy-page-bg, var(--rl-color-bg)); }
 halyard-app .hy-screen { display: flex; flex-direction: column; min-height: 100%; }
 /* The header stays on view, so its actions are at hand anywhere on a long page. Above what sticks in the page, below its menus. */
 halyard-app .hy-header, halyard-app .hy-bar { position: sticky; top: 0; z-index: 10; }
@@ -163,7 +163,7 @@ halyard-app .hy-menu-view-header > .hy-shell-title { flex: 1; min-width: 0; font
 halyard-app .hy-menu-view-header > .hy-shell-title:focus { outline: none; }
 halyard-app .hy-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--rl-z-shell-panel); display: flex; height: calc(var(--hy-tabbar) + env(safe-area-inset-bottom)); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--rl-color-sidebar-bg); border-top: 1px solid var(--rl-color-border); }
 halyard-app .hy-tabbar-item { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; border: 0; border-radius: 0; background: none; font: inherit; font-size: var(--rl-font-size-xs); color: var(--rl-color-text-muted); text-decoration: none; cursor: pointer; }
-halyard-app .hy-tabbar-item[aria-current="page"], halyard-app .hy-tabbar-item[aria-expanded="true"] { color: var(--rl-color-accent); font-weight: var(--rl-font-weight-semibold); }
+halyard-app .hy-tabbar-item[aria-current="page"], halyard-app .hy-tabbar-item[aria-expanded="true"] { color: var(--hy-accent-text, var(--rl-color-accent)); font-weight: var(--rl-font-weight-semibold); }
 halyard-app .hy-tabbar-icon { width: 22px; height: 22px; flex: none; }
 halyard-app .hy-tabbar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The tab bar never rides on the on-screen keyboard. */
@@ -247,6 +247,7 @@ halyard-app .hy-buttons { display: flex; justify-content: flex-end; gap: var(--r
    order, so a server that wants them last for everyone lists them last (core may later draw them last). */
 halyard-app .hy-form > .hy-buttons > button.hy-danger { order: 1; }
 halyard-app .hy-buttons button { min-height: var(--rl-control-height); padding: 0 var(--rl-space-4); border: 1px solid var(--rl-color-border-strong); border-radius: var(--rl-radius-md); background: var(--rl-color-bg); font: inherit; color: var(--rl-color-text); cursor: pointer; }
+halyard-app .hy-buttons button:where(.hy-main) { font-weight: var(--hy-main-weight, var(--rl-font-weight-normal)); }
 halyard-app .hy-buttons button.hy-main { background: var(--rl-color-accent); border-color: var(--rl-color-accent); color: var(--rl-color-text-inverse); }
 halyard-app .hy-buttons button.hy-main:hover { background: var(--rl-color-accent-hover); border-color: var(--rl-color-accent-hover); }
 halyard-app .hy-buttons button.hy-danger { background: var(--rl-color-danger); border-color: var(--rl-color-danger); color: var(--rl-color-text-inverse); }

@@ -4,6 +4,9 @@
 #
 #   gallery/shoot-web.sh [out-dir] [story…]      default: gallery/shots
 #
+# HALYARD_THEME=<name> shoots in a demo theme (atlas, or a file in
+# web/demo/themes/); HALYARD_COLOR_SCHEME=dark shoots in dark.
+#
 # Needs `npm ci` in web/ and `npx playwright install chromium`.
 set -euo pipefail
 
