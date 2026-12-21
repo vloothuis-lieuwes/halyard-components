@@ -101,14 +101,6 @@ struct ItemLens: View {
                         VStack(alignment: .leading, spacing: 18) {
                             ItemNodes(item: item, nodes: item.root.children, depth: 0, folds: $folds, tabChoices: $tabs, focus: $focus,
                                 lifted: Set(lifted.compactMap { $0.markup?.id }), forms: drawnForms(item.root.children))
-                            let onCards = cardDownloads(item.root, links: item.page.links ?? [])
-                            let files = (item.page.links ?? []).filter { $0.kind == downloadKind && !onCards.contains($0.id) }
-                            if !files.isEmpty {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(verbatim: strings(.files)).font(.headline)
-                                    ForEach(files) { l in item.view(for: l) }
-                                }
-                            }
                         }
                         .frame(maxWidth: workshop ? 1500 : 900, alignment: .leading)
                         if side {
@@ -509,29 +501,6 @@ func repeatsSectionLabel(_ m: Markup, _ section: String?) -> Bool {
     return !label.isEmpty && label == (section ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
-/// The link kind of a download (vocabulary 4).
-let downloadKind = "halyard-components.download@1"
-
-/// The block types an item page draws as a card.
-private let cardTypes: Set<String> = [recordType, "halyard.entry@1"]
-
-/// The ids of the download links whose file block is drawn as a card. The
-/// card shows the download, so the page's list of files leaves it out, as
-/// on the web.
-func cardDownloads(_ root: TreeNode, links: [Halyard.Link]) -> Set<ID> {
-    guard links.contains(where: { $0.kind == downloadKind }) else { return [] }
-    let cards = Set(allBlocks(root).filter { cardTypes.contains($0.type) }.map(\.id))
-    return Set(links.filter { $0.kind == downloadKind && cards.contains($0.to) }.map(\.id))
-}
-
-/// The downloads drawn on the card of block id.
-@MainActor func blockDownloads(_ item: LensItem<Components.ItemV1>, _ id: ID) -> [Halyard.Link] {
-    let links = (item.page.links ?? []).filter { $0.kind == downloadKind && $0.to == id }
-    guard !links.isEmpty else { return [] }
-    let onCards = cardDownloads(item.root, links: links)
-    return links.filter { onCards.contains($0.id) }
-}
-
 /// The edit action of a block among its applicable block actions
 /// (vocabulary 5.4): the first block action whose `props.icon` is `edit`.
 func editAction(_ actions: [Action]) -> Action? {
@@ -652,12 +621,8 @@ struct ItemBlock: View {
             }
         case recordType, "halyard.entry@1":
             // Every record is drawn the same, wherever it stands (vocabulary 1, Item pages).
-            let downloads = blockDownloads(item, block.id)
             let edit = editAction(actions)
-            VStack(alignment: .leading, spacing: 4) {
-                item.view(for: block).environment(\.recordRole, .detail)
-                ForEach(downloads) { l in item.view(for: l) }
-            }
+            item.view(for: block).environment(\.recordRole, .detail)
                 .padding(.vertical, 6)
                 .padding(.horizontal, 10)
                 .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 6))

@@ -103,6 +103,31 @@ export const manifest: Manifest = {
         }
       }
     },
+    "change": {
+      "doc": "One field of a changes@1 block: its value now and the value it would get.",
+      "members": {
+        "from": {
+          "type": "string",
+          "default": "",
+          "doc": "The value now, plain text, at most 2000 characters. Empty: the field has no value."
+        },
+        "key": {
+          "type": "string",
+          "role": "core",
+          "doc": "The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The field's name, at most 200 characters."
+        },
+        "to": {
+          "type": "string",
+          "default": "",
+          "doc": "The value it would get, plain text, at most 2000 characters. Empty: the field would have no value."
+        }
+      }
+    },
     "cols": {
       "doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
       "members": {
@@ -714,6 +739,40 @@ export const manifest: Manifest = {
     }
   },
   "blocks": {
+    "changes@1": {
+      "doc": "Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.",
+      "props": {
+        "rows": {
+          "type": "list<change>",
+          "default": [],
+          "doc": "The fields in order. At most 100."
+        }
+      },
+      "fallback": [
+        {
+          "to": "halyard.entry@1",
+          "props": {
+            "fields": {
+              "each": "/props/rows",
+              "to": {
+                "object": {
+                  "field": {
+                    "from": "/key"
+                  },
+                  "label": {
+                    "from": "/label"
+                  },
+                  "value": {
+                    "template": "{/from} → {/to}"
+                  }
+                }
+              }
+            }
+          },
+          "doc": "One field per row: its label, and the value now and the value it would get."
+        }
+      ]
+    },
     "chart@1": {
       "doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
       "props": {
@@ -1505,30 +1564,6 @@ export const manifest: Manifest = {
           "doc": "A related link with the label depends."
         }
       ]
-    },
-    "download@1": {
-      "doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
-      "props": {
-        "name": {
-          "type": "string",
-          "default": "",
-          "doc": "The suggested file name. Empty: the name the server sends."
-        },
-        "path": {
-          "type": "string",
-          "role": "core",
-          "doc": "The file's path under the server base. Must pass core 10.1 path rules."
-        }
-      },
-      "fallback": [
-        {
-          "to": "halyard.related@1",
-          "label": {
-            "value": "download"
-          },
-          "doc": "A related link with the label download. The client cannot fetch the file; the outline still lists it."
-        }
-      ]
     }
   },
   "lenses": {
@@ -1627,9 +1662,6 @@ export const manifest: Manifest = {
       "markup": [
         "halyard-components.group@1",
         "halyard-components.tab@1"
-      ],
-      "links": [
-        "halyard-components.download@1"
       ]
     },
     "nav@1": {
@@ -1883,6 +1915,21 @@ export const manifest: Manifest = {
           "doc": "Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed."
         }
       }
+    },
+    "download@1": {
+      "doc": "Fetches a file and saves it (vocabulary 19.2): one GET of props.path under the server base, with the user's credentials, as core 6.1.3 allows. That request is the only data that leaves the client. The client saves the answer as a file and never opens it as a page, in a browser window or in a web view.",
+      "props": {
+        "name": {
+          "type": "string",
+          "default": "",
+          "doc": "The suggested file name, at most 255 characters. The client removes path separators, control and bidi characters. Empty: the name the server sends."
+        },
+        "path": {
+          "type": "string",
+          "role": "core",
+          "doc": "The file's path under the server base. Must pass the core 10.1 path rules; otherwise the client does not offer the action."
+        }
+      }
     }
   },
   "regions": {
@@ -1922,7 +1969,7 @@ export const manifest: Manifest = {
 };
 
 /** Every type name of vocabulary halyard-components, for caps. */
-export const names = ["halyard-components.chart@1", "halyard-components.clusters@1", "halyard-components.diagram@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.matrix@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.qr@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.download@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1", "halyard-components.copy@1", "halyard-components.area@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
+export const names = ["halyard-components.changes@1", "halyard-components.chart@1", "halyard-components.clusters@1", "halyard-components.diagram@1", "halyard-components.diff@1", "halyard-components.flashcard@1", "halyard-components.flow@1", "halyard-components.log@1", "halyard-components.matrix@1", "halyard-components.message@1", "halyard-components.metric@1", "halyard-components.places@1", "halyard-components.presence@1", "halyard-components.qr@1", "halyard-components.record@1", "halyard-components.steps@1", "halyard-components.text@1", "halyard-components.aside@1", "halyard-components.grid@1", "halyard-components.group@1", "halyard-components.stack@1", "halyard-components.tab@1", "halyard-components.depends@1", "halyard-components.board@1", "halyard-components.calendar@1", "halyard-components.dashboard@1", "halyard-components.item@1", "halyard-components.nav@1", "halyard-components.table@1", "halyard-components.thread@1", "halyard-components.timeline@1", "halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1", "halyard-components.copy@1", "halyard-components.download@1", "halyard-components.area@1", "halyard-components.flyout@1", "halyard-components.inspector@1"] as const;
 
 /** The decoration names of vocabulary halyard-components. A client may always ignore a decoration. */
 export const decorations = ["halyard-components.color@1", "halyard-components.colspan@1", "halyard-components.grow@1", "halyard-components.icon@1", "halyard-components.implied@1", "halyard-components.looks@1", "halyard-components.shade@1", "halyard-components.surface@1", "halyard-components.thumb@1", "halyard-components.tone@1", "halyard-components.verdict@1"] as const;
@@ -1957,6 +2004,18 @@ export interface Card {
   mine: string;
   /** Matrix votes as destination keys, one per vote, up to 200. */
   votes: string[];
+}
+
+/** Struct change. One field of a changes@1 block: its value now and the value it would get. */
+export interface Change {
+  /** The value now, plain text, at most 2000 characters. Empty: the field has no value. */
+  from: string;
+  /** The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block. */
+  key: string;
+  /** The field's name, at most 200 characters. */
+  label: string;
+  /** The value it would get, plain text, at most 2000 characters. Empty: the field would have no value. */
+  to: string;
 }
 
 /** Struct cols. A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class. */
@@ -2211,6 +2270,22 @@ export interface Vertex {
   label: string;
   /** Boundary label for a node outside the main region. */
   region: string;
+}
+
+/** The props of block changes@1. Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row. */
+export interface ChangesV1 {
+  /** The fields in order. At most 100. */
+  rows: Change[];
+}
+
+/** Decodes the props of block changes@1. */
+export function decodeChangesV1(props: unknown): DecodeResult<ChangesV1> {
+  return decodeProps<ChangesV1>(manifest, "block", "changes@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeChangesV1(v: ChangesV1): Record<string, unknown> {
+  return encodeProps(manifest, "block", "changes@1", v);
 }
 
 /** The props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields. */
@@ -2669,24 +2744,6 @@ export function encodeDependsV1(v: DependsV1): Record<string, unknown> {
   return encodeProps(manifest, "link", "depends@1", v);
 }
 
-/** The props of link download@1. A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download. */
-export interface DownloadV1 {
-  /** The suggested file name. Empty: the name the server sends. */
-  name: string;
-  /** The file's path under the server base. Must pass core 10.1 path rules. */
-  path: string;
-}
-
-/** Decodes the props of link download@1. */
-export function decodeDownloadV1(props: unknown): DecodeResult<DownloadV1> {
-  return decodeProps<DownloadV1>(manifest, "link", "download@1", props)!;
-}
-
-/** Returns the props of v, writing every member. */
-export function encodeDownloadV1(v: DownloadV1): Record<string, unknown> {
-  return encodeProps(manifest, "link", "download@1", v);
-}
-
 /** The props of lens board@1. Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape. */
 export interface BoardV1 {
   /** Markdown shown below the lens. Empty: none. */
@@ -3015,6 +3072,24 @@ export function decodeCopyV1(props: unknown): DecodeResult<CopyV1> {
 /** Returns the props of v, writing every member. */
 export function encodeCopyV1(v: CopyV1): Record<string, unknown> {
   return encodeProps(manifest, "action", "copy@1", v);
+}
+
+/** The props of action download@1. Fetches a file and saves it (vocabulary 19.2): one GET of props.path under the server base, with the user's credentials, as core 6.1.3 allows. That request is the only data that leaves the client. The client saves the answer as a file and never opens it as a page, in a browser window or in a web view. */
+export interface DownloadV1 {
+  /** The suggested file name, at most 255 characters. The client removes path separators, control and bidi characters. Empty: the name the server sends. */
+  name: string;
+  /** The file's path under the server base. Must pass the core 10.1 path rules; otherwise the client does not offer the action. */
+  path: string;
+}
+
+/** Decodes the props of action download@1. */
+export function decodeDownloadV1(props: unknown): DecodeResult<DownloadV1> {
+  return decodeProps<DownloadV1>(manifest, "action", "download@1", props)!;
+}
+
+/** Returns the props of v, writing every member. */
+export function encodeDownloadV1(v: DownloadV1): Record<string, unknown> {
+  return encodeProps(manifest, "action", "download@1", v);
 }
 
 /** The props of region area@1. An independent region at the entry block with the same id. Placement trailing if the entry is absent. One page, transient, navigation rule push. On a narrow client the fallback is a sheet. */

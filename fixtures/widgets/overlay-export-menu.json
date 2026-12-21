@@ -1,0 +1,26 @@
+{
+  "name": "Export menu",
+  "group": "overlay",
+  "status": "covered",
+  "covers": "Components: download@1 actions in a props.menu menu, with help as a description line (vocabulary 15, 19.2).",
+  "check": "ok",
+  "outline": "# Document\n  - ! halyard-components.text@1: DPIA D-0031\n",
+  "page": {
+    "halyard": "2.1",
+    "path": "/w/overlay-export-menu",
+    "title": "Export menu",
+    "position": "p1",
+    "blocks": [
+      {"id": "doc", "type": "halyard-components.text@1", "label": "DPIA D-0031", "props": {"text": "Chatbot Klantcontact Sociaal Domein, draft v0.4."}}
+    ],
+    "markup": [
+      {"id": "s:doc", "kind": "halyard.section@1", "label": "Document", "start": "doc", "end": "doc"}
+    ],
+    "actions": [
+      {"id": "pdf", "kind": "halyard-components.download@1", "label": "DPIA as PDF", "help": "In the municipality's house style", "scope": {"level": "markup", "target": "s:doc"}, "props": {"path": "/files/D-0031/export.pdf", "name": "DPIA-D-0031.pdf", "menu": "Export"}},
+      {"id": "docx", "kind": "halyard-components.download@1", "label": "Word (.docx)", "help": "To edit further outside the app", "scope": {"level": "markup", "target": "s:doc"}, "props": {"path": "/files/D-0031/export.docx", "name": "DPIA-D-0031.docx", "menu": "Export"}},
+      {"id": "odt", "kind": "halyard-components.download@1", "label": "OpenDocument (.odt)", "scope": {"level": "markup", "target": "s:doc"}, "props": {"path": "/files/D-0031/export.odt", "name": "DPIA-D-0031.odt", "menu": "Export"}},
+      {"id": "json", "kind": "halyard-components.download@1", "label": "Model DPIA (JSON)", "help": "To exchange with other systems", "scope": {"level": "markup", "target": "s:doc"}, "props": {"path": "/files/D-0031/export.json", "name": "DPIA-D-0031.json", "menu": "Export"}}
+    ]
+  }
+}

@@ -14,7 +14,7 @@ import (
 
 // itemLens draws item@1, and the outline of any page with tabs: sections
 // with headings, tab bars with only the open tab's children (vocabulary
-// 11.5), and download links as rows that save the file.
+// 11.5).
 type itemLens struct {
 	listLens
 	open  map[string]string // tab bar parent id → open tab id, the user's choice
@@ -43,8 +43,7 @@ func newItem(env tui.LensEnv) tui.LensView {
 
 func (v *itemLens) rows() []item {
 	v.bars = nil
-	items := v.walk(v.root(), "", 0, nil)
-	return v.downloads(items)
+	return v.walk(v.root(), "", 0, nil)
 }
 
 func (v *itemLens) walk(n *page.Node, parent string, depth int, items []item) []item {
@@ -215,43 +214,6 @@ func (v *itemLens) barItem(bar tabBar, openID, ind string) item {
 		line := "  " + ind + strings.Join(parts, " ") + stDim.Render("  ←/→")
 		return []string{cut(line, w), "  " + ind + stDim.Render(strings.Repeat("─", max(0, w-4-len(ind))))}
 	}}
-}
-
-// downloads adds a row per download@1 link. Enter saves the file.
-func (v *itemLens) downloads(items []item) []item {
-	first := true
-	for i := range v.page().Links {
-		l := &v.page().Links[i]
-		if !(l.Kind == vocab.TypeDownloadV1) {
-			continue
-		}
-		raw := v.p.Raw.Links[i]
-		rp, _, ok := vocab.DecodeDownloadV1(raw.Props)
-		if !ok || !halyard.ValidPath(rp.Path) {
-			continue
-		}
-		if first {
-			first = false
-			items = append(items, blank(), item{draw: func(w int, _, _ bool) []string {
-				return []string{"  " + stHead.Render("Downloads")}
-			}})
-		}
-		p, _, _ := vocab.DecodeDownloadV1(l.Props)
-		name := one(p.Name)
-		if name == "" {
-			name = l.Name()
-		}
-		path, rawName := rp.Path, rp.Name
-		items = append(items, item{selectable: true, act: func() tea.Cmd { return v.env.Save(path, rawName) },
-			draw: func(w int, sel, _ bool) []string {
-				g := "  "
-				if sel {
-					g = tui.Styles.Marker.Render("▌ ")
-				}
-				return []string{g + cut("⤓ "+name+stDim.Render("  enter to save"), w-2)}
-			}})
-	}
-	return items
 }
 
 // View draws the rows, with the reading aids when the page offers them.

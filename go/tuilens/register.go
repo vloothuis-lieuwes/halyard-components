@@ -67,8 +67,6 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Markup(r, vocab.TypeTabV1, viewTab)
 
 	tui.Link(r, vocab.TypeDependsV1, viewDepends)
-	tui.Link(r, vocab.TypeDownloadV1, viewDownload)
-	tui.LinkEnter(r, vocab.TypeDownloadV1, enterDownload)
 
 	// Region types (vocabulary 17): placement, navigation rule, pages shown
 	// and whether the region closes when the screen changes.
@@ -82,6 +80,7 @@ func Register(r *tui.Renderers, opts ...Option) {
 	tui.Decoration(r, vocab.TypeVerdictV1)
 
 	registerCopy(r)
+	registerDownload(r)
 
 	// App input types (vocabulary 18).
 	tui.Input(r, vocab.InputColor, tui.InputControl{Placeholder: "#rrggbb", Swatch: func(v string) (string, bool) {

@@ -64,6 +64,7 @@ export const T = {
   clusters: "halyard-components.clusters@1",
   matrix: "halyard-components.matrix@1",
   qr: "halyard-components.qr@1",
+  changes: "halyard-components.changes@1",
   diagram: "halyard-components.diagram@1",
   flashcard: "halyard-components.flashcard@1",
   group: "halyard-components.group@1",

@@ -2,9 +2,9 @@
   "name": "File attachments",
   "group": "values",
   "status": "covered",
-  "covers": "Components: download@1 links to an entry@1 describing the file.",
+  "covers": "Components: download@1 actions on entry@1 blocks describing the files.",
   "check": "ok",
-  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Attachments\n  - session.har\n    Size: 1.5 MB\n    Type: HAR archive\n  - login-screen.png\n    Size: 240 kB\n    Type: PNG image\nlink ! halyard-components.download@1: Fix login after session expiry -> session.har\nlink ! halyard-components.download@1: Fix login after session expiry -> login-screen.png\n",
+  "outline": "- ! halyard-components.record@1: Fix login after session expiry\n# Attachments\n  - session.har\n    Size: 1.5 MB\n    Type: HAR archive\n  - login-screen.png\n    Size: 240 kB\n    Type: PNG image\n",
   "page": {
     "halyard": "2.0",
     "path": "/w/value-file",
@@ -20,9 +20,9 @@
     "markup": [
       {"id": "s:files", "kind": "halyard.section@1", "label": "Attachments", "start": "f:har", "end": "f:png"}
     ],
-    "links": [
-      {"id": "dl1", "kind": "halyard-components.download@1", "from": "TKT-12", "to": "f:har", "props": {"path": "/files/TKT-12/session.har", "name": "session.har"}},
-      {"id": "dl2", "kind": "halyard-components.download@1", "from": "TKT-12", "to": "f:png", "props": {"path": "/files/TKT-12/login-screen.png", "name": "login-screen.png"}}
+    "actions": [
+      {"id": "dl1", "kind": "halyard-components.download@1", "label": "Download", "scope": {"level": "block", "target": "f:har"}, "props": {"path": "/files/TKT-12/session.har", "name": "session.har"}},
+      {"id": "dl2", "kind": "halyard-components.download@1", "label": "Download", "scope": {"level": "block", "target": "f:png"}, "props": {"path": "/files/TKT-12/login-screen.png", "name": "login-screen.png"}}
     ]
   }
 }

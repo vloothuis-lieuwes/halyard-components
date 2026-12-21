@@ -11,9 +11,9 @@
 │   ▦ Calendar                     ││       Size: 240 kB                                                                                   │
 │   ◫ Dashboard                    ││       Type: PNG image                                                                                │
 │                                  ││                                                                                                      │
-│  OPEN WORK                       ││   Downloads                                                                                          │
-│   ▢ TKT-12 Fix login             ││   ⤓ session.har  enter to save                                                                       │
-│   ▢ DOC-3 Release notes          ││   ⤓ login-screen.png  enter to save                                                                  │
+│  OPEN WORK                       ││                                                                                                      │
+│   ▢ TKT-12 Fix login             ││                                                                                                      │
+│   ▢ DOC-3 Release notes          ││                                                                                                      │
 │                                  ││                                                                                                      │
 │  MORE                            ││                                                                                                      │
 │   ⌕ Search                       ││                                                                                                      │

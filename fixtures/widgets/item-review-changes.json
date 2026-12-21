@@ -1,0 +1,36 @@
+{
+  "name": "Review changes, then apply",
+  "group": "item",
+  "status": "covered",
+  "covers": "Components: changes@1 followed by a multichoice input in a task form, applied as one submit with preconditions (vocabulary 11.13).",
+  "check": "ok",
+  "outline": "# Update the processing in the register\n  - The DPIA differs from the register on 4 points. Choose what to apply. The changes go to the processing as a draft; the owner approves them.\n  - ! halyard-components.changes@1: V-0142 Chatbot Klantcontact\n  - Apply: term, special, basis, dpia\n",
+  "page": {
+    "halyard": "2.1",
+    "path": "/w/item-review-changes",
+    "title": "Update the processing in the register",
+    "position": "p1",
+    "blocks": [
+      {"id": "intro", "type": "halyard.entry@1", "label": "The DPIA differs from the register on 4 points. Choose what to apply. The changes go to the processing as a draft; the owner approves them."},
+      {"id": "chg", "type": "halyard-components.changes@1", "label": "V-0142 Chatbot Klantcontact", "props": {"rows": [
+        {"key": "term", "label": "Retention period", "from": "3 months", "to": "30 days after closing"},
+        {"key": "special", "label": "Special categories of personal data", "from": "No", "to": "Yes: health data"},
+        {"key": "basis", "label": "Legal basis", "from": "", "to": "Art. 6(1)(e) GDPR, provisional"},
+        {"key": "dpia", "label": "DPIA", "from": "Needed, not done", "to": "D-0031, draft v0.4"}
+      ]}},
+      {"id": "in:apply", "type": "halyard.input@1", "label": "Apply", "props": {"name": "apply", "input": "multichoice", "values": ["term", "special", "basis", "dpia"], "choices": [
+        {"value": "term", "label": "Retention period"},
+        {"value": "special", "label": "Special categories of personal data"},
+        {"value": "basis", "label": "Legal basis"},
+        {"value": "dpia", "label": "DPIA"}
+      ]}}
+    ],
+    "markup": [
+      {"id": "form:sync", "kind": "halyard.form@1", "label": "Update the processing in the register", "start": "intro", "end": "in:apply", "v": {"term": "a1", "special": "b1", "basis": "c1", "dpia": "d1"}}
+    ],
+    "actions": [
+      {"id": "cancel", "kind": "dismiss", "label": "Cancel", "weight": "decline", "scope": {"level": "markup", "target": "form:sync"}},
+      {"id": "apply", "kind": "submit", "label": "Apply changes", "weight": "main", "form": "form:sync", "touches": ["term", "special", "basis", "dpia"], "scope": {"level": "markup", "target": "form:sync"}}
+    ]
+  }
+}

@@ -8,6 +8,7 @@ import "./follow";
 import "./wizard";
 import { renderedDiff, sides } from "./diff";
 import { qrCode } from "./qr";
+import { changesTable } from "./changes";
 import { directedDiagram } from "./diagram";
 import { sortingBoard } from "./workshop";
 import { flashcard } from "./flashcard";
@@ -23,6 +24,7 @@ import {
   decodeMatrixV1,
   decodeDiagramV1,
   decodeQrV1,
+  decodeChangesV1,
   type ClustersV1,
   type MatrixV1,
   type DiagramV1,
@@ -54,7 +56,7 @@ export const LIMITS = { hunks: 2000, lines: 1000, people: 50, steps: 50 } as con
 /** How many avatars show before a count of the rest. */
 export const AVATARS_SHOWN = 6;
 
-/** Registers the data blocks: metric, chart, diff, log, flow, avatars, steps and flashcards (vocabulary 11). */
+/** Registers the data blocks: metric, chart, diff, log, flow, avatars, steps, changes and flashcards (vocabulary 11). */
 export function registerBlocks(r: Renderers): void {
   r.block(T.metric, decodeMetricV1, (it) => metric(viewOf(it.host), it.block, it.props));
   r.block(T.chart, decodeChartV1, (it) => chart(viewOf(it.host), it.block, it.props));
@@ -72,6 +74,7 @@ export function registerBlocks(r: Renderers): void {
       ${actionBar(view, view.resolver.blockActions(block.id), { subject: block.id }, true)}
     </section>`;
   });
+  r.block(T.changes, decodeChangesV1, (it) => changesTable(viewOf(it.host), it.block, it.props));
   r.block(T.diagram, decodeDiagramV1, (it) => workshopBlock(viewOf(it.host), it.block, it.props));
   r.block(T.flashcard, decodeFlashcardV1, (it) => flashcard(viewOf(it.host), it.block, it.props));
 }

@@ -1,35 +1,31 @@
 import { html, nothing } from "lit";
-import { validPath, type Action, type Link, type Page } from "@sourcehaven/halyard";
+import type { Action, Page } from "@sourcehaven/halyard";
 import type { Host, View } from "@sourcehaven/halyard/lit";
 import { icon, actionButton } from "./ui";
 import { viewOf } from "./view";
 
-/** Keep the original links available if any download cannot be rendered. */
-export function downloadMenu(host: Host, title: string, links: Link[], labelFor: (link: Link) => string) {
-  const files = host.files();
-  if (!files || !links?.length || links.some(l => typeof l.props?.path !== "string" || !validPath(l.props.path))) return nothing;
-  const error = document.documentElement.lang === "nl" ? "Download mislukt" : "Download failed";
+/** One entry of {@link downloadMenu}: a download@1 action, the block it runs on, and the entry's text. */
+export interface DownloadItem {
+  action: Action;
+  subject: string;
+  label: string;
+}
+
+/**
+ * A titled group of download@1 actions (vocabulary 19.2) for a menu. The
+ * download kind fetches, saves and reports failure itself. Without items it
+ * draws nothing, so the page keeps drawing the actions where they are.
+ */
+export function downloadMenu(host: Host, title: string, items: DownloadItem[]) {
+  if (!items.length) return nothing;
   return html`<div class="hy-menu-section hyc-exports" role="group" aria-label=${title}>
     <div class="hy-menu-heading">${title}</div>
-    ${links.map(link => {
-      const label = labelFor(link);
-      return html`<button type="button" class="hy-menu-item" role="menuitem" data-link=${link.id}
-        @click=${async (e: Event) => {
-          const button = e.currentTarget as HTMLButtonElement;
-          const alert = button.nextElementSibling as HTMLElement;
-          alert.hidden = true;
-          button.disabled = true;
-          try {
-            await files.download(String(link.props!.path), String(link.props!.name ?? ""));
-            button.closest("details")?.removeAttribute("open");
-          } catch {
-            alert.hidden = false;
-          } finally {
-            button.disabled = false;
-          }
-        }}>${icon("download", 14)}${label}</button>
-        <span class="hy-field-problem" role="alert" hidden>${error}</span>`;
-    })}
+    ${items.map(({ action, subject, label }) => html`<button type="button" class="hy-menu-item" data-action=${action.id}
+      @click=${(e: Event) => {
+        const menu = (e.currentTarget as HTMLElement).closest("details");
+        if (menu) menu.open = false;
+        host.perform(action, subject);
+      }}>${icon("download", 14)}${label}</button>`)}
   </div>`;
 }
 

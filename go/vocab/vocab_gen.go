@@ -108,6 +108,31 @@ const manifestJSON = `{
 				}
 			}
 		},
+		"change": {
+			"doc": "One field of a changes@1 block: its value now and the value it would get.",
+			"members": {
+				"from": {
+					"type": "string",
+					"default": "",
+					"doc": "The value now, plain text, at most 2000 characters. Empty: the field has no value."
+				},
+				"key": {
+					"type": "string",
+					"role": "core",
+					"doc": "The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block."
+				},
+				"label": {
+					"type": "string",
+					"role": "core",
+					"doc": "The field's name, at most 200 characters."
+				},
+				"to": {
+					"type": "string",
+					"default": "",
+					"doc": "The value it would get, plain text, at most 2000 characters. Empty: the field would have no value."
+				}
+			}
+		},
 		"cols": {
 			"doc": "A column count per size class (vocabulary 16). A class that is not sent takes the value of the largest class sent below it, else the smallest sent. Clients resolve it from the raw props, which may also be a plain integer for every class.",
 			"members": {
@@ -719,6 +744,40 @@ const manifestJSON = `{
 		}
 	},
 	"blocks": {
+		"changes@1": {
+			"doc": "Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.",
+			"props": {
+				"rows": {
+					"type": "list<change>",
+					"default": [],
+					"doc": "The fields in order. At most 100."
+				}
+			},
+			"fallback": [
+				{
+					"to": "halyard.entry@1",
+					"props": {
+						"fields": {
+							"each": "/props/rows",
+							"to": {
+								"object": {
+									"field": {
+										"from": "/key"
+									},
+									"label": {
+										"from": "/label"
+									},
+									"value": {
+										"template": "{/from} → {/to}"
+									}
+								}
+							}
+						}
+					},
+					"doc": "One field per row: its label, and the value now and the value it would get."
+				}
+			]
+		},
 		"chart@1": {
 			"doc": "A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.",
 			"props": {
@@ -1510,30 +1569,6 @@ const manifestJSON = `{
 					"doc": "A related link with the label depends."
 				}
 			]
-		},
-		"download@1": {
-			"doc": "A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.",
-			"props": {
-				"name": {
-					"type": "string",
-					"default": "",
-					"doc": "The suggested file name. Empty: the name the server sends."
-				},
-				"path": {
-					"type": "string",
-					"role": "core",
-					"doc": "The file's path under the server base. Must pass core 10.1 path rules."
-				}
-			},
-			"fallback": [
-				{
-					"to": "halyard.related@1",
-					"label": {
-						"value": "download"
-					},
-					"doc": "A related link with the label download. The client cannot fetch the file; the outline still lists it."
-				}
-			]
 		}
 	},
 	"lenses": {
@@ -1632,9 +1667,6 @@ const manifestJSON = `{
 			"markup": [
 				"halyard-components.group@1",
 				"halyard-components.tab@1"
-			],
-			"links": [
-				"halyard-components.download@1"
 			]
 		},
 		"nav@1": {
@@ -1888,6 +1920,21 @@ const manifestJSON = `{
 					"doc": "Plain text to copy, at most 4096 characters. A longer text is not copied. Line breaks become spaces; control, bidi and invisible characters are removed."
 				}
 			}
+		},
+		"download@1": {
+			"doc": "Fetches a file and saves it (vocabulary 19.2): one GET of props.path under the server base, with the user's credentials, as core 6.1.3 allows. That request is the only data that leaves the client. The client saves the answer as a file and never opens it as a page, in a browser window or in a web view.",
+			"props": {
+				"name": {
+					"type": "string",
+					"default": "",
+					"doc": "The suggested file name, at most 255 characters. The client removes path separators, control and bidi characters. Empty: the name the server sends."
+				},
+				"path": {
+					"type": "string",
+					"role": "core",
+					"doc": "The file's path under the server base. Must pass the core 10.1 path rules; otherwise the client does not offer the action."
+				}
+			}
 		}
 	},
 	"regions": {
@@ -1931,6 +1978,7 @@ var Manifest = manifest.MustParse([]byte(manifestJSON))
 
 // Type names of vocabulary halyard-components.
 const (
+	TypeChangesV1   = "halyard-components.changes@1"
 	TypeChartV1     = "halyard-components.chart@1"
 	TypeClustersV1  = "halyard-components.clusters@1"
 	TypeDiagramV1   = "halyard-components.diagram@1"
@@ -1953,7 +2001,6 @@ const (
 	TypeStackV1     = "halyard-components.stack@1"
 	TypeTabV1       = "halyard-components.tab@1"
 	TypeDependsV1   = "halyard-components.depends@1"
-	TypeDownloadV1  = "halyard-components.download@1"
 	TypeBoardV1     = "halyard-components.board@1"
 	TypeCalendarV1  = "halyard-components.calendar@1"
 	TypeDashboardV1 = "halyard-components.dashboard@1"
@@ -1974,13 +2021,14 @@ const (
 	TypeToneV1      = "halyard-components.tone@1"
 	TypeVerdictV1   = "halyard-components.verdict@1"
 	TypeCopyV1      = "halyard-components.copy@1"
+	TypeDownloadV1  = "halyard-components.download@1"
 	TypeAreaV1      = "halyard-components.area@1"
 	TypeFlyoutV1    = "halyard-components.flyout@1"
 	TypeInspectorV1 = "halyard-components.inspector@1"
 )
 
 // Names lists every type name of vocabulary halyard-components, for caps.
-var Names = []string{TypeChartV1, TypeClustersV1, TypeDiagramV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMatrixV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeQrV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeDownloadV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeImpliedV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeCopyV1, TypeAreaV1, TypeFlyoutV1, TypeInspectorV1}
+var Names = []string{TypeChangesV1, TypeChartV1, TypeClustersV1, TypeDiagramV1, TypeDiffV1, TypeFlashcardV1, TypeFlowV1, TypeLogV1, TypeMatrixV1, TypeMessageV1, TypeMetricV1, TypePlacesV1, TypePresenceV1, TypeQrV1, TypeRecordV1, TypeStepsV1, TypeTextV1, TypeAsideV1, TypeGridV1, TypeGroupV1, TypeStackV1, TypeTabV1, TypeDependsV1, TypeBoardV1, TypeCalendarV1, TypeDashboardV1, TypeItemV1, TypeNavV1, TypeTableV1, TypeThreadV1, TypeTimelineV1, TypeColorV1, TypeColspanV1, TypeGrowV1, TypeIconV1, TypeImpliedV1, TypeLooksV1, TypeShadeV1, TypeSurfaceV1, TypeThumbV1, TypeToneV1, TypeVerdictV1, TypeCopyV1, TypeDownloadV1, TypeAreaV1, TypeFlyoutV1, TypeInspectorV1}
 
 // Decorations lists the decoration names of vocabulary halyard-components. A
 // client may always ignore a decoration.
@@ -2085,6 +2133,40 @@ func (v Card) Encode() map[string]any {
 		"label":       v.Label,
 		"mine":        v.Mine,
 		"votes":       manifest.ListValue(v.Votes, manifest.Self[string]),
+	}
+	return m
+}
+
+// Change is struct change. One field of a changes@1 block: its value now and the value it would get.
+type Change struct {
+	// The value now, plain text, at most 2000 characters. Empty: the field has no value.
+	From string `json:"from"`
+	// The field's key, as the server names it in the submit, such as a choice value of the multichoice input after the block.
+	Key string `json:"key"`
+	// The field's name, at most 200 characters.
+	Label string `json:"label"`
+	// The value it would get, plain text, at most 2000 characters. Empty: the field would have no value.
+	To string `json:"to"`
+}
+
+// ChangeFromValue converts a decoded change.
+func ChangeFromValue(v any) Change {
+	m := manifest.Object(v)
+	return Change{
+		From:  manifest.String(m["from"]),
+		Key:   manifest.String(m["key"]),
+		Label: manifest.String(m["label"]),
+		To:    manifest.String(m["to"]),
+	}
+}
+
+// Encode returns v as JSON values, writing every member.
+func (v Change) Encode() map[string]any {
+	m := map[string]any{
+		"from":  v.From,
+		"key":   v.Key,
+		"label": v.Label,
+		"to":    v.To,
 	}
 	return m
 }
@@ -2963,6 +3045,34 @@ func (v Vertex) Encode() map[string]any {
 	return m
 }
 
+// ChangesV1 holds the props of block changes@1. Fields whose value would change, each with its value now and the value it would get, for a user to review before applying (vocabulary 11.13). Fallback: entry@1 with one field per row.
+type ChangesV1 struct {
+	// The fields in order. At most 100.
+	Rows []Change `json:"rows"`
+}
+
+// DecodeChangesV1 decodes the props of block changes@1. ok is false when a
+// core prop is missing or bad.
+func DecodeChangesV1(props map[string]any) (v ChangesV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindBlock, TypeChangesV1, props)
+	return changesV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func changesV1FromValue(v any) ChangesV1 {
+	m := manifest.Object(v)
+	return ChangesV1{
+		Rows: manifest.List(m["rows"], ChangeFromValue),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v ChangesV1) Encode() map[string]any {
+	m := map[string]any{
+		"rows": manifest.ListValue(v.Rows, Change.Encode),
+	}
+	return m
+}
+
 // ChartV1 holds the props of block chart@1. A chart. The data is also in fields for the outline. Fallback: entry@1 with the fields.
 type ChartV1 struct {
 	// Labelled values, in display order.
@@ -3811,38 +3921,6 @@ func (v DependsV1) Encode() map[string]any {
 	return m
 }
 
-// DownloadV1 holds the props of link download@1. A file of the source block. The target block describes the file, such as its name and size. The client fetches props.path with the user's credentials and saves it; never a navigation. Fallback: related@1 with label download.
-type DownloadV1 struct {
-	// The suggested file name. Empty: the name the server sends.
-	Name string `json:"name"`
-	// The file's path under the server base. Must pass core 10.1 path rules.
-	Path string `json:"path"`
-}
-
-// DecodeDownloadV1 decodes the props of link download@1. ok is false when a
-// core prop is missing or bad.
-func DecodeDownloadV1(props map[string]any) (v DownloadV1, problems []manifest.Problem, ok bool) {
-	r, _ := Manifest.Decode(manifest.KindLink, TypeDownloadV1, props)
-	return downloadV1FromValue(r.Value), r.Problems, r.OK
-}
-
-func downloadV1FromValue(v any) DownloadV1 {
-	m := manifest.Object(v)
-	return DownloadV1{
-		Name: manifest.String(m["name"]),
-		Path: manifest.String(m["path"]),
-	}
-}
-
-// Encode returns the props of v, writing every member.
-func (v DownloadV1) Encode() map[string]any {
-	m := map[string]any{
-		"name": v.Name,
-		"path": v.Path,
-	}
-	return m
-}
-
 // BoardV1 holds the props of lens board@1. Columns of cards. Root children are group@1 markup. Either every root group holds blocks only (each is a lane), or every root group holds group@1 markup only (each is a swimlane) whose groups hold blocks only (lanes). A mix fails board_shape.
 type BoardV1 struct {
 	// Markdown shown below the lens. Empty: none.
@@ -4466,6 +4544,38 @@ func (v CopyV1) Encode() map[string]any {
 	m := map[string]any{
 		"path": v.Path,
 		"text": v.Text,
+	}
+	return m
+}
+
+// DownloadV1 holds the props of action download@1. Fetches a file and saves it (vocabulary 19.2): one GET of props.path under the server base, with the user's credentials, as core 6.1.3 allows. That request is the only data that leaves the client. The client saves the answer as a file and never opens it as a page, in a browser window or in a web view.
+type DownloadV1 struct {
+	// The suggested file name, at most 255 characters. The client removes path separators, control and bidi characters. Empty: the name the server sends.
+	Name string `json:"name"`
+	// The file's path under the server base. Must pass the core 10.1 path rules; otherwise the client does not offer the action.
+	Path string `json:"path"`
+}
+
+// DecodeDownloadV1 decodes the props of action download@1. ok is false when a
+// core prop is missing or bad.
+func DecodeDownloadV1(props map[string]any) (v DownloadV1, problems []manifest.Problem, ok bool) {
+	r, _ := Manifest.Decode(manifest.KindAction, TypeDownloadV1, props)
+	return downloadV1FromValue(r.Value), r.Problems, r.OK
+}
+
+func downloadV1FromValue(v any) DownloadV1 {
+	m := manifest.Object(v)
+	return DownloadV1{
+		Name: manifest.String(m["name"]),
+		Path: manifest.String(m["path"]),
+	}
+}
+
+// Encode returns the props of v, writing every member.
+func (v DownloadV1) Encode() map[string]any {
+	m := map[string]any{
+		"name": v.Name,
+		"path": v.Path,
 	}
 	return m
 }

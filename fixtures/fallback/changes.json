@@ -1,0 +1,35 @@
+{
+  "name": "changes as fields",
+  "outline": "- Changes\n  Retention period: 3 months → 30 days after closing\n  Legal basis:  → Art. 6(1)(e) GDPR\n",
+  "declared": "- Changes\n  Retention period: 3 months → 30 days after closing\n  Legal basis:  → Art. 6(1)(e) GDPR\n",
+  "page": {
+    "halyard": "2.1",
+    "path": "/sync",
+    "title": "Update the register",
+    "position": "p1",
+    "blocks": [
+      {
+        "id": "chg",
+        "type": "halyard-components.changes@1",
+        "label": "Changes",
+        "props": {
+          
+          "rows": [
+            {
+              "from": "3 months",
+              "key": "term",
+              "label": "Retention period",
+              "to": "30 days after closing"
+            },
+            {
+              "from": "",
+              "key": "basis",
+              "label": "Legal basis",
+              "to": "Art. 6(1)(e) GDPR"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
