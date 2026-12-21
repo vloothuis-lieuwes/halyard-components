@@ -223,6 +223,7 @@ struct RadioControl: View {
 /// A choice marked by verdict@1 is tinted and ends in a symbol that shows
 /// without colour too.
 private struct RadioRow: View {
+    @Environment(\.halyardAccent) private var accent
     let label: String
     let chosen: Bool
     var verdict: Verdict?
@@ -230,10 +231,10 @@ private struct RadioRow: View {
 
     var body: some View {
         let tone = verdict.map { palette.tone($0 == .correct ? .success : .danger) }
-        let edge = tone?.mark ?? (chosen ? Color.accentColor : Color.secondary.opacity(0.35))
+        let edge = tone?.mark ?? (chosen ? accent : Color.secondary.opacity(0.35))
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: chosen ? "largecircle.fill.circle" : "circle")
-                .foregroundStyle(chosen ? Color.accentColor : Color.secondary)
+                .foregroundStyle(chosen ? accent : Color.secondary)
                 .accessibilityHidden(true)
             Text(verbatim: label).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

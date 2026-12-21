@@ -108,6 +108,7 @@ struct BoardLens: View {
 /// One lane: header with tone, label, count, summary and collapse; cards
 /// below, then the lane's quick add.
 struct LaneView: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.BoardV1>
     let lane: TreeNode
@@ -149,7 +150,7 @@ struct LaneView: View {
                 .containerRelativeFrame(.horizontal) { w, _ in min(300, w * 0.86) }
             }
         }
-        .background(targeted ? Color.accentColor.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .background(targeted ? accent.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
         .overlay(alignment: .top) {
             if targeted, let fit = bulkFit(item, lane: m.id, strings) {
                 Text(verbatim: fit).font(.caption.bold()).padding(.horizontal, 8).padding(.vertical, 2)
@@ -200,6 +201,7 @@ struct LaneView: View {
 /// first navigation action, the context menu holds its actions, and it
 /// drags to other lanes. A drop on a card puts the dragged card before it.
 struct CardShell: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.BoardV1>
     let block: Block
@@ -212,9 +214,9 @@ struct CardShell: View {
             .environment(\.recordRole, .card)
             .padding(12)
             .background(.background, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(item.highlighted == block.id ? Color.accentColor : Color.secondary.opacity(0.25)))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(item.highlighted == block.id ? accent : Color.secondary.opacity(0.25)))
             .overlay(alignment: .top) {
-                if targeted { Rectangle().fill(Color.accentColor).frame(height: 3).offset(y: -5) }
+                if targeted { Rectangle().fill(accent).frame(height: 3).offset(y: -5) }
             }
             .contentShape(RoundedRectangle(cornerRadius: 8))
             .onTapGesture { if let a = item.primaryAction(block.id) { item.perform(a, subject: block.id) } }

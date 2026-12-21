@@ -389,6 +389,7 @@ struct MarkdownEditorControl: View {
 
 /// The suggestions for the open query. A tap picks one; the editor keeps the focus.
 private struct SuggestionList: View {
+    @Environment(\.halyardAccent) private var accent
     let model: MarkdownEditorModel
     @Environment(\.halyardStrings) private var strings
 
@@ -401,7 +402,7 @@ private struct SuggestionList: View {
                 ForEach(Array(choices.enumerated()), id: \.offset) { i, choice in
                     Button { model.pick(choice) } label: {
                         Text(verbatim: choice.label).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4).padding(.horizontal, 6)
-                            .background(i == model.at ? Color.accentColor.opacity(0.15) : .clear)
+                            .background(i == model.at ? accent.opacity(0.15) : .clear)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

@@ -255,6 +255,7 @@ struct FieldLinkOpener: ViewModifier {
 /// Other field actions are in a menu that a long press opens. A field link
 /// makes the value a link; with field actions it is a separate button.
 struct FieldValue<P>: View {
+    @Environment(\.halyardAccent) private var accent
     let item: BlockItem<P>
     let field: Baseline.Field
     var chip = true
@@ -313,7 +314,7 @@ struct FieldValue<P>: View {
                     if let l = look.look {
                         LookedValue(text: field.value, look: l).underline()
                     } else {
-                        Text(verbatim: field.value).foregroundStyle(Color.accentColor).lineLimit(1).truncationMode(.tail)
+                        Text(verbatim: field.value).foregroundStyle(accent).lineLimit(1).truncationMode(.tail)
                             .frame(maxWidth: 320, alignment: .leading).fixedSize(horizontal: true, vertical: false)
                     }
                 }

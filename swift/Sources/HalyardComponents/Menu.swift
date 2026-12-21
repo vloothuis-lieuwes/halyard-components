@@ -249,6 +249,7 @@ private struct MenuListStyle: ViewModifier {
 /// A record's non-empty field values are its badges, each coloured by the
 /// looks@1 tone of its field key or the entry's tone@1 (section 11.1).
 struct MenuRow: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardStrings) private var strings
     let item: LensItem<Components.NavV1>
     let block: Block
@@ -269,7 +270,7 @@ struct MenuRow: View {
         } label: {
             HStack(spacing: 8) {
                 if let s = symbol(decorIcon(block.decor)) {
-                    Image(systemName: s).frame(width: 20).foregroundStyle(current ? Color.accentColor : .secondary)
+                    Image(systemName: s).frame(width: 20).foregroundStyle(current ? accent : .secondary)
                 } else {
                     Color.clear.frame(width: 20, height: 1)
                 }
@@ -287,7 +288,7 @@ struct MenuRow: View {
             .padding(.leading, CGFloat(min(max(level, 0), maxNavDepth)) * 16)
         }
         .buttonStyle(.plain)
-        .listRowBackground(current ? Color.accentColor.opacity(0.15) : nil)
+        .listRowBackground(current ? accent.opacity(0.15) : nil)
         .accessibilityAddTraits(current ? .isSelected : [])
         .contextMenu {
             ActionItems(actions: actions.filter { $0.id != primary?.id }) { item.perform($0, subject: block.id) }

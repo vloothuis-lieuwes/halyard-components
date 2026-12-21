@@ -146,6 +146,7 @@ struct StepsView: View {
 
 /// The marker and label of one step.
 private struct StepChip: View {
+    @Environment(\.halyardAccent) private var accent
     @Environment(\.halyardPalette) private var palette
     let row: StepRow
     let numbered: Bool
@@ -169,9 +170,9 @@ private struct StepChip: View {
                 Capsule().fill(palette.tone(.success).background)
                     .overlay(Capsule().strokeBorder(palette.tone(.success).mark))
             case .current:
-                Capsule().fill(Color.accentColor)
+                Capsule().fill(accent)
             case .next:
-                Capsule().strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
+                Capsule().strokeBorder(accent, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
             case .todo:
                 Capsule().strokeBorder(.tertiary, lineWidth: 1.5)
             }
