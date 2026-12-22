@@ -53,6 +53,50 @@ halyard-app.hy-resizing { cursor: col-resize; user-select: none; }
 /* The footer is not sticky: it follows the menu and scrolls with it; margin-top: auto only pushes it down when the menu is short. */
 halyard-app .hy-sidebar-footer { margin-top: auto; padding: var(--rl-space-2) var(--rl-space-3) var(--rl-space-3); border-top: 1px solid var(--rl-color-border); }
 
+/* ---- Top bar ---- */
+/*
+ * A menu page that asks for the top bar (nav@1 placement top): one row with
+ * the app's name or the switcher, the menu, then the app's own controls,
+ * which never shrink. The menu collapses into one Menu dropdown when it does
+ * not fit (hyc-menubar). Leading regions, the main area and trailing regions
+ * go under the bar; only the main area scrolls.
+ */
+halyard-app .hy-app.hy-menu-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); }
+halyard-app .hy-menu-top > .hy-appbar { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; gap: var(--rl-space-3); min-width: 0; min-height: 52px; padding: 0 var(--rl-space-4); background: var(--rl-color-bg); border-bottom: 1px solid var(--rl-color-border); z-index: var(--rl-z-shell-flyout); }
+halyard-app .hy-menu-top > .hy-regions-leading { grid-column: 1; grid-row: 2; width: var(--hy-sidebar, var(--rl-sidebar-width)); overflow-y: auto; border-right: 1px solid var(--rl-color-border); background: var(--rl-color-sidebar-bg); }
+halyard-app .hy-menu-top > .hy-main-area { grid-column: 2; grid-row: 2; }
+halyard-app .hy-menu-top > .hy-regions-trailing { grid-column: 3; grid-row: 2; }
+halyard-app .hy-menu-top > .hy-regions-overlay { top: var(--hy-appbar-height, 52px); left: 0; max-width: 100%; }
+halyard-app .hy-menu-top > .hy-appbar > .hy-shell-title { padding: 0; }
+/* The wrappers of the menu page are one row; .hy-menu-top outranks the sidebar rules of the themes. */
+halyard-app .hy-menu-top > .hy-appbar > .hy-menu-page,
+halyard-app .hy-menu-top > .hy-appbar > .hy-menu-page > .hy-region-page,
+halyard-app .hy-menu-top > .hy-appbar .hy-lens--nav,
+halyard-app .hy-menu-top > .hy-appbar .hy-menu-lens--top { flex: 1 1 auto; display: flex; flex-direction: row; align-items: center; gap: var(--rl-space-3); min-width: 0; padding: 0; margin: 0; }
+halyard-app .hy-menu-top > .hy-appbar .hy-menu-page-head,
+halyard-app .hy-menu-top > .hy-appbar .hy-menu-head { flex: none; margin: 0; padding: 0; min-height: 0; }
+halyard-app .hy-menu-top > .hy-appbar .hy-menu-lead { flex: none; }
+halyard-app .hy-appbar-end { flex: none; display: flex; align-items: center; gap: var(--rl-space-2); margin-left: auto; padding-left: var(--rl-space-3); border-left: 1px solid var(--rl-color-border); }
+/* The row never clips its dropdowns: hyc-menubar adds up its items to tell when it does not fit. */
+halyard-app hyc-menubar { display: block; flex: 1 1 0; min-width: 0; }
+halyard-app .hy-menubar-row { display: flex; align-items: center; gap: 2px; }
+halyard-app .hy-menubar-footer { margin-left: auto; }
+halyard-app .hy-menubar-inline { display: flex; align-items: center; gap: 2px; flex: none; }
+halyard-app .hy-menubar-row .hy-nav-row { flex: none; }
+halyard-app .hy-menubar-inline .hy-nav-item { width: auto; white-space: nowrap; }
+halyard-app .hy-menubar-section, halyard-app .hy-menubar-collapse { position: relative; flex: none; width: max-content; margin: 0; }
+halyard-app .hy-menubar-button { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--rl-radius-md); color: var(--rl-color-text-muted); font-weight: var(--rl-font-weight-semibold); white-space: nowrap; cursor: pointer; list-style: none; }
+halyard-app .hy-menubar-button::-webkit-details-marker { display: none; }
+halyard-app .hy-menubar-button:hover { background: var(--rl-color-sidebar-hover); color: var(--rl-color-text); }
+halyard-app .hy-menubar-button:focus-visible { outline: 2px solid var(--rl-color-focus); outline-offset: -2px; }
+halyard-app .hy-menubar-button--current, halyard-app details[open] > .hy-menubar-button { background: var(--rl-color-sidebar-active); color: var(--rl-color-text); }
+halyard-app .hy-menubar-label { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }
+/* A dropdown opens under its button, at most the window less the bar, and scrolls. */
+halyard-app .hy-menubar-list { left: 0; right: auto; top: calc(100% + 4px); min-width: 220px; max-width: min(360px, 90vw); max-height: calc(100vh - var(--hy-appbar-height, 52px) - 16px); overflow-y: auto; }
+halyard-app .hy-menubar-list .hy-nav-item { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+halyard-app .hy-menubar-actions { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--rl-color-border); }
+halyard-app .hy-menubar-all { width: var(--rl-sidebar-width); max-width: 90vw; }
+
 /* ---- Main column and page header ---- */
 halyard-app .hy-main-area { flex: 1; min-width: 0; height: 100%; overflow: auto; background: var(--hy-page-bg, var(--rl-color-bg)); }
 halyard-app .hy-screen { display: flex; flex-direction: column; min-height: 100%; }

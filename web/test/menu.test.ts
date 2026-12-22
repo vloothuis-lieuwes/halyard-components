@@ -1,5 +1,6 @@
 import type { Page } from "@sourcehaven/halyard";
 import { afterEach, describe, expect, it } from "vitest";
+import { html } from "lit";
 import { registerBlocks } from "../src/blocks";
 import { externalLink, registerMenu, switchName } from "../src/menu-view";
 import { externalTarget, sameOriginPath } from "../src/paths";
@@ -415,4 +416,159 @@ it("switches menu tabs from the keyboard with matching content and navigation", 
     expect(text(app)).not.toContain(step.hidden);
     expect(panel.querySelector("a")?.getAttribute("href")).toContain(step.to);
   }
+});
+
+describe("nav@1 in the top bar (placement top)", () => {
+  /** A server whose screens use the menu fixture with placement top, the last section unlabelled. */
+  function topServer(): { s: FakeServer; main: Page } {
+    const menu = fixturePage("menu.json");
+    menu.props = { ...(menu.props ?? {}), placement: "top" };
+    const last = menu.markup![menu.markup!.length - 1]!;
+    delete (last as { label?: string }).label;
+    const s = server();
+    s.pages[menu.path] = menu;
+    s.pages["/s/eng/inbox"] = { ...blank("/s/eng/inbox", "Inbox"), menu: menu.path };
+    return { s, main: { ...blank("/s/eng/board", "Board"), menu: menu.path } };
+  }
+
+  it("draws labelled sections as dropdowns in one row and marks the one with the current entry", async () => {
+    const { s, main } = topServer();
+    const { app } = await mount(main, s, opts());
+    expect(app.querySelector(".hy-sidebar")).toBeNull();
+    const bar = app.querySelector(".hy-appbar nav.hy-menu-lens--top")!;
+    expect(bar).not.toBeNull();
+    // The switcher takes the brand slot of the bar.
+    expect(app.querySelector(".hy-appbar .hy-menu-page-head .hy-switch-button")).not.toBeNull();
+    const sections = [...bar.querySelectorAll<HTMLDetailsElement>("hyc-menubar details.hy-menubar-section")];
+    expect(sections.map((d) => text(d.querySelector("summary")))).toEqual(["Work", "Open work"]);
+    // Board is the current entry, in Work.
+    expect(sections[0]!.querySelector("summary")!.getAttribute("aria-current")).toBe("true");
+    expect(sections[1]!.querySelector("summary")!.hasAttribute("aria-current")).toBe(false);
+    expect(sections[0]!.querySelector('a[data-hy-block="board"]')!.getAttribute("aria-current")).toBe("page");
+    // The unlabelled last section sits in the row, at its end.
+    const foot = bar.querySelector(".hy-menubar-row > .hy-menubar-footer")!;
+    expect(text(foot)).toContain("Settings");
+    expect(bar.querySelector(".hy-menubar-row")!.lastElementChild).toBe(foot);
+    // Choosing an entry closes its dropdown and navigates; the mark follows.
+    sections[0]!.open = true;
+    click(sections[0]!.querySelector('a[data-hy-block="inbox"]')!);
+    await settle(app);
+    expect(s.fetched).toContain("/s/eng/inbox");
+    const work = app.querySelector<HTMLDetailsElement>("details.hy-menubar-section")!;
+    expect(work.open).toBe(false);
+    expect(work.querySelector('a[data-hy-block="inbox"]')!.getAttribute("aria-current")).toBe("page");
+  });
+
+  it("closes a dropdown on Escape, back to its button, and when focus leaves it", async () => {
+    const { s, main } = topServer();
+    const { app } = await mount(main, s, opts());
+    const [work, open] = [...app.querySelectorAll<HTMLDetailsElement>("details.hy-menubar-section")];
+    work!.open = true;
+    const entry = work!.querySelector<HTMLElement>('a[data-hy-block="inbox"]')!;
+    entry.focus();
+    entry.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(work!.open).toBe(false);
+    expect(document.activeElement).toBe(work!.querySelector("summary"));
+    work!.open = true;
+    work!.dispatchEvent(new FocusEvent("focusout", { relatedTarget: open!.querySelector("summary") }));
+    expect(work!.open).toBe(false);
+    // Focus moving inside the dropdown keeps it open.
+    work!.open = true;
+    work!.dispatchEvent(new FocusEvent("focusout", { relatedTarget: entry }));
+    expect(work!.open).toBe(true);
+  });
+
+  it("collapses into one Menu dropdown when the row does not fit, and expands when the room comes back", async () => {
+    let room = 400;
+    const width = (el: Element, name: "clientWidth" | "offsetWidth"): number | undefined => {
+      if (el.localName === "hyc-menubar" && name === "clientWidth") return room;
+      // Each item of the row needs 200 px.
+      if (el.parentElement?.classList.contains("hy-menubar-row") && name === "offsetWidth") return 200;
+      return undefined;
+    };
+    const saved = {
+      clientWidth: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth") ?? Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth"),
+      offsetWidth: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth"),
+    };
+    for (const name of ["clientWidth", "offsetWidth"] as const) {
+      Object.defineProperty(HTMLElement.prototype, name, {
+        configurable: true,
+        get(this: HTMLElement) {
+          return width(this, name) ?? saved[name]?.get?.call(this) ?? 0;
+        },
+      });
+    }
+    try {
+      const { s, main } = topServer();
+      const { app } = await mount(main, s, opts());
+      const el = app.querySelector("hyc-menubar")!;
+      expect(el.querySelector(".hy-menubar-row")).toBeNull();
+      const menu = el.querySelector<HTMLDetailsElement>("details.hy-menubar-collapse")!;
+      expect(text(menu.querySelector("summary"))).toBe("Menu");
+      // It holds the whole menu in its sidebar form.
+      menu.open = true;
+      await settle(app);
+      expect([...menu.querySelectorAll(".hy-menu-group-head")].map(text)).toEqual(["Work", "Open work"]);
+      expect(menu.querySelector('a[data-hy-block="board"]')!.getAttribute("aria-current")).toBe("page");
+      room = 800;
+      el.requestUpdate();
+      await settle(app);
+      expect(el.querySelector("details.hy-menubar-collapse")).toBeNull();
+      expect(el.querySelectorAll(".hy-menubar-row details.hy-menubar-section")).toHaveLength(2);
+    } finally {
+      for (const name of ["clientWidth", "offsetWidth"] as const) {
+        if (saved[name]) Object.defineProperty(HTMLElement.prototype, name, saved[name]!);
+        else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
+      }
+    }
+  });
+
+  it("draws 200 hostile entries as isolated text, after the app's name and before its controls", async () => {
+    const hostile = ["<img src=x onerror=alert(1)>", "**bold** `code` [l](javascript:x)", "a\u2028b\u0085c", "\u202Eevil", "x".repeat(10_000)];
+    const blocks = Array.from({ length: 200 }, (_, i) => ({ id: `e${i}`, type: T.record, label: hostile[i % hostile.length]!, props: { fields: [] } }));
+    const menu: Page = {
+      halyard: "2.0",
+      path: "/s/eng/_side",
+      title: "Menu",
+      position: "p1",
+      lens: T.nav,
+      props: { placement: "top" },
+      blocks,
+      markup: [
+        { id: "s1", kind: T.group, label: hostile[0]!, start: "e0", end: "e149" },
+        { id: "s2", kind: T.group, start: "e150", end: "e199" },
+      ],
+      actions: blocks.map((b) => ({ id: `go-${b.id}`, kind: "open", label: "Open", to: "/s/eng/inbox", scope: { level: "block", target: b.id } })) as never,
+    };
+    const s = server();
+    s.pages[menu.path] = menu;
+    const started = performance.now();
+    const { app } = await mount({ ...blank("/s/eng/board", "Board"), menu: menu.path }, s, {
+      ...opts(),
+      setup: (a) => {
+        opts().setup!(a);
+        a.footer = () => html`<button class="x-theme">Theme</button>`;
+      },
+    });
+    expect(performance.now() - started).toBeLessThan(5000);
+    const bar = app.querySelector(".hy-appbar")!;
+    // Server text is text: no element comes from a label.
+    expect(bar.querySelector("img, script, strong, code")).toBeNull();
+    expect(bar.querySelectorAll("bdi.hy-nav-label")).toHaveLength(200);
+    expect(bar.querySelector("bdi.hy-menubar-label")!.textContent).toBe(hostile[0]);
+    expect([...bar.querySelectorAll("bdi.hy-nav-label")].some((b) => b.textContent === "a\u2028b\u0085c")).toBe(true);
+    // The output grows with the entries, not with the label length: one link per entry.
+    expect(bar.querySelectorAll("a.hy-nav-item")).toHaveLength(200);
+    // The app's controls stay last in the bar, after the menu.
+    expect(bar.lastElementChild!.matches(".hy-appbar-end")).toBe(true);
+    expect(bar.lastElementChild!.querySelector(".x-theme")).not.toBeNull();
+  });
+
+  it("stays a sidebar without the prop", async () => {
+    const { s, main } = topServer();
+    delete (s.pages["/s/eng/menu"] ?? Object.values(s.pages).find((p) => p.lens === T.nav))!.props!.placement;
+    const { app } = await mount(main, s, opts());
+    expect(app.querySelector(".hy-appbar")).toBeNull();
+    expect(app.querySelector(".hy-sidebar .hy-menu-lens")).not.toBeNull();
+  });
 });

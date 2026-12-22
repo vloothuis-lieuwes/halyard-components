@@ -1,0 +1,435 @@
+{
+  "name": "Top bar",
+  "group": "navigation",
+  "status": "built",
+  "covers": "Components: nav@1 with placement top: labelled group@1 sections as dropdowns, a nested group, an unlabelled last section in the row; core: a menu lens's placement.",
+  "check": "ok",
+  "outline": "- ! halyard-components.text@1: intro\n",
+  "click": [
+    "details.hy-menubar-section > summary"
+  ],
+  "page": {
+    "halyard": "2.0",
+    "path": "/w/nav-topbar",
+    "title": "Board",
+    "position": "p1",
+    "menu": "/w/nav-topbar/_menu",
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "halyard-components.text@1",
+        "props": {
+          "text": "The menu of this screen asks for the top bar: nav@1 with placement top. Labelled sections are dropdowns; Help and Settings, an unlabelled last section, sits at the end of the row.",
+          "markdown": "The menu of this screen asks for the top bar: `nav@1` with `placement: top`. Labelled sections are dropdowns; Help and Settings, an unlabelled last section, sits at the end of the row."
+        }
+      }
+    ]
+  },
+  "more": [
+    {
+      "page": {
+        "halyard": "2.0",
+        "path": "/w/nav-topbar/_menu",
+        "title": "Tickets",
+        "position": "p1",
+        "lens": "halyard-components.nav@1",
+        "props": {
+          "placement": "top"
+        },
+        "blocks": [
+          {
+            "id": "inbox",
+            "type": "halyard-components.record@1",
+            "label": "Inbox",
+            "props": {
+              "fields": [
+                {
+                  "field": "badge",
+                  "label": "Count",
+                  "value": "3"
+                }
+              ]
+            },
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "inbox"
+                }
+              }
+            ]
+          },
+          {
+            "id": "bugs",
+            "type": "halyard-components.record@1",
+            "label": "Bugs",
+            "props": {
+              "fields": [
+                {
+                  "field": "badge",
+                  "label": "Count",
+                  "value": "5"
+                }
+              ]
+            },
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "bug"
+                }
+              },
+              {
+                "name": "halyard-components.tone@1",
+                "props": {
+                  "tone": "warning"
+                }
+              }
+            ]
+          },
+          {
+            "id": "board",
+            "type": "halyard-components.record@1",
+            "label": "Board",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "board"
+                }
+              }
+            ]
+          },
+          {
+            "id": "platform",
+            "type": "halyard-components.record@1",
+            "label": "Platform",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "folder"
+                }
+              }
+            ]
+          },
+          {
+            "id": "web",
+            "type": "halyard-components.record@1",
+            "label": "Web client",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "folder"
+                }
+              }
+            ]
+          },
+          {
+            "id": "plan",
+            "type": "halyard-components.record@1",
+            "label": "Roadmap",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "calendar"
+                }
+              }
+            ]
+          },
+          {
+            "id": "reports",
+            "type": "halyard-components.record@1",
+            "label": "Reports",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "dashboard"
+                }
+              }
+            ]
+          },
+          {
+            "id": "customers",
+            "type": "halyard-components.record@1",
+            "label": "Customers",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "users"
+                }
+              }
+            ]
+          },
+          {
+            "id": "contracts",
+            "type": "halyard-components.record@1",
+            "label": "Contracts",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "document"
+                }
+              }
+            ]
+          },
+          {
+            "id": "audit",
+            "type": "halyard-components.record@1",
+            "label": "Audit log",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "list"
+                }
+              }
+            ]
+          },
+          {
+            "id": "people",
+            "type": "halyard-components.record@1",
+            "label": "People",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "users"
+                }
+              }
+            ]
+          },
+          {
+            "id": "help",
+            "type": "halyard-components.record@1",
+            "label": "Help",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "help"
+                }
+              }
+            ]
+          },
+          {
+            "id": "settings",
+            "type": "halyard-components.record@1",
+            "label": "Settings",
+            "props": {},
+            "decor": [
+              {
+                "name": "halyard-components.icon@1",
+                "props": {
+                  "name": "settings"
+                }
+              }
+            ]
+          }
+        ],
+        "markup": [
+          {
+            "id": "p:work",
+            "kind": "halyard-components.group@1",
+            "label": "Work",
+            "start": "inbox",
+            "end": "web"
+          },
+          {
+            "id": "g:teams",
+            "kind": "halyard-components.group@1",
+            "label": "Teams",
+            "start": "platform",
+            "end": "web",
+            "parent": "p:work"
+          },
+          {
+            "id": "p:plan",
+            "kind": "halyard-components.group@1",
+            "label": "Planning",
+            "start": "plan",
+            "end": "reports"
+          },
+          {
+            "id": "p:customers",
+            "kind": "halyard-components.group@1",
+            "label": "Customers and contracts",
+            "start": "customers",
+            "end": "contracts"
+          },
+          {
+            "id": "p:admin",
+            "kind": "halyard-components.group@1",
+            "label": "Administration",
+            "start": "audit",
+            "end": "people"
+          },
+          {
+            "id": "p:end",
+            "kind": "halyard-components.group@1",
+            "start": "help",
+            "end": "settings"
+          }
+        ],
+        "actions": [
+          {
+            "id": "go:inbox",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "inbox"
+            },
+            "to": "/w/thread-inbox"
+          },
+          {
+            "id": "go:bugs",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "bugs"
+            },
+            "to": "/w/table-grouped"
+          },
+          {
+            "id": "go:board",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "board"
+            },
+            "to": "/w/nav-topbar"
+          },
+          {
+            "id": "go:platform",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "platform"
+            },
+            "to": "/w/board-wall"
+          },
+          {
+            "id": "go:web",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "web"
+            },
+            "to": "/w/board-columns"
+          },
+          {
+            "id": "go:plan",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "plan"
+            },
+            "to": "/w/calendar-month"
+          },
+          {
+            "id": "go:reports",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "reports"
+            },
+            "to": "/w/dashboard-count"
+          },
+          {
+            "id": "go:settings",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "settings"
+            },
+            "to": "/w/input-text"
+          },
+          {
+            "id": "go:customers",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "customers"
+            },
+            "to": "/w/table-grouped"
+          },
+          {
+            "id": "go:contracts",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "contracts"
+            },
+            "to": "/w/item-document"
+          },
+          {
+            "id": "go:audit",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "audit"
+            },
+            "to": "/w/history-changes"
+          },
+          {
+            "id": "go:people",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "people"
+            },
+            "to": "/w/table-bulk"
+          },
+          {
+            "id": "go:help",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block",
+              "target": "help"
+            },
+            "to": "/w/item-body"
+          },
+          {
+            "id": "new",
+            "kind": "open",
+            "label": "New ticket",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/w/overlay-modal",
+            "weight": "main",
+            "intent": "task"
+          }
+        ]
+      }
+    }
+  ]
+}

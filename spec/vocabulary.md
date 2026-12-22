@@ -1055,7 +1055,8 @@ does not break readers.
 
 ### 11.1 Menu
 
-The `nav@1` lens draws the menu page (core 10.6) as a sidebar. It draws a
+The `nav@1` lens draws the menu page (core 10.6) as a sidebar, or, with
+`placement: top`, as a bar at the top of a wide window. It draws a
 `record@1` as one sidebar entry: icon (`icon@1`),
 label and, at the end, badges. Each non-empty value in the record's
 `fields` is a badge. Its accessible name is "label: value". `looks@1`
@@ -1083,6 +1084,18 @@ does not honour a main entry in a nested group, or one with an `href`
 A page action (scope `page`) of kind `open` and weight `main` on the menu
 page, such as "New task", is a quick action. A phone shows at most 3, with valid paths, on the Home
 tab (17.1).
+
+**Top bar.** With `placement: top`, a wide web window draws the menu
+page in one row at the top instead of in the sidebar: the app's name or
+the `places@1` switcher, then the menu, then the app's own controls. Each
+labelled section is a dropdown named after it, holding its entries, nested
+groups as sub-headings and indents, and the section's actions at its foot.
+The section with the current entry is marked. The entries of an unlabelled
+section sit in the row; an unlabelled last section sits at the end of the
+row. When the row does not fit, the whole menu collapses into one Menu
+dropdown that shows it as in the sidebar. Since a screen may name its own
+menu page (core 10.6), the placement can differ per screen. A narrow
+window, a phone (17.1), the terminal and the SwiftUI clients ignore it.
 
 `places@1` is a choice between places, such as spaces. In the `nav@1`
 lens the client draws it in the head of the sidebar, and draws the rest of

@@ -35,11 +35,11 @@ The "rela sends" column says whether rela's Halyard mapping
 | Thread | 6 | 4 | 2 | 0 | 0 |
 | History | 4 | 4 | 0 | 0 | 0 |
 | Item | 17 | 11 | 6 | 0 | 0 |
-| Navigation | 8 | 7 | 1 | 0 | 0 |
+| Navigation | 9 | 7 | 2 | 0 | 0 |
 | Overlays | 7 | 6 | 1 | 0 | 0 |
 | Feedback | 4 | 4 | 0 | 0 | 0 |
 | Toolbar | 2 | 2 | 0 | 0 | 0 |
-| **All** | **122** | **97** | **25** | **0** | **0** |
+| **All** | **123** | **97** | **26** | **0** | **0** |
 
 ## Rows
 
@@ -214,6 +214,7 @@ The "rela sends" column says whether rela's Halyard mapping
 | Step bar | `src/components/pages/PageSteps.vue`<br>`PageWalk.vue` | A numbered step bar with Back and Next and a prompt; walk mode steps through rows 'n of N'. | Step links; back; next. | Components: `steps@1` with `numbered` and a `path` per step (vocabulary 11.7); core: Back and Next as page actions, 'n of N' as a field of the item's record. | Built | partial | `w-nav-page-steps` |
 | Pile panel | `src/components/piles/PilePanel.vue`<br>`AddToPileMenu.vue`<br>`NewPileDialog.vue` | Pile items grouped by type, with checkboxes and a menu: step through, export, actions, remove. | Tick rows; menu actions; rename. | Components: `table@1` with bulk actions and an action menu (`props.menu`). | Covered | yes | `w-nav-pile` |
 | Sidebar footer | `src/components/sidebar/SidebarFooter.vue`<br>`pkg/layout/RlSidebarFooterLink.vue` | Branch and sync status dot, a next-action chip, settings, remotes and conflicts links. | Click to sync; open links. | Components: `record@1` entries on a `nav@1` page with `tone@1` and a field for the badge. | Covered | yes | `w-nav-footer` |
+| Top bar | None: the OpenVWR design | One row at the top: the app's name or switcher, labelled sections as dropdowns, loose entries, then the app's own controls; one Menu dropdown when the row does not fit. | Open a section; choose an entry; Escape closes. | Components: `nav@1` with `placement: top` (vocabulary 11.1); core: a menu lens's placement. | Built | no | `w-nav-topbar` |
 
 ### Overlays
 
