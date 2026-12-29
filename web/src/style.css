@@ -1431,3 +1431,6 @@ halyard-app .hy-menu-list {
 .hy-columns:not([open]) { display: none; }
 .hy-columns[open] { width: min(22rem, 92vw); text-align: start; font-weight: normal; white-space: normal; }
 .hy-columns label { display: flex; align-items: center; gap: .5rem; padding-block: .4rem; cursor: pointer; }
+
+/* Layout rules must not restore controls hidden by form conditions. */
+.hy-input[hidden], [data-hy-id][hidden]:has(.hy-input) { display: none !important; }
